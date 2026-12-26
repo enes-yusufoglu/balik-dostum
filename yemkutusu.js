@@ -68,7 +68,7 @@ export function yemKutusuKur(tekne) {
   }
 
   return {
-    yerles(x, z, yaw) { g.position.set(x, 1.115, z); g.rotation.y = yaw; },
+    yerles(x, z, yaw) { g.position.set(x, 0.867, z); g.rotation.y = yaw; },
     // liste: bu takıma uyan yemler; secili: elin üstünde durduğu bölme (yoksa -1)
     goster(liste, secili, boy, t, bosIgne) {
       yazi.visible = bosIgne && secili < 0;

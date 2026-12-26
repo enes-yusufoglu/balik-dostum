@@ -153,6 +153,7 @@ if (dokunmatik) {
   const satir = (resim, yazi, is) => { dugme(ic, resim, yazi, '').onclick = is; };
   satir(simge('canta'), 'Mera ve takım', () => kisa('Tab'));
   satir(simge('kitap'), 'Balıklarım', () => avKaydiAc());
+  satir(cizim('sohbet'), 'Sohbet', () => document.getElementById('sohbetAc').click());
   satir(simge('simit'), 'Oda', () => [...document.getElementById('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click());
   satir(simge('disli'), 'Ayarlar', () => document.getElementById('ayarlarAc').click());
   satir(simge('dumen'), 'Dümen', () => kisa('KeyT'));
