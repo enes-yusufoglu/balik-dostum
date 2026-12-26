@@ -475,6 +475,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     formAc(f) { document.exitPointerLock?.(); perde.hidden = false; girisi.ac(f); }, // 'sifre', 'getir', 'giris'
     get girisTamam() { return girisi.gecer(); },
     kapat() { perde.hidden = true; },
+    meraYakala() { if (odaAyari) odaAyariUygula(); },
     get acik() { return !!ben; },
     get yonetir() { return yonetir(); },
     get kisiler() { return hepsi(); },

@@ -61,11 +61,11 @@
   #guc .cubuk { height: 16px; border-radius: 9px; } #gucDolu { height: 100%; background: linear-gradient(90deg, #ffe08a, #ff9f1c); }
 
   /* yakalanan balık */
-  #kart { position: fixed; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(820px, 94vw); max-height: 94vh; max-height: 94dvh; box-sizing: border-box; padding: 18px; border-radius: 20px; background: var(--panel); border: 1px solid var(--cizgi); box-shadow: 0 20px 60px rgba(0,0,0,.55); display: grid; grid-template: "resim bilgi" auto "ozet bilgi" 1fr "dugme dugme" auto / minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px 20px; text-align: center; }
+  #kart { position: fixed; z-index: 4; right: 3vw; top: 50%; transform: translateY(-50%); width: min(430px, 40vw); max-height: 94vh; max-height: 94dvh; box-sizing: border-box; padding: 18px; border-radius: 20px; background: var(--panel); border: 1px solid var(--cizgi); box-shadow: 0 20px 60px rgba(0,0,0,.55); display: grid; grid-template: "resim" auto "ozet" auto "bilgi" minmax(0, 1fr) "dugme" auto / minmax(0, 1fr); gap: 10px; text-align: center; }
   #kart div { text-shadow: none; }
-  #kartResim { grid-area: resim; width: 100%; height: auto; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #2c6f8f, #123a50); }
+  #kartResim { grid-area: resim; width: 100%; height: auto; max-height: 30vh; object-fit: contain; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #2c6f8f, #123a50); }
   #kartOzet { grid-area: ozet; } #kartAd { font-size: 28px; font-weight: 800; line-height: 1.15; } #kartOlcu { font-size: 18px; margin-top: 3px; color: var(--altin); font-weight: 700; } #kartNot { margin-top: 6px; font-size: 13px; font-weight: 700; color: #9ff0b8; }
-  #kartBilgi { grid-area: bilgi; overflow: auto; min-height: 0; max-height: 330px; padding-right: 6px; }
+  #kartBilgi { grid-area: bilgi; overflow: auto; min-height: 0; max-height: 230px; padding-right: 6px; }
   #kartDevam { grid-area: dugme; justify-self: center; min-width: 200px; padding: 11px 20px; background: var(--altin); font-weight: 800; }
   .bilgi { text-align: left; font-size: 13px; line-height: 1.4; } .bilgi > div { padding: 5px 0; border-top: 1px solid rgba(150,205,228,.14); } .bilgi > div:first-child { border: 0; }
   .bilgi em { display: block; font-style: normal; font-weight: 700; font-size: 11px; color: #7fc8e0; }
@@ -85,6 +85,9 @@
   .satir p { flex: 1; min-width: 0; margin: 0; text-align: center; } .satir small { display: block; font-size: 11.5px; color: var(--soluk); } .satir b { display: block; font-size: 14px; font-weight: 700; line-height: 1.25; }
   .satir button { width: 38px; height: 38px; flex: none; padding: 0 0 3px; border-radius: 12px; background: rgba(255,255,255,.12); color: #fff; font-size: 22px; line-height: 1; } .satir.secili button { background: var(--altin); color: var(--koyu); }
   .satir.is { cursor: pointer; } .satir.is p { text-align: left; padding-left: 6px; }
+  .meraKart { grid-column: 1 / -1; display: grid; gap: 10px; } .meraKart .etk { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } .meraKart .etk span { padding: 4px 10px; border-radius: 99px; background: rgba(255,255,255,.1); font-size: 12.5px; font-weight: 700; } .meraKart .d1 { background: #2f8f4e !important; } .meraKart .d2 { background: #b77a12 !important; } .meraKart .d3 { background: #b13a3a !important; } .meraKart .bura { background: var(--altin) !important; color: var(--koyu); }
+  .meraKart .noktalar { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--soluk); } .meraKart .noktalar b { color: #eef6fa; }
+  .meraKart .turler { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; } .meraKart figure { margin: 0; padding: 5px 4px 6px; border-radius: 12px; background: linear-gradient(#1d5a77, #123a50); text-align: center; font-size: 12px; font-weight: 700; } .meraKart img { display: block; width: 84px; max-width: 100%; margin: 0 auto; } .meraKart small { display: block; font-size: 11px; font-weight: 600; color: #8df0ab; } .meraKart .var small { color: #ffd166; } .meraKart .nadir small { color: #ff9f8f; }
   #menuNot { margin: 0 14px; padding: 9px 13px; border-radius: 12px; background: rgba(255,209,102,.09); font-size: 12.5px; line-height: 1.4; color: #dcebf2; max-height: 70px; overflow: auto; }
   #menuAlt { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px 12px; } #menuAlt button { background: #24465a; color: #eef6fa; font-weight: 600; } #menuAlt #menuKapat { background: var(--altin); color: var(--koyu); font-weight: 800; }
 
