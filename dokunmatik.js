@@ -41,7 +41,7 @@ if (dokunmatik) {
   #dokun .yan{position:absolute;left:var(--sol);bottom:calc(var(--alt) + var(--cubuk) + 10px);display:flex;gap:8px}
   #dokun .yan button{width:calc(var(--b)*1.02);height:calc(var(--b)*1.02);border-radius:16px;font-size:10.5px} #dokun .yan .sim{font-size:calc(var(--b)*.34)}
   #dokun .yan button{display:none}
-  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is([data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=dumen] #dokun .demir{display:flex}
+  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is([data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=dumen] #dokun :is(.demir,.vites){display:flex}
   body.dokun:is([data-koltuk=otur],[data-koltuk=kalk],[data-koltuk=tut]) #dokun .koltuk{display:flex}
   /* ayrıntılı oyunda ek düğmeler */
   #dokun .ince{display:none}
@@ -66,7 +66,7 @@ if (dokunmatik) {
   body.dokun #skor{padding:3px 10px 3px 4px;font-size:12px;gap:1px 9px} body.dokun #skor b{font-size:14px} body.dokun #skor .sim{font-size:15px}
   body.dokun #harita{width:76px;height:76px;border-width:1.5px}
   body.dokun #harita.buyuk{width:min(46vmin,210px);height:min(46vmin,210px)}
-  body.dokun #odaListe{font-size:10.5px;padding:4px 9px;line-height:1.45}
+  body.dokun #odaListe{font-size:10.5px;padding:4px 9px;line-height:1.45} body.dokun[data-hal=dumen] #odaListe{display:none}
   body.dokun #bulucu{right:var(--sag);bottom:auto;top:calc(var(--ust) + 50px);width:clamp(138px,38vw,164px);opacity:.92;border-width:1.5px;border-radius:12px}
   body.dokun #orta{top:calc(var(--ust) + 176px);width:92vw;gap:6px}
   body.dokun #durumKart{padding:5px 30px 7px}
@@ -139,6 +139,7 @@ if (dokunmatik) {
   tus(yan, simge('kova'), 'Yemle', 'KeyF', 'yemle');
   tus(yan, simge('dumen'), 'Dümen', 'KeyT', 'dumen');
   tus(yan, simge('canta'), 'Takım', 'Tab', 'takimTus');
+  tus(yan, '<svg viewBox="0 0 24 24" style="width:28px;height:28px;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg>', 'Hız', 'ShiftLeft', 'vites');
   tus(yan, simge('capa'), 'Demir', 'KeyN', 'demir');
   tus(yan, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
 

@@ -19,6 +19,8 @@ function pencere() {
   if (gorunur(av)) return av;
   const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
   if (gorunur(ayar)) return ayar;
+  const hal = document.getElementById('halPen');
+  if (gorunur(hal)) return hal;
   const saat = document.getElementById('saatPen');
   if (gorunur(saat)) return saat;
   const yonetim = document.getElementById('yonetim');
@@ -97,7 +99,7 @@ export function kolArayuz(g, dt, bagli) {
     let el = ogeler[Math.min(sira, ogeler.length - 1)];
     const ayarli = el.tagName === 'SELECT' || el.type === 'range';
     let adim = 0;
-    if ((p.id === 'avKaydi' || p.id === 'saatPen' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
+    if ((p.id === 'avKaydi' || p.id === 'saatPen' || p.id === 'halPen' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
     else if (dikey) adim = dikey * (tus ? Number(p.dataset.sutun) : 1);
     else if (yatay && ayarli) degistir(el, yatay);
     else if (yatay) adim = yatay;
@@ -113,7 +115,7 @@ export function kolArayuz(g, dt, bagli) {
   }
   if (tus) { if (g.yemle) tus.sil(); if (g.dumen || g.menu) klavyeKapat(); }
   else if (g.dumen || g.menu) { // ○ / △: geri dön
-    const geri = [...p.querySelectorAll('button')].find((b) => /Ava dön|^Vazgeç|Tek başıma|^Kapat/.test(b.textContent));
+    const geri = [...p.querySelectorAll('button')].find((b) => !b.disabled && (/Ava dön|^Vazgeç|Tek başıma|^Kapat/.test(b.textContent) || b.dataset.k === 'tamam'));
     geri?.click();
   }
   Object.assign(g, SIFIR, { git: [0, 0] });

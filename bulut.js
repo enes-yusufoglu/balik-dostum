@@ -163,7 +163,7 @@ const yakinda = () => { if (!yakin) yakin = setTimeout(() => { yakin = 0; calis(
 const sirada = () => { if (!kayit.id) return 0; const g = new Set(izOku(kayit.id).g); return kayit.hepsi().filter((b) => !g.has(b[0])).length; };
 
 if (acik) {
-  kayit.dinle(() => { if (kayit.var && !kayit.uye?.gecmez && (sirada() || izOku(kayit.id).kisa !== kayit.kisa || (kayit.eski.gor && izOku(kayit.id).eski !== JSON.stringify(kayit.eski)))) yakinda(); });
+  kayit.dinle(() => { if (kayit.var && !kayit.uye?.gecmez && (sirada() || izOku(kayit.id).kisa !== kayit.kisa || ((kayit.eski.gor || kayit.eski.para) && izOku(kayit.id).eski !== JSON.stringify(kayit.eski)))) yakinda(); });
   addEventListener('online', () => { bekle = 0; calis(); });
   addEventListener('visibilitychange', () => { if (document.hidden ? sirada() : zaman) { bekle = 0; calis(); } }); // oyuna dönünce uzun beklemeden yeniden bakılır
   setInterval(() => { if (!document.hidden && !zaman) calis(); }, 300000); // öbür cihazda tutulanlar

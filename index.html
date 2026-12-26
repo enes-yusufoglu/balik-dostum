@@ -137,7 +137,8 @@
   @media (max-width: 1100px) { #orta { top: 70px; width: 40vw; } #tuslar { display: none; } }
   @media (max-height: 640px) { #tuslar { display: none; } }
   /* tam ekran pencere açıkken oyun göstergeleri görünmez */
-  body.perde :is(#sol, #skor, #ust, #orta, #bulucu, #etiket, #tuslar, #mucadele, #guc, #yemPanel) { visibility: hidden; }
+  body.kiyi :is(#harita, #takim, #bulucu, #ham, #guc, .yemle, .dumen, .demir) { display: none !important; }
+  body.perde :is(#sol, #skor, #ust, #kasa, #orta, #bulucu, #etiket, #tuslar, #mucadele, #guc, #yemPanel) { visibility: hidden; }
 </style>
 <style>
   #acilis { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 20px 12vh; box-sizing: border-box; text-align: center; background: #0b2130 url(kapak.webp) 30% 50%/cover no-repeat; font: 600 16px/1.45 system-ui; }
@@ -187,7 +188,7 @@
 <div id="etiket" hidden></div>
 <div id="guc" hidden><div class="gBas"><b>Atış gücü</b><span>dolunca bırak</span></div><div class="cubuk"><div id="gucDolu"></div></div></div>
 <div id="mucadele" hidden><div class="gBas"><b id="mesafe"></b><span id="gerilimYazi"></span></div><div class="gSat"><i class="sim" style="--x:1;--y:1"></i><div id="gerilimCubuk"><div id="ibre"></div></div></div><div class="gSat"><i class="sim" style="--x:4;--y:0"></i><div class="cubuk"><div id="dinc"></div></div></div></div>
-<div id="kart" hidden><canvas id="kartResim" width="480" height="240"></canvas><div id="kartOzet"><div id="kartAd"></div><div id="kartOlcu"></div><div id="kartNot"></div></div><div id="kartBilgi" class="bilgi"></div><div id="kartDugme"><button id="kartFoto">Fotoğraf</button><button id="kartDevam">Devam</button></div></div>
+<div id="kart" hidden><canvas id="kartResim" width="480" height="240"></canvas><div id="kartOzet"><div id="kartAd"></div><div id="kartOlcu"></div><div id="kartDeger"></div><div id="kartNot"></div></div><div id="kartBilgi" class="bilgi"></div><div id="kartDugme"><button id="kartFoto">Fotoğraf</button><button id="kartDevam">Devam</button></div></div>
 <div id="kova" hidden></div>
 <div id="yemPanel" hidden><div id="yemListe"></div><div id="yemAlt"><button id="yemBoy"></button><div id="yemNot"></div></div></div>
 <div id="ham"></div>

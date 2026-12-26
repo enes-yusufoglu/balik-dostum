@@ -90,6 +90,7 @@ export function ayarlarKur(o) {
       sec('Boşluk hassasiyeti', [[0, 'Az'], [1, 'Orta'], [2, 'Çok']], () => ayar.boslukHassas ?? 1, (v) => { ayar.boslukHassas = v; sakla(); }, 1, 'Misina boşluğunun vuruşu ne kadar zayıflattığı.'),
       kay('Kamış hassasiyeti', 'hassas', 0.5, 2, 0.05, 1, 'Kolu ne kadar oynatınca kamış ne kadar gitsin.'),
       kay('Çubukla bakış hızı', 'bakHiz', 0.4, 2, 0.1, 1),
+      kay('Teknenin gaz hassasiyeti', 'gazHas', 0.5, 2, 0.1, 1, 'Artırınca tekne gaza daha çabuk uyar. Hız kademesi dümendeyken değişir.'),
       kay('Jiroskopla bakış', 'jiroGuc', 0, 2, 0.1, 1, 'Kolu sağa sola çevirince görüşün dönmesi. 0: kapalı.'),
       sec('Sağ-sol yönü', [[1, 'Düz'], [-1, 'Ters']], () => ayar.gyIsaret, (v) => { ayar.gyIsaret = v; sakla(); }, 1, 'Kolu çevirince görüş ters dönüyorsa değiştir.'),
       sec('Yukarı-aşağı bakış', [[0, 'Düz'], [1, 'Ters']], () => ayar.bakTers ?? 0, (v) => { ayar.bakTers = v; sakla(); }, 0),

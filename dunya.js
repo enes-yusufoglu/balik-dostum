@@ -9,6 +9,7 @@ import { yemKutusuKur } from './yemkutusu.js';
 import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
+import { kiyiKur, iskeleEngeli, karaYuksek } from './iskele.js';
 import { oyunSaati, oyunGunu } from './saat.js';
 import { MERALAR } from './turler.js';
 import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur, sicramaKur } from './deniz.js';
@@ -628,6 +629,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   };
 
   const zerreN = 260, zerre = new Float32Array(zerreN * 3);
+  const kiyi = kiyiKur({ sahne, ada, isikNoktalari, sadelestir });
   let cevre = null, cevreId = null, cevreAda = 0, sonYer = { x: 0, z: 0, h: 0 };
   function cevreKur(id) {
     cevreId = id; cevreAda = grafik.d.ada;
@@ -637,6 +639,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     }
     cevre = cevreYap(id); birlestir(cevre);
     if (grafik.d.ada > 0.4) cevre.traverse((n) => { if (n.isMesh && n.material.isMeshLambertMaterial) yamacDokusu(n.material); });
+    cevre.userData.engel.push(...iskeleEngeli(id)); kiyi.mera(id);
     sahne.add(cevre); if (cevre.userData.lamba) cevre.userData.lamba.visible = vakit === 'gece';
     sadelestir(cevre);
     kaydir(sonYer);
@@ -658,6 +661,12 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
       n.userData.asil = asil; n.material = asil.userData.sade;
     });
   }
+  // gölge alanı dardır: karada yürüyenin çevresine taşınır
+  const golgeM = { x: 0, z: 0 }, isikYon = new THREE.Vector3(0, 100, 0); sahne.add(isik.target);
+  function golgeYer(x, z, zorla) {
+    if (!zorla && Math.hypot(x - golgeM.x, z - golgeM.z) < 1.5) return;
+    golgeM.x = x; golgeM.z = z; isik.target.position.set(x, 0, z); isik.position.copy(isikYon).add(isik.target.position); if (!zorla) cizici.shadowMap.needsUpdate = true;
+  }
   // tekne (kamera) hep ortada kalır ve dönmez: dünya, güneş ve bulutlar ters yöne kayıp döner
   function kaydir(t) {
     // suyun üstündeki halka, damla ve köpük taneleri dünyada yerinde kalır
@@ -669,9 +678,9 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     }
     sonYer = { x: t.x, z: t.z, h: t.h }; yerAl(t); suU.tkn.value.set(t.x, t.z, t.h);
     const [x, z] = don(-t.x, -t.z, -t.h);
-    cevre.position.set(x, 0, z); cevre.rotation.y = -t.h;
+    cevre.position.set(x, 0, z); cevre.rotation.y = -t.h; kiyi.kaydir(t);
     const [gx, gz] = don(gunes.x, gunes.z, -t.h);
-    isik.position.set(gx, gunes.y, gz).multiplyScalar(100);
+    isikYon.set(gx, gunes.y, gz).multiplyScalar(100); golgeYer(golgeM.x, golgeM.z, true);
     su.material.uniforms.sunDirection.value.set(gx, gunes.y, gz);
     gok.rotation.y = -t.h; sahne.environmentRotation.y = -t.h; // güneş ve bulut birlikte döner
   }
@@ -742,7 +751,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     if (golgeNo % 30 === 1 && grafik.d.sadeMalzeme) sadelestir(tekne); // sonradan yüklenen model de sadeleşir
     // yeni gelen parçalar görüş dışındayken bir kez çizilir: ilk dönüşte takılma olmasın
     if (golgeNo % 30 === 0) tekne.traverse((n) => { if (!n.isMesh) return; if (!n.userData.isindi) { n.userData.isindi = 1; n.userData.kes = n.frustumCulled; n.frustumCulled = false; } else if (n.userData.isindi === 1) { n.userData.isindi = 2; n.frustumCulled = n.userData.kes; } });
-    koltukCiz(tekne); tekne.userData.bayrak?.(t); if (golgeNo % grafik.d.insanKare === 0) insanlar.guncelle(t);
+    koltukCiz(tekne); tekne.userData.bayrak?.(t); if (golgeNo % grafik.d.insanKare === 0) { insanlar.guncelle(t); kiyi.guncelle(t); }
     if ((martiBak -= dt) < 0) { martiBak = 3; const n = martiKalabalik(); martiSayi += Math.sign(n - martiSayi); } // birer birer gelir, birer birer gider
     martilar.forEach((k, i) => {
       const kal = i < martiSayi;
@@ -803,6 +812,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     if (V.disk) { disk.material.color.setHex(V.disk); disk.position.copy(gunes).multiplyScalar(3200); disk.scale.setScalar(g ? 62 : 88); disk.lookAt(0, 0, 0); disk.rotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), gunes.clone().negate())); }
     sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
     if (cevre) cevre.userData.lamba && (cevre.userData.lamba.visible = g);
+    kiyi.vakit(g);
     cizici.shadowMap.needsUpdate = true;
   }
   let vakitNo = 0;
@@ -828,12 +838,12 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     isik.castShadow = d.golge > 0;
     if (d.golge && isik.shadow.mapSize.x !== d.golge) { isik.shadow.mapSize.setScalar(d.golge); isik.shadow.map?.dispose(); isik.shadow.map = null; }
     cizici.shadowMap.needsUpdate = true;
-    sadelestir(tekne); vakitBoya();
+    sadelestir(tekne); sadelestir(kiyi.kok); vakitBoya();
     if (cevre) { if (cevreAda !== d.ada) cevreKur(cevreId); else sadelestir(cevre); }
     su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.seviye > 2 ? 512 : 256);
     martilar.forEach((k, i) => { if (i >= d.marti) k.kus.visible = false; }); martiSayi = Math.min(martiSayi, d.marti); martiBak = 0;
     zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = d.zerre > 0;
   }
   grafikUygula();
-  return { konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }

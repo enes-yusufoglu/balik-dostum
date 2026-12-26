@@ -136,10 +136,13 @@ export const kayit = {
     const e = eskiBilgi(etkin), defter = { ...e.defter };
     for (const [k, v] of Object.entries(g.defter ?? {})) defter[k] = Math.max(Number(defter[k]) || 0, Number(v) || 0);
     const gor = (Number(g.gor?.z) || 0) > (Number(e.gor?.z) || 0) ? g.gor : e.gor; // görünüş: en son değiştirilen
-    const eski = { ...g, ...e, ...(gor && { gor }), defter, rekor: Math.max(Number(e.rekor) || 0, Number(g.rekor) || 0) };
+    // para defteri: en çok işlem görmüş olan (para.js okur)
+    const para = (Number(g.para?.n) || 0) > (Number(e.para?.n) || 0) ? g.para : e.para;
+    const eski = { ...g, ...e, ...(gor && { gor }), ...(para && { para }), defter, rekor: Math.max(Number(e.rekor) || 0, Number(g.rekor) || 0) };
     if (JSON.stringify(eski) !== JSON.stringify(e)) { hesapYaz(etkin, { eski }); degisti(); }
   },
   gorunumYaz(k) { if (etkin) { hesapYaz(etkin, { eski: { ...eskiBilgi(etkin), gor: { k, z: Date.now() } } }); degisti(); } },
+  paraYaz(p) { if (etkin) { hesapYaz(etkin, { eski: { ...eskiBilgi(etkin), para: p } }); degisti(); } },
   get ad() { return hesap()?.ad ?? ''; },
   get uye() { return hesap()?.uye ?? null; },
   uyeYaz(degis, ad) { const h = hesap(); if (!h?.uye) return; const u = { ...h.uye, ...degis }; if (JSON.stringify(u) === JSON.stringify(h.uye) && (!ad || ad === h.ad)) return; hesapYaz(etkin, { uye: u, ...(ad && { ad }) }); koy('balik-ad', u.u); degisti(); },

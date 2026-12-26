@@ -30,7 +30,14 @@ export const YERLER = [-1.1, 0.7, 2.5, 4.3, 6.1].flatMap((z) => [-1, 1].map((yon
 export const basUstu = (z) => z < KAMARA.on;
 export const geciste = (x, z) => z < KAMARA.arka && !kamarada(x, z);
 // ayakta durulabilir mi: açık güverte, kapı, kamaranın içi, yan geçitler, baş (masa, tezgâh, sedir, dümen, ırgat engel)
+// kara: tekne iskeleye bağlıyken yürünen yer (iskele.js doldurur). Ölçüler bağlı teknenin eksenindedir.
+export const kara = { acik: false, alan: () => false, engel: [] };
+export const karada = (x, z) => x > 2.3 || z > 7.2;
+const rampa = (x) => { const u = Math.max(0, Math.min(1, (x - 1.4) / 0.62)); return u * 0.64; }; // basamak ve geçit tahtası
+// ayağın bastığı yer güverteden ne kadar yüksek ve teknenin sallantısı ne kadar geçiyor
+export const zemin = (x, z) => (!kara.acik ? [0, 1] : z > 7.2 || x > 3.2 ? [0.6, 0] : x > 1.4 && Math.abs(z - 2.5) < 0.42 ? [x > 2.02 ? 0.64 - Math.max(0, x - 2.02) * 0.033 : rampa(x), Math.max(0, Math.min(1, (3.2 - x) / 1.2))] : [0, 1]);
 export const basilir = (x, z) => {
+  if (kara.acik && kara.alan(x, z)) return true;
   const ax = Math.abs(x);
   if (z > KAMARA.arka + 0.2) return z < KIC - 0.3 && ax < genislik(z) - 0.3 && !(ax < MASA.en / 2 + 0.2 && Math.abs(z - MASA.z) < MASA.boy / 2 + 0.2);
   if (z < KAMARA.on - 0.15) return z > -8.3 && ax < genislik(z) - 0.22 && !(ax < 0.42 && z < -7.95);
@@ -49,6 +56,7 @@ const gomulu = ([a, b, w, h], x, z, pay) => (h ? Math.min(w + pay - Math.abs(x -
 export const tutulan = { no: -1 }; // sürüklenen sandalye taşıyana engel olmaz
 const dolu = (x, z, ex, ez) => {
   const girer = (e, pay) => { const y = gomulu(e, x, z, pay); return y > 0 && y > gomulu(e, ex, ez, pay) + 1e-9; };
+  if (kara.acik && kara.engel.some((e) => girer(e, GOVDE))) return true;
   return engeller.some((e) => girer(e, 0)) || ESYA.some((e) => girer(e, GOVDE)) || (z > KAMARA.arka + 0.3 && oyuncular.some((e) => girer(e, 0)))
     || sandalyeler.some((s, i) => i !== tutulan.no && girer([s.x, s.z, 0.24], GOVDE));
 };
@@ -88,7 +96,7 @@ export function adim(konum, yaw, sag, ileri, yol) {
     const ca = Math.cos(a) * Math.cos(a * yon), sa = Math.cos(a) * Math.sin(a * yon), x = konum.x + dx * ca - dz * sa, z = konum.z + dx * sa + dz * ca;
     if (olur(x, z)) { konum.x = x; konum.z = z; return; }
   }
-  if (konum.x === ilk[0] && konum.z === ilk[1] && Math.abs(dz) > Math.abs(dx) && konum.z < KAMARA.arka + 1 && Math.abs(konum.x) > (konum.z < KAMARA.on ? 0.05 : 0.6)) { // geçit ağzı: ortasına doğru kaydır
+  if (konum.x === ilk[0] && konum.z === ilk[1] && Math.abs(dz) > Math.abs(dx) && konum.z < KAMARA.arka + 1 && !karada(konum.x, konum.z) && Math.abs(konum.x) > (konum.z < KAMARA.on ? 0.05 : 0.6)) { // geçit ağzı: ortasına doğru kaydır
     const z = Math.max(KAMARA.on, Math.min(KAMARA.arka, konum.z + Math.sign(dz) * 0.3)), h = Math.sign(konum.x) * (dz < 0 && konum.z < KAMARA.on + 0.4 ? 0.6 : (kamaraYari(z) + genislik(z)) / 2), x = konum.x + Math.max(-k, Math.min(k, h - konum.x)) * 0.7;
     if (olur(x, konum.z)) konum.x = x;
   }

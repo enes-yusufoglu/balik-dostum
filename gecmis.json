@@ -1,5 +1,19 @@
 [
  {
+  "no": 125,
+  "surum": "3.0.0",
+  "an": "2026-12-26T20:22:46.009Z",
+  "notlar": [
+   "İskele açıldı: oyun kıyıda başlar, dümene geçip meraya gidersin, 1 dakikadan kısa sürer",
+   "Balık hali: tuttuğun balıkları satıp TL kazan, fiyat tür, boy ve tazeliğe göre değişir",
+   "Her balığın sağlık durumu var, zamanla düşer: taze sat",
+   "Dümende üç hız: yavaş, normal, hızlı (25 knot). Kolda ↑↓, klavyede Shift, telefonda Hız düğmesi",
+   "Ayarlar, Kontrol: teknenin gaz hassasiyeti",
+   "Yem kovan iskelede bedava dolar",
+   "Ekran daha sade: yazı yerine simge ve çubuklar"
+  ]
+ },
+ {
   "no": 124,
   "surum": "2.2.1",
   "an": "2026-12-26T19:13:55.464Z",

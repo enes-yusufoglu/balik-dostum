@@ -132,7 +132,7 @@ export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, 
         if (t < 0.25) { acik = true; sure = 12; imlec = secenekler().findIndex(([, k]) => k === tur); S.secim(); }
         else if (yol !== 'torba' && hak) firlat(menzil(t));
       } else if ((basim += dt) >= 0.25) {
-        if (!hak || kamarada(konum.x, konum.z)) { bildir(hak ? 'Kamaradan yem atılmaz, güverteye çık.' : 'Kova boş: takım menüsünden limana dönüp doldur ya da ufak balık doğra.', 4); basim = null; }
+        if (!hak || kamarada(konum.x, konum.z)) { bildir(hak ? 'Kamaradan yem atılmaz, güverteye çık.' : 'Kova boş: iskelede dolar ya da ufak balık doğra.', 4); basim = null; }
         else {
           const m = menzil(basim), f = bakisYonu(), hx = konum.x + f.x * m, hz = konum.z + f.z * m, ic = tekneIci(hx, hz), r = 0.3 + m * 0.075;
           halka.visible = true; halka.position.set(hx, ic ? 0.3 : dalga(hx, hz) + 0.05, hz); halka.scale.setScalar(r);

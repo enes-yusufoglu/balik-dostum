@@ -9,7 +9,7 @@ export function devamAl() {
 }
 
 const SONRA = 'balik-gunc-sonra', ERTELE = 30 * 60000; // "Sonra" denince yarım saat sormaz
-const PENCERE = ['menu', 'ayarlar', 'ayar', 'kova', 'kilavuz', 'avKaydi', 'yemPanel', 'yonetim', 'saatPen', 'oylama'];
+const PENCERE = ['menu', 'ayarlar', 'ayar', 'kova', 'kilavuz', 'avKaydi', 'yemPanel', 'yonetim', 'saatPen', 'oylama', 'halPen', 'seferOy'];
 
 export function guncelleKur({ mesgul, hazirlan, degisti = () => {} }) {
   let ertele = 0; try { ertele = Number(sessionStorage.getItem(SONRA)) || 0; } catch { /* gizli pencere */ }

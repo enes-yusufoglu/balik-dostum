@@ -193,6 +193,8 @@ export const tasma = (guc) => {
   nota(1040, 700, 0.3, 0.05 * guc, 'sine', 0.1);
 };
 export const vinlama = (g) => nota(180 + g * 420, 170 + g * 430, 0.14, 0.012 + g * 0.02, 'triangle'); // gergin misina
+// satış: çekmece ve bozuk para
+export const para = () => { patla({ frekans: 900, son: 300, sure: 0.09, guc: 0.12 }); [1568, 2093, 2637].forEach((f, i) => nota(f, f * 0.995, 0.28, 0.05, 'triangle', 0.09 + i * 0.07)); };
 export const secim = () => nota(880, 660, 0.05, 0.03, 'square');
 export const deklansor = () => { nota(2600, 1500, 0.03, 0.04, 'square'); setTimeout(() => nota(1500, 900, 0.04, 0.035, 'square'), 70); };
 
