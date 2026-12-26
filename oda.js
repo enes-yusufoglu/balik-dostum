@@ -42,7 +42,7 @@ const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce
 // yerel denemede her sekme ayrı kişi olabilsin: ?kim=…
 const yerel = location.port === '8084', kimlik = (yerel && new URLSearchParams(location.search).get('kim'))
   || (() => { let k = localStorage.getItem('balik-kim'); if (!/^[a-z0-9]{6,12}$/.test(k ?? '')) { k = rastgele(); try { localStorage.setItem('balik-kim', k); } catch { /* yer yok */ } } return k; })();
-const KOK = yerel ? 'egebalik7/deneme/' : 'egebalik7/ozbek/';
+const KOK = yerel ? `egebalik7/deneme${(new URLSearchParams(location.search).get('kanal') ?? '').replace(/[^a-z0-9]/g, '')}/` : 'egebalik7/ozbek/'; // ?kanal=… yalnız yerelde: denemeyi başkasının odasından ayırır
 
 export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, olayGeldi, olanlar, bildir, sesDegisti, ayarlarAc, yeniSurum }) {
   const oturum = rastgele(); // her sayfa açılışında ayrı

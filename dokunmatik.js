@@ -2,6 +2,7 @@
 // Ekranda yalnız o an işe yarayan düğmeler durur (body[data-hal]); gerisi ☰ çekmecesinde.
 import { simge, cizim } from './simge.js';
 import { avKaydiAc } from './avkaydi.js';
+import { okunmaYaz } from './okunan.js';
 const dokunmatik = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('dokun');
 
 if (dokunmatik) {
@@ -55,6 +56,7 @@ if (dokunmatik) {
   body.dokun #ust>button:not(.sesDugme):not(#cekmeceAc){display:none}
   body.dokun #ust{top:var(--ust);right:var(--sag);gap:6px}
   body.dokun #ust button{width:42px;height:42px;min-height:0;padding:0;justify-content:center}
+  body.dokun #ust #cekmeceAc{position:relative} body.dokun #cekmeceAc .rozet{position:absolute;top:-5px;right:-5px;margin:0}
   body.dokun #ust .cizim{width:21px;height:21px}
   body.dokun #sol{top:var(--ust);left:var(--sol);gap:6px;max-width:46vw}
   body.dokun #skor{padding:3px 10px 3px 4px;font-size:12px;gap:1px 9px} body.dokun #skor b{font-size:14px} body.dokun #skor .sim{font-size:15px}
@@ -156,12 +158,14 @@ if (dokunmatik) {
   satir(cizim('sohbet'), 'Sohbet', () => document.getElementById('sohbetAc').click());
   satir(simge('simit'), 'Oda', () => [...document.getElementById('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click());
   satir(simge('disli'), 'Ayarlar', () => document.getElementById('ayarlarAc').click());
+  ic.lastChild.insertAdjacentHTML('beforeend', '<span class="rozet guncRozet" hidden></span>');
   satir(simge('dumen'), 'Dümen', () => kisa('KeyT'));
   satir(simge('capa'), 'Demir', () => kisa('KeyN'));
   if (document.documentElement.requestFullscreen) satir(cizim('tam'), 'Tam ekran', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); });
-  const ac = document.createElement('button'); ac.id = 'cekmeceAc'; ac.setAttribute('aria-label', 'Menü'); ac.innerHTML = cizim('menu');
+  const ac = document.createElement('button'); ac.id = 'cekmeceAc'; ac.setAttribute('aria-label', 'Menü'); ac.innerHTML = cizim('menu') + '<span class="rozet guncRozet" hidden></span>';
   ac.onclick = () => { cek.hidden = !cek.hidden; ac.blur(); };
   document.getElementById('ust').append(ac);
+  okunmaYaz(); // okunmamış güncelleme sayısı yeni düğmelerde de görünsün
 
   // telefon ekranı oyun sırasında kararmasın
   let kilit = null;

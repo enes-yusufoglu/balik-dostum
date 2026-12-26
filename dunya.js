@@ -7,12 +7,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { murettebat } from './insan.js';
 import { yemKutusuKur } from './yemkutusu.js';
 import { BAS, KIC, EN, MASA, DUMEN, SANDALYELER, KAMARA, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
-import { don, dunyaya } from './yon.js';
+import { don, dunyaya, tasiyici } from './yon.js';
+import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur } from './deniz.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const rastgele = (a, b) => a + Math.random() * (b - a);
-export const ruzgar = { g: 0.3 }; // 0 sakin .. 1 sert; oyun.js her karede ayarlar
-export const dalgaY = (x, z, t) => (Math.sin(x * 0.45 + t * 1.5) * 0.05 + Math.sin(z * 0.8 - t * 1.9) * 0.03) * (0.6 + ruzgar.g * 1.4);
+export { ruzgar, dalgaY } from './deniz.js';
 
 function dokulu(boy, ciz, tekrar = 1) {
   const t = document.createElement('canvas');
@@ -474,23 +474,6 @@ async function tekneModeli(tekne) {
   tekne.add(scene);
 }
 
-// su hattında köpük: gövdeyi izleyen, kendi kendine açılıp kapanan ince şerit
-function kopukYap() {
-  const N = 90, p = [], uv = [], idx = [];
-  const kes = (s) => genislikS(Math.max(0, Math.min(1, s))) * (0.68 / 1.48) ** (1 / (1.7 + Math.min(1, s / 0.4) * 2.3));
-  for (let i = 0; i <= N; i++) { // baştan sancak boyunca kıça, iskeleden geri
-    const u = i / N * 2, yon = u < 1 ? 1 : -1, s = u < 1 ? u : 2 - u, x = yon * kes(s), z = BAS + 0.5 + s * (KIC - BAS - 0.45), nx = yon, nz = s < 0.12 ? -0.8 : s > 0.985 ? 1 : 0;
-    p.push(x - nx * 0.1, 0.03, z, x + nx * 0.42, 0.03, z + nz * 0.4); uv.push(i / N * 34, 0, i / N * 34, 1);
-    if (i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-  const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 }, guc: { value: 0.4 } },
-    vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `varying vec2 u; uniform float t,guc; float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-      void main(){ float s=u.x*3.; float d=n(vec2(s*.35,t*.5)); float k=n(vec2(s*2.2+t*.2,u.y*7.-t*.5))*.6+n(vec2(s*6.,u.y*17.-t*.9))*.4; float a=smoothstep(.5,.75,k+(.35-u.y)*.5*guc+d*.18)*(1.-smoothstep(.35+d*.5,1.,u.y)); gl_FragColor=vec4(vec3(.8,.87,.9),a*(.25+guc*.6)); }` });
-  const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 1; return o;
-}
-
 export function dunyaKur(sahne, cizici) {
   const gunes = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(66), THREE.MathUtils.degToRad(238));
   const gokDoku = gokDokusu(gunes);
@@ -512,7 +495,7 @@ export function dunyaKur(sahne, cizici) {
   const gokIsik = new THREE.HemisphereLight(0xcfe6ff, 0x4a6a70, 1);
   sahne.add(isik, gokIsik);
 
-  const su = new Water(new THREE.CircleGeometry(2500, 96), {
+  const su = new Water(suAgi(), {
     textureWidth: 384, textureHeight: 384, waterNormals: suNormali(),
     sunDirection: gunes.clone(), sunColor: 0xfff2d8, waterColor: 0x0a5a86,
     distortionScale: 1.5, fog: true,
@@ -525,14 +508,19 @@ export function dunyaKur(sahne, cizici) {
     .replace('void main() {', 'uniform float duz;\nvoid main() {')
     .replace(/vec3 reflectionSample = vec3\([^;]*;/, (m) => m + ' if (duz > 0.5) reflectionSample = mix(vec3(0.62, 0.74, 0.86), vec3(0.16, 0.33, 0.62), clamp(reflect(-eyeDirection, surfaceNormal).y * 1.5, 0.0, 1.0));');
   su.material.uniforms.duz = { value: 0 };
+  const iz = izKur(cizici), serpinti = serpintiKur(sahne), suU = su.material.uniforms;
+  suBagla(su.material, iz.doku); su.frustumCulled = false;
   sahne.add(su);
-  const yansit = su.onBeforeRender;
+  const yansit = su.onBeforeRender, sonBak = [0, 0, 0];
   let kareNo = 0, ayna = null;
   const yansiBoy = () => { const n = grafik.d.yansima; if (ayna && n && ayna.width !== n) ayna.setSize(n, n); };
   su.onBeforeRender = (r, s, k) => {
     const { yansima, yansimaKare } = grafik.d;
     if (!yansima) { su.material.uniforms.eye.value.setFromMatrixPosition(k.matrixWorld); return; }
-    if (kareNo++ % yansimaKare) return;
+    // bakış hızlı dönerse eski yansıma ekranın kenarında çizgi bırakır: o karede yenilenir
+    const m = k.matrixWorld.elements, dondu = m[8] * sonBak[0] + m[9] * sonBak[1] + m[10] * sonBak[2] < 0.9985;
+    if (kareNo++ % yansimaKare && !dondu) return;
+    sonBak[0] = m[8]; sonBak[1] = m[9]; sonBak[2] = m[10];
     const asil = r.setRenderTarget;
     if (!ayna) r.setRenderTarget = function (h, ...a) { if (h && !ayna) { ayna = h; yansiBoy(); } return asil.call(r, h, ...a); }; // Water hedefini dışarı vermiyor
     tekne.visible = false; // tekne yansıması suda leke gibi görünüyor
@@ -541,6 +529,8 @@ export function dunyaKur(sahne, cizici) {
     tekne.visible = true;
   };
 
+  let damlalar = [], halkalar = [];
+  const zerreN = 260, zerre = new Float32Array(zerreN * 3);
   let cevre = null, cevreId = null, cevreAda = 0, sonYer = { x: 0, z: 0, h: 0 };
   function cevreKur(id) {
     cevreId = id; cevreAda = grafik.d.ada;
@@ -553,7 +543,7 @@ export function dunyaKur(sahne, cizici) {
     sadelestir(cevre);
     kaydir(sonYer);
   }
-  function meraSec(id) { sonYer = { x: 0, z: 0, h: 0 }; cevreKur(id); }
+  function meraSec(id) { sonYer = { x: 0, z: 0, h: 0 }; iz.sil(); cevreKur(id); }
   // hafif seviyelerde parlaklık ve gök yansıması hesaplanmaz; asıl malzeme saklanır, seviye yükselince geri gelir
   function sadelestir(kok) {
     const sade = grafik.d.sadeMalzeme;
@@ -569,9 +559,15 @@ export function dunyaKur(sahne, cizici) {
     });
   }
   // tekne (kamera) hep ortada kalır ve dönmez: dünya, güneş ve bulutlar ters yöne kayıp döner
-  let yon = 0;
   function kaydir(t) {
-    yon = t.h; sonYer = { x: t.x, z: t.z, h: t.h };
+    // suyun üstündeki halka, damla ve köpük taneleri dünyada yerinde kalır
+    const dX = t.x - sonYer.x, dZ = t.z - sonYer.z, dh = t.h - sonYer.h;
+    if (Math.abs(dX) + Math.abs(dZ) < 15 && (dX || dZ || dh)) {
+      const f = tasiyici(sonYer, dX, dZ, dh);
+      for (const { m } of [...halkalar, ...damlalar]) [m.position.x, m.position.z] = f(m.position.x, m.position.z);
+      for (let i = 0; i < zerreN * 3; i += 3) [zerre[i], zerre[i + 2]] = f(zerre[i], zerre[i + 2]);
+    }
+    sonYer = { x: t.x, z: t.z, h: t.h }; yerAl(t); suU.tkn.value.set(t.x, t.z, t.h);
     const [x, z] = don(-t.x, -t.z, -t.h);
     cevre.position.set(x, 0, z); cevre.rotation.y = -t.h;
     const [gx, gz] = don(gunes.x, gunes.z, -t.h);
@@ -604,16 +600,14 @@ export function dunyaKur(sahne, cizici) {
   const model = tekneModeli(tekne).catch((h) => console.warn('tekne modeli yüklenemedi, eski tekne kullanılıyor', h));
   const yemKutusu = yemKutusuKur(tekne);
   const insanlar = murettebat(tekne, engeller, true);
-  const kopuk = kopukYap(); sahne.add(kopuk);
   sahne.add(tekne);
   // su damlaları ve halkalar
   const damlaGeo = new THREE.SphereGeometry(0.025, 6, 4);
   const damlaMat = new THREE.MeshBasicMaterial({ color: 0xdff1ff, transparent: true, opacity: 0.8 });
   const halkaGeo = new THREE.RingGeometry(0.85, 1, 40).rotateX(-Math.PI / 2);
-  let damlalar = [], halkalar = [];
   function halkaEkle(x, z, boy, omur = 2) {
     const m = new THREE.Mesh(halkaGeo, new THREE.MeshBasicMaterial({ color: 0xe8f4ff, transparent: true, depthWrite: false }));
-    m.position.set(x, 0.035, z);
+    m.position.set(x, 0.035, z); m.scale.setScalar(0.01);
     sahne.add(m);
     halkalar.push({ m, t: 0, omur, boy });
   }
@@ -628,33 +622,32 @@ export function dunyaKur(sahne, cizici) {
     for (let i = 0; i < 3; i++) halkaEkle(x, z, guc * (1 + i), 1.4 + i * 0.6);
   }
 
-  const zerreN = 260, zerre = new Float32Array(zerreN * 3);
-  for (let i = 0; i < zerreN; i++) zerre.set([rastgele(-20, 20), 0.03, rastgele(-30, 12)], i * 3);
+  for (let i = 0; i < zerreN; i++) zerre.set([rastgele(-22, 22), 0.03, rastgele(-22, 22)], i * 3);
   const zerreGeo = new THREE.BufferGeometry(); zerreGeo.setAttribute('position', new THREE.BufferAttribute(zerre, 3));
   const zerreler = new THREE.Points(zerreGeo, new THREE.PointsMaterial({ color: 0xdfeef2, size: 0.045, transparent: true, opacity: 0.55, depthWrite: false }));
   zerreler.frustumCulled = false; sahne.add(zerreler);
 
   function guncelle(dt, t, akinti = 0) {
-    su.material.uniforms.time.value += dt * (0.55 + akinti * 0.5);
-    for (let i = 0; i < zerreN; i++) {
-      let x = zerre[i * 3] + dt * (0.06 + akinti * 0.9);
-      const z = zerre[i * 3 + 2];
-      if (x > 20) x -= 40;
-      zerre[i * 3] = x;
-      zerre[i * 3 + 1] = Math.abs(x) < 2.2 && z > -6.2 && z < 5.1 ? -1 : 0.03 + Math.sin(t * 2 + i) * 0.012;
+    const [ax, az] = don(1, 0, -sonYer.h), surat = 0.03 + akinti * 0.4; // akıntı dünyada doğuya akar
+    suU.time.value += dt * (0.5 + ruzgar.g * 0.35); suU.dz.value = t; suU.kabar.value = deniz.g; suU.ruz.value = ruzgar.g;
+    suU.akT.value += dt * surat; suU.akG.value = Math.min(1, akinti * 1.6); suU.ayr.value = grafik.seviye > 1 ? 1 : 0;
+    iz.olc(dt, t); suU.tekHiz.value = Math.max(0, iz.hiz); suU.izGuc.value = iz.ciz(t); serpinti(dt, iz.hiz, grafik.seviye > 2 ? 1 : grafik.seviye / 3);
+    if (zerreler.visible) for (let i = 0; i < grafik.d.zerre; i++) {
+      let x = zerre[i * 3] + ax * surat * dt, z = zerre[i * 3 + 2] + az * surat * dt;
+      // görüş alanı dışına çıkan tane karşı kenardan girer
+      if (x > 22) x -= 44; else if (x < -22) x += 44;
+      if (z > 22) z -= 44; else if (z < -22) z += 44;
+      zerre[i * 3] = x; zerre[i * 3 + 2] = z;
+      zerre[i * 3 + 1] = Math.abs(x) < 2.3 && z > BAS && z < KIC ? -1 : dalgaY(x, z, t) + 0.02;
     }
     zerreGeo.attributes.position.needsUpdate = true;
-    const r = 0.45 + ruzgar.g * 1.5;
-    tekne.position.y = Math.sin(t * 1.5) * 0.04 * r;
-    tekne.rotation.z = (Math.sin(t * 0.9) * 0.024 + Math.sin(t * 0.37) * 0.012) * r;
-    tekne.rotation.x = Math.sin(t * 1.15) * 0.014 * r;
+    tekne.position.y = salinim.y; tekne.rotation.z = salinim.rz; tekne.rotation.x = salinim.rx;
     golgeNo++;
     if (grafik.d.golge && golgeNo % grafik.d.golgeKare === 0) cizici.shadowMap.needsUpdate = true;
     if (golgeNo % 30 === 1 && grafik.d.sadeMalzeme) sadelestir(tekne); // sonradan yüklenen model de sadeleşir
     // yeni gelen parçalar görüş dışındayken bir kez çizilir: ilk dönüşte takılma olmasın
     if (golgeNo % 30 === 0) tekne.traverse((n) => { if (!n.isMesh) return; if (!n.userData.isindi) { n.userData.isindi = 1; n.userData.kes = n.frustumCulled; n.frustumCulled = false; } else if (n.userData.isindi === 1) { n.userData.isindi = 2; n.frustumCulled = n.userData.kes; } });
     tekne.userData.bayrak?.(t); if (golgeNo % grafik.d.insanKare === 0) insanlar.guncelle(t);
-    kopuk.material.uniforms.t.value = t; kopuk.material.uniforms.guc.value = Math.min(1, 0.25 + ruzgar.g + Math.abs(akinti) * 0.4);
     martilar.forEach((k, i) => {
       const av = hedef && i < 8; // kaynama ya da yem varsa üstünde döner, sırayla dalar
       const a = t * k.hiz * (av ? 5 : 1) * (i % 3 ? 1 : -1) + k.faz;
@@ -690,13 +683,14 @@ export function dunyaKur(sahne, cizici) {
     damlalar = damlalar.filter((d) => {
       d.v.y -= 9.8 * dt;
       d.m.position.addScaledVector(d.v, dt);
-      if (d.m.position.y < 0) { sahne.remove(d.m); return false; }
+      if (d.m.position.y < dalgaY(d.m.position.x, d.m.position.z, t) - 0.05) { sahne.remove(d.m); return false; }
       return true;
     });
     halkalar = halkalar.filter((h) => {
       h.t += dt;
       const p = h.t / h.omur;
       h.m.scale.setScalar(0.08 + h.boy * p);
+      { const q = h.m.position, [ex, ez] = dalgaEgim(q.x, q.z, t); q.y = dalgaY(q.x, q.z, t) + 0.03; h.m.rotation.set(ez, 0, -ex); } // halka dalganın eğimine yatar
       h.m.material.opacity = 0.5 * (1 - p);
       if (p >= 1) { sahne.remove(h.m); h.m.material.dispose(); return false; }
       return true;
@@ -709,10 +703,10 @@ export function dunyaKur(sahne, cizici) {
     cizici.shadowMap.needsUpdate = true;
     sadelestir(tekne); gokIsik.intensity = d.sadeMalzeme ? 1.9 : 1;
     if (cevre) { if (cevreAda !== d.ada) cevreKur(cevreId); else sadelestir(cevre); }
-    su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0;
+    su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.seviye > 2 ? 512 : 256);
     martilar.forEach((k, i) => { k.kus.visible = i < d.marti; });
     zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = d.zerre > 0;
   }
   grafikUygula();
-  return { tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, yemKutusu };
+  return { sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, yemKutusu };
 }

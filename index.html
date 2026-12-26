@@ -35,6 +35,7 @@
   #harita.buyuk { width: min(360px, 44vh); height: min(360px, 44vh); }
   #ust { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; align-items: center; font-size: 13px; }
   #ust button { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 5px 13px; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--zemin); color: #eef6fa; font-weight: 600; }
+  .rozet[hidden] { display: none; }
   #ust button:hover { background: #1c4860; } #ust .sim { font-size: 15px; margin: -4px 0 -4px -5px; }
   #durum { color: var(--soluk); max-width: 170px; }
 
@@ -168,7 +169,7 @@
 })();
 </script>
 <div id="sol"><div id="skor"></div><div id="takim"></div><canvas id="harita" width="260" height="260"></canvas></div>
-<div id="ust"><span id="durum">Kol bağlı değil</span><button id="baglan">Kolu bağla</button><button id="menuAc"><i class="sim" style="--x:0;--y:1"></i>Takım</button><button id="ayarlarAc"><i class="sim" style="--x:5;--y:3"></i>Ayarlar</button></div>
+<div id="ust"><span id="durum">Kol bağlı değil</span><button id="baglan">Kolu bağla</button><button id="menuAc"><i class="sim" style="--x:0;--y:1"></i>Takım</button><button id="ayarlarAc"><i class="sim" style="--x:5;--y:3"></i>Ayarlar<span class="rozet guncRozet" hidden></span></button></div>
 <div id="orta"><div id="durumKart"><div id="baslik">Yükleniyor…</div><div id="alt"></div></div><div id="bildirim"></div></div>
 <div id="kareSay" hidden></div>
 <div id="etiket" hidden></div>

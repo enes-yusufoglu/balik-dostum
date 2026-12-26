@@ -1,0 +1,109 @@
+[
+ {
+  "no": 111,
+  "an": "2026-12-26T16:32:31.434Z",
+  "notlar": [
+   "Teknenin önüne yürüyebilirsin, pruvadan da olta atılır",
+   "Tekne dönerken deniz artık onunla birlikte dönmüyor",
+   "Dalga rüzgârla yavaş yavaş kabarır, tekne giderken arkasında köpük izi bırakır",
+   "İğne dibe değince sert vurmaz, hafif bir tık gelir",
+   "Büyük balık uygun takım ister: zayıf takımda misina kopabilir, kalamayı gevşet",
+   "Balık kaldırırken ya da kepçeden kaçabilir",
+   "Ayarlar'a Güncellemeler sayfası geldi: okumadıkların sarı durur"
+  ]
+ },
+ {
+  "no": 110,
+  "an": "2026-12-26T18:42:06+03:00",
+  "notlar": [
+   "Giriş artık bağlantı bir an kopsa da düşmüyor, yazdıkların silinmiyor",
+   "Oyun açılmazsa kendisi yeniden dener, olmazsa ne yapacağını yazar",
+   "Cihazda yer dolsa da tuttuğun balıklar kaybolmaz"
+  ]
+ },
+ {
+  "no": 109,
+  "an": "2026-12-26T18:22:16+03:00",
+  "notlar": [
+   "Artık herkesin kullanıcı adı ve 6 haneli kendi şifresi var; adını ve ilk şifreni yönetici verir",
+   "Ayarlar'a Profil geldi: adını ve şifreni değiştir, eski kaydını getir",
+   "Eski balıkların kaybolmaz, ilk girişte hesabına eklenir"
+  ]
+ },
+ {
+  "no": 108,
+  "an": "2026-12-26T18:00:51+03:00",
+  "notlar": [
+   "Tuttuğun balıklar artık bulutta da saklanıyor: başka cihazda aynı ad ve PIN'le geri gelir",
+   "Güncelleme zorlamaz: ekranda küçük bir hatırlatma çıkar, istediğin zaman basarsın"
+  ]
+ },
+ {
+  "no": 107,
+  "an": "2026-12-26T17:30:30+03:00",
+  "notlar": [
+   "Ayarlar > Oyun: telefona ve bilgisayara uygulama olarak yükle",
+   "iPhone için ana ekrana ekleme anlatımı",
+   "Kişi listesi: adları yönetici ekleyebilir"
+  ]
+ },
+ {
+  "no": 106,
+  "an": "2026-12-26T17:21:58+03:00",
+  "notlar": [
+   "Sohbet: herkese ya da tek kişiye yaz (Y tuşu)",
+   "Durumunu seç: Meşgulüm, Avlanıyorum, Bilgisayar başında değilim",
+   "Oyun artık yeni sürüme kendiliğinden geçer",
+   "Yem tepsisi masanın üstüne oturdu"
+  ]
+ },
+ {
+  "no": 105,
+  "an": "2026-12-26T17:06:56+03:00",
+  "notlar": [
+   "Adını ve PIN'ini bir kez yaz: balıkların kaydedilir",
+   "Yeni skor paneli: Sade, Tam ya da Gizli (J tuşu)",
+   "Balıklarım: türlerin, en büyükleri ve son avların",
+   "Göz yüksekliği gerçek boya çıktı, yem masası alçaldı",
+   "Kepçeyle alınca balığı güvertede görürsün"
+  ]
+ },
+ {
+  "no": 104,
+  "an": "2026-12-26T16:28:07+03:00",
+  "notlar": [
+   "Telefonda yalnız o an gereken düğmeler görünür, gerisi ☰ içinde",
+   "Menü, kova, yem, balık kartı ve ayarlar telefona göre düzenlendi",
+   "Yeni giriş ekranı ve simgeler",
+   "Kovayı ○ ile kapatınca artık dümene geçmez"
+  ]
+ },
+ {
+  "no": 103,
+  "an": "2026-12-26T15:59:06+03:00",
+  "notlar": [
+   "Makara ve kalama sesi hafifledi, başkalarınınki uzaktan ince geliyor",
+   "Arkadaşlarının oltası, misinası ve tuttuğu balık görünüyor",
+   "Oyuncuların kılıkları yenilendi",
+   "Balık yanaşınca seç: kepçeyle al ya da kamışla kaldır"
+  ]
+ },
+ {
+  "no": 102,
+  "an": "2026-12-26T15:45:44+03:00",
+  "notlar": [
+   "Sayfayı yenileyince teknede kalırsın, kovan ve yerin durur",
+   "Kim ne yaparsa yapsın diğerleri oyunda kalır"
+  ]
+ },
+ {
+  "no": 101,
+  "an": "2026-12-26T15:35:04+03:00",
+  "notlar": [
+   "Tek ve sürekli açık oda: yönetici yok, herkes eşit",
+   "Güncelleme kutusu: yenileyince kaldığın yerden devam",
+   "Bölümlü ve ayrıntılı ayarlar, mikrofon ayarları",
+   "Atılan yem yavaşça batar, bir kısmı dipte birikir"
+  ]
+ }
+]

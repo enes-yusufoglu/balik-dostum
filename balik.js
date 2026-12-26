@@ -1,6 +1,6 @@
 // Balıklar: türe özgü modeller, derinlikte gezinme, yemleme, sıçrama ve kaynama.
 import * as THREE from 'three';
-import { ruzgar } from './dunya.js';
+import { ruzgar, suY } from './deniz.js';
 import { TURLER, MERALAR, KOVA, noktaBul, derinlikAl } from './turler.js';
 import { don, dunyaya, yerele, tasiyici } from './yon.js';
 
@@ -13,6 +13,8 @@ for (const [kimlik, t] of Object.entries(TURLER)) t.kimlik = kimlik;
 const rastgele = (a, b) => a + Math.random() * (b - a);
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 const boyOrani = (us = 2.8) => (Math.random() < 0.008 ? 0.75 + Math.random() * 0.25 : Math.random() ** us * 0.82);
+// yüzeydeki balık dalgayla kalkıp iner, derindeki etkilenmez; güvertedeki tekneyle oynar (ekY oyundan gelir)
+const yuzeyPayi = (b) => b.ekY ?? (b.y < 0.1 ? suY(b.x, b.z) * Math.exp(Math.min(0, b.y) * 0.8) : 0);
 export function agirlikliSec(liste, agirlik) {
   let r = Math.random() * liste.reduce((t, x) => t + agirlik(x), 0);
   return liste.find((x) => (r -= agirlik(x)) <= 0) ?? liste[0];
@@ -560,7 +562,7 @@ export function balikDunyasi(sahne, dunya) {
       if (!b.model) continue;
       b.model.visible = -b.y < gorus || b.mesgul === 'elde';
       if (b.model.visible) {
-        b.model.position.set(b.x, b.y, b.z);
+        b.model.position.set(b.x, b.y + yuzeyPayi(b), b.z);
         b.model.rotation.y = b.aci;
         b.model.userData.yuz(b.faz, b.mesgul === 'elde' ? b.cirpinma ?? 0 : sinirla(0.35 + b.hiz / b.olcek * 0.3, 0.35, 1.2));
         suGorunumu(b, gorus, dt);
@@ -579,7 +581,7 @@ export function balikDunyasi(sahne, dunya) {
       const p = b.zipla / 0.8;
       b.y = Math.sin(Math.min(1, p) * Math.PI) * 0.7 - 0.15;
       b.model.visible = true;
-      b.model.position.set(b.x, b.y, b.z);
+      b.model.position.set(b.x, b.y + yuzeyPayi(b), b.z);
       b.model.rotation.set(0, b.aci, (0.5 - p) * 1.7);
       suGorunumu(b, gorus, dt);
       if (p >= 1) { b.zipla = 0; b.y = -0.3; b.model.rotation.z = 0; b.model.visible = false; dunya.sicrat(b.x, b.z, 0.4); }

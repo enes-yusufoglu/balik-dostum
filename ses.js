@@ -146,9 +146,9 @@ export const tel = (acik) => {
 // serbest inişte makaradan akan misinanın hışırtısı
 export const akis = () => patla({ frekans: r(5200, 6500), sure: 0.09, guc: 0.025, q: 3, atak: 0.03 });
 // kurşun dibe: su altından gelen "tık"; kayada sert, eriştede boğuk
-export const dip = (tur) => {
-  nota(tur === 'kaya' ? 520 : tur === 'ot' ? 170 : 280, 90, 0.09, tur === 'ot' ? 0.14 : 0.28, 'triangle');
-  patla({ frekans: tur === 'kaya' ? 3000 : tur === 'ot' ? 350 : 1100, sure: 0.03, guc: tur === 'ot' ? 0.15 : 0.4, q: 4, atak: 0.001 });
+export const dip = (tur, k = 1) => {
+  nota(tur === 'kaya' ? 430 : tur === 'ot' ? 160 : 240, 110, 0.07, (tur === 'ot' ? 0.07 : 0.1) * k, 'sine');
+  patla({ frekans: tur === 'kaya' ? 2200 : tur === 'ot' ? 350 : 900, sure: 0.03, guc: (tur === 'kaya' ? 0.14 : 0.09) * k, q: 3, atak: 0.004 });
 };
 export const guverte = () => { nota(150, 55, 0.16, 0.4, 'triangle'); patla({ frekans: 700, son: 200, sure: 0.12, guc: 0.3, q: 2 }); };
 // kalama düğmesi: tek diş, sertleştikçe tizleşir
