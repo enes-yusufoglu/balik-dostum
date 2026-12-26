@@ -82,6 +82,7 @@ export const kol = {
       r1: !!(b(8) & 0x02),
       l1: !!(b(8) & 0x01),
       l3: !!(b(8) & 0x40),
+      r3: !!(b(8) & 0x80),
       // ham değerler: jiroskop ≈16.4 birim = 1°/sn, ivme 8192 = 1g
       gx: s(15) / 16.4, gy: s(17) / 16.4, gz: s(19) / 16.4,
       ax: s(21) / 8192, ay: s(23) / 8192, az: s(25) / 8192,

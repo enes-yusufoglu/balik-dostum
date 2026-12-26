@@ -16,8 +16,15 @@ export const GOZ = 1.88; // güverte 0,22 + göz 1,66 m
 export const KAMARA = { on: -6.5, arka: -3.2, en: 1.25, burun: 1, kapi: 0.5 };
 export const kamaraYari = (z) => KAMARA.en * Math.max(0, 1 - (1 - Math.max(0, Math.min(1, (z - KAMARA.on) / KAMARA.burun))) ** 2.4) ** (1 / 2.4);
 export const kamarada = (x, z) => z > KAMARA.on && z < KAMARA.arka && Math.abs(x) < kamaraYari(z);
-// küpeşte boyunca 10 sandalye
-export const SANDALYELER = [2, 2.95, 3.9, 4.85, 5.8].flatMap((z) => [-1, 1].map((yon) => [yon * (genislik(z) - 0.45), z]));
+// 10 plastik sandalye: oturulur, sürüklenir; yerleri odada ortaktır. y: yüzünün döndüğü yön (0 = baş, -π/2 = sancak)
+// aralarında 1,8 m var; araya küpeşteye gelinir. İkisi (7 ve 8) içeri bakar: yalnızken misafirler oturur
+export const SANDALYE_YER = [-2, -0.2, 1.6, 3.4, 5.2].flatMap((z, i) => [-1, 1].map((yon) => {
+  const ic = (i === 3 && yon > 0) || (i === 4 && yon < 0);
+  return { x: yon * (genislik(z) - (ic ? 0.45 : 0.95)), z, y: ic ? yon * Math.PI / 2 : -yon * Math.PI / 2 };
+}));
+export const sandalyeler = SANDALYE_YER.map((s) => ({ ...s }));
+// tekneye binenlerin durduğu yerler: sandalyelerin arasında, küpeşte dibi
+export const YERLER = [-1.1, 0.7, 2.5, 4.3, 6.1].flatMap((z) => [-1, 1].map((yon) => [yon * (genislik(z) - 0.45), z]));
 
 // kamaranın iki yanındaki dar geçit ve baş güvertesi
 export const basUstu = (z) => z < KAMARA.on;
@@ -34,7 +41,34 @@ export const basilir = (x, z) => {
 
 // güvertedeki insanlar [x, z, yarıçap]: içlerinden geçilmez, ama yanlarından her zaman uzaklaşılır
 export const engeller = [];
-const dolu = (x, z, ex, ez) => engeller.some(([a, b, r]) => { const y = Math.hypot(x - a, z - b); return y < r && y < Math.hypot(ex - a, ez - b); });
+export const oyuncular = []; // odadaki öbür oyuncular; dar yan geçitte engel sayılmazlar ki iki kişi birbirini kilitlemesin
+// yerinden oynamayan eşya: [x, z, yarı en, yarı boy] kutu ya da [x, z, yarıçap] yuvarlak
+export const ESYA = [[0.8, 6.425, 0.37, 0.3], [-0.95, 6.5, 0.33, 0.23], [-0.25, 6.5, 0.18], [0, -7.12, 0.2], [0.92, -2.88, 0.22]];
+const GOVDE = 0.2;
+const gomulu = ([a, b, w, h], x, z, pay) => (h ? Math.min(w + pay - Math.abs(x - a), h + pay - Math.abs(z - b)) : w + pay - Math.hypot(x - a, z - b));
+export const tutulan = { no: -1 }; // sürüklenen sandalye taşıyana engel olmaz
+const dolu = (x, z, ex, ez) => {
+  const girer = (e, pay) => { const y = gomulu(e, x, z, pay); return y > 0 && y > gomulu(e, ex, ez, pay) + 1e-9; };
+  return engeller.some((e) => girer(e, 0)) || ESYA.some((e) => girer(e, GOVDE)) || (z > KAMARA.arka + 0.3 && oyuncular.some((e) => girer(e, 0)))
+    || sandalyeler.some((s, i) => i !== tutulan.no && girer([s.x, s.z, 0.24], GOVDE));
+};
+// (x, z) noktasında r yarıçaplı bir şeye yer var mı: borda, masa, kamara, eşya, öbür sandalyeler, insanlar
+export function yerVar(x, z, r, haric = -1) {
+  if (z > KIC - 0.12 - r || z < -7.6 || Math.abs(x) > Math.min(genislik(z - r), genislik(z + r)) - 0.13 - r) return false;
+  if (Math.abs(x) < MASA.en / 2 + r && Math.abs(z - MASA.z) < MASA.boy / 2 + r) return false;
+  if (z > KAMARA.on - r && z < KAMARA.arka + r + 0.05 && Math.abs(x) < kamaraYari(Math.min(z + r, KAMARA.arka)) + r + 0.05) return false;
+  if (ESYA.some((e) => gomulu(e, x, z, r) > 0) || engeller.some(([a, b]) => Math.hypot(x - a, z - b) < r + 0.2) || oyuncular.some(([a, b]) => Math.hypot(x - a, z - b) < r + 0.16)) return false;
+  return !sandalyeler.some((s, i) => i !== haric && Math.hypot(s.x - x, s.z - z) < r + 0.24);
+}
+// sandalyeye oturunca dizlere de yer gerekir: sığmıyorsa sandalye biraz geri çekilir; hiç sığmıyorsa null
+export function oturusYeri(no, yaw) {
+  const s = sandalyeler[no], fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  for (const geri of [0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.5, 0.6]) {
+    const x = s.x - fx * geri, z = s.z - fz * geri;
+    if (yerVar(x, z, 0.24, no) && yerVar(x + fx * 0.48, z + fz * 0.48, 0.1, no)) return { x, z };
+  }
+  return null;
+}
 
 // bakış yönüne göre yürüyüş; bakış tekne eksenine yakınsa düz gider, çapraz kaymaz
 export function adim(konum, yaw, sag, ileri, yol) {

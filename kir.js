@@ -65,7 +65,7 @@ export function kirKur(tekne, martiYap) {
       martiSayac = 12;
       const k = T.kirinti.dizi.filter((n) => Math.hypot(n.x - oyuncu.x, n.z - oyuncu.z) > 2.6);
       if (k.length < 5) return;
-      const h = k[Math.floor(Math.random() * k.length)], yan = Math.sign(h.x) || 1, z = h.z < 1.5 ? h.z : 2.475 + Math.round((h.z - 2.475) / 0.95) * 0.95; // sandalyelerin arasına konar
+      const h = k[Math.floor(Math.random() * k.length)], yan = Math.sign(h.x) || 1, z = h.z < -1.5 ? h.z : 0.7 + Math.round((h.z - 0.7) / 1.8) * 1.8; // sandalyelerin arasına konar
       marti = { hal: 'gel', x: yan * (genislik(z) - 0.04), z, yan, t: 0, ye: 0 };
       kus.position.set(yan * 14, 7, h.z - 9); kus.visible = true;
     }

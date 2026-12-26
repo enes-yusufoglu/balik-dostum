@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import { grafik } from './grafik.js';
+import { sandalyeler } from './tekne.js';
+const OTURUS = -0.04; // kalça, oturağın ortasının biraz gerisinde
 import { tekParca } from './birlestir.js';
 
 const kaynak = {};
@@ -118,27 +120,29 @@ export async function insanYap(tip, golge = true) {
   let bakis = 0, hedef = 0, sonra = 0;
 
   // durus: 'ayakta' | 'olta' | 'cek' (balıkla mücadele) | 'goster' (balığı kaldırır) | 'kepce' | 'otur' | 'dumen' | 'tezgah'; yuru: 0..1, adim: faz; cevir: makine kolunun açısı
-  let egil = 0, cok = 0;
-  function poz(t, durus, yuru = 0, adim = 0, bak = null, alkis = 0, cevir = 0) {
+  let egil = 0, cok = 0, oturma = tip.oturur ? 1 : 0;
+  function poz(t, durus, yuru = 0, adim = 0, bak = null, alkis = 0, cevir = 0, ek = null) { // ek: { don: gövde dönüşü (oturarak olta), tasi: sandalye sürüklüyor }
     const n = Math.sin((t + faz) * 1.5), agir = Math.sin((t + faz) * 0.33);
-    const otur = durus === 'otur';
-    egil += ((durus === 'cek' ? 0.17 : durus === 'kepce' ? -0.3 : durus === 'goster' ? 0.07 : 0) - egil) * 0.1; cok += ((durus === 'cek' ? 1 : durus === 'kepce' ? 1.3 : 0) - cok) * 0.1;
-    p.kalca.position.y = -cok * 0.035 + (otur ? 0.6 : 0.95 - yuru * 0.02 * Math.abs(Math.sin(adim)));
+    const otur = durus === 'otur' || ek?.don !== undefined, ayri = durus === 'otur'; // ayri: elinde çay
+    if (otur) yuru = 0;
+    egil += ((durus === 'cek' ? 0.17 : durus === 'kepce' ? -0.3 : durus === 'goster' ? 0.07 : 0) - egil) * 0.1; cok += ((otur ? 0 : durus === 'cek' ? 1 : durus === 'kepce' ? 1.3 : 0) - cok) * 0.1; oturma += ((otur ? 1 : 0) - oturma) * 0.12;
+    p.kalca.position.y = -cok * 0.035 + 0.95 - yuru * 0.02 * Math.abs(Math.sin(adim)) - oturma * (0.95 - 0.53 / tip.boy);
     p.kalca.position.x = otur || yuru > 0.2 ? 0 : agir * 0.018;
-    p.govde.rotation.set(egil + (otur ? 0.1 + n * 0.008 : (durus === 'tezgah' ? -0.2 : durus === 'olta' ? 0.05 : -0.03 * yuru) + n * 0.008), 0, otur ? 0 : -agir * 0.02 * (1 - yuru));
+    p.govde.rotation.set(egil * (otur ? 0.5 : 1) + (otur ? 0.1 + n * 0.008 : (durus === 'tezgah' ? -0.2 : durus === 'olta' ? 0.05 : -0.03 * yuru) + n * 0.008), otur ? ek?.don ?? 0 : 0, otur ? 0 : -agir * 0.02 * (1 - yuru));
     for (const [k, y] of [['S', 1], ['D', -1]]) {
       const a = adim + (y > 0 ? 0 : Math.PI), s = Math.sin(a);
-      p['uyluk' + k].rotation.set(otur ? 1.42 : yuru * s * 0.48 + cok * (y > 0 ? 0.42 : 0.02), 0, otur ? -y * 0.1 : 0);
-      p['diz' + k].rotation.x = otur ? -1.4 : -cok * (y > 0 ? 0.52 : 0.3) - yuru * (0.12 + 0.75 * Math.max(0, Math.cos(a))) - (1 - yuru) * Math.max(0, y * agir) * 0.1;
+      p['uyluk' + k].rotation.set(otur ? 1.42 * oturma : yuru * s * 0.48 + cok * (y > 0 ? 0.42 : 0.02), 0, otur ? -y * 0.13 * oturma : 0);
+      p['diz' + k].rotation.x = otur ? -1.36 * oturma : -cok * (y > 0 ? 0.52 : 0.3) - yuru * (0.12 + 0.75 * Math.max(0, Math.cos(a))) - (1 - yuru) * Math.max(0, y * agir) * 0.1;
       p['ayak' + k].rotation.x = otur ? 0 : yuru * 0.18 * s + cok * (y > 0 ? 0.1 : 0.28);
       const o = p['omuz' + k].rotation, d = p['dirsek' + k].rotation;
-      if (durus === 'cek' || (durus === 'olta' && cevir)) { // sağ el kamışta, sol el makinenin kolunu çevirir
+      if (ek?.tasi) { o.set(0.72, 0, y * 0.05); d.set(0.5 + n * 0.02, 0, y * 0.08); }
+      else if (durus === 'cek' || (durus === 'olta' && cevir)) { // sağ el kamışta, sol el makinenin kolunu çevirir
         const c = Math.cos(cevir) * 0.16, w = Math.sin(cevir) * 0.16, guc = durus === 'cek' ? 1 : 0;
         if (y > 0) { o.set(0.62 + w, 0, 0.14); d.set(1.0 + c, 0, 0.4); } else { o.set(0.5 + guc * 0.2 + n * 0.02, 0, -0.1); d.set(1.0 + guc * 0.25, 0, -0.22); }
       } else if (durus === 'goster') { if (y > 0) { o.set(1.35 + n * 0.03, 0, 0.12); d.set(0.62 + n * 0.03, 0, 0.1); } else { o.set(0.2, 0, -0.1); d.set(0.95, 0, -0.1); } }
       else if (durus === 'kepce') { if (y > 0) { o.set(1.05 + n * 0.03, 0, 0.05); d.set(0.3, 0, 0.05); } else { o.set(0.75, 0, -0.25); d.set(1.25, 0, -0.35); } }
       else if (durus === 'olta') { o.set((y > 0 ? 0.6 : 0.5) + n * 0.015, 0, y > 0 ? 0.16 : -0.1); d.set((y > 0 ? 0.95 : 1.0) + n * 0.02, 0, y > 0 ? 0.5 : -0.22); }
-      else if (otur) { o.set(0.5 + n * 0.01, 0, y * 0.06 * 0); d.set(y > 0 ? 0.75 : 1.05 + 0.5 * cay(t), 0, y * 0.25); }
+      else if (ayri) { o.set(0.5 + n * 0.01, 0, y * 0.06 * 0); d.set(y > 0 ? 0.75 : 1.05 + 0.5 * cay(t), 0, y * 0.25); }
       else if (durus === 'dumen') { o.set(y > 0 ? 0.85 : 0.1, 0, y > 0 ? 0.1 : 0.06); d.set(y > 0 ? 0.5 : 0.25, 0, y * 0.05); }
       else if (durus === 'tezgah') { o.set(0.55 + Math.sin(t * 1.7 + y) * 0.07, 0, y * 0.1); d.set(0.95 + Math.cos(t * 2.3 + y) * 0.08, 0, y * 0.35); }
       else { o.set(-yuru * s * 0.38, 0, -y * 0.07); d.set(0.12 + yuru * 0.25, 0, y * 0.05); }
@@ -172,8 +176,8 @@ export function murettebat(tekne, engeller, golge) {
   const KISI = [
     { tip: 'kaptan', x: 0.66, z: -5.32, yaw: 0.12, durus: 'dumen', r: 0.42 },
     { tip: 'tayfa', x: -0.54, z: -4.15, yaw: Math.PI / 2, durus: 'tezgah', r: 0.4 },
-    { tip: 'dede', x: 0, z: 4.85, yaw: Math.PI / 2, durus: 'otur', r: 0.5, koltuk: 1, misafir: true },
-    { tip: 'genc', x: 0, z: 3.9, yaw: -Math.PI / 2, durus: 'otur', r: 0.5, koltuk: -1, misafir: true },
+    { tip: 'dede', durus: 'otur', r: 0.5, koltuk: 7, misafir: true },
+    { tip: 'genc', durus: 'otur', r: 0.5, koltuk: 8, misafir: true },
     { tip: 'abla', x: -1.8, z: 0.7, yaw: Math.PI / 2, durus: 'olta', r: 0.5, misafir: true },
   ];
   const hepsi = [];
@@ -185,8 +189,8 @@ export function murettebat(tekne, engeller, golge) {
     if (!i || bu !== kurulu) return;
     const eski = hepsi.findIndex((e) => e.tip === k.tip); // yeni model hazır olunca eskisinin yerini alır
     if (eski >= 0) { const e = hepsi.splice(eski, 1)[0]; e.g.removeFromParent(); e.kamis?.removeFromParent(); e.ip?.removeFromParent(); }
-    const x = k.koltuk ? k.koltuk * 1.52 : k.x;
-    i.g.position.set(x, 0.2, k.z); i.g.rotation.y = k.yaw; i.g.visible = !(odada && k.misafir);
+    if (k.koltuk) { const s = sandalyeler[k.koltuk]; k.yaw = s.y; k.x = s.x - Math.sin(s.y) * OTURUS; k.z = s.z - Math.cos(s.y) * OTURUS; }
+    i.g.position.set(k.x, 0.2, k.z); i.g.rotation.y = k.yaw; i.g.visible = !(odada && k.misafir);
     tekne.add(i.g); hepsi.push({ ...i, ...k });
     if (k.durus === 'otur' && k.tip === 'dede') { // ince belli çay bardağı
       const c = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.02, 0.08, 12), new THREE.MeshPhysicalMaterial({ color: 0x9a2f0c, roughness: 0.1, transparent: true, opacity: 0.85 }));

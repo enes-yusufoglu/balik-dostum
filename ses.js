@@ -143,6 +143,11 @@ export const tel = (acik) => {
   nota(acik ? 1250 : 700, acik ? 900 : 420, 0.04, 0.12, 'square');
   if (!acik) patla({ frekans: 900, sure: 0.04, guc: 0.3, q: 5, atak: 0.001, gecikme: 0.05 });
 };
+// plastik sandalye: güvertede sürtünme, oturunca gıcırtı
+export const sandalye = (g) => {
+  patla({ frekans: r(520, 760), son: r(260, 380), sure: 0.09 + g * 0.12, guc: 0.1 + g * 0.22, q: 3, atak: 0.012 });
+  if (g > 0.3) nota(r(240, 300), r(150, 180), 0.09, 0.05 * g, 'triangle');
+};
 // serbest inişte makaradan akan misinanın hışırtısı
 export const akis = () => patla({ frekans: r(5200, 6500), sure: 0.09, guc: 0.025, q: 3, atak: 0.03 });
 // kurşun dibe: su altından gelen "tık"; kayada sert, eriştede boğuk

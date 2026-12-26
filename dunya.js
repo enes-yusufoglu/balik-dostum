@@ -6,7 +6,7 @@ import { Water } from 'three/addons/objects/Water.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { murettebat } from './insan.js';
 import { yemKutusuKur } from './yemkutusu.js';
-import { BAS, KIC, EN, MASA, DUMEN, SANDALYELER, KAMARA, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
+import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
 import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur } from './deniz.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -232,12 +232,11 @@ function tekneYap() {
   // beyaz plastik sandalyeler (hepsi tek çizimde)
   const plastik = new THREE.MeshStandardMaterial({ color: 0xf4f6f7, roughness: 0.45 });
   const parca = (geo, dx, y, dz) => {
-    const m = new THREE.InstancedMesh(geo, plastik, SANDALYELER.length), k = new THREE.Matrix4();
-    SANDALYELER.forEach(([x, z], i) => m.setMatrixAt(i, k.makeTranslation(x + (x < 0 ? dx : -dx), y, z + dz)));
-    m.frustumCulled = false; tekne.add(m);
+    const m = new THREE.InstancedMesh(geo.translate(dx, y - 0.2, dz), plastik, sandalyeler.length);
+    m.frustumCulled = false; tekne.add(m); (tekne.userData.koltuk ??= []).push(m);
   };
   parca(new THREE.BoxGeometry(0.42, 0.045, 0.42), 0, 0.55, 0);
-  parca(new THREE.BoxGeometry(0.045, 0.45, 0.42), 0.2, 0.8, 0);
+  parca(new THREE.BoxGeometry(0.42, 0.45, 0.045), 0, 0.8, 0.2);
   for (const [dx, dz] of [[-0.18, -0.18], [-0.18, 0.18], [0.18, -0.18], [0.18, 0.18]]) parca(new THREE.BoxGeometry(0.035, 0.34, 0.035), dx, 0.37, dz);
 
   // kıç: livar (balık kasası), buzluk, can simidi, halat, motor; başta çapa
@@ -499,6 +498,16 @@ function* gokDokusu(gunes, v) {
   return d;
 }
 
+// sandalyeler ortak dizideki yerlerinde çizilir; dizi değişmediyse iş yapılmaz
+const KM = new THREE.Matrix4();
+let koltukSon = '';
+function koltukCiz(tekne, zorla) {
+  let iz = ''; for (const s of sandalyeler) iz += (s.x * 200 | 0) + ',' + (s.z * 200 | 0) + ',' + (s.y * 100 | 0) + ';';
+  if (iz === koltukSon && !zorla) return;
+  koltukSon = iz;
+  for (const m of tekne.userData.koltuk ?? []) { sandalyeler.forEach((s, i) => m.setMatrixAt(i, KM.makeRotationY(s.y).setPosition(s.x, 0.2, s.z))); m.instanceMatrix.needsUpdate = true; }
+}
+
 // Blender teknesi: yüklenince kodla çizilen eski tekne kalkar. Yüklenemezse eskisi kalır, oyun durmaz.
 async function tekneModeli(tekne) {
   const eski = [...tekne.children], { scene } = await new GLTFLoader().loadAsync('./model/tekne.glb');
@@ -512,6 +521,7 @@ async function tekneModeli(tekne) {
     }
   };
   const guverte = dokulu(1024, damar(['#c9a47a', '#c29a6d', '#cfab82', '#bd9467', '#c7a075', '#d0ad86', '#c09769', '#caa57c'], 8, true), 1), cila = dokulu(512, damar(['#a9683a', '#a05f33'], 2, false), 2);
+  const koltuk = scene.getObjectByName('sandalye');
   scene.traverse((m) => {
     if (!m.isMesh) return;
     const a = m.material.name, k = m.material;
@@ -546,6 +556,7 @@ async function tekneModeli(tekne) {
   tekne.userData.bayrak = (t) => { const a = bg.attributes.position, g = 0.35 + ruzgar.g; for (let i = 0; i < a.count; i++) { const x = ilk[i * 3]; a.setXYZ(i, x * (0.97 - 0.05 * g), ilk[i * 3 + 1] - x * x * 0.12 / (0.4 + g), Math.sin(x * 9 - t * (5 + g * 5)) * 0.07 * x / 0.72); } a.needsUpdate = true; bg.computeVertexNormals(); };
   scene.add(bayrak);
   for (const e of eski) { tekne.remove(e); e.geometry?.dispose(); }
+  if (koltuk) { const m = new THREE.InstancedMesh(koltuk.geometry, koltuk.material, sandalyeler.length); koltuk.removeFromParent(); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); tekne.userData.koltuk = [m]; koltukCiz(tekne, true); }
   tekne.add(scene);
 }
 
@@ -740,7 +751,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     if (golgeNo % 30 === 1 && grafik.d.sadeMalzeme) sadelestir(tekne); // sonradan yüklenen model de sadeleşir
     // yeni gelen parçalar görüş dışındayken bir kez çizilir: ilk dönüşte takılma olmasın
     if (golgeNo % 30 === 0) tekne.traverse((n) => { if (!n.isMesh) return; if (!n.userData.isindi) { n.userData.isindi = 1; n.userData.kes = n.frustumCulled; n.frustumCulled = false; } else if (n.userData.isindi === 1) { n.userData.isindi = 2; n.frustumCulled = n.userData.kes; } });
-    tekne.userData.bayrak?.(t); if (golgeNo % grafik.d.insanKare === 0) insanlar.guncelle(t);
+    koltukCiz(tekne); tekne.userData.bayrak?.(t); if (golgeNo % grafik.d.insanKare === 0) insanlar.guncelle(t);
     martilar.forEach((k, i) => {
       const av = hedef && i < 8; // kaynama ya da yem varsa üstünde döner, sırayla dalar
       const a = t * k.hiz * (av ? 5 : 1) * (i % 3 ? 1 : -1) + k.faz;
