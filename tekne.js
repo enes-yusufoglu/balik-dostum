@@ -6,6 +6,8 @@ export const genislik = (z) => genislikS((z - BAS) / (KIC - BAS));
 export const tekneIci = (x, z) => z >= BAS && z <= KIC && Math.abs(x) < genislik(z);
 
 // yem masası: güvertenin ortasında, herkes buradan yem alır
+// küpeşte üst kotu: burna doğru yükselir (blender/tekne.py ust() ile aynı)
+export const kupeste = (z) => 0.8 + Math.max(0, 0.3 - (z - BAS) / (KIC - BAS)) ** 2 * 6;
 export const MASA = { z: 0.6, en: 0.7, boy: 1.5 };
 export const DUMEN = { z: -5.75, goz: -5.05 };
 // kapalı kamara: önde dümen, iskelede mutfak, sancakta oturma; kapısı kıça bakar

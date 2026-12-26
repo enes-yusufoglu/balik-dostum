@@ -18,7 +18,7 @@ import { ayarlarKur } from './ayarlar.js';
 import { guncelleKur, devamSakla, devamAl } from './guncelle.js';
 import { fotoDuzenle, fotoVer } from './foto.js';
 import { kolArayuz, arayuzAcik, klavyeAc } from './kolarayuz.js';
-import { tekneIci, adim, DUMEN, GOZ, MASA, kamarada, BAS, KIC, genislik, basUstu, geciste, basilir, KAMARA, kamaraYari } from './tekne.js';
+import { tekneIci, adim, DUMEN, GOZ, MASA, kamarada, BAS, KIC, genislik, basUstu, geciste, basilir, KAMARA, kamaraYari, kupeste } from './tekne.js';
 import { don, dunyaya } from './yon.js';
 import { grafik, SEVIYELER, COZUNURLUK } from './grafik.js';
 import { simge } from './simge.js';
@@ -673,7 +673,7 @@ function kalamaDegis(y) {
   bildir(`Kalama ${yuzde(kalamaAyari)} · ${kalamaAyari > 0.78 ? 'sert: misina kopabilir' : kalamaAyari < 0.55 ? 'gevşek: balık misina alır' : 'orta'}`, 1.4);
 }
 function yeniBekleme(ek = {}) { const dipTakimi = dipli(); gec('bekle', { P: null, ilgi: 0, sabir: rastgele(3, 7), balik: null, hatBoy: null, dalis: 0, gerilim: 0, derin: secim.takim === 'samandira' ? 0.5 : 0.1, bos: 0, sicratma: 0, uyarildi: false, dizi: null, egimOnce: null, birakBekle: dikeyAt(), harami: null, haramiTik: 0, acik: dipTakimi, L: null, yandan: false, ip: 0.1, bosluk: dipTakimi ? 0.01 : 0.03, dipte: false, takili: false, asil: 0, tik: 0, suruk: 0, dipSes: 0, egimOnce: null, ...ek }); }
-function kacti(mesaj) { yemGitti(); if (o.balik) balik.korkut(o.balik, rastgele(120, 240)); birak(); gec('hazir', { gerilim: 0, tepe: 0, dolum: 0, acik: false }); bildir(mesaj, 4.5); }
+function kacti(mesaj) { yemGitti(); if (o.balik) balik.korkut(o.balik, rastgele(120, 240)); birak(); gec('hazir', { gerilim: 0, tepe: 0, dolum: 0, acik: false, donSon: o.hal === 'kaldir' ? bakis.yaw : null }); bildir(mesaj, 4.5); }
 
 // balığın yeme ilgisi: tür iştahı × derinlik uyumu × takımdan çekinmemesi
 function istah(b) {
@@ -936,17 +936,18 @@ function govdeDon(hedefYaw, dt) {
   if (Math.abs(bakis.yaw - o.donSon) > 0.7 * dt + 0.002) { o.donSon = null; return; }
   const fark = hedefYaw - bakis.yaw, kisa = Math.atan2(Math.sin(fark), Math.cos(fark));
   bakis.yaw += sinirla(kisa * Math.min(1, dt * 7), -2.6 * dt, 2.6 * dt);
-  o.donSon = bakis.yaw;
+  o.donSon = o.hal === 'hazir' && Math.abs(kisa) < 0.02 ? null : bakis.yaw;
 }
 const baligaDon = (dt) => govdeDon(Math.atan2(konum.x - GUVERTE_YER.x, konum.z - GUVERTE_YER.z), dt);
 // Elle kaldırma: balık kamış ucundan misinayla asılı bir ağırlıktır. SAR misinayı kısaltır (en az 1 m),
 // kamış yukarı kaldırır, dönmek balığı tekneye taşır, güvertenin üstünde kamışı indirmek yatırır.
-const IP_ENAZ = 1, KUPESTE = 1.05;
+const IP_ENAZ = 1;
+const kamaraDibi = (z) => z - 1.6 < KAMARA.arka; // önümüzde kepçe dolaştıracak yer yok
 function guverteYeri() { // balığın konacağı yer: güvertede yanımız, başta ırgatın gerisi, yan geçitte arkamız
   const x = konum.x, z = konum.z, y = Math.sign(x || 1);
   if (basUstu(z)) return GUVERTE_YER.set(Math.abs(x) < 0.3 ? 0.55 * -y : 0, GUVERTE, -7.5);
   if (geciste(x, z)) { const zz = Math.min(z + 0.8, KAMARA.arka - 0.2); return GUVERTE_YER.set(y * (kamaraYari(zz) + genislik(zz)) / 2, GUVERTE, zz); }
-  return GUVERTE_YER.set(x - y * 0.9, GUVERTE, sinirla(z - 0.4, KAMARA.arka + 0.4, KIC - 0.8));
+  return GUVERTE_YER.set(x - y * 0.9, GUVERTE, sinirla(z + (kamaraDibi(z) ? 0.6 : -0.4), KAMARA.arka + 0.4, KIC - 0.8));
 }
 function elTasi(dt, g) {
   const b = o.balik, taban = GUVERTE + 0.05 + 0.08 * b.olcek, tepe = olta.uc, yarim = b.olcek * 0.45;
@@ -989,7 +990,7 @@ function elTasi(dt, g) {
     const yanB = Math.sign(o.bas.x), sinir = genislik(sinirZ(p.z)) - 0.35;
     if (yanB && p.x * yanB < -sinir) { p.x = -yanB * sinir; o.pEski.x = p.x; }
     if (p.y < 2.4 && kamarada(p.x, p.z)) { p.x = x; p.z = z; o.pEski.x = x; o.pEski.z = z; } // kamara duvarı
-    if (disarida && tekneIci(p.x, p.z) && p.y - yarim < KUPESTE - 0.25) { // gövdeye çarpar, içinden geçmez
+    if (disarida && tekneIci(p.x, p.z) && p.y - yarim < kupeste(sinirZ(p.z))) { // gövdeye çarpar, içinden geçmez
       p.x = x; p.z = z; o.pEski.x = x; o.pEski.z = z;
       if (!o.carpti && o.zor > 0.3 && p.y > -0.1) {
         o.carpti = true; titret([0.9, 0.4, 0.15]); S.savurma(0.2);
@@ -1027,7 +1028,7 @@ function elTasi(dt, g) {
     model.rotation.set(0, 0, 0); b.mesgul = o.onceki; o.p = null; su(0.8);
     return gec('cekim', { dik: 0.3, kepce: false, dinc: Math.min(1, o.dinc + 0.1) });
   }
-  if (o.iceride && p.y < taban + 0.12) { model.rotation.z = 0; o.p = null; yakala(); }
+  if (o.iceride && p.y < taban + 0.12) { model.rotation.z = 0; o.p = null; o.donSon = bakis.yaw; yakala(); }
 }
 function kaldirYuru(dt, g) {
   if (o.yol === 'el') return elTasi(dt, g);
@@ -1035,6 +1036,8 @@ function kaldirYuru(dt, g) {
   if (o.t < 0.1) guverteYeri();
   hedefYer.copy(GUVERTE_YER).setY(GUVERTE + 0.05 + 0.08 * b.olcek);
   b.x = o.bas.x + (hedefYer.x - o.bas.x) * y; b.z = o.bas.z + (hedefYer.z - o.bas.z) * y;
+  // yandan alınca kepçe içimizden geçmez, önümüzden dolanır (kamaraya yakınsak arkamızdan)
+  if ((o.cephe === 'sag' || o.cephe === 'sol') && !basUstu(konum.z) && !geciste(konum.x, konum.z)) b.z += Math.sin(y * Math.PI) * (kamaraDibi(konum.z) ? 0.75 : -0.75);
   b.y = o.bas.y + (hedefYer.y - o.bas.y) * y + Math.sin(p * Math.PI) * 1.25;
   b.cirpinma = 1.4; b.faz += dt * 9;
   const model = balik.modelAl(b);
@@ -1044,7 +1047,8 @@ function kaldirYuru(dt, g) {
   model.rotation.z = (o.yol === 'kaldir' ? 1.25 : 0.2) * Math.sin(Math.min(1, p * 1.15) * Math.PI);
   model.rotation.x = y * Math.PI / 2;
   yem.set(b.x, b.y, b.z);
-  if (o.yol === 'kepce') { if (p > 0.3) baligaDon(dt); else o.donSon = bakis.yaw; kepceYer.set(b.x, b.y - 0.06, b.z); bakHedef = sinirla(Math.atan2(b.y - 1.8, Math.max(0.8, Math.hypot(b.x - konum.x, b.z - konum.z))), -0.85, -0.1); }
+  if (o.yol === 'kepce') { if (p > 0.15 && Math.hypot(b.x - konum.x, b.z - konum.z) > 0.35) govdeDon(Math.atan2(konum.x - b.x, konum.z - b.z), dt); else o.donSon = bakis.yaw; // göz kepçedeki balığı izler
+    kepceYer.set(b.x, b.y - 0.06, b.z); bakHedef = sinirla(Math.atan2(b.y - 1.8, Math.max(0.8, Math.hypot(b.x - konum.x, b.z - konum.z))), -0.85, -0.1); }
   if (o.sonuc !== 'al' && p > 0.42) {
     su(1.3); model.rotation.set(0, 0, 0);
     if (o.sonuc === 'kop') { S.kopma(); TIT.kopma(); return kacti(`${b.kilo.toFixed(1)} kg balık havada ipi kopardı! İrisini kepçeyle al.`); }
@@ -1326,7 +1330,8 @@ function guncelle(dt, g) {
       sagTetik = direnc(60, 90);
       yem.set(D.x, D.y, D.z);
       if (D.L > ASKI_BOY + 0.15) { sar(1, dt); o.sariyor = true; }
-      if (dumen) break;
+      if (dumen) { o.donSon = null; break; }
+      govdeDon(o.denizYaw, dt); // balıktan sonra yüzümüz yine denize döner
       if (seciciAcik) { o.dolum = 0; o.tepe = 0; yemSec(g); break; }
       if (sade()) { // kolay oyunda AT: iğne boşsa önce yem takar
         if (!yemHazir() && g.onay) { if (masada()) yemTak(); else masayaGit(); g.onay = false; break; }
