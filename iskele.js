@@ -69,6 +69,23 @@ function resim(c, en, boy, ek = {}) {
 const kum = (boy, ciz) => { const c = document.createElement('canvas'); c.width = c.height = boy; ciz(c.getContext('2d'), boy); const d = new THREE.CanvasTexture(c); d.wrapS = d.wrapT = THREE.RepeatWrapping; d.colorSpace = THREE.SRGBColorSpace; d.anisotropy = 4; return d; };
 const r = (a, b) => a + Math.random() * (b - a);
 const benek = (n, koyu) => (c, b) => { c.fillStyle = '#fff'; c.fillRect(0, 0, b, b); for (let i = 0; i < n; i++) { c.fillStyle = `rgba(${koyu},${r(0.02, 0.09)})`; c.beginPath(); c.arc(r(0, b), r(0, b), r(1, 16), 0, 7); c.fill(); } };
+// mağazanın içi: arka duvarda kamışlar, rafta makineler ve misinalar, önde tezgâh
+function vitrinCiz() {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 364; const x = c.getContext('2d'), kutu = (r2, a, b, e, y) => { x.fillStyle = r2; x.fillRect(a, b, e, y); };
+  const g = x.createLinearGradient(0, 0, 0, 364); g.addColorStop(0, '#5a4a36'); g.addColorStop(0.35, '#a88a60'); g.addColorStop(1, '#4b3b2a'); x.fillStyle = g; x.fillRect(0, 0, 1024, 364);
+  for (let i = 0; i < 1024; i += 64) kutu('rgba(50,34,20,.35)', i, 0, 3, 364);
+  const renk = ['#1d2630', '#8c2f2a', '#23527a', '#2f5d3b', '#3a3a3a', '#b07a28'];
+  for (let i = 0; i < 15; i++) { const a = 40 + i * 25, u = 26 + (i * 37) % 34; x.strokeStyle = renk[i % 6]; x.lineCap = 'round'; x.lineWidth = 5; x.beginPath(); x.moveTo(a, 262); x.lineTo(a + 4, 130); x.stroke(); x.lineWidth = 2.5; x.beginPath(); x.moveTo(a + 4, 130); x.lineTo(a + 7, u); x.stroke(); kutu('#c9a36b', a - 4, 214, 8, 40); }
+  kutu('#6b4c2c', 26, 150, 400, 8);
+  for (let s = 0; s < 3; s++) { const y = 92 + s * 66; kutu('#6b4c2c', 460, y, 530, 9); kutu('rgba(0,0,0,.28)', 460, y + 9, 530, 7);
+    for (let i = 0; i < 13; i++) { const a = 484 + i * 40, k = renk[(i * 5 + s) % 6];
+      if (s === 0) { x.fillStyle = k; x.beginPath(); x.arc(a, y - 18, 14, 0, 7); x.fill(); x.fillStyle = '#d9dde0'; x.beginPath(); x.arc(a, y - 18, 7, 0, 7); x.fill(); x.strokeStyle = '#c4c9cc'; x.lineWidth = 3; x.beginPath(); x.moveTo(a, y - 18); x.lineTo(a + 17, y - 30); x.stroke(); }
+      else if (s === 1) { kutu('#e8e4d8', a - 13, y - 30, 26, 30); kutu(k, a - 13, y - 22, 26, 13); }
+      else { kutu(k, a - 15, y - 24, 30, 24); kutu('rgba(255,255,255,.55)', a - 9, y - 17, 18, 6); } } }
+  kutu('#7a5733', 0, 272, 1024, 92); kutu('#c49a63', 0, 264, 1024, 14); for (let i = 0; i < 1024; i += 128) kutu('rgba(40,26,14,.45)', i, 278, 3, 86);
+  const u = x.createLinearGradient(0, 0, 0, 90); u.addColorStop(0, 'rgba(0,0,0,.6)'); u.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = u; x.fillRect(0, 0, 1024, 90);
+  return c;
+}
 const TEZGAH_BALIK = ['cipura', 'levrek', 'barbun', 'sinarit', 'kupes', 'mercan', 'istavrit'];
 
 // ada: kıyının arkasındaki tepeler için, isikNoktalari: gece lambaları (dunya.js verir)
@@ -93,6 +110,8 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
       if (a === 'buzz') { k.roughness = 0.35; k.emissive = new THREE.Color(0x9fc4d6); k.emissiveIntensity = 0.12; }
     }); return g; };
     yakin = al('yakin'); uzak = al('uzak'); gecit = al('gecit');
+    // mağaza açık: kepengi yukarı sarılı dursun (Yemci'ninki kapalı kalır)
+    yakin.traverse((m) => { if (m.material?.name !== 'kepenk') return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (p.getX(i) > 17) p.setY(i, 2.94 - (2.94 - p.getY(i)) * 0.1); p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
     kok.add(uzak); ayrinti.add(yakin); ipler.add(gecit); sadelestir(kok); vakit(gece);
   }).catch((e) => console.warn('iskele yüklenemedi', e));
 
@@ -102,6 +121,8 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   koy(tabela('BUZ', 1.5, 0.42, '#1f6fa8', '#ffffff'), -5, DY + 2.1, 22.77);
   koy(tabela('YEMCİ', 3.6, 0.7, '#2d5b3a', '#fff3cf', 'yakında'), 13, DY + 3.5, 23.12);
   koy(tabela('DENİZ MAĞAZASI', 5.4, 0.8, '#1d3f66', '#fff3cf'), 20.5, DY + 3.55, 23.12);
+  const vitrin = koy(resim(vitrinCiz(), 5.9, 2.09), 20.5, 1.895, 23.34); // ışıklı dükkân: güneşten etkilenmez, gece sıcak ışık
+  vitrin.material = new THREE.MeshBasicMaterial({ map: vitrin.material.map });
   // buzun üstündeki balıklar: her göz ayrı tür
   TEZGAH_BALIK.forEach((t, i) => {
     if (!TURLER[t]) return;
@@ -135,7 +156,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     if (tablo) { tablo.removeFromParent(); tablo.material.map.dispose(); tablo.geometry.dispose(); }
     tablo = koy(resim(c, 3.9, 1.95), 1.9, DY + 1.84, 25.1);
   }
-  function vakit(g) { gece = g; hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; } }
+  function vakit(g) { gece = g; vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; } }
   function kaydir(t) {
     const [x, z] = yerele(t, poz.x, poz.z); kok.position.set(x, 0, z); kok.rotation.y = poz.h - t.h;
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;

@@ -405,7 +405,7 @@ addEventListener('keydown', (e) => {
   S.sesAc();
   if (!e.repeat) klavye.add('bas:' + e.code);
   klavye.add(e.code);
-  if (e.code === 'KeyG') ayrinti = !ayrinti;
+  if (e.code === 'KeyG' && e.shiftKey && e.altKey) ayrinti = !ayrinti; // geliştirici: ham jiroskop
 });
 addEventListener('keyup', (e) => { klavye.delete(e.code); klavye.add('birak:' + e.code); });
 let fareX = 0, fareY = 0, ayrinti = false;
