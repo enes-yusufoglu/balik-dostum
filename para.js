@@ -1,7 +1,7 @@
 // Kasa, balığın sağlığı, hal fiyatı ve kişinin defteri. Para, puandan ve av kaydından ayrıdır: satmak kaydı silmez.
 import { TURLER, noktaBul } from './turler.js';
 import { oyunGunu } from './saat.js';
-import { kayit } from './kayit.js';
+import { kayit, BASLANGIC_AN } from './kayit.js';
 
 export const BASLANGIC = 500;
 // TL/kg, hal listesinden yuvarlanmış; kültür ayrımı yalnız çupra ve levrekte
@@ -85,7 +85,7 @@ function ac(v) {
 }
 const yerel = () => { try { return ac(JSON.parse(localStorage.getItem(ANAHTAR()))); } catch { return null; } };
 function sakla(olay) {
-  if (olay) { P.n++; P.z = Date.now(); }
+  if (olay) { P.n++; P.z = Math.max(Date.now(), BASLANGIC_AN); }
   const p = paket();
   try { localStorage.setItem(ANAHTAR(), JSON.stringify(p)); } catch { /* gizli pencere: açık kaldığı sürece sürer */ }
   if (olay) { kayit.paraYaz?.(p); haber(); }
@@ -97,10 +97,17 @@ function yukle() {
   if (!ayni && kisi === null && kayit.id && P.n && !adaylar.some((a) => a.n)) { adaylar.push(P); try { localStorage.removeItem('balik-para-null'); } catch { /* önemli değil */ } }
   kisi = kayit.id;
   const en = adaylar.reduce((a, b) => (b.n > a.n || (b.n === a.n && b.z > a.z) ? b : a), bos());
-  if (en === P) return;
+  if (en === P) return eskiyiAt();
   // öbür cihazda bu sırada tutulmuş, defterde görünmeyen balık boşa gitmesin
   if (ayni && P.liste.length) { const var_ = new Set(en.liste.map((f) => f.no)); en.liste.push(...P.liste.filter((f) => f.yeni && !var_.has(f.no))); }
-  P = en; haber();
+  P = en; eskiyiAt(); haber();
+}
+// yeni başlangıçtan önce tutulup kasada kalanlar çıkar; para, livar, kutu ve buz kalır. Son yazılışı başlangıçtan önceyse hepsi eskidir.
+function eskiyiAt() {
+  if (!P.liste.length) return;
+  const bayat = P.z < BASLANGIC_AN, av = kayit.hepsi(), eski = (f) => { if (bayat) return !f.yeni; const l = av.filter((b) => b[1] === f.t && Math.abs(b[2] - f.kg) < 0.0006); return l.length > 0 && l.every((b) => b[3] < BASLANGIC_AN); };
+  const kalan = P.liste.filter((f) => !eski(f));
+  if (kalan.length !== P.liste.length) { P.liste = kalan; sakla(true); }
 }
 
 export const para = {
@@ -145,5 +152,7 @@ export const para = {
     if (P.tl < u.tl) return 'Paran yetmiyor';
     P.tl -= u.tl; P[urun] = urun === 'buz' ? BUZ_SAAT : 1; sakla(true); return '';
   },
+  // yer başına yük: { livar: kg, buz: kg, kova: kg, guverte: kg }
+  yuk() { const y = para.yerler(), o = {}; P.liste.forEach((f, i) => { o[y[i]] = (o[y[i]] ?? 0) + f.kg; }); return o; },
   _: { paket, ac, get P() { return P; }, set P(v) { P = v; } },
 };

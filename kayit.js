@@ -31,6 +31,8 @@ export const adHatasi = (ad) => (duzelt(ad).split(' ').filter((p) => /\p{L}{2}/u
 const turPuan = (id) => Math.round((TURLER[id]?.guc ?? 0.8) * 10);
 const balikPuan = (tur, kg, zor) => Math.max(1, Math.round((kg * 10 + turPuan(tur)) * (ZOR[zor] ?? 1)));
 
+// Yeni başlangıç (Enes, 26 Ara 2026 23:26): bundan önce tutulanlar sayılmaz ve görünmez. Kayıtlar silinmedi, cihazda ve bulutta durur.
+export const BASLANGIC_AN = 1798316796000;
 const bellek = new Map(); // depoya sığmayanlar, kişi başına: kapanana kadar bellekte, hesap değişse de kaybolmaz
 const koy = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
 let onbellek = null, uyarildi = false, uyar = () => {};
@@ -47,6 +49,7 @@ const hesapYaz = (id, degis) => { const h = hesaplar(); h[id] = { ...h[id], ...d
 
 // kayıt: [no, tür, kilo, zaman, mera, yem, zorluk]
 const hamListe = () => [...oku(listeAdi(sahip()), []), ...(bellek.get(sahip()) ?? [])];
+const sayilan = () => hamListe().filter((b) => b[3] >= BASLANGIC_AN);
 function ekleHepsi(yeni) {
   const kisi = sahip(), bekleyen = [...(bellek.get(kisi) ?? []), ...yeni]; bellek.set(kisi, bekleyen);
   const depo = oku(listeAdi(sahip()), []), var_ = new Set(depo.map((b) => b[0]));
@@ -58,15 +61,13 @@ function ekleHepsi(yeni) {
 function ozet() {
   const gun = gunBasi();
   if (onbellek?.gun === gun) return onbellek;
-  const e = eskiBilgi(sahip()), t = {}, o = { gun, adet: 0, kg: 0, puan: 0, bugunAdet: 0, bugunKg: 0, buyuk: Number(e.rekor) || 0, turler: t };
+  const t = {}, o = { gun, adet: 0, kg: 0, puan: 0, bugunAdet: 0, bugunKg: 0, buyuk: 0, turler: t };
   const tur = (id) => (t[id] ??= { adet: 0, kg: 0, buyuk: 0 });
-  for (const [id, kg] of Object.entries(e.defter ?? {})) if (TURLER[id]) tur(id).buyuk = Number(kg) || 0;
-  for (const [, id, kg, zaman, , , zor] of hamListe()) {
+  for (const [, id, kg, zaman, , , zor] of sayilan()) {
     const k = tur(id); k.adet++; k.kg += kg; k.buyuk = Math.max(k.buyuk, kg);
     o.adet++; o.kg += kg; o.buyuk = Math.max(o.buyuk, kg); o.puan += balikPuan(id, kg, zor);
     if (zaman >= gun) { o.bugunAdet++; o.bugunKg += kg; }
   }
-  if (e.oturum) { o.adet += e.oturum.adet; o.kg += e.oturum.kg; if (e.oturum.gun === gun) { o.bugunAdet += e.oturum.adet; o.bugunKg += e.oturum.kg; } }
   o.puan += Object.keys(t).length * ILK_TUR;
   return (onbellek = o);
 }
@@ -154,12 +155,12 @@ export const kayit = {
   cik() { localStorage.removeItem(AKTIF); localStorage.removeItem('balik-ad'); etkin = null; degisti(); },
   // birlikte çıkan balıklar tek seferde yazılır
   ekle(tur, kilolar, { mera, yem, zorluk }) {
-    const o = ozet(), ilkKez = !o.turler[tur], yeniRekor = kilolar[0] > o.buyuk, an = Date.now();
+    const o = ozet(), ilkKez = !o.turler[tur], yeniRekor = kilolar[0] > o.buyuk, an = Math.max(Date.now(), BASLANGIC_AN); // saati geri kalmış cihazda da sayılsın
     const temiz = kilolar.map((kg) => Math.round(kg * 1000) / 1000);
     ekleHepsi(temiz.map((kg) => [rasgele(), tur, kg, an, mera, yem, zorluk]));
     return { ilkKez, yeniRekor, puan: temiz.reduce((t, kg) => t + balikPuan(tur, kg, zorluk), 0) + (ilkKez ? ILK_TUR : 0) };
   },
-  sonAvlar: (n = 100) => hamListe().slice(-n).reverse().map(([no, tur, kg, zaman, mera, yem]) => ({ no, tur, kg, zaman, mera, yem })),
+  sonAvlar: (n = 100) => sayilan().slice(-n).reverse().map(([no, tur, kg, zaman, mera, yem]) => ({ no, tur, kg, zaman, mera, yem })),
   // kayıt özelliği gelmeden önceki oturumun toplamı (güncelleme sırasında bir kez)
   oturumDevral(adet, kg) {
     if (!(adet > 0)) return;

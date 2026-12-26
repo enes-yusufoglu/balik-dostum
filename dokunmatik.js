@@ -161,6 +161,7 @@ if (dokunmatik) {
   const kisa = (kod) => { bas(kod); setTimeout(() => birak(kod), 80); };
   const satir = (resim, yazi, is) => { dugme(ic, resim, yazi, '').onclick = is; };
   satir(simge('canta'), 'Mera ve takım', () => kisa('Tab'));
+  satir(cizim('kasa'), 'Envanter', () => kisa('KeyI'));
   satir(simge('kitap'), 'Balıklarım', () => avKaydiAc());
   satir(cizim('sohbet'), 'Sohbet', () => document.getElementById('sohbetAc').click());
   satir(simge('simit'), 'Oda', () => [...document.getElementById('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click());
