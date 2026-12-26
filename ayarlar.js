@@ -2,6 +2,8 @@
 // Hiçbir ayar odadaki başkalarını etkilemez; hepsi bu cihazda saklanır.
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
+import { yoneticiMi } from './yonetim.js';
+import { saatYaz } from './saat.js';
 import { GECMIS } from './gecmis.js';
 import { okundu, okunmayan, isaretle, hepsiOkundu, tarih, okunmaDinle } from './okunan.js';
 import { kayit, adHatasi, adDuzelt } from './kayit.js';
@@ -31,7 +33,7 @@ export function ayarlarKur(o) {
     'Güncellemeler': () => [
       is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { sonTik = sonTik.filter((t) => Date.now() - t < 4000).concat(Date.now()); if (sonTik.length >= 5) { sonTik = []; return yonetici(); } if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca ekranda hatırlatılır, ne zaman güncelleyeceğini sen seçersin. Oyunu kapatıp açınca da yeni sürüm gelir.'),
       ...(okunmayan() ? [is(`${okunmayan()} okunmamış güncelleme`, () => 'Hepsini okudum', hepsiOkundu, 'Okuduğunun üstüne dokun (kolda X): işareti kalkar. En yenisi üstte.')] : []),
-      ...GECMIS.map((g) => ({ ad: String(g.no), tur: 'gunc', g, not: okundu(g.no) ? 'Okudun.' : 'Okuyunca üstüne dokun (kolda X, klavyede Enter): işareti kalkar.' })),
+      ...GECMIS.map((g) => ({ ad: g.surum ?? String(g.no), tur: 'gunc', g, not: okundu(g.no) ? 'Okudun.' : 'Okuyunca üstüne dokun (kolda X, klavyede Enter): işareti kalkar.' })),
     ],
     Karakterim: () => karakterSatirlari(() => onizle.goster()),
     'Görüntü': () => [
@@ -43,7 +45,7 @@ export function ayarlarKur(o) {
       ozel('Kare sınırı', 'sinir', [[30, '30'], [45, '45'], [60, '60'], [0, 'Yok']], 'Saniyede en çok kaç görüntü çizilsin. Düşük sınır bilgisayarı serinletir, kolun hissi değişmez.'),
       sec('Kare sayısını göster', [[1, 'Açık'], [0, 'Kapalı']], () => (grafik.kare ? 1 : 0), (v) => { grafik.kare = !!v; grafik.sakla(); document.getElementById('kareSay').hidden = true; }, 0),
       kay('Parlaklık', 'parlaklik', 0.6, 1.5, 0.05, 1, 'Ekran karanlık ya da çok parlak geliyorsa.', { sonra: o.isikVer }),
-      sec('Günün vakti', [['saat', 'Gerçek saat'], ['sabah', 'Sabah'], ['gunduz', 'Gündüz'], ['batim', 'Gün batımı'], ['gece', 'Ay ışığı']], () => ayar.vakit ?? 'saat', (v) => { ayar.vakit = v; sakla(); o.vakitUygula(); }, 'saat', 'Gerçek saat: Türkiye saatine göre güneş doğar, batar, gece ay çıkar. Yalnız senin ekranını değiştirir, balığı etkilemez.'),
+      is('Oyun saati', () => saatYaz(), () => { ac(false); o.saat().ac(); }, '1 oyun saati 10 dakika sürer ve teknede herkes için aynıdır. Değiştirmek için oylama açılır. Kısayol: Z.'),
       kay('Görüş açısı', 'gorus', 55, 90, 1, 68, 'Büyüdükçe çevreyi daha çok görürsün, kamış küçülür.', { goster: (v) => v + '°', sonra: o.boyutla }),
       kay('Dalga sallantısı', 'sallanti', 0, 1.5, 0.1, 1, 'Miden bulanırsa azalt.'),
       ozel('Gölge', 'golge', [[0, 'Yok'], [768, 'Düşük'], [1024, 'Orta'], [1536, 'Yüksek']]),
@@ -135,7 +137,7 @@ export function ayarlarKur(o) {
     ],
   };
   let sonTik = [];
-  const yonetici = () => { ac(false); oda().uyelik.panel(); }, yoneticiMi = () => localStorage.getItem('balik-yonetici') === '1';
+  const yonetici = () => { ac(false); oda().uyelik.panel(); };
   yukleme.dinle(() => { if (acikMi) ciz(); });
   const ADLAR = Object.keys(BOLUM);
   let tanitti = false; // okunmamış varsa Ayarlar ilk açılışta o sayfadan başlar

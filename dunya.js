@@ -9,6 +9,8 @@ import { yemKutusuKur } from './yemkutusu.js';
 import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
+import { oyunSaati, oyunGunu } from './saat.js';
+import { MERALAR } from './turler.js';
 import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur, sicramaKur } from './deniz.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -451,12 +453,6 @@ export const VAKITLER = {
   batim: { yon: [84, 250], ufuk: [240, 170, 122], orta: [150, 130, 168], tepe: [44, 62, 120], ates: [255, 116, 44], hale: 0.95, haleRenk: [1, 0.72, 0.38], bulut: [255, 168, 118], golge: 0.55, sis: 0xb58f86, isik: 0xffa460, guc: 2.5, gokR: 0xc8b4cc, yerR: 0x56525a, gokG: 1, cevre: 0.85, gunesSu: 0xff9a4c, su: 0x123c58, kopuk: 0.78, disk: 0xffd08a, duzA: 0xc08a74, duzB: 0x3a4a7c },
   gece: { yon: [58, 222], ufuk: [44, 62, 92], orta: [20, 34, 64], tepe: [8, 14, 34], ates: null, hale: 0.5, haleRenk: [0.72, 0.8, 0.95], bulut: [70, 84, 112], golge: 0.55, sis: 0x24344e, isik: 0xa9c2f2, guc: 1.15, gokR: 0x7f9bd0, yerR: 0x28364c, gokG: 0.95, cevre: 1, gunesSu: 0x9fb4dc, su: 0x06283e, kopuk: 0.42, disk: 0xf4f6ff, duzA: 0x26384f, duzB: 0x0c1730 },
 };
-// Türkiye saatine göre vakit: herkes aynı ışığı görür. Gün, kışın kısa yazın uzundur.
-export function simdikiVakit(an = new Date()) {
-  const s = ((an.getTime() / 3600000 + 3) % 24 + 24) % 24, gun = (an.getTime() / 86400000) % 365.25;
-  const yarim = (12.15 - 2.45 * Math.cos((gun + 10) / 365.25 * 2 * Math.PI)) / 2, dogus = 13.15 - yarim, batis = 13.15 + yarim;
-  return s < dogus - 0.5 || s > batis + 0.6 ? 'gece' : s < dogus + 1.6 ? 'sabah' : s > batis - 1.3 ? 'batim' : 'gunduz';
-}
 let gurultu = null; // bulutlar her vakitte aynı yerde kalsın
 function* gokDokusu(gunes, v) {
   const W = ZAYIF ? 768 : 1280, H = W / 4, veri = new Uint8Array(W * H * 4), N = 64, r = (gurultu ??= Float32Array.from({ length: N * N * N }, Math.random));
@@ -645,7 +641,9 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     sadelestir(cevre);
     kaydir(sonYer);
   }
-  function meraSec(id) { sonYer = { x: 0, z: 0, h: 0 }; iz.sil(); cevreKur(id); }
+  // çiftlik ve sığ kıyı martı toplar, açık denizde seyrektir
+  const payHesap = (id) => { const m = MERALAR[id]; return !m ? 0.6 : m.noktalar.some((n) => n.ciftlik) ? 1 : m.derin < 15 ? 0.85 : m.derin < 30 ? 0.7 : 0.4; };
+  function meraSec(id) { meraPay = payHesap(id); sonYer = { x: 0, z: 0, h: 0 }; iz.sil(); cevreKur(id); }
   // hafif seviyelerde parlaklık ve gök yansıması hesaplanmaz; asıl malzeme saklanır, seviye yükselince geri gelir
   function sadelestir(kok) {
     const sade = grafik.d.sadeMalzeme;
@@ -687,12 +685,22 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     return pay;
   }
 
-  // martılar
+  // martılar: sayıları saate, güne, kıyıya yakınlığa ve sudaki yeme göre değişir. Gün ve saat ortak olduğundan herkeste yaklaşık aynıdır.
+  const karma = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  let martiSayi = 0, martiBak = 0, otusBekle = rastgele(8, 25), otus = null, meraPay = 0.6;
+  function martiKalabalik() {
+    const s = oyunSaati(), g = oyunGunu(), dilim = Math.floor(s / 1.5), kes = s / 1.5 - dilim;
+    const isik = Math.min(1, Math.max(0, s - 5), Math.max(0, 21 - s)); // gece uyurlar
+    const zaman = isik * (0.45 + 0.55 * Math.max(Math.exp(-(((s - 7) / 2) ** 2)), Math.exp(-(((s - 18.5) / 2) ** 2))));
+    const gun = 0.25 + 1.05 * karma(g), dalga = 0.35 + 0.8 * (karma(g * 16 + dilim) * (1 - kes) + karma(g * 16 + dilim + 1) * kes);
+    const yem = hedef ? isik * (0.35 + 0.4 * meraPay) : 0; // balık ya da yem gören martı her yerden gelir
+    return Math.round(Math.min(1, Math.max(zaman * gun * dalga * meraPay, yem)) * grafik.d.marti);
+  }
   const martilar = Array.from({ length: 11 }, (_, i) => {
     const kus = martiYap();
     kus.scale.setScalar(rastgele(0.85, 1.15));
     kus.position.set(rastgele(-30, 30), rastgele(8, 20), rastgele(-50, -10));
-    sahne.add(kus);
+    kus.visible = false; sahne.add(kus);
     return { kus, faz: i * 1.7, r: rastgele(14, 55), h: rastgele(6, 22), hiz: rastgele(0.09, 0.17), dalis: rastgele(1, 5), suda: false };
   });
   let hedef = null;
@@ -735,11 +743,15 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     // yeni gelen parçalar görüş dışındayken bir kez çizilir: ilk dönüşte takılma olmasın
     if (golgeNo % 30 === 0) tekne.traverse((n) => { if (!n.isMesh) return; if (!n.userData.isindi) { n.userData.isindi = 1; n.userData.kes = n.frustumCulled; n.frustumCulled = false; } else if (n.userData.isindi === 1) { n.userData.isindi = 2; n.frustumCulled = n.userData.kes; } });
     koltukCiz(tekne); tekne.userData.bayrak?.(t); if (golgeNo % grafik.d.insanKare === 0) insanlar.guncelle(t);
+    if ((martiBak -= dt) < 0) { martiBak = 3; const n = martiKalabalik(); martiSayi += Math.sign(n - martiSayi); } // birer birer gelir, birer birer gider
     martilar.forEach((k, i) => {
-      const av = hedef && i < 8; // kaynama ya da yem varsa üstünde döner, sırayla dalar
+      const kal = i < martiSayi;
+      if (!k.kus.visible) { if (!kal) return; const a = k.faz + t; k.kus.position.set(Math.cos(a) * 170, rastgele(14, 26), Math.sin(a) * 170); k.kus.visible = true; }
+      else if (!kal && Math.hypot(k.kus.position.x, k.kus.position.z) > 165) { k.kus.visible = false; return; }
+      const av = kal && hedef && i < 8; // kaynama ya da yem varsa üstünde döner, sırayla dalar
       const a = t * k.hiz * (av ? 5 : 1) * (i % 3 ? 1 : -1) + k.faz;
-      const r = av ? 1.5 + (i % 4) * 1.3 : k.r;
-      let h = av ? 3 + (i % 3) * 1.6 + Math.sin(t + k.faz) : k.h + Math.sin(a * 3 + k.faz);
+      const r = !kal ? 190 : av ? 1.5 + (i % 4) * 1.3 : k.r;
+      let h = !kal ? 24 : av ? 3 + (i % 3) * 1.6 + Math.sin(t + k.faz) : k.h + Math.sin(a * 3 + k.faz);
       let pike = 0;
       if (av) {
         k.dalis -= dt;
@@ -749,9 +761,10 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
       const p = k.kus.position;
       const hx = (av ? hedef.x : 0) + Math.cos(a) * r, hz = (av ? hedef.z : 0) + Math.sin(a) * r;
       const y = Math.min(1, dt * 1.1), ox = p.x, oy = p.y, oz = p.z;
-      p.x += (hx - p.x) * y;
+      const uz = Math.hypot(hx - p.x, hz - p.z), adim = Math.min(uz * y, 13 * dt) / (uz || 1); // en çok saniyede 13 m uçar
+      p.x += (hx - p.x) * adim;
       p.y += (h - p.y) * Math.min(1, dt * (pike ? 3.5 : 1.1));
-      p.z += (hz - p.z) * y;
+      p.z += (hz - p.z) * adim;
       if (pike && !k.suda && p.y < 0.35) { k.suda = true; sicrat(p.x, p.z, 0.25); }
       const vx = p.x - ox, vy = p.y - oy, vz = p.z - oz, yatay = Math.hypot(vx, vz);
       if (yatay > 1e-4) k.kus.rotation.y = Math.atan2(-vx, -vz);
@@ -767,6 +780,12 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
         dirsek.rotation.y = pike ? -yon * 0.6 : 0;
       }
     });
+    // yalnız görünen martı öter; çoğu zaman uzun sessizlik olur, yem başında sıklaşır
+    if ((otusBekle -= dt) < 0) {
+      const l = martilar.filter((k) => k.kus.visible), k = l[Math.floor(Math.random() * l.length)], av = !!hedef && l.length > 1;
+      otusBekle = av ? rastgele(3, 9) : rastgele(18, 70) / (0.6 + l.length * 0.12);
+      if (k) otus?.(k.kus.position, av);
+    }
     sicrama.guncelle(dt, t);
   }
   tekne.add(fener);
@@ -812,9 +831,9 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     sadelestir(tekne); vakitBoya();
     if (cevre) { if (cevreAda !== d.ada) cevreKur(cevreId); else sadelestir(cevre); }
     su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.seviye > 2 ? 512 : 256);
-    martilar.forEach((k, i) => { k.kus.visible = i < d.marti; });
+    martilar.forEach((k, i) => { if (i >= d.marti) k.kus.visible = false; }); martiSayi = Math.min(martiSayi, d.marti); martiBak = 0;
     zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = d.zerre > 0;
   }
   grafikUygula();
-  return { konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, yemKutusu };
+  return { konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }

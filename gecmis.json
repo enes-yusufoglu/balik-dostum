@@ -1,5 +1,17 @@
 [
  {
+  "no": 122,
+  "surum": "2.1.0",
+  "an": "2026-12-26T18:35:13.193Z",
+  "notlar": [
+   "Oyunda saat akıyor: 1 oyun saati 10 dakika. Şafak, gün batımı ve gece kendiliğinden gelir",
+   "Saati değiştirmek için oylama açılır: yarıdan fazlası Evet derse geçilir (K ya da kolda Create)",
+   "Martılar saate, güne ve yere göre çoğalıp azalıyor; yem atınca geliyorlar, sesleri yenilendi",
+   "Telefonda çift dokununca ekran artık yakınlaşmıyor",
+   "Vuruşta balık iğneye sıçramıyor; hafif takımla iri balık çıkarılabiliyor"
+  ]
+ },
+ {
   "no": 121,
   "an": "2026-12-26T18:03:40.631Z",
   "notlar": [

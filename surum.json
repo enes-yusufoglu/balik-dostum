@@ -1,10 +1,12 @@
 {
-  "no": 121,
-  "ad": "26 Aralık · 121",
+  "no": 122,
+  "surum": "2.1.0",
+  "ad": "26 Aralık · 2.1.0",
   "notlar": [
-    "Arkadaşın balıkla uğraşırken bedeniyle tepki veriyor: geriye yaslanıyor, kalama boşalınca balığa dönüyor, kaçırınca omuzları düşüyor",
-    "Boştaki arkadaşlar balık çekene bakıyor",
-    "Su sıçraması ve halkalar gerçekçi: damlalar, köpük, yumuşak dalga",
-    "Dümendeki ekran çalışıyor: derinlik haritası, hız, yön, dip"
+    "Oyunda saat akıyor: 1 oyun saati 10 dakika. Şafak, gün batımı ve gece kendiliğinden gelir",
+    "Saati değiştirmek için oylama açılır: yarıdan fazlası Evet derse geçilir (K ya da kolda Create)",
+    "Martılar saate, güne ve yere göre çoğalıp azalıyor; yem atınca geliyorlar, sesleri yenilendi",
+    "Telefonda çift dokununca ekran artık yakınlaşmıyor",
+    "Vuruşta balık iğneye sıçramıyor; hafif takımla iri balık çıkarılabiliyor"
   ]
 }

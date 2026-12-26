@@ -49,7 +49,7 @@ const yerel = location.port === '8084', kimlik = (yerel && new URLSearchParams(l
   || (() => { let k = localStorage.getItem('balik-kim'); if (!/^[a-z0-9]{6,12}$/.test(k ?? '')) { k = rastgele(); try { localStorage.setItem('balik-kim', k); } catch { /* yer yok */ } } return k; })();
 const KOK = yerel ? `egebalik7/deneme${(new URLSearchParams(location.search).get('kanal') ?? '').replace(/[^a-z0-9]/g, '')}/` : 'egebalik7/ozbek/'; // ?kanal=… yalnız yerelde: denemeyi başkasının odasından ayırır
 
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum }) {
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat }) {
   const oturum = rastgele(); // her sayfa açılışında ayrı
   let ben = null;            // teknedeysem kaydım
   let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
@@ -184,6 +184,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         dugme(`Sohbet${sohbet.okunmamis ? ` (${sohbet.okunmamis})` : ''}`, () => { perde.hidden = true; sohbet.ac(true); }, 'ikinci'),
         dugme('Bağlantıyı kopyala', (e) => { const d = e.target, b = location.origin + location.pathname; navigator.clipboard.writeText(b).then(() => { d.textContent = 'Kopyalandı ✓'; }, () => { d.textContent = b; }); }, 'ikinci'),
         dugme('Ayarlar', () => ayarlarAc(), 'ikinci'),
+        dugme('Saat', () => { perde.hidden = true; saat()?.ac(); }, 'ikinci'),
         dugme('Tekneden in', () => { in_(); }, 'ikinci')));
   }
   const ciz = () => (ben ? teknede() : giris());
@@ -213,7 +214,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       koptu = false;
       // önce sunucudaki kayıtlar okunsun, sonra benimki yazılsın
       setTimeout(() => { duyur(); }, 150);
-      setTimeout(() => { if (ben && ayarNo && (ayarGorulen[no] ?? 0) < ayarNo) ayarYolla(no); }, 2500);
+      setTimeout(() => { if (ben && ayarNo && (ayarGorulen[no] ?? 0) < ayarNo) ayarYolla(no); if (ben) saat()?.baglandi(no); }, 2500);
     } else if (!ag.bagliHatlar && okundu && !koptu) { koptu = true; if (ben) bildir('Bağlantı koptu, yeniden bağlanıyor… Oyuna devam et.', 4); }
     else if (ben) duyur();
     degisti();
@@ -222,6 +223,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function geldi(konu, v, no, kalici) {
     if (konu.startsWith('u/')) return kayitGeldi(konu.slice(2), v, no, kalici);
     if (konu === 'ayar') return ayarGeldi(v, no);
+    if (konu === 'saat') return saat()?.kayitGeldi(v, no);
     if (!ben || !v || v.id === kimlik) return;
     const u = uyeler.get(v.id);
     if (!u || u.kayit.n !== v.n) return;
@@ -231,6 +233,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (gorulen.has(anahtar)) return;
     gorulen.add(anahtar); if (gorulen.size > 400) gorulen.delete(gorulen.values().next().value);
     if (konu === 'm/' + kimlik) { if (v.olanlar) for (const [kim, y] of v.olanlar.slice(0, 20)) olayGeldi(kim === 'k' ? v.id : kim, y); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); else if (v.oz) sohbet.ozelGeldi(u.kayit, v.oz); }
+    else if (konu === 'o' && v.sa) saat()?.geldi(u.kayit, v.sa);
     else if (konu === 'o' && typeof v.yz === 'string') sohbet.odadan(u.kayit, v.yz);
     else if (konu === 'o' && v.y) { if (v.y.ne === 'cik') cikar(v.id); else olayGeldi(v.id, v.y, u.kayit.ad); }
   }
@@ -330,7 +333,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, dr: durumum, pk: sohbet.anahtar, gr: gorunum.kod };
     if (odaAyari) odaAyariUygula(); else yay();
     if (!konumKoru) otur(YERLER[yer]);
-    ag.abone(['u/+', 'ayar', 'o', 'd', 'm/' + kimlik]);
+    ag.abone(['u/+', 'ayar', 'saat', 'o', 'd', 'm/' + kimlik]);
     duyur(); setTimeout(duyur, 1500);
     perde.hidden = true; liste.hidden = false; sonDurum = 0;
     if (!sessiz) bildir(digerleri().length ? `Tekneye bindin. Teknede ${hepsi().length} kişi var, rastgele!` : 'Tekneye bindin. Arkadaşların gelince burada görünür, rastgele!', 3);
@@ -340,7 +343,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function in_(devir) {
     if (!ben) return;
     if (!devir) { yolla('o', { y: { ne: 'cik' } }); ag.kayit('u/' + kimlik, null); }
-    ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar']); liste.hidden = true; giris();
+    ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar', 'saat']); liste.hidden = true; giris();
   }
   // sayfa kapanırken yenileme mi, gerçekten çıkış mı bilinmez: kayıt "yenileniyor" bırakılır, 15 sn'de dönmezse inmiş sayılır
   addEventListener('pagehide', () => { if (yenileniyor) return; if (ben) { ben.yenile = 2; duyur(); } yenileniyor = true; ag.kapat(); });
@@ -483,7 +486,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     }
   }
 
-  ag.abone(['u/+', 'ayar']);
+  ag.abone(['u/+', 'ayar', 'saat']);
   ag.baslat();
   giris();
   kutu.querySelector('#girAd')?.focus();
@@ -492,7 +495,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kare, yay, bin, in: in_, yenilemeyeHazirlan, konus,
     yenile() { for (const id of [...govdeler.keys()]) govdeSil(id); }, // grafik seviyesi değişince gövdeler yeni modelle kurulur
     // yem atma, torba, demir, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
-    olay: (y) => yolla('o', { y }), sandalyede, tus,
+    olay: (y) => yolla('o', { y }), saatYolla: (sa) => yolla('o', { sa }), saatKayit: (v, no) => ag.kayit('saat', v, no), sandalyede, tus,
     mikrofon: () => konus.mikDegistir(), sohbet, uyelik,
     girisAc() { girisi.unut(); perde.hidden = false; giris(); }, siram,
     formAc(f) { document.exitPointerLock?.(); perde.hidden = false; girisi.ac(f); }, // 'sifre', 'getir', 'giris'

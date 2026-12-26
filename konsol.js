@@ -1,6 +1,7 @@
 // Dümendeki cihaz: solda derinlik haritası (pruva yukarı), sağda dip sondajı. Gerçek mera verisini gösterir.
 import * as THREE from 'three';
 import { derinlikAl } from './turler.js';
+import { saatYaz } from './saat.js';
 
 const W = 384, H = 248, SOL = 232, YARI = 70; // YARI: haritanın yarı eni, metre
 const BANT = [[8, '#e8d9a0'], [16, '#a9d8dc'], [26, '#7fc0d8'], [40, '#5aa3cc'], [60, '#3f86b8'], [1e4, '#2d6a9f']];
@@ -27,7 +28,7 @@ export function konsolKur(tekne, z) {
     c.fillStyle = '#0a1c33'; c.fillRect(SOL, 0, W - SOL, H); c.fillStyle = '#eef4f6'; c.fillRect(SOL, 0, 4, H);
     iz.forEach((d, i) => { if (d === null) return; const y = 34 + d / olc * (H - 34), x = SOL + 4 + i * en; c.fillStyle = '#ffd23c'; c.fillRect(x, y, en + 0.6, 5); c.fillStyle = '#c9561f'; c.fillRect(x, y + 5, en + 0.6, 12); c.fillStyle = '#4a2030'; c.fillRect(x, y + 17, en + 0.6, H); });
     c.fillStyle = '#10222e'; c.fillRect(0, 0, W, 32); c.fillStyle = '#eef4f6'; c.font = '700 20px system-ui'; c.textAlign = 'left';
-    c.fillText(`${(Math.abs(hiz) * 1.944).toFixed(1)} kn`, 10, 23); c.fillText(`${Math.round(((-yer.h * 180 / Math.PI) % 360 + 360) % 360)}°`, 120, 23); c.fillText(`${d0.toFixed(1)} m`, SOL + 14, 23);
+    c.fillText(`${(Math.abs(hiz) * 1.944).toFixed(1)} kn`, 10, 23); c.fillText(`${Math.round(((-yer.h * 180 / Math.PI) % 360 + 360) % 360)}°`, 104, 23); c.fillText(saatYaz(), 168, 23); c.fillText(`${d0.toFixed(1)} m`, SOL + 14, 23);
     m.material.color.setScalar(gece ? 0.42 : 0.95); doku.needsUpdate = true;
   };
 }

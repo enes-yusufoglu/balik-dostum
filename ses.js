@@ -41,7 +41,6 @@ export function sesAc() {
   surekli('lowpass', 380, 0.027, 0.12, 0.016); // deniz
   ruzgarSes = surekli('bandpass', 320, 0.018, 0.07, 0.012, ruzgarK); // rüzgâr
   lapirti();
-  kus();
 }
 
 const r = (a, b) => a + Math.random() * (b - a);
@@ -96,10 +95,34 @@ function lapirti() { // tekneye vuran su
   patla({ frekans: r(300, 900), son: r(150, 300), sure: r(0.25, 0.6), guc: r(0.006, 0.025), q: 2, pan: r(-0.7, 0.7), atak: 0.1, kanal: deniz });
   setTimeout(lapirti, r(900, 2800));
 }
-function kus() { // martı çığlığı
-  const pan = r(-1, 1), n = Math.ceil(r(1, 4)), f = r(950, 1350);
-  for (let i = 0; i < n; i++) nota(f * 1.35, f * 0.75, r(0.18, 0.32), 0.016, 'sawtooth', i * 0.36, pan, marti);
-  setTimeout(kus, r(4000, 12000));
+// martı ötüşü: gırtlaktan gelen pürüzlü ses, gaga açılıp kapandıkça tını değişir. Uzaktaki kısık ve boğuk gelir.
+// notalar: [başlangıç sn, süre, ilk, tepe, son frekans, güç]
+const OTUS = {
+  tek: () => [[0, r(0.35, 0.55), 620, r(980, 1120), 690, 1]],
+  uzun: () => { const l = [[0, 0.7, 560, 900, 640, 0.7], [0.85, 0.8, 600, 1080, 680, 1]]; let t = 1.8; for (let i = 0, n = Math.ceil(r(3, 7)); i < n; i++) { const s = 0.3 - i * 0.012; l.push([t, s, 760, 1120 - i * 22, 700, 0.95 - i * 0.08]); t += s + 0.07; } return l; },
+  gak: () => Array.from({ length: Math.ceil(r(2, 4)) }, (_, i) => [i * 0.21, 0.13, 430, 520, 400, 0.7]),
+  miyav: () => [[0, r(0.9, 1.3), 700, 860, 520, 0.6]],
+};
+export function martiOt(uzaklik, pan, telas) {
+  if (ses?.state !== 'running') return;
+  const z = Math.random(), tur = telas ? (z < 0.6 ? 'tek' : 'gak') : z < 0.42 ? 'tek' : z < 0.6 ? 'uzun' : z < 0.8 ? 'gak' : 'miyav';
+  const boy = r(0.88, 1.14), t0 = ses.currentTime + 0.02, l = OTUS[tur](), son = Math.max(...l.map((n) => n[0] + n[1]));
+  const cik = ses.createGain(), sis = ses.createBiquadFilter(), yan = ses.createStereoPanner(), cagri = ses.createGain();
+  cik.gain.value = 0.075 / (1 + (uzaklik / 14) ** 1.3); sis.type = 'lowpass'; sis.frequency.value = 900 + 5200 / (1 + uzaklik / 30); yan.pan.value = pan;
+  for (const [f, q, g] of [[1150, 3, 1], [2300, 4, 0.75], [3600, 5, 0.3]]) { const b = ses.createBiquadFilter(), k = ses.createGain(); b.type = 'bandpass'; b.frequency.value = f * boy; b.Q.value = q; k.gain.value = g; cagri.connect(b).connect(k).connect(sis); }
+  sis.connect(yan).connect(cik).connect(marti);
+  const o = ses.createOscillator(), puruz = ses.createOscillator(), pg = ses.createGain(), zarf = ses.createGain(), titre = ses.createGain();
+  o.type = 'sawtooth'; puruz.frequency.value = r(38, 62); pg.gain.value = 0.3; titre.gain.value = 0.7; puruz.connect(pg).connect(titre.gain); // pürüz: ses telinin çatlaması
+  zarf.gain.setValueAtTime(0, t0); o.frequency.setValueAtTime(l[0][2] * boy, t0);
+  for (const [b, s, f0, f1, f2, g] of l) {
+    const t = t0 + b;
+    o.frequency.setValueAtTime(f0 * boy, t); o.frequency.exponentialRampToValueAtTime(f1 * boy, t + s * 0.3); o.frequency.exponentialRampToValueAtTime(f2 * boy, t + s);
+    zarf.gain.setValueAtTime(0, t); zarf.gain.linearRampToValueAtTime(g, t + Math.min(0.05, s * 0.25)); zarf.gain.setValueAtTime(g * 0.9, t + s * 0.55); zarf.gain.linearRampToValueAtTime(0, t + s);
+  }
+  o.connect(titre).connect(zarf).connect(cagri);
+  o.start(t0); puruz.start(t0); o.stop(t0 + son + 0.1); puruz.stop(t0 + son + 0.1);
+  o.onended = () => cik.disconnect();
+  return tur;
 }
 
 export function sicrama(guc, pan = 0) {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { kol, tetik } from './dualsense.js';
-import { dunyaKur, simdikiVakit, dalgaY, ruzgar, martiYap } from './dunya.js';
+import { dunyaKur, dalgaY, ruzgar, martiYap } from './dunya.js';
 import { kirKur } from './kir.js';
 import { yemlemeKur } from './yemleme.js';
 import { balikDunyasi, agirlikliSec } from './balik.js';
@@ -17,6 +17,7 @@ import { odaKur } from './oda.js';
 import { ayarlarKur } from './ayarlar.js';
 import { guncelleKur, devamSakla, devamAl } from './guncelle.js';
 import { fotoDuzenle, fotoVer } from './foto.js';
+import { saatKur, vakitAdi, saatIstahi } from './saat.js';
 import { kolArayuz, arayuzAcik, klavyeAc } from './kolarayuz.js';
 import { sandalyeKur } from './sandalye.js';
 import { tekneIci, DUMEN, GOZ, MASA, kamarada, BAS, KIC, genislik, basUstu, geciste, basilir, KAMARA, kamaraYari, kupeste } from './tekne.js';
@@ -55,10 +56,7 @@ function boyutla() {
 addEventListener('resize', boyutla);
 boyutla();
 const deneme = location.port === '8084' ? (window.__b = {}) : null;
-const vakitAdi = () => (!ayar.vakit || ayar.vakit === 'saat' ? simdikiVakit() : ayar.vakit);
 const dunya = dunyaKur(sahne, cizici, vakitAdi());
-const vakitUygula = () => dunya.vakitSec(vakitAdi());
-setInterval(vakitUygula, 30000);
 const olta = oltaKur(sahne);
 const kepce = kepceKur(sahne);
 const balik = balikDunyasi(sahne, dunya);
@@ -466,7 +464,7 @@ function girdiOku(dt) {
     g.sifirla = basildi('options', v.options);
     if (ayar.basKonus && oda.konus.mik.istek) oda.konus.basTut('kol', v.mik); else if (basildi('mik', v.mik)) oda.mikrofon();
     if (basildi('l3', v.l3) && !menuAcik && !arayuzAcik() && !balikta()) oda.sohbet.balonAc();
-    if (basildi('create', v.create) && guncel.gorunur) guncel.uygula();
+    if (basildi('create', v.create) && !saat?.evet() && guncel.gorunur) guncel.uygula();
     g.ust = (basildi('yt', v.yukariTus) ? 1 : 0) - (basildi('at', v.asagiTus) ? 1 : 0);
     g.yan = (basildi('sg', v.sagTus) ? 1 : 0) - (basildi('sl', v.solTus) ? 1 : 0);
     g.kamisYan = sinirla(g.yatis * 1.5, -70, 70);
@@ -712,7 +710,7 @@ function balikGelsin(dt, cek) {
   if (secim.takim === 'yayli') hiz = hiz * 1.35 + 0.12; // yaydaki yem dipte koku yapar
   if (secim.takim === 'yaylitek') hiz += 0.08;
   if (kursunlu() && o.acik && !o.dipte) hiz *= 0.12; // hızla düşen kurşunlu yemi orta su balığı nadiren kovalar
-  o.ilgi += dt * hiz;
+  o.ilgi += dt * hiz * saatIstahi(); // gün ağarırken ve akşamüstü daha canlı
   if (o.ilgi < o.sabir) return;
   const adaylar = balik.liste.filter((b) => !b.mesgul && !b.kac && Math.hypot(b.x - yem.x, b.z - yem.z) < 18 && istah(b) > 0.06);
   if (!adaylar.length) {
@@ -732,6 +730,11 @@ function balikGelsin(dt, cek) {
   o.dizi = null; o.yak = null;
 }
 // balık yeme yanaşır, çevresinde bir tur atıp bakar; içine sinmezse çeker gider. Yemi ağzına almaya hazırsa true
+// yemi ağzına alırken son yarım metreyi süzülerek gelir; vuruşta birden yemin yerine sıçramaz
+function agzaGel(b, dt, hiz) {
+  const k = Math.min(1, dt * hiz);
+  b.x += (yem.x - b.x) * k; b.z += (yem.z - b.z) * k; b.y += (-sinirla(yemDerinligi(), 0.1, dipDerin(yem.x, yem.z)) - b.y) * k;
+}
 function yanas(b, hizli, dt) {
   const y = (o.yak ??= { hal: 'gel', t: 0, bak: rastgele(1, 3), yon: Math.random() < 0.5 ? 1 : -1 }), L = b.olcek;
   const dip = dipDerin(yem.x, yem.z), hd = sinirla(yemDerinligi(), 0.4, dip - 0.1), dy = Math.abs(-b.y - hd), d = Math.hypot(b.x - yem.x, b.z - yem.z);
@@ -740,7 +743,7 @@ function yanas(b, hizli, dt) {
   const vazgec = () => { b.mesgul = false; o.balik = null; o.yak = null; o.ilgi = 0; o.dizi = null; };
   if (!o.dizi && y.t > 60) return vazgec(), false;
   if (hizli) {
-    if (d <= 1.2 && dy <= 0.8) return true;
+    if (d <= 1.2 && dy <= 0.8) { agzaGel(b, dt, 5); return true; }
     balik.yuzdur(b, yem.x, yem.z, sinirla(4.5 * L + d * 0.2, 0.9, 3.6), dt); return false;
   }
   if (y.hal === 'gel') {
@@ -759,7 +762,7 @@ function yanas(b, hizli, dt) {
     return false;
   }
   if (d > 0.45 || dy > 0.6) { balik.yuzdur(b, yem.x, yem.z, Math.max(0.2, 1.1 * L), dt); return false; }
-  b.hiz *= Math.max(0, 1 - dt * 3);
+  b.hiz *= Math.max(0, 1 - dt * 3); agzaGel(b, dt, 2.5);
   return true;
 }
 
@@ -1236,7 +1239,7 @@ function mucadele(dt, g) {
   b.hiz = f === 'kos' ? 3 : 1;
   if (cek && (radyal < 0 || sarilan > 0)) sar(Math.max(0.4, -radyal, sarilan / dt), dt);
   if (radyal > 0.3) bosalt(radyal, dt);
-  o.dinc = Math.max(0, o.dinc - dt * (f === 'yorgun' ? 0.004 : 0.011 + o.gerilim * 0.032) * z.dinc * yorma(yuk, b.kilo) * Math.sqrt(kamis().guc) / (b.guc * (0.5 + 0.75 * iriKilo(b.kilo))));
+  o.dinc = Math.max(0, o.dinc - dt * (f === 'yorgun' ? 0.004 : 0.011 + o.gerilim * 0.032) * z.dinc * yorma(yuk, b.kilo) * Math.max(0.92, Math.sqrt(kamis().guc)) / (b.guc * (0.5 + 0.75 * iriKilo(b.kilo))));
   if (cek === 0 && o.gerilim < 0.2) o.dinc = Math.min(1, o.dinc + dt * 0.03); // boş bırakırsan toparlanır
 
   const yuzey = f === 'zipla' ? -0.2 : -o.dik;
@@ -1590,6 +1593,7 @@ function guncelle(dt, g) {
     case 'vurdu': {
       isik = [255, 200, 0];
       const b = o.balik;
+      agzaGel(b, dt, 7);
       sagTetik = tetikTitre(o.t % 0.4 < 0.2 ? 24 : 40, 80 + 140 * sinirla(b.kilo, 0.1, 1));
       sol = b.vurus === 'cupra' || b.vurus === 'agir' ? 0.35 : 0; // uç aşağıda kalır
       o.dalis = 0.15 + 0.65 * sinirla(b.kilo, 0, 1);
@@ -1933,7 +1937,9 @@ addEventListener('pagehide', devamYaz);
 setInterval(() => { if (meraBekle && !balikta()) { meraBekle = null; oda.meraYakala(); } }, 500);
 const guncel = guncelleKur({ mesgul: () => balikta() || olcuyor || o.hal === 'ucus', hazirlan: () => { devamYaz(); removeEventListener('pagehide', devamYaz); oda.yenilemeyeHazirlan(); }, degisti: () => ayarPen?.ciz() });
 // ---------- çok oyunculu oda ----------
+let saat = null;
 const oda = odaKur({
+  saat: () => saat,
   sesDegisti: () => ayarPen?.ciz(), ayarlarAc: () => ayarlarAc(true), yeniSurum: () => guncel.haber(),
   sahne, bildir, tekne: dunya.tekne,
   secenekler: () => ({
@@ -2006,8 +2012,13 @@ function tekneIzle(dt) {
   if (yavas) { olta.hat.kaydir(f); if (o.hal === 'bekle' || o.hal === 'vurdu') [yem.x, yem.z] = f(yem.x, yem.z); }
   if (b) Object.assign(b, sakli);
 }
+saat = saatKur({ oda: () => oda, bildir, degisti: (v) => dunya.vakitSec(v), kol: () => kol.bagli });
+dunya.otusBagla((p, telas) => {
+  const dx = p.x - kamera.position.x, dz = p.z - kamera.position.z, m = Math.hypot(dx, dz) || 1, y = kamera.rotation.order === 'YXZ' ? kamera.rotation.y : bakis.yaw;
+  S.martiOt(Math.hypot(m, p.y), sinirla((dx * Math.cos(y) - dz * Math.sin(y)) / m, -1, 1) * 0.8, telas);
+});
 ayarPen = ayarlarKur({
-  oda: () => oda, guncel: () => guncel, grafik, SEVIYELER, grafikUygula, grafikOlc, olcuyor: () => olcuyor, kaliteSec, cozListe, boyutla, isikVer, vakitUygula, S, titret, klavyeAc,
+  oda: () => oda, guncel: () => guncel, grafik, SEVIYELER, grafikUygula, grafikOlc, olcuyor: () => olcuyor, kaliteSec, cozListe, boyutla, isikVer, saat: () => saat, S, titret, klavyeAc,
   boyut: () => `${cizici.domElement.width}×${cizici.domElement.height}`,
   kisiDegis: () => { kayit.cik(); menudenGeldi = false; ayarlarAc(false); if (oda.acik) oda.in(); oda.girisAc(); },
   tusYardimi: (v) => { if (v !== undefined) { tusAcik = v; koy('balik-tuslar', v ? '1' : '0'); } return tusAcik; },
@@ -2159,4 +2170,4 @@ cizici.domElement.addEventListener('webglcontextlost', () => { clearTimeout(kayi
 cizici.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(kayip); window.oyunAcildi?.(); });
 window.oyunAcildi?.();
 // yalnız yerel denemede: dışarıdan bakış ve durum okuma
-if (deneme) Object.assign(deneme, { oda, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });
+if (deneme) Object.assign(deneme, { oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });

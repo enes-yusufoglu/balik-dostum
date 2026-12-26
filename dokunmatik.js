@@ -6,6 +6,9 @@ import { okunmaYaz } from './okunan.js';
 const dokunmatik = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('dokun');
 
 if (dokunmatik) {
+  // iPhone ve iPad 'yaklaştırma kapalı' ayarını dinlemez: iki parmakla büyütme burada durdurulur
+  addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  addEventListener('dblclick', (e) => { if (!e.target.closest?.('input')) e.preventDefault(); }, { passive: false });
   const bas = (kod) => dispatchEvent(new KeyboardEvent('keydown', { code: kod }));
   const birak = (kod) => dispatchEvent(new KeyboardEvent('keyup', { code: kod }));
   document.body.classList.add('dokun');

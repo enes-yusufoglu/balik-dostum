@@ -6,6 +6,7 @@ import { YER, iste, kimlikIste, girisIzi, jetonYenile } from './bulut.js';
 const rasgele = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => (b % 36).toString(36)).join('');
 const YONETICI = YER.on + 'yonetici@balik.example.com';
 
+export const yoneticiMi = () => localStorage.getItem('balik-yonetici') === '1'; // bu cihazda yönetici girişi yapılmış mı
 export function yonetimKur({ bildir, degisti }) {
   const el = (e, oz = {}, ...c) => { const n = Object.assign(document.createElement(e), oz); n.append(...c); return n; };
   const stil = document.createElement('style');

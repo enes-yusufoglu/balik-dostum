@@ -19,6 +19,8 @@ function pencere() {
   if (gorunur(av)) return av;
   const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
   if (gorunur(ayar)) return ayar;
+  const saat = document.getElementById('saatPen');
+  if (gorunur(saat)) return saat;
   const yonetim = document.getElementById('yonetim');
   if (gorunur(yonetim)) return yonetim;
   if (gorunur(document.getElementById('menu')) || gorunur(document.getElementById('ayarlar'))) return null; // menüyü oyun.js yönetir (giriş ekranından açılan Ayarlar)
@@ -95,7 +97,7 @@ export function kolArayuz(g, dt, bagli) {
     let el = ogeler[Math.min(sira, ogeler.length - 1)];
     const ayarli = el.tagName === 'SELECT' || el.type === 'range';
     let adim = 0;
-    if ((p.id === 'avKaydi' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
+    if ((p.id === 'avKaydi' || p.id === 'saatPen' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
     else if (dikey) adim = dikey * (tus ? Number(p.dataset.sutun) : 1);
     else if (yatay && ayarli) degistir(el, yatay);
     else if (yatay) adim = yatay;
