@@ -2,7 +2,9 @@
 // Kişi kayıtları ve oda ayarları aktarma sunucusunda durur (ag.js). Herkesin balığı kendi bilgisayarında hesaplanır.
 // Sürümler karışık olabilir: bilinmeyen alan ve mesaj yok sayılır, kimse sayfa yenilemeye zorlanmaz.
 import * as THREE from 'three';
-import { insanYap, oyuncuTipi, elKamisi } from './insan.js';
+import { insanYap, oyuncuTipi } from './insan.js';
+import { uzakTakim, HAL } from './uzak.js';
+import { TURLER } from './turler.js';
 import { agKur } from './ag.js';
 import { SANDALYELER as YERLER, kamarada } from './tekne.js';
 import { konusKur } from './konus.js';
@@ -19,6 +21,10 @@ const rastgele = () => Math.random().toString(36).slice(2, 10);
 const temizDurum = (d) => ({
   x: sayi(d?.x, -2.6, 2.6), z: sayi(d?.z, -10, 8), yaw: sayi(d?.yaw, -1000, 1000),
   uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2), mik: sayi(d?.mik, 0, 1),
+  // eski sürümler bunları göndermez: o zaman kamış ve düz misina çizilir
+  h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0,
+  ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null,
+  b: Array.isArray(d?.b) && Object.hasOwn(TURLER, d.b[0]) ? [d.b[0], sayi(d.b[1], 0.05, 3), ...dizi(d.b.slice(2, 5)), sayi(d.b[5], -1000, 1000), sayi(d.b[6], -7, 7), sayi(d.b[7], -7, 7)] : null,
 });
 const temizKayit = (id, v) => ({
   id, ad: metin(v.ad) || 'Balıkçı', yer: Math.round(sayi(v.yer, 0, YERLER.length - 1)), g: sayi(v.g, 0, 1e15), n: metin(v.n), s: sayi(v.s, 0, 1e9),
@@ -305,7 +311,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     d.uc = d.uc.map(kisalt); d.yem = d.yem.map(kisalt);
     const v = { d };
     if (yonetir()) v.t = [...tekneAl().map((x) => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x)), ayarNo];
-    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, v.t?.[4]]);
+    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, d.h, d.ge, d.mr, d.kr, d.sm, d.b, d.kp, d.ye.map((x) => Math.round(x * 10)), v.t?.[4]]);
     const oynadi = v.t && Math.abs(v.t[0] - sonTekne[0]) + Math.abs(v.t[1] - sonTekne[1]) + Math.abs(v.t[2] - sonTekne[2]) > 0.004;
     const kalabalik = uyeler.size > 5 ? 140 : 95;
     if (t - sonDurum < (yazi !== sonYazi || (oynadi && ben.dm) ? kalabalik : oynadi ? 200 : 1500)) return;
@@ -350,15 +356,12 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     // model yüklenince eklemli insan gelir, basit gövde kalkar
     const m = { insan: null };
     insanYap(oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length])).then((i) => { if (!i) return; m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); });
-    const cizgi = (renkKodu) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: renkKodu })); l.frustumCulled = false; return l; };
-    const kamis = elKamisi(), ip = cizgi(0x9dffb0);
-    g.add(kisi, kamis); (tekne ?? sahne).add(g); sahne.add(ip);
-    return Object.assign(m, { g, kisi, don, bacaklar, kamis, ip, adim: 0, yuru: 0 });
+    g.add(kisi); (tekne ?? sahne).add(g);
+    return Object.assign(m, { g, kisi, don, bacaklar, takim: uzakTakim(g, sahne), adim: 0, yuru: 0, cevir: 0, hal: 0 });
   }
-  const elYer = new THREE.Vector3(), ucYer = new THREE.Vector3();
-  const uclar = (cizgi, a, b) => { const p = cizgi.geometry.attributes.position; p.setXYZ(0, ...a); p.setXYZ(1, ...b); p.needsUpdate = true; };
+  const elYer = new THREE.Vector3(), solYer = new THREE.Vector3();
 
-  const govdeSil = (id) => { const m = govdeler.get(id); if (m) { m.g.removeFromParent(); m.ip.removeFromParent(); govdeler.delete(id); } };
+  const govdeSil = (id) => { const m = govdeler.get(id); if (m) { m.g.removeFromParent(); m.takim.sil(); govdeler.delete(id); } };
   let kareNo = 0;
   function kare(dt, seyrek = 1) {
     for (const id of govdeler.keys()) if (!durumlar.has(id) || !uyeler.has(id) || !ben) govdeSil(id);
@@ -378,21 +381,22 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       const fx = (d.x - m.kisi.position.x) * k, fz = (d.z - m.kisi.position.z) * k;
       m.kisi.position.x += fx; m.kisi.position.z += fz;
       const hiz = dt ? Math.hypot(fx, fz) / dt : 0;
-      m.adim += hiz > 0.15 ? dt * 9 : 0;
+      m.adim += hiz > 0.15 ? dt * 9 : 0; m.cevir += d.mk === 1 ? dt * 11 : 0;
       m.don.rotation.y += Math.atan2(Math.sin(d.yaw - m.don.rotation.y), Math.cos(d.yaw - m.don.rotation.y)) * k;
       m.yuru += ((hiz > 0.15 ? 1 : 0) - m.yuru) * Math.min(1, dt * 8);
       if ((kareNo + sirada++) % aralik && m.elY) elYer.copy(m.elY);
       else {
         elYer.set(m.kisi.position.x - Math.sin(d.yaw) * 0.25, 1.05, m.kisi.position.z - Math.cos(d.yaw) * 0.25);
         if (m.insan) {
-          m.insan.poz(performance.now() / 1000, 'olta', m.yuru, m.adim);
-          m.g.updateWorldMatrix(true, true); m.g.worldToLocal(m.insan.p.elD.getWorldPosition(elYer));
+          const durus = d.h === HAL.dumen ? 'dumen' : d.h === HAL.tuttun ? 'goster' : d.kp ? 'kepce' : d.h === HAL.cekim || d.h === HAL.kaldir ? 'cek' : 'olta';
+          m.insan.poz(performance.now() / 1000, durus, m.yuru, m.adim, null, 0, d.mk === 1 ? m.cevir : 0);
+          m.g.updateWorldMatrix(true, true);
+          m.g.worldToLocal(m.insan.p.elD.localToWorld(elYer.set(0, -0.09, -0.02))); // avucun içi
+          m.solY = m.g.worldToLocal(m.insan.p.elS.localToWorld((m.solY ?? new THREE.Vector3()).set(0, -0.09, -0.02)));
         } else m.bacaklar.forEach((x, i) => (x.rotation.x = hiz > 0.15 ? Math.sin(m.adim + i * Math.PI) * 0.6 : 0));
         m.elY = (m.elY ?? new THREE.Vector3()).copy(elYer);
       }
-      m.ucG = (m.ucG ?? new THREE.Vector3(...d.uc)).lerp(ucYer.set(...d.uc), Math.min(1, dt * 14)); // kamış ucu haberler arasında da akıcı
-      m.kamis.userData.kur(elYer, ucYer.copy(m.ucG));
-      m.ip.visible = d.suda; if (d.suda) uclar(m.ip, [m.ucG.x, m.ucG.y, m.ucG.z], d.yem);
+      m.takim.guncelle(d, elYer, m.solY ?? solYer.set(elYer.x, 1.2, elYer.z), m.don.rotation.y, dt, performance.now() / 1000);
     }
   }
 

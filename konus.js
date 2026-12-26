@@ -1,6 +1,6 @@
 // Odada sesli sohbet: ses cihazdan cihaza gider (WebRTC), oda yalnız el sıkışmayı taşır.
 // Ses teknedeki yerinden gelir; uzaktaki kısık, kamaradaki boğuk duyulur. Başkasının makarası da duyulur.
-import { baglam, konusmaKanali, biriKonusuyor, duzeyVer, sesAc } from './ses.js';
+import { baglam, konusmaKanali, biriKonusuyor, duzeyVer, sesAc, uzakMakara } from './ses.js';
 import { mikrofonKur } from './mikrofon.js';
 import { ayar, sakla } from './ayar.js';
 
@@ -59,7 +59,7 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   mik = mikrofonKur({ bildir, parcaDegisti: dagit, degisti: yaz });
   // engelliyken basış kapatmak yerine nasıl açılacağını gösterir ve yeniden dener
   function mikDegistir() { if (ayar.basKonus && mik.istek && mik.izin === 'granted') bildir('Bas konuş açık: konuşurken C tuşunu ya da kolun mikrofon tuşunu basılı tut.', 3); if (mik.istek && !mik.acik && mik.izin !== 'granted') mik.yenidenDene(); else mik.sec(!mik.istek); }
-  const duzeyler = () => duzeyVer({ acik: ayar.sesAcik !== 0, genel: ayar.sesGenel ?? 1, oyun: ayar.sesOyun ?? 1, su: ayar.sesSu ?? 1, marti: ayar.sesMarti ?? 1, motor: ayar.sesMotor ?? 1, deniz: ayar.sesDeniz ?? 1, ruzgar: ayar.sesRuzgar ?? 1, konusma: ayar.sesKonusma ?? 1, kisma: ayar.sesKisma ?? 0.7 });
+  const duzeyler = () => duzeyVer({ acik: ayar.sesAcik !== 0, genel: ayar.sesGenel ?? 1, oyun: ayar.sesOyun ?? 1, su: ayar.sesSu ?? 1, marti: ayar.sesMarti ?? 1, motor: ayar.sesMotor ?? 1, deniz: ayar.sesDeniz ?? 1, ruzgar: ayar.sesRuzgar ?? 1, konusma: ayar.sesKonusma ?? 1, makara: ayar.sesMakara ?? 1, uzak: ayar.sesUzakMakara ?? 1, kisma: ayar.sesKisma ?? 0.7 });
   function sesDegistir() { ayar.sesAcik = ayar.sesAcik === 0 ? 1 : 0; sakla(); duzeyler(); bildir(ayar.sesAcik ? 'Ses açık.' : 'Bütün sesler kapalı.', 1.5); yaz(); }
   duzeyler(); yaz(); mik.sor();
   baglam().addEventListener('statechange', dagit); // ses motoru uyanınca temizlenmiş sese geçer
@@ -135,22 +135,6 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
     if (p.encodings[0].maxBitrate !== hiz) { p.encodings[0].maxBitrate = hiz; await u.tr.sender.setParameters(p); }
   }
 
-  // başkasının makarası: sararken tık tık, kalama boşalırken cırlama
-  let gurultu = null;
-  function makara(u, tur) {
-    const ses = baglam(), t = ses.currentTime;
-    if (!gurultu) {
-      gurultu = ses.createBuffer(1, ses.sampleRate * 0.05, ses.sampleRate);
-      const d = gurultu.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    }
-    const k = ses.createBufferSource(), f = ses.createBiquadFilter(), g = ses.createGain();
-    k.buffer = gurultu; f.type = 'bandpass'; f.Q.value = 10; f.frequency.value = tur === 2 ? 4300 : 2400;
-    g.gain.setValueAtTime(tur === 2 ? 1.2 : 0.7, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
-    k.connect(f).connect(g).connect(u.suzgec);
-    k.start(t);
-  }
-
   const veri = new Float32Array(512);
   return {
     mikDegistir, sesDegistir, mik, basTut, yaz, duzeyler, izinSatiri,
@@ -189,7 +173,7 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
         const olu = !u.pc || h === 'failed' || (h === 'disconnected' && Date.now() - u.kopuk > 6000);
         if (h === 'connected' && (u.olcT -= dt) <= 0) { u.olcT = 5; olcum(u).catch(() => {}); }
         if (ben.id < d.id && olu && Date.now() - u.denendi > 8000) { baglantiKes(u); u.sira = u.sira.then(() => ara(d.id, u)).catch(() => {}); u.denendi = Date.now(); }
-        if (d.mk && (u.tikT -= dt) <= 0) { u.tikT = d.mk === 2 ? 0.055 : 0.11; makara(u, d.mk); }
+        if (d.mk && (u.tikT -= dt) <= 0) { u.tikT = d.mk === 2 ? 0.095 : 0.17; const dx = d.x - ben.x, dz = d.z - ben.z, m = Math.hypot(dx, dz); uzakMakara(d.mk, m, (dx * Math.cos(ben.yaw) - dz * Math.sin(ben.yaw)) / Math.max(1, m)); }
         if (u.analiz) {
           u.analiz.getFloatTimeDomainData(veri);
           let t = 0; for (const x of veri) t += x * x;

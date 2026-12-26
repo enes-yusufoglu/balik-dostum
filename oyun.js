@@ -822,14 +822,16 @@ function tasmala(sertlik) {
 }
 
 // kepçe altından girene kadar balık yüzeyde sakin tutulmalı
+const KEPCE_SURE = 1.3;
 function kepceTut(dt) {
   const b = o.balik;
   o.kepceT += dt;
-  o.kepceKac = (TELEFON || sade() ? o.dik > 2.5 : o.gerilim < 0.1 || o.gerilim > 0.88 || o.dik > 1.8) ? o.kepceKac + dt : Math.max(0, o.kepceKac - dt);
+  bakHedef = -sinirla(Math.atan2(1.95, Math.hypot(yem.x - konum.x, yem.z - konum.z)) + 0.05, 0.4, 0.85); // göz kepçeyle balıkta
+  o.kepceKac = (TELEFON || sade() ? o.dik > 2.5 : o.gerilim < 0.04 || o.gerilim > 0.93 || o.dik > 1.8) ? o.kepceKac + dt : Math.max(0, o.kepceKac - dt);
   const urktu = () => { o.kepceT = null; o.dinc = Math.min(1, o.dinc + 0.14); fazSec('kos'); su(0.9); };
-  if (o.kepceKac > 0.5) { urktu(); return bildir('Balığı yüzeyde tutamadın, kepçeyi görünce daldı!', 3); }
-  if (o.kepceT < 1.7) return;
-  if (Math.random() > (o.dinc < 0.2 ? 0.96 : 0.8)) {
+  if (o.kepceKac > 0.9) { urktu(); return bildir('Balığı yüzeyde tutamadın, kepçeyi görünce daldı!', 3); }
+  if (o.kepceT < KEPCE_SURE) return;
+  if (Math.random() > (sade() ? 1 : o.dinc < 0.2 ? 0.99 : 0.93)) {
     if (o.yer === 'dudak' && Math.random() < 0.5) { su(1); return kacti('Kepçenin kenarına çarptı, zayıf iğne koptu!'); }
     urktu(); return bildir('Kepçenin ağzından sıyrıldı! Biraz daha yor.', 3);
   }
@@ -940,7 +942,7 @@ function kaldirYuru(dt, g) {
   if (o.t < 0.1) GUVERTE_YER.set(konum.x - Math.sign(konum.x || 1) * 0.9, GUVERTE, konum.z - 0.4);
   hedefYer.copy(GUVERTE_YER).setY(GUVERTE + 0.05 + 0.08 * b.olcek);
   b.x = o.bas.x + (hedefYer.x - o.bas.x) * y; b.z = o.bas.z + (hedefYer.z - o.bas.z) * y;
-  b.y = o.bas.y + (hedefYer.y - o.bas.y) * y + Math.sin(p * Math.PI) * (o.yol === 'kepce' ? 0.8 : 1.25);
+  b.y = o.bas.y + (hedefYer.y - o.bas.y) * y + Math.sin(p * Math.PI) * 1.25;
   b.cirpinma = 1.4; b.faz += dt * 9;
   const model = balik.modelAl(b);
   model.rotation.order = 'YXZ';
@@ -949,7 +951,7 @@ function kaldirYuru(dt, g) {
   model.rotation.z = (o.yol === 'kaldir' ? 1.25 : 0.2) * Math.sin(Math.min(1, p * 1.15) * Math.PI);
   model.rotation.x = y * Math.PI / 2;
   yem.set(b.x, b.y, b.z);
-  if (o.yol === 'kepce') kepceYer.set(b.x, b.y - 0.06, b.z);
+  if (o.yol === 'kepce') { kepceYer.set(b.x, b.y - 0.06, b.z); bakHedef = sinirla(Math.atan2(b.y - 1.8, Math.max(0.8, Math.hypot(b.x - konum.x, b.z - konum.z))), -0.85, -0.1); }
   if (o.sonuc !== 'al' && p > 0.42) {
     su(1.3); model.rotation.set(0, 0, 0);
     if (o.sonuc === 'kop') { S.kopma(); TIT.kopma(); return kacti(`${b.kilo.toFixed(1)} kg balık havada ipi kopardı! İrisini kepçeyle al.`); }
@@ -1168,11 +1170,14 @@ function mucadele(dt, g) {
   if (o.gevsek > (1.5 + o.igne * 3.5) * (sade() ? 3 : 1)) return kacti('Misina boş kaldı, iğne ağzından çıktı.');
   if (Math.hypot(m, o.dik) > misina().boy * 0.6) { S.kopma(); return kacti('Makarada misina bitti. Kalamayı biraz sık.'); }
   if (!model.userData.igne) igneTak(model, o.yer);
-  o.kepce = Math.hypot(b.x - hx, b.z - hz) < 1.6 && o.dik < 0.8 && f !== 'zipla';
+  // yanaşan balıkta seçim oyuncunundur: kepçe ya da kamışla kaldırma. Sarmak yalnız balığı yüzeyde tutar
+  o.kepce = Math.hypot(b.x - hx, b.z - hz) < (o.kepce ? 2.1 : 1.6) && o.dik < (o.kepce ? 1.1 : 0.8) && f !== 'zipla';
+  if (!o.kepce) { o.secT = 0; o.kaldirHazir = false; } else { o.secT = (o.secT ?? 0) + dt; if (elEgim <= 22) o.kaldirHazir = true; }
   if (o.kepceT != null) return kepceTut(dt);
   if (o.kepce && o.dinc > 0.4) { fazSec('kos'); bildir('Tekneyi gördü, yeniden kaçıyor!', 2); }
-  else if (o.kepce && (elEgim > 30 || (cek && o.dik < 0.45))) return kaldir('el');
-  else if (o.kepce && g.onay) { o.kepceT = 0; o.kepceKac = 0; S.savurma(0.2); titret([0.2, 0.3, 0.08]); bildir('Kepçe suda: kamışı kaldır, balığı yüzeyde sabit tut.', 2); }
+  else if (o.kepce && o.kaldirHazir && o.secT > 0.5 && elEgim > 30) return kaldir('el');
+  else if (o.kepce && (g.onay || (sade() && cek && o.secT > 3))) { // kolay oyunda sarmayı sürdürürsen kepçe kendiliğinden gelir
+    o.kepceT = 0; o.kepceKac = 0; S.savurma(0.2); titret([0.2, 0.3, 0.08]); bildir('Kepçe suda: misinayı gergin tut, balık ağza giriyor.', 1.8); }
 
   // gergin misina ıslığı
   if (G > 0.6 && (o.gic -= dt) < 0) { S.vinlama(G); if (G > 0.85) S.gicirti(); o.gic = 0.22; }
@@ -1555,6 +1560,7 @@ function hud(dt) {
   if (atTus) {
     const yazi = o.hal === 'kaldir' && o.yol === 'el' ? 'TEKNEYE AL' : o.hal === 'cekim' && o.kepce && o.dinc <= 0.4 ? 'KEPÇE' : o.hal === 'guverte' ? 'TUT' : 'AT · Seç';
     if (atTus.lastChild.textContent !== yazi) atTus.lastChild.textContent = yazi;
+    atTus.classList.toggle('parla', yazi === 'KEPÇE');
   }
   const kl = !kol.bagli;
   let baslik = '', alt = '';
@@ -1585,10 +1591,12 @@ function hud(dt) {
       baslik = `${o.derin.toFixed(0)} / ${dd.toFixed(0)} m` + (o.takili ? ' · TAKILDI' : o.dipte ? ` · dipte (${DIP_AD[dipTuru()] ?? dipTuru()})` : o.acik ? ' · iniyor' : '') + (o.acik ? ' · tel açık' : '');
   } else if (o.hal === 'vurdu') { baslik = 'TASMALA!'; alt = kl ? '↑ tuşu' : 'Kolu sertçe yukarı kaldır'; }
   else if (o.hal === 'cekim') {
-    if (o.kepceT != null) { baslik = 'Yüzeyde tut…'; alt = 'Kamışı kaldır, misina gergin ama kırmızıya girmesin'; }
+    if (o.kepceT != null) { baslik = 'Yüzeyde tut…'; alt = 'Misinayı gergin tut, kepçe altından giriyor'; }
     else if (o.kepce && o.dinc <= 0.4) {
-      baslik = 'Balık yanında!';
-      alt = `${kl ? 'Enter' : '✕'}: kepçe · ${kl ? '↑' : 'kamışı hızla kaldır'}: kaldırıp tekneye al · iğne ${IGNE_YERI[o.yer].ad} (${IGNE_YERI[o.yer].durum})${o.balik.kilo > Math.min(misina().kg, kostek().kg) * 0.25 ? ' · AĞIR: kepçe kullan' : ''}`;
+      baslik = 'Balık yanında: kepçe mi, kaldırmak mı?';
+      const agir = o.balik.kilo > Math.min(misina().kg, kostek().kg) * 0.25, zayif = o.yer === 'dudak';
+      alt = dokunda() ? 'KEPÇE: kepçeyle al · Kaldır: kamışla kaldır' : `${kl ? 'Sol tık / Enter' : '✕'}: KEPÇE · ${kl ? 'Sağ tık / ↑' : o.kaldirHazir ? 'kamışı yukarı çek' : 'kamışı indir, sonra yukarı çek'}: KALDIR`;
+      if (agir || zayif) alt += agir ? ' · ağır balık, kepçe güvenli' : ' · iğne dudakta, kepçe güvenli';
     }
     else {
       baslik = AD[o.faz];
@@ -1773,7 +1781,7 @@ const oda = odaKur({
     return {
       x: dumen ? 0 : konum.x, z: dumen ? DUMEN.goz : konum.z, yaw: bakis.yaw, uc: [u.x, u.y, u.z], yem: suda && D.su ? D.giris : [yem.x, Math.min(0, yem.y), yem.z], suda,
       kg: toplam, adet, elde: o.hal === 'tuttun' && o.balik ? `${o.balik.ad} ${o.balik.kilo.toFixed(2)} kg!` : '',
-      mk: zaman - kalamaAn < 0.25 ? 2 : o.sariyor ? 1 : 0,
+      mk: zaman - kalamaAn < 0.25 ? 2 : o.sariyor ? 1 : 0, ...gorunen(suda),
     };
   },
   tekneAl: () => [balik.tekne.x, balik.tekne.z, balik.tekne.h, gemiHiz, demirli],
@@ -1788,6 +1796,16 @@ const oda = odaKur({
   },
 });
 // teknenin yerini hesaplayan kişiden saniyede 10 kez alırız: aradaki kareleri yumuşat
+// arkadaşların göreceği takım: hal, gerilim, renkler, yemin gerçek yeri, balık ve kepçe
+function gorunen(suda) {
+  const y = (x) => Math.round(x * 100) / 100, b = o.balik, f = b?.model, r = f?.rotation;
+  const h = dumen ? 6 : { bekle: 1, vurdu: 1, suzul: 1, cekim: 2, kaldir: 3, guverte: 4, tuttun: 5 }[o.hal] ?? 0, kn = kepceNerede();
+  const gorunur = f && (h >= 3 && h < 6 || (h === 2 && b.y > -2.2)), n = h === 2 || h === 3 ? [yem.x, yem.y, yem.z] : suda && D.su ? D.giris : [D.x, D.y, D.z];
+  return {
+    h, ge: Math.round(sinirla(o.gerilim || 0, 0, 1) * 20) / 20, mr: misina().renk, kr: kamis().blank, sm: secim.takim === 'samandira' ? 1 : 0, ye: n.map(y),
+    b: gorunur ? [b.id, y(b.olcek), y(b.x), y(b.y), y(b.z), y(b.aci), y(r.x), y(r.z)] : 0, kp: kn ? [y(kn.x), y(kn.y), y(kn.z)] : 0,
+  };
+}
 let tekneHedef = null, tekneEl = -10; // tekneEl: demire ya da limana en son dokunulan an; o sırada yolda olan eski haber sayılmaz
 function tekneIzle(dt) {
   if (oda.yonetir) tekneHedef = null;
@@ -1876,11 +1894,19 @@ const hesapAdimi = (dt) => {
   kir.guncelle(dt, zaman, konum, (m) => { if (bildirimSure <= 0 && ayar.kaptan !== 0) bildir(m, 4); });
   for (const k of klavye) if (k.startsWith('bas:') || k.startsWith('birak:')) klavye.delete(k);
 };
+const kepceEl = V();
+// kepçe önce suyun üstünde uzanır, balığın önünden dalar, altına girip çemberi yüzeye çıkarır
+function kepceNerede() {
+  if (o.hal === 'kaldir') return o.yol === 'kepce' ? kepceYer : null;
+  if (o.hal !== 'cekim' || o.kepceT == null) return null;
+  const p = Math.min(1, o.kepceT / KEPCE_SURE), s = Math.min(1, p / 0.75), geri = 1.1 * (1 - s * s * (3 - 2 * s));
+  const dx = konum.x - yem.x, dz = konum.z - yem.z, u = Math.hypot(dx, dz) || 1;
+  return kepceYer.set(yem.x + dx / u * geri, p < 0.5 ? 0.4 - p * 1.5 : -0.35 + (p - 0.5) * 0.64, yem.z + dz / u * geri);
+}
 const ciz = (dt) => {
   const g = sonG;
   if (!g) return;
-  kepce.goster(o.hal === 'cekim' && o.kepceT != null ? kepceYer.set(yem.x, -0.55 + Math.min(1, o.kepceT / 1.7) * 0.4, yem.z)
-    : o.hal === 'kaldir' && o.yol === 'kepce' ? kepceYer : null, o.balik ? sinirla(0.7 + o.balik.olcek * 0.6, 0.8, 1.7) : 1);
+  kepce.goster(kepceNerede(), o.balik ? sinirla(0.7 + o.balik.olcek * 0.6, 0.8, 1.7) : 1, kepceEl.set(konum.x - Math.cos(bakis.yaw) * 0.4 - Math.sin(bakis.yaw) * 0.25, 1.1, konum.z + Math.sin(bakis.yaw) * 0.4 - Math.cos(bakis.yaw) * 0.25));
   olta.goster(true);
   olta.ciz(grafik.d.ipKalin);
   olta.samandiraKoy(samandiraYer, samGorunur, samYatma);

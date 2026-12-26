@@ -45,18 +45,19 @@ export function kepceKur(sahne) {
   g.add(govde, sap);
   g.visible = false;
   sahne.add(g);
-  const el = new THREE.Vector3(-0.45, 1.05, -0.1), yon = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  const EL = new THREE.Vector3(-0.45, 1.05, -0.1), yon = new THREE.Vector3(), uc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   return {
-    // yer: ağzın (çemberin) merkezi; boy: balığa göre büyüklük
-    goster(yer, boy = 1) {
+    sil() { g.removeFromParent(); g.traverse((n) => { n.geometry?.dispose(); n.material?.dispose(); }); },
+    // el: sapı tutan el. yer: ağzın (çemberin) merkezi; boy: balığa göre büyüklük
+    goster(yer, boy = 1, el = EL) {
       g.visible = !!yer;
       if (!yer) return;
       govde.position.copy(yer); govde.scale.setScalar(boy);
-      yon.subVectors(yer, el);
-      const uzun = yon.length();
+      // sap, çemberin ele bakan kenarına bağlanır
+      yon.set(el.x - yer.x, 0, el.z - yer.z); const u = yon.length(); if (u > 0.01) yon.multiplyScalar(0.34 * boy / u);
+      uc.copy(yer).add(yon); yon.subVectors(uc, el);
       sap.position.copy(el).addScaledVector(yon, 0.5);
-      sap.scale.y = Math.max(0.05, uzun - 0.34 * boy);
-      sap.position.addScaledVector(yon.normalize(), -0.17 * boy);
+      sap.scale.y = Math.max(0.05, yon.length()); yon.normalize();
       sap.quaternion.setFromUnitVectors(Y, yon);
     },
   };

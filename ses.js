@@ -1,7 +1,7 @@
 // Tüm sesler kodla üretilir: su, rüzgâr, kuş, sıçrama, makara, kalama.
 // Üç kanal: deniz (su, rüzgâr), oyun (makara, balık, martı, motor), konuşma. Hepsi tek çıkışta birleşir.
-let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, cikis, gurultuTampon;
-const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, kisma: 0.7, biri: false };
+let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, uzakK, cikis, gurultuTampon;
+const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false };
 // biri konuşurken deniz iyice, oyun sesi biraz çekilir; susunca yavaşça döner
 function karistir() {
   if (!ses) return;
@@ -10,6 +10,7 @@ function karistir() {
   cikis.gain.setTargetAtTime(duzey.acik ? duzey.genel : 0, t, 0.03);
   deniz.gain.setTargetAtTime(duzey.deniz * (1 - kis), t, s); ruzgarK.gain.setTargetAtTime(duzey.ruzgar * (1 - kis), t, s);
   for (const [k, d] of [[ana, duzey.oyun], [su, duzey.su], [marti, duzey.marti], [motorK, duzey.motor]]) k.gain.setTargetAtTime(d * (1 - kis * 0.57), t, s);
+  makaraK.gain.setTargetAtTime(duzey.makara * (1 - kis * 0.7), t, s); uzakK.gain.setTargetAtTime(duzey.uzak * (1 - kis), t, s);
   konusma.gain.setTargetAtTime(duzey.konusma * 1.5, t, 0.05);
 }
 export const duzeyVer = (d) => { Object.assign(duzey, d); karistir(); };
@@ -25,6 +26,10 @@ export function sesAc() {
   ana = ses.createGain(); deniz = ses.createGain(); konusma = ses.createGain();
   su = ses.createGain(); marti = ses.createGain(); motorK = ses.createGain(); ruzgarK = ses.createGain();
   ana.connect(oyunSik).connect(cikis); for (const k of [su, marti, motorK]) k.connect(oyunSik);
+  // makara arkada, boğuk durur; başkalarınınki ayrı ve çok kısık kanaldan gelir
+  makaraK = ses.createGain(); uzakK = ses.createGain();
+  const bogan = ses.createBiquadFilter(); bogan.type = 'lowpass'; bogan.frequency.value = 1900; bogan.Q.value = 0.3;
+  makaraK.connect(bogan).connect(ana); uzakK.connect(ana);
   deniz.connect(cikis); ruzgarK.connect(cikis);
   // kısık konuşanla bağıran arasındaki farkı azaltır
   konusSik.threshold.value = -26; konusSik.ratio.value = 4; konusSik.attack.value = 0.004; konusSik.release.value = 0.2;
@@ -106,17 +111,30 @@ export const savurma = (guc) => {
   patla({ frekans: 500, son: 2600, sure: 0.35, guc: 0.2 + guc * 0.3, q: 3, atak: 0.12 });
   patla({ frekans: 5000, son: 3000, sure: 0.6 + guc * 0.8, guc: 0.06, q: 5, gecikme: 0.1 }); // misina akışı
 };
-// makara: tek diş tıkırtısı
+// makara: sararken arkadan gelen yumuşak, tok diş sesi
 export const tik = () => {
-  patla({ frekans: r(3200, 3800), sure: 0.022, guc: 0.16, q: 8, atak: 0.001 });
-  nota(1900, 1500, 0.015, 0.03, 'square');
+  patla({ frekans: r(1150, 1400), sure: 0.03, guc: 0.055, q: 3, atak: 0.004, kanal: makaraK });
+  nota(r(300, 330), 210, 0.025, 0.01, 'sine', 0, 0, makaraK);
 };
-// kalama: balık misina alırken "vızz"
+// kalama: balık misina alırken derinden gelen mırıltı; hızlı boşalmada dişler üst üste binmez
+let sonKalama = 0;
 export const kalama = () => {
-  patla({ frekans: r(4200, 4800), sure: 0.02, guc: 0.3, q: 10, atak: 0.001 });
-  nota(r(2500, 2700), 2200, 0.018, 0.06, 'sawtooth');
-  nota(r(210, 260), 110, 0.022, 0.1, 'square'); // "çat"
+  if (!ses || ses.currentTime - sonKalama < 0.048) return;
+  sonKalama = ses.currentTime;
+  patla({ frekans: r(1300, 1600), sure: 0.034, guc: 0.085, q: 3, atak: 0.004, kanal: makaraK });
+  nota(r(150, 175), 95, 0.034, 0.035, 'triangle', 0, 0, makaraK);
 };
+// başkasının makarası: uzaktan ince bir tıkırtı. tur 1: sarıyor, 2: kalama boşalıyor
+let sonUzak = 0;
+export const uzakMakara = (tur, uzaklik, pan) => {
+  if (!ses || ses.currentTime - sonUzak < 0.07) return; // kalabalıkta da tek ince ses kalır
+  sonUzak = ses.currentTime;
+  patla({ frekans: tur === 2 ? r(2900, 3150) : r(2300, 2450), sure: 0.022, guc: (tur === 2 ? 0.03 : 0.016) / (1 + uzaklik * 0.4), q: 9, atak: 0.003, pan: pan * 0.7, kanal: uzakK });
+};
+// ayarlarda deneme sesi
+const sirala = (n, ara, f) => { for (let i = 0; i < n; i++) setTimeout(f, i * ara); };
+export const makara = () => { sirala(6, 90, tik); setTimeout(() => sirala(12, 55, kalama), 700); };
+export const uzakDeneme = () => { sirala(5, 160, () => uzakMakara(1, 3, 0.5)); setTimeout(() => sirala(9, 95, () => uzakMakara(2, 3, 0.5)), 900); };
 // balığın kafa vuruşu: kamıştan ele gelen tok "güm"
 export const kafa = (g) => { nota(130 + g * 30, 48, 0.08 + g * 0.06, 0.12 + g * 0.38, 'triangle'); patla({ frekans: 420, son: 160, sure: 0.05, guc: 0.08 + g * 0.22, q: 2, atak: 0.001 }); };
 // tel kapağı: açılırken tek "klik", kapanırken daha tok çift "klak"
