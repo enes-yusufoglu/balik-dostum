@@ -19,6 +19,7 @@ function pencere() {
   if (gorunur(av)) return av;
   const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
   if (gorunur(ayar)) return ayar;
+  for (const id of ['haritaPen', 'diyalog']) { const e = document.getElementById(id); if (gorunur(e)) return e; }
   const hal = document.getElementById('halPen');
   if (gorunur(hal)) return hal;
   const saat = document.getElementById('saatPen');
@@ -92,15 +93,17 @@ export function kolArayuz(g, dt, bagli) {
   if (!dikey && !yatay && Math.hypot(x, y) > 0.6) {
     if (bekle <= 0) { if (Math.abs(y) > Math.abs(x)) dikey = Math.sign(y); else yatay = Math.sign(x); bekle = 0.22; }
   } else if (Math.hypot(x, y) < 0.3) bekle = 0;
+  if (g.sag && p.imlec) p.imlec(g.sag, dt);
   const ogeler = [...p.querySelectorAll('button,input,select')].filter((e) => !e.disabled && e.offsetParent !== null);
   if (ogeler.length) {
     if (donus && !tus) { sira = Math.max(0, ogeler.indexOf(donus)); donus = null; }
     if (ilk && p.id === 'halPen') sira = Math.max(0, ogeler.findIndex((e) => e.closest('.ic'))); // ilk balıkta başlar
     if (ilk && p.id === 'ayar') sira = Math.max(0, ogeler.findIndex((e) => e.id === 'ayarKaydet'));
+    if (p.odak) { sira = Math.max(0, ogeler.indexOf(p.odak)); p.odak = null; }
     let el = ogeler[Math.min(sira, ogeler.length - 1)];
     const ayarli = el.tagName === 'SELECT' || el.type === 'range';
     let adim = 0;
-    if ((p.id === 'avKaydi' || p.id === 'saatPen' || p.id === 'halPen' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
+    if ((p.id === 'haritaPen' || p.id === 'diyalog' || p.id === 'avKaydi' || p.id === 'saatPen' || p.id === 'halPen' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
     else if (dikey) adim = dikey * (tus ? Number(p.dataset.sutun) : 1);
     else if (yatay && ayarli) degistir(el, yatay);
     else if (yatay) adim = yatay;

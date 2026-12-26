@@ -32,8 +32,6 @@
   #skor .sim { font-size: 17px; } #skor b { font-size: 16px; color: #fff; font-variant-numeric: tabular-nums; } #skor small { font-size: 12px; color: #a9c6d3; }
   #skor.sag { position: fixed; top: 62px; right: 12px; z-index: 5; }
   #takim { padding: 7px 12px; font-size: 12.5px; line-height: 1.45; color: #dcebf2; } #takim:empty, #ham:empty { display: none; }
-  #harita { width: 150px; height: 150px; border-radius: 50%; border: 2px solid var(--cizgi); box-shadow: 0 4px 14px rgba(0,0,0,.35); transition: width .25s, height .25s; }
-  #harita.buyuk { width: min(360px, 44vh); height: min(360px, 44vh); }
   #ust { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; align-items: center; font-size: 13px; }
   #ust button { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 5px 13px; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--zemin); color: #eef6fa; font-weight: 600; }
   .rozet[hidden] { display: none; }
@@ -144,7 +142,7 @@
   .fy { color: #ffd166; font-weight: 700; } #kartBirak { flex: 1.2; } #kartBirak.sor { background: #e2574c; color: #fff; } #kartDugme button { display: flex; align-items: center; justify-content: center; gap: 5px; } body:not(.dokun) #kartDugme { flex-wrap: wrap; } body:not(.dokun) #kartDevam { flex: 1 0 100%; order: -1; }
   @media (max-width: 1100px) { #orta { top: 70px; width: 40vw; }}
   /* tam ekran pencere açıkken oyun göstergeleri görünmez */
-  body.kiyi :is(#harita, #takim, #bulucu, #ham, #guc, .yemle, .dumen, .demir) { display: none !important; }
+  body.kiyi :is(#takim, #bulucu, #ham, #guc, .yemle, .dumen, .demir) { display: none !important; }
   body.perde :is(#sol, #skor, #ust, #kasa, #orta, #bulucu, #etiket, #tuslar, #tusDugme, #mucadele, #guc, #yemPanel) { visibility: hidden; }
 </style>
 <style>
@@ -188,7 +186,7 @@
   document.head.appendChild(harita);
 })();
 </script>
-<div id="sol"><div id="skor"></div><div id="takim"></div><canvas id="harita" width="260" height="260"></canvas></div>
+<div id="sol"><div id="skor"></div><div id="takim"></div></div>
 <div id="ust"><span id="durum">Kol bağlı değil</span><button id="baglan">Kolu bağla</button><button id="menuAc"><i class="sim" style="--x:0;--y:1"></i>Takım</button><button id="ayarlarAc"><i class="sim" style="--x:5;--y:3"></i>Ayarlar<span class="rozet guncRozet" hidden></span></button></div>
 <div id="orta"><div id="durumKart"><div id="baslik">Yükleniyor…</div><div id="alt"></div></div><div id="bildirim"></div></div>
 <div id="kareSay" hidden></div>

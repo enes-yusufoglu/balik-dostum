@@ -64,8 +64,6 @@ if (dokunmatik) {
   body.dokun #ust .cizim{width:21px;height:21px}
   body.dokun #sol{top:var(--ust);left:var(--sol);gap:6px;max-width:46vw}
   body.dokun #skor{padding:3px 10px 3px 4px;font-size:12px;gap:1px 9px} body.dokun #skor b{font-size:14px} body.dokun #skor .sim{font-size:15px}
-  body.dokun #harita{width:76px;height:76px;border-width:1.5px}
-  body.dokun #harita.buyuk{width:min(46vmin,210px);height:min(46vmin,210px)}
   body.dokun #odaListe{font-size:10.5px;padding:4px 9px;line-height:1.45} body.dokun[data-hal=dumen] #odaListe{display:none}
   body.dokun #bulucu{right:var(--sag);bottom:auto;top:calc(var(--ust) + 50px);width:clamp(138px,38vw,164px);opacity:.92;border-width:1.5px;border-radius:12px}
   body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 176px));width:92vw;gap:6px}
@@ -162,6 +160,8 @@ if (dokunmatik) {
   const kisa = (kod) => { bas(kod); setTimeout(() => birak(kod), 80); };
   const satir = (resim, yazi, is) => { dugme(ic, resim, yazi, '').onclick = is; };
   satir(simge('canta'), 'Mera ve takım', () => kisa('Tab'));
+  satir(cizim('sohbet'), 'Kaptanla konuş', () => kisa('KeyX'));
+  satir(cizim('capa'), 'Harita', () => kisa('KeyP'));
   satir(cizim('kasa'), 'Envanter', () => kisa('KeyI'));
   satir(simge('kitap'), 'Balıklarım', () => avKaydiAc());
   satir(cizim('sohbet'), 'Sohbet', () => document.getElementById('sohbetAc').click());

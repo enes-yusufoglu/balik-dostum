@@ -1,11 +1,12 @@
 {
-  "no": 132,
-  "surum": "3.4.0",
-  "ad": "27 Aralık · 3.4.0",
+  "no": 133,
+  "surum": "3.5.0",
+  "ad": "27 Aralık · 3.5.0",
   "notlar": [
-    "Teknede tek kaptan var: çay demler, masayı siler, halat toplar, güverteyi fırçalar, sohbet eder",
-    "Yolda dümende kaptan durur; istersen dümene sen geçersin, kenara çekilir",
-    "Eller oltayı ve makineyi doğru tutar, adımlar yere basar, ayakkabılar düzeldi",
-    "Yakındaki şamandıra artık gerçek boyunda"
+    "Soldaki harita ile sağdaki sonar tek yuvarlakta birleşti: geçtiğin yerlerin dibi tarandıkça açılır, kaptanın eski işaretleri görünür.",
+    "Haritayı aç (P ya da yuvarlağa dokun), yeri işaretle: kaptan oltaları bekler, tekneyi oraya götürür.",
+    "Özbek Kaptan artık Türkçe sesli konuşuyor. X ile (kolda yüzüne bakıp ✕) konuş: hazır sözlerden seç ya da mikrofona söyle.",
+    "Kaptan yolunu kesmez, üstüne gelince ve olta attığın yerden kendisi çekilir.",
+    "Ayarlar > Ses bölümüne Kaptanın sesi eklendi."
   ]
 }

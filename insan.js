@@ -211,7 +211,7 @@ export function murettebat(tekne, engeller, golge) {
   const hepsi = [], kaptan = kaptanKur(tekne, golge);
   let odada = false, izlenen = null, alkisla = false;
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), m1 = new THREE.Matrix4();
-  const engelle = () => { engeller.length = 0; for (const k of hepsi) if (k.tip === 'kaptan') engeller.push(kaptan.engel); else if (k.g.visible) engeller.push([k.g.position.x, k.g.position.z, k.r]); };
+  const engelle = () => { engeller.length = 0; for (const k of hepsi) if (k.tip !== 'kaptan' && k.g.visible) engeller.push([k.g.position.x, k.g.position.z, k.r]); };
   let kurulu = null;
   const kur = () => { const bu = kurulu = model(); return Promise.all(KISI.map((k) => insanYap(TIPLER[k.tip], golge).then((i) => {
     if (!i) return; if (bu !== kurulu) { i.birak(); return; }
