@@ -9,7 +9,7 @@ function oku() {
   try { return { ...VARSAYILAN, ...JSON.parse(localStorage.getItem('balik-ayar')) }; } catch { return { ...VARSAYILAN }; }
 }
 export const ayar = oku();
-export const sakla = () => localStorage.setItem('balik-ayar', JSON.stringify(ayar));
+export const sakla = () => { try { localStorage.setItem('balik-ayar', JSON.stringify(ayar)); } catch { /* yer yok: bu oturumda geçerli kalır */ } };
 
 export const ivmeEgim = (v) => Math.atan2(-v.az, v.ay) * 180 / Math.PI;
 export const ivmeYatis = (v) => Math.atan2(-v.ax, v.ay) * 180 / Math.PI;
@@ -48,7 +48,7 @@ function kaydet() {
   taslak.titresim = Number($('titresim').value);
   taslak.hassas = Number($('hassas').value);
   Object.assign(ayar, taslak);
-  localStorage.setItem('balik-ayar', JSON.stringify(ayar));
+  sakla();
   ayarKapat();
 }
 function dene() { // kısa titreşim + tetik denemesi

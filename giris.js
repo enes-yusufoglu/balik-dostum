@@ -36,7 +36,7 @@ export function girisKur({ el, dugme, ciz, kapat, bildir }) {
   async function calistir(is) {
     if (mesgul) return;
     mesgul = true; hata = ''; ciz();
-    let h; try { h = await is(); } catch { h = 'Olmadı, yeniden dene.'; }
+    let h; try { h = await is(); } catch (e) { console.error(e); h = 'Olmadı, yeniden dene.'; }
     mesgul = false;
     if (h) { hata = h; ciz(); }
   }
@@ -71,8 +71,8 @@ export function girisKur({ el, dugme, ciz, kapat, bildir }) {
   let ayardan = false; // oyunun içinden açıldıysa iş bitince ekran kapanır
   function kapatForm() { const a = ayardan; ayardan = false; git(''); if (a) kapat(); }
 
-  const kutu = (ad, id, yer, oz = {}) => { const k = el('input', { id, placeholder: yer, value: t[ad] ?? '', disabled: mesgul, oninput: () => { if (oz.inputMode) k.value = k.value.replace(/\D/g, ''); t[ad] = k.value; }, ...oz }); return k; };
-  const sifreKutu = (ad, id, yer, tur) => kutu(ad, id, yer, { type: 'password', inputMode: 'numeric', maxLength: 6, autocomplete: tur });
+  const kutu = (ad, id, yer, oz = {}) => { const k = el('input', { id, placeholder: yer, value: t[ad] ?? '', disabled: mesgul, oninput: () => { if (oz.inputMode) k.value = k.value.replace(/\D/g, '').slice(0, oz.hane); t[ad] = k.value; }, ...oz }); return k; };
+  const sifreKutu = (ad, id, yer, tur) => kutu(ad, id, yer, { type: 'password', inputMode: 'numeric', hane: 6, autocomplete: tur });
   const enter = (kutular, is) => { kutular.forEach((k, i) => { k.onkeydown = (e) => { if (e.key !== 'Enter') return; e.preventDefault(); if (kutular[i + 1]) kutular[i + 1].focus(); else is(); }; }); return kutular; };
   const uyariSatiri = () => el('div', { className: 'uyari', textContent: hata, hidden: !hata });
   const not = (y) => el('small', { className: 'aciklama', textContent: y });
@@ -94,7 +94,7 @@ export function girisKur({ el, dugme, ciz, kapat, bildir }) {
       ...enter([sifreKutu('s', 'eskiSifre', 'Şimdiki şifren', 'current-password'), sifreKutu('y1', 'yeni1', 'Yeni şifre (6 rakam)', 'new-password'), sifreKutu('y2', 'yeni2', 'Yeni şifre, bir daha', 'new-password')], sifreKaydet), uyariSatiri(),
       dugme(mesgul ? 'Kaydediliyor…' : 'Kaydet', sifreKaydet, 'buyuk', mesgul), dugme('Vazgeç', kapatForm, 'ikinci', mesgul), not('Öbür cihazlarında yeniden giriş yapman istenir.')];
     if (form === 'getir') return [baslik('Eski kaydımı getir', 'Eskiden ad soyad ve PIN’le girdiğin kaydın balıkları hesabına eklenir.'),
-      ...enter([kutu('ad', 'eskiAd', 'Adın Soyadın', { maxLength: 40, autocomplete: 'off' }), kutu('p', 'eskiPin', 'Eski PIN (4 rakam)', { type: 'password', inputMode: 'numeric', maxLength: 4, autocomplete: 'off' })], getir), uyariSatiri(),
+      ...enter([kutu('ad', 'eskiAd', 'Adın Soyadın', { maxLength: 40, autocomplete: 'off' }), kutu('p', 'eskiPin', 'Eski PIN (4 rakam)', { type: 'password', inputMode: 'numeric', hane: 4, autocomplete: 'off' })], getir), uyariSatiri(),
       dugme(mesgul ? 'Getiriliyor…' : 'Getir', getir, 'buyuk', mesgul), dugme('Vazgeç', kapatForm, 'ikinci', mesgul)];
     return null;
   }
@@ -107,14 +107,14 @@ export function girisKur({ el, dugme, ciz, kapat, bildir }) {
     }
     if (kayit.uye?.gecmez && t.u === undefined) t.u = kayit.kisa;
     const neden = kayit.uye?.gecmez === 'cikis' ? 'Şifren değişmiş. Yeni şifrenle yeniden gir, balıkların yerinde.' : kayit.uye?.gecmez === 'kapali' ? 'Hesabın durdurulmuş. Yöneticiye sor.' : kayit.var && !kayit.uye && zorunlu ? 'Artık herkes kullanıcı adıyla giriyor. Bu cihazdaki balıkların durur, girince hesabına eklenir.' : '';
-    return [...enter([kutu('u', 'girAd', 'Kullanıcı adın', { maxLength: 12, autocomplete: 'username', autocapitalize: 'none', spellcheck: false }), sifreKutu('s', 'girSifre', '6 haneli şifren', 'current-password')], () => girisi.iste(ayardan ? bitince : sonra ?? girisi.bin)),
+    return [...enter([kutu('u', 'girAd', 'Kullanıcı adın', { maxLength: 30, autocomplete: 'username', autocapitalize: 'none', spellcheck: false }), sifreKutu('s', 'girSifre', '6 haneli şifren', 'current-password')], () => girisi.iste(ayardan ? bitince : sonra ?? girisi.bin)),
       el('div', { className: 'uyari', textContent: hata || neden, hidden: !(hata || neden) }),
       not('Kullanıcı adını ve ilk şifreni teknenin yöneticisi verir. İlk girişte kendi şifreni seçersin, bu cihazda bir daha sorulmaz.'),
       ...(form === 'giris' && kayit.var && gecer() ? [dugme('Vazgeç', () => git(''), 'ikinci', mesgul)] : [])];
   }
   const girisi = {
     sayfa, alan, gecer, bin: null, balik: null,
-    get mesgul() { return mesgul; },
+    get mesgul() { return mesgul; }, get formda() { return !!form; },
     // is: giriş tamamsa hemen, değilse bütün adımlar bitince çalışır
     iste(is) { if (mesgul) return; if (gecer() && form !== 'giris') return is(); sonra = is; return gir(); },
     ac(f) { ayardan = true; git(f); },

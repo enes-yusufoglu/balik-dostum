@@ -31,7 +31,8 @@ export const adHatasi = (ad) => (duzelt(ad).split(' ').filter((p) => /\p{L}{2}/u
 const turPuan = (id) => Math.round((TURLER[id]?.guc ?? 0.8) * 10);
 const balikPuan = (tur, kg, zor) => Math.max(1, Math.round((kg * 10 + turPuan(tur)) * (ZOR[zor] ?? 1)));
 
-let bekleyen = []; // depoya sığmayanlar: kapanana kadar bellekte
+const bellek = new Map(); // depoya sığmayanlar, kişi başına: kapanana kadar bellekte, hesap değişse de kaybolmaz
+const koy = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
 let onbellek = null, uyarildi = false, uyar = () => {};
 const dinleyen = new Set();
 const degisti = () => { onbellek = null; dinleyen.forEach((f) => f()); };
@@ -45,11 +46,11 @@ const eskiBilgi = (id) => (id === MISAFIR ? oku('balik-eski-' + MISAFIR, {}) : h
 const hesapYaz = (id, degis) => { const h = hesaplar(); h[id] = { ...h[id], ...degis }; return yaz(HESAPLAR, h); };
 
 // kayıt: [no, tür, kilo, zaman, mera, yem, zorluk]
-const hamListe = () => [...oku(listeAdi(sahip()), []), ...bekleyen];
+const hamListe = () => [...oku(listeAdi(sahip()), []), ...(bellek.get(sahip()) ?? [])];
 function ekleHepsi(yeni) {
-  bekleyen.push(...yeni);
+  const kisi = sahip(), bekleyen = [...(bellek.get(kisi) ?? []), ...yeni]; bellek.set(kisi, bekleyen);
   const depo = oku(listeAdi(sahip()), []), var_ = new Set(depo.map((b) => b[0]));
-  if (yaz(listeAdi(sahip()), [...depo, ...bekleyen.filter((b) => !var_.has(b[0]))])) bekleyen = [];
+  if (yaz(listeAdi(sahip()), [...depo, ...bekleyen.filter((b) => !var_.has(b[0]))])) { bellek.delete(kisi); uyarildi = false; }
   else if (!uyarildi) { uyarildi = true; uyar('Bu cihazda kayıt yeri dolu: son balıkların saklanamadı.'); }
   degisti();
 }
@@ -92,11 +93,12 @@ export const kolaySifre = (s) => /^(\d)\1+$/.test(s) || '01234567890'.includes(s
 function uyeGir({ ad, ...uye }) {
   const id = 'u-' + uye.k, var_ = hesaplar()[id], eski = var_ ? var_.eski : eskiyiTopla();
   if (!hesapYaz(id, { ad, uye, ...(!var_ && { kur: Date.now(), eski }) })) return 'Kaydedilemedi: tarayıcı bu siteye veri saklatmıyor.';
-  if (!var_ && Object.keys(eski).length) { if (!localStorage.getItem('balik-eski-alindi')) localStorage.setItem('balik-eski-alindi', id); localStorage.removeItem('balik-eski-' + MISAFIR); }
+  if (!var_ && Object.keys(eski).length) { if (!localStorage.getItem('balik-eski-alindi')) koy('balik-eski-alindi', id); localStorage.removeItem('balik-eski-' + MISAFIR); }
   const misafir = etkin ? [] : hamListe();
-  localStorage.setItem(AKTIF, id); localStorage.setItem('balik-ad', uye.u);
-  etkin = id; bekleyen = [];
-  if (misafir.length) { ekleHepsi(misafir); if (!bekleyen.length) localStorage.removeItem(listeAdi(MISAFIR)); }
+  if (!koy(AKTIF, id)) return 'Kaydedilemedi: bu cihazda kayıt yeri dolu.';
+  koy('balik-ad', uye.u);
+  etkin = id;
+  if (misafir.length) { ekleHepsi(misafir); if (!bellek.has(id)) { localStorage.removeItem(listeAdi(MISAFIR)); bellek.delete(MISAFIR); } }
   degisti();
   return '';
 }
@@ -118,6 +120,7 @@ export const kayit = {
   dinle: (f) => dinleyen.add(f),
   get var() { return !!etkin; },
   get id() { return etkin; },
+  get tasan() { return bellek.has(sahip()); }, // cihaza yazılamamış balık var
   // buluttan: hepsi ve yalnız eksik olanların eklenmesi
   hepsi: () => hamListe(),
   birlestir(gelen) {
@@ -137,13 +140,13 @@ export const kayit = {
   },
   get ad() { return hesap()?.ad ?? ''; },
   get uye() { return hesap()?.uye ?? null; },
-  uyeYaz(degis, ad) { const h = hesap(); if (!h?.uye) return; const u = { ...h.uye, ...degis }; if (JSON.stringify(u) === JSON.stringify(h.uye) && (!ad || ad === h.ad)) return; hesapYaz(etkin, { uye: u, ...(ad && { ad }) }); localStorage.setItem('balik-ad', u.u); degisti(); },
+  uyeYaz(degis, ad) { const h = hesap(); if (!h?.uye) return; const u = { ...h.uye, ...degis }; if (JSON.stringify(u) === JSON.stringify(h.uye) && (!ad || ad === h.ad)) return; hesapYaz(etkin, { uye: u, ...(ad && { ad }) }); koy('balik-ad', u.u); degisti(); },
   uyeGir, eskiler, devral,
   degil(id) { if (etkin) hesapYaz(etkin, { degil: [...(hesap().degil ?? []), id] }); },
   get kisa() { return etkin ? hesap()?.uye?.u ?? kisaAd(hesap()?.ad ?? '') : ''; },
   get pin() { return hesap()?.pin ?? ''; },
   ozet,
-  cik() { localStorage.removeItem(AKTIF); localStorage.removeItem('balik-ad'); etkin = null; bekleyen = []; degisti(); },
+  cik() { localStorage.removeItem(AKTIF); localStorage.removeItem('balik-ad'); etkin = null; degisti(); },
   // birlikte çıkan balıklar tek seferde yazılır
   ekle(tur, kilolar, { mera, yem, zorluk }) {
     const o = ozet(), ilkKez = !o.turler[tur], yeniRekor = kilolar[0] > o.buyuk, an = Date.now();

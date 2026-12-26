@@ -72,7 +72,8 @@ const mera = () => MERALAR[secim.mera];
 const kamis = () => KAMISLAR[secim.kamis], makine = () => MAKINELER[secim.makine], misina = () => MISINALAR[secim.misina], kostek = () => KOSTEKLER[secim.kostek];
 const nokta = (x = 0, z = 0) => noktaBul(mera(), ...dunyaya(balik.tekne, x, z));
 const dipDerin = (x = 0, z = 0) => derinlikAl(mera(), ...dunyaya(balik.tekne, x, z));
-const secimSakla = () => localStorage.setItem('balik-takim', JSON.stringify(secim));
+const koy = (k, v) => { try { localStorage.setItem(k, v); } catch { /* yer yok */ } };
+const secimSakla = () => koy('balik-takim', JSON.stringify(secim));
 if (!KURSUNLAR.includes(secim.kursun)) secim.kursun = VARSAYILAN_TAKIM.kursun;
 if (!YEM_BOY[secim.yemBoy]) secim.yemBoy = 1;
 
@@ -349,7 +350,7 @@ tuslar.innerHTML = [['Tıkla', 'fareyle bak (Esc: bırak)'], ['Sol tık', 'at / 
 document.body.append(tuslar);
 let tusAcik = localStorage.getItem('balik-tuslar') !== '0';
 addEventListener('keydown', (e) => { if (e.code === 'KeyJ' && !e.repeat) bildir('Skor: ' + skorSirala(), 1.5); });
-addEventListener('keydown', (e) => { if (e.code === 'KeyH' && !e.repeat) { tusAcik = !tusAcik; localStorage.setItem('balik-tuslar', tusAcik ? '1' : '0'); } });
+addEventListener('keydown', (e) => { if (e.code === 'KeyH' && !e.repeat) { tusAcik = !tusAcik; koy('balik-tuslar', tusAcik ? '1' : '0'); } });
 const tuslarGoster = () => { tuslar.hidden = !tusAcik || dokunda() || kol.bagli || menuAcik || o.hal === 'cekim' || o.hal === 'tuttun'; };
 
 let egim = 0, yatis = 0, sonOrnek = 0;
@@ -1878,7 +1879,7 @@ ayarPen = ayarlarKur({
   oda: () => oda, guncel: () => guncel, grafik, SEVIYELER, grafikUygula, grafikOlc, olcuyor: () => olcuyor, kaliteSec, cozListe, boyutla, isikVer, S, titret, klavyeAc,
   boyut: () => `${cizici.domElement.width}×${cizici.domElement.height}`,
   kisiDegis: () => { kayit.cik(); menudenGeldi = false; ayarlarAc(false); if (oda.acik) oda.in(); oda.girisAc(); },
-  tusYardimi: (v) => { if (v !== undefined) { tusAcik = v; localStorage.setItem('balik-tuslar', v ? '1' : '0'); } return tusAcik; },
+  tusYardimi: (v) => { if (v !== undefined) { tusAcik = v; koy('balik-tuslar', v ? '1' : '0'); } return tusAcik; },
   kolAyari: () => { menudenGeldi = false; ayarlarAc(false); ayarBaslat(); },
   kapandi: () => { menuAcik = false; menuTur = 'av'; if (menudenGeldi) menuAc(true); },
 });
@@ -1992,7 +1993,11 @@ function ilerlet(simdi) {
   once = simdi;
   for (let i = 0, n = Math.ceil(ara / 20); i < n; i++) hesapAdimi(ara / n / 1000);
 }
-const kareAdimi = (simdi) => {
+// Çizim döngüsünde çıkan tek bir hata oyunu dondurmasın: kare atlanır. Üst üste sürerse oyuncuya yenileme önerilir.
+let hataSay = 0;
+const koru = (is) => { try { is(); hataSay = 0; } catch (e) { if (hataSay++ < 3) console.error(e); if (hataSay === 90) window.oyunHata?.('Oyunda bir sorun oldu. Yenileyince kaldığın yerden devam edersin.'); } };
+const kareAdimi = (simdi) => koru(() => kare1(simdi));
+const kare1 = (simdi) => {
   ilerlet(simdi);
   const sinir = grafik.d.sinir;
   if (sinir && simdi - sonCiz < 1000 / sinir - 5) return; // çizim sınırı: arada hesap sürer
@@ -2006,8 +2011,13 @@ setInterval(() => {
   const simdi = performance.now();
   if (durdu) return;
   if (document.hidden || simdi - sonCiz > 1500) { once = simdi; return; }
-  if (simdi - once > (azKare ? 13 : 20)) ilerlet(simdi);
+  if (simdi - once > (azKare ? 13 : 20)) try { ilerlet(simdi); } catch (e) { if (hataSay < 3) console.error(e); }
 }, 4);
 cizici.setAnimationLoop(kareAdimi);
+// ekran kartı bağlantısı düşerse (telefonda uygulama değiştirince olur) 4 sn içinde dönmezse yenileme önerilir
+let kayip = 0;
+cizici.domElement.addEventListener('webglcontextlost', () => { clearTimeout(kayip); kayip = setTimeout(() => window.oyunHata?.('Görüntü durdu. Yenileyince kaldığın yerden devam edersin.'), 4000); });
+cizici.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(kayip); window.oyunAcildi?.(); });
+window.oyunAcildi?.();
 // yalnız yerel denemede: dışarıdan bakış ve durum okuma
 if (deneme) Object.assign(deneme, { oda, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });

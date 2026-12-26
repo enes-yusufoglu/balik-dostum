@@ -41,7 +41,7 @@ const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce
 
 // yerel denemede her sekme ayrı kişi olabilsin: ?kim=…
 const yerel = location.port === '8084', kimlik = (yerel && new URLSearchParams(location.search).get('kim'))
-  || (() => { let k = localStorage.getItem('balik-kim'); if (!/^[a-z0-9]{6,12}$/.test(k ?? '')) localStorage.setItem('balik-kim', k = rastgele()); return k; })();
+  || (() => { let k = localStorage.getItem('balik-kim'); if (!/^[a-z0-9]{6,12}$/.test(k ?? '')) { k = rastgele(); try { localStorage.setItem('balik-kim', k); } catch { /* yer yok */ } } return k; })();
 const KOK = yerel ? 'egebalik7/deneme/' : 'egebalik7/ozbek/';
 
 export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, olayGeldi, olanlar, bildir, sesDegisti, ayarlarAc, yeniSurum }) {
@@ -130,9 +130,11 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const girisi = girisKur({ el, dugme, ciz: () => { if (!perde.hidden) giris(); }, kapat: () => { if (ben) perde.hidden = true; else giris(); }, bildir });
   girisi.balik = () => avKaydiAc(); girisi.bin = () => bin();
   const uyelik = yonetimKur({ bildir, degisti: () => girisi.zorunluBak() });
+  let odak = '', sonOdak = ''; // istek sürerken kutular kapalıdır, bitince yazılan yere dönülür
   function giris() {
     canliYaz();
-    const s = girisi.sayfa(), odakli = document.activeElement?.id;
+    const s = girisi.sayfa(), simdi = kutu.contains(document.activeElement) ? document.activeElement.id : ''; odak = simdi || (girisi.mesgul ? odak : ''); const odakli = simdi || sonOdak;
+    sonOdak = girisi.mesgul ? odak : '';
     if (!s && ben) return teknede();
     perde.classList.toggle('icerde', !!ben); perde.classList.toggle('form', !!s);
     if (s) kutu.replaceChildren(...s);
@@ -143,7 +145,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       konus.izinSatiri, ekle,
       el('small', { className: 'ipucu', textContent: 'Tekne hep açık: istediğin zaman biner, inersin.' }),
     );
-    const ilk = kutu.querySelector('#' + (odakli || 'yok')) ?? (s && kutu.querySelector('input')); if (ilk && !document.body.classList.contains('dokun')) ilk.focus();
+    const ilk = kutu.querySelector('#' + (odakli || 'yok')) ?? (s && kutu.querySelector('input')); if (ilk && (simdi || !document.body.classList.contains('dokun'))) ilk.focus();
   }
   // kişinin ses düzeyi: bu bilgisayarda hatırlanır
   function kisiSatiri(k) {
@@ -179,7 +181,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   }
   const ciz = () => (ben ? teknede() : giris());
   let cizT = 0;
-  function degisti() { if (!perde.hidden && ben) { clearTimeout(cizT); cizT = setTimeout(() => { if (ben && !perde.hidden && !['range', 'select-one'].includes(document.activeElement?.type)) teknede(); else canliYaz(); }, 60); } else canliYaz(); }
+  function degisti() { if (!perde.hidden && ben && !girisi.formda) { clearTimeout(cizT); cizT = setTimeout(() => { if (ben && !perde.hidden && !girisi.formda && !['range', 'select-one'].includes(document.activeElement?.type)) teknede(); else canliYaz(); }, 60); } else canliYaz(); }
 
   const odaDugme = el('button', { textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; ciz(); odaDugme.blur(); } });
   document.getElementById('ust').prepend(odaDugme);
@@ -302,12 +304,19 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function siram(kg) { if (!ben || !digerleri().length) return null; return { no: 1 + digerleri().filter((k) => (durumlar.get(k.id)?.kg ?? 0) > kg + 0.005).length, kisi: hepsi().length }; }
 
   // ---------- binmek, inmek ----------
-  let binT = 0;
+  let binT = 0, binBas = 0;
   function bin({ sessiz, konumKoru } = {}) {
     if (ben) return;
-    clearTimeout(binT); uyari = '';
-    if (!hazir()) { bekleyen = true; if (!perde.hidden) giris(); binT = setTimeout(() => { if (bekleyen) bin({ sessiz, konumKoru }); }, 300); return; }
-    bekleyen = false;
+    clearTimeout(binT);
+    if (!hazir()) {
+      const ilk = !bekleyen; if (ilk) { binBas = Date.now(); uyari = ''; }
+      bekleyen = true;
+      // kutular yalnız ilk seferde yeniden çizilir: yoksa düğmeler basılamadan değişir
+      if (Date.now() - binBas > 12000 && !uyari) { uyari = 'Tekneye bağlanılamadı, denemeye devam ediyorum. Bu ağ engelliyor olabilir: telefonunun internetiyle dene ya da tek başına oyna.'; if (perde.hidden) bildir('Tekneye bağlanılamadı, denemeye devam ediyorum.', 5); else giris(); }
+      if (ilk && !perde.hidden) giris();
+      binT = setTimeout(() => { if (bekleyen) bin({ sessiz, konumKoru }); }, 300); return;
+    }
+    bekleyen = false; uyari = '';
     if (!girisi.gecer()) { perde.hidden = false; document.exitPointerLock?.(); return giris(); } // hesap yok, durdurulmuş ya da artık kullanıcı adı isteniyor
     if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
     const yer = bosYer();
@@ -452,7 +461,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   }
 
   ag.abone(['u/+', 'ayar']);
-  ag.baslat().catch(() => { koptu = true; uyari = 'Bağlantı kitaplığı yüklenemedi. İnterneti kontrol edip sayfayı yenile.'; giris(); });
+  ag.baslat();
   giris();
   kutu.querySelector('#girAd')?.focus();
 

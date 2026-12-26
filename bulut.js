@@ -30,6 +30,8 @@ export async function iste(url, govde, jeton) {
     return v;
   } finally { clearTimeout(t); }
 }
+// giriş istekleri: bağlantı bir an koparsa kullanıcıya hata göstermeden bir kez daha denenir
+const dene = async (is) => { try { return await is(); } catch (e) { if ((e.kod && e.kod < 500) || navigator.onLine === false) throw e; await new Promise((r) => setTimeout(r, 700)); return is(); } };
 export const kimlikIste = (is, g) => iste(`${KIMLIK}${is}?key=${BULUT.anahtar}`, { ...g, returnSecureToken: true });
 // kayıtlıysa girer, değilse açar. PIN tutmazsa hata.message 'PIN' olur
 async function oturumAc(ad, pin) {
@@ -67,7 +69,8 @@ const gecerli = (b) => TURLER[b[1]] && b[2] > 0 && b[2] < 100 && b[3] > 0;
 
 const IZ = (id) => 'balik-bulut-' + id;
 const izOku = (id) => { try { const v = JSON.parse(localStorage.getItem(IZ(id))); if (v && Array.isArray(v.g)) return v; } catch { /* baştan */ } return { g: [], son: '', eski: '', uid: '' }; };
-const izYaz = (id, v) => { try { localStorage.setItem(IZ(id), JSON.stringify(v)); } catch { /* yer yok: bir sonrakinde yeniden gönderilir, çift yazılmaz */ } };
+const izYaz = (id, v) => { if (kayit.tasan) return; try { // cihaza sığmayan balık varken iz ilerlemez: açılınca buluttan yeniden alınır
+  localStorage.setItem(IZ(id), JSON.stringify(v)); } catch { /* yer yok: bir sonrakinde yeniden gönderilir, çift yazılmaz */ } };
 
 let oturum = null, calisiyor = null, yeniden = false, hal = acik ? 'bekle' : 'kapali', bekle = 0, zaman = 0;
 const dinleyen = new Set(), halYaz = (h) => { if (hal !== h) { hal = h; dinleyen.forEach((f) => f()); } };
@@ -76,10 +79,12 @@ async function uyeOturumu(id) {
   const u = kayit.uye;
   if (oturum?.k === u.k && Date.now() < oturum.son) return oturum;
   let o;
-  try { o = await jetonYenile(u.rt); } catch (e) { if (/TOKEN_EXPIRED|USER_|INVALID_REFRESH/.test(e.message)) { if (kayit.id === id) kayit.uyeYaz({ gecmez: 'cikis' }); throw new Error('CIKIS'); } throw e; }
+  // bu sırada şifre değişmiş ya da yeniden girilmiş olabilir: eski anahtarın sonucu yenisinin üstüne yazılmaz
+  const guncel = () => kayit.id === id && kayit.uye?.rt === u.rt;
+  try { o = await jetonYenile(u.rt); } catch (e) { if (/TOKEN_EXPIRED|USER_|INVALID_REFRESH/.test(e.message)) { if (!guncel()) throw new Error('kişi değişti'); kayit.uyeYaz({ gecmez: 'cikis' }); throw new Error('CIKIS'); } throw e; }
   let d = null;
   try { d = uyeOku(await iste(`${VERI}/${YER.uye}/${o.uid}`, null, o.jeton)); } catch (e) { if (e.kod !== 404) throw e; }
-  if (kayit.id !== id) throw new Error('kişi değişti');
+  if (!guncel()) throw new Error('kişi değişti');
   const gecmez = !d ? 'cikis' : d.a ? '' : 'kapali';
   kayit.uyeYaz({ rt: o.rt, gecmez, ...(d && { u: d.u }) }, d?.ad);
   if (gecmez) throw new Error(gecmez === 'cikis' ? 'CIKIS' : 'KAPALI');
@@ -159,7 +164,7 @@ const sirada = () => { if (!kayit.id) return 0; const g = new Set(izOku(kayit.id
 if (acik) {
   kayit.dinle(() => { if (kayit.var && !kayit.uye?.gecmez && (sirada() || izOku(kayit.id).kisa !== kayit.kisa)) yakinda(); });
   addEventListener('online', () => { bekle = 0; calis(); });
-  addEventListener('visibilitychange', () => { if (document.hidden && sirada()) calis(); });
+  addEventListener('visibilitychange', () => { if (document.hidden ? sirada() : zaman) { bekle = 0; calis(); } }); // oyuna dönünce uzun beklemeden yeniden bakılır
   setInterval(() => { if (!document.hidden && !zaman) calis(); }, 300000); // öbür cihazda tutulanlar
   setTimeout(calis, 1500);
 }
@@ -172,9 +177,9 @@ export const bulut = {
   async gir(u, sifre) {
     if (!crypto.subtle) return { hata: 'Giriş yalnız güvenli (https) adreste çalışır.' };
     try {
-      let g; try { g = await iste(`${VERI}/${YER.giris}/${encodeURIComponent(kullaniciKodu(u))}`); } catch (e) { throw e.kod === 404 ? soz('Bu kullanıcı adı yok. Yöneticiden adını iste.') : e; }
-      const y = await kimlikIste('signInWithPassword', await girisIzi(oku(g.fields.e), sifre));
-      let d; try { d = uyeOku(await iste(`${VERI}/${YER.uye}/${y.localId}`, null, y.idToken)); } catch (e) { throw e.kod === 404 ? soz('Bu hesap artık geçerli değil. Yöneticiye sor.') : e; }
+      let g; try { g = await dene(() => iste(`${VERI}/${YER.giris}/${encodeURIComponent(kullaniciKodu(u))}`)); } catch (e) { throw e.kod === 404 ? soz('Bu kullanıcı adı yok. Yöneticiden adını iste.') : e; }
+      const izi = await girisIzi(oku(g.fields.e), sifre), y = await dene(() => kimlikIste('signInWithPassword', izi));
+      let d; try { d = uyeOku(await dene(() => iste(`${VERI}/${YER.uye}/${y.localId}`, null, y.idToken))); } catch (e) { throw e.kod === 404 ? soz('Bu hesap artık geçerli değil. Yöneticiye sor.') : e; }
       if (!d.a) throw soz('Hesabın durdurulmuş. Yöneticiye sor.');
       // şifresini seçmiş ama işareti silinememiş (bağlantı kopmuş): şimdi silinir
       if (d.ilk && d.ilk !== sifre) await uyeDegis(y.localId, { ilk: '' }, y.idToken).catch(() => {});
@@ -184,10 +189,14 @@ export const bulut = {
   // kisi: gir() sonucu ya da kayit.uye. { hata } ya da { rt }
   async sifreDegis(kisi, eskisi, yeni) {
     try {
-      const y = await kimlikIste('signInWithPassword', await girisIzi(kisi.e, eskisi));
-      const n = await kimlikIste('update', { idToken: y.idToken, password: (await girisIzi(kisi.e, yeni)).password });
+      const yeniIz = await girisIzi(kisi.e, yeni), eskiIz = await girisIzi(kisi.e, eskisi);
+      let y; try { y = await dene(() => kimlikIste('signInWithPassword', eskiIz)); } catch (e) {
+        if (!/INVALID_LOGIN|INVALID_PASSWORD/.test(e.message)) throw e;
+        try { y = await kimlikIste('signInWithPassword', yeniIz); } catch { throw e; } // önceki denemede değişmiş ama yanıtı gelmemiş
+      }
+      const n = await kimlikIste('update', { idToken: y.idToken, password: yeniIz.password });
       let jeton = n.idToken, rt = n.refreshToken;
-      if (!jeton) { const t = await kimlikIste('signInWithPassword', await girisIzi(kisi.e, yeni)); jeton = t.idToken; rt = t.refreshToken; }
+      if (!jeton) { const t = await dene(() => kimlikIste('signInWithPassword', yeniIz)); jeton = t.idToken; rt = t.refreshToken; }
       await uyeDegis(kisi.uid, { ilk: '' }, jeton).catch(() => {});
       oturum = null;
       return { rt };

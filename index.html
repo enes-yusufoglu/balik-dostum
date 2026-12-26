@@ -126,14 +126,47 @@
   /* tam ekran pencere açıkken oyun göstergeleri görünmez */
   body.perde :is(#sol, #skor, #ust, #orta, #bulucu, #etiket, #tuslar, #mucadele, #guc, #yemPanel) { visibility: hidden; }
 </style>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
+<style>
+  #acilis { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 20px 12vh; box-sizing: border-box; text-align: center; background: #0b2130 url(kapak.webp) 30% 50%/cover no-repeat; font: 600 16px/1.45 system-ui; }
+  #acilis p { margin: 0; max-width: 440px; padding: 12px 18px; border-radius: 14px; background: rgba(8,28,41,.88); }
+  #acilis button { font: 700 17px system-ui; padding: 13px 26px; border: 0; border-radius: 12px; background: #ffd166; color: #10222c; cursor: pointer; }
+</style>
 </head>
 <body>
+<div id="acilis"><p id="acilisYazi">Balık Dostum açılıyor…</p><button id="acilisYenile" hidden>Yeniden dene</button></div>
+<script>
+// Oyun dosyalarından önce çalışır: açılış ekranı, bozuk açılışta kendiliğinden bir kez yeniden deneme, olmazsa ne yapılacağını yazma.
+(function () {
+  var kutu = document.getElementById('acilis'), yazi = document.getElementById('acilisYazi'), dugme = document.getElementById('acilisYenile'), acildi = false, bitti = false;
+  // site verisi kapalı tarayıcıda (gizli pencere, engelli çerez) oyun yine açılsın: seçimler sayfa kapanana kadar durur
+  ['localStorage', 'sessionStorage'].forEach(function (ad) {
+    try { window[ad].getItem('x'); } catch (e) {
+      var m = new Map();
+      try { Object.defineProperty(window, ad, { configurable: true, value: { getItem: function (k) { return m.has(k) ? m.get(k) : null; }, setItem: function (k, v) { m.set(k, String(v)); }, removeItem: function (k) { m.delete(k); }, clear: function () { m.clear(); } } }); } catch (h) { /* yapılamadı */ }
+    }
+  });
+  function al(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function koy(k, v) { try { sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  dugme.onclick = function () { location.reload(); };
+  window.oyunHata = function (m) { yazi.textContent = m; dugme.hidden = false; kutu.hidden = false; kutu.style.zIndex = 99; };
+  window.oyunAcildi = function () { acildi = true; kutu.hidden = true; try { sessionStorage.removeItem('balik-acilis'); } catch (e) { /* olsun */ } };
+  function olmadi(m) {
+    if (acildi || bitti) return; bitti = true;
+    if (/webgl/i.test(m)) return oyunHata('Bu tarayıcı 3B görüntü açamıyor. Chrome’u güncelle ve ayarlarından donanım hızlandırmayı aç, sonra yeniden dene.');
+    if (navigator.onLine === false) { addEventListener('online', function () { location.reload(); }); return oyunHata('İnternet yok. Bağlanınca oyun kendiliğinden açılır.'); }
+    // ilk seferde kitaplıkları öbür adresten alarak kendiliğinden yeniden dener
+    if (!al('balik-acilis') && koy('balik-acilis', '1')) { koy('balik-yedek', al('balik-yedek') ? '' : '1'); setTimeout(function () { location.reload(); }, 600); return; }
+    try { sessionStorage.removeItem('balik-acilis'); } catch (e) { /* olsun */ }
+    oyunHata('Oyun açılamadı. İnternetini kontrol edip yeniden dene. Sürerse güncel Chrome ile aç.');
+  }
+  addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') olmadi('dosya'); else if (e.message && !/extension:/.test(e.filename || '')) olmadi(e.message); }, true);
+  setTimeout(function () { if (!acildi && !bitti) { yazi.textContent = 'Bağlantı yavaş, oyun hâlâ yükleniyor…'; dugme.hidden = false; } }, 25000);
+  if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('importmap')) { bitti = true; return oyunHata('Bu tarayıcı oyun için eski. Telefonunu ya da Chrome’u güncelleyip yeniden aç.'); }
+  var kok = al('balik-yedek') ? 'https://unpkg.com/three@0.170.0/' : 'https://cdn.jsdelivr.net/npm/three@0.170.0/', harita = document.createElement('script');
+  harita.type = 'importmap'; harita.textContent = JSON.stringify({ imports: { three: kok + 'build/three.module.js', 'three/addons/': kok + 'examples/jsm/' } });
+  document.head.appendChild(harita);
+})();
+</script>
 <div id="sol"><div id="skor"></div><div id="takim"></div><canvas id="harita" width="260" height="260"></canvas></div>
 <div id="ust"><span id="durum">Kol bağlı değil</span><button id="baglan">Kolu bağla</button><button id="menuAc"><i class="sim" style="--x:0;--y:1"></i>Takım</button><button id="ayarlarAc"><i class="sim" style="--x:5;--y:3"></i>Ayarlar</button></div>
 <div id="orta"><div id="durumKart"><div id="baslik">Yükleniyor…</div><div id="alt"></div></div><div id="bildirim"></div></div>

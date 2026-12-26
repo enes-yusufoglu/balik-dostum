@@ -8,8 +8,13 @@ export function agKur({ kok, id, geldi, durum }) {
   const yaz = (h, konu, v, kalici) => { if (h.bagli) h.c.publish(kok + konu, v == null ? '' : JSON.stringify(v), { retain: !!kalici }); };
 
   async function baslat() {
-    const yol = 'npm/mqtt@5.10.1/dist/mqtt.esm.js';
-    const mqtt = (await import('https://cdn.jsdelivr.net/' + yol).catch(() => import('https://unpkg.com/' + yol.slice(4)))).default;
+    const yol = 'mqtt@5.10.1/dist/mqtt.esm.js';
+    let mqtt = null;
+    // internet yoksa gelene kadar denenir; başarısız adres tarayıcıda "olmadı" diye kalabildiğinden her seferinde adres değişir
+    for (let i = 0; !mqtt && !kapali; i++) {
+      const ek = i ? '?d=' + i : '';
+      try { mqtt = (await import('https://cdn.jsdelivr.net/npm/' + yol + ek).catch(() => import('https://unpkg.com/' + yol + ek))).default; } catch { await new Promise((r) => setTimeout(r, Math.min(15000, 2000 * (i + 1)))); }
+    }
     for (const h of hatlar) {
       if (kapali) return;
       const c = h.c = mqtt.connect(h.url, {
