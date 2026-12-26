@@ -24,8 +24,19 @@ const SIRT = {
   lufer: [[0.62, 0.53, 0.8, true], [0.48, 0.2, 1.15, false]],
   palamut: [[0.72, 0.45, 0.95, true], [0.43, 0.3, 1, false]],
   akya: [[0.63, 0.53, 0.35, true], [0.48, 0.12, 1.1, false]],
+  lahoz: [[0.74, 0.44, 0.95, true], [0.43, 0.2, 1.15, false]],
+  iskorpit: [[0.78, 0.42, 1.25, true], [0.4, 0.2, 1.1, false]],
+  lipsoz: [[0.78, 0.42, 1.35, true], [0.4, 0.2, 1.15, false]],
+  hani: [[0.72, 0.46, 1.05, true], [0.45, 0.24, 1.2, false]],
+  eskina: [[0.7, 0.5, 1.15, true], [0.48, 0.16, 0.85, false]],
+  minekop: [[0.7, 0.52, 1.4, true], [0.5, 0.16, 0.8, false]],
+  lambuka: [[0.88, 0.06, 1.7, false]],
+  avci: [[0.64, 0.54, 0.5, true], [0.52, 0.12, 1.05, false]],
+  iskarmoz: [[0.56, 0.48, 2, true], [0.3, 0.2, 1.8, false]],
+  tombik: [[0.68, 0.56, 1.1, true], [0.36, 0.27, 0.8, false]],
+  kirlangic: [[0.7, 0.55, 1.45, true], [0.53, 0.14, 0.95, false]],
 };
-const ANAL = { migri: [0.58, 0.05], zargana: [0.26, 0.1], levrek: [0.34, 0.18], kefal: [0.32, 0.2], barbun: [0.34, 0.2], istavrit: [0.44, 0.12], kolyoz: [0.3, 0.2], palamut: [0.32, 0.2], lufer: [0.42, 0.18], akya: [0.42, 0.12], mirmir: [0.34, 0.18] };
+const ANAL = { migri: [0.58, 0.05], zargana: [0.26, 0.1], levrek: [0.34, 0.18], kefal: [0.32, 0.2], barbun: [0.34, 0.2], istavrit: [0.44, 0.12], kolyoz: [0.3, 0.2], palamut: [0.32, 0.2], lufer: [0.42, 0.18], akya: [0.42, 0.12], mirmir: [0.34, 0.18], lambuka: [0.46, 0.07], avci: [0.34, 0.12], iskarmoz: [0.3, 0.2], tombik: [0.32, 0.23], kirlangic: [0.5, 0.14], eskina: [0.3, 0.2], minekop: [0.3, 0.2], lahoz: [0.36, 0.2], hani: [0.38, 0.22] };
 
 // yüzgeç çokgenleri, [s, y]; .isin: yüzgeç ışınları
 export function yuzgecler(t) {
@@ -68,8 +79,8 @@ export function yuzgecler(t) {
 const onbellek = {};
 export function gozYeri(t) {
   const id = t.kimlik, s = burun(t) - 0.14, u = egri(t.profil.ust, s), a = egri(t.profil.alt, s);
-  const k = ['cipura', 'mercan', 'sinarit', 'barbun', 'isparoz', 'mirmir'].includes(id) ? 0.3 : 0.18;
-  const r = ['melanur', 'kupes', 'istavrit', 'kolyoz'].includes(id) ? 34 : id === 'kefal' || id === 'akya' || id === 'palamut' ? 23 : 28;
+  const k = ['cipura', 'mercan', 'sinarit', 'barbun', 'isparoz', 'mirmir', 'tranca', 'kirma', 'kirlangic', 'iskorpit', 'lipsoz', 'eskina', 'minekop'].includes(id) ? (id === 'iskorpit' || id === 'lipsoz' || id === 'kirlangic' ? 0.48 : 0.3) : id === 'lambuka' ? -0.1 : 0.18;
+  const r = ['iskarmoz', 'lambuka', 'avci'].includes(id) ? 20 : ['melanur', 'kupes', 'istavrit', 'kolyoz', 'izmarit', 'kirma'].includes(id) ? 34 : id === 'kefal' || id === 'akya' || id === 'palamut' ? 23 : 28;
   return { s, k, r, y: (u + a) / 2 + (u - a) / 2 * k, iris: id === 'karagoz' || id === 'sargoz' ? '#b8b29a' : '#e6d488' };
 }
 
@@ -95,7 +106,7 @@ export function deri(t) {
     nokta.forEach(([s, k], i) => (i ? c.lineTo(X(s), Y(K(s, k))) : c.moveTo(X(s), Y(K(s, k))))); c.stroke();
   };
   // pullar
-  if (!['palamut', 'kolyoz', 'akya'].includes(id)) {
+  if (!['palamut', 'kolyoz', 'akya', 'tombik', 'avci', 'lambuka', 'iskorpit', 'lipsoz', 'kirlangic', 'iskarmoz'].includes(id)) {
     const r = id === 'kefal' || id === 'cipura' || id === 'mercan' ? 10 : 7;
     c.lineWidth = 1.6;
     for (let x = 30, n = 0; x < W * 0.76; x += r * 1.3, n++) for (let y = (n % 2) * r; y < H; y += r * 2) {
@@ -167,6 +178,24 @@ export function deri(t) {
   if (id === 'lufer') { leke(0.73, -0.15, 16, 22, 'rgba(10,12,16,.75)'); cizgi([[0.02, 0.1], [0.35, 0.05], [0.7, 0.3]], 'rgba(40,70,70,.5)', 4); }
   if (id === 'akya') cizgi([[0.02, 0], [0.22, 0], [0.34, 0.2], [0.44, -0.18], [0.55, 0.15], [0.66, 0.42], [0.74, 0.4]], 'rgba(24,36,42,.9)', 9);
   if (id === 'levrek') { leke(0.725, 0.45, 18, 22, 'rgba(14,18,22,.7)'); cizgi([[0.02, 0], [0.4, 0.1], [0.72, 0.25]], 'rgba(40,52,56,.55)', 4); }
+  if (id === 'lahoz') { for (let i = 0; i < 5; i++) leke(0.62 - i * 0.12, 0.35, 34, 78, 'rgba(60,46,32,.28)', 0.15); for (let i = 0; i < 3; i++) cizgi([[0.93 - i * 0.05, 0.05 - i * 0.12], [0.8 - i * 0.03, -0.32 - i * 0.16]], 'rgba(238,230,205,.8)', 7); }
+  if (id === 'iskorpit' || id === 'lipsoz') {
+    const kizil = id === 'lipsoz';
+    for (let i = 0; i < 150; i++) leke(Math.random() * 0.98, -0.75 + Math.random() * 1.7, 6 + Math.random() * 26, 5 + Math.random() * 16, Math.random() < 0.55 ? (kizil ? 'rgba(120,28,18,.32)' : 'rgba(46,30,20,.38)') : kizil ? 'rgba(250,190,150,.3)' : 'rgba(206,176,132,.3)', Math.random() * 3);
+    cizgi([[0.98, 0.35], [0.9, 0.72], [0.82, 0.85]], 'rgba(40,20,14,.55)', 9); // başındaki dikenli sırt
+    if (kizil) leke(0.5, 0.62, 16, 20, 'rgba(30,12,10,.7)');
+  }
+  if (id === 'hani') { for (let i = 0; i < 8; i++) dikey(0.7 - i * 0.085, 26, 'rgba(110,48,24,.42)', -0.35); boyuna(-0.22, 'rgba(250,226,150,.75)', 9); for (let i = 0; i < 3; i++) cizgi([[0.92 - i * 0.03, -0.05 - i * 0.24], [0.74, -0.2 - i * 0.24]], 'rgba(222,96,40,.7)', 6); }
+  if (id === 'eskina') { for (let i = 0; i < 240; i++) leke(0.05 + Math.random() * 0.72, -0.6 + Math.random() * 1.4, 4, 3, 'rgba(214,180,92,.3)'); }
+  if (id === 'minekop') for (let i = 0; i < 17; i++) cizgi([[0.72 - i * 0.045, -0.55], [0.68 - i * 0.045, -0.05], [0.61 - i * 0.045, 0.35], [0.58 - i * 0.045, 0.82]], 'rgba(96,104,120,.5)', 6);
+  if (id === 'tranca' || id === 'kirma') for (let i = 0; i < 90; i++) leke(0.1 + Math.random() * 0.68, 0.05 + Math.random() * 0.8, 2.6 + Math.random() * 2.4, 2.6 + Math.random() * 2.4, id === 'kirma' ? 'rgba(70,140,235,.7)' : 'rgba(60,90,170,.45)');
+  if (id === 'lambuka') for (let i = 0; i < 130; i++) leke(0.05 + Math.random() * 0.88, -0.8 + Math.random() * 1.7, 3 + Math.random() * 4, 3 + Math.random() * 4, Math.random() < 0.7 ? 'rgba(24,96,150,.62)' : 'rgba(250,240,130,.6)');
+  if (id === 'avci') { cizgi([[0.03, 0.12], [0.4, 0.16], [0.88, 0.12]], 'rgba(216,180,52,.75)', 17); cizgi([[0.9, 0.2], [0.8, 0.6], [0.72, 0.95]], 'rgba(60,56,40,.55)', 22); }
+  if (id === 'iskarmoz') for (let i = 0; i < 20; i++) dikey(0.78 - i * 0.038, 9, 'rgba(24,44,54,.5)', 0.1);
+  if (id === 'tombik') for (let i = 0; i < 11; i++) cizgi([[0.56 - i * 0.045, 0.32], [0.54 - i * 0.045, 0.55], [0.57 - i * 0.045, 0.72], [0.53 - i * 0.045, 0.95]], 'rgba(8,18,34,.7)', 9);
+  if (id === 'izmarit') { c.fillStyle = 'rgba(26,30,36,.72)'; c.fillRect(X(0.46), Y(K(0.48, 0.22)), 52, 46); for (let i = 0; i < 5; i++) boyuna(0.5 - i * 0.2, 'rgba(80,130,190,.35)', 4); }
+  if (id === 'sarpa') for (let i = 0; i < 10; i++) boyuna(0.82 - i * 0.17, 'rgba(232,178,30,.9)', 9);
+  if (id === 'kirlangic') { cizgi([[0.04, 0.3], [0.4, 0.36], [0.72, 0.42]], 'rgba(120,40,26,.6)', 7); for (let i = 0; i < 26; i++) leke(0.74 + Math.random() * 0.2, Math.random() * 1.1 - 0.3, 3, 3, 'rgba(110,40,26,.45)'); }
 
   // ışık: koyu sırt, yanda gümüş parlaklık, karında sedef; benekli pul dokusu
   const boya = (mod, duraklar) => {
@@ -193,11 +222,11 @@ export function deri(t) {
   const solungac = bas - 0.27;
   cizgi([[solungac, 0.75], [solungac - 0.028, 0.15], [solungac - 0.012, -0.45], [solungac + 0.035, -0.85]], 'rgba(20,28,34,.5)', 6);
   cizgi([[solungac + 0.075, 0.55], [solungac + 0.05, -0.05], [solungac + 0.08, -0.55]], 'rgba(20,28,34,.22)', 4);
-  const agizArka = ['levrek', 'lufer'].includes(id) ? 0.14 : id === 'kefal' ? 0.055 : 0.09;
+  const agizArka = ['levrek', 'lufer', 'lahoz', 'iskorpit', 'lipsoz', 'iskarmoz', 'avci'].includes(id) ? 0.14 : id === 'kefal' ? 0.055 : 0.09;
   c.strokeStyle = 'rgba(30,20,20,.8)'; c.lineWidth = 6; c.beginPath();
   const yb = (t.profil.ust[t.profil.ust.length - 1][1] + t.profil.alt[t.profil.alt.length - 1][1]) / 2;
   c.moveTo(X(bas), Y(yb)); c.quadraticCurveTo(X(bas - agizArka / 2), Y(yb - 0.012), X(bas - agizArka), Y(yb - 0.022)); c.stroke();
-  if (t.disli || id === 'sinarit') { c.fillStyle = '#f4f1e6'; for (let i = 1; i < 5; i++) { const x = X(bas - i * agizArka / 5); c.beginPath(); c.moveTo(x, Y(yb - i * 0.004)); c.lineTo(x - 5, Y(yb - i * 0.004 - 0.016)); c.lineTo(x - 10, Y(yb - i * 0.004)); c.fill(); } }
+  if (t.disli || id === 'sinarit' || id === 'tranca') { c.fillStyle = '#f4f1e6'; for (let i = 1; i < 5; i++) { const x = X(bas - i * agizArka / 5); c.beginPath(); c.moveTo(x, Y(yb - i * 0.004)); c.lineTo(x - 5, Y(yb - i * 0.004 - 0.016)); c.lineTo(x - 10, Y(yb - i * 0.004)); c.fill(); } }
   const { s: gs, k: gk, r: gr, iris } = gozYeri(t);
   leke(gs, gk, gr + 4, gr + 4, 'rgba(30,36,40,.6)');
   leke(gs, gk, gr, gr, iris);
@@ -235,7 +264,7 @@ export function balikCiz(c, t, x, y, boy, { renk, sola = false } = {}) {
   c.restore();
   // göğüs yüzgeci
   const gx = burun(t) - 0.29, gy = -0.035;
-  yol(c, [[gx, gy + 0.018], [gx - 0.13, gy + 0.012], [gx - 0.15, gy - 0.028], [gx - 0.012, gy - 0.016]], X, Y);
-  c.fillStyle = t.yuzgec; c.globalAlpha = 0.72; c.fill(); c.globalAlpha = 1;
+  yol(c, t.kanat ? [[gx, gy + 0.018], [gx - 0.16, gy + 0.03], [gx - 0.23, gy - 0.02], [gx - 0.2, gy - 0.075], [gx - 0.1, gy - 0.075], [gx - 0.012, gy - 0.016]] : [[gx, gy + 0.018], [gx - 0.13, gy + 0.012], [gx - 0.15, gy - 0.028], [gx - 0.012, gy - 0.016]], X, Y);
+  c.fillStyle = t.kanat ?? t.yuzgec; c.globalAlpha = 0.72; c.fill(); c.globalAlpha = 1;
   c.strokeStyle = 'rgba(15,22,28,.4)'; c.lineWidth = Math.max(0.6, boy / 320); c.stroke();
 }

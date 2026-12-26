@@ -17,7 +17,7 @@ export const uyum = (y) => (y <= 0.6 ? 'rahat' : y <= 1 ? 'yeter' : y <= 1.6 ? '
 // dövüşte saniyede kopma olasılığı: takım yetiyorsa sıfır; kalamayı açıp yormak düşürür, yüklenmek büyütür
 export function kopmaHizi(y, gerilim, dinc, kolay) {
   if (y <= 0.9) return 0;
-  return 0.012 * (y - 0.9) ** 1.4 * (0.3 + 2.5 * Math.max(0, gerilim - 0.45)) * (0.4 + 0.6 * dinc) * (kolay ? 0.5 : 1);
+  return 0.03 * (y - 0.9) ** 1.6 * (0.3 + 2.5 * Math.max(0, gerilim - 0.45)) * (0.4 + 0.6 * dinc) * (kolay ? 0.5 : 1);
 }
 // zayıf takım balığı geç yorar ve ağır getirir
 export const yavaslik = (y) => 1 / (1 + 0.5 * Math.max(0, y - 0.7));

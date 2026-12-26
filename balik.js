@@ -30,7 +30,7 @@ function doku(t) {
 }
 
 // pul kabartması: her pul arkadakinin üstüne biner; sürü balıklarında çok ince, müren ve palamutta deri pürüzsüz
-const PUL = { migri: 0, palamut: 0, kolyoz: 0.007, istavrit: 0.009, sardalya: 0.014, lufer: 0.012, zargana: 0.008, akya: 0.008, levrek: 0.015, kefal: 0.024, barbun: 0.026 };
+const PUL = { migri: 0, palamut: 0, kolyoz: 0.007, istavrit: 0.009, sardalya: 0.014, lufer: 0.012, zargana: 0.008, akya: 0.008, levrek: 0.015, kefal: 0.024, barbun: 0.026, lahoz: 0.01, iskorpit: 0.008, lipsoz: 0.009, hani: 0.013, eskina: 0.022, minekop: 0.02, lambuka: 0.005, avci: 0.007, iskarmoz: 0.007, tombik: 0, izmarit: 0.017, sarpa: 0.018, kirlangic: 0.007 };
 const pullar = {};
 function pulDoku(b) {
   if (pullar[b]) return pullar[b];
@@ -160,8 +160,8 @@ function suGorunumu(b, gorus, dt) {
 }
 
 // türün geldiği aşama: 1 ufaklar, 2 sürü balığı, 3 seçici dip balığı, 4 iri ve tek gezen
-const ASAMA = { isparoz: 1, kupes: 2, melanur: 2, istavrit: 2, kefal: 2, zargana: 2, kolyoz: 2, barbun: 2, mirmir: 3, karagoz: 3, sargoz: 3, cipura: 3, levrek: 3, mercan: 3, lufer: 3, palamut: 3, sinarit: 4, akya: 4, migri: 4 };
-const YIRTICI = { lufer: 1, palamut: 1, akya: 1, kolyoz: 1 }, KOVALAR = { sinarit: 1, akya: 1, lufer: 1, palamut: 1 };
+const ASAMA = { isparoz: 1, kupes: 2, melanur: 2, istavrit: 2, kefal: 2, zargana: 2, kolyoz: 2, barbun: 2, mirmir: 3, karagoz: 3, sargoz: 3, cipura: 3, levrek: 3, mercan: 3, lufer: 3, palamut: 3, sinarit: 4, akya: 4, migri: 4, lahoz: 4, iskorpit: 2, lipsoz: 4, hani: 1, eskina: 3, minekop: 3, tranca: 4, kirma: 3, lambuka: 4, avci: 4, iskarmoz: 3, tombik: 2, izmarit: 1, sarpa: 2, kirlangic: 3 };
+const YIRTICI = { lufer: 1, palamut: 1, akya: 1, kolyoz: 1, lambuka: 1, avci: 1, iskarmoz: 1, tombik: 1 }, KOVALAR = { sinarit: 1, akya: 1, lufer: 1, palamut: 1, avci: 1, lambuka: 1, iskarmoz: 1 };
 // yemin batışı (m/sn) ve inerken suda çözünen payı; balığın yediği ayrıca eksilir (yemYurut)
 const BATIS = { hamur: [0.45, 0.12], yengec: [0.25, 0.1], karides: [0.12, 0.18], sardalya: [0.1, 0.2], ekmek: [0.06, 0.35] };
 const EKMEK_YUZER = 60; // sn: ekmek ıslanana kadar yüzeyde
@@ -179,7 +179,7 @@ export function balikDunyasi(sahne, dunya) {
 
   const dipte = (x, z) => derinlikAl(mera, ...dunyaya(tekne, x, z));
   // balık her yerde değil: belli yerlerde sürü, küçük grup ya da tek başına durur
-  const BICIM = { kupes: [8, 14], istavrit: [7, 13], kolyoz: [6, 11], kefal: [4, 8], isparoz: [5, 9], melanur: [5, 9], palamut: [3, 6], lufer: [3, 6], sargoz: [2, 5], karagoz: [2, 5], mirmir: [2, 4], barbun: [3, 6], mercan: [1, 3], levrek: [1, 3], cipura: [1, 3], sinarit: [1, 1], akya: [1, 2], migri: [1, 1], zargana: [4, 8], lidaki: [4, 8] };
+  const BICIM = { kupes: [8, 14], istavrit: [7, 13], kolyoz: [6, 11], kefal: [4, 8], isparoz: [5, 9], melanur: [5, 9], palamut: [3, 6], lufer: [3, 6], sargoz: [2, 5], karagoz: [2, 5], mirmir: [2, 4], barbun: [3, 6], mercan: [1, 3], levrek: [1, 3], cipura: [1, 3], sinarit: [1, 1], akya: [1, 2], migri: [1, 1], zargana: [4, 8], lidaki: [4, 8], lahoz: [1, 1], iskorpit: [1, 2], lipsoz: [1, 1], hani: [2, 5], eskina: [2, 4], minekop: [1, 3], tranca: [1, 2], kirma: [3, 7], lambuka: [2, 5], avci: [1, 3], iskarmoz: [3, 7], tombik: [6, 12], izmarit: [6, 11], sarpa: [5, 10], kirlangic: [1, 2] };
   function olustur(x, z, id, oran = boyOrani(), sapma = 0) {
     const tur = TURLER[id], dip = dipte(x, z);
     const uzunluk = Math.round(tur.cm[0] + oran * (tur.cm[1] - tur.cm[0]));
@@ -201,7 +201,7 @@ export function balikDunyasi(sahne, dunya) {
   function obekKur(X, Z, asama) {
     const n = noktaBul(mera, X, Z), w = (k) => mera.balik[k] * (n?.carpan[k] ?? 1) * (asama === 2 && k === 'cipura' ? 0.4 : 1) / (1 + 0.5 * obekler.filter((o) => o.id === k).length); // aynı türden öbek çoğaldıkça sıra öbürlerine gelir
     let adaylar = Object.keys(mera.balik), ufak = false;
-    if (asama === 1) { adaylar = adaylar.filter((k) => ['isparoz', 'kupes', 'istavrit'].includes(k)); ufak = true; }
+    if (asama === 1) { adaylar = adaylar.filter((k) => ASAMA[k] === 1 || k === 'kupes' || k === 'istavrit'); ufak = true; }
     else if (asama) adaylar = adaylar.filter((k) => ASAMA[k] === asama || (asama === 2 && k === 'cipura'));
     if (!adaylar.length) return null;
     const id = agirlikliSec(adaylar, w);

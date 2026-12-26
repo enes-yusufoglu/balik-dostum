@@ -75,7 +75,7 @@ const SIFIR = { onay: false, yemle: false, menu: false, dumen: false, sifirla: f
 export function kolArayuz(g, dt, bagli) {
   const p = pencere();
   const son = document.getElementById('ayarSon');
-  const anahtar = p && p.id + (p.id === 'ayar' ? son.hidden : '');
+  const anahtar = p && p.id + (p.id === 'ayar' ? son.hidden : p.id === 'halPen' ? !!p.querySelector('.fis') : '');
   let ilk = false;
   if (anahtar !== sonPencere) { sira = 0; sonPencere = anahtar; ilk = true; }
   if (odakli) { odakli.classList.remove('kolodak'); odakli = null; }
@@ -95,6 +95,7 @@ export function kolArayuz(g, dt, bagli) {
   const ogeler = [...p.querySelectorAll('button,input,select')].filter((e) => !e.disabled && e.offsetParent !== null);
   if (ogeler.length) {
     if (donus && !tus) { sira = Math.max(0, ogeler.indexOf(donus)); donus = null; }
+    if (ilk && p.id === 'halPen') sira = Math.max(0, ogeler.findIndex((e) => e.closest('.ic'))); // ilk balıkta başlar
     if (ilk && p.id === 'ayar') sira = Math.max(0, ogeler.findIndex((e) => e.id === 'ayarKaydet'));
     let el = ogeler[Math.min(sira, ogeler.length - 1)];
     const ayarli = el.tagName === 'SELECT' || el.type === 'range';

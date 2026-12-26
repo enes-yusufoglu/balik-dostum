@@ -6,9 +6,9 @@ import { dunyaya, yerele } from './yon.js';
 import { kara, zemin } from './tekne.js';
 import { guverteY } from './deniz.js';
 import { balikCiz } from './balikcizim.js';
-import { TURLER, MERALAR } from './turler.js';
+import { TURLER } from './turler.js';
 import { insanYap, TIPLER } from './insan.js';
-import { gunlukOran, kiloFiyati, tl } from './para.js';
+import { gunlukOran, kiloFiyati, CESITLER } from './para.js';
 import { oyunGunu } from './saat.js';
 
 export const UZAK = 320; // meradan iskeleye yol, metre
@@ -121,15 +121,15 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
 
   function tabloCiz(gun) { // hal tahtası: günün fiyatı ve dünden farkı
     tabloGun = gun;
-    const c = document.createElement('canvas'); c.width = 768; c.height = 384; const x = c.getContext('2d');
-    x.fillStyle = '#1c2b26'; x.fillRect(0, 0, 768, 384); x.strokeStyle = '#a5794a'; x.lineWidth = 16; x.strokeRect(8, 8, 752, 368);
-    x.fillStyle = '#f4efdc'; x.font = 'bold 30px Georgia, serif'; x.textBaseline = 'middle'; x.fillText('GÜNÜN FİYATI · orta boy, kilosu', 36, 42);
-    const L = Object.keys(MERALAR).length ? Object.keys(TURLER).filter((t) => kiloFiyati({ t, c: 0, kg: 1, s: 100 }, gun) > 0).slice(0, 14) : [];
-    L.forEach((t, i) => { const sx = i % 2 ? 396 : 36, y = 88 + (i >> 1) * 41, f = gunlukOran(t, gun) - gunlukOran(t, gun - 1);
-      x.fillStyle = '#e9e2c9'; x.font = '24px Georgia, serif'; x.textAlign = 'left'; x.fillText(TURLER[t].ad, sx, y, 160); x.textAlign = 'right'; x.font = 'bold 24px Georgia, serif'; x.fillText(tl(kiloFiyati({ t, c: 0, kg: (TURLER[t].kg?.[0] ?? 0.5) * 1.5, s: 100 }, gun)), sx + 290, y);
-      x.fillStyle = f >= 0 ? '#7fd88f' : '#ff8d7a'; x.fillText(f >= 0 ? '▲' : '▼', sx + 322, y); x.textAlign = 'left'; });
+    const c = document.createElement('canvas'); c.width = 1536; c.height = 768; const x = c.getContext('2d');
+    x.fillStyle = '#1c2b26'; x.fillRect(0, 0, 1536, 768); x.strokeStyle = '#a5794a'; x.lineWidth = 26; x.strokeRect(13, 13, 1510, 742);
+    x.fillStyle = '#f4efdc'; x.font = 'bold 40px Georgia, serif'; x.textBaseline = 'middle'; x.fillText('BUGÜNKÜ ALIŞ FİYATI · TL/kg', 52, 60);
+    const satir = Math.ceil(CESITLER.length / 3), ara = 625 / satir, L = [...CESITLER].sort((a, b) => kiloFiyati(b, gun) - kiloFiyati(a, gun));
+    L.forEach((v, i) => { const sx = 52 + Math.floor(i / satir) * 488, y = 118 + (i % satir) * ara, f = gunlukOran(v.t, gun) - gunlukOran(v.t, gun - 1);
+      x.fillStyle = '#e9e2c9'; x.font = '29px Georgia, serif'; x.textAlign = 'left'; x.fillText(v.ad, sx, y, 280); x.textAlign = 'right'; x.font = 'bold 30px Georgia, serif'; x.fillText(Math.round(kiloFiyati(v, gun)).toLocaleString('tr-TR'), sx + 392, y);
+      x.fillStyle = f >= 0 ? '#7fd88f' : '#ff8d7a'; x.font = '24px Georgia, serif'; x.fillText(f >= 0 ? '▲' : '▼', sx + 430, y); x.textAlign = 'left'; });
     if (tablo) { tablo.removeFromParent(); tablo.material.map.dispose(); tablo.geometry.dispose(); }
-    tablo = koy(resim(c, 3.3, 1.65), 5.6, DY + 1.78, 25.1);
+    tablo = koy(resim(c, 3.9, 1.95), 1.9, DY + 1.84, 25.1);
   }
   function vakit(g) { gece = g; hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; } }
   function kaydir(t) {

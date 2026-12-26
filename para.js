@@ -1,21 +1,25 @@
 // Kasa, balığın sağlığı, hal fiyatı ve kişinin defteri. Para, puandan ve av kaydından ayrıdır: satmak kaydı silmez.
 import { TURLER, noktaBul } from './turler.js';
+import { boyAdi } from './bilgi.js';
 import { oyunGunu } from './saat.js';
 import { kayit, BASLANGIC_AN } from './kayit.js';
 
 export const BASLANGIC = 500;
-// TL/kg, hal listesinden yuvarlanmış; kültür ayrımı yalnız çupra ve levrekte
-const FIYAT = { sinarit: 2200, karagoz: 410, mirmir: 410, akya: 390, zargana: 380, melanur: 330, kefal: 200, kolyoz: 200, palamut: 170, kupes: 170, istavrit: 170, isparoz: 110, sargoz: 600, migri: 230 };
-const temel = (f) => {
-  if (f.t === 'cipura') return f.c ? 550 : 1000;
-  if (f.t === 'levrek') return f.c ? 600 : 1050;
-  if (f.t === 'mercan') return f.kg < 0.5 ? 150 : 1200;
-  if (f.t === 'barbun') return f.kg < 0.12 ? 1000 : 2400; // tekir / kaya barbunu
-  if (f.t === 'lufer') return f.kg < 0.15 ? 570 : f.kg < 0.6 ? 820 : 1900; // çinekop / sarıkanat / lüfer
-  return FIYAT[f.t] ?? 150;
+// Halin bizden ALIŞ fiyatı, TL/kg (İzmir balık hali, Aralık 2026 listesi; T: listede yok, benzerinden tahmin).
+// Aynı türün boyları ve kökeni ayrı satılır: çiftlik/deniz, lidaki/çupra, çinekop/sarıkanat/lüfer, kraça/istavrit…
+const FIYAT = {
+  cipura: (kg, cm, c) => (c ? (kg < 0.25 ? 230 : 400) : kg < 0.25 ? 300 : kg < 0.5 ? 480 : 750),
+  levrek: (kg, cm, c) => (cm < 40 ? (c ? 260 : 350) : c ? 400 : 800),
+  mercan: (kg) => (kg < 0.5 ? 140 : 1150), barbun: (kg) => (kg < 0.12 ? 800 : 1900),
+  lufer: (kg, cm) => (cm < 13 ? 180 : cm < 16 ? 260 : cm < 20 ? 525 : cm < 35 ? 1600 : 1200),
+  palamut: (kg, cm) => (cm < 30 ? 270 : cm < 50 ? 200 : 150), istavrit: (kg, cm) => (cm < 14 ? 75 : cm < 22 ? 110 : 275),
+  karagoz: (kg, cm) => (cm < 18 ? 120 : 265), kirlangic: (kg) => (kg < 0.4 ? 250 : 560),
+  sinarit: 1400, lahoz: 1000, iskorpit: 850, lipsoz: 900 /* T */, tranca: 1100 /* T */, sargoz: 400 /* T */, kirma: 450 /* T */, eskina: 350, minekop: 300, mirmir: 300,
+  akya: 350, avci: 380 /* T */, lambuka: 300 /* T */, melanur: 210, zargana: 240, iskarmoz: 150 /* T */, sarpa: 120, izmarit: 120, migri: 110 /* T */, kolyoz: 108, kupes: 110, kefal: 105, isparoz: 80, hani: 80, tombik: 75,
 };
-// En küçük alınır boy (cm). TAHMİN: resmî çizelge yalnız resim olarak yayımlanıyor, sayıları doğrulanamadı.
-export const ENAZ_CM = { cipura: 20, levrek: 25, sargoz: 21, karagoz: 18, melanur: 18, isparoz: 12, mirmir: 20, mercan: 20, sinarit: 35, kefal: 30, kupes: 14, barbun: 13, istavrit: 13, kolyoz: 18, lufer: 18, palamut: 25, akya: 30, migri: 50, zargana: 20 };
+const temel = (f) => { const v = FIYAT[f.t]; return typeof v === 'function' ? v(f.kg, boyCm(f.t, f.kg), f.c) : v ?? 150; };
+// Asgari av boyu (cm), amatör av tablosu; tabloda olmayanlar 0. Hal küçüğü de alır ama yarı fiyatına.
+export const ENAZ_CM = { cipura: 20, levrek: 25, sargoz: 21, karagoz: 18, mercan: 15, sinarit: 35, kefal: 30, barbun: 12, istavrit: 12, kolyoz: 18, lufer: 18, palamut: 25, akya: 40, avci: 30, lahoz: 50, lambuka: 50, eskina: 35, minekop: 45, lipsoz: 15, kirlangic: 18 };
 export function boyCm(t, kg) {
   const { kg: [k0, k1], cm: [l0, l1] } = TURLER[t];
   return Math.round(Math.cbrt(Math.max(1, l0 ** 3 + (kg - k0) / (k1 - k0) * (l1 ** 3 - l0 ** 3))));
@@ -28,23 +32,39 @@ const TUR_AD = Object.keys(TURLER);
 export const gunlukOran = (t, gun = oyunGunu()) => Math.round((0.85 + karma(gun * 19 + TUR_AD.indexOf(t)) * 0.3) * 100) / 100;
 export function boyCarpani(t, kg) {
   const { kg: [a, b] } = TURLER[t];
-  return 0.7 + 0.9 * Math.max(0, Math.min(1, (kg - a) / (b - a))) ** 0.6;
+  return 0.8 + 0.45 * Math.max(0, Math.min(1, (kg - a) / (b - a))) ** 0.6;
 }
-// sağlık (0-100) → fiyat payı; 30'un altını hal almaz
-const EGRI = [[30, 0.3], [50, 0.55], [70, 0.85], [90, 1]];
+// tazelik (0-100) → fiyat payı; bayatı hal yemlik diye çok ucuza alır
+const EGRI = [[0, 0.08], [30, 0.25], [50, 0.55], [70, 0.85], [90, 1]];
 export function saglikPayi(s) {
-  if (s < 30) return 0; if (s >= 90) return 1;
+  if (s >= 90) return 1; if (!(s > 0)) return EGRI[0][1];
   const i = EGRI.findIndex(([x]) => s < x), [x0, y0] = EGRI[i - 1], [x1, y1] = EGRI[i];
   return y0 + (y1 - y0) * (s - x0) / (x1 - x0);
 }
-export const kiloFiyati = (f, gun) => temel(f) * boyCarpani(f.t, f.kg) * gunlukOran(f.t, gun);
-export const deger = (f, gun) => Math.round(kiloFiyati(f, gun) * f.kg * saglikPayi(f.s));
-// halin aldığı balık: bayat ya da boyu küçük olmayan
-export const satilir = (f) => f.s >= 30 && !kucukMu(f.t, boyCm(f.t, f.kg));
+export const kucuk = (f) => kucukMu(f.t, boyCm(f.t, f.kg));
+// tür, köken, boy ve güne göre taze balığın kilosu
+export const kiloFiyati = (f, gun) => temel(f) * boyCarpani(f.t, f.kg) * gunlukOran(f.t, gun) * (kucuk(f) ? 0.5 : 1);
+// bu balığa bugün verilen kilo fiyatı: tazelik de içinde
+export const alisKilo = (f, gun) => kiloFiyati(f, gun) * saglikPayi(f.s);
+export const deger = (f, gun) => Math.max(1, Math.round(alisKilo(f, gun) * f.kg));
 export const saglikDuzey = (s) => (s >= 90 ? 4 : s >= 70 ? 3 : s >= 50 ? 2 : s >= 30 ? 1 : 0);
 export const SAGLIK_RENK = ['#7d8a92', '#e2574c', '#f0913a', '#f2cf4a', '#4cc777'];
 export const tl = (n) => Math.round(n).toLocaleString('tr-TR') + ' TL';
-export const tamAd = (f) => (f.t === 'cipura' || f.t === 'levrek' ? (f.c ? 'Çiftlik ' : 'Deniz ') + (f.t === 'cipura' ? 'çuprası' : 'levreği') : TURLER[f.t].ad.replace(/ \(.*/, ''));
+// balığın hal adı: boyuna ve kökenine göre. Kılavuz, kart, kasa, fiş ve tahta aynı adı kullanır
+export function tamAd(f) {
+  const ad = boyAdi(f.t, { kilo: f.kg, uzunluk: boyCm(f.t, f.kg) }, TURLER[f.t].ad.replace(/ \(.*/, ''));
+  return f.t === 'cipura' || f.t === 'levrek' ? `${f.c ? 'Çiftlik' : 'Deniz'} ${ad.toLocaleLowerCase('tr')}`.replace('çupra', 'çuprası').replace('levrek', 'levreği') : ad;
+}
+// halin fiyat listesi: her tür, her çeşidiyle; örnek balık o basamağın ortası
+export const CESITLER = Object.keys(TURLER).flatMap((t) => {
+  const [a, b] = TURLER[t].kg, l = [], adlar = new Set();
+  for (const c of t === 'cipura' || t === 'levrek' ? [0, 1] : [0]) {
+    const grup = new Map();
+    for (let i = 0; i <= 200; i++) { const f = { t, c, kg: a + (b - a) * (i / 200) ** 2, s: 100 }, ad = tamAd(f); (grup.get(ad) ?? grup.set(ad, []).get(ad)).push(f); }
+    for (const [ad, g] of grup) if (!adlar.has(ad)) { adlar.add(ad); l.push({ ...g[g.length >> 1], ad }); }
+  }
+  return l;
+});
 
 // kafesten kaçmış mı: kafes dibinde çoğu, aynı koyda beşte biri, başka merada nadiren
 export function ciftlikMi(t, mera, X, Z) {
@@ -116,7 +136,7 @@ export const para = {
   dinle(f) { dinleyen.add(f); },
   baslat() { yukle(); kayit.dinle(yukle); addEventListener('pagehide', () => sakla()); addEventListener('storage', (e) => { if (e.key === ANAHTAR()) yukle(); }); },
   toplamKg: () => P.liste.reduce((t, f) => t + f.kg, 0),
-  toplamTl: () => P.liste.reduce((t, f) => t + (satilir(f) ? deger(f) : 0), 0),
+  toplamTl: () => P.liste.reduce((t, f) => t + deger(f), 0),
   // balıklar sırayla en iyi yere konur; sığmayan bir sonrakine, en sonda güverteye
   yerler() {
     const sira = [P.livar && !yurur && 'livar', P.kutu && P.buz > 0 && 'buz', 'kova', 'guverte'].filter(Boolean), bos_ = sira.map((y) => YER[y].kg);
@@ -138,7 +158,7 @@ export const para = {
   // satılanların fişi: [{ ad, kg, s, tl }], toplam
   sat(nolar) {
     const fis = [], gun = oyunGunu();
-    P.liste = P.liste.filter((f) => { if (!nolar.includes(f.no) || !satilir(f)) return true; fis.push({ ad: tamAd(f), kg: f.kg, s: f.s, tl: deger(f, gun) }); return false; });
+    P.liste = P.liste.filter((f) => { if (!nolar.includes(f.no)) return true; fis.push({ ad: tamAd(f), kg: f.kg, s: f.s, tl: deger(f, gun) }); return false; });
     const toplam = fis.reduce((t, f) => t + f.tl, 0);
     if (fis.length) { P.tl += toplam; P.satis += toplam; sakla(true); }
     return { fis, toplam };

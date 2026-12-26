@@ -1,0 +1,41 @@
+// "Bu balığı tutmak istiyorsan şu takım": tür ve hedef kiloya göre takım önerisi. Saf hesap, node ile ölçülür.
+import { TURLER, TAKIMLAR, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, kamisUygun } from './turler.js';
+import { takimGucu } from './takim.js';
+
+const kamisKg = (k) => 5.9 * k.guc ** 2;
+const makineKg = (m) => 7 * m.drag ** 1.8;
+const ipKg = (m) => m.kg * (m.tip === 'ip' ? 1 : 1.1);
+const enAz = (tablo, kg, gerek) => { const l = Object.keys(tablo).sort((a, b) => kg(tablo[a]) - kg(tablo[b])); return l.find((k) => kg(tablo[k]) >= gerek) ?? l.at(-1); };
+const IPLER = Object.fromEntries(Object.entries(MISINALAR).filter(([, m]) => m.tip === 'ip')); // tekne avında örgü ip
+const ASIL = { spin: 'spin', samandira: 'sam' }; // takımın asıl kamışı
+const cekim = (t) => 0.6 + 0.35 * t.guc; // takim.js yukOrani ile aynı
+// türün iri örneği: önerilen takım bunu rahat taşır
+export const hedefKilo = (id) => { const [a, b] = TURLER[id].kg; return a + (b - a) * 0.6; };
+// bu takımla rahat getirilen en iri balık (kg)
+export const rahatKilo = (id, kamis, makine, misina, kostek) => 0.9 * takimGucu(kamis, makine, misina, kostek).kg / cekim(TURLER[id]);
+
+// türün durduğu yere uyan takımlar, tercih sırasıyla
+function takimlar(id, yem) {
+  const t = TURLER[id], dipte = t.derin >= 0.6;
+  if (yem === 'tuy') return ['capari'];
+  if (yem === 'rapala' || yem === 'kasik') return ['spin'];
+  if (yem === 'silikon' || yem === 'jig') return ['atcek'];
+  if (!dipte) return ['samandira'];
+  if (yem === 'hamur') return ['yaylitek'];
+  return hedefKilo(id) >= 4 ? ['daldirma'] : t.urkek >= 0.6 ? ['surgulu', 'dip'] : hedefKilo(id) < 0.3 ? ['uclu'] : ['dip', 'daldirma'];
+}
+export function takimOner(id) {
+  const t = TURLER[id], kilo = hedefKilo(id), gerek = kilo * cekim(t) / 0.9;
+  let en = null;
+  for (const [yem, deger] of Object.entries(t.yem)) takimlar(id, yem).forEach((takim, i) => {
+    if (!TAKIMLAR[takim].yem.includes(yem)) return;
+    const uygun = Object.keys(KAMISLAR).filter((k) => (ASIL[takim] ? KAMISLAR[k].tur === ASIL[takim] : kamisUygun(KAMISLAR[k], takim)));
+    const yeten = uygun.filter((k) => kamisKg(KAMISLAR[k]) >= gerek).sort((a, b) => KAMISLAR[b].hassas - KAMISLAR[a].hassas);
+    const kamis = yeten[0] ?? uygun.sort((a, b) => KAMISLAR[b].guc - KAMISLAR[a].guc)[0];
+    const puan = deger - i * 0.05 - (yeten.length ? 0 : 0.6);
+    if (!en || puan > en.puan) en = { puan, yem, takim, kamis };
+  });
+  const { yem, takim, kamis } = en;
+  return { id, kilo, yem, takim, kamis, makine: enAz(MAKINELER, makineKg, gerek), misina: enAz(IPLER, ipKg, gerek),
+    kostek: enAz(KOSTEKLER, (k) => k.kg, t.disli ? Math.max(gerek, 8) : gerek) };
+}

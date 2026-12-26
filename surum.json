@@ -1,10 +1,12 @@
 {
-  "no": 126,
-  "surum": "3.1.0",
-  "ad": "26 Aralık · 3.1.0",
+  "no": 127,
+  "surum": "3.2.0",
+  "ad": "27 Aralık · 3.2.0",
   "notlar": [
-    "Yeni başlangıç: herkesin balığı ve skoru sıfırdan başlıyor. Paran, livarın, kutun ve buzun duruyor.",
-    "Envanter geldi: balıkların, livarın, buzun, kovan ve takımın tek ekranda. Klavyede I, kolda Create, telefonda menü.",
-    "Envanter artık balığı nerede satacağını da söylüyor."
+    "🐟 15 yeni balık: rehberde artık 34 tür var",
+    "💪 İri balık sağlam takım ister, zayıf takım dayanmaz",
+    "🎣 Donanım'da hedef balığını seç, önerilen takımı tek dokunuşla kur",
+    "⚖️ Hal her balığı alır; fiyat türe, boya, tazeliğe ve güne göre değişir",
+    "📋 Halde Fiyatlar sekmesi ve duvarda fiyat tahtası"
   ]
 }
