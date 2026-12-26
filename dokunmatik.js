@@ -1,6 +1,7 @@
 // Telefon/tablet: her tuş klavyedeki karşılığını basar, oyun aynı yoldan okur.
 // Ekranda yalnız o an işe yarayan düğmeler durur (body[data-hal]); gerisi ☰ çekmecesinde.
 import { simge, cizim } from './simge.js';
+import { avKaydiAc } from './avkaydi.js';
 const dokunmatik = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('dokun');
 
 if (dokunmatik) {
@@ -50,13 +51,13 @@ if (dokunmatik) {
   #cekmece div{position:absolute;top:calc(var(--ust) + 50px);right:var(--sag);display:grid;grid-template-columns:repeat(3,92px);gap:8px;padding:10px;border-radius:18px;background:var(--panel);border:1px solid var(--cizgi)}
   #cekmece button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:74px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08);color:#eef6fa;font:700 12px/1.15 system-ui} #cekmece .sim{font-size:20px} #cekmece .cizim{width:28px;height:28px;margin:3px}
 
-  body.dokun :is(#baglan,#durum,#menuAc,#takim,#ham,#tuslar,#skor .fazla,#ust .mikYazi,#ayarlarAc){display:none!important}
+  body.dokun :is(#baglan,#durum,#menuAc,#takim,#ham,#tuslar,#ust .mikYazi,#ayarlarAc){display:none!important}
   body.dokun #ust>button:not(.sesDugme):not(#cekmeceAc){display:none}
   body.dokun #ust{top:var(--ust);right:var(--sag);gap:6px}
   body.dokun #ust button{width:42px;height:42px;min-height:0;padding:0;justify-content:center}
   body.dokun #ust .cizim{width:21px;height:21px}
   body.dokun #sol{top:var(--ust);left:var(--sol);gap:6px;max-width:46vw}
-  body.dokun #skor{padding:3px 10px 3px 4px;font-size:12px;gap:4px;white-space:nowrap} body.dokun #skor b{font-size:14px} body.dokun #skor .sim{font-size:15px}
+  body.dokun #skor{padding:3px 10px 3px 4px;font-size:12px;gap:1px 9px} body.dokun #skor b{font-size:14px} body.dokun #skor .sim{font-size:15px}
   body.dokun #harita{width:76px;height:76px;border-width:1.5px}
   body.dokun #harita.buyuk{width:min(46vmin,210px);height:min(46vmin,210px)}
   body.dokun #odaListe{font-size:10.5px;padding:4px 9px;line-height:1.45}
@@ -151,6 +152,7 @@ if (dokunmatik) {
   const kisa = (kod) => { bas(kod); setTimeout(() => birak(kod), 80); };
   const satir = (resim, yazi, is) => { dugme(ic, resim, yazi, '').onclick = is; };
   satir(simge('canta'), 'Mera ve takım', () => kisa('Tab'));
+  satir(simge('kitap'), 'Balıklarım', () => avKaydiAc());
   satir(simge('simit'), 'Oda', () => [...document.getElementById('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click());
   satir(simge('disli'), 'Ayarlar', () => document.getElementById('ayarlarAc').click());
   satir(simge('dumen'), 'Dümen', () => kisa('KeyT'));

@@ -9,6 +9,7 @@ export const tekneIci = (x, z) => z >= BAS && z <= KIC && Math.abs(x) < genislik
 export const MASA = { z: 0.6, en: 0.7, boy: 1.5 };
 export const DUMEN = { z: -6.5, goz: -5.8 };
 // kapalı kamara: önde dümen, iskelede mutfak, sancakta oturma; kapısı kıça bakar
+export const GOZ = 1.88; // güverte 0,22 + göz 1,66 m
 export const KAMARA = { on: -7.2, arka: -3, enOn: 1.2, enArka: 1.75, kapi: 0.55 };
 export const kamaraYari = (z) => KAMARA.enOn + (KAMARA.enArka - KAMARA.enOn) * (z - KAMARA.on) / (KAMARA.arka - KAMARA.on);
 export const kamarada = (x, z) => z > KAMARA.on && z < KAMARA.arka && Math.abs(x) < kamaraYari(z);

@@ -11,6 +11,8 @@ import { konusKur } from './konus.js';
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
 import { simge, cizim } from './simge.js';
+import { kayit } from './kayit.js';
+import { avKaydiAc } from './avkaydi.js';
 
 const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk' };
 const SESSIZ = 20000, SESSIZ_GIZLI = 75000, SESSIZ_F5 = 15000; // bu kadar haber gelmezse kişi inmiş sayılır (arka plandaki sekme yavaş yazar)
@@ -84,6 +86,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   #oda .oyuncu{min-height:40px;padding:2px 4px 2px 10px;border-radius:12px;background:rgba(255,255,255,.055)}
   #oda .oyuncu button{padding:8px;color:#8df0ab} #oda .oyuncu button.sus{color:#ff8a80}
   #oda .canli{display:flex;align-items:center;gap:10px;line-height:1.35} #oda .canli .sim{font-size:26px;margin:-6px 0} #oda .canli b{display:block;font-size:16px} #oda .canli small{display:block;color:#a9c6d3}
+  #oda #girPin{-webkit-text-security:disc} #oda .kisi{padding:8px 8px 8px 12px;border-radius:12px;background:rgba(255,255,255,.07)} #oda .kisi b,#oda .kisi small{display:block} #oda .kisi small,#oda .aciklama{color:#a9c6d3} #oda .aciklama{font-size:12.5px;line-height:1.4}
   #oda .nokta{display:inline-block;width:9px;height:9px;border-radius:50%;background:#59d98e;margin-right:6px}
   #oda .nokta.yok{background:#e0a03a}
   #oda .oyuncu i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
@@ -115,17 +118,37 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     ekle.textContent = uyari; ekle.hidden = !uyari;
     odaDugme.textContent = var_ || ben ? `Oda · ${l.length} kişi` : 'Oda';
   }
-  const adim = () => localStorage.getItem('balik-ad') || 'Balıkçı';
-  const adYaz = (v) => { const a = metin(String(v).trim()); if (a) localStorage.setItem('balik-ad', a); if (ben && a && ben.ad !== a) { ben.ad = a; duyur(); degisti(); } };
+  const adim = () => kayit.kisa || localStorage.getItem('balik-ad') || 'Balıkçı'; // tekneye yalnız kısa ad gider
+  kayit.dinle(() => { if (ben && ben.ad !== adim()) { ben.ad = adim(); duyur(); degisti(); } });
+  // ad soyad ve PIN: bu cihazda bir kez sorulur
+  const taslak = { ad: '', pin: '' };
+  let kayitHata = '';
+  function kayitOl() {
+    if (kayit.var) return true;
+    kayitHata = kayit.gir(taslak.ad, taslak.pin);
+    if (!kayitHata) taslak.ad = taslak.pin = '';
+    giris();
+    if (kayitHata) kutu.querySelector(/PIN/.test(kayitHata) ? '#girPin' : '#girAd')?.focus();
+    return !kayitHata;
+  }
+  function kayitAlani() {
+    if (kayit.var) {
+      const o = kayit.ozet();
+      return [el('div', { className: 'sira kisi' }, el('span', {}, el('b', { textContent: kayit.ad }), el('small', { textContent: `${o.adet} balık · ${o.kg.toFixed(1)} kg · ${o.puan} puan` })), dugme('Balıklarım', () => avKaydiAc(), 'ikinci'))];
+    }
+    const ad = el('input', { id: 'girAd', placeholder: 'Adın Soyadın', maxLength: 40, autocomplete: 'name', value: taslak.ad, oninput: () => { taslak.ad = ad.value; } });
+    const pin = el('input', { id: 'girPin', placeholder: '4 haneli PIN', maxLength: 4, inputMode: 'numeric', autocomplete: 'off', value: taslak.pin, oninput: () => { taslak.pin = pin.value = pin.value.replace(/\D/g, ''); } });
+    ad.onkeydown = (e) => { if (e.key === 'Enter') pin.focus(); };
+    pin.onkeydown = (e) => { if (e.key === 'Enter' && kayitOl()) bin(); };
+    return [ad, pin, el('div', { className: 'uyari', textContent: kayitHata, hidden: !kayitHata }), el('small', { className: 'aciklama', textContent: 'Adın ve avın bu cihazda saklanır, bir daha sorulmaz. Teknede yalnız "Enes Y." gibi kısa adın görünür. Banka PIN’ini yazma.' })];
+  }
   function giris() {
-    const ad = el('input', { placeholder: 'Adın', maxLength: 12, value: localStorage.getItem('balik-ad') ?? '', oninput: () => adYaz(ad.value) });
-    ad.onkeydown = (e) => { if (e.key === 'Enter') bin(); };
     canliYaz();
     perde.classList.remove('icerde');
     kutu.replaceChildren(
-      canli, ad,
-      dugme(bekleyen ? 'Biniliyor…' : 'Tekneye bin', () => bin(), 'buyuk', bekleyen),
-      el('div', { className: 'ikili' }, dugme('Tek başıma oyna', () => { bekleyen = false; perde.hidden = true; }, 'ikinci'), dugme('Ayarlar', () => ayarlarAc(), 'ikinci')),
+      canli, ...kayitAlani(),
+      dugme(bekleyen ? 'Biniliyor…' : 'Tekneye bin', () => { if (kayitOl()) bin(); }, 'buyuk', bekleyen),
+      el('div', { className: 'ikili' }, dugme('Tek başıma oyna', () => { if (!kayitOl()) return; bekleyen = false; perde.hidden = true; }, 'ikinci'), dugme('Ayarlar', () => ayarlarAc(), 'ikinci')),
       konus.izinSatiri, ekle,
       el('small', { className: 'ipucu', textContent: 'Tekne hep açık: istediğin zaman biner, inersin.' }),
     );
@@ -272,6 +295,9 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     degisti();
   }
   const odaAyariUygula = () => { uygula({ ...ayarlar(), ...Object.fromEntries(Object.keys(AYAR_AD).filter((k) => odaAyari[k] !== undefined).map((k) => [k, odaAyari[k]])) }); sonAyar = JSON.stringify(ayarlar()); };
+
+  // teknede kiloya göre kaçıncıyım (yalnızken null)
+  function siram(kg) { if (!ben || !digerleri().length) return null; return { no: 1 + digerleri().filter((k) => (durumlar.get(k.id)?.kg ?? 0) > kg + 0.005).length, kisi: hepsi().length }; }
 
   // ---------- binmek, inmek ----------
   let binT = 0;
@@ -424,14 +450,15 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   ag.abone(['u/+', 'ayar']);
   ag.baslat().catch(() => { koptu = true; uyari = 'Bağlantı kitaplığı yüklenemedi. İnterneti kontrol edip sayfayı yenile.'; giris(); });
   giris();
-  if (kutu.querySelector('input')?.value === '') kutu.querySelector('input').focus();
+  kutu.querySelector('#girAd')?.focus();
 
   return {
-    kare, yay, bin, in: in_, yenilemeyeHazirlan, konus, adYaz,
+    kare, yay, bin, in: in_, yenilemeyeHazirlan, konus,
     yenile() { for (const id of [...govdeler.keys()]) govdeSil(id); }, // grafik seviyesi değişince gövdeler yeni modelle kurulur
     // yem atma, torba, demir, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
     olay: (y) => yolla('o', { y }),
     mikrofon: () => konus.mikDegistir(),
+    girisAc() { perde.hidden = false; giris(); }, siram,
     kapat() { perde.hidden = true; },
     get acik() { return !!ben; },
     get yonetir() { return yonetir(); },

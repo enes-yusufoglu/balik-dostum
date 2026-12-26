@@ -2,7 +2,7 @@
 // Yazı kutuları için ekran klavyesi açılır. Menü ve balık kılavuzu oyun.js içinde yönetilir.
 const HARF = [...'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'];
 const RAKAM = [...'1234567890'];
-let sira = 0, tus = null, hedef = null, bekle = 0, sonPencere = null, odakli = null;
+let sira = 0, tus = null, hedef = null, bekle = 0, sonPencere = null, odakli = null, donus = null; // donus: klavye kapanınca seçim yazılan kutuda kalır
 
 const stil = document.createElement('style');
 stil.textContent = `.kolodak{outline:3px solid #fff !important;outline-offset:2px;box-shadow:0 0 14px #ffd166}
@@ -15,14 +15,30 @@ document.head.append(stil);
 const gorunur = (el) => el && !el.hidden && getComputedStyle(el).display !== 'none';
 function pencere() {
   if (tus) return tus;
+  const av = document.getElementById('avKaydi');
+  if (gorunur(av)) return av;
   const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
   if (gorunur(ayar)) return ayar;
   if (gorunur(document.getElementById('menu')) || gorunur(document.getElementById('ayarlar'))) return null; // menüyü oyun.js yönetir (giriş ekranından açılan Ayarlar)
   return gorunur(oda) ? oda : null;
 }
+// ızgarada yön tuşu: o yöndeki en yakın öge, yoksa yerinde kalır
+export function komsu(ogeler, el, dx, dy) {
+  const r = el.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+  let en = el, puan = Infinity;
+  for (const n of ogeler) {
+    if (n === el) continue;
+    const q = n.getBoundingClientRect(), x = q.left + q.width / 2 - ox, y = q.top + q.height / 2 - oy;
+    const ileri = x * dx + y * dy, yana = dy ? Math.max(0, q.left - ox, ox - q.right) : Math.max(0, q.top - oy, oy - q.bottom);
+    if (ileri < 6 || (dx && yana)) continue;
+    const p = ileri + yana * 3;
+    if (p < puan) { puan = p; en = n; }
+  }
+  return en;
+}
 export const arayuzAcik = () => !!pencere();
 
-function klavyeKapat() { tus?.remove(); tus = null; sira = 0; }
+function klavyeKapat() { if (tus) hedef?.dispatchEvent(new Event('change', { bubbles: true })); if (tus) donus = hedef; tus?.remove(); tus = null; }
 export function klavyeAc(kutu) {
   hedef = kutu;
   const sayi = kutu.inputMode === 'numeric', tuslar = sayi ? RAKAM : HARF, sutun = sayi ? 5 : 8;
@@ -31,7 +47,8 @@ export function klavyeAc(kutu) {
   const yazi = document.createElement('b'); yazi.textContent = kutu.value;
   const yaz = (v) => { kutu.value = v.slice(0, kutu.maxLength > 0 ? kutu.maxLength : 40); yazi.textContent = kutu.value; kutu.dispatchEvent(new Event('input', { bubbles: true })); };
   const dugme = (ad, is, sinif = '') => { const b = document.createElement('button'); b.textContent = ad; b.className = sinif; b.onclick = is; return b; };
-  tus.append(yazi, ...tuslar.map((h) => dugme(h, () => yaz(kutu.value + (kutu.value && !sayi ? h.toLocaleLowerCase('tr') : h)))),
+  tus.append(yazi, ...tuslar.map((h) => dugme(h, () => yaz(kutu.value + (!sayi && kutu.value && !/\s$/.test(kutu.value) ? h.toLocaleLowerCase('tr') : h)))),
+    ...(sayi ? [] : [dugme('Boşluk', () => { if (/\S$/.test(kutu.value)) yaz(kutu.value + ' '); }, 'genis')]),
     dugme('⌫ Sil (▢)', () => yaz(kutu.value.slice(0, -1)), 'genis'), dugme('Tamam (○)', klavyeKapat, 'genis'));
   tus.sil = () => yaz(kutu.value.slice(0, -1));
   document.body.append(tus); sira = 0;
@@ -69,11 +86,13 @@ export function kolArayuz(g, dt, bagli) {
   } else if (Math.hypot(x, y) < 0.3) bekle = 0;
   const ogeler = [...p.querySelectorAll('button,input,select')].filter((e) => !e.disabled && e.offsetParent !== null);
   if (ogeler.length) {
+    if (donus && !tus) { sira = Math.max(0, ogeler.indexOf(donus)); donus = null; }
     if (ilk && p.id === 'ayar') sira = Math.max(0, ogeler.findIndex((e) => e.id === 'ayarKaydet'));
     let el = ogeler[Math.min(sira, ogeler.length - 1)];
     const ayarli = el.tagName === 'SELECT' || el.type === 'range';
     let adim = 0;
-    if (dikey) adim = dikey * (tus ? Number(p.dataset.sutun) : 1);
+    if (p.id === 'avKaydi' && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
+    else if (dikey) adim = dikey * (tus ? Number(p.dataset.sutun) : 1);
     else if (yatay && ayarli) degistir(el, yatay);
     else if (yatay) adim = yatay;
     sira = (Math.min(sira, ogeler.length - 1) + adim % ogeler.length + ogeler.length) % ogeler.length;
@@ -88,7 +107,7 @@ export function kolArayuz(g, dt, bagli) {
   }
   if (tus) { if (g.yemle) tus.sil(); if (g.dumen || g.menu) klavyeKapat(); }
   else if (g.dumen || g.menu) { // ○ / △: geri dön
-    const geri = [...p.querySelectorAll('button')].find((b) => /Ava dön|Tek başıma|Kapat \(Esc\)/.test(b.textContent));
+    const geri = [...p.querySelectorAll('button')].find((b) => /Ava dön|Tek başıma|^Kapat/.test(b.textContent));
     geri?.click();
   }
   Object.assign(g, SIFIR, { git: [0, 0] });

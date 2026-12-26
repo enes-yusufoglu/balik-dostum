@@ -225,9 +225,9 @@ function tekneYap() {
   for (let i = 0; i < 3; i++) kutu(0.06, 0.42, 0.3, new THREE.MeshStandardMaterial({ color: 0xe8701a, roughness: 0.8 }), sx + 0.2, 1.95, -5 + i * 0.4);
 
   // ortada yem masası
-  kutu(MASA.en, 0.06, MASA.boy, tahta, 0, 0.82, MASA.z);
-  for (const x of [-0.28, 0.28]) for (const z of [-0.66, 0.66]) kutu(0.07, 0.6, 0.07, tahta, x, 0.5, MASA.z + z);
-  kutu(0.2, 0.12, 0.2, beyaz, 0.15, 0.91, MASA.z + 0.55);
+  kutu(MASA.en, 0.06, MASA.boy, tahta, 0, 1.06, MASA.z);
+  for (const x of [-0.28, 0.28]) for (const z of [-0.66, 0.66]) kutu(0.07, 0.84, 0.07, tahta, x, 0.62, MASA.z + z);
+  kutu(0.2, 0.12, 0.2, beyaz, 0.15, 1.15, MASA.z + 0.55);
 
   // beyaz plastik sandalyeler (hepsi tek çizimde)
   const plastik = new THREE.MeshStandardMaterial({ color: 0xf4f6f7, roughness: 0.45 });
