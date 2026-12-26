@@ -227,7 +227,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         }
         if (v?.t === 'ses' && v.veri && oyuncular.some((o) => o.id === v.kimden)) konus.sinyal(v.kimden, v.veri);
         if (v?.t === 'herkes') {
-          tekneUygula(sayi(v.tekne?.[0], -200, 200), sayi(v.tekne?.[1], -200, 200));
+          tekneUygula(sayi(v.tekne?.[0], -200, 200), sayi(v.tekne?.[1], -200, 200), sayi(v.tekne?.[2], -7, 7));
           durumlar.clear();
           for (const [id, d] of Object.entries(v.d)) if (id !== benimId) durumlar.set(id, temizDurum(d));
         }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Water } from 'three/addons/objects/Water.js';
 import { yemKutusuKur } from './yemkutusu.js';
 import { BAS, KIC, MASA, DUMEN, SANDALYELER, KAMARA, kamaraYari, genislik, genislikS } from './tekne.js';
+import { don, dunyaya } from './yon.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const rastgele = (a, b) => a + Math.random() * (b - a);
@@ -414,15 +415,27 @@ export function dunyaKur(sahne, cizici) {
     }
     cevre = cevreYap(id);
     sahne.add(cevre);
-    tekneX = tekneZ = 0;
+    kaydir({ x: 0, z: 0, h: 0 });
   }
-  // tekne (kamera) hep ortada kalır, dünya ters yöne kayar
-  let tekneX = 0, tekneZ = 0;
-  function kaydir(dx, dz) {
-    tekneX += dx; tekneZ += dz;
-    cevre.position.set(-tekneX, 0, -tekneZ);
+  // tekne (kamera) hep ortada kalır ve dönmez: dünya, güneş ve bulutlar ters yöne kayıp döner
+  let yon = 0;
+  function kaydir(t) {
+    yon = t.h;
+    const [x, z] = don(-t.x, -t.z, -t.h);
+    cevre.position.set(x, 0, z); cevre.rotation.y = -t.h;
+    const [gx, gz] = don(gunes.x, gunes.z, -t.h);
+    isik.position.set(gx, gunes.y, gz).multiplyScalar(100);
+    su.material.uniforms.sunDirection.value.set(gx, gunes.y, gz);
   }
-  const engel = (x, z) => cevre.userData.engel.some(([ex, ez, r]) => Math.hypot(x - ex, z - ez) < r + 2);
+  // teknenin tüm boyu engele bakılır: dönen değer iç içe geçme payı (0'dan büyükse çarpıyor)
+  function carpma(t) {
+    let pay = -Infinity;
+    for (let z = BAS; z <= KIC + 0.01; z += 1) {
+      const [X, Z] = dunyaya(t, 0, z), w = genislik(z);
+      for (const [ex, ez, r] of cevre.userData.engel) pay = Math.max(pay, r + w - Math.hypot(X - ex, Z - ez));
+    }
+    return pay;
+  }
 
   const bulutDoku = dokulu(256, (c, b) => {
     for (let i = 0; i < 60; i++) {
@@ -497,7 +510,7 @@ export function dunyaKur(sahne, cizici) {
     tekne.position.y = Math.sin(t * 1.5) * 0.04 * r;
     tekne.rotation.z = (Math.sin(t * 0.9) * 0.024 + Math.sin(t * 0.37) * 0.012) * r;
     tekne.rotation.x = Math.sin(t * 1.15) * 0.014 * r;
-    bulutlar.rotation.y = t * 0.002;
+    bulutlar.rotation.y = t * 0.002 - yon;
     martilar.forEach((k, i) => {
       const av = hedef && i < 8; // kaynama ya da yem varsa üstünde döner, sırayla dalar
       const a = t * k.hiz * (av ? 5 : 1) * (i % 3 ? 1 : -1) + k.faz;
@@ -545,5 +558,5 @@ export function dunyaKur(sahne, cizici) {
       return true;
     });
   }
-  return { tekne, guncelle, sicrat, halkaEkle, meraSec, kaydir, engel, martiHedefi: (h) => { hedef = h; }, yemKutusu };
+  return { tekne, guncelle, sicrat, halkaEkle, meraSec, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, yemKutusu };
 }

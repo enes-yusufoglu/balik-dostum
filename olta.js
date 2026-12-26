@@ -1,5 +1,6 @@
 // Kamış (Ryuji Sparrow), makine (Ryuji Ares X), misina, şamandıra ve uçtaki takım.
 import { ruzgar } from './dunya.js';
+import { BAS, KIC, genislik } from './tekne.js';
 import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
@@ -125,6 +126,18 @@ function takimYap() { // misinanın ucunda havadayken görünen: kurşun, iğne+
   return g;
 }
 
+// misina teknenin içinden geçmez: gövde üstünde kalan kısım küpeştenin üstünden aşar
+const kupeste = (z) => 0.45 + Math.max(0, 0.25 - (z - BAS) / (KIC - BAS)) ** 2 * 3;
+const tekneUstu = (x, z) => z > BAS - 0.05 && z < KIC + 0.05 && Math.abs(x) < genislik(z) + 0.05;
+const asir = (p) => { if (tekneUstu(p.x, p.z)) p.y = Math.max(p.y, kupeste(p.z)); };
+const gozden = V();
+function gorunur(kamera, n) { // suya giriş noktası gözle arasında güverte/borda varsa su altı çizgisi çizilmez
+  const h = kupeste(kamera.z);
+  if (kamera.y <= h) return false;
+  gozden.lerpVectors(kamera, n, (kamera.y - h) / Math.max(0.01, kamera.y - n.y));
+  return tekneUstu(kamera.x, kamera.z) ? !tekneUstu(gozden.x, gozden.z) : true;
+}
+
 export function oltaKur(sahne) {
   const ilkParca = sahne.children.length;
   const celik = mat(0xcfd6da, 0.2, 1), siyah = mat(0x0f1011, 0.3, 0.7), altin = mat(0xd9a93a, 0.22, 1);
@@ -205,6 +218,7 @@ export function oltaKur(sahne) {
         n.p.lerpVectors(bas, son, s);
         n.p.x += Math.sin(s * Math.PI) * ruzgar.g * Math.max(0, 0.3 - G) * 0.08; // yüksüzken rüzgârda hafif bombe
         if (G > 0.35) n.p.y += Math.sin(t * (80 + G * 60)) * Math.sin(s * Math.PI * 3) * 0.003 * G;
+        asir(n.p);
         n.eski.copy(n.p);
       }
       return;
@@ -238,6 +252,7 @@ export function oltaKur(sahne) {
       for (let i = 1; i < NOKTA - 1; i++) cek(i, i - 1);
       for (let i = NOKTA - 2; i > 0; i--) cek(i, i + 1);
     }
+    for (let i = 1; i < NOKTA - 1; i++) asir(ip[i].p);
   }
 
   const samandira = new THREE.Group();
@@ -315,9 +330,10 @@ export function oltaKur(sahne) {
     gecici.set(0, -1, 0).applyQuaternion(makine.g.quaternion);
     makine.g.position.addScaledVector(gecici, 0.092 * olcu);
     makine.g.scale.setScalar(olcu);
-    if (d.sariyor) donus += dt * 11;
+    if (d.sariyor) donus += dt * 3;
     makine.kol.rotation.x = donus;
-    makine.rotor.rotation.z = donus * 3.1;
+    makine.rotor.rotation.z = donus * 5.2;
+    makine.kafa.position.z = Math.sin(donus * 0.55) * 0.007;
     telAci += ((d.acik ? -1.9 : 0.5) - telAci) * Math.min(1, dt * 16); // tel aç / kapat
     makine.tel.rotation.x = telAci;
     makine.ip.color.setHex(d.misina.renk);
@@ -346,8 +362,12 @@ export function oltaKur(sahne) {
     ipYap(uc, su, bosluk, havada ? -9 : su.y > -0.05 ? Math.min(su.y, 0.012) : 0.012, dt, t, d.hal === 'cekim' ? G : havada || d.asili ? 0.32 : 0, d.ipMi, d.asili || d.hal === 'hazir' || d.hal === 'suzul', d.sariyor);
     for (let i = 0; i < NOKTA; i++) ip[i].p.toArray(misina.dizi, i * 3);
     misina.geo.setPositions(misina.dizi);
-    alt2.l.visible = !!d.altta;
-    if (d.altta) { su.toArray(alt2.dizi, 0); d.altta.toArray(alt2.dizi, 3); alt2.geo.setPositions(alt2.dizi); }
+    alt2.l.visible = !!d.altta && gorunur(d.kamera.position, su);
+    if (alt2.l.visible) {
+      su.toArray(alt2.dizi, 0);
+      gecici.lerpVectors(su, d.altta, Math.min(1, 0.5 / Math.max(0.01, su.y - d.altta.y))).toArray(alt2.dizi, 3);
+      alt2.geo.setPositions(alt2.dizi);
+    }
     const g1 = d.hal === 'cekim' ? sinirla(G, 0, 1) : 0;
     yesil.setHex(d.misina.renk);
     misinaMat.color.copy(yesil);
@@ -383,7 +403,7 @@ export function oltaKur(sahne) {
 
   return {
     uc, guncelle, samandiraKoy, goster,
-    sar: (m) => { donus += m * 9; },
+    sar: (m) => { donus += m * 8; },
     bosalt: (m) => { makine.kafa.rotation.z += m * 14; },
   };
 }

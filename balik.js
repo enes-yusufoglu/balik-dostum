@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { ruzgar } from './dunya.js';
 import { TURLER, MERALAR, KOVA, noktaBul, derinlikAl } from './turler.js';
+import { dunyaya, yerele, tasiyici } from './yon.js';
 
 const ceker = (id, tur) => KOVA[tur]?.ceker[id] ?? 0;
 import { deri, egri, burun, yuzgecler, gozYeri } from './balikcizim.js';
@@ -130,15 +131,15 @@ function suGorunumu(b, gorus, dt) {
 
 export function balikDunyasi(sahne, dunya) {
   let mera = MERALAR.kazikli, liste = [], yemler = [], kaynama = null, zipSayac = 3, kaynamaSayac = 8, obekSayac = 1;
-  const tekne = { x: 0, z: 0 };
+  const tekne = { x: 0, z: 0, h: 0 };
   const tanecikler = [new THREE.SphereGeometry(0.028, 5, 4), new THREE.DodecahedronGeometry(0.05, 0), new THREE.BoxGeometry(0.03, 0.02, 0.07)];
   const tanecikMat = [0xd8b070, 0x8a5a30, 0xc8d2d8].map((color, i) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, metalness: i === 2 ? 0.6 : 0 }));
   const bulutGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), bulutHarita = bulutDokusu();
   let taneler = [];
 
-  const dipte = (x, z) => derinlikAl(mera, tekne.x + x, tekne.z + z);
+  const dipte = (x, z) => derinlikAl(mera, ...dunyaya(tekne, x, z));
   function agirlik(x, z) {
-    const n = noktaBul(mera, tekne.x + x, tekne.z + z);
+    const n = noktaBul(mera, ...dunyaya(tekne, x, z));
     return (k) => mera.balik[k] * (n?.carpan[k] ?? 1);
   }
   // balık her yerde değil: belli yerlerde sürü, küçük grup ya da tek başına durur
@@ -177,7 +178,7 @@ export function balikDunyasi(sahne, dunya) {
   }
   function uyandir(o) {
     for (let i = 0; i < o.sayi; i++) {
-      const x = o.X - tekne.x + rastgele(-o.r, o.r), z = o.Z - tekne.z + rastgele(-o.r, o.r);
+      const [x, z] = yerele(tekne, o.X + rastgele(-o.r, o.r), o.Z + rastgele(-o.r, o.r));
       const f = olustur(x, z, o.id, sinirla(o.oran + rastgele(-0.08, 0.08), 0, 1), o.sapma);
       f.obek = o; o.canli.push(f); liste.push(f);
     }
@@ -216,23 +217,24 @@ export function balikDunyasi(sahne, dunya) {
   function yemSil() { for (const y of yemler) { sahne.remove(y.bulut); y.bulut.material.dispose(); } yemler = []; }
   function meraSec(id) {
     mera = MERALAR[id];
-    tekne.x = tekne.z = 0;
+    tekne.x = tekne.z = tekne.h = 0;
     liste.forEach(sil);
     liste = [];
     yemSil(); kaynama = null; kaynamaSayac = 8;
     obekleriKur();
   }
   // tekne yer değiştirince sudaki her şey ters yöne kayar; uzakta kalanların yerine o noktanın balıkları gelir
-  function kaydir(dx, dz) {
-    tekne.x += dx; tekne.z += dz;
-    for (const y of yemler) { y.x -= dx; y.z -= dz; y.bulut.position.x -= dx; y.bulut.position.z -= dz; }
-    if (kaynama) { kaynama.x -= dx; kaynama.z -= dz; }
-    for (let i = 0; i < liste.length; i++) {
-      const b = liste[i];
-      b.x -= dx; b.z -= dz;
-      if (b.hedef) { b.hedef[0] -= dx; b.hedef[1] -= dz; }
+  function kaydir(dX, dZ, dh = 0) {
+    const f = tasiyici(tekne, dX, dZ, dh);
+    tekne.x += dX; tekne.z += dZ; tekne.h = Math.atan2(Math.sin(tekne.h + dh), Math.cos(tekne.h + dh));
+    for (const y of yemler) { [y.x, y.z] = f(y.x, y.z); [y.bulut.position.x, y.bulut.position.z] = f(y.bulut.position.x, y.bulut.position.z); }
+    if (kaynama) [kaynama.x, kaynama.z] = f(kaynama.x, kaynama.z);
+    for (const b of liste) {
+      [b.x, b.z] = f(b.x, b.z); b.aci -= dh;
+      if (b.hedef) b.hedef = f(...b.hedef);
     }
     yakinlari();
+    return f;
   }
 
   // derinlik değişimi hızla sınırlı: balık bir anda katman atlamaz
@@ -271,14 +273,14 @@ export function balikDunyasi(sahne, dunya) {
     // yakında pek balık yoksa bu yemi seven yeni bir öbek kokuyu alıp gelir
     if (liste.filter((f) => Math.hypot(f.x - x, f.z - z) < 20).length < 6) {
       const a = rastgele(0, 7);
-      uyandir(obekKur(tekne.x + x + Math.cos(a) * 18, tekne.z + z + Math.sin(a) * 18, yemTur));
+      uyandir(obekKur(...dunyaya(tekne, x + Math.cos(a) * 18, z + Math.sin(a) * 18), yemTur));
     }
   }
   // öbekler sevdikleri yeme doğru kayar, yem bitince yerine döner
   function obekYuru(dt) {
     for (const o of obekler) {
-      const y = yemler.find((y) => y.t > 1 && ceker(o.id, y.tur) >= 0.4 && Math.hypot(tekne.x + y.x - o.X, tekne.z + y.z - o.Z) < 50);
-      const hx = y ? tekne.x + y.x : o.evX, hz = y ? tekne.z + y.z : o.evZ;
+      const y = yemler.find((y) => y.t > 1 && ceker(o.id, y.tur) >= 0.4 && Math.hypot(...yerele(tekne, o.X, o.Z).map((v, i) => v - (i ? y.z : y.x))) < 50);
+      const [hx, hz] = y ? dunyaya(tekne, y.x, y.z) : [o.evX, o.evZ];
       const d = Math.hypot(hx - o.X, hz - o.Z);
       if (d < 0.5) continue;
       const adim = Math.min(d, (y ? 0.4 + ceker(o.id, y.tur) * 0.8 : 0.3) * dt);
@@ -332,7 +334,7 @@ export function balikDunyasi(sahne, dunya) {
     for (const b of liste) {
       const dip = dipte(b.x, b.z);
       if (!b.mesgul) {
-        const o = b.obek, cx = o ? o.X - tekne.x : b.x, cz = o ? o.Z - tekne.z : b.z, r = o?.r ?? 8;
+        const o = b.obek, [cx, cz] = o ? yerele(tekne, o.X, o.Z) : [b.x, b.z], r = o?.r ?? 8;
         const yem = yemler.find((y) => y.t > 1 && ceker(b.id, y.tur) >= 0.3 && Math.hypot(cx - y.x, cz - y.z) < 6);
         b.kac = Math.max(0, b.kac - dt);
         if (!b.kac && (!b.hedef || Math.hypot(b.hedef[0] - b.x, b.hedef[1] - b.z) < 0.8 || Math.hypot(b.hedef[0] - cx, b.hedef[1] - cz) > r * 2)) {

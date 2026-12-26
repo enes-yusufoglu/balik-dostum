@@ -1,5 +1,6 @@
 // Balık bulucu: teknenin altındaki su kesiti. Balıklar adsız ama gerçek siluetiyle ve boyuna göre görünür.
 import { TURLER, noktaBul, derinlikAl } from './turler.js';
+import { dunyaya } from './yon.js';
 import { balikCiz } from './balikcizim.js';
 
 const c = document.getElementById('bulucu').getContext('2d');
@@ -37,7 +38,7 @@ export function bulucuCiz({ t, mera, balik, merkez, yem, yemDerin, tekne, yaw })
   orta ??= { x: merkez.x, z: merkez.z };
   orta.x += (merkez.x - orta.x) * Math.min(1, dt * 4); orta.z += (merkez.z - orta.z) * Math.min(1, dt * 4);
   merkez = orta;
-  const dip = derinlikAl(mera, tekne.x + merkez.x, tekne.z + merkez.z);
+  const dip = derinlikAl(mera, ...dunyaya(tekne, merkez.x, merkez.z));
   const enDerin = dip * 1.14;
   const y = (m) => 22 + (m / enDerin) * (BOY - 36);
   const g = c.createLinearGradient(0, 0, 0, BOY);
@@ -46,13 +47,13 @@ export function bulucuCiz({ t, mera, balik, merkez, yem, yemDerin, tekne, yaw })
   c.strokeStyle = 'rgba(255,255,255,.1)'; c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '10px system-ui';
   for (let i = 1; i < 4; i++) { const m = dip * i / 4; c.beginPath(); c.moveTo(0, y(m)); c.lineTo(EN, y(m)); c.stroke(); c.fillText(m.toFixed(0) + ' m', 4, y(m) - 2); }
 
-  const yer = noktaBul(mera, tekne.x + merkez.x, tekne.z + merkez.z);
+  const yer = noktaBul(mera, ...dunyaya(tekne, merkez.x, merkez.z));
   const tur = yer?.dip ?? 'kum';
   c.beginPath(); c.moveTo(0, BOY);
   for (let x = 0; x <= EN; x += 4) {
     const k = (x + kayma) * 0.04;
     const s = (x / EN - 0.5) * YARI * 2;
-    const d = derinlikAl(mera, tekne.x + merkez.x + rx * s, tekne.z + merkez.z + rz * s);
+    const d = derinlikAl(mera, ...dunyaya(tekne, merkez.x + rx * s, merkez.z + rz * s));
     c.lineTo(x, y(d) + (tur === 'kaya' ? Math.sin(k * 2.7) * 4 + Math.sin(k * 6.1) * 2.5 : Math.sin(k) * 1.2));
   }
   c.lineTo(EN, BOY);
