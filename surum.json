@@ -1,14 +1,8 @@
 {
-  "no": 128,
-  "surum": "3.3.0",
-  "ad": "27 Aralık · 3.3.0",
+  "no": 129,
+  "surum": "3.3.1",
+  "ad": "27 Aralık · 3.3.1",
   "notlar": [
-    "Kovandaki balığa dokununca artık gitmez: sat, yem yap, denize bırak ya da kovada tut diye sorar.",
-    "Kovanda ve balık kılavuzunda elindeki balığın gerçek adedi ve kilosu yazar.",
-    "Halin almadığı küçük balıkları yem olarak doğrayabilir, iskelede kediye ya da köpeğe verebilirsin.",
-    "Mağaza açıldı: kamış, makine, ip ve köstek satın alıp takabilirsin.",
-    "Yön göstergesi: balık önünde mi, arkanda mı, sağında mı, solunda mı ve kaç metre uzakta.",
-    "Sol panel daha görsel; tuşlar gerçek PlayStation ve klavye simgeleriyle görünür.",
-    "Tuş açıklamaları gizlenir: klavyede H, kolda dokunmatik yüzey."
+    "Teknede 10 yerine 4 sandalye var: ikisi kamaranın arkasında, ikisi kıçta. Orta güverte ve küpeşteler boş."
   ]
 }

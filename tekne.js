@@ -16,10 +16,10 @@ export const GOZ = 1.88; // güverte 0,22 + göz 1,66 m
 export const KAMARA = { on: -6.5, arka: -3.2, en: 1.25, burun: 1, kapi: 0.5 };
 export const kamaraYari = (z) => KAMARA.en * Math.max(0, 1 - (1 - Math.max(0, Math.min(1, (z - KAMARA.on) / KAMARA.burun))) ** 2.4) ** (1 / 2.4);
 export const kamarada = (x, z) => z > KAMARA.on && z < KAMARA.arka && Math.abs(x) < kamaraYari(z);
-// 10 plastik sandalye: oturulur, sürüklenir; yerleri odada ortaktır. y: yüzünün döndüğü yön (0 = baş, -π/2 = sancak)
-// aralarında 1,8 m var; araya küpeşteye gelinir. İkisi (7 ve 8) içeri bakar: yalnızken misafirler oturur
-export const SANDALYE_YER = [-2, -0.2, 1.6, 3.4, 5.2].flatMap((z, i) => [-1, 1].map((yon) => {
-  const ic = (i === 3 && yon > 0) || (i === 4 && yon < 0);
+// 4 plastik sandalye (Enes, 27 Ara: 10'u yolu kapatıyordu): oturulur, sürüklenir; yerleri odada ortaktır. y: yüzünün döndüğü yön (0 = baş, -π/2 = sancak)
+// ikisi kamaranın arkasında, ikisi kıçta: orta güverte ve küpeşteler boş. Kıçtakiler (2 ve 3) içeri bakar: yalnızken misafirler oturur
+export const SANDALYE_YER = [-2, 5.2].flatMap((z, i) => [-1, 1].map((yon) => {
+  const ic = i === 1;
   return { x: yon * (genislik(z) - (ic ? 0.45 : 0.95)), z, y: ic ? yon * Math.PI / 2 : -yon * Math.PI / 2 };
 }));
 export const sandalyeler = SANDALYE_YER.map((s) => ({ ...s }));

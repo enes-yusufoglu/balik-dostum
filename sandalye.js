@@ -109,7 +109,8 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul }) {
     },
     durum: () => (otur >= 0 || tut >= 0 ? [Math.max(otur, tut), ...yuv(sandalyeler[Math.max(otur, tut)]), otur >= 0 ? 1 : 2] : null),
     hepsi: () => ({ ne: 'san', l: sandalyeler.map((s, i) => [i, ...yuv(s)]) }),
-    geldi(l) { if (!Array.isArray(l)) return; for (const d of l.slice(0, sandalyeler.length)) if (Array.isArray(d) && sandalyeler[d[0]] && d[0] !== otur && d[0] !== tut) yaz(sandalyeler[d[0]], d.slice(1)); sakla(); },
+    geldi(l) { if (!Array.isArray(l) || l.length > sandalyeler.length) return; // 10 sandalyeli eski sürümün dizilişi buraya uymaz
+      for (const d of l.slice(0, sandalyeler.length)) if (Array.isArray(d) && sandalyeler[d[0]] && d[0] !== otur && d[0] !== tut) yaz(sandalyeler[d[0]], d.slice(1)); sakla(); },
     // öbürü bizden önce almışsa bırakırız
     cakisti(no) { if (no === otur) { otur = -1; const s = sandalyeler[no]; konum.x = s.x + Math.sin(s.y) * 0.5; konum.z = s.z + Math.cos(s.y) * 0.5; if (!basilir(konum.x, konum.z)) { konum.x = 0; konum.z = 4.5; } bildir('O sandalyeye başkası oturdu.', 2.5); } if (no === tut) { tut = tutulan.no = -1; } },
     duzelt() { sandalyeler.forEach((s, i) => { if (i !== otur && !dolu(i)) Object.assign(s, SANDALYE_YER[i]); }); sakla(); oda()?.olay({ ne: 'san', l: sandalyeler.map((s, i) => [i, ...yuv(s)]) }); bildir('Sandalyeler yerine dizildi.', 2.5); },

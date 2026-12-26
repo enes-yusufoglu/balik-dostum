@@ -178,8 +178,8 @@ export function murettebat(tekne, engeller, golge) {
   const KISI = [
     { tip: 'kaptan', x: 0.66, z: -5.32, yaw: 0.12, durus: 'dumen', r: 0.42 },
     { tip: 'tayfa', x: -0.54, z: -4.15, yaw: Math.PI / 2, durus: 'tezgah', r: 0.4 },
-    { tip: 'dede', durus: 'otur', r: 0.5, koltuk: 7, misafir: true },
-    { tip: 'genc', durus: 'otur', r: 0.5, koltuk: 8, misafir: true },
+    { tip: 'dede', durus: 'otur', r: 0.5, koltuk: 2, misafir: true },
+    { tip: 'genc', durus: 'otur', r: 0.5, koltuk: 3, misafir: true },
     { tip: 'abla', x: -1.8, z: 0.7, yaw: Math.PI / 2, durus: 'olta', r: 0.5, misafir: true },
   ];
   const hepsi = [];
