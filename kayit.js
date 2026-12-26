@@ -18,6 +18,7 @@ const oku = (k, bos) => {
 const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const rasgele = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => (b % 36).toString(36)).join('');
 const duzelt = (s) => String(s ?? '').replace(/[^\p{L}\p{M}' .-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+export const adDuzelt = (s) => buyut(s), adAnahtari = (s) => anahtar(s);
 const buyut = (s) => duzelt(s).replace(/(^|[ -])(\p{L})/gu, (_, a, h) => a + h.toLocaleUpperCase('tr'));
 const anahtar = (s) => duzelt(s).toLocaleLowerCase('tr');
 const gunBasi = () => new Date().setHours(0, 0, 0, 0);
@@ -80,18 +81,20 @@ function eskiyiTopla() {
   return e;
 }
 
-function gir(ad, pin) {
+// onay: yöneticinin listesindeki kişiyle eşleştiyse { i, d }; o zaman listenin PIN'i geçerlidir
+function gir(ad, pin, onay = null) {
   ad = buyut(ad);
   const hata = adHatasi(ad) || pinHatasi(pin);
   if (hata) return hata;
   const h = hesaplar(), eslesen = Object.keys(h).find((k) => anahtar(h[k].ad) === anahtar(ad));
-  if (eslesen && h[eslesen].pin !== pin) return 'Bu isim bu cihazda kayıtlı ama PIN tutmadı.';
+  if (eslesen && h[eslesen].pin !== pin && !onay) return 'Bu isim bu cihazda kayıtlı ama PIN tutmadı.';
   const id = eslesen ?? rasgele();
   if (!eslesen) {
     const eski = eskiyiTopla();
     if (!hesapYaz(id, { ad, pin, kur: Date.now(), eski })) return 'Kaydedilemedi: tarayıcı bu siteye veri saklatmıyor.';
     if (Object.keys(eski).length) { if (!localStorage.getItem('balik-eski-alindi')) localStorage.setItem('balik-eski-alindi', id); localStorage.removeItem('balik-eski-' + MISAFIR); }
   }
+  if (onay) hesapYaz(id, { pin, onay });
   const misafir = etkin ? [] : hamListe();
   localStorage.setItem(AKTIF, id); localStorage.setItem('balik-ad', kisaAd(ad));
   etkin = id; bekleyen = [];
@@ -106,9 +109,14 @@ export const kayit = {
   get var() { return !!etkin; },
   get ad() { return hesap()?.ad ?? ''; },
   get kisa() { return etkin ? kisaAd(hesap()?.ad ?? '') : ''; },
+  get pin() { return hesap()?.pin ?? ''; },
+  get onay() { return hesap()?.onay ?? null; },
+  onayla(onay) { if (etkin) hesapYaz(etkin, { onay }); },
+  kilit: () => false, // liste zorunluysa ad ve PIN'i yönetici değiştirir
   gir, ozet,
   cik() { localStorage.removeItem(AKTIF); localStorage.removeItem('balik-ad'); etkin = null; bekleyen = []; degisti(); },
   adDegis(ad) {
+    if (kayit.kilit()) return 'Adını yönetici değiştirir.';
     ad = buyut(ad);
     const h = hesaplar(), hata = adHatasi(ad) || (Object.keys(h).some((k) => k !== etkin && anahtar(h[k].ad) === anahtar(ad)) ? 'Bu isim bu cihazda başka bir kayıtta var.' : '');
     if (hata || !etkin) return hata;
@@ -116,7 +124,7 @@ export const kayit = {
     localStorage.setItem('balik-ad', kisaAd(ad)); degisti();
     return '';
   },
-  pinDegis: (pin) => pinHatasi(pin) || (etkin && !hesapYaz(etkin, { pin }) ? 'Kaydedilemedi.' : ''),
+  pinDegis: (pin) => (kayit.kilit() ? 'PIN’ini yönetici değiştirir.' : '') || pinHatasi(pin) || (etkin && !hesapYaz(etkin, { pin }) ? 'Kaydedilemedi.' : ''),
   sil() {
     if (!etkin) return;
     const h = hesaplar(); delete h[etkin]; yaz(HESAPLAR, h);

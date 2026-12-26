@@ -3,6 +3,7 @@
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
 import { kayit } from './kayit.js';
+import { yukleme } from './pwa.js';
 import { avKaydiAc } from './avkaydi.js';
 import { SATIRLAR, GORUNUM, gorunum as skorGorunum, gorunumSec, satirAcik, satirSec, skorYerlestir } from './skor.js';
 
@@ -87,7 +88,9 @@ export function ayarlarKur(o) {
       kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
       sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 1, 'Klavyeyle oynarken köşede duran liste. Kısayol: H.'),
       acik('Kaptanın sözleri', 'kaptan', 1, 'Yemleme ve mera hakkında verdiği ipuçları.'),
-      is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca ekranda kutu belirir. Sen güncelleyene kadar şu anki oyunla devam edersin.'),
+      is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { sonTik = sonTik.filter((t) => Date.now() - t < 4000).concat(Date.now()); if (sonTik.length >= 5) { sonTik = []; return yonetici(); } if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca oyun kendiliğinden yenilenir. Balık mücadelesi bitmeden araya girmez.'),
+      ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
+      ...(yoneticiMi() ? [is('Yönetici paneli', () => 'Aç', yonetici, 'Kullanıcı adları ve PIN’ler. Yalnız bu cihazda görünür, şifreyle açılır.')] : []),
     ],
     'Skor ve kayıt': () => [
       sec('Skor görünümü', Object.keys(GORUNUM).map((g) => [g, g]), skorGorunum, gorunumSec, 'Sade', 'Aşağıdan satır satır da seçebilirsin. Skora tıklayınca katlanır. Kısayol: J.'),
@@ -106,6 +109,9 @@ export function ayarlarKur(o) {
       is(oda().acik ? `Teknedesin · ${oda().kisiler.length} kişi` : `Teknede ${oda().kisiler.length} kişi var`, () => (oda().acik ? 'Tekneden in' : 'Tekneye bin'), () => { if (oda().acik) oda().in(); else { ac(false); oda().bin(); } }, 'Tekne hep açık: istediğin zaman biner, istediğin zaman inersin.'),
     ],
   };
+  let sonTik = [];
+  const yonetici = () => { ac(false); oda().uyelik.panel(); }, yoneticiMi = () => localStorage.getItem('balik-yonetici') === '1';
+  yukleme.dinle(() => { if (acikMi) ciz(); });
   const ADLAR = Object.keys(BOLUM);
   let bolum = ADLAR[0], sira = 0, satirlar = [], acikMi = false, tutma = 0, sonTut = 0, bakti = '', silOnay = 0;
 

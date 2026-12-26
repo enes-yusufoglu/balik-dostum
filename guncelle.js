@@ -11,7 +11,7 @@ export function devamAl() {
 // aynı sürüm için yenileme döngüsüne girmesin: sunucu eski dosyayı verirse her denemede daha uzun bekler
 const DENEME = 'balik-gunc';
 const denemeAl = (no) => { try { const v = JSON.parse(sessionStorage.getItem(DENEME)); return v?.no === no ? v : { no, kac: 0, an: 0 }; } catch { return { no, kac: 0, an: 0 }; } };
-const PENCERE = ['menu', 'ayarlar', 'ayar', 'kova', 'kilavuz', 'avKaydi', 'yemPanel'];
+const PENCERE = ['menu', 'ayarlar', 'ayar', 'kova', 'kilavuz', 'avKaydi', 'yemPanel', 'yonetim'];
 
 export function guncelleKur({ mesgul, hazirlan, bosta = () => false, degisti = () => {} }) {
   let yeni = null, sonBak = 0, bakiyor = false, geldi = 0, kalan = 0, gidiyor = false;

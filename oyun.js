@@ -1591,7 +1591,7 @@ const yazHtml = (id, h) => { if (hazirHtml[id] !== h) $(id).innerHTML = hazirHtm
 const acikMi = (id) => { const n = $(id); return !!n && !n.hidden; };
 function hud(dt) {
   // tam ekran bir pencere açıksa göstergeler ve telefon düğmeleri çekilir
-  document.body.classList.toggle('perde', menuAcik || o.hal === 'tuttun' || ['oda', 'ayarlar', 'ayar', 'kilavuz', 'kova', 'avKaydi'].some(acikMi));
+  document.body.classList.toggle('perde', menuAcik || o.hal === 'tuttun' || ['oda', 'ayarlar', 'ayar', 'kilavuz', 'kova', 'avKaydi', 'yonetim'].some(acikMi));
   const hal = dumen ? 'dumen' : yemleme.nisan ? 'nisan' : seciciAcik ? 'yem' : o.hal;
   if (document.body.dataset.hal !== hal) document.body.dataset.hal = hal;
   const atTus = document.querySelector('#dokun .at');
