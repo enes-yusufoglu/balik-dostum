@@ -1,0 +1,95 @@
+// Açık pencereleri (oda, kol ayarı) kolla yönetmek: yön tuşları / sol çubuk gezer, ✕ seçer, ○ geri.
+// Yazı kutuları için ekran klavyesi açılır. Menü ve balık kılavuzu oyun.js içinde yönetilir.
+const HARF = [...'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'];
+const RAKAM = [...'1234567890'];
+let sira = 0, tus = null, hedef = null, bekle = 0, sonPencere = null, odakli = null;
+
+const stil = document.createElement('style');
+stil.textContent = `.kolodak{outline:3px solid #fff !important;outline-offset:2px;box-shadow:0 0 14px #ffd166}
+#kolTus{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);z-index:30;background:#0b2233;padding:12px;border-radius:14px;display:grid;gap:6px;box-shadow:0 8px 30px #000a;font:600 18px system-ui;color:#eef6fa}
+#kolTus b{grid-column:1/-1;text-align:center;letter-spacing:3px;min-height:24px}
+#kolTus button{font:inherit;padding:9px 0;width:46px;border:0;border-radius:8px;background:#2a4a5e;color:#eef6fa}
+#kolTus button.genis{width:auto;grid-column:span 3;background:#ffd166;color:#10222c}`;
+document.head.append(stil);
+
+const gorunur = (el) => el && !el.hidden && getComputedStyle(el).display !== 'none';
+function pencere() {
+  if (tus) return tus;
+  const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
+  if (gorunur(oda)) return oda;
+  return gorunur(ayar) ? ayar : null;
+}
+export const arayuzAcik = () => !!pencere();
+
+function klavyeKapat() { tus?.remove(); tus = null; sira = 0; }
+function klavyeAc(kutu) {
+  hedef = kutu;
+  const sayi = kutu.inputMode === 'numeric', tuslar = sayi ? RAKAM : HARF, sutun = sayi ? 5 : 8;
+  tus = document.createElement('div'); tus.id = 'kolTus';
+  tus.style.gridTemplateColumns = `repeat(${sutun}, 46px)`; tus.dataset.sutun = sutun;
+  const yazi = document.createElement('b'); yazi.textContent = kutu.value;
+  const yaz = (v) => { kutu.value = v.slice(0, kutu.maxLength > 0 ? kutu.maxLength : 40); yazi.textContent = kutu.value; };
+  const dugme = (ad, is, sinif = '') => { const b = document.createElement('button'); b.textContent = ad; b.className = sinif; b.onclick = is; return b; };
+  tus.append(yazi, ...tuslar.map((h) => dugme(h, () => yaz(kutu.value + (kutu.value && !sayi ? h.toLocaleLowerCase('tr') : h)))),
+    dugme('⌫ Sil (▢)', () => yaz(kutu.value.slice(0, -1)), 'genis'), dugme('Tamam (○)', klavyeKapat, 'genis'));
+  tus.sil = () => yaz(kutu.value.slice(0, -1));
+  document.body.append(tus); sira = 0;
+}
+
+function degistir(el, y) {
+  if (el.tagName === 'SELECT') el.selectedIndex = (el.selectedIndex + y + el.options.length) % el.options.length;
+  else el.value = Number(el.value) + y * Number(el.step || 1);
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+const SIFIR = { onay: false, yemle: false, menu: false, dumen: false, sifirla: false, ust: 0, yan: 0, tel: 0, r2: 0, l2: 0, yukari: 0, asagi: 0 };
+
+// g'yi okur; pencere açıksa oyuna hiçbir kol girdisi geçmez
+export function kolArayuz(g, dt, bagli) {
+  const p = pencere();
+  const son = document.getElementById('ayarSon');
+  const anahtar = p && p.id + (p.id === 'ayar' ? son.hidden : '');
+  let ilk = false;
+  if (anahtar !== sonPencere) { sira = 0; sonPencere = anahtar; ilk = true; }
+  if (odakli) { odakli.classList.remove('kolodak'); odakli = null; }
+  if (!p || !bagli) return false;
+  // kol ayarının ölçüm adımlarında ✕ ölçüme aittir; yalnız ○ ile çıkılır
+  if (p.id === 'ayar' && document.getElementById('ayarSon').hidden) {
+    if (g.dumen) document.getElementById('ayarKapat').click();
+    Object.assign(g, SIFIR, { git: [0, 0] });
+    return true;
+  }
+  let dikey = -g.ust, yatay = g.yan;
+  const [x, y] = g.git;
+  bekle -= dt;
+  if (!dikey && !yatay && Math.hypot(x, y) > 0.6) {
+    if (bekle <= 0) { if (Math.abs(y) > Math.abs(x)) dikey = Math.sign(y); else yatay = Math.sign(x); bekle = 0.22; }
+  } else if (Math.hypot(x, y) < 0.3) bekle = 0;
+  const ogeler = [...p.querySelectorAll('button,input,select')].filter((e) => !e.disabled && e.offsetParent !== null);
+  if (ogeler.length) {
+    if (ilk && p.id === 'ayar') sira = Math.max(0, ogeler.findIndex((e) => e.id === 'ayarKaydet'));
+    let el = ogeler[Math.min(sira, ogeler.length - 1)];
+    const ayarli = el.tagName === 'SELECT' || el.type === 'range';
+    let adim = 0;
+    if (dikey) adim = dikey * (tus ? Number(p.dataset.sutun) : 1);
+    else if (yatay && ayarli) degistir(el, yatay);
+    else if (yatay) adim = yatay;
+    sira = (Math.min(sira, ogeler.length - 1) + adim % ogeler.length + ogeler.length) % ogeler.length;
+    el = ogeler[sira];
+    el.classList.add('kolodak'); odakli = el;
+    if (adim) el.scrollIntoView({ block: 'nearest' });
+    if (g.onay) {
+      if (el.tagName === 'SELECT') degistir(el, 1);
+      else if (el.tagName === 'INPUT' && el.type !== 'range') klavyeAc(el);
+      else el.click();
+    }
+  }
+  if (tus) { if (g.yemle) tus.sil(); if (g.dumen || g.menu) klavyeKapat(); }
+  else if (g.dumen || g.menu) { // ○ / △: geri dön
+    const geri = [...p.querySelectorAll('button')].find((b) => /Ava dön|Tek başıma|Kapat \(Esc\)/.test(b.textContent));
+    geri?.click();
+  }
+  Object.assign(g, SIFIR, { git: [0, 0] });
+  return true;
+}

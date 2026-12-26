@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10222c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon-192.png">
+<link rel="apple-touch-icon" href="ikon-192.png">
+<title>Balık Dostum</title>
+<meta name="robots" content="noindex">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #10222c; font-family: system-ui, sans-serif; color: #fff; }
+  canvas { display: block; touch-action: none; }
+  div { text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+  [hidden] { display: none !important; }
+  body.dokun .mikYazi { display: none; }
+  #ust { position: fixed; top: 12px; right: 12px; display: flex; gap: 10px; align-items: center; font-size: 13px; }
+  button { font: inherit; padding: 8px 14px; border: 0; border-radius: 8px; background: #fff; color: #10222c; cursor: pointer; }
+  #skor { position: fixed; top: 16px; left: 16px; font-size: 15px; font-weight: 600; }
+  #orta { position: fixed; top: 9%; left: 0; right: 0; text-align: center; pointer-events: none; }
+  #baslik { font-size: 34px; font-weight: 800; }
+  #alt { font-size: 15px; margin-top: 6px; opacity: .92; }
+  #gosterge { position: fixed; bottom: 22px; left: 20px; width: 260px; font-size: 13px; }
+  .cubuk { height: 10px; background: rgba(0,0,0,.45); border-radius: 5px; overflow: hidden; margin-top: 4px; }
+  #gerilim { height: 100%; width: 0; }
+  #ayar { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); width: min(520px, 90vw); padding: 20px 24px; border-radius: 14px; background: rgba(10,24,32,.92); text-align: center; }
+  #ayarBaslik { font-size: 22px; font-weight: 800; }
+  #ayarMetin { margin: 8px 0; }
+  #ayarDurum { min-height: 22px; font-size: 14px; color: #ffd166; }
+  #ayar label { display: flex; gap: 12px; align-items: center; margin: 8px 0; font-size: 14px; }
+  #ayar input { flex: 1; }
+  #ayar button { margin: 8px 4px 0; }
+  #bildirim { position: fixed; top: 26%; left: 0; right: 0; text-align: center; font-size: 20px; font-weight: 700; color: #ffe08a; pointer-events: none; }
+  #etiket { position: fixed; left: 0; top: 0; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: rgba(0,0,0,.45); pointer-events: none; }
+  #mucadele, #guc { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); width: min(440px, 80vw); font-size: 13px; text-align: center; }
+  #gerilimCubuk { position: relative; height: 16px; border-radius: 8px; margin: 4px 0 10px; background: linear-gradient(90deg, #3a86ff 0 18%, #38b000 18% 68%, #ffb703 68% 87%, #e5383b 87%); }
+  #ibre { position: absolute; top: -4px; width: 5px; height: 24px; margin-left: -2px; background: #fff; border-radius: 3px; box-shadow: 0 0 6px #000; }
+  #dinc { height: 100%; background: #c77dff; }
+  #gucDolu { height: 100%; background: #ffd166; }
+  #kart { position: fixed; z-index: 2; bottom: 4%; left: 50%; transform: translateX(-50%); padding: 16px 40px; border-radius: 16px; background: rgba(10,24,32,.88); text-align: center; width: min(620px, 92vw); max-height: 92vh; overflow: hidden; }
+  #kartBilgi { max-height: 30vh; overflow: auto; margin: 6px 0; }
+  .bilgi { text-align: left; font-size: 12.5px; line-height: 1.35; }
+  .bilgi em { font-style: normal; font-weight: 700; opacity: .7; margin-right: 4px; }
+  #kartAd { font-size: 34px; font-weight: 800; }
+  #kartOlcu { font-size: 20px; margin: 4px 0; }
+  #takim { position: fixed; top: 40px; left: 16px; font-size: 13px; opacity: .9; }
+  #bulucu { position: fixed; right: 14px; bottom: 14px; width: min(440px, 34vw); aspect-ratio: 380 / 240; border-radius: 10px; border: 2px solid #10222c; box-shadow: 0 4px 16px rgba(0,0,0,.4); pointer-events: none; }
+  #menu { position: fixed; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(880px, 94vw); box-sizing: border-box; max-height: 94vh; overflow: auto; z-index: 3; padding: 20px 22px; border-radius: 20px; background: linear-gradient(160deg, rgba(14,44,62,.96), rgba(6,18,28,.97)); border: 1px solid rgba(140,200,225,.22); box-shadow: 0 20px 60px rgba(0,0,0,.55); text-align: center; }
+  #menu div { text-shadow: none; }
+  #menuBaslik { font-size: 24px; font-weight: 800; margin-bottom: 12px; letter-spacing: .02em; }
+  #menuSatirlar { columns: 2 340px; column-gap: 14px; }
+  #menuSatirlar section { break-inside: avoid; margin-bottom: 12px; padding: 8px; border-radius: 14px; background: rgba(255,255,255,.045); }
+  #menuSatirlar h3 { margin: 2px 8px 6px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .12em; color: #7fc8e0; text-align: left; }
+  .satir { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 10px; font-size: 13.5px; text-align: left; border: 1px solid transparent; }
+  .satir.secili { background: rgba(255,209,102,.16); border-color: #ffd166; }
+  .satir span { flex: 0 0 104px; opacity: .65; font-size: 12.5px; }
+  .satir b { flex: 1; text-align: center; font-weight: 600; }
+  .satir.secili b { color: #ffe08a; }
+  .satir button { width: 26px; height: 26px; flex: none; padding: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 17px; line-height: 1; }
+  .satir.secili button { background: #ffd166; color: #10222c; }
+  #menuNot { font-size: 13px; color: #cfe6ee; margin: 2px 0 12px; min-height: 34px; padding: 8px 12px; border-radius: 10px; background: rgba(255,209,102,.08); }
+  #menuKapat { background: #ffd166; font-weight: 700; }
+  #kartResim { width: min(300px, 60vw); height: auto; margin: 0 auto; }
+  #harita { position: fixed; left: 16px; top: 66px; width: 150px; height: 150px; border-radius: 50%; opacity: .85; pointer-events: none; transition: width .25s, height .25s; }
+  #harita.buyuk { width: min(360px, 44vh); height: min(360px, 44vh); opacity: 1; }
+  #kilavuz { position: fixed; inset: 3vh 4vw; z-index: 4; overflow: auto; padding: 18px; border-radius: 16px; background: rgba(8,26,38,.97); text-align: center; }
+  #kilavuzListe { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin-top: 12px; text-align: left; }
+  #kilavuzListe > div { background: #dbe7ee; color: #10222c; text-shadow: none; border-radius: 10px; padding: 8px 10px; }
+  #kilavuzListe canvas { width: 100%; height: auto; }
+  #kilavuzListe p { margin: 4px 0; font-size: 13px; }
+  #yemPanel { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); width: min(620px, 92vw); padding: 12px; border-radius: 14px; background: rgba(8,26,38,.88); text-align: center; pointer-events: none; }
+  #kova { position: fixed; top: 14%; left: 50%; transform: translateX(-50%); z-index: 30; width: min(380px, 90vw); max-height: 78vh; overflow: auto; box-sizing: border-box; padding: 10px; border-radius: 14px; background: rgba(8,26,38,.93); display: flex; flex-direction: column; gap: 4px; text-align: left; pointer-events: auto; touch-action: pan-y; }
+  #kova[hidden] { display: none; }
+  #kova button { font: inherit; font-size: 14px; color: inherit; text-align: left; padding: 6px 10px; border: 0; border-radius: 9px; background: rgba(255,255,255,.1); cursor: pointer; }
+  #kova button small { display: block; font-size: 11px; opacity: .75; }
+  #kova button.secili { background: #ffd166; color: #10222c; text-shadow: none; font-weight: 700; }
+  #yemListe { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .yemKart { padding: 6px 12px; border-radius: 9px; background: rgba(255,255,255,.1); font-size: 13px; }
+  .yemKart.secili { background: #ffd166; color: #10222c; text-shadow: none; font-weight: 700; }
+  #yemNot { font-size: 12.5px; margin-top: 8px; opacity: .9; }
+  #ham { position: fixed; bottom: 4px; left: 20px; font-size: 11px; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="skor"></div>
+<div id="ust"><span id="durum">Kol bağlı değil</span><button id="baglan">Kolu bağla</button><button id="menuAc">Mera ve takım</button><button id="ayarAc">Kol ayarı</button></div>
+<div id="orta"><div id="baslik">Yükleniyor…</div><div id="alt"></div></div>
+<div id="bildirim"></div>
+<div id="etiket" hidden></div>
+<div id="guc" hidden>Atış gücü<div class="cubuk"><div id="gucDolu"></div></div></div>
+<div id="mucadele" hidden><div id="mesafe"></div>Misina gerginliği<div id="gerilimCubuk"><div id="ibre"></div></div>Balığın gücü<div class="cubuk"><div id="dinc"></div></div></div>
+<div id="kart" hidden><canvas id="kartResim" width="480" height="240"></canvas><div id="kartAd"></div><div id="kartOlcu"></div><div id="kartBilgi" class="bilgi"></div><div id="kartNot"></div></div>
+<div id="kova" hidden></div>
+<div id="yemPanel" hidden><div id="yemListe"></div><div id="yemNot"></div></div>
+<div id="ham"></div>
+<div id="takim"></div>
+<canvas id="bulucu" width="380" height="240"></canvas>
+<canvas id="harita" width="200" height="200"></canvas>
+<div id="menu" hidden><div id="menuBaslik">Mera ve takım</div><div id="menuSatirlar"></div><div id="menuNot"></div><button id="kilavuzAc">Balık kılavuzu (▢ / K)</button> <button id="menuKapat">Ava dön (✕ / Enter)</button></div>
+<div id="kilavuz" hidden><button id="kilavuzKapat">Kapat (✕ / Esc)</button><div id="kilavuzListe"></div></div>
+<div id="ayar" hidden>
+  <div id="ayarBaslik"></div><div id="ayarMetin"></div><div id="ayarDurum"></div>
+  <div id="ayarSon" hidden>
+    <label>Titreşim gücü <input id="titresim" type="range" min="0" max="1.8" step="0.1"></label>
+    <label>Kamış hassasiyeti <input id="hassas" type="range" min="0.5" max="2" step="0.1"></label>
+    <button id="ayarDene">Titreşimi dene</button><button id="ayarKaydet">Kaydet</button>
+  </div>
+  <button id="ayarSifirla">Varsayılana dön</button><button id="ayarKapat">Kapat (Esc)</button>
+</div>
+<script type="module" src="oyun.js"></script>
+<script type="module" src="dokunmatik.js"></script>
+<script type="module" src="pwa.js"></script>
+</body>
+</html>

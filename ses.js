@@ -1,0 +1,142 @@
+// Tüm sesler kodla üretilir: su, rüzgâr, kuş, sıçrama, makara, kalama.
+let ses, ana, gurultuTampon;
+
+export const baglam = () => { sesAc(); return ses; };
+export function sesAc() {
+  if (ses) return void ses.resume();
+  ses = new AudioContext();
+  ana = ses.createDynamicsCompressor();
+  ana.connect(ses.destination);
+  gurultuTampon = ses.createBuffer(1, ses.sampleRate * 3, ses.sampleRate);
+  const d = gurultuTampon.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  surekli('lowpass', 380, 0.04, 0.12, 0.025); // deniz
+  ruzgarSes = surekli('bandpass', 320, 0.025, 0.07, 0.018); // rüzgâr
+  lapirti();
+  kus();
+}
+
+const r = (a, b) => a + Math.random() * (b - a);
+
+function surekli(tip, frekans, guc, lfoHizi, lfoGuc) {
+  const k = ses.createBufferSource(), f = ses.createBiquadFilter(), g = ses.createGain();
+  k.buffer = gurultuTampon; k.loop = true;
+  f.type = tip; f.frequency.value = frekans;
+  g.gain.value = guc;
+  const lfo = ses.createOscillator(), lg = ses.createGain();
+  lfo.frequency.value = lfoHizi; lg.gain.value = lfoGuc;
+  lfo.connect(lg).connect(g.gain);
+  k.connect(f).connect(g).connect(ana);
+  k.start(); lfo.start();
+  return g;
+}
+let ruzgarSes = null;
+export const ruzgarSiddeti = (g) => ruzgarSes?.gain.setTargetAtTime(0.008 + g * 0.1, ses.currentTime, 0.5);
+
+// filtrelenmiş gürültü parçası
+function patla({ frekans, son = frekans, sure, guc, tip = 'bandpass', q = 1, pan = 0, gecikme = 0, atak = 0.005 }) {
+  if (!ses) return;
+  const t = ses.currentTime + gecikme;
+  const k = ses.createBufferSource(), f = ses.createBiquadFilter(), g = ses.createGain(), p = ses.createStereoPanner();
+  k.buffer = gurultuTampon;
+  f.type = tip; f.Q.value = q;
+  f.frequency.setValueAtTime(frekans, t);
+  f.frequency.exponentialRampToValueAtTime(son, t + sure);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(guc, t + atak);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+  p.pan.value = pan;
+  k.connect(f).connect(g).connect(p).connect(ana);
+  k.start(t, Math.random() * 2, sure + 0.05);
+}
+function nota(frekans, son, sure, guc, tip = 'sine', gecikme = 0, pan = 0) {
+  if (!ses) return;
+  const t = ses.currentTime + gecikme;
+  const o = ses.createOscillator(), g = ses.createGain(), p = ses.createStereoPanner();
+  o.type = tip;
+  o.frequency.setValueAtTime(frekans, t);
+  o.frequency.exponentialRampToValueAtTime(son, t + sure);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(guc, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
+  p.pan.value = pan;
+  o.connect(g).connect(p).connect(ana);
+  o.start(t); o.stop(t + sure + 0.05);
+}
+
+function lapirti() { // tekneye vuran su
+  patla({ frekans: r(300, 900), son: r(150, 300), sure: r(0.25, 0.6), guc: r(0.008, 0.035), q: 2, pan: r(-0.7, 0.7), atak: 0.1 });
+  setTimeout(lapirti, r(900, 2800));
+}
+function kus() { // martı çığlığı
+  const pan = r(-1, 1), n = Math.ceil(r(1, 4)), f = r(950, 1350);
+  for (let i = 0; i < n; i++) nota(f * 1.35, f * 0.75, r(0.18, 0.32), 0.016, 'sawtooth', i * 0.36, pan);
+  setTimeout(kus, r(4000, 12000));
+}
+
+export function sicrama(guc, pan = 0) {
+  patla({ frekans: 2600, son: 500, sure: 0.35 + guc * 0.5, guc: 0.12 + guc * 0.3, q: 0.6, pan });
+  patla({ frekans: 500, son: 90, sure: 0.25 + guc * 0.3, guc: guc * 0.45, tip: 'lowpass', pan });
+  for (let i = 0; i < 14 * guc; i++) nota(r(500, 1500), r(900, 2400), 0.05, 0.025, 'sine', r(0.1, 0.7), pan); // damlalar
+}
+export const savurma = (guc) => {
+  patla({ frekans: 500, son: 2600, sure: 0.35, guc: 0.2 + guc * 0.3, q: 3, atak: 0.12 });
+  patla({ frekans: 5000, son: 3000, sure: 0.6 + guc * 0.8, guc: 0.06, q: 5, gecikme: 0.1 }); // misina akışı
+};
+// makara: tek diş tıkırtısı
+export const tik = () => {
+  patla({ frekans: r(3200, 3800), sure: 0.022, guc: 0.16, q: 8, atak: 0.001 });
+  nota(1900, 1500, 0.015, 0.03, 'square');
+};
+// kalama: balık misina alırken "vızz"
+export const kalama = () => {
+  patla({ frekans: r(4200, 4800), sure: 0.02, guc: 0.3, q: 10, atak: 0.001 });
+  nota(r(2500, 2700), 2200, 0.018, 0.06, 'sawtooth');
+  nota(r(210, 260), 110, 0.022, 0.1, 'square'); // "çat"
+};
+// balığın kafa vuruşu: kamıştan ele gelen tok "güm"
+export const kafa = (g) => { nota(130 + g * 30, 48, 0.08 + g * 0.06, 0.12 + g * 0.38, 'triangle'); patla({ frekans: 420, son: 160, sure: 0.05, guc: 0.08 + g * 0.22, q: 2, atak: 0.001 }); };
+// tel kapağı: açılırken tek "klik", kapanırken daha tok çift "klak"
+export const tel = (acik) => {
+  patla({ frekans: acik ? 2400 : 1500, sure: 0.035, guc: 0.45, q: 6, atak: 0.001 });
+  nota(acik ? 1250 : 700, acik ? 900 : 420, 0.04, 0.12, 'square');
+  if (!acik) patla({ frekans: 900, sure: 0.04, guc: 0.3, q: 5, atak: 0.001, gecikme: 0.05 });
+};
+// serbest inişte makaradan akan misinanın hışırtısı
+export const akis = () => patla({ frekans: r(5200, 6500), sure: 0.09, guc: 0.025, q: 3, atak: 0.03 });
+// kurşun dibe: su altından gelen "tık"; kayada sert, eriştede boğuk
+export const dip = (tur) => {
+  nota(tur === 'kaya' ? 520 : tur === 'ot' ? 170 : 280, 90, 0.09, tur === 'ot' ? 0.14 : 0.28, 'triangle');
+  patla({ frekans: tur === 'kaya' ? 3000 : tur === 'ot' ? 350 : 1100, sure: 0.03, guc: tur === 'ot' ? 0.15 : 0.4, q: 4, atak: 0.001 });
+};
+export const guverte = () => { nota(150, 55, 0.16, 0.4, 'triangle'); patla({ frekans: 700, son: 200, sure: 0.12, guc: 0.3, q: 2 }); };
+// kalama düğmesi: tek diş, sertleştikçe tizleşir
+export const disli = (k) => patla({ frekans: 1400 + k * 2600, sure: 0.02, guc: 0.3, q: 12, atak: 0.001 });
+export const gicirti = () => nota(r(90, 140), r(160, 220), 0.25, 0.035, 'sawtooth');
+export const kopma = () => { nota(900, 90, 0.25, 0.25, 'sawtooth'); patla({ frekans: 3000, son: 300, sure: 0.3, guc: 0.3 }); };
+export const uyari = () => { nota(120, 60, 0.18, 0.3); patla({ frekans: 900, son: 300, sure: 0.2, guc: 0.2 }); };
+export const basari = () => [523, 659, 784, 1047].forEach((f, i) => nota(f, f, 0.5, 0.07, 'triangle', i * 0.13));
+
+// tasmalama: kamış ıslığı + gerilen misinanın "tınn" sesi
+export const tasma = (guc) => {
+  patla({ frekans: 400, son: 3200, sure: 0.18, guc: 0.25 + guc * 0.2, q: 3, atak: 0.05 });
+  nota(520, 210, 0.45, 0.14 * guc, 'triangle', 0.1);
+  nota(1040, 700, 0.3, 0.05 * guc, 'sine', 0.1);
+};
+export const vinlama = (g) => nota(180 + g * 420, 170 + g * 430, 0.14, 0.012 + g * 0.02, 'triangle'); // gergin misina
+export const secim = () => nota(880, 660, 0.05, 0.03, 'square');
+
+// tekne motoru: 0 kapalı, büyüdükçe devir yükselir
+let motorSes = null;
+export function motor(guc) {
+  if (!ses || (!motorSes && !guc)) return;
+  if (!motorSes) {
+    const kaynak = ses.createOscillator(), suzgec = ses.createBiquadFilter(), kazanc = ses.createGain();
+    kaynak.type = 'sawtooth'; suzgec.type = 'lowpass'; suzgec.frequency.value = 260; kazanc.gain.value = 0;
+    kaynak.connect(suzgec).connect(kazanc).connect(ana);
+    kaynak.start();
+    motorSes = { kaynak, kazanc };
+  }
+  motorSes.kaynak.frequency.setTargetAtTime(38 + guc * 45, ses.currentTime, 0.15);
+  motorSes.kazanc.gain.setTargetAtTime(guc ? 0.04 + guc * 0.07 : 0, ses.currentTime, 0.12);
+}
