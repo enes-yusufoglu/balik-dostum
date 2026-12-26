@@ -16,7 +16,7 @@ export const yukleme = {
   get hazir() { return !!istem; },
   get not() {
     if (ios) return 'iPhone ve iPad: oyunu Safari’de aç. Paylaş (yukarı oklu kare) → Ana Ekrana Ekle → Ekle. Simge ana ekrana gelir, tam ekran açılır.';
-    if (istem) return 'Oyun telefonuna ya da bilgisayarına uygulama gibi kurulur, tam ekran açılır, kendiliğinden güncellenir.';
+    if (istem) return 'Oyun telefonuna ya da bilgisayarına uygulama gibi kurulur, tam ekran açılır.';
     if (icinde) return 'Bu pencere uygulama yükleyemez. Bağlantıyı Chrome’da aç.';
     return telefon ? 'Chrome’da sağ üstteki ⋮ → Ana ekrana ekle → Yükle.' : 'Chrome ya da Edge’de adres çubuğunun sağındaki yükle simgesine bas.';
   },

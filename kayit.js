@@ -107,6 +107,24 @@ export const kayit = {
   uyariKur: (f) => { uyar = f; },
   dinle: (f) => dinleyen.add(f),
   get var() { return !!etkin; },
+  get id() { return etkin; },
+  // buluttan: hepsi ve yalnız eksik olanların eklenmesi
+  hepsi: () => hamListe(),
+  birlestir(gelen) {
+    const depo = oku(listeAdi(sahip()), []), var_ = new Set(hamListe().map((b) => b[0])), yeni = gelen.filter((b) => !var_.has(b[0]));
+    if (!yeni.length) return true;
+    const oldu = yaz(listeAdi(sahip()), [...depo, ...yeni].sort((a, b) => a[3] - b[3]));
+    if (oldu) degisti();
+    return oldu;
+  },
+  get eski() { return eskiBilgi(sahip()); },
+  eskiBirlestir(g) {
+    if (!etkin || !g || typeof g !== 'object') return;
+    const e = eskiBilgi(etkin), defter = { ...e.defter };
+    for (const [k, v] of Object.entries(g.defter ?? {})) defter[k] = Math.max(Number(defter[k]) || 0, Number(v) || 0);
+    const eski = { ...g, ...e, defter, rekor: Math.max(Number(e.rekor) || 0, Number(g.rekor) || 0) };
+    if (JSON.stringify(eski) !== JSON.stringify(e)) { hesapYaz(etkin, { eski }); degisti(); }
+  },
   get ad() { return hesap()?.ad ?? ''; },
   get kisa() { return etkin ? kisaAd(hesap()?.ad ?? '') : ''; },
   get pin() { return hesap()?.pin ?? ''; },
@@ -124,11 +142,11 @@ export const kayit = {
     localStorage.setItem('balik-ad', kisaAd(ad)); degisti();
     return '';
   },
-  pinDegis: (pin) => (kayit.kilit() ? 'PIN’ini yönetici değiştirir.' : '') || pinHatasi(pin) || (etkin && !hesapYaz(etkin, { pin }) ? 'Kaydedilemedi.' : ''),
+  pinDegis: (pin) => (kayit.kilit() ? 'PIN’ini yönetici değiştirir.' : '') || pinHatasi(pin) || (etkin && !hesapYaz(etkin, { pin }) ? 'Kaydedilemedi.' : (degisti(), '')),
   sil() {
     if (!etkin) return;
     const h = hesaplar(); delete h[etkin]; yaz(HESAPLAR, h);
-    localStorage.removeItem(listeAdi(etkin));
+    localStorage.removeItem(listeAdi(etkin)); localStorage.removeItem('balik-bulut-' + etkin);
     if (localStorage.getItem('balik-eski-alindi') === etkin) { localStorage.removeItem('balik-rekor'); localStorage.removeItem('balik-defter'); }
     kayit.cik();
   },

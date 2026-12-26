@@ -1,5 +1,6 @@
 // Balıklarım penceresi: türler (en büyük, adet, toplam) ve son avlar. Fare, parmak, klavye ve kolla gezilir.
 import { kayit } from './kayit.js';
+import { bulut } from './bulut.js';
 import { TURLER, MERALAR, YEMLER } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { boyAdi } from './bilgi.js';
@@ -11,7 +12,7 @@ stil.textContent = `
 #avKaydi[hidden]{display:none}
 #avKaydi .pen{display:flex;flex-direction:column;width:min(900px,95vw);height:min(660px,94vh);height:min(660px,94dvh);background:linear-gradient(165deg,#113449,#081c2a);border:1px solid rgba(150,205,228,.2);border-radius:20px;overflow:hidden;box-shadow:0 18px 60px #000a}
 #avKaydi header,#avKaydi footer{display:flex;align-items:center;gap:8px;padding:12px 16px}
-#avKaydi header{border-bottom:1px solid #ffffff18;flex-wrap:wrap} #avKaydi header div{flex:1 1 200px} #avKaydi header b{font-size:18px;display:block} #avKaydi small{color:#a9c6d3}
+#avKaydi header{border-bottom:1px solid #ffffff18;flex-wrap:wrap} #avKaydi header div{flex:1 1 200px} #avKaydi header b{font-size:18px;display:block} #avKaydi small{color:#a9c6d3} #avKaydi .bulut{display:block;color:#ffd166}
 #avKaydi button{font:600 13.5px system-ui;border:0;border-radius:10px;padding:9px 13px;background:#24465a;color:#eef6fa;cursor:pointer}
 #avKaydi button.on,#avKaydi .kapat{background:#ffd166;color:#10222c} #avKaydi .kapat{margin-left:auto}
 #avKaydi .ic{flex:1;overflow:auto;padding:12px 14px;display:grid;gap:8px;align-content:start}
@@ -51,7 +52,7 @@ function ciz() {
   const turler = dugme('Türler', 'tur'), avlar = dugme('Son avlar', 'av');
   turler.dataset.s = 'tur'; avlar.dataset.s = 'av';
   ust.replaceChildren(el('div', {}, el('b', { textContent: 'Balıklarım' + (kayit.ad ? ' · ' + kayit.ad : '') }),
-    el('small', { textContent: `${o.adet} balık · ${o.kg.toFixed(1)} kg · ${Object.keys(o.turler).length}/${Object.keys(TURLER).length} tür · ${o.puan} puan` })), turler, avlar);
+    el('small', { textContent: `${o.adet} balık · ${o.kg.toFixed(1)} kg · ${Object.keys(o.turler).length}/${Object.keys(TURLER).length} tür · ${o.puan} puan` }), el('small', { className: 'bulut', textContent: bulut.durum })), turler, avlar);
   ic.className = 'ic ' + sekme; ic.scrollTop = 0;
   if (sekme === 'tur') ic.replaceChildren(...Object.keys(TURLER).sort((a, b) => !!o.turler[b] - !!o.turler[a]).map((id) => turKarti(id, o.turler[id])));
   else {
@@ -67,6 +68,7 @@ export function avKaydiAc(acik = true) {
   sekme = 'tur'; suzgec = ''; kok.hidden = false; ciz();
 }
 kayit.dinle(() => { if (!kok.hidden) ciz(); });
+bulut.dinle(() => { const n = ust.querySelector('.bulut'); if (n) n.textContent = bulut.durum; });
 // açıkken klavye yalnız bu pencereyi yönetir
 addEventListener('keydown', (e) => {
   if (kok.hidden || document.getElementById('kolTus')) return;

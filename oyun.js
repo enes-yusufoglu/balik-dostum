@@ -1804,7 +1804,7 @@ let ayarPen = null; // ayarlar penceresi, oda kurulduktan sonra dolar
 // oda kaydı silinmeden önce saklansın diye odadan önce dinler
 const devamYaz = () => devamSakla({ hak: yemleme.hak, kucuk: yemleme.kucuk, kayit: 1, x: konum.x, z: konum.z, yaw: bakis.yaw, bindi: oda.acik, tek: !oda.acik && $('oda').hidden, tekne: oda.acik ? null : [balik.tekne.x, balik.tekne.z, balik.tekne.h], demirli });
 addEventListener('pagehide', devamYaz);
-const guncel = guncelleKur({ bosta: () => !oda.acik && !$('oda').hidden, mesgul: () => balikta() || olcuyor || o.hal === 'ucus', hazirlan: () => { devamYaz(); removeEventListener('pagehide', devamYaz); oda.yenilemeyeHazirlan(); }, degisti: () => ayarPen?.ciz() });
+const guncel = guncelleKur({ mesgul: () => balikta() || olcuyor || o.hal === 'ucus', hazirlan: () => { devamYaz(); removeEventListener('pagehide', devamYaz); oda.yenilemeyeHazirlan(); }, degisti: () => ayarPen?.ciz() });
 // ---------- çok oyunculu oda ----------
 const oda = odaKur({
   sesDegisti: () => ayarPen?.ciz(), ayarlarAc: () => ayarlarAc(true), yeniSurum: () => guncel.haber(),

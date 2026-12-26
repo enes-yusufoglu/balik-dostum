@@ -3,6 +3,7 @@
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
 import { kayit } from './kayit.js';
+import { bulut } from './bulut.js';
 import { yukleme } from './pwa.js';
 import { avKaydiAc } from './avkaydi.js';
 import { SATIRLAR, GORUNUM, gorunum as skorGorunum, gorunumSec, satirAcik, satirSec, skorYerlestir } from './skor.js';
@@ -88,7 +89,7 @@ export function ayarlarKur(o) {
       kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
       sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 1, 'Klavyeyle oynarken köşede duran liste. Kısayol: H.'),
       acik('Kaptanın sözleri', 'kaptan', 1, 'Yemleme ve mera hakkında verdiği ipuçları.'),
-      is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { sonTik = sonTik.filter((t) => Date.now() - t < 4000).concat(Date.now()); if (sonTik.length >= 5) { sonTik = []; return yonetici(); } if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca oyun kendiliğinden yenilenir. Balık mücadelesi bitmeden araya girmez.'),
+      is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { sonTik = sonTik.filter((t) => Date.now() - t < 4000).concat(Date.now()); if (sonTik.length >= 5) { sonTik = []; return yonetici(); } if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca ekranda hatırlatılır, ne zaman güncelleyeceğini sen seçersin. Oyunu kapatıp açınca da yeni sürüm gelir.'),
       ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
       ...(yoneticiMi() ? [is('Yönetici paneli', () => 'Aç', yonetici, 'Kullanıcı adları ve PIN’ler. Yalnız bu cihazda görünür, şifreyle açılır.')] : []),
     ],
@@ -100,8 +101,9 @@ export function ayarlarKur(o) {
       ...(kayit.var ? [
         { ad: 'Adın soyadın', tur: 'yazi', maks: 40, al: () => kayit.ad, bitti: (v) => kayit.adDegis(v), not: `Teknede ${kayit.kisa} olarak görünürsün.` },
         { ad: 'Yeni PIN', tur: 'yazi', maks: 4, sayi: true, al: () => '', bitti: (v) => (v ? kayit.pinDegis(v) || 'PIN değişti ✓' : ''), not: 'PIN’ini değiştirmek için 4 rakam yaz.' },
+        ...(bulut.acik ? [is('Balık yedeği', () => bulut.durum, () => { bulut.calis(); setTimeout(ciz, 2500); }, 'Her balık önce bu cihaza, sonra buluta yazılır. İnternet yoksa sırada bekler.')] : []),
         is('Kişiyi değiştir', () => 'Değiştir', o.kisiDegis, 'Aynı cihazda başka biri oynayacaksa. Senin avın silinmez, adın ve PIN’inle geri gelirsin.'),
-        is('Kaydımı sil', () => (silOnay ? 'Emin misin? Geri gelmez' : 'Sil'), () => { if (silOnay) { silOnay = 0; kayit.sil(); o.kisiDegis(); return; } silOnay = setTimeout(() => { silOnay = 0; ciz(); }, 5000); }, 'Adını, PIN’ini ve bütün balıklarını bu cihazdan siler.'),
+        is('Kaydımı sil', () => (silOnay ? (bulut.acik ? 'Emin misin?' : 'Emin misin? Geri gelmez') : 'Sil'), () => { if (silOnay) { silOnay = 0; kayit.sil(); o.kisiDegis(); return; } silOnay = setTimeout(() => { silOnay = 0; ciz(); }, 5000); }, bulut.acik ? 'Adını, PIN’ini ve balıklarını bu cihazdan siler. Buluta gitmiş balıklar kalır, aynı ad ve PIN’le geri gelir.' : 'Adını, PIN’ini ve bütün balıklarını bu cihazdan siler.'),
       ] : []),
     ],
     Oda: () => [

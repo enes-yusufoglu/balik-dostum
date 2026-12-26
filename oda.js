@@ -12,6 +12,7 @@ import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
 import { simge, cizim } from './simge.js';
 import { kayit, adHatasi, pinHatasi } from './kayit.js';
+import { bulut } from './bulut.js';
 import { avKaydiAc } from './avkaydi.js';
 import { listeKur } from './yonetim.js';
 import { sohbetKur, durumTemiz, durumAdi, durumRengi } from './sohbet.js';
@@ -147,8 +148,9 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const { ad, pin } = taslak;
     kayitHata = adHatasi(ad) || pinHatasi(pin);
     if (!kayitHata) {
-      bakiliyor = true; const o = await uyelik.bul(ad, pin); bakiliyor = false;
-      kayitHata = !o && uyelik.zorunlu ? listeHatasi(ad) : kayit.gir(ad, pin, o);
+      bakiliyor = true; const o = await uyelik.bul(ad, pin), b = !o && uyelik.zorunlu ? '' : await bulut.bak(ad, pin); bakiliyor = false;
+      kayitHata = !o && uyelik.zorunlu ? listeHatasi(ad) : b && !o ? 'Bu isim kayıtlı ama PIN tutmadı. Kendi adınsa eski PIN’ini yaz.' : kayit.gir(ad, pin, o);
+      if (!kayitHata) bulut.calis();
     }
     if (!kayitHata) taslak.ad = taslak.pin = '';
     giris();
@@ -164,7 +166,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const pin = el('input', { id: 'girPin', placeholder: '4 haneli PIN', maxLength: 4, inputMode: 'numeric', autocomplete: 'off', value: taslak.pin, oninput: () => { taslak.pin = pin.value = pin.value.replace(/\D/g, ''); } });
     ad.onkeydown = (e) => { if (e.key === 'Enter') pin.focus(); };
     pin.onkeydown = (e) => { if (e.key === 'Enter') kayitOl().then((t) => t && bin()); };
-    return [ad, pin, el('div', { className: 'uyari', textContent: kayitHata, hidden: !kayitHata }), el('small', { className: 'aciklama', textContent: 'Adın ve avın bu cihazda saklanır, bir daha sorulmaz. Teknede yalnız "Enes Y." gibi kısa adın görünür. Banka PIN’ini yazma.', hidden: uyelik.zorunlu }), el('small', { className: 'aciklama', textContent: 'Adını ve PIN’ini teknenin yöneticisi verir. Bu cihazda bir kez yazman yeter.', hidden: !uyelik.zorunlu })];
+    return [ad, pin, el('div', { className: 'uyari', textContent: kayitHata, hidden: !kayitHata }), el('small', { className: 'aciklama', textContent: (bulut.acik ? 'Avın hem bu cihazda hem bulutta saklanır; başka cihazda aynı ad ve PIN’le geri gelir. ' : 'Adın ve avın bu cihazda saklanır, bir daha sorulmaz. ') + 'Teknede yalnız "Enes Y." gibi kısa adın görünür. Banka PIN’ini yazma.', hidden: uyelik.zorunlu }), el('small', { className: 'aciklama', textContent: 'Adını ve PIN’ini teknenin yöneticisi verir. Bu cihazda bir kez yazman yeter.', hidden: !uyelik.zorunlu })];
   }
   function giris() {
     canliYaz();
