@@ -167,7 +167,7 @@ const YER_CAP = 22, KOKU_OMRU = 150;
 
 export function balikDunyasi(sahne, dunya) {
   let mera = MERALAR.kazikli, liste = [], yemler = [], yerler = [], obekler = [], kaynama = null, zipSayac = 6, kaynamaSayac = 90, saniye = 0, gocSayac = 300, urkSayac = 0;
-  let akis = 0, kolay = 1, ilkObek = 0;
+  let akis = 0, kolay = 1, ilkObek = 0, sonGelen = '';
   const tekne = { x: 0, z: 0, h: 0 };
   const taneGeo = [new THREE.DodecahedronGeometry(0.018, 0), new THREE.DodecahedronGeometry(0.03, 0), new THREE.BoxGeometry(0.03, 0.012, 0.045)];
   const taneMat = Object.fromEntries(Object.entries(YEMRENK).map(([k, color]) => [k, new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: k === 'sardalya' ? 0.4 : 0 })]));
@@ -196,7 +196,7 @@ export function balikDunyasi(sahne, dunya) {
   }
   // dünya koordinatında bir öbek; `aralik` verilirse yalnız o aşamadaki türlerden seçer
   function obekKur(X, Z, asama) {
-    const n = noktaBul(mera, X, Z), w = (k) => mera.balik[k] * (n?.carpan[k] ?? 1);
+    const n = noktaBul(mera, X, Z), w = (k) => mera.balik[k] * (n?.carpan[k] ?? 1) * (asama === 2 && k === 'cipura' ? 0.4 : 1) / (1 + 0.5 * obekler.filter((o) => o.id === k).length); // aynı türden öbek çoğaldıkça sıra öbürlerine gelir
     let adaylar = Object.keys(mera.balik), ufak = false;
     if (asama === 1) { adaylar = adaylar.filter((k) => ['isparoz', 'kupes', 'istavrit'].includes(k)); ufak = true; }
     else if (asama) adaylar = adaylar.filter((k) => ASAMA[k] === asama || (asama === 2 && k === 'cipura'));
@@ -453,13 +453,15 @@ export function balikDunyasi(sahne, dunya) {
   function cagir(x, z, istek) {
     const [X, Z] = dunyaya(tekne, x, z);
     for (const o of obekler) if (o.koku) { if (Math.hypot(o.koku[0] - X, o.koku[1] - Z) < 12) return; o.koku = null; }
-    let en = null, puan = 0;
+    // hep en uygun tür değil, uygun olanlardan biri gelir; aynı tür üst üste daha az
+    const aday = [];
     for (const o of obekler) {
       if (o.kork > 0 || o.tok > 0.5 || o.yer || o.kacis) continue;
       const d = Math.hypot(o.X - X, o.Z - Z), p = d < 70 ? istek(o.id) / (15 + d) : 0;
-      if (p > puan) { puan = p; en = o; }
+      if (p > 0.002) aday.push([o, p * (o.id === sonGelen ? 0.3 : 1)]);
     }
-    if (en) { en.koku = [X, Z]; en.kokuT = 150; }
+    const en = aday.length ? agirlikliSec(aday, (a) => a[1])[0] : null;
+    if (en) { sonGelen = en.id; en.koku = [X, Z]; en.kokuT = 150; }
   }
   // yırtıcı yaklaşınca küçükler dağılır, sonra bir süre toparlanır
   function urkut() {

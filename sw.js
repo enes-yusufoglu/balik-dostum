@@ -1,5 +1,5 @@
 // Önce ağ: yeni sürüm hemen gelir; ağ yoksa son indirilen açılır.
-const DEPO = 'ege-v8d';
+const DEPO = 'ege-v8e';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

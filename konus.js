@@ -1,34 +1,61 @@
 // Odada sesli sohbet: ses cihazdan cihaza gider (WebRTC), oda yalnız el sıkışmayı taşır.
 // Ses teknedeki yerinden gelir; uzaktaki kısık, kamaradaki boğuk duyulur. Başkasının makarası da duyulur.
-import { baglam } from './ses.js';
+import { baglam, konusmaKanali, biriKonusuyor, duzeyVer, sesAc } from './ses.js';
+import { mikrofonKur } from './mikrofon.js';
+import { ayar, sakla } from './ayar.js';
 
 const BUZ = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
 
-export function konusKur({ sinyal, bildir }) {
-  let akis = null, mesgul = false;
-  const uyeler = new Map(); // id -> ses düğümleri ve bağlantı
-  const dugme = document.createElement('button');
-  dugme.id = 'mikAc'; dugme.hidden = true;
-  dugme.onclick = () => { degistir(); dugme.blur(); };
-  document.getElementById('ust').prepend(dugme);
-  // telefonda yalnız simge görünür (.mikYazi gizlenir)
-  const yaz = () => { dugme.innerHTML = akis ? '🎤<span class="mikYazi"> Açık</span>' : '🔇<span class="mikYazi"> Mikrofon</span>'; };
-  yaz();
-  addEventListener('keydown', (e) => { if (e.code === 'KeyM' && !e.repeat && !dugme.hidden) degistir(); });
+// konuşma için Opus: 40 kbit, paket kaybına dayanıklı, susunca veri göndermez
+const konusmaAyari = (tanim) => ({ ...tanim, sdp: tanim.sdp.replace(/(a=fmtp:\d+ )(?=[^\r\n]*useinbandfec)[^\r\n]*/g, '$1minptime=10;useinbandfec=1;usedtx=1;stereo=0;maxaveragebitrate=40000') });
 
-  const parcam = () => akis?.getAudioTracks()[0] ?? null;
-  const dagit = () => { for (const u of uyeler.values()) u.tr?.sender.replaceTrack(parcam()).catch(() => {}); };
-  function kapat() { akis?.getTracks().forEach((t) => t.stop()); akis = null; dagit(); yaz(); }
-  async function degistir() {
-    if (mesgul) return;
-    if (akis) { kapat(); bildir('Mikrofon kapalı.', 1.5); return; }
-    mesgul = true;
-    try {
-      akis = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      dagit(); yaz(); bildir('Mikrofon açık, tekne seni duyuyor.', 2);
-    } catch { bildir('Mikrofona izin verilmedi. Tarayıcının adres çubuğundan izin ver.', 3.5); }
-    mesgul = false;
-  }
+export function konusKur({ sinyal, bildir, degisti = () => {} }) {
+  const uyeler = new Map(); // id -> ses düğümleri ve bağlantı
+  let odada = false;
+  const ust = document.getElementById('ust');
+  const stil = document.createElement('style');
+  stil.textContent = `
+  .sesDugme .im{position:relative;display:inline-block;width:1.25em;text-align:center}
+  .sesDugme.kapali{background:#5b2630;color:#ffdfe0}
+  .sesDugme.kapali .im::after{content:'';position:absolute;left:-1px;right:-1px;top:50%;height:2.5px;border-radius:2px;background:#ff5a5f;transform:rotate(-45deg)}
+  .sesDugme.konusuyor{box-shadow:0 0 0 3px #59d98e}
+  #oda .mikIzin{display:flex;flex-direction:column;gap:6px;background:#12384c;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.4}`;
+  document.head.append(stil);
+  const dugmeYap = (id, is) => { const d = document.createElement('button'); d.id = id; d.onclick = () => { sesAc(); is(); d.blur(); }; return d; };
+  const mikDugme = dugmeYap('mikAc', () => mikDegistir()), sesDugme = dugmeYap('sesAcKapa', () => sesDegistir());
+  ust.prepend(mikDugme, sesDugme);
+  // giriş ekranında ve lobide duran izin satırı; izin tamamsa görünmez
+  const izinSatiri = document.createElement('div'); izinSatiri.className = 'mikIzin';
+  const izinYazi = document.createElement('span'), izinDugme = document.createElement('button');
+  izinDugme.type = 'button'; izinDugme.onclick = () => { mik.yenidenDene(); };
+  izinSatiri.append(izinYazi, izinDugme);
+
+  let mik = null;
+  const yaz = () => {
+    if (!mik) return;
+    const engel = mik.istek && (mik.izin === 'denied' || mik.izin === 'yok'), acik = mik.istek && !engel;
+    mikDugme.className = 'sesDugme' + (acik ? '' : ' kapali');
+    mikDugme.innerHTML = `<span class="im">🎤</span><span class="mikYazi"> ${engel ? 'İzin yok' : acik && mik.izin !== 'granted' ? 'Mikrofona izin ver' : acik ? (odada && !mik.acik ? 'Açılıyor' : 'Mikrofon açık') : 'Mikrofon kapalı'}</span>`;
+    mikDugme.title = 'Mikrofonu aç ya da kapat (M)';
+    const s = ayar.sesAcik !== 0;
+    sesDugme.className = 'sesDugme' + (s ? '' : ' kapali');
+    sesDugme.innerHTML = `<span class="im">🔊</span><span class="mikYazi"> ${s ? 'Ses açık' : 'Ses kapalı'}</span>`;
+    sesDugme.title = 'Bütün sesleri aç ya da kapat (L)';
+    izinSatiri.hidden = !mik.istek || mik.izin === 'granted'; izinSatiri.style.display = izinSatiri.hidden ? 'none' : '';
+    izinYazi.textContent = mik.izin === 'denied' ? mik.NASIL : mik.izin === 'yok' ? 'Bu tarayıcıda mikrofon kullanılamıyor. Chrome ya da Edge ile aç.' : 'Arkadaşların seni duysun diye mikrofona izin ver.';
+    izinDugme.textContent = mik.izin === 'denied' ? 'Yeniden dene' : 'Mikrofona izin ver'; izinDugme.hidden = mik.izin === 'yok';
+    degisti();
+  };
+  const dagit = () => { for (const u of uyeler.values()) u.tr?.sender.replaceTrack(mik.parca()).catch(() => {}); };
+  mik = mikrofonKur({ bildir, parcaDegisti: dagit, degisti: yaz });
+  // engelliyken basış kapatmak yerine nasıl açılacağını gösterir ve yeniden dener
+  function mikDegistir() { if (mik.istek && !mik.acik && mik.izin !== 'granted') mik.yenidenDene(); else mik.sec(!mik.istek); }
+  const duzeyler = () => duzeyVer({ acik: ayar.sesAcik !== 0, oyun: ayar.sesOyun ?? 1, deniz: ayar.sesDeniz ?? 1, konusma: ayar.sesKonusma ?? 1 });
+  function sesDegistir() { ayar.sesAcik = ayar.sesAcik === 0 ? 1 : 0; sakla(); duzeyler(); bildir(ayar.sesAcik ? 'Ses açık.' : 'Bütün sesler kapalı.', 1.5); yaz(); }
+  duzeyler(); yaz(); mik.sor();
+  baglam().addEventListener('statechange', dagit); // ses motoru uyanınca temizlenmiş sese geçer
+  addEventListener('visibilitychange', () => { if (!document.hidden) sesAc(); });
+  addEventListener('keydown', (e) => { if (e.repeat || e.target.closest?.('input')) return; if (e.code === 'KeyM') mikDegistir(); if (e.code === 'KeyL') sesDegistir(); });
 
   // ---------- üyeler ----------
   function uyeAl(id) {
@@ -36,9 +63,9 @@ export function konusKur({ sinyal, bildir }) {
     if (u) return u;
     const ses = baglam(), suzgec = ses.createBiquadFilter(), yer = ses.createPanner();
     suzgec.type = 'lowpass'; suzgec.frequency.value = 12000;
-    yer.panningModel = 'equalpower'; yer.distanceModel = 'inverse'; yer.refDistance = 1.5; yer.rolloffFactor = 1;
-    suzgec.connect(yer).connect(ses.destination);
-    u = { suzgec, yer, sira: Promise.resolve(), denendi: 0, tikT: 0, konusuyor: false };
+    yer.panningModel = 'equalpower'; yer.distanceModel = 'inverse'; yer.refDistance = 4; yer.rolloffFactor = 0.6; // tekne boyu uzaktan da anlaşılır
+    suzgec.connect(yer).connect(konusmaKanali());
+    u = { suzgec, yer, sira: Promise.resolve(), denendi: 0, tikT: 0, konusuyor: false, tut: 0 };
     uyeler.set(id, u);
     return u;
   }
@@ -62,21 +89,26 @@ export function konusKur({ sinyal, bildir }) {
   async function ara(id, u) {
     const pc = baglantiKur(id, u);
     u.tr = pc.addTransceiver('audio', { direction: 'sendrecv' });
-    await u.tr.sender.replaceTrack(parcam());
+    await gonderici(u.tr);
     await pc.setLocalDescription();
     sinyal(id, { tanim: pc.localDescription.toJSON() });
+  }
+  async function gonderici(tr) {
+    await tr.sender.replaceTrack(mik.parca());
+    const p = tr.sender.getParameters();
+    if (p.encodings?.[0]) { p.encodings[0].priority = p.encodings[0].networkPriority = 'high'; await tr.sender.setParameters(p).catch(() => {}); }
   }
   async function isle(id, u, v) {
     if (v.tanim?.type === 'offer') {
       baglantiKes(u);
       const pc = baglantiKur(id, u);
-      await pc.setRemoteDescription(v.tanim);
+      await pc.setRemoteDescription(konusmaAyari(v.tanim));
       u.tr = pc.getTransceivers()[0];
       u.tr.direction = 'sendrecv';
-      await u.tr.sender.replaceTrack(parcam());
+      await gonderici(u.tr);
       await pc.setLocalDescription();
       sinyal(id, { tanim: pc.localDescription.toJSON() });
-    } else if (v.tanim && u.pc) await u.pc.setRemoteDescription(v.tanim);
+    } else if (v.tanim && u.pc) await u.pc.setRemoteDescription(konusmaAyari(v.tanim));
     else if (v.aday) u.adaylar?.push(v.aday);
     if (u.pc?.remoteDescription) for (const a of u.adaylar.splice(0)) await u.pc.addIceCandidate(a).catch(() => {});
   }
@@ -99,25 +131,28 @@ export function konusKur({ sinyal, bildir }) {
 
   const veri = new Float32Array(512);
   return {
-    degistir,
-    konusuyor: (id) => (id == null ? !!akis : !!uyeler.get(id)?.konusuyor),
+    mikDegistir, sesDegistir, mik, duzeyler, izinSatiri,
+    konusuyor: (id) => (id == null ? mik.seviye > 0 : !!uyeler.get(id)?.konusuyor),
+    bagli: (id) => uyeler.get(id)?.pc?.connectionState === 'connected',
     sinyal(id, v) {
       const u = uyeAl(id);
       u.sira = u.sira.then(() => isle(id, u, v)).catch(() => {});
     },
     // ben: { id, x, z, yaw, kamarada }, digerleri: [{ id, x, z, kamarada, mk }]
     kare(dt, ben, digerleri) {
-      if (dugme.hidden !== !ben) dugme.hidden = !ben;
-      if (!ben) { if (akis) kapat(); for (const id of uyeler.keys()) cikar(id); return; }
+      if (odada !== !!ben) { odada = !!ben; mik.odada(odada); }
+      if (!ben) { for (const id of uyeler.keys()) cikar(id); biriKonusuyor(false); return; }
+      const k = mik.olc(dt) > 0; if (k !== mikDugme.classList.contains('konusuyor')) mikDugme.classList.toggle('konusuyor', k);
       for (const id of uyeler.keys()) if (!digerleri.some((d) => d.id === id)) cikar(id);
-      if (!digerleri.length) return;
+      if (!digerleri.length) return biriKonusuyor(false);
+      let biri = false;
       const dinleyici = baglam().listener;
       dinleyici.setPosition(ben.x, 1.7, ben.z);
       dinleyici.setOrientation(-Math.sin(ben.yaw), 0, -Math.cos(ben.yaw), 0, 1, 0);
       for (const d of digerleri) {
         const u = uyeAl(d.id);
         u.yer.setPosition(d.x, 1.6, d.z);
-        u.suzgec.frequency.value = d.kamarada === ben.kamarada ? 12000 : 800;
+        u.suzgec.frequency.value = d.kamarada === ben.kamarada ? 12000 : 1500; // kamara boğuk ama anlaşılır
         // bağlantıyı küçük kimlikli olan kurar; koparsa yeniden dener
         const olu = !u.pc || u.pc.connectionState === 'failed';
         if (ben.id < d.id && olu && Date.now() - u.denendi > 8000) { baglantiKes(u); u.sira = u.sira.then(() => ara(d.id, u)).catch(() => {}); u.denendi = Date.now(); }
@@ -125,9 +160,11 @@ export function konusKur({ sinyal, bildir }) {
         if (u.analiz) {
           u.analiz.getFloatTimeDomainData(veri);
           let t = 0; for (const x of veri) t += x * x;
-          u.konusuyor = Math.sqrt(t / veri.length) > 0.02;
+          u.tut = Math.sqrt(t / veri.length) > 0.012 ? 0.5 : u.tut - dt;
+          u.konusuyor = u.tut > 0; biri ||= u.konusuyor;
         }
       }
+      biriKonusuyor(biri && ayar.sesAcik !== 0);
     },
   };
 }

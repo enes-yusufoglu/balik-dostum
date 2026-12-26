@@ -1,17 +1,37 @@
 // Tüm sesler kodla üretilir: su, rüzgâr, kuş, sıçrama, makara, kalama.
-let ses, ana, gurultuTampon;
+// Üç kanal: deniz (su, rüzgâr), oyun (makara, balık, martı, motor), konuşma. Hepsi tek çıkışta birleşir.
+let ses, ana, deniz, konusma, cikis, gurultuTampon;
+const duzey = { acik: true, oyun: 1, deniz: 1, konusma: 1, biri: false };
+// biri konuşurken deniz iyice, oyun sesi biraz çekilir; susunca yavaşça döner
+function karistir() {
+  if (!ses) return;
+  const t = ses.currentTime, s = duzey.biri ? 0.06 : 0.6;
+  cikis.gain.setTargetAtTime(duzey.acik ? 1 : 0, t, 0.03);
+  deniz.gain.setTargetAtTime(duzey.deniz * (duzey.biri ? 0.3 : 1), t, s);
+  ana.gain.setTargetAtTime(duzey.oyun * (duzey.biri ? 0.6 : 1), t, s);
+  konusma.gain.setTargetAtTime(duzey.konusma * 1.5, t, 0.05);
+}
+export const duzeyVer = (d) => { Object.assign(duzey, d); karistir(); };
+export const biriKonusuyor = (v) => { if (v !== duzey.biri) { duzey.biri = v; karistir(); } };
+export const konusmaKanali = () => { sesAc(); return konusma; };
 
 export const baglam = () => { sesAc(); return ses; };
 export function sesAc() {
   if (ses) return void ses.resume();
   ses = new AudioContext();
-  ana = ses.createDynamicsCompressor();
-  ana.connect(ses.destination);
+  cikis = ses.createGain(); cikis.connect(ses.destination);
+  const oyunSik = ses.createDynamicsCompressor(), konusSik = ses.createDynamicsCompressor();
+  ana = ses.createGain(); deniz = ses.createGain(); konusma = ses.createGain();
+  ana.connect(oyunSik).connect(cikis); deniz.connect(cikis);
+  // kısık konuşanla bağıran arasındaki farkı azaltır
+  konusSik.threshold.value = -26; konusSik.ratio.value = 4; konusSik.attack.value = 0.004; konusSik.release.value = 0.2;
+  konusma.connect(konusSik).connect(cikis);
+  karistir();
   gurultuTampon = ses.createBuffer(1, ses.sampleRate * 3, ses.sampleRate);
   const d = gurultuTampon.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  surekli('lowpass', 380, 0.04, 0.12, 0.025); // deniz
-  ruzgarSes = surekli('bandpass', 320, 0.025, 0.07, 0.018); // rüzgâr
+  surekli('lowpass', 380, 0.027, 0.12, 0.016); // deniz
+  ruzgarSes = surekli('bandpass', 320, 0.018, 0.07, 0.012); // rüzgâr
   lapirti();
   kus();
 }
@@ -26,16 +46,16 @@ function surekli(tip, frekans, guc, lfoHizi, lfoGuc) {
   const lfo = ses.createOscillator(), lg = ses.createGain();
   lfo.frequency.value = lfoHizi; lg.gain.value = lfoGuc;
   lfo.connect(lg).connect(g.gain);
-  k.connect(f).connect(g).connect(ana);
+  k.connect(f).connect(g).connect(deniz);
   k.start(); lfo.start();
   return g;
 }
 let ruzgarSes = null;
-export const ruzgarSiddeti = (g) => ruzgarSes?.gain.setTargetAtTime(0.008 + g * 0.1, ses.currentTime, 0.5);
+export const ruzgarSiddeti = (g) => ruzgarSes?.gain.setTargetAtTime(0.006 + g * 0.07, ses.currentTime, 0.5);
 
 // filtrelenmiş gürültü parçası
-function patla({ frekans, son = frekans, sure, guc, tip = 'bandpass', q = 1, pan = 0, gecikme = 0, atak = 0.005 }) {
-  if (!ses) return;
+function patla({ frekans, son = frekans, sure, guc, tip = 'bandpass', q = 1, pan = 0, gecikme = 0, atak = 0.005, kanal = ana }) {
+  if (ses?.state !== 'running') return; // uykudayken birikip hep birden çalmasın
   const t = ses.currentTime + gecikme;
   const k = ses.createBufferSource(), f = ses.createBiquadFilter(), g = ses.createGain(), p = ses.createStereoPanner();
   k.buffer = gurultuTampon;
@@ -46,11 +66,11 @@ function patla({ frekans, son = frekans, sure, guc, tip = 'bandpass', q = 1, pan
   g.gain.exponentialRampToValueAtTime(guc, t + atak);
   g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
   p.pan.value = pan;
-  k.connect(f).connect(g).connect(p).connect(ana);
+  k.connect(f).connect(g).connect(p).connect(kanal);
   k.start(t, Math.random() * 2, sure + 0.05);
 }
 function nota(frekans, son, sure, guc, tip = 'sine', gecikme = 0, pan = 0) {
-  if (!ses) return;
+  if (ses?.state !== 'running') return;
   const t = ses.currentTime + gecikme;
   const o = ses.createOscillator(), g = ses.createGain(), p = ses.createStereoPanner();
   o.type = tip;
@@ -65,7 +85,7 @@ function nota(frekans, son, sure, guc, tip = 'sine', gecikme = 0, pan = 0) {
 }
 
 function lapirti() { // tekneye vuran su
-  patla({ frekans: r(300, 900), son: r(150, 300), sure: r(0.25, 0.6), guc: r(0.008, 0.035), q: 2, pan: r(-0.7, 0.7), atak: 0.1 });
+  patla({ frekans: r(300, 900), son: r(150, 300), sure: r(0.25, 0.6), guc: r(0.006, 0.025), q: 2, pan: r(-0.7, 0.7), atak: 0.1, kanal: deniz });
   setTimeout(lapirti, r(900, 2800));
 }
 function kus() { // martı çığlığı

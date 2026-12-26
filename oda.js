@@ -15,10 +15,10 @@ const dizi = (a) => [0, 1, 2].map((i) => sayi(a?.[i]));
 const metin = (s, n = 12) => String(s ?? '').slice(0, n);
 const temizDurum = (d) => ({
   x: sayi(d?.x, -2.6, 2.6), z: sayi(d?.z, -10, 8), yaw: sayi(d?.yaw, -1000, 1000),
-  uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2),
+  uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2), mik: sayi(d?.mik, 0, 1),
 });
 
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, olayGeldi, olanlar, bildir }) {
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, olayGeldi, olanlar, bildir, sesDegisti }) {
   let rol = null, peer = null, kurucuHat = null, kod = '', basladi = false, benimId = 'k', sayac = 0, benimYer = null;
   let oyuncular = []; // { id, ad, hazir, yer }
   let mesgul = false, sonVeri = 0;
@@ -27,7 +27,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
 
   // sesli sohbet: el sıkışma mesajları yönetici üzerinden geçer
   const konus = konusKur({
-    bildir,
+    bildir, degisti: () => sesDegisti?.(),
     sinyal: (kime, veri) => {
       if (rol === 'misafir') kurucuHat.send({ t: 'ses', kime, veri });
       else hatlar.get(kime)?.send({ t: 'ses', kimden: 'k', veri });
@@ -76,8 +76,9 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       ...(davet() ? [katilSira, kurDugme] : [kurDugme, katilSira]),
       dugme('Tek başıma oyna', () => { perde.hidden = true; }, 'ikinci'),
       dugme('Ayarlar (grafik kalitesi)', () => document.getElementById('ayarlarAc').click(), 'ikinci'),
+      konus.izinSatiri,
       el('div', { textContent: uyari }),
-      el('small', { textContent: 'Bilgisayarda W A S D: yürü, fare: bak, M: mikrofon (DualSense için Chrome/Edge). Telefonda ekrandaki tuşlar; dik ya da yan tutabilirsin.' }),
+      el('small', { textContent: 'Bilgisayarda W A S D: yürü, fare: bak, M: mikrofon, L: ses (DualSense için Chrome/Edge). Telefonda ekrandaki tuşlar; dik ya da yan tutabilirsin.' }),
     );
     (ad.value ? kodKutu : ad).focus();
   }
@@ -102,6 +103,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       ...oyuncular.map((o) => el('div', { className: 'sira oyuncu' },
         el('span', {}, el('i', { style: 'background:#' + RENKLER[o.yer % RENKLER.length].toString(16).padStart(6, '0') }), o.ad + (o.id === benimId ? ' (sen)' : '')),
         el('span', { textContent: o.id === 'k' ? 'yönetici' : basladi ? 'teknede' : o.hazir ? '✓ hazır' : 'bekliyor' }))),
+      konus.izinSatiri,
       el('b', { textContent: rol === 'kurucu' ? 'Oyun ayarları' : 'Oyun ayarları (yalnız yönetici değiştirir)' }), ...secimler,
       basladi ? dugme('Ava dön', () => { perde.hidden = true; })
         : rol === 'kurucu' ? dugme('Başlat', () => { basladi = true; yay(); perde.hidden = true; }, '', !herkesHazir)
@@ -308,7 +310,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const simdi = Date.now();
     if (rol === 'misafir' && simdi - sonVeri > 45000) return geriDon();
     if (rol === 'kurucu') for (const [id, t] of sonGorulen) if (simdi - t > 90000) { sonGorulen.delete(id); hatlar.get(id)?.close(); if (hatlar.delete(id)) { const once = oyuncular; oyuncular = oyuncular.filter((o) => o.id !== id); durumlar.delete(id); haberVer(once); yay(); } }
-    const benim = durumAl();
+    const benim = { ...durumAl(), mik: konus.mik.acik ? 1 : 0 };
     if (rol === 'misafir') kurucuHat.send({ t: 'durum', d: benim });
     else {
       const d = Object.fromEntries(durumlar); d.k = benim;
@@ -317,7 +319,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const hepsi = new Map(durumlar).set(benimId, benim);
     liste.replaceChildren(el('b', { textContent: 'Oda ' + kod }), ...oyuncular.map((o) => {
       const d = hepsi.get(o.id);
-      return el('div', { textContent: `${konus.konusuyor(o.id === benimId ? null : o.id) ? '🎤 ' : ''}${o.ad}: ${d?.adet ?? 0} balık · ${(d?.kg ?? 0).toFixed(1)} kg${d?.elde ? ' · ' + d.elde : ''}` });
+      return el('div', { textContent: `${konus.konusuyor(o.id === benimId ? null : o.id) ? '🎤 ' : ''}${o.ad}${d && !d.mik ? ' (mikrofon kapalı)' : ''}: ${d?.adet ?? 0} balık · ${(d?.kg ?? 0).toFixed(1)} kg${d?.elde ? ' · ' + d.elde : ''}` });
     }));
   }, 100);
 
@@ -331,7 +333,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     yay,
     // yem atma, torba, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
     olay: (y) => { if (rol === 'misafir') kurucuHat.send({ t: 'olay', y }); else if (rol) for (const h of hatlar.values()) h.send({ t: 'olay', kim: 'k', y }); },
-    mikrofon: () => { if (rol) konus.degistir(); },
+    mikrofon: () => konus.mikDegistir(),
+    konus,
     get acik() { return !!rol; },
     get misafir() { return rol === 'misafir'; },
     kilitli: (ad) => rol === 'misafir' && KILITLI.includes(ad),

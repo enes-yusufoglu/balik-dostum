@@ -188,10 +188,14 @@ const cozListe = () => { const tam = Math.round(Math.min(innerWidth, innerHeight
 const BULUCU = ['Balıkları göster', 'Gerçek yankı'];
 const bulucuTur = () => (ayar.bulucu === 2 ? 2 : 1); // 1: balıklar siluetiyle, 2: gerçek cihaz kaydı
 const bulucuSec = (n) => { ayar.bulucu = n; sakla(); };
+const sesSec = (n) => { if ((ayar.sesAcik !== 0) !== (n === 1)) oda.konus.sesDegistir(); };
+const duzeySec = (ad, y) => { ayar[ad] = sinirla(Math.round(((ayar[ad] ?? 1) + y * 0.1) * 10) / 10, 0, 1.5); oda.konus.duzeyler(); };
 // seçenekleri düğme olarak yan yana duran satırlar: [adlar, seçili olan, seçme]
 const DUGMELI = {
   'Grafik kalitesi': [SEVIYELER.slice(1).map((s) => s.ad), () => grafik.seviye, (n) => kaliteSec(n)],
   'Balık bulucu': [BULUCU, bulucuTur, bulucuSec],
+  Mikrofon: [['Açık', 'Kapalı'], () => (oda.konus.mik.istek ? 1 : 2), (n) => oda.konus.mik.sec(n === 1)],
+  Ses: [['Açık', 'Kapalı'], () => (ayar.sesAcik !== 0 ? 1 : 2), sesSec],
 };
 const AYARLAR = [
   ['Grafik kalitesi', () => grafik.d.ad, (y) => kaliteSec(sinirla(grafik.seviye + y, 1, 5))],
@@ -199,6 +203,12 @@ const AYARLAR = [
   ['Bana uygun olanı bul', () => (olcuyor ? 'Ölçülüyor…' : '✕ ile ölç'), () => { grafikOlc().then(() => menuAcik && menuCiz()); }, null, true],
   ['Kare sayısını göster', () => (grafik.kare ? 'Açık' : 'Kapalı'), () => { grafik.kare = !grafik.kare; grafik.sakla(); $('kareSay').hidden = true; }],
   ['Balık bulucu', () => BULUCU[bulucuTur() - 1], (y) => bulucuSec(sinirla(bulucuTur() + y, 1, 2))],
+  ['Mikrofon', () => (oda.konus.mik.istek ? 'Açık' : 'Kapalı'), (y) => oda.konus.mik.sec(y < 0)],
+  ['Ses', () => (ayar.sesAcik !== 0 ? 'Açık' : 'Kapalı'), (y) => sesSec(y < 0 ? 1 : 2)],
+  ['Konuşma sesi', () => yuzde(ayar.sesKonusma ?? 1), (y) => duzeySec('sesKonusma', y)],
+  ['Oyun sesi', () => yuzde(ayar.sesOyun ?? 1), (y) => duzeySec('sesOyun', y)],
+  ['Deniz sesi', () => yuzde(ayar.sesDeniz ?? 1), (y) => duzeySec('sesDeniz', y)],
+  ['Mikrofon cihazı', () => oda.konus.mik.cihazAd, (y) => oda.konus.mik.cihazSec(y)],
   ['Kol ayarı', () => '✕ ile aç', () => { menudenGeldi = false; ayarlarAc(false); ayarBaslat(); }, null, true],
   ['Tetik sertliği', () => yuzde(ayar.tetik), (y) => { ayar.tetik = sinirla(Math.round((ayar.tetik + y * 0.1) * 10) / 10, 0, 1.4); }],
   ['Titreşim gücü', () => yuzde(ayar.titresim), (y) => { ayar.titresim = sinirla(Math.round((ayar.titresim + y * 0.1) * 10) / 10, 0, 1.8); titret([0.7, 0.7, 0.2]); }],
@@ -223,7 +233,7 @@ function menuCiz() {
   $('menu').classList.toggle('ayarda', ayarda); $('kilavuzAc').hidden = ayarda;
   $('menuKapat').textContent = ayarda ? (menudenGeldi ? 'Geri (○ / Esc)' : 'Tamam (○ / Esc)') : 'Ava dön (✕ / Enter)';
   menuSira = Math.min(menuSira, satirlar.length - 1);
-  const GRUP = ayarda ? { 'Grafik kalitesi': 'Görüntü', 'Kol ayarı': 'Kol' } : { 'Oyun şekli': 'Kontrol', Mera: 'Av yeri ve yem', 'Köstek': 'Donanım', 'Rüzgâr': 'Koşullar ve kol' };
+  const GRUP = ayarda ? { 'Grafik kalitesi': 'Görüntü', Mikrofon: 'Ses ve mikrofon', 'Kol ayarı': 'Kol' } : { 'Oyun şekli': 'Kontrol', Mera: 'Av yeri ve yem', 'Köstek': 'Donanım', 'Rüzgâr': 'Koşullar ve kol' };
   $('menuSatirlar').innerHTML = satirlar.map(([ad, deger], i) =>
     `${GRUP[ad] ? `${i ? '</section>' : ''}<section><h3>${GRUP[ad]}</h3>` : ''}<div class="satir${i === menuSira ? ' secili' : ''}"><span>${ad}</span>${ayarda && DUGMELI[ad] ? `<div class="seviyeler">${DUGMELI[ad][0].map((s, n) => `<button data-i="${i}" data-s="${n + 1}"${n + 1 === DUGMELI[ad][1]() ? ' class="on"' : ''}>${s}</button>`).join('')}</div></div>` : `<button data-i="${i}" data-y="-1">‹</button><b>${deger()}</b><button data-i="${i}" data-y="1">›</button></div>`}`).join('') + '</section>';
   $('menuSatirlar').querySelector('.secili')?.scrollIntoView({ block: 'nearest' });
@@ -241,6 +251,12 @@ function ders(ad) {
     'İp / misina': 'Örgü ip esnemez, vuruşu net iletir. Misina (monofil) esner: tıkırtı zayıf gelir ama kafa vuruşunu yutar.',
     'Takım': 'Dip: kurşun dipte bekler (çupra, mırmır, mercan). Şamandıra: seçtiğin derinlikte asılı durur. Çapari: çok iğneli, sürü balığı. Spin ve at-çek: sahte yemle gezen yırtıcı.',
     'Grafik kalitesi': `${['', 'En zayıf bilgisayar için. Saniyede 30 kare, su yansıması ve gölge yok.', 'Açılış ayarı. Gölge yok, uzak adalar ve tekne hafif çizilir.', 'Gölge ve parlak yüzeyler açılır, adalar ayrıntılanır.', 'Ayrıntılı insanlar, net gölge ve su yansıması.', 'Hepsi en yüksek. Güçlü ekran kartı ister.'][grafik.seviye]} Kol, misina ve balık her seviyede aynıdır. Ekran kartın: ${grafik.gpu || 'bilinmiyor'}.`,
+    Mikrofon: 'Odaya girince açılır, seçimin hatırlanır. Kısayol: M, kolda mikrofon tuşu. Konuşma aralarında arka plan gürültüsü kısılır.',
+    Ses: 'Oyunun ve arkadaşlarının bütün seslerini açar ya da kapatır. Mikrofonunu etkilemez. Kısayol: L.',
+    'Konuşma sesi': 'Arkadaşlarının sesi. Biri konuşurken deniz ve oyun sesi kendiliğinden çekilir.',
+    'Oyun sesi': 'Makara, balık, martı ve motor.',
+    'Deniz sesi': 'Dalga, rüzgâr ve tekneye vuran su.',
+    'Mikrofon cihazı': 'Yanlış mikrofon seçiliyse buradan değiştir. Konuşurken üstteki Mikrofon düğmesinin çevresi yeşil yanar.',
     'Balık bulucu': bulucuTur() === 2 ? 'Gerçek yankı: gerçek cihaz gibi kayıt akar, sağ kenar şu andır. Balık yay ya da çizgi olarak görünür.' : 'Balıkları göster: teknenin altındaki balıklar türüne ve boyuna göre şekliyle görünür, okuması kolaydır.',
     'Çözünürlük': 'Yükselttikçe görüntü keskinleşir, ekran kartı daha çok yorulur. Kaliteyi değiştirince yeniden "kaliteye göre" olur.',
     'Bana uygun olanı bul': 'Birkaç saniye ölçüm yapar ve bu bilgisayarın rahat kaldırdığı kaliteyi seçer. Başka ağır program açıksa düşük bulur.',
@@ -1747,6 +1763,7 @@ Promise.all([dunya.model, dunya.insanlar.hazir]).then(() => setTimeout(() => {
 }, 1500));
 // ---------- çok oyunculu oda ----------
 const oda = odaKur({
+  sesDegisti: () => { if (menuAcik && menuTur === 'ayar') menuCiz(); },
   sahne, bildir, tekne: dunya.tekne,
   secenekler: () => ({
     mera: Object.entries(MERALAR).map(([k, m]) => [k, m.ad]),
