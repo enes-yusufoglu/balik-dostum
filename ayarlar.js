@@ -2,7 +2,7 @@
 // Hiçbir ayar odadaki başkalarını etkilemez; hepsi bu cihazda saklanır.
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
-import { kayit } from './kayit.js';
+import { kayit, adHatasi, adDuzelt } from './kayit.js';
 import { bulut } from './bulut.js';
 import { yukleme } from './pwa.js';
 import { avKaydiAc } from './avkaydi.js';
@@ -91,21 +91,33 @@ export function ayarlarKur(o) {
       acik('Kaptanın sözleri', 'kaptan', 1, 'Yemleme ve mera hakkında verdiği ipuçları.'),
       is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { sonTik = sonTik.filter((t) => Date.now() - t < 4000).concat(Date.now()); if (sonTik.length >= 5) { sonTik = []; return yonetici(); } if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca ekranda hatırlatılır, ne zaman güncelleyeceğini sen seçersin. Oyunu kapatıp açınca da yeni sürüm gelir.'),
       ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
-      ...(yoneticiMi() ? [is('Yönetici paneli', () => 'Aç', yonetici, 'Kullanıcı adları ve PIN’ler. Yalnız bu cihazda görünür, şifreyle açılır.')] : []),
+      ...(yoneticiMi() ? [is('Yönetici paneli', () => 'Aç', yonetici, 'Kişiler, kullanıcı adları ve ilk şifreler. Şifreyle açılır.')] : []),
     ],
     'Skor ve kayıt': () => [
       sec('Skor görünümü', Object.keys(GORUNUM).map((g) => [g, g]), skorGorunum, gorunumSec, 'Sade', 'Aşağıdan satır satır da seçebilirsin. Skora tıklayınca katlanır. Kısayol: J.'),
       sec('Skorun yeri', [['sol', 'Sol üst'], ['sag', 'Sağ üst']], () => ayar.skorYer ?? 'sol', (v) => { ayar.skorYer = v; sakla(); skorYerlestir(); }, 'sol', 'Telefonda hep sol üstte durur.'),
       ...Object.entries(SATIRLAR).map(([k, s]) => sec(s.ad, [[1, 'Göster'], [0, 'Gizle']], () => (satirAcik(k) ? 1 : 0), (v) => satirSec(k, !!v), undefined, s.not)),
       is('Balıklarım', () => 'Aç', () => avKaydiAc(), 'Tuttuğun türler, en büyükleri ve son avların.'),
-      ...(kayit.var ? [
-        { ad: 'Adın soyadın', tur: 'yazi', maks: 40, al: () => kayit.ad, bitti: (v) => kayit.adDegis(v), not: `Teknede ${kayit.kisa} olarak görünürsün.` },
-        { ad: 'Yeni PIN', tur: 'yazi', maks: 4, sayi: true, al: () => '', bitti: (v) => (v ? kayit.pinDegis(v) || 'PIN değişti ✓' : ''), not: 'PIN’ini değiştirmek için 4 rakam yaz.' },
-        ...(bulut.acik ? [is('Balık yedeği', () => bulut.durum, () => { bulut.calis(); setTimeout(ciz, 2500); }, 'Her balık önce bu cihaza, sonra buluta yazılır. İnternet yoksa sırada bekler.')] : []),
-        is('Kişiyi değiştir', () => 'Değiştir', o.kisiDegis, 'Aynı cihazda başka biri oynayacaksa. Senin avın silinmez, adın ve PIN’inle geri gelirsin.'),
-        is('Kaydımı sil', () => (silOnay ? (bulut.acik ? 'Emin misin?' : 'Emin misin? Geri gelmez') : 'Sil'), () => { if (silOnay) { silOnay = 0; kayit.sil(); o.kisiDegis(); return; } silOnay = setTimeout(() => { silOnay = 0; ciz(); }, 5000); }, bulut.acik ? 'Adını, PIN’ini ve balıklarını bu cihazdan siler. Buluta gitmiş balıklar kalır, aynı ad ve PIN’le geri gelir.' : 'Adını, PIN’ini ve bütün balıklarını bu cihazdan siler.'),
-      ] : []),
     ],
+    Profil: () => {
+      const u = kayit.uye, oz = kayit.ozet();
+      if (!kayit.var) return [is('Giriş yapmadın', () => 'Giriş yap', o.kisiDegis, 'Kullanıcı adını ve ilk şifreni teknenin yöneticisi verir.')];
+      return [
+        ...(u ? [
+          { ad: 'Kullanıcı adın', tur: 'bilgi', al: () => u.u, not: 'Teknede bu ad görünür. Değiştirmek için yöneticiye söyle.' },
+          { ad: 'Adın soyadın', tur: 'yazi', maks: 40, al: () => kayit.ad, bitti: (v) => (v === kayit.ad ? '' : adHatasi(v) || bulut.adDegis(adDuzelt(v))), not: 'Yalnız sen ve yönetici görür.' },
+          is('Şifren', () => 'Değiştir', () => { ac(false); oda().formAc('sifre'); }, '6 rakam. Unutursan yönetici yenisini verir, balıkların yerinde kalır.'),
+        ] : [
+          { ad: 'Eski kayıt', tur: 'bilgi', al: () => kayit.ad, not: `Ad ve PIN’le açılmış. Teknede ${kayit.kisa} olarak görünürsün.` },
+          is('Kullanıcı adın var mı?', () => 'Onunla gir', () => { ac(false); oda().formAc('giris'); }, 'Yönetici verdiyse gir: bu cihazdaki balıkların yeni hesabına eklenir.'),
+        ]),
+        { ad: 'Avın', tur: 'bilgi', al: () => `${oz.adet} balık · ${oz.kg.toFixed(1)} kg · ${oz.puan} puan`, not: 'Ayrıntısı Balıklarım ekranında.' },
+        is('Balıklarım', () => 'Aç', () => avKaydiAc(), 'Tuttuğun türler, en büyükleri ve son avların.'),
+        ...(bulut.acik ? [is('Balık yedeği', () => bulut.durum, () => { bulut.calis(); setTimeout(ciz, 2500); }, 'Her balık önce bu cihaza, sonra buluta yazılır. İnternet yoksa sırada bekler.')] : []),
+        ...(u ? [is('Eski kaydımı getir', () => 'Getir', () => { ac(false); oda().formAc('getir'); }, 'Eskiden ad soyad ve PIN’le girdiysen o balıkları hesabına ekler.')] : []),
+        ...(u ? [is('Çıkış yap', () => 'Çıkış', o.kisiDegis, 'Bu cihazda başkası oynayacaksa. Balıkların silinmez, kullanıcı adınla geri gelirsin.')] : []),
+      ];
+    },
     Oda: () => [
       ...oda().kisiler.filter((k) => k.id !== oda().kimlik).map((k) => ({ ad: `${k.ad} · sesi`, tur: 'kay', enaz: 0, encok: 2, adim: 0.1, vars: 1, goster: (v) => (v ? yuzde(v) : 'Susturuldu'), al: () => ayar.kisiSes?.[k.id] ?? 1, ver: (v) => { ayar.kisiSes = { ...ayar.kisiSes, [k.id]: v }; sakla(); }, not: 'Yalnız sende değişir.' })),
       is(oda().acik ? `Teknedesin · ${oda().kisiler.length} kişi` : `Teknede ${oda().kisiler.length} kişi var`, () => (oda().acik ? 'Tekneden in' : 'Tekneye bin'), () => { if (oda().acik) oda().in(); else { ac(false); oda().bin(); } }, 'Tekne hep açık: istediğin zaman biner, istediğin zaman inersin.'),
@@ -115,7 +127,7 @@ export function ayarlarKur(o) {
   const yonetici = () => { ac(false); oda().uyelik.panel(); }, yoneticiMi = () => localStorage.getItem('balik-yonetici') === '1';
   yukleme.dinle(() => { if (acikMi) ciz(); });
   const ADLAR = Object.keys(BOLUM);
-  let bolum = ADLAR[0], sira = 0, satirlar = [], acikMi = false, tutma = 0, sonTut = 0, bakti = '', silOnay = 0;
+  let bolum = ADLAR[0], sira = 0, satirlar = [], acikMi = false, tutma = 0, sonTut = 0, bakti = '';
 
   // --- pencere ---
   const stil = document.createElement('style');
@@ -190,7 +202,8 @@ body.dokun #ayarlar .ipucu{display:none}
     if (s.tur === 'sec' && s.liste) return [el('div', { className: 'grup' }, ...s.liste.map(([v, ad]) => el('button', { textContent: ad, tabIndex: -1, className: v === s.al() ? 'on' : '', onclick: () => { s.ver(v); S.secim(); sira = i; ciz(); } })))];
     if (s.tur === 'sec') return [el('button', { textContent: '‹', onclick: () => { sira = i; degistir(i, -1); } }), el('span', { textContent: s.al(), style: 'flex:1;text-align:center' }), el('button', { textContent: '›', onclick: () => { sira = i; degistir(i, 1); } })];
     if (s.tur === 'is') return [el('button', { textContent: s.yazi(), tabIndex: -1, onclick: () => { sira = i; s.yap(); if (acikMi) ciz(); } })];
-    if (s.tur === 'yazi') { const k = el('input', { type: 'text', maxLength: s.maks, inputMode: s.sayi ? 'numeric' : 'text', placeholder: s.sayi ? '••••' : '', value: s.al(), onchange: () => { const m = s.bitti(k.value.trim()); k.value = s.al(); not.textContent = m || 'Kaydedildi ✓'; }, onkeydown: (e) => { if (['Enter', 'Escape'].includes(e.key)) k.blur(); } }); return [k]; }
+    if (s.tur === 'bilgi') return [el('b', { textContent: s.al() })];
+    if (s.tur === 'yazi') { const k = el('input', { type: 'text', maxLength: s.maks, inputMode: s.sayi ? 'numeric' : 'text', placeholder: s.sayi ? '••••' : '', value: s.al(), onchange: async () => { not.textContent = 'Kaydediliyor…'; const m = await s.bitti(k.value.trim()); k.value = s.al(); not.textContent = m || 'Kaydedildi ✓'; }, onkeydown: (e) => { if (['Enter', 'Escape'].includes(e.key)) k.blur(); } }); return [k]; }
     return [el('div', { className: 'cub' }, el('i'))];
   }
   function ciz() {

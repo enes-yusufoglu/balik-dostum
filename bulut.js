@@ -1,6 +1,8 @@
 // Balıkların kalıcı kopyası: önce cihaza yazılır, sonra buraya gönderilir; ulaşana kadar sırada bekler.
-// Kişi ad soyad ve PIN'le tanınır. Veri tabanı kuralı silmeyi ve değiştirmeyi kabul etmez, yalnız ekler.
-import { kayit, adAnahtari } from './kayit.js';
+// Kişi kullanıcı adı ve şifreyle tanınır (108 ve öncesinde ad soyad ve PIN'le; onların kaydı eski yerinde sürer).
+// Balıklar giriş hesabına değil kişi numarasına bağlıdır: şifre sıfırlansa da yerinde kalır. Kural silmeyi ve değiştirmeyi kabul etmez, yalnız ekler.
+import { SURUM } from './surum.js';
+import { kayit, adAnahtari, kullaniciKodu } from './kayit.js';
 import { TURLER } from './turler.js';
 import { BULUT } from './bulutayar.js';
 
@@ -19,7 +21,7 @@ async function izler(ad, pin) {
   const e = await crypto.subtle.digest('SHA-256', yazi('balik-dostum|' + a));
   return { email: `${YEREL ? 'd' : 'o'}${onalti(e).slice(0, 32)}@balik.example.com`, password: onalti(p) };
 }
-async function iste(url, govde, jeton) {
+export async function iste(url, govde, jeton) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
   try {
     const y = await fetch(url, { method: govde ? 'POST' : 'GET', signal: c.signal, headers: { ...(govde && { 'Content-Type': 'application/json' }), ...(jeton && { Authorization: 'Bearer ' + jeton }) }, body: govde && JSON.stringify(govde) });
@@ -28,7 +30,7 @@ async function iste(url, govde, jeton) {
     return v;
   } finally { clearTimeout(t); }
 }
-const kimlikIste = (is, g) => iste(`${KIMLIK}${is}?key=${BULUT.anahtar}`, { ...g, returnSecureToken: true });
+export const kimlikIste = (is, g) => iste(`${KIMLIK}${is}?key=${BULUT.anahtar}`, { ...g, returnSecureToken: true });
 // kayıtlıysa girer, değilse açar. PIN tutmazsa hata.message 'PIN' olur
 async function oturumAc(ad, pin) {
   const g = await izler(ad, pin);
@@ -39,6 +41,22 @@ async function oturumAc(ad, pin) {
   }
   return { uid: y.localId, jeton: y.idToken, son: Date.now() + (Number(y.expiresIn) || 3600) * 1000 - 120000, ad, pin };
 }
+
+// ---------- kullanıcı adıyla giriş ----------
+export const YER = { veri: VERI, belge: BELGE, uye: YEREL ? 'uyedeneme' : 'uye', giris: YEREL ? 'girisdeneme' : 'giris', genel: '/genel/' + KOK, on: YEREL ? 'd' : '' };
+// e: kullanıcının giriş kodu (şifre sıfırlanınca yenilenir). Şifre olduğu gibi gitmez, izi gider
+export async function girisIzi(e, sifre) {
+  const k = await crypto.subtle.importKey('raw', yazi(e + '|' + sifre), 'PBKDF2', false, ['deriveBits']);
+  return { email: `${YEREL ? 'd' : 'o'}k${e}@balik.example.com`, password: onalti(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: yazi('balik-dostum|' + e), iterations: 200000 }, k, 192)) };
+}
+export async function jetonYenile(rt) {
+  const v = await iste('https://securetoken.googleapis.com/v1/token?key=' + BULUT.anahtar, { grant_type: 'refresh_token', refresh_token: rt });
+  return { uid: v.user_id, jeton: v.id_token, rt: v.refresh_token, son: Date.now() + (Number(v.expires_in) || 3600) * 1000 - 120000 };
+}
+const acikla = (e) => (/TOO_MANY/.test(e.message) ? 'Çok deneme oldu. Birkaç dakika bekleyip yeniden dene.' : /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT/.test(e.message) ? 'Şifre tutmadı.' : e.soz ? e.message : 'Sunucuya ulaşılamadı. İnternetini kontrol edip yeniden dene.');
+const soz = (m) => Object.assign(new Error(m), { soz: 1 });
+const uyeOku = (d) => { const f = d.fields ?? {}; return { k: oku(f.k), u: oku(f.u), ad: oku(f.ad), e: oku(f.e), a: f.a?.booleanValue === true, ilk: f.ilk?.stringValue ?? '' }; };
+const uyeDegis = (uid, alanlar, jeton) => iste(`${VERI}:commit`, { writes: [{ update: { name: `${BELGE}/${YER.uye}/${uid}`, fields: Object.fromEntries(Object.entries(alanlar).map(([k, v]) => [k, { stringValue: v }])) }, updateMask: { fieldPaths: Object.keys(alanlar) }, currentDocument: { exists: true } }] }, jeton);
 
 // ---------- belge biçimi ----------
 const sayi = (n) => ({ doubleValue: Number(n) || 0 }), metin = (s) => ({ stringValue: String(s ?? '').slice(0, 40) });
@@ -54,7 +72,23 @@ const izYaz = (id, v) => { try { localStorage.setItem(IZ(id), JSON.stringify(v))
 let oturum = null, calisiyor = null, yeniden = false, hal = acik ? 'bekle' : 'kapali', bekle = 0, zaman = 0;
 const dinleyen = new Set(), halYaz = (h) => { if (hal !== h) { hal = h; dinleyen.forEach((f) => f()); } };
 
+async function uyeOturumu(id) {
+  const u = kayit.uye;
+  if (oturum?.k === u.k && Date.now() < oturum.son) return oturum;
+  let o;
+  try { o = await jetonYenile(u.rt); } catch (e) { if (/TOKEN_EXPIRED|USER_|INVALID_REFRESH/.test(e.message)) { if (kayit.id === id) kayit.uyeYaz({ gecmez: 'cikis' }); throw new Error('CIKIS'); } throw e; }
+  let d = null;
+  try { d = uyeOku(await iste(`${VERI}/${YER.uye}/${o.uid}`, null, o.jeton)); } catch (e) { if (e.kod !== 404) throw e; }
+  if (kayit.id !== id) throw new Error('kişi değişti');
+  const gecmez = !d ? 'cikis' : d.a ? '' : 'kapali';
+  kayit.uyeYaz({ rt: o.rt, gecmez, ...(d && { u: d.u }) }, d?.ad);
+  if (gecmez) throw new Error(gecmez === 'cikis' ? 'CIKIS' : 'KAPALI');
+  oturum = { ...o, k: u.k };
+  const iz = izOku(id); if (iz.uid !== u.k) izYaz(id, { g: [], son: '', eski: '', uid: u.k });
+  return oturum;
+}
 async function oturumBul(id) {
+  if (kayit.uye) return uyeOturumu(id);
   if (oturum && oturum.ad === kayit.ad && oturum.pin === kayit.pin && Date.now() < oturum.son) return oturum;
   const iz = izOku(id);
   try { oturum = await oturumAc(kayit.ad, kayit.pin); } catch (e) {
@@ -72,9 +106,10 @@ async function oturumBul(id) {
 async function esitle() {
   const id = kayit.id;
   if (!acik || !id) return;
-  const o = await oturumBul(id), kisi = `/${KOK}/${o.uid}`, iz = izOku(id);
+  const o = await oturumBul(id), kisi = `/${KOK}/${o.k ?? o.uid}`, iz = izOku(id);
   const ayni = () => { if (kayit.id !== id) throw new Error('kişi değişti'); };
-  // 1) buluttakini al
+  // 1) buluttakini al. Bu sürümün tanımadığı tür atlandıysa sürüm değişince hepsi yeniden alınır
+  if (iz.atla && iz.atla !== SURUM.no) { iz.son = ''; iz.atla = 0; }
   if (!iz.eskiAlindi) {
     try { const d = await iste(VERI + kisi, null, o.jeton); ayni(); if (d.fields?.eski) kayit.eskiBirlestir(JSON.parse(oku(d.fields.eski))); } catch (e) { if (e.kod !== 404) throw e; }
     iz.eskiAlindi = 1;
@@ -87,6 +122,7 @@ async function esitle() {
     if (!l.length) break;
     const b = l.map(satir).filter(gecerli);
     if (!kayit.birlestir(b)) throw new Error('cihazda yer yok');
+    if (b.length < l.length) iz.atla = SURUM.no;
     iz.g = [...new Set([...iz.g, ...b.map((x) => x[0])])]; iz.son = l.at(-1).fields.s.timestampValue; iz.sonAd = l.at(-1).name;
     izYaz(id, iz);
     if (l.length < SAYFA) break;
@@ -110,8 +146,8 @@ function calis() {
   if (calisiyor) { yeniden = true; return; }
   clearTimeout(zaman); zaman = 0; halYaz('gidiyor');
   calisiyor = esitle().then(() => { bekle = 0; halYaz('tamam'); }, (e) => {
-    if (e.kod === 401) oturum = null;
-    halYaz(e.message === 'PIN' ? 'pin' : 'sirada');
+    if (e.kod === 401 || e.kod === 403) oturum = null; // 403: hesap durdurulmuş ya da sıfırlanmış olabilir, yeniden bakılır
+    halYaz({ PIN: 'pin', CIKIS: 'cikis', KAPALI: 'kapali' }[e.message] ?? 'sirada');
     bekle = Math.min(600, bekle ? bekle * 2 : 10); zaman = setTimeout(calis, bekle * 1000);
     if (YEREL) console.info('bulut:', e.message);
   }).finally(() => { calisiyor = null; dinleyen.forEach((f) => f()); if (yeniden) { yeniden = false; yakinda(); } });
@@ -121,7 +157,7 @@ const yakinda = () => { if (!yakin) yakin = setTimeout(() => { yakin = 0; calis(
 const sirada = () => { if (!kayit.id) return 0; const g = new Set(izOku(kayit.id).g); return kayit.hepsi().filter((b) => !g.has(b[0])).length; };
 
 if (acik) {
-  kayit.dinle(() => { if (kayit.var && (sirada() || izOku(kayit.id).pin !== kayit.pin || izOku(kayit.id).kisa !== kayit.kisa)) yakinda(); });
+  kayit.dinle(() => { if (kayit.var && !kayit.uye?.gecmez && (sirada() || izOku(kayit.id).kisa !== kayit.kisa)) yakinda(); });
   addEventListener('online', () => { bekle = 0; calis(); });
   addEventListener('visibilitychange', () => { if (document.hidden && sirada()) calis(); });
   setInterval(() => { if (!document.hidden && !zaman) calis(); }, 300000); // öbür cihazda tutulanlar
@@ -132,15 +168,59 @@ navigator.storage?.persist?.().catch(() => {});
 
 export const bulut = {
   acik, calis, dinle: (f) => dinleyen.add(f),
-  // giriş yapılırken: '' uygun ya da internet yok, 'pin' ad kayıtlı ama PIN başka
-  async bak(ad, pin) {
-    if (!acik) return '';
-    try { oturum = await oturumAc(ad, pin); return ''; } catch (e) { return e.message === 'PIN' ? 'pin' : ''; }
+  // kullanıcı adıyla giriş: { hata } ya da { k, u, ad, e, uid, rt, ilk } (ilk: kendi şifresini seçmesi gerekiyor)
+  async gir(u, sifre) {
+    if (!crypto.subtle) return { hata: 'Giriş yalnız güvenli (https) adreste çalışır.' };
+    try {
+      let g; try { g = await iste(`${VERI}/${YER.giris}/${encodeURIComponent(kullaniciKodu(u))}`); } catch (e) { throw e.kod === 404 ? soz('Bu kullanıcı adı yok. Yöneticiden adını iste.') : e; }
+      const y = await kimlikIste('signInWithPassword', await girisIzi(oku(g.fields.e), sifre));
+      let d; try { d = uyeOku(await iste(`${VERI}/${YER.uye}/${y.localId}`, null, y.idToken)); } catch (e) { throw e.kod === 404 ? soz('Bu hesap artık geçerli değil. Yöneticiye sor.') : e; }
+      if (!d.a) throw soz('Hesabın durdurulmuş. Yöneticiye sor.');
+      // şifresini seçmiş ama işareti silinememiş (bağlantı kopmuş): şimdi silinir
+      if (d.ilk && d.ilk !== sifre) await uyeDegis(y.localId, { ilk: '' }, y.idToken).catch(() => {});
+      return { k: d.k, u: d.u, ad: d.ad, e: d.e, uid: y.localId, rt: y.refreshToken, ilk: d.ilk === sifre };
+    } catch (e) { return { hata: acikla(e) }; }
   },
+  // kisi: gir() sonucu ya da kayit.uye. { hata } ya da { rt }
+  async sifreDegis(kisi, eskisi, yeni) {
+    try {
+      const y = await kimlikIste('signInWithPassword', await girisIzi(kisi.e, eskisi));
+      const n = await kimlikIste('update', { idToken: y.idToken, password: (await girisIzi(kisi.e, yeni)).password });
+      let jeton = n.idToken, rt = n.refreshToken;
+      if (!jeton) { const t = await kimlikIste('signInWithPassword', await girisIzi(kisi.e, yeni)); jeton = t.idToken; rt = t.refreshToken; }
+      await uyeDegis(kisi.uid, { ilk: '' }, jeton).catch(() => {});
+      oturum = null;
+      return { rt };
+    } catch (e) { return { hata: acikla(e) }; }
+  },
+  async adDegis(ad) {
+    try { const o = await uyeOturumu(kayit.id); await uyeDegis(o.uid, { ad }, o.jeton); kayit.uyeYaz({}, ad); return ''; } catch { return 'Değiştirilemedi: sunucuya ulaşılamadı.'; }
+  },
+  // eski ad + PIN kaydındaki balıklar etkin kullanıcıya eklenir. { hata } ya da { adet }
+  async eskiGetir(ad, pin) {
+    try {
+      const once = kayit.hepsi().length, id = kayit.id, y = await kimlikIste('signInWithPassword', await izler(ad, pin)), kisi = `${VERI}/${KOK}/${y.localId}`;
+      let son = null;
+      for (;;) {
+        const s = { from: [{ collectionId: 'av' }], orderBy: [{ field: { fieldPath: '__name__' }, direction: 'ASCENDING' }], limit: SAYFA, ...(son && { startAt: { before: false, values: [{ referenceValue: son }] } }) };
+        const l = (await iste(kisi + ':runQuery', { structuredQuery: s }, y.idToken)).filter((x) => x.document).map((x) => x.document);
+        if (kayit.id !== id) throw new Error('kişi değişti');
+        if (!kayit.birlestir(l.map(satir).filter(gecerli))) throw soz('Bu cihazda kayıt yeri dolu.');
+        if (l.length < SAYFA) break;
+        son = l.at(-1).name;
+      }
+      try { const d = await iste(kisi, null, y.idToken); if (d.fields?.eski) kayit.eskiBirlestir(JSON.parse(oku(d.fields.eski))); } catch (e) { if (e.kod !== 404) throw e; }
+      calis();
+      return { adet: kayit.hepsi().length - once };
+    } catch (e) { return { hata: /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT/.test(e.message) ? 'Bu ad ve PIN’le bulutta kayıt yok.' : acikla(e) }; }
+  },
+  // eski kayıtlılar da kullanıcı adıyla mı girsin? undefined: öğrenilemedi
+  async zorunlu() { try { return (await iste(VERI + YER.genel)).fields?.z?.booleanValue === true; } catch (e) { return e.kod === 404 ? false : undefined; } },
   get durum() {
     if (!acik) return 'Yalnız bu cihazda saklanıyor';
     if (!kayit.var) return '';
     const n = sirada();
+    if (kayit.uye?.gecmez) return kayit.uye.gecmez === 'kapali' ? 'Buluta gidemiyor: hesabın durdurulmuş' : 'Buluta gidemiyor: şifren değişmiş, yeniden giriş yap';
     if (hal === 'pin') return 'Buluta gidemiyor: PIN’in buluttakiyle aynı değil';
     return n ? `${n} balık buluta gitmek için sırada` : hal === 'tamam' ? 'Bulutta saklı ✓' : hal === 'gidiyor' ? 'Buluta bakılıyor…' : 'Buluta ulaşılamadı, yeniden denenecek';
   },

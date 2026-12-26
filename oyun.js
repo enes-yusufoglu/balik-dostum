@@ -1889,7 +1889,7 @@ if (devam) {
   yemleme.geriYukle(devam.hak, devam.kucuk); if (!devam.kayit) kayit.oturumDevral(s(devam.adet, 0, 9999), s(devam.toplam, 0, 9999));
   konum.x = s(devam.x, -2.6, 2.6); konum.z = s(devam.z, BAS, KIC); bakis.yaw = s(devam.yaw, -1000, 1000);
   if (devam.tekne) { tekneOynat(s(devam.tekne[0], -200, 200) - balik.tekne.x, s(devam.tekne[1], -200, 200) - balik.tekne.z, s(devam.tekne[2], -99, 99) - balik.tekne.h); demirli = devam.demirli !== false; }
-  if (devam.bindi) { oda.kapat(); oda.bin({ sessiz: true, konumKoru: true }); } else if (devam.tek) oda.kapat();
+  if (devam.bindi) { oda.kapat(); oda.bin({ sessiz: true, konumKoru: true }); } else if (devam.tek && oda.girisTamam) oda.kapat();
 }
 const samandiraYer = V(), altYer = V();
 const yakin = (p) => p.z > BAS - 0.3 && p.z < KIC + 0.3 && Math.abs(p.x) < genislik(sinirZ(p.z)) + 0.3;

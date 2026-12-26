@@ -11,10 +11,10 @@ import { konusKur } from './konus.js';
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
 import { simge, cizim } from './simge.js';
-import { kayit, adHatasi, pinHatasi } from './kayit.js';
-import { bulut } from './bulut.js';
+import { kayit } from './kayit.js';
 import { avKaydiAc } from './avkaydi.js';
-import { listeKur } from './yonetim.js';
+import { yonetimKur } from './yonetim.js';
+import { girisKur } from './giris.js';
 import { sohbetKur, durumTemiz, durumAdi, durumRengi } from './sohbet.js';
 
 const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk' };
@@ -93,7 +93,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   #oda .oyuncu{min-height:40px;padding:2px 4px 2px 10px;border-radius:12px;background:rgba(255,255,255,.055)}
   #oda .oyuncu button{padding:8px;color:#8df0ab} #oda .oyuncu button.sus{color:#ff8a80}
   #oda .canli{display:flex;align-items:center;gap:10px;line-height:1.35} #oda .canli .sim{font-size:26px;margin:-6px 0} #oda .canli b{display:block;font-size:16px} #oda .canli small{display:block;color:#a9c6d3}
-  #oda #girPin{-webkit-text-security:disc} #oda .kisi{padding:8px 8px 8px 12px;border-radius:12px;background:rgba(255,255,255,.07)} #oda .kisi b,#oda .kisi small{display:block} #oda .kisi small,#oda .aciklama{color:#a9c6d3} #oda .aciklama{font-size:12.5px;line-height:1.4}
+  #oda .baslik b,#oda .baslik small{display:block} #oda .baslik b{font-size:19px} #oda .baslik small{color:#a9c6d3;line-height:1.4;margin-top:4px} #oda.icerde.form{grid-template-columns:minmax(0,420px)} #oda.icerde.form .kutu{display:flex;align-items:stretch} #oda .kisi{padding:8px 8px 8px 12px;border-radius:12px;background:rgba(255,255,255,.07)} #oda .kisi b,#oda .kisi small{display:block} #oda .kisi small,#oda .aciklama{color:#a9c6d3} #oda .aciklama{font-size:12.5px;line-height:1.4}
   #oda .nokta{display:inline-block;width:9px;height:9px;border-radius:50%;background:#59d98e;margin-right:6px}
   #oda .nokta.yok{background:#e0a03a}
   #oda .oyuncu i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
@@ -127,57 +127,23 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   }
   const adim = () => kayit.kisa || localStorage.getItem('balik-ad') || 'Balıkçı'; // tekneye yalnız kısa ad gider
   kayit.dinle(() => { if (ben && ben.ad !== adim()) { ben.ad = adim(); duyur(); degisti(); } });
-  // ad soyad ve PIN: bu cihazda bir kez sorulur
-  const taslak = { ad: '', pin: '' };
-  let kayitHata = '', bakiliyor = false;
-  const uyelik = listeKur({ oda: KOK, yayinla: (v, no) => ag.kayit('liste', v, no), bagli: () => ag.bagliHatlar, bildir });
-  const listeHatasi = (ad) => (uyelik.adVar(ad) ? 'Ad ya da PIN tutmadı. Listede yazdığı gibi gir.' : 'Bu isim listede yok. Yöneticiden adını eklemesini iste.');
-  // liste zorunluysa cihazdaki kişi de listede olmalı
-  async function listeyeBak() {
-    if (!kayit.var) return true;
-    if (uyelik.onayli()) return true;
-    const o = await uyelik.bul(kayit.ad, kayit.pin);
-    if (o) { kayit.onayla(o); return true; }
-    if (!uyelik.zorunlu) return true;
-    taslak.ad = kayit.ad; taslak.pin = ''; kayitHata = listeHatasi(kayit.ad); kayit.cik();
-    return false;
-  }
-  async function kayitOl() {
-    if (bakiliyor) return false;
-    if (kayit.var) { bakiliyor = true; const t = await listeyeBak(); bakiliyor = false; if (!t) giris(); return t; }
-    const { ad, pin } = taslak;
-    kayitHata = adHatasi(ad) || pinHatasi(pin);
-    if (!kayitHata) {
-      bakiliyor = true; const o = await uyelik.bul(ad, pin), b = !o && uyelik.zorunlu ? '' : await bulut.bak(ad, pin); bakiliyor = false;
-      kayitHata = !o && uyelik.zorunlu ? listeHatasi(ad) : b && !o ? 'Bu isim kayıtlı ama PIN tutmadı. Kendi adınsa eski PIN’ini yaz.' : kayit.gir(ad, pin, o);
-      if (!kayitHata) bulut.calis();
-    }
-    if (!kayitHata) taslak.ad = taslak.pin = '';
-    giris();
-    if (kayitHata) kutu.querySelector(/PIN/.test(kayitHata) ? '#girPin' : '#girAd')?.focus();
-    return !kayitHata;
-  }
-  function kayitAlani() {
-    if (kayit.var) {
-      const o = kayit.ozet();
-      return [el('div', { className: 'sira kisi' }, el('span', {}, el('b', { textContent: kayit.ad }), el('small', { textContent: `${o.adet} balık · ${o.kg.toFixed(1)} kg · ${o.puan} puan` })), dugme('Balıklarım', () => avKaydiAc(), 'ikinci'))];
-    }
-    const ad = el('input', { id: 'girAd', placeholder: 'Adın Soyadın', maxLength: 40, autocomplete: 'name', value: taslak.ad, oninput: () => { taslak.ad = ad.value; } });
-    const pin = el('input', { id: 'girPin', placeholder: '4 haneli PIN', maxLength: 4, inputMode: 'numeric', autocomplete: 'off', value: taslak.pin, oninput: () => { taslak.pin = pin.value = pin.value.replace(/\D/g, ''); } });
-    ad.onkeydown = (e) => { if (e.key === 'Enter') pin.focus(); };
-    pin.onkeydown = (e) => { if (e.key === 'Enter') kayitOl().then((t) => t && bin()); };
-    return [ad, pin, el('div', { className: 'uyari', textContent: kayitHata, hidden: !kayitHata }), el('small', { className: 'aciklama', textContent: (bulut.acik ? 'Avın hem bu cihazda hem bulutta saklanır; başka cihazda aynı ad ve PIN’le geri gelir. ' : 'Adın ve avın bu cihazda saklanır, bir daha sorulmaz. ') + 'Teknede yalnız "Enes Y." gibi kısa adın görünür. Banka PIN’ini yazma.', hidden: uyelik.zorunlu }), el('small', { className: 'aciklama', textContent: 'Adını ve PIN’ini teknenin yöneticisi verir. Bu cihazda bir kez yazman yeter.', hidden: !uyelik.zorunlu })];
-  }
+  const girisi = girisKur({ el, dugme, ciz: () => { if (!perde.hidden) giris(); }, kapat: () => { if (ben) perde.hidden = true; else giris(); }, bildir });
+  girisi.balik = () => avKaydiAc(); girisi.bin = () => bin();
+  const uyelik = yonetimKur({ bildir, degisti: () => girisi.zorunluBak() });
   function giris() {
     canliYaz();
-    perde.classList.remove('icerde');
-    kutu.replaceChildren(
-      canli, ...kayitAlani(),
-      dugme(bekleyen ? 'Biniliyor…' : 'Tekneye bin', async () => { if (await kayitOl()) bin(); }, 'buyuk', bekleyen),
-      el('div', { className: 'ikili' }, dugme('Tek başıma oyna', async () => { if (!await kayitOl()) return; bekleyen = false; perde.hidden = true; }, 'ikinci'), dugme('Ayarlar', () => ayarlarAc(), 'ikinci')),
+    const s = girisi.sayfa(), odakli = document.activeElement?.id;
+    if (!s && ben) return teknede();
+    perde.classList.toggle('icerde', !!ben); perde.classList.toggle('form', !!s);
+    if (s) kutu.replaceChildren(...s);
+    else kutu.replaceChildren(
+      canli, ...girisi.alan(),
+      dugme(bekleyen ? 'Biniliyor…' : girisi.mesgul ? 'Bakılıyor…' : 'Tekneye bin', () => girisi.iste(() => bin()), 'buyuk', bekleyen || girisi.mesgul),
+      el('div', { className: 'ikili' }, dugme('Tek başıma oyna', () => girisi.iste(() => { bekleyen = false; perde.hidden = true; }), 'ikinci', girisi.mesgul), dugme('Ayarlar', () => ayarlarAc(), 'ikinci')),
       konus.izinSatiri, ekle,
       el('small', { className: 'ipucu', textContent: 'Tekne hep açık: istediğin zaman biner, inersin.' }),
     );
+    const ilk = kutu.querySelector('#' + (odakli || 'yok')) ?? (s && kutu.querySelector('input')); if (ilk && !document.body.classList.contains('dokun')) ilk.focus();
   }
   // kişinin ses düzeyi: bu bilgisayarda hatırlanır
   function kisiSatiri(k) {
@@ -191,6 +157,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     return s;
   }
   function teknede() {
+    if (girisi.sayfa()) return giris();
+    perde.classList.remove('form');
     const a = ayarlar(), s = secenekler();
     const secimler = Object.keys(AYAR_AD).map((k) => {
       const sec = el('select', { onchange: () => { uygula({ ...ayarlar(), [k]: k === 'mera' ? sec.value : Number(sec.value) }); yay(); } },
@@ -245,7 +213,6 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function geldi(konu, v, no, kalici) {
     if (konu.startsWith('u/')) return kayitGeldi(konu.slice(2), v, no, kalici);
     if (konu === 'ayar') return ayarGeldi(v, no);
-    if (konu === 'liste') return void uyelik.geldi(v, no);
     if (!ben || !v || v.id === kimlik) return;
     const u = uyeler.get(v.id);
     if (!u || u.kayit.n !== v.n) return;
@@ -341,17 +308,13 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     clearTimeout(binT); uyari = '';
     if (!hazir()) { bekleyen = true; if (!perde.hidden) giris(); binT = setTimeout(() => { if (bekleyen) bin({ sessiz, konumKoru }); }, 300); return; }
     bekleyen = false;
-    if (uyelik.zorunlu && !uyelik.onayli()) { // liste sonradan geldiyse ya da kişi listeden çıktıysa
-      bekleyen = true;
-      listeyeBak().then((t) => { if (!bekleyen) return; bekleyen = false; if (t && uyelik.onayli()) bin({ sessiz, konumKoru }); else { giris(); perde.hidden = false; document.exitPointerLock?.(); } });
-      return;
-    }
+    if (!girisi.gecer()) { perde.hidden = false; document.exitPointerLock?.(); return giris(); } // hesap yok, durdurulmuş ya da artık kullanıcı adı isteniyor
     if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
     const yer = bosYer();
     ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, dr: durumum, pk: sohbet.anahtar };
     if (odaAyari) odaAyariUygula(); else yay();
     if (!konumKoru) otur(YERLER[yer]);
-    ag.abone(['u/+', 'ayar', 'liste', 'o', 'd', 'm/' + kimlik]);
+    ag.abone(['u/+', 'ayar', 'o', 'd', 'm/' + kimlik]);
     duyur(); setTimeout(duyur, 1500);
     perde.hidden = true; liste.hidden = false; sonDurum = 0;
     if (!sessiz) bildir(digerleri().length ? `Tekneye bindin. Teknede ${hepsi().length} kişi var, rastgele!` : 'Tekneye bindin. Arkadaşların gelince burada görünür, rastgele!', 3);
@@ -361,7 +324,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function in_(devir) {
     if (!ben) return;
     if (!devir) { yolla('o', { y: { ne: 'cik' } }); ag.kayit('u/' + kimlik, null); }
-    ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar', 'liste']); liste.hidden = true; giris();
+    ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar']); liste.hidden = true; giris();
   }
   // sayfa kapanırken yenileme mi, gerçekten çıkış mı bilinmez: kayıt "yenileniyor" bırakılır, 15 sn'de dönmezse inmiş sayılır
   addEventListener('pagehide', () => { if (yenileniyor) return; if (ben) { ben.yenile = 2; duyur(); } yenileniyor = true; ag.kapat(); });
@@ -488,7 +451,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     }
   }
 
-  ag.abone(['u/+', 'ayar', 'liste']);
+  ag.abone(['u/+', 'ayar']);
   ag.baslat().catch(() => { koptu = true; uyari = 'Bağlantı kitaplığı yüklenemedi. İnterneti kontrol edip sayfayı yenile.'; giris(); });
   giris();
   kutu.querySelector('#girAd')?.focus();
@@ -499,7 +462,9 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     // yem atma, torba, demir, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
     olay: (y) => yolla('o', { y }),
     mikrofon: () => konus.mikDegistir(), sohbet, uyelik,
-    girisAc() { perde.hidden = false; giris(); }, siram,
+    girisAc() { girisi.unut(); perde.hidden = false; giris(); }, siram,
+    formAc(f) { document.exitPointerLock?.(); perde.hidden = false; girisi.ac(f); }, // 'sifre', 'getir', 'giris'
+    get girisTamam() { return girisi.gecer(); },
     kapat() { perde.hidden = true; },
     get acik() { return !!ben; },
     get yonetir() { return yonetir(); },

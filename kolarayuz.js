@@ -45,11 +45,11 @@ export const arayuzAcik = () => !!pencere();
 function klavyeKapat() { if (tus) hedef?.dispatchEvent(new Event('change', { bubbles: true })); if (tus) donus = hedef; tus?.remove(); tus = null; }
 export function klavyeAc(kutu) {
   hedef = kutu;
-  const sayi = kutu.inputMode === 'numeric', tuslar = sayi ? RAKAM : HARF, sutun = sayi ? 5 : 8;
+  const sayi = kutu.inputMode === 'numeric', adi = kutu.maxLength === 12, tuslar = sayi ? RAKAM : adi ? [...HARF, ...RAKAM] : HARF, gizli = kutu.type === 'password', sutun = sayi ? 5 : 8;
   tus = document.createElement('div'); tus.id = 'kolTus';
   tus.style.gridTemplateColumns = `repeat(${sutun}, 46px)`; tus.dataset.sutun = sutun;
-  const yazi = document.createElement('b'); yazi.textContent = kutu.value;
-  const yaz = (v) => { kutu.value = v.slice(0, kutu.maxLength > 0 ? kutu.maxLength : 40); yazi.textContent = kutu.value; kutu.dispatchEvent(new Event('input', { bubbles: true })); };
+  const yazi = document.createElement('b'); const goster = () => { yazi.textContent = gizli ? '•'.repeat(kutu.value.length) : kutu.value; }; goster();
+  const yaz = (v) => { kutu.value = v.slice(0, kutu.maxLength > 0 ? kutu.maxLength : 40); goster(); kutu.dispatchEvent(new Event('input', { bubbles: true })); };
   const dugme = (ad, is, sinif = '') => { const b = document.createElement('button'); b.textContent = ad; b.className = sinif; b.onclick = is; return b; };
   tus.append(yazi, ...tuslar.map((h) => dugme(h, () => yaz(kutu.value + (!sayi && kutu.value && !/\s$/.test(kutu.value) ? h.toLocaleLowerCase('tr') : h)))),
     ...(sayi ? [] : [dugme('Boşluk', () => { if (/\S$/.test(kutu.value)) yaz(kutu.value + ' '); }, 'genis')]),
@@ -111,7 +111,7 @@ export function kolArayuz(g, dt, bagli) {
   }
   if (tus) { if (g.yemle) tus.sil(); if (g.dumen || g.menu) klavyeKapat(); }
   else if (g.dumen || g.menu) { // ○ / △: geri dön
-    const geri = [...p.querySelectorAll('button')].find((b) => /Ava dön|Tek başıma|^Kapat/.test(b.textContent));
+    const geri = [...p.querySelectorAll('button')].find((b) => /Ava dön|^Vazgeç|Tek başıma|^Kapat/.test(b.textContent));
     geri?.click();
   }
   Object.assign(g, SIFIR, { git: [0, 0] });

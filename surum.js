@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":108,"ad":"26 Aralık · 108","notlar":["Tuttuğun balıklar artık bulutta da saklanıyor: başka cihazda aynı ad ve PIN'le geri gelir","Güncelleme zorlamaz: ekranda küçük bir hatırlatma çıkar, istediğin zaman basarsın"]};
+export const SURUM = {"no":109,"ad":"26 Aralık · 109","notlar":["Artık herkesin kullanıcı adı ve 6 haneli kendi şifresi var; adını ve ilk şifreni yönetici verir","Ayarlar'a Profil geldi: adını ve şifreni değiştir, eski kaydını getir","Eski balıkların kaybolmaz, ilk girişte hesabına eklenir"]};
