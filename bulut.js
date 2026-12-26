@@ -108,6 +108,7 @@ async function oturumBul(id) {
   izYaz(id, { ...(iz.uid === oturum.uid ? iz : { g: [], son: '', eski: '' }), uid: oturum.uid, pin: oturum.pin, ad: adAnahtari(oturum.ad) });
   return oturum;
 }
+const buAcilis = new Set();
 async function esitle() {
   const id = kayit.id;
   if (!acik || !id) return;
@@ -115,9 +116,9 @@ async function esitle() {
   const ayni = () => { if (kayit.id !== id) throw new Error('kişi değişti'); };
   // 1) buluttakini al. Bu sürümün tanımadığı tür atlandıysa sürüm değişince hepsi yeniden alınır
   if (iz.atla && iz.atla !== SURUM.no) { iz.son = ''; iz.atla = 0; }
-  if (!iz.eskiAlindi) {
+  if (!iz.eskiAlindi || !buAcilis.has(id)) { // her açılışta bir kez: görünüş başka cihazda değişmiş olabilir
     try { const d = await iste(VERI + kisi, null, o.jeton); ayni(); if (d.fields?.eski) kayit.eskiBirlestir(JSON.parse(oku(d.fields.eski))); } catch (e) { if (e.kod !== 404) throw e; }
-    iz.eskiAlindi = 1;
+    iz.eskiAlindi = 1; buAcilis.add(id);
   }
   for (;;) {
     const s = { from: [{ collectionId: 'av' }], orderBy: [{ field: { fieldPath: 's' }, direction: 'ASCENDING' }, { field: { fieldPath: '__name__' }, direction: 'ASCENDING' }], limit: SAYFA };
@@ -162,7 +163,7 @@ const yakinda = () => { if (!yakin) yakin = setTimeout(() => { yakin = 0; calis(
 const sirada = () => { if (!kayit.id) return 0; const g = new Set(izOku(kayit.id).g); return kayit.hepsi().filter((b) => !g.has(b[0])).length; };
 
 if (acik) {
-  kayit.dinle(() => { if (kayit.var && !kayit.uye?.gecmez && (sirada() || izOku(kayit.id).kisa !== kayit.kisa)) yakinda(); });
+  kayit.dinle(() => { if (kayit.var && !kayit.uye?.gecmez && (sirada() || izOku(kayit.id).kisa !== kayit.kisa || (kayit.eski.gor && izOku(kayit.id).eski !== JSON.stringify(kayit.eski)))) yakinda(); });
   addEventListener('online', () => { bekle = 0; calis(); });
   addEventListener('visibilitychange', () => { if (document.hidden ? sirada() : zaman) { bekle = 0; calis(); } }); // oyuna dönünce uzun beklemeden yeniden bakılır
   setInterval(() => { if (!document.hidden && !zaman) calis(); }, 300000); // öbür cihazda tutulanlar

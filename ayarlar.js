@@ -8,6 +8,8 @@ import { kayit, adHatasi, adDuzelt } from './kayit.js';
 import { bulut } from './bulut.js';
 import { yukleme } from './pwa.js';
 import { avKaydiAc } from './avkaydi.js';
+import { karakterSatirlari, onizleme } from './karakter.js';
+import { gorunum as kilik } from './gorunum.js';
 import { SATIRLAR, GORUNUM, gorunum as skorGorunum, gorunumSec, satirAcik, satirSec, skorYerlestir } from './skor.js';
 
 const yuzde = (v) => '%' + Math.round(v * 100);
@@ -31,6 +33,7 @@ export function ayarlarKur(o) {
       ...(okunmayan() ? [is(`${okunmayan()} okunmamış güncelleme`, () => 'Hepsini okudum', hepsiOkundu, 'Okuduğunun üstüne dokun (kolda X): işareti kalkar. En yenisi üstte.')] : []),
       ...GECMIS.map((g) => ({ ad: String(g.no), tur: 'gunc', g, not: okundu(g.no) ? 'Okudun.' : 'Okuyunca üstüne dokun (kolda X, klavyede Enter): işareti kalkar.' })),
     ],
+    Karakterim: () => karakterSatirlari(() => onizle.goster()),
     'Görüntü': () => [
       sec('Grafik kalitesi', SEVIYELER.slice(1).map((s, i) => [i + 1, s.ad]), () => (grafik.ozelMi ? 0 : grafik.seviye), (n) => o.kaliteSec(n), 2,
         `${grafik.ozelMi ? `Özel (temel: ${SEVIYELER[grafik.seviye].ad}). ` : ''}Seçince aşağıdaki ayrıntılar o seviyeye döner. Kol, misina ve balık her seviyede aynıdır. Ekran kartın: ${grafik.gpu || 'bilinmiyor'}.`),
@@ -145,6 +148,9 @@ export function ayarlarKur(o) {
 #ayarlar{color-scheme:dark;position:fixed;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;background:rgba(4,16,26,.62);color:#eef6fa;font:14px system-ui;text-shadow:none}
 #ayarlar[hidden]{display:none}
 #ayarlar .pen{display:grid;grid-template:auto 1fr auto auto/176px 1fr;width:min(880px,95vw);height:min(640px,94vh);background:linear-gradient(165deg,#113449,#081c2a);border:1px solid rgba(150,205,228,.2);border-radius:20px;overflow:hidden;box-shadow:0 18px 60px #000a}
+#ayarlar .onizle{display:none;position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2b6a86,#0d2a3b 75%)}#ayarlar .onizle canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#ayarlar .pen.krk{grid-template-columns:176px minmax(0,1fr) 270px;width:min(1080px,95vw)}#ayarlar .pen.krk .onizle{display:block;grid-column:3;grid-row:2}#ayarlar .pen.krk .not,#ayarlar .pen.krk footer{grid-column:2/-1}
+#ayarlar .grup.cok{flex-wrap:wrap}#ayarlar .grup.cok button{flex:1 0 auto;min-width:22%}#ayarlar .grup.renk{flex-wrap:wrap;gap:7px}#ayarlar .grup.renk button{flex:none;width:28px;height:28px;padding:0;border-radius:50%;border:2px solid #ffffff30}#ayarlar .grup.renk button.on{border-color:#ffd166;box-shadow:0 0 0 2px #ffd166}
 #ayarlar header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid #ffffff18}
 #ayarlar header b{font-size:19px}
 #ayarlar button{font:600 13.5px system-ui;border:0;border-radius:9px;padding:8px 12px;background:#24465a;color:#eef6fa;cursor:pointer}
@@ -175,8 +181,8 @@ export function ayarlarKur(o) {
 #ayarlar footer .kapat{background:#ffd166;color:#10222c}
 #ayarlar .ipucu{margin-right:auto;align-self:center;font-size:12px;opacity:.65}
 body.dokun #ayarlar .ipucu{display:none}
-@media (max-width:640px){#ayarlar .pen{grid-template:auto auto 1fr auto auto/1fr;height:94vh;height:94dvh}#ayarlar nav{grid-row:2;flex-direction:row;padding:7px;overflow-x:auto}#ayarlar nav button{white-space:nowrap;padding:8px 11px}#ayarlar .liste{padding:6px}#ayarlar .sat{grid-template-columns:1fr;gap:3px;min-height:0;padding:6px 10px;font-size:13px}#ayarlar .grup button{padding:9px 4px}#ayarlar .ipucu{display:none}#ayarlar header{padding:9px 14px}}
-@media (max-height:480px) and (min-width:641px){#ayarlar{font-size:13px}#ayarlar .pen{width:96vw;height:96vh;height:96dvh;grid-template:1fr auto/128px minmax(0,1fr) auto}#ayarlar header,#ayarlar .ipucu{display:none}#ayarlar nav{grid-row:1/3;padding:8px 6px;gap:3px}#ayarlar nav button{padding:9px 10px;font-size:13px}#ayarlar .liste{grid-column:2/4;padding:6px 10px}#ayarlar .sat{min-height:42px;padding:3px 8px}#ayarlar .not{grid-column:2;min-height:0;padding:6px 12px;font-size:11.5px;line-height:1.3;display:flex;align-items:center}#ayarlar footer{grid-column:3;padding:6px 10px}#ayarlar footer button{padding:8px 10px;font-size:12.5px}}
+@media (max-width:640px){#ayarlar .pen.krk{grid-template:auto auto 32vh 1fr auto auto/1fr!important}#ayarlar .pen.krk .onizle{grid-column:1!important;grid-row:3!important}#ayarlar .pen.krk .not,#ayarlar .pen.krk footer{grid-column:1!important}#ayarlar .pen{grid-template:auto auto 1fr auto auto/1fr;height:94vh;height:94dvh}#ayarlar nav{grid-row:2;flex-direction:row;padding:7px;overflow-x:auto}#ayarlar nav button{white-space:nowrap;padding:8px 11px}#ayarlar .liste{padding:6px}#ayarlar .sat{grid-template-columns:1fr;gap:3px;min-height:0;padding:6px 10px;font-size:13px}#ayarlar .grup button{padding:9px 4px}#ayarlar .ipucu{display:none}#ayarlar header{padding:9px 14px}}
+@media (max-height:480px) and (min-width:641px){#ayarlar .pen.krk{grid-template-columns:128px minmax(0,1fr) 190px!important}#ayarlar .pen.krk .onizle{grid-row:1!important}#ayarlar .pen.krk .liste{grid-column:2!important}#ayarlar .pen.krk .not,#ayarlar .pen.krk footer{grid-column:auto!important}#ayarlar{font-size:13px}#ayarlar .pen{width:96vw;height:96vh;height:96dvh;grid-template:1fr auto/128px minmax(0,1fr) auto}#ayarlar header,#ayarlar .ipucu{display:none}#ayarlar nav{grid-row:1/3;padding:8px 6px;gap:3px}#ayarlar nav button{padding:9px 10px;font-size:13px}#ayarlar .liste{grid-column:2/4;padding:6px 10px}#ayarlar .sat{min-height:42px;padding:3px 8px}#ayarlar .not{grid-column:2;min-height:0;padding:6px 12px;font-size:11.5px;line-height:1.3;display:flex;align-items:center}#ayarlar footer{grid-column:3;padding:6px 10px}#ayarlar footer button{padding:8px 10px;font-size:12.5px}}
 `;
   document.head.append(stil);
   const gor = document.createElement('style'); document.head.append(gor);
@@ -188,10 +194,11 @@ body.dokun #ayarlar .ipucu{display:none}
   }
   gorunum();
   const el = (e, oz = {}, ...c) => { const n = Object.assign(document.createElement(e), oz); n.append(...c); return n; };
-  const kok = el('div', { id: 'ayarlar', hidden: true }), nav = el('nav'), liste = el('div', { className: 'liste' }), not = el('div', { className: 'not' });
+  const kok = el('div', { id: 'ayarlar', hidden: true }), nav = el('nav'), liste = el('div', { className: 'liste' }), not = el('div', { className: 'not' }), oniz = el('div', { className: 'onizle' }), onizle = onizleme(oniz);
+  kilik.dinle(() => { if (acikMi && bolum === 'Karakterim') { onizle.goster(); ciz(); } });
   const kapat = el('button', { className: 'kapat', textContent: document.body.classList.contains('dokun') || matchMedia('(pointer: coarse)').matches ? 'Kapat' : 'Kapat (○ / Esc)', onclick: () => ac(false) });
   const sifir = el('button', { textContent: 'Varsayılana dön', onclick: () => { for (const s of BOLUM[bolum]()) if (s.vars !== undefined && s.al() !== s.vars) s.ver(s.vars); if (bolum === 'Görüntü') o.kaliteSec(2); ciz(); } });
-  kok.append(el('div', { className: 'pen' }, el('header', {}, el('b', { textContent: 'Ayarlar' })), nav, liste, not, el('footer', {}, el('span', { className: 'ipucu', textContent: 'L1 R1 / Q E: bölüm · yön tuşları: gez, değiştir' }), sifir, kapat)));
+  kok.append(el('div', { className: 'pen' }, el('header', {}, el('b', { textContent: 'Ayarlar' })), nav, liste, oniz, not, el('footer', {}, el('span', { className: 'ipucu', textContent: 'L1 R1 / Q E: bölüm · yön tuşları: gez, değiştir' }), sifir, kapat)));
   document.body.append(kok);
   for (const olay of ['keydown', 'keyup']) kok.addEventListener(olay, (e) => { if (e.target.type === 'text') e.stopPropagation(); });
 
@@ -216,7 +223,7 @@ body.dokun #ayarlar .ipucu{display:none}
       const r = el('input', { type: 'range', min: s.enaz, max: s.encok, step: s.adim, value: v, tabIndex: -1, oninput: () => { ver(s, +r.value); cikti.textContent = s.goster(+r.value); }, onpointerup: () => r.blur() });
       return [r, cikti];
     }
-    if (s.tur === 'sec' && s.liste) return [el('div', { className: 'grup' }, ...s.liste.map(([v, ad]) => el('button', { textContent: ad, tabIndex: -1, className: v === s.al() ? 'on' : '', onclick: () => { s.ver(v); S.secim(); sira = i; ciz(); } })))];
+    if (s.tur === 'sec' && s.liste) return [el('div', { className: 'grup' + (s.renk ? ' renk' : s.liste.length > 5 ? ' cok' : '') }, ...s.liste.map(([v, ad], j) => el('button', { ...(s.renk ? { title: ad, ariaLabel: ad, style: `background:#${s.renk[j].toString(16).padStart(6, '0')}` } : { textContent: ad }), tabIndex: -1, className: v === s.al() ? 'on' : '', onclick: () => { s.ver(v); S.secim(); sira = i; ciz(); } })))];
     if (s.tur === 'sec') return [el('button', { textContent: '‹', onclick: () => { sira = i; degistir(i, -1); } }), el('span', { textContent: s.al(), style: 'flex:1;text-align:center' }), el('button', { textContent: '›', onclick: () => { sira = i; degistir(i, 1); } })];
     if (s.tur === 'is') return [el('button', { textContent: s.yazi(), tabIndex: -1, onclick: () => { sira = i; s.yap(); if (acikMi) ciz(); } })];
     if (s.tur === 'bilgi') return [el('b', { textContent: s.al() })];
@@ -240,11 +247,12 @@ body.dokun #ayarlar .ipucu{display:none}
     liste.scrollTop = y; notYaz();
   }
   const olcMu = () => (acikMi && bolum === 'Mikrofon' && mik().istek && mik().izin === 'granted' ? 'ses' : false);
-  function gec(a) { bolum = a; sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
+  function karakterMi() { const k = acikMi && bolum === 'Karakterim'; kok.firstChild.classList.toggle('krk', k); sifir.hidden = k; if (k) onizle.goster(); else onizle.kapat(); }
+  function gec(a) { bolum = a; karakterMi(); sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
   function ac(v) {
     if (v === acikMi) return;
     acikMi = v; kok.hidden = !v;
-    if (v) { document.exitPointerLock?.(); if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } gec(bolum); } else { document.activeElement?.blur(); mik().sina(false); o.kapandi(); }
+    if (v) { document.exitPointerLock?.(); if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } gec(bolum); } else { document.activeElement?.blur(); mik().sina(false); karakterMi(); o.kapandi(); }
   }
   // kol ve klavye; g: oyun.js girdisi
   function gir(g, dt, klavye, yatayTut) {

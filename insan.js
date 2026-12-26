@@ -37,16 +37,45 @@ export const oyuncuTipi = (yer, renk) => { const k = OYUNCU[yer % OYUNCU.length]
 
 const giysiMalz = (renk, puruz = 0.8) => new THREE.MeshStandardMaterial({ color: renk, roughness: puruz });
 // gövde ağının bir parçasını kopyalayıp dışa şişirir: yelek ve tulum göğsü bedene tam oturur
-function kabuk(kaynakAg, malz, pay, kal) {
-  const geo = kaynakAg.geometry.clone(), k = geo.attributes.position, ix = geo.index, yeni = [], v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], o = new THREE.Vector3();
-  for (let i = 0; i < ix.count; i += 3) {
-    o.set(0, 0, 0); for (let j = 0; j < 3; j++) o.add(v[j].fromBufferAttribute(k, ix.getX(i + j)));
-    o.divideScalar(3); if (kal(o)) yeni.push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2));
+// gövdenin kesilmiş parçalarını şişirip kumaş yapar; her parça bir düzlem listesi. pay: yana şişme, on: öne arkaya şişme
+function kabuk(kaynakAg, malz, pay, parcalar, on = pay) {
+  const g = new THREE.Group(); malz.side = THREE.DoubleSide;
+  for (const d of parcalar) { const geo = d.reduce(dilim, kaynakAg.geometry); if (geo.attributes.position.count) g.add(new THREE.Mesh((geo === kaynakAg.geometry ? geo.clone() : geo).scale(pay, 1, on), malz)); }
+  return g;
+}
+const alti = (y) => [0, -1, 0, y], ustu = (y) => [0, 1, 0, -y], arasi = (a, b) => [[1, 0, 0, -a], [-1, 0, 0, b]], ikiYan = (a, b, ...d) => [[...arasi(a, b), ...d], [...arasi(-b, -a), ...d]];
+// geometrinin a·x + b·y + c·z + d ≥ 0 tarafını tam düzlemden keser (kenarı düz kalır); şerit, sakal çizgisi ve yaka bununla çıkar
+function dilim(g, [a, b, c, d]) {
+  const k = g.attributes.position, n = g.attributes.normal, ix = g.index, adet = ix ? ix.count : k.count, P = [], N = [];
+  for (let i = 0; i < adet; i += 3) {
+    const u = [0, 1, 2].map((j) => { const v = ix ? ix.getX(i + j) : i + j; return [k.getX(v), k.getY(v), k.getZ(v), n.getX(v), n.getY(v), n.getZ(v)]; });
+    const m = u.map((v) => a * v[0] + b * v[1] + c * v[2] + d), cik = [];
+    if (m[0] < 0 && m[1] < 0 && m[2] < 0) continue;
+    for (let j = 0; j < 3; j++) { const l = (j + 1) % 3; if (m[j] >= 0) cik.push(u[j]); if (m[j] >= 0 !== m[l] >= 0) { const t = m[j] / (m[j] - m[l]); cik.push(u[j].map((x, q) => x + (u[l][q] - x) * t)); } }
+    for (let j = 1; j + 1 < cik.length; j++) for (const v of [cik[0], cik[j], cik[j + 1]]) { P.push(v[0], v[1], v[2]); N.push(v[3], v[4], v[5]); }
   }
-  geo.setIndex(yeni);
-  for (let i = 0; i < k.count; i++) k.setXYZ(i, k.getX(i) * pay, k.getY(i), k.getZ(i) * pay);
-  malz.side = THREE.DoubleSide;
-  return new THREE.Mesh(geo, malz);
+  const y = new THREE.BufferGeometry(); y.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); y.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); return y;
+}
+// ağın kesilmiş parçasını yüzeyine paralel dışa alır
+function zar(ag, malz, pay, duzlemler) {
+  const g = duzlemler.reduce(dilim, ag.geometry), k = g.attributes.position, n = g.attributes.normal;
+  if (g === ag.geometry || !k.count) return null;
+  for (let i = 0; i < k.count; i++) k.setXYZ(i, k.getX(i) + n.getX(i) * pay, k.getY(i) + n.getY(i) * pay, k.getZ(i) + n.getZ(i) * pay);
+  malz.side = THREE.DoubleSide; const m = new THREE.Mesh(g, malz); ag.add(m); return m;
+}
+const karis = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
+function yuzYap(p, tip) { // saç, bıyık ve sakal çeşitleri
+  const agi = (n) => (n?.isMesh ? n : n?.children.find((c) => c.isMesh)), bas = agi(p.bas), sac = agi(p.sac);
+  const ek = (geo, x, y, z, rx = 0) => { const m = new THREE.Mesh(geo, giysiMalz(tip.sac, 0.85)); m.position.set(x, y, z); m.rotation.x = rx; p.bas.add(m); };
+  if (tip.sacTur === 'kazinmis') zar(bas, giysiMalz(karis(tip.ten, tip.sac, 0.5), 0.9), 0.0016, [[0, 1, 0.75, -0.232], [0, 1, 0, -0.16]]);
+  if (tip.sacTur === 'tepe' && sac) sac.geometry = dilim(sac.geometry, [0, -1, 0, 0.052]);
+  if (tip.sacTur === 'kuyruk') { ek(new THREE.SphereGeometry(0.026, 10, 8), 0, 0.235, 0.118); ek(new THREE.CapsuleGeometry(0.02, 0.15, 4, 10), 0, 0.145, 0.142, -0.12); }
+  if (tip.sacTur === 'topuz') ek(new THREE.SphereGeometry(0.036, 12, 10), 0, 0.27, 0.108);
+  if (tip.biyikTur === 1) p.biyik?.scale.set(0.95, 0.55, 0.8); if (tip.biyikTur === 3) p.biyik?.scale.set(1.5, 1.35, 1.15);
+  if (tip.sakalTur === 1) zar(bas, giysiMalz(karis(tip.ten, tip.sac, 0.34), 0.85), 0.0012, [[0, -1, 0.42, 0.176], [0, 1, 0, -0.07], [0, 0, -1, 0.02]]);
+  const sk = agi(p.sakal);
+  if (tip.sakalTur === 2 && sk) sk.geometry = dilim(dilim(sk.geometry, [1, 0, 0, 0.022]), [-1, 0, 0, 0.022]);
+  if (tip.sakalTur === 4) p.sakal?.scale.set(1.1, 1.4, 1.12);
 }
 function giydir(p, tip) {
   const var_ = (ad) => tip.giyim?.includes(ad), agi = (n) => (n?.isMesh ? n : n?.children.find((c) => c.isMesh));
@@ -61,14 +90,51 @@ function giydir(p, tip) {
   }
   if (var_('cizme')) for (const k of 'SD') { const a = agi(p['ayak' + k]); if (a) a.material = giysiMalz(tip.cizmeRenk, 0.35); }
   const govde = agi(p.govde);
+  const simit = (ana, malz, r, kal, y, en = 1, z = 0, eg = 0) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, kal, 7, 20), malz); m.rotation.x = Math.PI / 2 + eg; m.scale.set(1, en, 1); m.position.set(0, y, z); ana.add(m); return m; };
+  if (govde && var_('atlet')) { // kolsuz: omuzlar ve yaka açık
+    const ten = giysiMalz(tip.ten, 0.58);
+    for (const k of 'SD') { const o = agi(p['omuz' + k]); if (o) o.material = ten; }
+    for (const y of [-1, 1]) zar(govde, ten, 0.0018, [[y, -0.12, 0, -0.068]]);
+    zar(govde, ten, 0.0018, [[0, 1, 0.9, -0.29], [1, 0, 0, 0.07], [-1, 0, 0, 0.07], [0, 0, -1, 0.01]]);
+  }
+  if (govde && var_('cizgili')) { // denizci çizgileri
+    const m = giysiMalz(tip.tisort === 0xe9e6dd ? 0x1d2f4a : 0xe9e6dd);
+    const serit = (ag, y0, y1) => { if (ag) for (let y = y0; y < y1; y += 0.052) zar(ag, m, 0.0016, [[0, 1, 0, -y], [0, -1, 0, y + 0.022]]); };
+    serit(govde, 0.02, 0.38); for (const k of 'SD') { serit(agi(p['omuz' + k]), -0.23, 0.0); serit(agi(p['pazu' + k]), -0.3, -0.22); serit(agi(p['dirsek' + k]), -0.2, -0.02); }
+  }
+  if (govde && var_('kazak')) { // kalın örgü: dik yaka, bol gövde, lastikli etek ve kol ağzı
+    const m = giysiMalz(tip.tisort, 0.98), koyu = giysiMalz(karis(tip.tisort, 0x000000, 0.18), 0.98);
+    p.govde.add(kabuk(govde, m, var_('tulum') ? 1.03 : 1.07, [[alti(0.45)]])); simit(p.govde, koyu, 0.066, 0.02, 0.462, 1.02, 0.006, -0.16);
+    for (const k of 'SD') { kapla('omuz' + k, m, 1.12); simit(p['dirsek' + k], koyu, 0.031, 0.009, -0.225); }
+  }
+  if (govde && var_('yagmurluk')) { // boydan fermuarlı, kapüşonu arkada
+    const m = giysiMalz(tip.yagmurluk, 0.32), koyu = giysiMalz(karis(tip.yagmurluk, 0x000000, 0.3), 0.45);
+    p.govde.add(kabuk(govde, m, 1.14, [[alti(0.455)]])); kapla('kalca', m, 1.1);
+    for (const k of 'SD') { kapla('omuz' + k, m, 1.22); kapla('pazu' + k, m, 1.2); kapla('dirsek' + k, m, 1.2); simit(p['dirsek' + k], koyu, 0.034, 0.008, -0.22); }
+    simit(p.govde, m, 0.078, 0.026, 0.452, 1.15, 0.014, -0.28); const kap = new THREE.Mesh(new THREE.SphereGeometry(0.088, 14, 10), m); kap.scale.set(1.05, 0.72, 0.6); kap.position.set(0, 0.4, 0.115); p.govde.add(kap);
+    kutu(p.govde, koyu, 0.022, 0.42, 0.012, 0, 0.2, -0.158).rotation.x = -0.02;
+    for (const x of [-0.095, 0.095]) kutu(p.govde, koyu, 0.09, 0.018, 0.014, x, 0.06, -0.147);
+  }
+  if (govde && var_('canyelegi')) { // dolgulu, tokalı, yansıtıcı bantlı
+    const m = giysiMalz(tip.canyelegi, 0.75), kemer = giysiMalz(0x17191b, 0.7), bant = giysiMalz(0xdfe6e8, 0.3);
+    p.govde.add(kabuk(govde, m, 1.12, [[ustu(0.03), alti(0.31), ...arasi(-0.165, 0.165)], ...ikiYan(0.052, 0.125, ustu(0.3))], 1.3));
+    for (const y of [0.1, 0.23]) { simit(p.govde, kemer, 0.207, 0.008, y, 0.78); kutu(p.govde, kemer, 0.05, 0.032, 0.02, 0, y, -0.168); }
+    for (const x of [-0.1, 0.1]) kutu(p.govde, bant, 0.05, 0.022, 0.008, x, 0.3, -0.172);
+    kutu(p.govde, kemer, 0.01, 0.3, 0.01, 0, 0.18, -0.166);
+  }
+  if (var_('kova')) { // kova şapka
+    const m = giysiMalz(tip.kovaRenk, 0.92); m.side = THREE.DoubleSide;
+    const t = new THREE.Mesh(new THREE.LatheGeometry([[0, 0.092], [0.05, 0.09], [0.076, 0.078], [0.09, 0.012], [0.094, 0], [0.128, -0.026]].reverse().map(([r, y]) => new THREE.Vector2(r, y)), 28), m);
+    t.scale.set(1.08, 1.05, 1.27); t.position.set(0, 0.25, -0.004); t.rotation.x = -0.05; p.bas.add(t);
+  }
   if (govde && var_('yelek')) { // fermuarlı, cepli balıkçı yeleği
-    p.govde.add(kabuk(govde, giysiMalz(tip.yelek), 1.11, (o) => o.y < 0.46));
+    p.govde.add(kabuk(govde, giysiMalz(tip.yelek), 1.11, [[alti(0.36)], ...ikiYan(0.04, 0.4, ustu(0.355), alti(0.46))]));
     kutu(p.govde, giysiMalz(0x24272a), 0.012, 0.36, 0.012, 0, 0.13, -0.148).rotation.x = -0.03;
     const cep = giysiMalz(new THREE.Color(tip.yelek).multiplyScalar(0.78).getHex());
     for (const x of [-0.09, 0.09]) { kutu(p.govde, cep, 0.085, 0.09, 0.03, x, 0.04, -0.128); kutu(p.govde, cep, 0.07, 0.065, 0.026, x, 0.24, -0.136); }
   }
   if (govde && var_('tulum')) { // göğüslüklü balıkçı tulumu ve askıları
-    p.govde.add(kabuk(govde, giysiMalz(tip.tulum, 0.5), 1.06, (o) => (o.y < 0.12 || (o.y < 0.3 && Math.abs(o.x) < 0.12)) || (o.y < 0.47 && Math.abs(Math.abs(o.x) - 0.09) < 0.022)));
+    p.govde.add(kabuk(govde, giysiMalz(tip.tulum, 0.5), 1.08, [[alti(0.12)], [ustu(0.115), alti(0.3), ...arasi(-0.12, 0.12)], ...ikiYan(0.068, 0.112, ustu(0.295))], 1.1));
     kutu(p.govde, giysiMalz(0x2a2d30), 0.03, 0.03, 0.012, -0.09, 0.27, -0.135); kutu(p.govde, giysiMalz(0x2a2d30), 0.03, 0.03, 0.012, 0.09, 0.27, -0.135);
   }
   if (var_('gozluk')) {
@@ -106,10 +172,11 @@ export async function insanYap(tip, golge = true) {
     n.material = malz[ad];
   });
   for (const ad of ['sapka', 'hasir', 'sac', 'uzunsac']) if (p[ad]) p[ad].visible = tip.bas.includes(ad);
-  if (p.sac && tip.bas.length > 1) p.sac.scale.set(0.95, 0.93, 0.96); // şapkanın altından taşmasın
+  if (p.sac && (tip.basKapali ?? tip.bas.length > 1)) p.sac.scale.set(0.95, 0.93, 0.96); // şapkanın altından taşmasın
   if (p.biyik) p.biyik.visible = !!tip.biyik;
   if (p.sakal) p.sakal.visible = !!tip.sakal;
   for (const k of 'SD') for (const e of ['ten']) void e, p['kas' + k] && (p['kas' + k].visible = true);
+  if (tip.sacTur) yuzYap(p, tip);
   g.scale.set(tip.boy, tip.boy, tip.boy);
   p.govde.scale.set(tip.en, 1, tip.en); p.bas.scale.x /= tip.en; p.bas.scale.z /= tip.en;
   if (tip.giyim) giydir(p, tip);

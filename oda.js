@@ -3,6 +3,7 @@
 // Sürümler karışık olabilir: bilinmeyen alan ve mesaj yok sayılır, kimse sayfa yenilemeye zorlanmaz.
 import * as THREE from 'three';
 import { insanYap, oyuncuTipi } from './insan.js';
+import { gorunum, gorunumTipi, gecerliKod } from './gorunum.js';
 import { uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
 import { agKur } from './ag.js';
@@ -38,6 +39,7 @@ const temizDurum = (d) => ({
 const temizKayit = (id, v) => ({
   id, ad: metin(v.ad) || 'Balıkçı', yer: Math.round(sayi(v.yer, 0, YERLER.length - 1)), g: sayi(v.g, 0, 1e15), n: metin(v.n), s: sayi(v.s, 0, 1e9),
   h: String(v.h ?? '01').replace(/[^01]/g, ''), dm: sayi(v.dm, 0, 1e15), gizli: !!v.gizli, yenile: v.yenile === 2 ? 2 : !!v.yenile, an: sayi(v.an, 0, 1e15),
+  gr: gecerliKod(v.gr), // görünüşü (boşsa yerine göre hazır kılık)
   dr: durumTemiz(v.dr), pk: metin(v.pk, 100), // kişinin durumu ve özel yazı anahtarı (eski sürümler göndermez)
 });
 const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce gelir
@@ -129,6 +131,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     odaDugme.textContent = var_ || ben ? `Oda · ${l.length} kişi` : 'Oda';
   }
   const adim = () => kayit.kisa || localStorage.getItem('balik-ad') || 'Balıkçı'; // tekneye yalnız kısa ad gider
+  let grSayac = 0;
+  gorunum.dinle(() => { if (ben && ben.gr !== gorunum.kod) { ben.gr = gorunum.kod; clearTimeout(grSayac); grSayac = setTimeout(() => ben && duyur(), 600); } }); // ard arda seçimde bir kez gönderilir
   kayit.dinle(() => { if (ben && ben.ad !== adim()) { ben.ad = adim(); duyur(); degisti(); } });
   const girisi = girisKur({ el, dugme, ciz: () => { if (!perde.hidden) giris(); }, kapat: () => { if (ben) perde.hidden = true; else giris(); }, bildir });
   girisi.balik = () => avKaydiAc(); girisi.bin = () => bin();
@@ -323,7 +327,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (!girisi.gecer()) { perde.hidden = false; document.exitPointerLock?.(); return giris(); } // hesap yok, durdurulmuş ya da artık kullanıcı adı isteniyor
     if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
     const yer = bosYer();
-    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, dr: durumum, pk: sohbet.anahtar };
+    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, dr: durumum, pk: sohbet.anahtar, gr: gorunum.kod };
     if (odaAyari) odaAyariUygula(); else yay();
     if (!konumKoru) otur(YERLER[yer]);
     ag.abone(['u/+', 'ayar', 'o', 'd', 'm/' + kimlik]);
@@ -418,7 +422,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kisi.add(don, yazi);
     // model yüklenince eklemli insan gelir, basit gövde kalkar
     const m = { insan: null };
-    insanYap(oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length])).then((i) => { if (!i) return; m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); });
+    insanYap(o.gr ? gorunumTipi(o.gr) : oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length])).then((i) => { if (!i) return; m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); });
     g.add(kisi); (tekne ?? sahne).add(g);
     return Object.assign(m, { g, kisi, don, bacaklar, takim: uzakTakim(g, sahne), adim: 0, yuru: 0, cevir: 0, hal: 0 });
   }
@@ -441,8 +445,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       const o = uyeler.get(id)?.kayit;
       if (!o) continue;
       let m = govdeler.get(id);
-      if (m && m.ad !== o.ad) { govdeSil(id); m = null; }
-      if (!m) { m = govdeKur(o); m.ad = o.ad; govdeler.set(id, m); m.kisi.position.set(d.x, 0, d.z); }
+      if (m && (m.ad !== o.ad || m.gr !== o.gr)) { govdeSil(id); m = null; }
+      if (!m) { m = govdeKur(o); m.ad = o.ad; m.gr = o.gr; govdeler.set(id, m); m.kisi.position.set(d.x, 0, d.z); }
       const k = Math.min(1, dt * 10), sn = d.sn;
       if (sn && sn[0] === benimki && once(o, ben) < 0) sandalyeAlindi?.(benimki);
       if (sn && sn[0] !== benimki) { const s = sandalyeler[sn[0]]; s.x += (sn[1] - s.x) * k; s.z += (sn[2] - s.z) * k; s.y += Math.atan2(Math.sin(sn[3] - s.y), Math.cos(sn[3] - s.y)) * k; }
@@ -492,6 +496,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     get kisiler() { return hepsi(); },
     get kimlik() { return kimlik; },
     get ad() { return adim(); },
+    get yerim() { return ben?.yer ?? 0; },
     get surucu() { const d = dumenci(); return d && d.id !== kimlik ? d.ad : ''; },
     dumenAl() { if (!ben) return true; const d = dumenci(); if (d && d.id !== kimlik) return false; ben.dm = Date.now(); duyur(); return true; },
     dumenBirak() { if (ben?.dm) { ben.dm = 0; duyur(); } },
