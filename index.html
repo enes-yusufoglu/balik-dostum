@@ -65,7 +65,7 @@
   #menu.ayarda #menuSatirlar { columns: 1; }
   #menu.ayarda .satir { padding: 8px 10px; }
   #menu.ayarda .satir span { flex: 0 0 150px; font-size: 13.5px; opacity: .85; }
-  .seviyeler { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  .seviyeler { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
   #menu .satir .seviyeler button { width: auto; height: auto; padding: 8px 4px; border-radius: 8px; font-size: 12.5px; font-weight: 600; background: rgba(255,255,255,.12); color: #fff; line-height: 1.2; }
   #menu .satir .seviyeler button.on { background: #ffd166; color: #10222c; }
   @media (max-width: 560px) { #menu.ayarda .satir:has(.seviyeler) { flex-wrap: wrap; } #menu.ayarda .satir:has(.seviyeler) .seviyeler { flex: 1 0 100%; gap: 3px; } #menu .satir .seviyeler button { font-size: 11px; padding: 8px 2px; } #menu.ayarda .satir span { flex-basis: 110px; } }

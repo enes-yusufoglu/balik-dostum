@@ -241,7 +241,7 @@ export function balikDunyasi(sahne, dunya) {
       obekKur(n.x + Math.cos(a) * m, n.z + Math.sin(a) * m, asama);
     }
     // aradaki boş sularda tek tük: çoğu ufak ve gezgin balık
-    for (const asama of [...Array(14).fill(1), 2, 2, 2, 2, 2, 0, 0, 0]) { const a = rastgele(0, 7), m = rastgele(28, 125); obekKur(Math.cos(a) * m, Math.sin(a) * m, asama); }
+    for (const asama of [...Array(10).fill(1), 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 0, 0]) { const a = rastgele(0, 7), m = rastgele(12, 125); obekKur(Math.cos(a) * m, Math.sin(a) * m, asama); }
     ilkObek = obekler.length;
     // çiftlik çevresinde balık kaçan pelete alışıktır: orası hazır meradır
     yerler = mera.noktalar.filter((n) => n.ciftlik).map((n) => yerAc(n.x, n.z, { puan: 2, taban: 2, tur: { hamur: 0.8, yengec: 0.5 } }));
@@ -433,6 +433,7 @@ export function balikDunyasi(sahne, dunya) {
       if (o.yer && !yerler.includes(o.yer)) o.yer = null;
       const p = o.yer; let hx, hz, hizli = false;
       if (o.kacis) { [hx, hz] = o.kacis; hizli = true; if (Math.hypot(hx - o.X, hz - o.Z) < 2 || o.kork < 5) o.kacis = null; }
+      else if (o.koku) { [hx, hz] = o.koku; hizli = Math.hypot(hx - o.X, hz - o.Z) > 4; if ((o.kokuT -= dt) < 0) { o.koku = null; o.evX = o.X; o.evZ = o.Z; } }
       else {
         if ((o.gezT -= dt) < 0) { o.gezT = rastgele(12, 40); const a = rastgele(0, 7), m = p ? rastgele(0.5, 2.5 + o.asama * 0.7) : rastgele(3, 14); o.gez = [Math.cos(a) * m + (p ? 1.2 : 0), Math.sin(a) * m]; }
         o.gez ??= [0, 0];
@@ -440,13 +441,25 @@ export function balikDunyasi(sahne, dunya) {
         hizli = Math.hypot(hx - o.X, hz - o.Z) > (p ? 7 : 25);
       }
       const d = Math.hypot(hx - o.X, hz - o.Z), kat = YIRTICI[o.id] ? 1.7 : o.id === 'migri' ? 0.5 : 1;
-      const hedefHiz = d < 0.6 ? 0.08 * o.boy : (hizli ? 1.5 : 0.55) * kat * o.boy;
+      const hedefHiz = d < 0.6 ? 0.08 * o.boy : o.koku && hizli ? Math.max(0.7, 1.5 * kat * o.boy) : (hizli ? 1.5 : 0.55) * kat * o.boy;
       o.hiz += (hedefHiz - o.hiz) * Math.min(1, dt * 0.8);
       const h = Math.atan2(-(hz - o.Z), hx - o.X), f = Math.atan2(Math.sin(h - o.yon), Math.cos(h - o.yon));
       o.yon += sinirla(f, -0.6, 0.6) * dt * (d < 0.6 ? 0.2 : 1.4);
       o.X += Math.cos(o.yon) * o.hiz * dt; o.Z -= Math.sin(o.yon) * o.hiz * dt; o.hizli = hizli;
       if (p) { o.evX += (o.X - o.evX) * dt / 200; o.evZ += (o.Z - o.evZ) * dt / 200; } // alıştığı yeri evi beller
     }
+  }
+  // yemin çevresi boşsa kokuyu alan en yakın aç sürü oraya doğru yüzer; `istek(id)` türün o yeme ve derinliğe uygunluğu (0..1)
+  function cagir(x, z, istek) {
+    const [X, Z] = dunyaya(tekne, x, z);
+    for (const o of obekler) if (o.koku) { if (Math.hypot(o.koku[0] - X, o.koku[1] - Z) < 12) return; o.koku = null; }
+    let en = null, puan = 0;
+    for (const o of obekler) {
+      if (o.kork > 0 || o.tok > 0.5 || o.yer || o.kacis) continue;
+      const d = Math.hypot(o.X - X, o.Z - Z), p = d < 70 ? istek(o.id) / (15 + d) : 0;
+      if (p > puan) { puan = p; en = o; }
+    }
+    if (en) { en.koku = [X, Z]; en.kokuT = 150; }
   }
   // yırtıcı yaklaşınca küçükler dağılır, sonra bir süre toparlanır
   function urkut() {
@@ -597,6 +610,6 @@ export function balikDunyasi(sahne, dunya) {
     get obekler() { return obekler; },
     get kaynama() { return kaynama; },
     set kir(k) { kirli = k; },
-    meraSec, guncelle, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, bereket, cekiyor, durum, yakinYer, kacir, korkut, yenile, modelAl, kaynamaya, kaydir,
+    meraSec, guncelle, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, cagir, bereket, cekiyor, durum, yakinYer, kacir, korkut, yenile, modelAl, kaynamaya, kaydir,
   };
 }

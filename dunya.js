@@ -333,7 +333,7 @@ function cevreYap(id) {
   }
   if (id === 'kazikli') { // çiftlik kafesleri
     const boru = mat(0x1c2830, 0.5), ag = new THREE.MeshStandardMaterial({ color: 0x25333a, wireframe: true, transparent: true, opacity: 0.5 });
-    for (const [a, m] of [[-32, 34], [-12, 46], [-48, 52], [-24, 66], [38, 55]]) { // kafese 100 metreden fazla yaklaşıp avlanmak yasak: kafesler uzakta durur
+    for (const [a, m] of [[-32, 34], [-12, 46], [-48, 52], [-24, 66], [38, 55]]) { // kafeslerin çevresinde avlanılır: turler.js 'Kafes kenarı'
       const [x, kz] = yonde(a, m), z = kz - KAFES_UZAK;
       engeller.push([x, z, 8.5]);
       for (const y of [0.12, 1.15]) ekle(new THREE.Mesh(new THREE.TorusGeometry(7, y > 1 ? 0.07 : 0.28, 8, 48), boru), x, y, z).rotation.x = Math.PI / 2;
@@ -580,8 +580,6 @@ export function dunyaKur(sahne, cizici) {
     gok.rotation.y = -t.h; sahne.environmentRotation.y = -t.h; // güneş ve bulut birlikte döner
   }
   // teknenin tüm boyu engele bakılır: dönen değer iç içe geçme payı (0'dan büyükse çarpıyor)
-  // çiftlik kafeslerine uzaklık (m); kafes yoksa sonsuz
-  const kafesUzak = (t) => Math.min(Infinity, ...cevre.userData.engel.filter((e) => e[2] === 8.5).map(([x, z]) => Math.hypot(t.x - x, t.z - z)));
   function carpma(t) {
     let pay = -Infinity;
     for (let z = BAS; z <= KIC + 0.01; z += 1) {
@@ -716,5 +714,5 @@ export function dunyaKur(sahne, cizici) {
     zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = d.zerre > 0;
   }
   grafikUygula();
-  return { tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, kaydir, carpma, kafesUzak, martiHedefi: (h) => { hedef = h; }, yemKutusu };
+  return { tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, yemKutusu };
 }
