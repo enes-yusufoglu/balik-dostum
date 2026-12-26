@@ -24,18 +24,22 @@ function takimlar(id, yem) {
   if (yem === 'hamur') return ['yaylitek'];
   return hedefKilo(id) >= 4 ? ['daldirma'] : t.urkek >= 0.6 ? ['surgulu', 'dip'] : hedefKilo(id) < 0.3 ? ['uclu'] : ['dip', 'daldirma'];
 }
-export function takimOner(id) {
+// sahip: yalnız eldeki parçalardan kurulan takım için süzgeç
+const suz = (t, ad, sahip) => { const l = Object.entries(t).filter(([k]) => sahip(ad, k)); return l.length ? Object.fromEntries(l) : t; };
+export function takimOner(id, sahip = () => true) {
+  const RAFTA = suz(KAMISLAR, 'kamis', sahip);
   const t = TURLER[id], kilo = hedefKilo(id), gerek = kilo * cekim(t) / 0.9;
   let en = null;
   for (const [yem, deger] of Object.entries(t.yem)) takimlar(id, yem).forEach((takim, i) => {
     if (!TAKIMLAR[takim].yem.includes(yem)) return;
-    const uygun = Object.keys(KAMISLAR).filter((k) => (ASIL[takim] ? KAMISLAR[k].tur === ASIL[takim] : kamisUygun(KAMISLAR[k], takim)));
+    let uygun = Object.keys(RAFTA).filter((k) => (ASIL[takim] ? KAMISLAR[k].tur === ASIL[takim] : kamisUygun(KAMISLAR[k], takim)));
+    const elde = uygun.length > 0; if (!elde) uygun = Object.keys(RAFTA);
     const yeten = uygun.filter((k) => kamisKg(KAMISLAR[k]) >= gerek).sort((a, b) => KAMISLAR[b].hassas - KAMISLAR[a].hassas);
     const kamis = yeten[0] ?? uygun.sort((a, b) => KAMISLAR[b].guc - KAMISLAR[a].guc)[0];
-    const puan = deger - i * 0.05 - (yeten.length ? 0 : 0.6);
+    const puan = deger - i * 0.05 - (yeten.length ? 0 : 0.6) - (elde ? 0 : 0.8);
     if (!en || puan > en.puan) en = { puan, yem, takim, kamis };
   });
   const { yem, takim, kamis } = en;
-  return { id, kilo, yem, takim, kamis, makine: enAz(MAKINELER, makineKg, gerek), misina: enAz(IPLER, ipKg, gerek),
+  return { id, kilo, yem, takim, kamis, makine: enAz(suz(MAKINELER, 'makine', sahip), makineKg, gerek), misina: enAz(suz(IPLER, 'misina', sahip), ipKg, gerek),
     kostek: enAz(KOSTEKLER, (k) => k.kg, t.disli ? Math.max(gerek, 8) : gerek) };
 }

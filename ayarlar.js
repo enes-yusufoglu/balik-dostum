@@ -99,9 +99,10 @@ export function ayarlarKur(o) {
     ],
     Oyun: () => [
       sec('Balık bulucu', [[1, 'Balıkları göster'], [2, 'Gerçek yankı']], () => (ayar.bulucu === 2 ? 2 : 1), (v) => { ayar.bulucu = v; sakla(); }, 1, 'Balıkları göster: şekilleriyle görünür. Gerçek yankı: gerçek cihaz gibi kayıt akar.'),
+      acik('Yön göstergesi', 'radar', 1, 'Balıklar hangi yanda: ön, arka, sağ, sol. Yukarısı baktığın yerdir.'),
       kay('Bulucu boyu', 'bulucuBoy', 0.6, 1.5, 0.05, 1, '', { sonra: gorunum }),
       kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
-      sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 1, 'Köşede duran tuş listesi. Kol bağlıyken kolun tuşlarını gösterir. Kısayol: H.'),
+      sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 0, 'Sol alttaki tuş listesi açık dursun. Kol bağlıyken kolun tuşlarını gösterir. Kısayol: H ya da dokunmatik yüzeye basmak.'),
       is('Sandalyeler', () => 'Yerine diz', o.sandalyeDiz, 'Çekilen sandalyeleri ilk yerlerine koyar. Oturulan sandalyeye dokunmaz.'),
       acik('Kaptanın sözleri', 'kaptan', 1, 'Yemleme ve mera hakkında verdiği ipuçları.'),
       ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
@@ -193,7 +194,7 @@ body.dokun #ayarlar .ipucu{display:none}
   function gorunum() {
     const b = ayar.bulucuBoy ?? 1, y = ayar.yaziBoy ?? 1, t = ayar.tusBoy ?? 1;
     document.body.style.setProperty('--tusBoy', t);
-    gor.textContent = (b !== 1 ? `#bulucu{zoom:${b}}` : '') + (y !== 1 ? `#orta,#skor,#takim,#etiket,#odaListe,#tuslar,#yemPanel{zoom:${y}}` : '');
+    gor.textContent = (b !== 1 ? `#bulucu,#radar{zoom:${b}}` : '') + (y !== 1 ? `#orta,#skor,#takim,#etiket,#odaListe,#tuslar,#yemPanel{zoom:${y}}` : '');
   }
   gorunum();
   const el = (e, oz = {}, ...c) => { const n = Object.assign(document.createElement(e), oz); n.append(...c); return n; };

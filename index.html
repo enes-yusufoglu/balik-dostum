@@ -100,6 +100,7 @@
   #kilavuzBas { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 18px; font-weight: 800; } #kilavuzKapat { background: var(--altin); font-size: 14px; font-weight: 700; }
   #kilavuzListe { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; padding: 4px 16px 16px; }
   #kilavuzListe > div { background: rgba(255,255,255,.06); text-shadow: none; border-radius: 14px; padding: 10px 12px; }
+  #kilavuzListe .kovada { margin-left: 6px; padding: 2px 8px; border-radius: 8px; background: #2f8f55; color: #fff; font-size: 12px; font-weight: 800; } #kilavuzListe .kovada[hidden] { display: none; }
   #kilavuzListe canvas { width: 100%; height: auto; border-radius: 10px; background: radial-gradient(circle at 50% 40%, #2c6f8f, #123a50); margin-bottom: 8px; } #kilavuzListe p { margin: 4px 0; font-size: 13px; color: #dcebf2; }
 
   /* yem seçimi: masadaki kutu görünsün diye altta */
@@ -133,13 +134,18 @@
   #koltukYazi { position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%); padding: 6px 12px; border-radius: 12px; background: var(--zemin); font-size: 13px; pointer-events: none; }
   #koltukYazi[hidden] { display: none; }
   #koltukYazi i { font-style: normal; opacity: .7; margin-left: 6px; }
-  #tuslar { position: fixed; left: 12px; bottom: 12px; display: grid; grid-template-columns: auto auto; gap: 4px 10px; align-items: center; padding: 10px 14px; border-radius: 14px; background: var(--zemin); border: 1px solid var(--cizgi); font-size: 12px; color: #dcebf2; pointer-events: none; }
-  #tuslar kbd { justify-self: end; font: 700 11px system-ui; padding: 2px 7px; border-radius: 6px; background: rgba(255,255,255,.14); border-bottom: 2px solid rgba(0,0,0,.35); white-space: nowrap; }
-  @media (max-width: 1100px) { #orta { top: 70px; width: 40vw; } #tuslar { display: none; } }
-  @media (max-height: 640px) { #tuslar { display: none; } }
+  #tuslar { position: fixed; z-index: 3; left: 12px; bottom: 12px; max-height: calc(100vh - 24px); overflow: auto; box-sizing: border-box; display: grid; grid-template-columns: auto auto; gap: 5px 10px; align-items: center; padding: 10px 14px; border-radius: 14px; background: rgba(8,28,41,.95); border: 1px solid var(--cizgi); font-size: 12.5px; color: #dcebf2; }
+  #tuslar[hidden], #tusDugme[hidden] { display: none; } #tuslar .tk { justify-self: end; white-space: nowrap; } #tuslar header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
+  #tuslar header button, #tusDugme { display: flex; align-items: center; gap: 6px; padding: 5px 10px; font: 600 12px system-ui; color: #dcebf2; background: var(--zemin); border: 1px solid var(--cizgi); border-radius: 10px; cursor: pointer; } #tusDugme { position: fixed; left: 12px; bottom: 12px; z-index: 3; }
+  #takim { min-width: 210px; } #takim .mr { display: flex; align-items: center; gap: 8px; padding-bottom: 5px; margin-bottom: 4px; border-bottom: 1px solid #96cde433; } #takim .mr > .sim { font-size: 25px; } #takim .mr b { display: block; color: #fff; font-size: 14.5px; line-height: 1.15; } #takim small { font-size: 11px; color: #a9c6d3; }
+  #takim .dr { margin-left: auto; display: grid; grid-template-columns: auto auto; align-items: center; justify-items: end; column-gap: 2px; font-weight: 800; color: #8fd0ff; line-height: 1.1; white-space: nowrap; } #takim .dr .cizim { width: 13px; height: 13px; transform: rotate(180deg); } #takim .dr small { grid-column: 1 / -1; font-weight: 500; }
+  #takim .tk1 { display: flex; align-items: center; gap: 7px; padding: 2px 0; } #takim .tk1 .sim, #takim .alt2 .sim { font-size: 17px; } #takim .bos { color: #ffc46b; font-weight: 700; } #takim .alt2 { display: flex; gap: 14px; margin-top: 4px; } #takim .alt2 > span { display: flex; align-items: center; gap: 4px; font-weight: 700; } #takim .iyi { color: #8df0ab; } #takim .az { color: #ffc46b; }
+  #takim .ak { gap: 3px; } #takim .ak .cizim { width: 17px; height: 17px; color: #8fd0ff; } #takim .ak i { width: 5px; height: 7px; border-radius: 2px; background: #ffffff2b; } #takim .ak i:nth-of-type(2) { height: 10px; } #takim .ak i:nth-of-type(3) { height: 13px; } #takim .a1 i:nth-of-type(1) { background: #8df0ab; } #takim .a2 i:nth-of-type(-n+2) { background: #ffd166; } #takim .a3 i { background: #ff8a80; }
+  .fy { color: #ffd166; font-weight: 700; } #kartBirak { flex: 1.2; } #kartBirak.sor { background: #e2574c; color: #fff; } #kartDugme button { display: flex; align-items: center; justify-content: center; gap: 5px; } body:not(.dokun) #kartDugme { flex-wrap: wrap; } body:not(.dokun) #kartDevam { flex: 1 0 100%; order: -1; }
+  @media (max-width: 1100px) { #orta { top: 70px; width: 40vw; }}
   /* tam ekran pencere açıkken oyun göstergeleri görünmez */
   body.kiyi :is(#harita, #takim, #bulucu, #ham, #guc, .yemle, .dumen, .demir) { display: none !important; }
-  body.perde :is(#sol, #skor, #ust, #kasa, #orta, #bulucu, #etiket, #tuslar, #mucadele, #guc, #yemPanel) { visibility: hidden; }
+  body.perde :is(#sol, #skor, #ust, #kasa, #orta, #bulucu, #etiket, #tuslar, #tusDugme, #mucadele, #guc, #yemPanel) { visibility: hidden; }
 </style>
 <style>
   #acilis { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 20px 12vh; box-sizing: border-box; text-align: center; background: #0b2130 url(kapak.webp) 30% 50%/cover no-repeat; font: 600 16px/1.45 system-ui; }
@@ -189,7 +195,7 @@
 <div id="etiket" hidden></div>
 <div id="guc" hidden><div class="gBas"><b>Atış gücü</b><span>dolunca bırak</span></div><div class="cubuk"><div id="gucDolu"></div></div></div>
 <div id="mucadele" hidden><div class="gBas"><b id="mesafe"></b><span id="gerilimYazi"></span></div><div class="gSat"><i class="sim" style="--x:1;--y:1"></i><div id="gerilimCubuk"><div id="ibre"></div></div></div><div class="gSat"><i class="sim" style="--x:4;--y:0"></i><div class="cubuk"><div id="dinc"></div></div></div></div>
-<div id="kart" hidden><canvas id="kartResim" width="480" height="240"></canvas><div id="kartOzet"><div id="kartAd"></div><div id="kartOlcu"></div><div id="kartDeger"></div><div id="kartNot"></div></div><div id="kartBilgi" class="bilgi"></div><div id="kartDugme"><button id="kartFoto">Fotoğraf</button><button id="kartDevam">Devam</button></div></div>
+<div id="kart" hidden><canvas id="kartResim" width="480" height="240"></canvas><div id="kartOzet"><div id="kartAd"></div><div id="kartOlcu"></div><div id="kartDeger"></div><div id="kartNot"></div></div><div id="kartBilgi" class="bilgi"></div><div id="kartDugme"><button id="kartFoto">Fotoğraf</button><button id="kartBirak">Denize bırak</button><button id="kartDevam">Devam</button></div></div>
 <div id="kova" hidden></div>
 <div id="yemPanel" hidden><div id="yemListe"></div><div id="yemAlt"><button id="yemBoy"></button><div id="yemNot"></div></div></div>
 <div id="ham"></div>

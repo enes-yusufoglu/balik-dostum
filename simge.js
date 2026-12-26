@@ -24,6 +24,15 @@ const YOL = {
   evet: '<path d="M7 11v9H4v-9zM7 11l4-8c2 0 3 1.500 2.500 3.500L13 10h5.500c1.500 0 2 1.200 1.700 2.400l-1.600 6C18.300 19.500 17.500 20 16.500 20H7"/>',
   hayir: '<path d="M17 13V4h3v9zM17 13l-4 8c-2 0-3-1.500-2.500-3.500L11 14H5.500c-1.500 0-2-1.200-1.700-2.400l1.600-6C5.700 4.500 6.500 4 7.500 4H17"/>',
   el: '<path d="M8 12V5.500a1.500 1.500 0 0 1 3 0V11V4a1.500 1.500 0 0 1 3 0v7V5.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-5.500 7-3 0-4.300-1.500-5.500-4l-2-4c-.6-1.300 1-2.300 2-1z"/>',
+  balik: '<path d="M3 12c3-5 9-6 13-1l5-4v10l-5-4c-4 5-10 4-13-1z"/><circle cx="7.500" cy="11" r=".8" fill="currentColor"/>',
+  canta: '<path d="M3 9h18v11H3zM8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 14h18M12 13v2"/>',
+  makara: '<circle cx="12" cy="13" r="6.500"/><circle cx="12" cy="13" r="2"/><path d="M12 11V3M9 3h6M18.500 13H22"/>',
+  tel: '<path d="M7 4h10M7 20h10M8 4v16M16 4v16M8 8l8 2M8 12l8 2M8 16l8 2"/>',
+  pati: '<g fill="currentColor"><ellipse cx="12" cy="16" rx="4.500" ry="3.800"/><ellipse cx="5.500" cy="11.500" rx="1.700" ry="2.200"/><ellipse cx="9.500" cy="7.500" rx="1.800" ry="2.400"/><ellipse cx="14.500" cy="7.500" rx="1.800" ry="2.400"/><ellipse cx="18.500" cy="11.500" rx="1.700" ry="2.200"/></g>',
+  dalga: '<path d="M2 9c3-3 5-3 7 0s4 3 6 0 4-3 7 0M2 16c3-3 5-3 7 0s4 3 6 0 4-3 7 0"/>',
+  kisi: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-8 13-8 13 0M16 5a3.300 3.300 0 0 1 0 6.200M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>',
+  dumen: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.800"/><path d="M12 2v8M12 14v8M2 12h8M14 12h8M5 5l5 5M14 14l5 5M19 5l-5 5M10 14l-5 5"/>',
+  tekne: '<path d="M2 14h20l-3 6H5zM7 14V8h7v6M14 10h4v4M10 8V4"/>',
   carpi: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 export const cizim = (ad) => `<svg class="cizim" viewBox="0 0 24 24" aria-hidden="true">${YOL[ad]}</svg>`;

@@ -4,7 +4,7 @@ import { kayit } from './kayit.js';
 import { simge } from './simge.js';
 
 export const SATIRLAR = { // v(o, d): o kayıt özeti, d oyunun anlık değerleri; boş dönerse satır çizilmez
-  adet: { ad: 'Bugünkü adet', s: 'balik', not: 'Gece yarısı sıfırlanır.', v: (o) => `<b>${o.bugunAdet}</b><small>balık</small>` },
+  adet: { ad: 'Bugünkü adet', s: 'balik', not: 'Gece yarısı sıfırlanır.', v: (o) => `<b>${o.bugunAdet}</b><small>bugün</small>` },
   kilo: { ad: 'Bugünkü kilo', s: 'kepce', v: (o) => `<b>${o.bugunKg.toFixed(1)}</b><small>kg</small>` },
   buyuk: { ad: 'En büyük balık', s: 'kupa', v: (o) => `<b>${o.buyuk.toFixed(1)}</b><small>kg en büyük</small>` },
   puan: { ad: 'Puan', s: 'makara', not: 'Kilo ve türün zorluğu; ilk kez tuttuğun tür +25. Zorluk ayarı arttıkça puan da artar.', v: (o) => `<b>${o.puan}</b><small>puan</small>` },

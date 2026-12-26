@@ -75,7 +75,7 @@ const SIFIR = { onay: false, yemle: false, menu: false, dumen: false, sifirla: f
 export function kolArayuz(g, dt, bagli) {
   const p = pencere();
   const son = document.getElementById('ayarSon');
-  const anahtar = p && p.id + (p.id === 'ayar' ? son.hidden : p.id === 'halPen' ? !!p.querySelector('.fis') : '');
+  const anahtar = p && p.id + (p.id === 'ayar' ? son.hidden : p.id === 'halPen' ? (p.querySelector('.fis')?.dataset.a ?? !!p.querySelector('.fis')) : '');
   let ilk = false;
   if (anahtar !== sonPencere) { sira = 0; sonPencere = anahtar; ilk = true; }
   if (odakli) { odakli.classList.remove('kolodak'); odakli = null; }
@@ -116,7 +116,7 @@ export function kolArayuz(g, dt, bagli) {
   }
   if (tus) { if (g.yemle) tus.sil(); if (g.dumen || g.menu) klavyeKapat(); }
   else if (g.dumen || g.menu) { // ○ / △: geri dön
-    const geri = [...p.querySelectorAll('button')].find((b) => !b.disabled && (/Ava dön|^Vazgeç|Tek başıma|^Kapat/.test(b.textContent) || b.dataset.k === 'tamam'));
+    const geri = p.querySelector('.fis .dug button') ?? [...p.querySelectorAll('button')].find((b) => !b.disabled && (/Ava dön|^Vazgeç|Tek başıma|^Kapat/.test(b.textContent) || b.dataset.k === 'tamam'));
     geri?.click();
   }
   Object.assign(g, SIFIR, { git: [0, 0] });

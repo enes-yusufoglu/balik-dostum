@@ -11,8 +11,8 @@ const YOL = { avuc: ['Avuçla', 1, 8, 'en çok 8 m'], kepce: ['Kepçeyle', 2, 12
 const RESIM = { ekmek: 'hamur', avuc: 'kova', torba: 'canta', dogra: 'balik', yika: 'simit' };
 const INER = { hamur: 0.45, yengec: 0.25, karides: 0.12, sardalya: 0.1, ekmek: 0.015 };
 
-export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, bildir, bosMu, S, titret, konum, mera, bakisYonu, dipDerin, akisHizi, dalga, kolay }) {
-  let hak = DOLU, tur = 'yengec', yol = 'avuc', acik = false, sure = 0, html = '', basim = null, torba = null, kucuk = 0;
+export function yemlemeKur({ yemlik = () => null, sahne, dunya, balik, kir, paylas = () => {}, kutu, bildir, bosMu, S, titret, konum, mera, bakisYonu, dipDerin, akisHizi, dalga, kolay }) {
+  let hak = DOLU, tur = 'yengec', yol = 'avuc', acik = false, sure = 0, html = '', basim = null, torba = null;
   const halka = new THREE.Group();
   const cizgi = (r1, r2, op) => new THREE.Mesh(new THREE.RingGeometry(r1, r2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: op, depthTest: false, side: THREE.DoubleSide }));
   halka.add(cizgi(0.93, 1, 0.95), cizgi(0, 0.93, 0.16), cizgi(0, 0.07, 0.9)); halka.renderOrder = 5; halka.visible = false; sahne.add(halka);
@@ -42,7 +42,7 @@ export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, 
   const secenekler = () => [
     ...Object.entries(KOVA).map(([k, m]) => ['tur', k, m.ad, Object.keys(mera().balik).filter((id) => m.ceker[id] >= 0.5).map((id) => TURLER[id].ad).join(', ') || 'burada seveni az']),
     ...Object.entries(YOL).map(([k, [ad, bedel, , not]]) => ['yol', k, k === 'torba' && torba ? 'Torbayı topla' : ad, k === 'torba' && torba ? 'boşalan torba kendiliğinden toplanır' : `${bedel} avuç · ${not}`]),
-    ['is', 'dogra', 'Balık doğra', kucuk ? `kovada ${kucuk} ufak balık var, biri 3 avuç yem olur` : 'önce ufak balık tut'],
+    ['is', 'dogra', 'Balık doğra', yemlik() ? `${yemlik().ad} · ${yemlik().avuc} avuç (kasanda ${yemlik().adet} yemlik balık)` : 'kasanda ufak ya da bayat balık yok'],
     ['is', 'yika', 'Güverteyi yıka', kir.kirlilik() > 6 ? 'bir kova deniz suyu, çevreni temizler' : 'güverte temiz'],
   ];
   let imlec = 0;
@@ -59,11 +59,15 @@ export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, 
     }
   }
   function dogra() {
-    if (!kucuk) return bildir('Doğrayacak ufak balık yok.', 2.5);
-    kucuk--; hak = Math.min(DOLU, hak + 3); tur = 'sardalya';
+    const y = yemlik(); if (!y) return bildir('Doğrayacak ufak balık yok.', 2.5);
+    if (hak >= DOLU) return bildir('Kova dolu.', 2.5);
+    y.al(); dograndi(y.avuc); bildir(`${y.ad} doğrandı: ${y.avuc} avuç yem oldu.`, 3);
+  }
+  function dograndi(avuc) {
+    hak = Math.min(DOLU, hak + avuc); tur = 'sardalya';
     const x = konum.x * 0.75, z = konum.z;
     for (let i = 0; i < 4; i++) kir.kan(x, z, 0.13); kir.pul(x, z, 16, 0.4); for (let i = 0; i < 5; i++) kir.kirinti(x + (Math.random() - 0.5) * 0.5, z + (Math.random() - 0.5) * 0.5, 'sardalya');
-    S.guverte(); titret([0.4, 0.2, 0.08], [0.4, 0.2, 0.08, 0.25]); bildir('Balığı doğradın: 3 avuç yem oldu.', 3);
+    S.guverte(); titret([0.4, 0.2, 0.08], [0.4, 0.2, 0.08, 0.25]);
   }
   function yika() {
     const n = kir.yika(konum.x * 0.85, konum.z, 2);
@@ -149,9 +153,8 @@ export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, 
   }
   return {
     guncelle, ciz, disaridan, torbalar,
-    get acik() { return acik; }, get hak() { return hak; }, geriYukle(h, k) { hak = Math.max(0, Math.min(DOLU, Math.round(h) || 0)); kucuk = Math.max(0, Math.min(12, Math.round(k) || 0)); }, get nisan() { return basim != null && basim > 0.25; }, get torba() { return torba; }, get kucuk() { return kucuk; },
+    get acik() { return acik; }, get hak() { return hak; }, geriYukle(h) { hak = Math.max(0, Math.min(DOLU, Math.round(h) || 0)); }, dograndi, get yer() { return DOLU - hak; }, get nisan() { return basim != null && basim > 0.25; }, get torba() { return torba; }, 
     ozet: () => `Kova ${hak}/${DOLU}${torba ? ` · torba dipte %${Math.round(torba.kalan / torba.miktar * 100)}` : ''}`,
-    ufakEkle() { kucuk = Math.min(12, kucuk + 1); },
     doldur() { hak = DOLU; torbaKaldir(); sonYer = null; gorulen = 0; },
     mera() { torbaKaldir(); digerTorba.clear(); sonYer = null; gorulen = 0; bosSure = 0; basim = null; acik = false; },
   };

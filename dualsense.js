@@ -79,6 +79,7 @@ export const kol = {
       options: !!(b(8) & 0x20),
       create: !!(b(8) & 0x10),
       mik: !!(b(9) & 0x04),
+      pad: !!(b(9) & 0x02),
       r1: !!(b(8) & 0x02),
       l1: !!(b(8) & 0x01),
       l3: !!(b(8) & 0x40),

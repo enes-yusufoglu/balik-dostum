@@ -56,7 +56,7 @@ if (dokunmatik) {
   #cekmece div{position:absolute;top:calc(var(--ust) + 50px);right:var(--sag);display:grid;grid-template-columns:repeat(3,92px);gap:8px;padding:10px;border-radius:18px;background:var(--panel);border:1px solid var(--cizgi)}
   #cekmece button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:74px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08);color:#eef6fa;font:700 12px/1.15 system-ui} #cekmece .sim{font-size:20px} #cekmece .cizim{width:28px;height:28px;margin:3px}
 
-  body.dokun :is(#baglan,#durum,#menuAc,#takim,#ham,#tuslar,#ust .mikYazi,#ayarlarAc){display:none!important}
+  body.dokun :is(#tusDugme,#baglan,#durum,#menuAc,#takim,#ham,#tuslar,#ust .mikYazi,#ayarlarAc){display:none!important}
   body.dokun #ust>button:not(.sesDugme):not(#cekmeceAc){display:none}
   body.dokun #ust{top:var(--ust);right:var(--sag);gap:6px}
   body.dokun #ust button{width:42px;height:42px;min-height:0;padding:0;justify-content:center}
@@ -68,7 +68,8 @@ if (dokunmatik) {
   body.dokun #harita.buyuk{width:min(46vmin,210px);height:min(46vmin,210px)}
   body.dokun #odaListe{font-size:10.5px;padding:4px 9px;line-height:1.45} body.dokun[data-hal=dumen] #odaListe{display:none}
   body.dokun #bulucu{right:var(--sag);bottom:auto;top:calc(var(--ust) + 50px);width:clamp(138px,38vw,164px);opacity:.92;border-width:1.5px;border-radius:12px}
-  body.dokun #orta{top:calc(var(--ust) + 176px);width:92vw;gap:6px}
+  body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 176px));width:92vw;gap:6px}
+  body.dokun #odaListe{min-width:0;padding:5px 8px 6px} body.dokun #odaListe .od:nth-child(n+5),body.dokun #odaListe .av small{display:none}
   body.dokun #durumKart{padding:5px 30px 7px}
   body.dokun #baslik{font-size:20px}
   body.dokun #alt{font-size:13px;margin-top:1px}

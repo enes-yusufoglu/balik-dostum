@@ -112,6 +112,8 @@ export function bulucuCiz({ t, mera, balik, merkez, yem, yemDerin, tekne, yaw })
   c.textAlign = 'right';
   c.fillText(dar() ? `dip ${dip.toFixed(0)} m` : `dip ${dip.toFixed(0)} m · ${tur === 'kaya' ? 'kayalık' : tur === 'ot' ? 'erişte' : 'kum'}` + (yemDerin != null ? ` · yem ${yemDerin.toFixed(0)} m` : ''), EN - 8, yz(12));
   c.textAlign = 'left';
+  c.font = `800 ${yz(11)}px system-ui`; c.lineWidth = 3; c.strokeStyle = '#03131f'; c.fillStyle = '#ffd166'; // kesitin iki ucu
+  c.strokeText('◀ SOL', 6, BOY - 6); c.fillText('◀ SOL', 6, BOY - 6); c.textAlign = 'right'; c.strokeText('SAĞ ▶', EN - 6, BOY - 6); c.fillText('SAĞ ▶', EN - 6, BOY - 6); c.textAlign = 'left';
 }
 
 // ---------- gerçek bulucu: yankı kaydı sağdan sola akar ----------

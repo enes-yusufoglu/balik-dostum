@@ -10,6 +10,7 @@ import { TURLER } from './turler.js';
 import { insanYap, TIPLER } from './insan.js';
 import { gunlukOran, kiloFiyati, CESITLER } from './para.js';
 import { oyunGunu } from './saat.js';
+import { patiKur, HAYVAN } from './pati.js';
 
 export const UZAK = 320; // meradan iskeleye yol, metre
 const YON = { foca: 55, tasburun: 15, kazikli: 110, didim: -20, bodrum: 135 }; // önü açık yön (derece, 0 = kuzey)
@@ -32,11 +33,13 @@ kara.engel = [
   K(13, 25.4, 2.6, 2.1), K(20.5, 25.4, 3.6, 2.1), [-9.5, 18.6, 0.9], [-10.7, 19.2, 0.65], [9.6, 17.8, 0.65], [-12.4, 21, 0.3], [-11.7, 21.3, 0.3], [16.4, 22.4, 0.3],
   [9.4, 20.6, 0.18], [10.3, 21.2, 0.18], [8.9, 21.5, 0.18], [9.6, 21.15, 0.3], [4.35, -7.1, 0.3], [3, -7.3, 0.12], [3, -3.2, 0.12], [3, 7.4, 0.12],
   ...[-6.6, 4.6, 14.6].map((z) => [4.81, z, 0.05]), ...[-16, -6, 15, 24].map((x) => [x, 17.4, 0.06]), ...[-19, -14, -9, -4, 8.5, 13, 18, 23, 28].map((x) => [x, 16.55, 0.13]),
+  ...HAYVAN.map(([x, z, r]) => [x, z, r]),
   [-12.5, 26, 0.2], [-17.5, 24, 0.2], [9, 28.6, 0.2], [27, 24.5, 0.2], [-2.2, 29.8, 0.2],
 ];
 export const TEZGAH = [4, 21.1], BUZ_YERI = [-5, 21.9], BAS_YER = [3.3, 18.2];
 export const tezgahta = (x, z) => Math.abs(x - 4) < 4.2 && z > 19.4 && z < 21.9;
 export const buzda = (x, z) => Math.abs(x + 5) < 1.7 && z > 20.6 && z < 22.6;
+export const patide = (x, z) => HAYVAN.some(([a, b]) => Math.hypot(x - a, z - b) < 1.45);
 export const dukkanda = (x, z) => (z > 21.2 && z < 23.4 ? (Math.abs(x - 13) < 2.4 ? 'yemci' : Math.abs(x - 20.5) < 3.4 ? 'magaza' : '') : '');
 // tekneye dönüş yolu: rıhtım → iskele → geçit → güverte
 export function donusYolu(x, z) { const y = []; if (z > 15.6) { if (Math.abs(x - 3.9) > 1.4) y.push([x, x > 0 ? 19.4 : 20.1], [3.9 + Math.sign(x - 3.9) * 0.6, 19.4]); y.push([3.85, 15.4]); } if (z > 2.9 || z < 2.1 || x > 3.2) y.push([3.85, 2.5]); y.push([0.55, 2.5]); return y; }
@@ -95,9 +98,10 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
 
   const koy = (m, x, y, z, rx = 0) => { m.position.set(x, y, z); if (rx) m.rotation.x = rx; ayrinti.add(m); return m; };
   koy(tabela('BALIK HALİ', 5.2, 0.62, '#12385a', '#fff7e2'), 4, DY + 3.32, 20.42);
+  const pati = patiKur(DY); ayrinti.add(pati.kok);
   koy(tabela('BUZ', 1.5, 0.42, '#1f6fa8', '#ffffff'), -5, DY + 2.1, 22.77);
   koy(tabela('YEMCİ', 3.6, 0.7, '#2d5b3a', '#fff3cf', 'yakında'), 13, DY + 3.5, 23.12);
-  koy(tabela('DENİZ MAĞAZASI', 5.4, 0.8, '#1d3f66', '#fff3cf', 'yakında'), 20.5, DY + 3.55, 23.12);
+  koy(tabela('DENİZ MAĞAZASI', 5.4, 0.8, '#1d3f66', '#fff3cf'), 20.5, DY + 3.55, 23.12);
   // buzun üstündeki balıklar: her göz ayrı tür
   TEZGAH_BALIK.forEach((t, i) => {
     if (!TURLER[t]) return;
@@ -141,7 +145,9 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     get uzaklik() { return uzaklik; }, get poz() { return poz; },
     mera(id) { mera = id; poz = iskelePozu(id); },
     bagla(v) { bagli = v; kara.acik = v; ipler.visible = v; },
+    pati,
     guncelle(t) {
+      pati.guncelle(t, uzaklik);
       if (uzaklik > 170) return;
       const g = oyunGunu(); if (g !== tabloGun && uzaklik < 60) tabloCiz(g);
       if (!saticiIstendi && uzaklik < 60) { saticiIstendi = true; insanYap({ ...TIPLER.tayfa, tisort: 0xf2f0e8, sort: 0x26384a, bas: ['sapka', 'sac'], sapka: 0xe9e6da, sisman: 0.45, biyik: true, sakal: false, yuz: 2 }, true).then((i) => { if (!i) return; satici = i; i.g.position.set(4.6, DY, 24.05); ayrinti.add(i.g); sadelestir(i.g); }); }

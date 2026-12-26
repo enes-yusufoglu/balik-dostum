@@ -1,5 +1,6 @@
 // Balıklarım penceresi: türler (en büyük, adet, toplam) ve son avlar. Fare, parmak, klavye ve kolla gezilir.
 import { kayit } from './kayit.js';
+import { para } from './para.js';
 import { bulut } from './bulut.js';
 import { TURLER, MERALAR, YEMLER } from './turler.js';
 import { balikCiz } from './balikcizim.js';
@@ -40,7 +41,7 @@ function turKarti(id, t) {
   balikCiz(c.getContext('2d'), TURLER[id], 113, 62, 200, {});
   return el('button', { className: t ? '' : 'yok', onclick: () => { if (t?.adet) { suzgec = id; sekme = 'av'; ciz(); } } }, c,
     el('b', { textContent: TURLER[id].ad }), el('span', { textContent: t ? `En büyük ${kg(t.buyuk)}` : 'Henüz tutmadın' }),
-    el('small', { textContent: !t ? ' ' : t.adet ? `${t.adet} adet · ${kg(t.kg)}` : 'Eski defterinden' }));
+    el('small', { textContent: !t ? ' ' : t.adet ? `${t.adet} tutuldu · ${kg(t.kg)}` : 'Eski defterinden' }), ...((n) => (n ? [el('small', { className: 'kovada', textContent: `Kovanda ${n}` })] : []))(para.liste.filter((f) => f.t === id).length));
 }
 function avSatiri(a) {
   return el('button', { className: 'avSat' }, el('b', { textContent: TURLER[a.tur]?.ad ?? a.tur }), el('b', { textContent: kg(a.kg) }),
