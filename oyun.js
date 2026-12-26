@@ -6,7 +6,7 @@ import { yemlemeKur } from './yemleme.js';
 import { balikDunyasi, agirlikliSec } from './balik.js';
 import { oltaKur } from './olta.js';
 import { ayar, sakla, ayarAcik, ayarBaslat, ayarGuncelle, ivmeEgim as olcEgim, ivmeYatis as olcYatis } from './ayar.js';
-import { MERALAR, TAKIMLAR, YEMLER, TURLER, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, KURSUNLAR, YEM_BOY, noktaBul, derinlikAl } from './turler.js';
+import { MERALAR, TAKIMLAR, YEMLER, TURLER, KAMISLAR, KAMIS_TUR, AKSIYON, kamisUygun, ipRengi, MAKINELER, MISINALAR, KOSTEKLER, KURSUNLAR, YEM_BOY, noktaBul, derinlikAl } from './turler.js';
 import { BILGI, boyAdi, bilgiHTML } from './bilgi.js';
 import { balikCiz } from './balikcizim.js';
 import { bulucuCiz, yankiCiz } from './bulucu.js';
@@ -146,7 +146,8 @@ const idealKursun = (derin) => KURSUNLAR.find((k) => k >= gerekenKursun(derin) *
 const kursunOrani = (derin) => secim.kursun / gerekenKursun(derin);
 // kurşun idealse vuruş net gelir; gereğinden ağırsa tıkırtıyı yutar, hafifse ipte bel yapar
 const kursunHissi = (derin) => { if (!kursunlu()) return 1; const r = kursunOrani(derin); return r < 0.85 ? 0.85 : sinirla(1.85 / r, 0.4, 1.15); };
-const kamisUyumu = () => { if (!kursunlu()) return 1; const [az, cok] = kamis().agirlik; return secim.kursun > cok ? 0.75 : secim.kursun < az ? 0.85 : 1; };
+const kamisUyumu = () => (kamisUygun(kamis(), secim.takim) ? 1 : 0.88) * agirlikUyumu();
+const agirlikUyumu = () => { if (!kursunlu()) return 1; const [az, cok] = kamis().agirlik; return secim.kursun > cok ? 0.75 : secim.kursun < az ? 0.85 : 1; };
 const ipMi = () => misina().tip === 'ip';
 const BOSLUK_AD = ['Affedici', 'Gerçekçi', 'Sert'];
 const boslukKat = () => [0.3, 1, 2.2][ayar.boslukHassas ?? 1];
@@ -191,7 +192,8 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Yem', () => YEMLER[secim.yem], (y) => { secim.yem = dondur(TAKIMLAR[secim.takim].yem, secim.yem, y); }, null, false, () => secim.yem],
   ['Şamandıra boyu', () => secim.derinlik + ' m', (y) => { secim.derinlik = sinirla(secim.derinlik + y, 1, 40); }, () => secim.takim === 'samandira', false, 'samandira'],
   ['Kurşun', () => `${secim.kursun} g · ideal ~${idealKursun(dipDerin())} g`, (y) => { secim.kursun = dondur(KURSUNLAR, secim.kursun, y); }, kursunlu, false, 'kursun'],
-  ['Kamış', () => kamis().ad, sira('kamis', KAMISLAR), null, false, 'kaldir'],
+  ['Kamış türü', () => KAMIS_TUR[kamis().tur].ad, (y) => { const t = dondur(Object.keys(KAMIS_TUR), kamis().tur, y), l = Object.keys(KAMISLAR).filter((k) => KAMISLAR[k].tur === t); secim.kamis = l.find((k) => KAMISLAR[k].kalite === 2) ?? l[0]; }, null, false, 'kaldir'],
+  ['Kamış', () => kamis().ad, (y) => { secim.kamis = dondur(Object.keys(KAMISLAR).filter((k) => KAMISLAR[k].tur === kamis().tur), secim.kamis, y); }, null, false, 'kaldir'],
   ['Makine', () => makine().ad, sira('makine', MAKINELER), null, false, 'makara'],
   ['İp / misina', () => misina().ad, sira('misina', MISINALAR), null, false, 'tel'],
   ['Köstek', () => kostek().ad, sira('kostek', KOSTEKLER), null, false, 'igne'],
@@ -206,7 +208,7 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Ayarlar', () => 'Görüntü, ses, kol', () => ayarlarAc(true), null, true, 'disli'],
 ];
 // menü kümeleri: soldaki düğmeler
-const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Yem', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Kamış', 'Makine', 'İp / misina', 'Köstek']], ['Deniz', 'bayrak', ['Rüzgâr', 'Akıntı', 'Zorluk']], ['Oyun', 'simit', ['Oyun şekli', 'Balıklarım', 'Limana dön', 'Sohbet', 'Oda', 'Ayarlar']]];
+const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Yem', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek']], ['Deniz', 'bayrak', ['Rüzgâr', 'Akıntı', 'Zorluk']], ['Oyun', 'simit', ['Oyun şekli', 'Balıklarım', 'Limana dön', 'Sohbet', 'Oda', 'Ayarlar']]];
 let bakilan = secim.mera; // menüde bakılan mera; tekne ancak "Bu meraya git" deyince gider
 const DIP_YAZI = { ot: 'erişte', kum: 'kum', kaya: 'kaya' }, resimler = {};
 const turResmi = (id) => { // kılavuzdaki çizimin küçüğü, bir kez çizilir
@@ -220,6 +222,13 @@ function meraHtml() {
   return `<div class="meraKart"><p class="etk"><span class="d${n}">${ad}</span><span>${Math.min(...derin)}-${Math.max(...derin)} m</span><span>${m.akinti < 0.3 ? 'zayıf' : m.akinti < 0.6 ? 'orta' : 'sert'} akıntı</span>${bakilan === secim.mera ? '<span class="bura">Şu an buradasın</span>' : ''}</p>
     <div class="noktalar">${m.noktalar.map((x) => `<span><b>${x.ad}</b> ${x.derin} m · ${DIP_YAZI[x.dip] ?? x.dip}</span>`).join('')}</div>
     <div class="turler">${tur.map(([id, v]) => `<figure class="${yildiz(v)}"><img src="${turResmi(id)}" alt=""><figcaption>${TURLER[id].ad.replace(/ \(.*/, '')}<small>${yildiz(v)}</small></figcaption></figure>`).join('')}</div></div>`;
+}
+// Donanım sayfasındaki kamış künyesi
+function kamisHtml() {
+  const k = kamis(), uy = kamisUygun(k, secim.takim), cubuk = (ad, v, yazi) => `<div><span>${ad}</span><i><b style="width:${Math.round(sinirla(v, 0.06, 1) * 100)}%"></b></i><em>${yazi}</em></div>`;
+  return `<div class="kamisKart"><p class="etk"><span class="k${k.kalite}">${['Giriş', 'Orta', 'Üst'][k.kalite - 1]} kalite</span><span class="${uy ? 'd1' : 'd2'}">${uy ? 'Takımına uygun' : 'Bu takıma uygun değil'}</span><span>${AKSIYON[k.aksiyon]}</span></p>
+    <div class="olcu">${cubuk('Boy', k.boy / 3, k.boy.toFixed(2) + ' m')}${cubuk('Atar', k.agirlik[1] / 400, k.agirlik.join('-') + ' g')}${cubuk('Hassasiyet', (k.hassas - 0.4) / 1.1, k.hassas >= 1.3 ? 'çok yüksek' : k.hassas >= 1.1 ? 'yüksek' : k.hassas >= 0.9 ? 'orta' : 'düşük')}${cubuk('Güç', k.guc / 1.9, '~' + Math.round(5.9 * k.guc ** 2) + ' kg balık')}${cubuk('Atış', k.atis / 1.45, k.atis >= 1.2 ? 'uzun' : k.atis >= 0.95 ? 'orta' : 'kısa')}</div>
+    <small>${k.halka} halka · dip çapı ${k.dipMm} mm · uç ${k.ucMm} mm · ip ${misina().mm.toFixed(2)} mm${misina().renkler ? ' (her 10 m’de renk değişir)' : ''}</small></div>`;
 }
 const kumeNo = (ad) => KUME.findIndex((k) => k[2].includes(ad));
 // kalite seçilince ayrıntılar ve çözünürlük o kaliteninkine döner
@@ -248,7 +257,7 @@ function menuCiz() {
     const orta = `${simge(typeof s === 'function' ? s() : s)}`, yazi = `<p><small>${ad}</small><b>${deger()}</b></p>`;
     if (is) return `<div class="satir is${i === menuSira ? ' secili' : ''}" data-is="${i}">${orta}<p><b>${ad}</b><small>${deger()}</small></p></div>`;
     return `<div class="satir${i === menuSira ? ' secili' : ''}" data-s="${i}">${orta}<button data-i="${i}" data-y="-1" aria-label="önceki">‹</button>${yazi}<button data-i="${i}" data-y="1" aria-label="sonraki">›</button></div>`;
-  }).join('') + (kn === 0 ? meraHtml() : '');
+  }).join('') + (kn === 0 ? meraHtml() : KUME[kn][0] === 'Donanım' ? kamisHtml() : '');
   $('menuSatirlar').querySelector('.secili')?.scrollIntoView({ block: 'nearest' });
   const mb = MERALAR[kn === 0 ? bakilan : secim.mera];
   const sevenler = Object.keys(mb.balik).filter((k) => TURLER[k].yem[secim.yem] >= 0.5).sort((a, b) => TURLER[b].yem[secim.yem] - TURLER[a].yem[secim.yem]).map((k) => `${TURLER[k].ad} ~${Math.max(1, Math.round(TURLER[k].derin * mera().derin))} m`);
@@ -256,9 +265,10 @@ function menuCiz() {
 }
 // seçili satırın ne işe yaradığı: balıkçılık bilmeyene kısa ders
 function ders(ad) {
-  const h = guc4(), sinir = ['Kamış', 'Makine', 'İp / misina', 'Köstek'].includes(ad) ? ` Takımın ~${Math.max(1, Math.round(h.kg))} kg balığı taşır; en zayıf halka: ${h.ad}. Daha irisi koparabilir.` : '';
+  const h = guc4(), sinir = ['Kamış', 'Kamış türü', 'Makine', 'İp / misina', 'Köstek'].includes(ad) ? ` Takımın ~${Math.max(1, Math.round(h.kg))} kg balığı taşır; en zayıf halka: ${h.ad}. Daha irisi koparabilir.` : '';
   const k = kamis(), his = k.hassas >= 1.1 ? 'ucu yumuşak, ufak tıkırtıyı bile gösterir' : k.hassas >= 0.9 ? 'orta hassas' : 'sert ve kalın: ufak tıkırtıyı hissettirmez';
   return ({
+    'Kamış türü': `${KAMIS_TUR[k.tur].not}${kamisUygun(k, secim.takim) ? '' : ` Seçili takıma (${TAKIMLAR[secim.takim].ad}) uygun değil: his ve atış düşer.`}`,
     'Kamış': `Atar = kamışın rahat fırlatıp taşıdığı ağırlık (kurşun + yem). Bu kamış: ${k.agirlik[0]}-${k.agirlik[1]} g, ${his}. Atarın üstü kamışı yorar, altı kamışı köreltir.`,
     'Kurşun': 'Gram, kurşunun ağırlığı. Akıntıda dipte duracak en hafif kurşun en iyisidir: ağır olursa balık hisseder, sen de vuruşu alamazsın; hafif olursa yem sürüklenir.',
     'Köstek': 'Köstek, iğnenin bağlı olduğu uç misina. İnce köstek daha çok vuruş alır ama iri ya da dişli balık koparır.',
@@ -835,7 +845,7 @@ function fazSec(zorla) {
     if (o.faz !== 'yorgun' && (Math.random() > o.dinc + 0.05 || o.dinc < 0.12)) faz = 'yorgun';
     else {
       const liste = b.kilo < 0.45 ? ['kos'] : ['kos', 'kos', 'salla', o.dik > 4 ? 'dal' : 'salla'];
-      if (b.huy === 'sicrayan') liste.push('zipla', 'zipla');
+      if (b.huy === 'sicrayan' && o.dik < 1.4 && b.y > -1.6) liste.push('zipla', 'zipla'); // derindeki balık önce yüzeye çıkmalı
       if (b.huy === 'kosucu') liste.push('kos', 'kos');
       if (b.huy === 'kafaci') liste.push('salla', 'salla', 'dal');
       if (b.huy === 'kayaci') liste.push('dal');
@@ -851,7 +861,7 @@ function fazSec(zorla) {
   o.fazSure = faz === 'zipla' ? 1.1 : faz === 'yorgun' ? rastgele(1.8, 3) + (1 - o.dinc) * 3 : faz === 'kaya' || faz === 'kafes' ? 3.2 : rastgele(1.8, 3.4);
   o.yon = Math.random() < 0.5 ? -1 : 1;
   o.vurusSayac = 0.2; o.tehlike = 0;
-  if (faz === 'zipla') { o.zip = 0; su(1); TIT.sicra(); if (o.gerilim > 0.55 && Math.random() > o.igne) return kacti('Havada silkindi, iğneyi attı. Sıçrarken R2’yi bırak.'); }
+  if (faz === 'zipla') { o.zip = 0; o.zipY = b.y; su(1); TIT.sicra(); if (o.gerilim > 0.55 && Math.random() > o.igne) return kacti('Havada silkindi, iğneyi attı. Sıçrarken R2’yi bırak.'); }
   if (faz === 'kos') titret([0.9, 0.5, 0.25]);
   if (faz === 'kaya' || faz === 'kafes') { S.uyari(); titret([1, 1, 0.1], [1, 1, 0.1, 0.2]); }
 }
@@ -893,7 +903,7 @@ function tasmala(sertlik) {
   }
   const z = igne + rastgele(-0.18, 0.14), yer = z > 0.84 ? 'damak' : z > 0.56 ? 'kose' : 'dudak';
   b.x = yem.x; b.z = yem.z;
-  gec('cekim', { ucOnce: null, tx: 0, tz: 0, cephe: cepheSec(yem.x, yem.z), sinir: Math.max(6, Math.hypot(yem.x, yem.z)) + 6, yer, kepceT: null, kepceKac: 0, igne: yer === 'damak' ? Math.max(0.85, igne) : yer === 'dudak' ? Math.min(0.55, igne) : igne, gerilim: 0.75, asiri: 0, gevsek: 0, dinc: b.kilo < 0.45 ? 0.5 : 1, dik: Math.max(0.5, o.derin), faz: 'tasma', fazSure: 0.8, gic: 0, zip: -1, tasma: 1, yon: 1, tehlike: 0, vurusSayac: 1.2, kepce: false, nefes: 1, nefesSayac: 1.5, yuklu: false, alis: false, bos: 0, pompa: 0, egimY: null, bosUyari: 0, yukUyari: false, yukT: 0, kalUyari: false });
+  gec('cekim', { ucOnce: null, cekBirik: 0, tx: 0, tz: 0, cephe: cepheSec(yem.x, yem.z), sinir: Math.max(6, Math.hypot(yem.x, yem.z)) + 6, yer, kepceT: null, kepceKac: 0, igne: yer === 'damak' ? Math.max(0.85, igne) : yer === 'dudak' ? Math.min(0.55, igne) : igne, gerilim: 0.75, asiri: 0, gevsek: 0, dinc: b.kilo < 0.45 ? 0.5 : 1, dik: Math.max(0.5, o.derin), faz: 'tasma', fazSure: 0.8, gic: 0, zip: -1, tasma: 1, yon: 1, tehlike: 0, vurusSayac: 1.2, kepce: false, nefes: 1, nefesSayac: 1.5, yuklu: false, alis: false, bos: 0, pompa: 0, egimY: null, bosUyari: 0, yukUyari: false, yukT: 0, kalUyari: false });
   b.y = -o.dik;
   TIT.tasma(sinirla(b.kilo / 4, 0.35, 1)); S.tasma(guc); su(0.5 + Math.min(0.5, b.kilo / 6));
   bildir(igne > 0.85 ? 'TAM İSABET! İğne sağlam oturdu.' : erken ? 'Biraz erken: iğne ucundan tuttu.' : zamanlama < 1 ? 'Geç kaldın: iğne zayıf tuttu.' : 'Hafif kaldı: iğne zayıf tuttu.', 2.2);
@@ -1144,6 +1154,7 @@ function mucadele(dt, g) {
     const al = Math.min(o.bos, h); o.bos -= al;
     cekilen = (h - al) * sinirla(1.15 - b.kilo * 0.05 - o.gerilim * 0.35, 0.25, 1) * (f === 'kos' ? 0.25 : 1);
     o.pompa = Math.min(2.6, o.pompa + cekilen);
+    o.cekBirik = Math.min(1.5, (o.cekBirik ?? 0) + cekilen); cekilen = 0;
   } else if (h < 0) {
     const ver = Math.min(o.pompa, -h); o.pompa -= ver; o.bos += ver * (ipMi() ? 1 : 0.6); // misina boşluğun bir kısmını toparlar
   }
@@ -1200,6 +1211,7 @@ function mucadele(dt, g) {
   const vx = ux * uzaga - uz * yanHiz, vz = uz * uzaga + ux * yanHiz;
   b.x += vx * dt; b.z += vz * dt;
   o.dik = Math.min(o.dik + disari * 0.7 * dt, Math.max(o.dik, dipDerin(b.x, b.z) - 0.2));
+  if (o.cekBirik > 0) { cekilen = Math.min(o.cekBirik, (0.9 + o.cekBirik * 1.5) * dt); o.cekBirik -= cekilen; } // uzun kamış sert kalksa da balık suda en çok birkaç m/sn gelir
   if (cekilen > 0) { // kaldırışla gelen yol
     const uzaklik = Math.hypot(b.x - hx, b.z - hz, o.dik) || 1, oran = Math.max(0, 1 - cekilen / uzaklik);
     b.x = hx + (b.x - hx) * oran; b.z = hz + (b.z - hz) * oran; o.dik *= oran;
@@ -1234,7 +1246,8 @@ function mucadele(dt, g) {
   if (o.zip >= 0) {
     o.zip += dt;
     const p = o.zip / 0.9;
-    b.y = Math.sin(Math.min(1, p) * Math.PI) * (0.5 + b.olcek) - 0.2;
+    const cik = Math.min(1, p / 0.35), yay = Math.sin(Math.min(1, p) * Math.PI) * (0.5 + b.olcek) - 0.2;
+    b.y = (o.zipY ?? -0.2) + (yay - (o.zipY ?? -0.2)) * cik * cik * (3 - 2 * cik); // bulunduğu yerden hızlanarak sudan çıkar
     model.rotation.z = (0.5 - p) * 2.2;
     if (p >= 1) { o.zip = -1; b.y = -0.4; model.rotation.z = 0; su(1.2); TIT.sicra(); }
   }
@@ -1975,7 +1988,7 @@ function gorunen(suda) {
   const h = dumen ? 6 : { bekle: 1, vurdu: 1, suzul: 1, cekim: 2, kaldir: 3, guverte: 4, tuttun: 5 }[o.hal] ?? 0, kn = kepceNerede();
   const gorunur = f && (h >= 3 && h < 6 || (h === 2 && b.y > -2.2)), n = h === 2 || h === 3 ? [yem.x, yem.y, yem.z] : suda && D.su ? D.giris : [D.x, D.y, D.z];
   return {
-    h, ge: Math.round(sinirla(o.gerilim || 0, 0, 1) * 20) / 20, mr: misina().renk, kr: kamis().blank, sm: secim.takim === 'samandira' ? 1 : 0, ye: n.map(y),
+    h, ge: Math.round(sinirla(o.gerilim || 0, 0, 1) * 20) / 20, mr: ipRengi(misina(), olta.hat.f?.L ?? 0), kr: kamis().blank, kk: secim.kamis, mi: secim.misina, sm: secim.takim === 'samandira' ? 1 : 0, ye: n.map(y),
     b: gorunur ? [b.id, y(b.olcek), y(b.x), y(b.y), y(b.z), y(b.aci), y(r.x), y(r.z)] : 0, kp: kn ? [y(kn.x), y(kn.y), y(kn.z)] : 0, sn: sandalye.durum(),
   };
 }
@@ -2090,7 +2103,7 @@ const ciz = (dt) => {
   if (!g) return;
   kepce.goster(kepceNerede(), o.balik ? sinirla(0.7 + o.balik.olcek * 0.6, 0.8, 1.7) : 1, kepceEl.set(konum.x - Math.cos(bakis.yaw) * 0.4 - Math.sin(bakis.yaw) * 0.25, 1.1, konum.z + Math.sin(bakis.yaw) * 0.4 - Math.cos(bakis.yaw) * 0.25));
   olta.goster(true);
-  olta.ciz(grafik.d.ipKalin);
+  olta.ciz(grafik.d.ipKalin, cizici.getPixelRatio());
   olta.samandiraKoy(samandiraYer, samGorunur, samYatma);
   olta.goster(!(o.hal === 'hazir' && (dumen || kamarada(konum.x, konum.z))));
 

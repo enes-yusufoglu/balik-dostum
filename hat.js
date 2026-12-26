@@ -1,7 +1,7 @@
 // Oyun ile olta fiziği (fizik.js) arasındaki köprü: her karede çözücüyü yürütür, düğümleri çizime ve oyuna verir.
 // Kamış, misina, kurşun ve köstek hep tek zincirdir; oyunun yönettiği şey (balığın ağzı, şamandıra, havadaki atış)
 // zincire "pim" ile, yani hızı sınırlı sert bir yayla bağlanır. Böylece hiçbir şey ışınlanmaz.
-import { Olta, kupeste } from './fizik.js';
+import { Olta, IPLER, kupeste } from './fizik.js';
 export { kupeste };
 
 const ADIM = 1 / 240, PARCA = 24, U = Olta.UC;
@@ -13,8 +13,11 @@ export function hatKur() {
 
   function yeni(d, kok, yon) {
     const K = d.kamisSecimi, g = K.guc / 1.3, b = (K.boy / 1.7) ** 2;
+    // uçtan bükülen kamışın dibi sert, ucu yumuşaktır; yavaş kamış boydan boya yay olur. İyi karbon salınımı çabuk söndürür
+    const [sapK, ucK] = { hizli: [1.2, 0.75], yavas: [0.72, 1.35] }[K.aksiyon] ?? [1, 1], tur = IPLER[d.ipMi ? 'orgu' : 'misina'];
+    const ipVeri = d.misina?.mm ? { ...tur, cap: Math.max(0.16, d.misina.mm) / 1000 } : tur;
     const L = sifir || !f ? d.fiz.aski : f.L;
-    f = new Olta({ kamisBoy: K.boy, EIsap: 60 * g * b, EIuc: 1.5 * g * b, ip: d.ipMi ? 'orgu' : 'misina', ipParca: PARCA, sondur: 3.2, kostek: d.fiz.kostek, kursun: d.fiz.kursun, igneKg: d.fiz.igneKg, L,
+    f = new Olta({ kamisBoy: K.boy, EIsap: 60 * g * b * sapK, EIuc: 1.5 * g * b * ucK, ip: d.ipMi ? 'orgu' : 'misina', ipVeri, ipParca: PARCA, sondur: [2.7, 3.2, 3.9][(K.kalite ?? 2) - 1], kostek: d.fiz.kostek, kursun: d.fiz.kursun, igneKg: d.fiz.igneKg, L,
       el: { x: kok.x, y: kok.y, z: kok.z, yon: [yon.x, yon.y, yon.z] } });
     Object.assign(son, { x: kok.x, y: kok.y, z: kok.z, yon: [yon.x, yon.y, yon.z] });
     sifir = false;
@@ -30,7 +33,7 @@ export function hatKur() {
 
   // d.fiz: { kursun, igneKg, kostek, aski, pim: Vector3|null, ucta: pim iğnede mi, hizli, acik, topla, verme, gergin, ucYuk, enUzun, akis:[x,z], ruzgar:[x,z], dip:{x,z,y,ex,ez}, dipTur, boyHedef }
   function guncelle(d, kok, yon, dt) {
-    const z = d.fiz, im = d.kamisSecimi.boy + '|' + d.kamisSecimi.guc + '|' + d.ipMi + '|' + z.kostek;
+    const z = d.fiz, im = d.kamisSecimi.ad + '|' + d.misina?.mm + '|' + d.ipMi + '|' + z.kostek;
     if (sifir || im !== imza || Math.hypot(kok.x - son.x, kok.y - son.y, kok.z - son.z) > 3) { sifir ||= !z.pim && im === imza; yeni(d, kok, yon); imza = im; if (z.pim) ser(z.pim); }
     const s = f.s;
     s.kursun = z.kursun; s.igneKg = z.igneKg; s.dip = z.dipTur; s.derinlik = z.dip ? -z.dip.y : 100; f.duzlem = z.dip;

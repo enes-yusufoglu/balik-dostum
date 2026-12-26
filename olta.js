@@ -1,6 +1,7 @@
 // Kamış (Ryuji Sparrow), makine (Ryuji Ares X), misina, şamandıra ve uçtaki takım.
 import { hatKur, kupeste } from './hat.js';
 import { BAS, KIC, genislik } from './tekne.js';
+import { ipRengi } from './turler.js';
 import * as THREE from 'three';
 import { birlestir } from './birlestir.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
@@ -9,7 +10,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const DILIM = 32, KENAR = 10, NOKTA = 60, ARA = 22, ALTN = 8;
+const DILIM = 40, KENAR = 10, NOKTA = 60, ARA = 28, ALTN = 8, HALKA = 9;
 
 const mat = (color, roughness = 0.4, metalness = 0.4) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const sil = (r1, r2, boy, m, dilim = 24) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, boy, dilim), m);
@@ -149,10 +150,6 @@ export function oltaKur(sahne) {
   const nk = (DILIM + 1) * (KENAR + 1);
   kamisGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nk * 3), 3));
   const renk = new Float32Array(nk * 3);
-  for (let i = 0; i <= DILIM; i++) for (let j = 0; j <= KENAR; j++) { // dipte siyah süsleme ve sargı halkaları
-    const s = i / DILIM, koyu = s < 0.3 || [0.5, 0.66, 0.78, 0.88].some((h) => Math.abs(s - h) < 0.016) || s > 0.97;
-    renk.fill(koyu ? 0.035 : 1, (i * (KENAR + 1) + j) * 3, (i * (KENAR + 1) + j) * 3 + 3);
-  }
   kamisGeo.setAttribute('color', new THREE.BufferAttribute(renk, 3));
   const idx = [];
   for (let i = 0; i < DILIM; i++) for (let j = 0; j < KENAR; j++) {
@@ -165,18 +162,55 @@ export function oltaKur(sahne) {
 
   const parca = (s, m) => ({ s, m });
   const sap = [
-    parca(0.0, sil(0.024, 0.026, 0.03, altin)), parca(0.05, sil(0.021, 0.022, 0.15, sapMat)), parca(0.14, sil(0.018, 0.018, 0.13, siyah)),
-    parca(0.105, sil(0.02, 0.02, 0.01, altin)), parca(0.178, sil(0.02, 0.02, 0.01, altin)), parca(0.215, sil(0.017, 0.019, 0.07, sapMat)),
-    parca(0.56, sil(0.0105, 0.0112, 0.035, siyah)), // iki parçanın geçmesi
+    parca(0.0, sil(0.0185, 0.0165, 0.03, siyah)), parca(0.05, sil(0.0165, 0.018, 0.15, sapMat)), parca(0.14, sil(0.0145, 0.0145, 0.13, siyah)),
+    parca(0.105, sil(0.0165, 0.0165, 0.006, altin)), parca(0.178, sil(0.0165, 0.0165, 0.006, altin)), parca(0.215, sil(0.0125, 0.016, 0.07, sapMat)),
   ];
-  const yazilar = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.026), yazi('SPARROW 170', '#111111', 384));
-  const halkalar = [0.34, 0.5, 0.66, 0.78, 0.88, 0.995].map((s) => {
-    const g = new THREE.Group(), r = 0.024 - s * 0.018;
-    const cember = halka(r, 0.0024, siyah), ic = halka(r * 0.72, 0.0012, celik), ayak = new THREE.Mesh(new THREE.BoxGeometry(0.003, r, 0.012), siyah);
-    cember.position.y = ic.position.y = -r * 1.5; ayak.position.y = -r * 0.5;
-    g.add(cember, ic, ayak);
-    return { s, g, r };
+  const yazilar = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.016), yazi('', '#111111', 384));
+  // halkalar: çelik çerçeve, içinde koyu seramik; ince tel ayaklar çubuğa iplikle sarılır. Bir kez kurulur, kamışa göre ölçeklenir
+  const cerceve = mat(0x9aa2a8, 0.28, 1), seramik = mat(0x1c1e22, 0.12, 0.2), sargi = mat(0x101214, 0.35, 0.1), susleme = mat(0xd9a93a, 0.3, 0.8);
+  const hCember = new THREE.TorusGeometry(1, 0.085, 8, 26), hIc = new THREE.TorusGeometry(0.86, 0.1, 8, 26), hAyak = new THREE.CylinderGeometry(0.07, 0.07, 1, 6).translate(0, 0.5, 0), hSar = new THREE.CylinderGeometry(1, 1, 1, 10).rotateX(Math.PI / 2);
+  const halkalar = Array.from({ length: HALKA }, () => {
+    const g = new THREE.Group(), kafes = new THREE.Group();
+    kafes.add(new THREE.Mesh(hCember, cerceve), new THREE.Mesh(hIc, seramik));
+    const ayaklar = [-1, 1].flatMap((yon) => [-1, 1].map((x) => { const a = new THREE.Mesh(hAyak, cerceve); a.userData = { yon, x }; g.add(a); return a; }));
+    const sar1 = new THREE.Mesh(hSar, sargi), sar2 = new THREE.Mesh(hSar, sargi), sus = new THREE.Mesh(hSar, susleme);
+    g.add(kafes, sar1, sar2, sus);
+    return { s: 1, r: 0.01, g, kafes, ayaklar, sar1, sar2, sus };
   });
+  let kurulan = null, dipR = 0.006, ucR = 0.001, adet = 0;
+  const cap = (s) => ucR + (dipR - ucR) * (1 - s) ** 0.85; // çubuğun yarıçapı
+  const ilkS = () => Math.min(0.42, 0.72 / boy); // ilk halka makineden ~45 cm ileride
+  function kamisKur(K) {
+    kurulan = K; dipR = (K.dipMm ?? 12) / 2000; ucR = (K.ucMm ?? 2) / 2000; adet = Math.min(HALKA, K.halka ?? 6);
+    blank.color.setHex(0xffffff); sapMat.color.setHex(K.sap); sapMat.roughness = K.sapTur === 'mantar' ? 0.82 : 0.95;
+    susleme.color.setHex([0x8d969c, 0xd9a93a, 0xc23b2c][(K.kalite ?? 2) - 1]);
+    const ana = new THREE.Color(K.blank), uc = new THREE.Color(K.uc ?? K.blank), koyu = new THREE.Color(0x0b0c0e), c = new THREE.Color();
+    for (let i = 0; i <= DILIM; i++) {
+      const s = i / DILIM; c.copy(s * boy < 0.34 ? koyu : s > 0.86 ? uc : ana);
+      for (let j = 0; j <= KENAR; j++) c.toArray(renk, (i * (KENAR + 1) + j) * 3);
+    }
+    kamisGeo.attributes.color.needsUpdate = true;
+    const r0 = (K.ilkMm ?? 28) / 2000, r1 = Math.max(0.0024, r0 * 0.17), s0 = ilkS();
+    halkalar.forEach((h, i) => {
+      h.g.visible = i < adet; h.acik = i < adet; if (!h.acik) return;
+      const k = i / (adet - 1), son = i === adet - 1; // halkalar uca doğru küçülür ve sıklaşır
+      h.s = son ? 0.998 : s0 + (1 - s0) * (1 - (1 - k) ** 1.35); h.r = r1 + (r0 - r1) * (1 - k) ** 2.1;
+      const c0 = cap(h.s), y = -(c0 + h.r * (son ? 1.05 : 1.45)); h.y = y;
+      h.kafes.position.set(0, y, 0); h.kafes.scale.setScalar(h.r); h.kafes.rotation.x = son ? 0 : -0.22;
+      const uzun = h.r * 1.5 + 0.004;
+      for (const a of h.ayaklar) {
+        const { yon, x } = a.userData; a.visible = !son && (yon < 0 || h.r > 0.0055); // iri halka iki, ince halka tek ayaklı
+        const px = x * h.r * 0.72, py = y + h.r * 0.68, dx = -px, dy = -c0 - py, dz = yon * uzun, b = Math.hypot(dx, dy, dz);
+        a.position.set(px, py, 0); a.scale.set(Math.max(0.0055, h.r), b, Math.max(0.0055, h.r)); a.quaternion.setFromUnitVectors(yukari, gecici.set(dx / b, dy / b, dz / b));
+      }
+      const sr = c0 + 0.0009, su = son ? 0.007 : Math.max(0.007, h.r * 0.8);
+      h.sar1.position.set(0, 0, son ? -su / 2 : -uzun); h.sar1.scale.set(sr, sr, su);
+      h.sar2.visible = !son && h.r > 0.0055; h.sar2.position.set(0, 0, uzun); h.sar2.scale.set(sr, sr, su);
+      h.sus.position.set(0, 0, h.sar1.position.z - su / 2 - 0.0015); h.sus.scale.set(sr * 1.03, sr * 1.03, 0.0025);
+    });
+    yazilar.material.map?.dispose(); yazilar.material.dispose();
+    yazilar.material = yazi(K.yazi ?? '', K.yaziRenk ?? '#ffffff', 384);
+  }
 
   const makine = makineYap();
 
@@ -245,17 +279,16 @@ export function oltaKur(sahne) {
     if (d.sariyor) donus += dt * 3;
     telAci += ((d.acik ? -1.9 : 0.5) - telAci) * Math.min(1, dt * 16); // tel aç / kapat
   }
-  function ciz(kalin = 1) {
+  function ciz(kalin = 1, oran = 1) {
     const d = sonD, t = sonT;
     if (!d) return;
-    blank.color.setHex(d.kamisSecimi.blank); sapMat.color.setHex(d.kamisSecimi.sap);
-    yazilar.visible = d.kamisSecimi.boy === 1.7;
+    if (kurulan !== d.kamisSecimi) kamisKur(d.kamisSecimi);
     const p = kamisGeo.attributes.position;
     for (let i = 0; i <= DILIM; i++) {
       const s = i / DILIM;
       egri(s, nokta); egri(s + 0.01, teget).sub(nokta).normalize();
       n1.crossVectors(teget, yukari).normalize(); n2.crossVectors(teget, n1);
-      const r = 0.012 * (1 - s) + 0.0022;
+      const r = cap(s);
       for (let j = 0; j <= KENAR; j++) {
         const a = (j / KENAR) * Math.PI * 2, c = Math.cos(a) * r, sn = Math.sin(a) * r;
         p.setXYZ(i * (KENAR + 1) + j, nokta.x + n1.x * c + n2.x * sn, nokta.y + n1.y * c + n2.y * sn, nokta.z + n1.z * c + n2.z * sn);
@@ -264,12 +297,13 @@ export function oltaKur(sahne) {
     p.needsUpdate = true;
     kamisGeo.computeVertexNormals();
     for (const h of halkalar) {
+      if (!h.acik) continue;
       egri(h.s, h.g.position);
       yonelt(h.g.quaternion, egri(h.s + 0.01, teget).sub(h.g.position));
     }
-    for (const x of sap) { x.m.castShadow = true; egri(x.s / boy * 1.7, x.m.position); dikYonelt(x.m.quaternion, yon); }
-    egri(0.25, yazilar.position);
-    yazilar.position.y += 0.016;
+    for (const x of sap) { x.m.castShadow = true; egri(x.s * 1.7 / boy, x.m.position); dikYonelt(x.m.quaternion, yon); }
+    egri(0.47 / boy, yazilar.position);
+    yazilar.position.y += cap(0.47 / boy) + 0.0015;
     ex.copy(yon); ey.crossVectors(yukari, ex).normalize(); ez.crossVectors(ex, ey); // düzlem yukarı bakar, yazı kamış boyunca
     yazilar.quaternion.setFromRotationMatrix(taban.makeBasis(ex, ey, ez));
     egri(1, uc);
@@ -285,21 +319,18 @@ export function oltaKur(sahne) {
     makine.rotor.rotation.z = donus * 5.2;
     makine.kafa.position.z = Math.sin(donus * 0.55) * 0.007;
     makine.tel.rotation.x = telAci;
-    makine.ip.color.setHex(d.misina.renk);
+    makine.ip.color.setHex(ipRengi(d.misina, hat.f.L));
     tambur.set(0, 0.024, 0.062).multiplyScalar(olcu).applyQuaternion(makine.g.quaternion).add(makine.g.position);
 
     // makineden halkaların içinden uca giden misina
-    for (let i = 0; i < ARA; i++) {
-      if (i === 0) nokta.copy(tambur);
-      else {
-        const s = 0.34 + (i - 1) / (ARA - 2) * 0.66, r = 0.024 - s * 0.018;
-        egri(s, nokta);
-        yonelt(halkalar[0].g.quaternion, egri(s + 0.01, teget).sub(nokta));
-        nokta.add(gecici.set(0, -r * 1.5, 0).applyQuaternion(halkalar[0].g.quaternion));
-      }
-      nokta.toArray(ara.dizi, i * 3);
+    // halkadan halkaya düz gider, her halkada kırılır
+    n1.copy(tambur);
+    for (let k = 0, i = 0; k < adet; k++) {
+      const h = halkalar[k], son = k === adet - 1, parcaS = Math.floor((ARA - 1 - i) / (adet - k));
+      n2.set(0, h.y - (son ? 0 : h.r * 0.55), 0).applyQuaternion(h.g.quaternion).add(h.g.position); // ip halkanın dibine yaslanır
+      for (let j = 0; j < parcaS; j++) { nokta.lerpVectors(n1, n2, j / parcaS).toArray(ara.dizi, i * 3); i++; }
+      n1.copy(n2); if (son) n2.toArray(ara.dizi, i * 3);
     }
-    yonelt(halkalar[0].g.quaternion, egri(halkalar[0].s + 0.01, teget).sub(egri(halkalar[0].s, nokta)));
     ara.geo.setPositions(ara.dizi);
 
     // uçtan suya misina: çözücünün düğümlerinden geçen eğri
@@ -320,12 +351,15 @@ export function oltaKur(sahne) {
       alt2.geo.setPositions(alt2.dizi);
     }
     const g1 = d.hal === 'cekim' ? sinirla(G, 0, 1) : 0;
-    yesil.setHex(d.misina.renk);
+    const ipR = ipRengi(d.misina, hat.f.L), mm = d.misina.mm ?? 0.2, say = d.misina.say ?? 0.88;
+    yesil.setHex(ipR);
     misinaMat.color.copy(yesil);
     if (g1 > 0.72) misinaMat.color.lerp(g1 < 0.86 ? sari : kirmizi, sinirla((g1 - 0.72) / 0.2, 0, 1));
-    araMat.color.setHex(d.misina.renk); altMat.color.setHex(d.misina.renk);
-    misinaMat.linewidth = (1 + g1 * 0.3) * kalin; // düşük çözünürlükte de seçilsin
-    misinaMat.opacity = 0.85 + g1 * 0.15; // gergin misina ışığı yakalar
+    araMat.color.setHex(ipR); altMat.color.setHex(ipR);
+    // gerçek misina bir ekran noktasından incedir: ince ip soluk, kalın ip dolgun çizilir
+    const en = (0.62 + mm * 2) * kalin, nokta1 = 1.25 / oran; // ekran noktasından ince çizgi kesik görünür: en sabit kalır, incelik saydamlığa geçer
+    const cizgi = (m, e, s) => { m.linewidth = Math.max(e, nokta1); m.opacity = Math.min(1, s * Math.max(0.6, Math.min(1, e / nokta1))); };
+    cizgi(araMat, en * 0.95, say); cizgi(altMat, en * 0.7, 0.34 * say); cizgi(misinaMat, en * (1 + g1 * 0.25), say + g1 * (1 - say) * 0.9); // gergin misina ışığı yakalar
     for (const m of [misinaMat, araMat, altMat]) m.resolution.set(innerWidth, innerHeight);
 
     takimUcu.visible = d.havada || d.kursunGor;

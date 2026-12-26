@@ -5,10 +5,11 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { birlestir } from './birlestir.js';
 import { balikModeli } from './balik.js';
-import { TURLER } from './turler.js';
+import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
 import { kepceKur } from './inis.js';
 import { grafik } from './grafik.js';
 
+const yonM = new THREE.Matrix4();
 const V = () => new THREE.Vector3(), YUKARI = new THREE.Vector3(0, 1, 0);
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 const HALKA = 15, KENAR = 6, NOKTA = 14, SAP = 0.3; // SAP: elin altında kalan kamış boyu
@@ -42,6 +43,10 @@ export function uzakTakim(ust, sahne) {
   const kamis = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.2 }));
   const makine = makineYap();
   kok.add(kamis, makine);
+  // halkalar: gerçek kamışın sayısı ve boyuyla; ip makineden halkaların dibinden uca gider
+  const halkaM = new THREE.MeshLambertMaterial({ color: 0x8b9398 }), hGeo = new THREE.TorusGeometry(1, 0.14, 5, 14).translate(0, -1.35, 0);
+  const halkalar = Array.from({ length: 9 }, () => { const h = new THREE.Mesh(hGeo, halkaM); h.frustumCulled = false; kok.add(h); return h; });
+  const araGeo = new LineGeometry(), araDizi = new Float32Array(33), araIp = new Line2(araGeo, null); araGeo.setPositions(araDizi); araIp.frustumCulled = false; kok.add(araIp);
   let renkNo = -1;
   const boya = (hex) => { // sap mantar, gövde kamışın kendi rengi, düğümler koyu
     renkNo = hex; const c = new THREE.Color(hex), sap = new THREE.Color(0x8a6238), koyu = new THREE.Color(0x101214), a = geo.attributes.color;
@@ -52,6 +57,7 @@ export function uzakTakim(ust, sahne) {
 
   const hatGeo = new LineGeometry(), hatDizi = new Float32Array(NOKTA * 3); hatGeo.setPositions(hatDizi);
   const hatMat = new LineMaterial({ color: 0x3fd257, linewidth: 1.2, transparent: true, opacity: 0.85 });
+  araIp.material = hatMat;
   const hat = new Line2(hatGeo, hatMat); hat.visible = false; sahne.add(hat);
   const uc = new THREE.Group(); // havadaki takım: kurşun ve yem; suda şamandıra
   const kursun = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), new THREE.MeshLambertMaterial({ color: 0x5d6469 })); kursun.scale.y = 1.7;
@@ -84,18 +90,31 @@ export function uzakTakim(ust, sahne) {
       p.subVectors(ucY, el); const boy = p.length() || 0.01;
       p.addScaledVector(dal, -yuk * 0.7 * boy).normalize(); // yük kalksa kamışın bakacağı yön
       taban.copy(el).addScaledVector(p, -SAP); kont.copy(el).addScaledVector(p, boy * 0.62);
+      const K = KAMISLAR[d.kk] ?? KAMISLAR.sparrow, dipR = K.dipMm / 2000, ucR = Math.max(0.0013, K.ucMm / 2000);
       const ko = geo.attributes.position, no = geo.attributes.normal;
       for (let i = 0; i < HALKA; i++) {
         const s = i / (HALKA - 1);
         egri(s, q); egri(Math.min(1, s + 0.02), tg); if (s > 0.98) { tg.copy(q); egri(0.97, n1); tg.sub(n1); } else tg.sub(q); tg.normalize();
         n1.crossVectors(tg, YUKARI).normalize(); n2.crossVectors(n1, tg);
-        const r = i < 3 ? 0.017 : 0.0115 * (1 - s) + 0.003;
+        const r = i < 3 ? 0.0165 : ucR + (dipR - ucR) * (1 - s);
         for (let j = 0; j <= KENAR; j++) {
           const f = j / KENAR * Math.PI * 2, c = Math.cos(f), sn = Math.sin(f), x = n1.x * c + n2.x * sn, y = n1.y * c + n2.y * sn, z = n1.z * c + n2.z * sn;
           ko.setXYZ(i * (KENAR + 1) + j, q.x + x * r, q.y + y * r, q.z + z * r); no.setXYZ(i * (KENAR + 1) + j, x, y, z);
         }
       }
       ko.needsUpdate = no.needsUpdate = true;
+      const adet = Math.min(9, K.halka), h0 = K.ilkMm / 2000;
+      makine.position.copy(el).addScaledVector(p, 0.1); a.set(0, -0.05, 0).applyQuaternion(makine.quaternion).add(makine.position).toArray(araDizi, 0);
+      for (let i = 0; i < 9; i++) {
+        const h = halkalar[i]; h.visible = i < adet;
+        if (h.visible) {
+          const f = i / (adet - 1), s = i === adet - 1 ? 0.995 : 0.42 + 0.58 * (1 - (1 - f) ** 1.35), r = 0.003 + (h0 - 0.003) * (1 - f) ** 2;
+          egri(s, q); egri(s - 0.02, n1); tg.subVectors(q, n1).normalize(); n1.crossVectors(tg, YUKARI).normalize(); n2.crossVectors(n1, tg);
+          h.position.copy(q); h.scale.setScalar(r); h.quaternion.setFromRotationMatrix(yonM.makeBasis(n1, n2, tg)); a.copy(q).addScaledVector(n2, -r * 1.6);
+        }
+        a.toArray(araDizi, (i + 1) * 3); if (!h.visible) araDizi[(i + 1) * 3 + 1] += i * 1e-4;
+      }
+      ucY.toArray(araDizi, 30); araGeo.setPositions(araDizi);
       makine.position.copy(el).addScaledVector(p, 0.1); makine.lookAt(a.copy(makine.position).sub(p).applyMatrix4(ust.matrixWorld));
 
       // misina: gerginken düz, gevşekken sarkar; kendi suyuna girdiği yere iner
@@ -106,8 +125,8 @@ export function uzakTakim(ust, sahne) {
         const sark = Math.min(0.9, uzak * 0.1) * (d.h === HAL.cekim || d.h === HAL.kaldir ? Math.max(0, 0.35 - d.ge) : d.suda ? 0.55 : 0);
         for (let i = 0; i < NOKTA; i++) { const s = i / (NOKTA - 1); q.lerpVectors(a, b, s); q.y -= Math.sin(s * Math.PI) * sark; if (d.suda && i < NOKTA - 1) q.y = Math.max(q.y, 0.02); q.toArray(hatDizi, i * 3); }
         hatGeo.setPositions(hatDizi);
-        hatMat.color.setHex(d.mr); hatMat.linewidth = 1.25 * grafik.d.ipKalin; hatMat.resolution.set(innerWidth, innerHeight);
       }
+      const M = MISINALAR[d.mi]; hatMat.color.setHex(d.mr); hatMat.linewidth = Math.max(1.05, (0.7 + (M?.mm ?? 0.2) * 2) * grafik.d.ipKalin); hatMat.opacity = M?.say ?? 0.85; hatMat.resolution.set(innerWidth, innerHeight);
       uc.visible = gor && d.h === HAL.hazir && !!d.ye; if (uc.visible) uc.position.copy(sonY);
       samandira.visible = gor && d.suda && !!d.sm && d.h !== HAL.cekim; if (samandira.visible) samandira.position.set(sonY.x, sonY.y + 0.03, sonY.z);
 

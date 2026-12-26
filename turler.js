@@ -20,16 +20,37 @@ export const TAKIMLAR = {
   atcek: { ad: 'At-çek (jig / silikon, zıplatma)', yem: ['silikon', 'jig'] },
 };
 
-// hassas: tıkırtıyı ele iletme · guc: balığa karşı koyma · atis: menzil
-// agirlik: kamışın taşıdığı kurşun / yem aralığı (g). Aralık dışı kurşun kamışı köreltir ya da yorar.
-export const KAMISLAR = {
-  sparrow: { ad: 'Ryuji Sparrow 1.70 m · 15-200 g (senin)', boy: 1.7, agirlik: [15, 200], hassas: 0.9, guc: 1.3, atis: 0.85, blank: 0xc4dc2c, sap: 0x151617 },
-  lrf: { ad: 'LRF 2.10 m · 1-10 g', boy: 2.1, agirlik: [1, 10], hassas: 1.35, guc: 0.6, atis: 1, blank: 0x23272d, sap: 0x222222 },
-  spin: { ad: 'Spin 2.40 m · 10-40 g', boy: 2.4, agirlik: [10, 40], hassas: 1.1, guc: 0.9, atis: 1.25, blank: 0x1d3552, sap: 0xb58a58 },
-  dip: { ad: 'Tekne dip 2.10 m · 50-150 g', boy: 2.1, agirlik: [50, 150], hassas: 1, guc: 1.2, atis: 1.05, blank: 0x5a1f22, sap: 0x1a1a1c },
-  jig: { ad: 'Jig kamışı 1.83 m · 100-250 g', boy: 1.83, agirlik: [100, 250], hassas: 0.8, guc: 1.6, atis: 0.8, blank: 0x14213d, sap: 0x222222 },
-  agir: { ad: 'Ağır tekne 1.65 m · 150-400 g', boy: 1.65, agirlik: [150, 400], hassas: 0.6, guc: 1.9, atis: 0.7, blank: 0x2b2b2e, sap: 0x3a2413 },
+// hassas: tıkırtıyı ele iletme · guc: balığa karşı koyma · atis: menzil · agirlik: atar (g), aralık dışı kurşun kamışı köreltir ya da yorar
+// aksiyon: yükte nereden büküldüğü (hizli: yalnız uçtan, orta: yarıdan, yavas: dibe kadar) · kalite: 1 giriş, 2 orta, 3 üst
+// dipMm / ucMm: çubuğun gerçek çapı · halka: halka sayısı · ilkMm: ilk halkanın çapı · uc: ucun rengi · sapTur: mantar ya da köpük
+export const KAMIS_TUR = {
+  dip: { ad: 'Dip kamışı', not: 'Kurşunu taşır, ucu tıkırtıyı gösterir. Çupra, mırmır, mercan, karagöz.', takim: ['dip', 'daldirma', 'uclu', 'yayli', 'yaylitek', 'surgulu', 'capari'] },
+  sam: { ad: 'Şamandıra kamışı', not: 'Uzun ve yumuşaktır: ipi sudan uzak tutar, ince kösteği korur.', takim: ['samandira', 'surgulu'] },
+  lrf: { ad: 'LRF (hafif sahte)', not: 'Birkaç gramlık silikonla kıyı ve kaya balığı. İnce ip ister.', takim: ['atcek', 'spin', 'samandira'] },
+  spin: { ad: 'Spin (at-çek)', not: 'Rapala ve kaşıkla levrek, lüfer, palamut. Uzağa atar.', takim: ['spin', 'atcek'] },
+  jig: { ad: 'Jig ve ağır tekne', not: 'Kısa ve güçlüdür: ağır metal yem, derin su, iri balık.', takim: ['atcek', 'daldirma', 'dip'] },
 };
+export const AKSIYON = { hizli: 'Uçtan bükülür (hızlı)', orta: 'Yarıdan bükülür (orta)', yavas: 'Dibe kadar bükülür (yavaş)' };
+export const KAMISLAR = {
+  sparrow: { ad: 'Ryuji Sparrow 1.70 m · 15-200 g (senin)', tur: 'dip', kalite: 2, aksiyon: 'orta', boy: 1.7, agirlik: [15, 200], hassas: 0.9, guc: 1.3, atis: 0.85, blank: 0xc4dc2c, sap: 0x151617, dipMm: 12, ucMm: 2.2, halka: 6, ilkMm: 30, yazi: 'SPARROW 170', yaziRenk: '#111111' },
+  dipcam: { ad: 'Dip 2.10 m · 60-180 g · cam elyaf', tur: 'dip', kalite: 1, aksiyon: 'yavas', boy: 2.1, agirlik: [60, 180], hassas: 0.75, guc: 1.3, atis: 0.9, blank: 0x9c2f22, sap: 0x1a1a1c, dipMm: 14, ucMm: 2.8, halka: 6, ilkMm: 30, uc: 0xf2efe6, yazi: 'BOAT 210', yaziRenk: '#f2e3c0' },
+  dip: { ad: 'Dip 2.10 m · 50-150 g · karışık karbon', tur: 'dip', kalite: 2, aksiyon: 'orta', boy: 2.1, agirlik: [50, 150], hassas: 1, guc: 1.2, atis: 1.05, blank: 0x5a1f22, sap: 0x1a1a1c, dipMm: 12.5, ucMm: 2.2, halka: 7, ilkMm: 28, uc: 0xff7a2a, yazi: 'BOTTOM 210', yaziRenk: '#f0c878' },
+  dipkarbon: { ad: 'Dip 2.40 m · 40-120 g · karbon, ince uç', tur: 'dip', kalite: 3, aksiyon: 'hizli', boy: 2.4, agirlik: [40, 120], hassas: 1.25, guc: 1.15, atis: 1.15, blank: 0x17191d, sap: 0x222326, dipMm: 12, ucMm: 1.6, halka: 8, ilkMm: 25, uc: 0xf4f6f2, yazi: 'SENSITIP 240', yaziRenk: '#cfd8dd' },
+  diputun: { ad: 'Dip 2.70 m · 80-200 g · karbon, uzun', tur: 'dip', kalite: 3, aksiyon: 'orta', boy: 2.7, agirlik: [80, 200], hassas: 1.1, guc: 1.4, atis: 1.3, blank: 0x1f3b2c, sap: 0x1a1a1c, dipMm: 15, ucMm: 2.2, halka: 8, ilkMm: 30, uc: 0xff7a2a, yazi: 'DEEP 270', yaziRenk: '#d8c070' },
+  sam27: { ad: 'Şamandıra 2.70 m · 5-25 g', tur: 'sam', kalite: 1, aksiyon: 'yavas', boy: 2.7, agirlik: [5, 25], hassas: 1.05, guc: 0.75, atis: 1.05, blank: 0x24406b, sap: 0xb58a58, sapTur: 'mantar', dipMm: 10.5, ucMm: 1.6, halka: 8, ilkMm: 25, yazi: 'FLOAT 270', yaziRenk: '#e8e2cc' },
+  sam30: { ad: 'Şamandıra 3.00 m · 5-20 g · karbon', tur: 'sam', kalite: 3, aksiyon: 'orta', boy: 3, agirlik: [5, 20], hassas: 1.2, guc: 0.8, atis: 1.2, blank: 0x1b2430, sap: 0xb58a58, sapTur: 'mantar', dipMm: 10, ucMm: 1.3, halka: 9, ilkMm: 22, uc: 0xffd23a, yazi: 'MATCH 300', yaziRenk: '#9fd0e8' },
+  lrfgiris: { ad: 'LRF 1.98 m · 2-12 g', tur: 'lrf', kalite: 1, aksiyon: 'orta', boy: 1.98, agirlik: [2, 12], hassas: 1.2, guc: 0.65, atis: 0.95, blank: 0x3a3f46, sap: 0x222222, dipMm: 8, ucMm: 1.4, halka: 7, ilkMm: 20, yazi: 'LIGHT 198', yaziRenk: '#d0d6da' },
+  lrf: { ad: 'LRF 2.10 m · 1-10 g', tur: 'lrf', kalite: 2, aksiyon: 'hizli', boy: 2.1, agirlik: [1, 10], hassas: 1.35, guc: 0.6, atis: 1, blank: 0x23272d, sap: 0x222222, dipMm: 7.5, ucMm: 1.1, halka: 8, ilkMm: 20, yazi: 'LRF 210', yaziRenk: '#7fd4e0' },
+  lrfust: { ad: 'LRF 2.28 m · 0.6-8 g · dolu uç', tur: 'lrf', kalite: 3, aksiyon: 'hizli', boy: 2.28, agirlik: [0.6, 8], hassas: 1.5, guc: 0.6, atis: 1.1, blank: 0x111318, sap: 0xb58a58, sapTur: 'mantar', dipMm: 7.2, ucMm: 0.8, halka: 9, ilkMm: 16, uc: 0xffffff, yazi: 'SOLID 228', yaziRenk: '#e2b84a' },
+  spingiris: { ad: 'Spin 2.10 m · 7-28 g', tur: 'spin', kalite: 1, aksiyon: 'orta', boy: 2.1, agirlik: [7, 28], hassas: 0.95, guc: 0.85, atis: 1.1, blank: 0x5b2730, sap: 0x1b1b1d, dipMm: 10, ucMm: 1.8, halka: 7, ilkMm: 25, yazi: 'SPIN 210', yaziRenk: '#e8d8c0' },
+  spin: { ad: 'Spin 2.40 m · 10-40 g', tur: 'spin', kalite: 2, aksiyon: 'hizli', boy: 2.4, agirlik: [10, 40], hassas: 1.1, guc: 0.9, atis: 1.25, blank: 0x1d3552, sap: 0xb58a58, sapTur: 'mantar', dipMm: 11, ucMm: 1.7, halka: 8, ilkMm: 25, yazi: 'SEABASS 240', yaziRenk: '#dfe8ee' },
+  spinust: { ad: 'Spin 2.70 m · 15-60 g · yüksek karbon', tur: 'spin', kalite: 3, aksiyon: 'hizli', boy: 2.7, agirlik: [15, 60], hassas: 1.2, guc: 1.05, atis: 1.45, blank: 0x14161a, sap: 0x1b1c1f, dipMm: 12, ucMm: 1.7, halka: 9, ilkMm: 25, yazi: 'LONGCAST 270', yaziRenk: '#e05a3a' },
+  jig: { ad: 'Jig 1.83 m · 100-250 g', tur: 'jig', kalite: 2, aksiyon: 'orta', boy: 1.83, agirlik: [100, 250], hassas: 0.8, guc: 1.6, atis: 0.8, blank: 0x14213d, sap: 0x222222, dipMm: 13, ucMm: 2.6, halka: 7, ilkMm: 30, yazi: 'JIG 183', yaziRenk: '#e2b84a' },
+  jigyavas: { ad: 'Yavaş jig 1.98 m · 80-220 g', tur: 'jig', kalite: 3, aksiyon: 'yavas', boy: 1.98, agirlik: [80, 220], hassas: 1.05, guc: 1.5, atis: 0.85, blank: 0x1a1d22, sap: 0x222222, dipMm: 10.5, ucMm: 1.9, halka: 9, ilkMm: 22, yazi: 'SLOW 198', yaziRenk: '#64c8b0' },
+  agir: { ad: 'Ağır tekne 1.65 m · 150-400 g', tur: 'jig', kalite: 2, aksiyon: 'orta', boy: 1.65, agirlik: [150, 400], hassas: 0.6, guc: 1.9, atis: 0.7, blank: 0x2b2b2e, sap: 0x3a2413, dipMm: 17, ucMm: 3.4, halka: 5, ilkMm: 35, yazi: 'HEAVY 165', yaziRenk: '#d8a040' },
+};
+// kamışın seçili takıma uyması: yanlış tür kamış hissi ve atışı biraz düşürür
+export const kamisUygun = (k, takim) => KAMIS_TUR[k.tur].takim.includes(takim);
 export const MAKINELER = {
   kucuk: { ad: '2500 · hafif', boy: 0.82, drag: 0.75, hiz: 0.85, hassas: 1.05 },
   ares: { ad: 'Ryuji Ares X 4000 (senin)', boy: 1, drag: 1, hiz: 1, hassas: 1 },
@@ -38,13 +59,17 @@ export const MAKINELER = {
   m10000: { ad: '10000 · iri balık / jig', boy: 1.4, drag: 2.1, hiz: 1.38, hassas: 0.87 },
 };
 // tip: ip (örgü) esnemez, dibi ve vuruşu net iletir; misina (monofil) hafif esner. cap: akıntının ipe bindirdiği yük
+// mm: gerçek çap (görünen kalınlık ve suyun sürüklemesi) · renkler: jig ipi her 10 m'de renk değiştirir, derinlik ipten okunur · say: saydamlık
 export const MISINALAR = {
-  winx: { ad: 'İp · Winx X8 örgü 0.18 · 7,5 kg (senin)', tip: 'ip', kg: 7.5, cap: 0.9, hassas: 1.25, renk: 0x3fd257, boy: 150, esnek: 1 },
-  kalin: { ad: 'İp · örgü 0.25 · 17 kg', tip: 'ip', kg: 17, cap: 1, hassas: 1.15, renk: 0x9ad13a, boy: 200, esnek: 1 },
-  jig: { ad: 'İp · örgü 0.40 · 30 kg', tip: 'ip', kg: 30, cap: 1.2, hassas: 1.05, renk: 0xf2a93b, boy: 300, esnek: 1 },
-  mono: { ad: 'Misina · monofil 0.30 · 6,5 kg', tip: 'misina', kg: 6.5, cap: 1.3, hassas: 0.7, renk: 0xe8f2f4, boy: 150, esnek: 1.45 },
-  mono45: { ad: 'Misina · monofil 0.45 · 13 kg', tip: 'misina', kg: 13, cap: 1.6, hassas: 0.6, renk: 0xcfe6ff, boy: 200, esnek: 1.45 },
+  ince: { ad: 'İp · örgü 0.12 · 5 kg', tip: 'ip', mm: 0.12, kg: 5, cap: 0.8, hassas: 1.32, renk: 0xe9ede6, boy: 150, esnek: 0.95 },
+  winx: { ad: 'İp · Winx X8 örgü 0.18 · 7,5 kg (senin)', tip: 'ip', mm: 0.18, kg: 7.5, cap: 0.9, hassas: 1.25, renk: 0x3fb257, boy: 150, esnek: 1 },
+  kalin: { ad: 'İp · örgü 0.25 · 17 kg', tip: 'ip', mm: 0.25, kg: 17, cap: 1, hassas: 1.15, renk: 0x5d6b34, boy: 200, esnek: 1 },
+  jig: { ad: 'İp · 5 renkli jig örgüsü 0.40 · 30 kg', tip: 'ip', mm: 0.4, kg: 30, cap: 1.2, hassas: 1.05, renk: 0xe07b2a, renkler: [0xe07b2a, 0x3a7fd0, 0x46a850, 0xd8407a, 0xe2c93a], boy: 300, esnek: 1 },
+  mono25: { ad: 'Misina · şeffaf 0.25 · 5 kg', tip: 'misina', mm: 0.25, kg: 5, cap: 1.15, hassas: 0.75, renk: 0xeaf3f5, say: 0.5, boy: 150, esnek: 1.45 },
+  mono: { ad: 'Misina · şeffaf 0.30 · 6,5 kg', tip: 'misina', mm: 0.3, kg: 6.5, cap: 1.3, hassas: 0.7, renk: 0xe8f2f4, say: 0.52, boy: 150, esnek: 1.45 },
+  mono45: { ad: 'Misina · mavi 0.45 · 13 kg', tip: 'misina', mm: 0.45, kg: 13, cap: 1.6, hassas: 0.6, renk: 0x9cc8ee, say: 0.6, boy: 200, esnek: 1.45 },
 };
+export const ipRengi = (m, metre) => (m.renkler ? m.renkler[Math.floor(Math.max(0, metre) / 10) % m.renkler.length] : m.renk);
 // urkme: temkinli balığın yemden kaçınma payı
 export const KOSTEKLER = {
   ince: { ad: 'Florokarbon 0.20', kg: 3.6, urkme: 0 },

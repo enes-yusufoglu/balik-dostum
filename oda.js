@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { insanYap, oyuncuTipi } from './insan.js';
 import { uzakTakim, HAL } from './uzak.js';
-import { TURLER } from './turler.js';
+import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
 import { agKur } from './ag.js';
 import { YERLER, kamarada, oyuncular, sandalyeler } from './tekne.js';
 import { konusKur } from './konus.js';
@@ -29,6 +29,7 @@ const temizDurum = (d) => ({
   uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2), mik: sayi(d?.mik, 0, 1),
   // eski sürümler bunları göndermez: o zaman kamış ve düz misina çizilir
   h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0,
+  kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx',
   ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null,
   // sandalye: [no, x, z, yön, 1 oturuyor | 2 sürüklüyor]
   sn: Array.isArray(d?.sn) && sandalyeler[d.sn[0]] ? [d.sn[0], sayi(d.sn[1], -2.6, 2.6), sayi(d.sn[2], -8, 7), sayi(d.sn[3], -1000, 1000), d.sn[4] === 2 ? 2 : 1] : null,

@@ -188,7 +188,7 @@ export class Olta {
 
   // kütle, ağırlık-kaldırma ve su/hava direnci
   _kuvvet(h) {
-    const { x, v, m, f, D, u, s, N, KUR, IGNE } = this, ip = IPLER[s.ip], xh = this.xh;
+    const { x, v, m, f, D, u, s, N, KUR, IGNE } = this, ip = s.ipVeri ?? IPLER[s.ip], xh = this.xh;
     f.fill(0); this.rot.fill(0);
     if (this.balik) this._balikDavran(h);
     const lp = this.L / this.NL, alan = Math.PI * ip.cap ** 2 / 4;
@@ -349,7 +349,7 @@ export class Olta {
       blok(i + 1, i + 1, xx, yy, zz, xy, xz, yz);
     }
     // eğilme: B/l^3 |x(i-1) - 2x(i) + x(i+1)|²
-    const lp = this.L / NL, kIp = IPLER[s.ip].B / Math.max(lp, 0.01) ** 3;
+    const lp = this.L / NL, kIp = (s.ipVeri ?? IPLER[s.ip]).B / Math.max(lp, 0.01) ** 3;
     for (let i = 1; i < N - 1; i++) {
       if (i === R || i === KUR || i === IGNE || i === IGNE + 1) continue;
       let K, bn = 0;
@@ -409,7 +409,7 @@ export class Olta {
   }
 
   adim(h) {
-    const { x, xn, v, dx, s, NL, KUR } = this, ip = IPLER[s.ip], n = 3 * this.N;
+    const { x, xn, v, dx, s, NL, KUR } = this, ip = s.ipVeri ?? IPLER[s.ip], n = 3 * this.N;
     // makine: sarma ipi kısaltır; yük arttıkça kol ağırlaşır; kalama aşılırsa ip verir
     const kalamaN = s.kalama * G;
     let dL = 0;
