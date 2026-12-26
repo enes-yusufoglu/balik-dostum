@@ -1,6 +1,6 @@
 // Tüm sesler kodla üretilir: su, rüzgâr, kuş, sıçrama, makara, kalama.
 // Üç kanal: deniz (su, rüzgâr), oyun (makara, balık, martı, motor), konuşma. Hepsi tek çıkışta birleşir.
-let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, uzakK, cikis, gurultuTampon;
+let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, disK, uzakK, cikis, gurultuTampon;
 const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false };
 // biri konuşurken deniz iyice, oyun sesi biraz çekilir; susunca yavaşça döner
 function karistir() {
@@ -26,10 +26,10 @@ export function sesAc() {
   ana = ses.createGain(); deniz = ses.createGain(); konusma = ses.createGain();
   su = ses.createGain(); marti = ses.createGain(); motorK = ses.createGain(); ruzgarK = ses.createGain();
   ana.connect(oyunSik).connect(cikis); for (const k of [su, marti, motorK]) k.connect(oyunSik);
-  // makara arkada, boğuk durur; başkalarınınki ayrı ve çok kısık kanaldan gelir
+  // kendi makinem ile başkalarınınki ayrı kanalda; tek tek diş sesleri boğuk süzgeçten geçer
   makaraK = ses.createGain(); uzakK = ses.createGain();
   const bogan = ses.createBiquadFilter(); bogan.type = 'lowpass'; bogan.frequency.value = 1900; bogan.Q.value = 0.3;
-  makaraK.connect(bogan).connect(ana); uzakK.connect(ana);
+  disK = bogan; bogan.connect(makaraK); makaraK.connect(ana); uzakK.connect(ana);
   deniz.connect(cikis); ruzgarK.connect(cikis);
   // kısık konuşanla bağıran arasındaki farkı azaltır
   konusSik.threshold.value = -26; konusSik.ratio.value = 4; konusSik.attack.value = 0.004; konusSik.release.value = 0.2;
@@ -41,6 +41,7 @@ export function sesAc() {
   surekli('lowpass', 380, 0.027, 0.12, 0.016); // deniz
   ruzgarSes = surekli('bandpass', 320, 0.018, 0.07, 0.012, ruzgarK); // rüzgâr
   lapirti();
+  setTimeout(() => (donguler ??= donguYap()), 1500); // ilk sarışta takılma olmasın
 }
 
 const r = (a, b) => a + Math.random() * (b - a);
@@ -134,30 +135,72 @@ export const savurma = (guc) => {
   patla({ frekans: 500, son: 2600, sure: 0.35, guc: 0.2 + guc * 0.3, q: 3, atak: 0.12 });
   patla({ frekans: 5000, son: 3000, sure: 0.6 + guc * 0.8, guc: 0.06, q: 5, gecikme: 0.1 }); // misina akışı
 };
-// makara: sararken arkadan gelen yumuşak, tok diş sesi
+// tek diş: menüde ve dipte sürtünen takımda
 export const tik = () => {
-  patla({ frekans: r(1150, 1400), sure: 0.03, guc: 0.055, q: 3, atak: 0.004, kanal: makaraK });
-  nota(r(300, 330), 210, 0.025, 0.01, 'sine', 0, 0, makaraK);
+  patla({ frekans: r(1150, 1400), sure: 0.03, guc: 0.055, q: 3, atak: 0.004, kanal: disK });
+  nota(r(300, 330), 210, 0.025, 0.01, 'sine', 0, 0, disK);
 };
-// kalama: balık misina alırken derinden gelen mırıltı; hızlı boşalmada dişler üst üste binmez
-let sonKalama = 0;
-export const kalama = () => {
-  if (!ses || ses.currentTime - sonKalama < 0.048) return;
-  sonKalama = ses.currentTime;
-  patla({ frekans: r(1300, 1600), sure: 0.034, guc: 0.085, q: 3, atak: 0.004, kanal: makaraK });
-  nota(r(150, 175), 95, 0.034, 0.035, 'triangle', 0, 0, makaraK);
-};
-// başkasının makarası: uzaktan ince bir tıkırtı. tur 1: sarıyor, 2: kalama boşalıyor
-let sonUzak = 0;
-export const uzakMakara = (tur, uzaklik, pan) => {
-  if (!ses || ses.currentTime - sonUzak < 0.07) return; // kalabalıkta da tek ince ses kalır
-  sonUzak = ses.currentTime;
-  patla({ frekans: tur === 2 ? r(2900, 3150) : r(2300, 2450), sure: 0.022, guc: (tur === 2 ? 0.03 : 0.016) / (1 + uzaklik * 0.4), q: 9, atak: 0.003, pan: pan * 0.7, kanal: uzakK });
-};
+// ---------- makine: her oyuncunun makinesi teknede yeri olan bir ses kaynağıdır ----------
+// İki kesintisiz katman: sarma (dişli ve rulmanın ince hışırtısı) ve kalama (balık diskleri kaydırınca cırlayan mandal).
+// Döngüler bir kez hesaplanır; hız yalnız çalma hızını ve düzeyi değiştirir.
+let donguler = null;
+function donguYap() {
+  const H = ses.sampleRate, n = H * 2;
+  // dairesel süzgeç: iki tur atılır, döngünün eki duyulmaz
+  const suz = (d, f, q) => { const c = new Float32Array(n), w = 2 * Math.PI * f / H, a = Math.sin(w) / (2 * q), k = 1 / (1 + a); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < n * 2; i++) { const x = d[i % n], y = k * (a * (x - x2) + 2 * Math.cos(w) * y1 - (1 - a) * y2); x2 = x1; x1 = x; y2 = y1; y1 = y; c[i % n] = y; } return c; };
+  const esitle = (d) => { let t = 0; for (const x of d) t += x * x; const k = 1 / Math.sqrt(t / n); const b = ses.createBuffer(1, n, H), c = b.getChannelData(0); for (let i = 0; i < n; i++) c[i] = d[i] * k; return b; };
+  const g = new Float32Array(n).map(() => Math.random() * 2 - 1), a1 = suz(g, 1500, 0.8), a2 = suz(g, 3400, 1.1), sar = new Float32Array(n), TAU = Math.PI * 2;
+  for (let i = 0; i < n; i++) { const t = i / H; sar[i] = (a1[i] + a2[i] * 0.45) * (1 + 0.28 * Math.sin(TAU * 31 * t) + 0.12 * Math.sin(TAU * 62 * t + 1)) * (1 + 0.22 * Math.sin(TAU * 2 * t)) + 0.012 * Math.sin(TAU * 410 * t); }
+  // mandal: saniyede 74 kısa diş; aralık ve sertlik biraz oynar, makara turuyla hafif dalgalanır
+  const vur = new Float32Array(n), D = 148;
+  for (let j = 0; j < D; j++) { const b = Math.floor((j + r(-0.07, 0.07) + 1) / D * n), s = r(0.75, 1.15) * (1 + 0.18 * Math.sin(TAU * j / 37)); for (let i = 0; i < H * 0.007; i++) vur[(b + i) % n] += (Math.random() * 2 - 1) * s * Math.exp(-i / (H * 0.0016)); }
+  const k1 = suz(vur, 2500, 1.6), k2 = suz(vur, 4300, 2.2), k3 = suz(vur, 1150, 1.2), kal = new Float32Array(n);
+  for (let i = 0; i < n; i++) kal[i] = k1[i] + k2[i] * 0.3 + k3[i] * 0.6;
+  let kt = 0; for (const x of kal) kt += x * x; kt = Math.sqrt(kt / n);
+  for (let i = 0; i < n; i++) kal[i] = Math.tanh(kal[i] / kt * 0.75) + a1[i] * 0.35; // dişlerin sivriliği törpülenir: takırtı değil, cırıltı
+  return { sar: esitle(sar), kal: esitle(kal) };
+}
+// ver({ sar, kos: m/s, guc: 0..1, m: metre, pan, arka: 0..1, perde: arada kamara duvarı }) her karede çağrılır; çağrılmazsa ses kendiliğinden susar
+export function makineSesi(uzakta) {
+  let d = null, sus = 0;
+  const kur = () => {
+    donguler ??= donguYap();
+    const kat = (b) => { const k = ses.createBufferSource(), g = ses.createGain(); k.buffer = b; k.loop = true; g.gain.value = 0; k.connect(g); k.start(0, Math.random() * 2); return { k, g }; };
+    const s = kat(donguler.sar), l = kat(donguler.kal), f = ses.createBiquadFilter(), p = ses.createStereoPanner();
+    f.type = 'lowpass'; f.frequency.value = 6000; s.g.connect(f); l.g.connect(f); f.connect(p).connect(uzakta ? uzakK : makaraK);
+    d = { s, l, f, p };
+  };
+  const sil = () => { if (!d) return; d.s.k.stop(); d.l.k.stop(); d.p.disconnect(); d = null; };
+  const duzeyle = (a, v, t, hiz) => { a.cancelScheduledValues(t); a.setTargetAtTime(v, t, hiz); a.setTargetAtTime(0, t + 0.3, 0.08); };
+  return {
+    sil,
+    ver({ sar = 0, kos = 0, guc = 0, m = 0.6, pan = 0, arka = 0, perde = false }) {
+      if (ses?.state !== 'running') return;
+      const t = ses.currentTime;
+      if (sar <= 0 && kos <= 0) { if (d && t - sus > 1.5) sil(); if (!d) return; } else { sus = t; if (!d) kur(); }
+      const sg = sar > 0 ? 0.0045 * Math.min(1.25, 0.55 + sar * 0.4) / (1 + (m / 1.6) ** 1.6) : 0;
+      const kg = kos > 0 ? (uzakta ? 0.011 : 0.014) * Math.min(1, 0.45 + kos * 0.4) * (0.6 + 0.4 * Math.min(1, guc)) / (1 + (m / 3.5) ** 1.5) : 0;
+      duzeyle(d.s.g.gain, sg, t, sg ? 0.07 : 0.11); duzeyle(d.l.g.gain, kg, t, kg ? 0.03 : 0.07);
+      if (sar > 0) d.s.k.playbackRate.setTargetAtTime(Math.min(1.35, 0.75 + sar * 0.25), t, 0.12);
+      d.l.k.playbackRate.setTargetAtTime(kos > 0 ? Math.min(1.6, 0.62 + kos * 0.36) : 0.5, t, kos > 0 ? 0.06 : 0.12); // durunca devir düşerek susar
+      d.f.frequency.setTargetAtTime(perde ? 900 : 7500 / (1 + m / 7) * (1 - 0.35 * arka), t, 0.08); d.p.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, pan)), t, 0.06);
+    },
+  };
+}
+// başkasının oltası: savurma, suya düşen takım, çırpınan balık, güverteye inen balık. Uzaklığa göre kısılır.
+export function uzakOlay(tur, m, pan) {
+  const k = 1 / (1 + (m / 7) ** 1.4), o = { pan: Math.max(-0.85, Math.min(0.85, pan)), kanal: uzakK };
+  if (tur === 'savur') { patla({ frekans: 480, son: 2300, sure: 0.32, guc: 0.13 * k, q: 3, atak: 0.12, ...o }); patla({ frekans: 4600, son: 3000, sure: 0.8, guc: 0.02 * k, q: 4, gecikme: 0.12, ...o }); }
+  else if (tur === 'su') { patla({ frekans: 2200, son: 500, sure: 0.4, guc: 0.16 * k, q: 0.6, ...o }); patla({ frekans: 480, son: 90, sure: 0.3, guc: 0.12 * k, tip: 'lowpass', ...o }); }
+  else if (tur === 'balik') { for (let i = 0; i < 3; i++) patla({ frekans: r(1500, 2400), son: 450, sure: r(0.18, 0.35), guc: r(0.1, 0.2) * k, q: 0.6, gecikme: i * r(0.09, 0.16), ...o }); }
+  else if (tur === 'guverte') { for (let i = 0; i < 3; i++) { nota(150, 60, 0.12, 0.14 * k, 'triangle', i * 0.17, o.pan, uzakK); patla({ frekans: 700, son: 220, sure: 0.09, guc: 0.1 * k, q: 2, gecikme: i * 0.17, ...o }); } }
+  else if (tur === 'adim') patla({ frekans: r(170, 230), son: 90, sure: 0.09, guc: 0.3 / (1 + (m / 2.5) ** 1.6), tip: 'lowpass', atak: 0.012, ...o });
+}
 // ayarlarda deneme sesi
 const sirala = (n, ara, f) => { for (let i = 0; i < n; i++) setTimeout(f, i * ara); };
-export const makara = () => { sirala(6, 90, tik); setTimeout(() => sirala(12, 55, kalama), 700); };
-export const uzakDeneme = () => { sirala(5, 160, () => uzakMakara(1, 3, 0.5)); setTimeout(() => sirala(9, 95, () => uzakMakara(2, 3, 0.5)), 900); };
+const denemeSesi = (uzakta, m, pan) => { sesAc(); const s = makineSesi(uzakta); sirala(20, 60, () => s.ver({ sar: 1, m, pan })); setTimeout(() => sirala(24, 60, () => s.ver({ kos: 0.8 + Math.random(), guc: 0.8, m, pan })), 1500); setTimeout(s.sil, 3700); };
+export const makara = () => denemeSesi(false, 0.6, 0.1);
+export const uzakDeneme = () => denemeSesi(true, 2.5, 0.5);
 // balığın kafa vuruşu: kamıştan ele gelen tok "güm"
 export const kafa = (g) => { nota(130 + g * 30, 48, 0.08 + g * 0.06, 0.12 + g * 0.38, 'triangle'); patla({ frekans: 420, son: 160, sure: 0.05, guc: 0.08 + g * 0.22, q: 2, atak: 0.001 }); };
 // tel kapağı: açılırken tek "klik", kapanırken daha tok çift "klak"

@@ -1,6 +1,6 @@
 // Odada sesli sohbet: ses cihazdan cihaza gider (WebRTC), oda yalnız el sıkışmayı taşır.
 // Ses teknedeki yerinden gelir; uzaktaki kısık, kamaradaki boğuk duyulur. Başkasının makarası da duyulur.
-import { baglam, konusmaKanali, biriKonusuyor, duzeyVer, sesAc, uzakMakara } from './ses.js';
+import { baglam, konusmaKanali, biriKonusuyor, duzeyVer, sesAc } from './ses.js';
 import { mikrofonKur } from './mikrofon.js';
 import { ayar, sakla } from './ayar.js';
 import { cizim } from './simge.js';
@@ -174,7 +174,6 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
         const olu = !u.pc || h === 'failed' || (h === 'disconnected' && Date.now() - u.kopuk > 6000);
         if (h === 'connected' && (u.olcT -= dt) <= 0) { u.olcT = 5; olcum(u).catch(() => {}); }
         if (ben.id < d.id && olu && Date.now() - u.denendi > 8000) { baglantiKes(u); u.sira = u.sira.then(() => ara(d.id, u)).catch(() => {}); u.denendi = Date.now(); }
-        if (d.mk && (u.tikT -= dt) <= 0) { u.tikT = d.mk === 2 ? 0.095 : 0.17; const dx = d.x - ben.x, dz = d.z - ben.z, m = Math.hypot(dx, dz); uzakMakara(d.mk, m, (dx * Math.cos(ben.yaw) - dz * Math.sin(ben.yaw)) / Math.max(1, m)); }
         if (u.analiz) {
           u.analiz.getFloatTimeDomainData(veri);
           let t = 0; for (const x of veri) t += x * x;

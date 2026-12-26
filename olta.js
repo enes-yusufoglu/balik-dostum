@@ -393,7 +393,7 @@ export function oltaKur(sahne) {
   };
 
   return {
-    uc, hat, guncelle, ciz, samandiraKoy, goster,
+    uc, hat, makineYer: makine.g.position, guncelle, ciz, samandiraKoy, goster,
     sar: (m) => { donus += m * 8; },
     bosalt: (m) => { makine.kafa.rotation.z += m * 14; },
   };

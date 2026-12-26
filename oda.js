@@ -10,6 +10,7 @@ import { agKur } from './ag.js';
 import { YERLER, kamarada, karada, oyuncular, sandalyeler } from './tekne.js';
 import { karaYuksek } from './iskele.js';
 import { konusKur } from './konus.js';
+import { makineSesi, uzakOlay } from './ses.js';
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
 import { simge, cizim } from './simge.js';
@@ -437,7 +438,24 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const sandalyede = (no) => { for (const [id, d] of durumlar) if (d.sn?.[0] === no && uyeler.has(id)) return uyeler.get(id).kayit.ad; return null; };
   const elYer = new THREE.Vector3(), solYer = new THREE.Vector3();
 
-  const govdeSil = (id) => { const m = govdeler.get(id); if (m) { m.yok = true; m.insan?.birak(); m.g.removeFromParent(); m.takim.sil(); govdeler.delete(id); } };
+  // karşıdakinin makinesi ve oltası bulunduğu yerden duyulur
+  function sesler(m, d, b, dt, yuruyor) {
+    m.ses ??= makineSesi(true);
+    const yon = (x, z) => { const dx = x - b.x, dz = z - b.z, u = Math.hypot(dx, dz), q = Math.max(1, u); return [u, (dx * Math.cos(b.yaw) - dz * Math.sin(b.yaw)) / q, Math.max(0, (dx * Math.sin(b.yaw) + dz * Math.cos(b.yaw)) / q)]; };
+    const [u, pan, arka] = yon(d.x - Math.sin(d.yaw) * 0.35, d.z - Math.cos(d.yaw) * 0.35), perde = kamarada(d.x, d.z) !== kamarada(b.x, b.z);
+    m.dalga = (m.dalga ?? 1) + ((m.dalgaH ?? 1) - (m.dalga ?? 1)) * Math.min(1, dt * 5); if ((m.dalgaT = (m.dalgaT ?? 0) - dt) < 0) { m.dalgaT = 0.25 + Math.random() * 0.5; m.dalgaH = 0.6 + Math.random() * 0.9; } // el ve balık hiç aynı hızda gitmez
+    m.ses.ver({ sar: d.mk === 1 ? 0.9 * m.dalga : 0, kos: d.mk === 2 ? (0.4 + d.ge) * m.dalga : 0, guc: d.ge, m: u, pan, arka, perde });
+    const olay = (t, x, z) => { const [a, p] = yon(x, z); uzakOlay(t, a, p); };
+    if (m.sesH !== undefined) {
+      if (m.sesH === HAL.hazir && d.h === HAL.bekle) olay('savur', d.x, d.z);
+      if (!m.sesSu && d.suda) olay('su', d.yem[0], d.yem[2]);
+      if (m.sesH !== HAL.guverte && d.h === HAL.guverte) olay('guverte', d.x, d.z);
+    }
+    m.sesH = d.h; m.sesSu = d.suda;
+    if ((d.h === HAL.cekim || d.h === HAL.kaldir) && d.suda && (m.cirp = (m.cirp ?? 2) - dt) < 0) { m.cirp = 1.6 + Math.random() * 3.5; const y = d.ye ?? d.yem; if (y[1] > -1.2) olay('balik', y[0], y[2]); }
+    if (yuruyor && (m.adimT = (m.adimT ?? 0) - dt) < 0) { m.adimT = 0.5; olay('adim', d.x, d.z); }
+  }
+  const govdeSil = (id) => { const m = govdeler.get(id); if (m) { m.yok = true; m.ses?.sil(); m.insan?.birak(); m.g.removeFromParent(); m.takim.sil(); govdeler.delete(id); } };
   let kareNo = 0;
   function kare(dt, seyrek = 1) {
     for (const id of govdeler.keys()) if (!durumlar.has(id) || !uyeler.has(id) || !ben) govdeSil(id);
@@ -467,6 +485,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       m.kisi.position.x += fx; m.kisi.position.z += fz;
       m.kisi.position.y = karaYuksek(m.kisi.position.x, m.kisi.position.z); const kiyida = karada(m.kisi.position.x, m.kisi.position.z);
       const hiz = dt ? Math.hypot(fx, fz) / dt : 0; m.avDt = (m.avDt ?? 0) + dt;
+      sesler(m, d, b, dt, hiz > 0.15);
       m.adim += hiz > 0.15 ? dt * 9 : 0; m.cevir += d.mk === 1 ? dt * 11 : 0;
       m.don.rotation.y += Math.atan2(Math.sin(by - m.don.rotation.y), Math.cos(by - m.don.rotation.y)) * k;
       m.yuru += ((hiz > 0.15 ? 1 : 0) - m.yuru) * Math.min(1, dt * 8);

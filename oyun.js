@@ -699,16 +699,24 @@ function tekneOynat(dX, dZ, dh, zorla) {
   return true;
 }
 
-let sarMesafe = 0, bosMesafe = 0, izSayac = 0;
+let sarMesafe = 0, bosMesafe = 0, izSayac = 0, sesSar = 0, sesKos = 0;
+const makinem = S.makineSesi(false), makineYon = new THREE.Vector3();
+function makineSes() { // ses makinenin durduğu yerden gelir
+  const y = makineYon.copy(olta.makineYer).sub(kamera.position), m = y.length(); y.applyQuaternion(kamera.quaternion.clone().invert());
+  makinem.ver({ sar: sesSar, kos: sesKos, guc: o.gerilim ?? 0, m, pan: y.x / Math.max(0.6, m) * 0.5 });
+  sesSar = sesKos = 0;
+}
 function sar(hiz, dt) {
   olta.sar(hiz * dt);
   sarMesafe += hiz * dt;
-  if (sarMesafe > 0.13) { sarMesafe = 0; S.tik(); titret([0, 0.22, 0.025]); }
+  sesSar = Math.max(sesSar, hiz, 0.35);
+  if (sarMesafe > 0.13) { sarMesafe = 0; titret([0, 0.22, 0.025]); }
 }
-function bosalt(hiz, dt) {
+function bosalt(hiz, dt, telAcik) { // tel açıkken makara dönmez, misina sessizce akar
   olta.bosalt(hiz * dt);
   bosMesafe += hiz * dt;
-  if (bosMesafe > 0.07) { bosMesafe = 0; S.kalama(); kalamaAn = zaman; titret([0.2, 0.65, 0.03]); }
+  if (!telAcik) { sesKos = Math.max(sesKos, hiz); kalamaAn = zaman; }
+  if (bosMesafe > 0.07) { bosMesafe = 0; if (telAcik) S.akis(); titret([0.2, 0.65, 0.03]); }
 }
 let suzMesafe = 0;
 function suzul(hiz, dt) { // serbest iniş: makaradan akan misina
@@ -1676,7 +1684,7 @@ function guncelle(dt, g) {
       izSayac -= dt;
       if (secim.takim === 'samandira' && izSayac < 0) { dunya.halkaEkle(yem.x, yem.z, 0.9, 1); izSayac = 0.2; }
       if (g.tel) telAyarla(g.tel > 0);
-      if (o.acik) bosalt(0.8, dt); // balık tel açıkken misinayı alıp gider
+      if (o.acik) bosalt(0.8, dt, true); // balık tel açıkken misinayı alıp gider
       if (o.acik && (g.yukari > ayar.cekEsik * 0.7 || g.onay)) bildir('Tel açık! Önce kapat (L2), sonra tasmala.', 2);
       else if (g.yukari > ayar.cekEsik * 0.7 || g.onay) {
         tasmala(g.onay && !g.yukari ? 0.8 : g.yukari / (ayar.cekEsik * 1.6));
@@ -2226,6 +2234,7 @@ const hesapAdimi = (dt) => {
   if (o.hal === 'bekle' && (o.halkaSure = (o.halkaSure ?? 0) - dt) < 0) { o.halkaSure = 0.8; dunya.halkaEkle(samandiraYer.x, samandiraYer.z, 0.16, 0.9); } // misinanın suya girdiği yer seçilsin
   if (o.hal === 'vurdu' && !fz) { samandiraYer.y = -0.14 + Math.sin(zaman * 22) * 0.06; yatma = Math.sin(zaman * 17) * 0.7; }
   const cizimHal = o.hal === 'kaldir' ? 'cekim' : o.hal === 'guverte' ? 'tuttun' : o.hal;
+  makineSes();
   olta.guncelle({
     acik: o.acik, ipMi: ipMi(), fiz: fizikIste(g), yuzer: yuzer && suda1, suY: dalgaY(yem.x, yem.z, zaman),
     havada: ['hazir', 'ucus', 'suzul'].includes(o.hal), kursunGor: o.hal === 'kaldir' && dipli() && D.y > 0,
