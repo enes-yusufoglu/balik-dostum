@@ -2113,7 +2113,7 @@ const ciz = (dt) => {
   oda.kare(dt, grafik.d.insanKare);
   dunya.insanlar.odada(oda.acik); dunya.insanlar.izle(konum, o.hal === 'cekim' || o.hal === 'kaldir', o.hal === 'guverte' && o.t < 3.5);
   tuslarGoster();
-  dunya.guncelle(dt, zaman, akintiGucu());
+  dunya.guncelle(dt, zaman, akintiGucu()); dunya.konsol(zaman, { mera: mera(), yer: balik.tekne, hiz: gemiHiz });
   dunya.yemKutusu.goster(TAKIMLAR[secim.takim].yem, seciciAcik ? TAKIMLAR[secim.takim].yem.indexOf(secim.yem) : -1, secim.yemBoy, zaman, !yemHazir());
   const suda = o.hal === 'bekle' || o.hal === 'vurdu' || o.hal === 'cekim';
   if (!suda) capa = null; else capa ??= { x: yem.x, z: yem.z };

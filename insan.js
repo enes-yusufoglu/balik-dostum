@@ -187,15 +187,18 @@ export async function insanYap(tip, golge = true) {
   let bakis = 0, hedef = 0, sonra = 0;
 
   // durus: 'ayakta' | 'olta' | 'cek' (balıkla mücadele) | 'goster' (balığı kaldırır) | 'kepce' | 'otur' | 'dumen' | 'tezgah'; yuru: 0..1, adim: faz; cevir: makine kolunun açısı
-  let egil = 0, cok = 0, oturma = tip.oturur ? 1 : 0;
-  function poz(t, durus, yuru = 0, adim = 0, bak = null, alkis = 0, cevir = 0, ek = null) { // ek: { don: gövde dönüşü (oturarak olta), tasi: sandalye sürüklüyor }
+  let egil = 0, cok = 0, oturma = tip.oturur ? 1 : 0, sonT = 0, sonDurus = '', gecis = 0;
+  const kolSon = [0, 0, 0, 0].map(() => new THREE.Vector3());
+  function poz(t, durus, yuru = 0, adim = 0, bak = null, alkis = 0, cevir = 0, ek = null) { // ek: { don: gövde dönüşü (oturarak olta), tasi: sandalye sürüklüyor, av: mücadelenin hâli (uzak.js avHali) }
+    const gt = sinirla(t - sonT, 0, 0.1), hiz = 1 - Math.exp(-gt * 6), av = ek?.av, G = av?.yuk ?? 0, KOS = av?.kos ?? 0, P = av?.pompa ?? 0; sonT = t;
+    if (durus !== sonDurus) { sonDurus = durus; gecis = 1; } else gecis = Math.max(0, gecis - gt * 2.8); // kollar yeni duruşa sıçramaz, akar
     const n = Math.sin((t + faz) * 1.5), agir = Math.sin((t + faz) * 0.33);
     const otur = durus === 'otur' || ek?.don !== undefined, ayri = durus === 'otur'; // ayri: elinde çay
     if (otur) yuru = 0;
-    egil += ((durus === 'cek' ? 0.17 : durus === 'kepce' ? -0.3 : durus === 'goster' ? 0.07 : 0) - egil) * 0.1; cok += ((otur ? 0 : durus === 'cek' ? 1 : durus === 'kepce' ? 1.3 : 0) - cok) * 0.1; oturma += ((otur ? 1 : 0) - oturma) * 0.12;
+    egil += ((durus === 'cek' ? (av ? 0.05 + G * 0.13 + P * 0.1 - KOS * 0.1 : 0.17) : durus === 'kepce' ? -0.3 : durus === 'goster' ? 0.07 : 0) - egil) * hiz; cok += ((otur ? 0 : durus === 'cek' ? (av ? 0.55 + G * 0.6 + KOS * 0.25 : 1) : durus === 'kepce' ? 1.3 : 0) - cok) * hiz; oturma += ((otur ? 1 : 0) - oturma) * hiz * 1.2;
     p.kalca.position.y = -cok * 0.035 + 0.95 - yuru * 0.02 * Math.abs(Math.sin(adim)) - oturma * (0.95 - 0.53 / tip.boy);
     p.kalca.position.x = otur || yuru > 0.2 ? 0 : agir * 0.018;
-    p.govde.rotation.set(egil * (otur ? 0.5 : 1) + (otur ? 0.1 + n * 0.008 : (durus === 'tezgah' ? -0.2 : durus === 'olta' ? 0.05 : -0.03 * yuru) + n * 0.008), otur ? ek?.don ?? 0 : 0, otur ? 0 : -agir * 0.02 * (1 - yuru));
+    p.govde.rotation.set(egil * (otur ? 0.5 : 1) + (otur ? 0.1 + n * 0.008 : (durus === 'tezgah' ? -0.2 : durus === 'olta' ? 0.05 : -0.03 * yuru) + n * 0.008) + (av ? av.vurus * 0.2 - av.husran * 0.13 : 0), otur ? ek?.don ?? 0 : av?.yana ?? 0, otur ? 0 : -agir * 0.02 * (1 - yuru));
     for (const [k, y] of [['S', 1], ['D', -1]]) {
       const a = adim + (y > 0 ? 0 : Math.PI), s = Math.sin(a);
       p['uyluk' + k].rotation.set(otur ? 1.42 * oturma : yuru * s * 0.48 + cok * (y > 0 ? 0.42 : 0.02), 0, otur ? -y * 0.13 * oturma : 0);
@@ -205,14 +208,21 @@ export async function insanYap(tip, golge = true) {
       if (ek?.tasi) { o.set(0.72, 0, y * 0.05); d.set(0.5 + n * 0.02, 0, y * 0.08); }
       else if (durus === 'cek' || (durus === 'olta' && cevir)) { // sağ el kamışta, sol el makinenin kolunu çevirir
         const c = Math.cos(cevir) * 0.16, w = Math.sin(cevir) * 0.16, guc = durus === 'cek' ? 1 : 0;
-        if (y > 0) { o.set(0.62 + w, 0, 0.14); d.set(1.0 + c, 0, 0.4); } else { o.set(0.5 + guc * 0.2 + n * 0.02, 0, -0.1); d.set(1.0 + guc * 0.25, 0, -0.22); }
-      } else if (durus === 'goster') { if (y > 0) { o.set(1.35 + n * 0.03, 0, 0.12); d.set(0.62 + n * 0.03, 0, 0.1); } else { o.set(0.2, 0, -0.1); d.set(0.95, 0, -0.1); } }
+        if (av && guc) { // balık asılınca kollar öne açılır, kamışı kaldırınca dirsek kırılır; kalama boşalırken el koldan çekilir
+          const sars = Math.sin(t * 27) * 0.022 * KOS + Math.sin(t * 11.3) * 0.012 * G, uzan = KOS * 0.3 + Math.max(0, -P) * 0.22, kir = Math.max(0, P) * 0.24 + av.vurus * 0.35;
+          if (y > 0) { const cek = 1 - KOS; o.set(0.62 + w * cek + uzan * 0.8 + kir * 0.5 + sars, 0, 0.14 + KOS * 0.04); d.set(1.0 + c * cek - uzan * 1.2 + kir * 0.7, 0, 0.4 - KOS * 0.14); }
+          else { o.set(0.62 + uzan * 0.8 + kir * 0.6 + sars, 0, -0.1); d.set(1.22 - uzan * 1.5 + kir * 0.6 - sars, 0, -0.22); }
+        } else if (y > 0) { o.set(0.62 + w, 0, 0.14); d.set(1.0 + c, 0, 0.4); } else { o.set(0.5 + guc * 0.2 + n * 0.02, 0, -0.1); d.set(1.0 + guc * 0.25, 0, -0.22); }
+      } else if (durus === 'goster') { if (y > 0) { o.set(1.35 + n * 0.03, 0, 0.12); d.set(0.62 + n * 0.03, 0, 0.1); } else { const v = (av?.sevinc ?? 0) * (0.6 + 0.4 * Math.sin(t * 9)); o.set(0.2 + v * 0.75, 0, -0.1); d.set(0.95 + v * 0.6, 0, -0.1); } }
       else if (durus === 'kepce') { if (y > 0) { o.set(1.05 + n * 0.03, 0, 0.05); d.set(0.3, 0, 0.05); } else { o.set(0.75, 0, -0.25); d.set(1.25, 0, -0.35); } }
       else if (durus === 'olta') { o.set((y > 0 ? 0.6 : 0.5) + n * 0.015, 0, y > 0 ? 0.16 : -0.1); d.set((y > 0 ? 0.95 : 1.0) + n * 0.02, 0, y > 0 ? 0.5 : -0.22); }
       else if (ayri) { o.set(0.5 + n * 0.01, 0, y * 0.06 * 0); d.set(y > 0 ? 0.75 : 1.05 + 0.5 * cay(t), 0, y * 0.25); }
       else if (durus === 'dumen') { o.set(y > 0 ? 0.85 : 0.1, 0, y > 0 ? 0.1 : 0.06); d.set(y > 0 ? 0.5 : 0.25, 0, y * 0.05); }
       else if (durus === 'tezgah') { o.set(0.55 + Math.sin(t * 1.7 + y) * 0.07, 0, y * 0.1); d.set(0.95 + Math.cos(t * 2.3 + y) * 0.08, 0, y * 0.35); }
       else { o.set(-yuru * s * 0.38, 0, -y * 0.07); d.set(0.12 + yuru * 0.25, 0, y * 0.05); }
+      if (av?.husran > 0.01) { o.x -= av.husran * 0.22; d.x -= av.husran * 0.3; }
+      const no = y > 0 ? 0 : 2, g3 = 1 - gecis * gecis * (3 - 2 * gecis);
+      for (const [r, v] of [[o, kolSon[no]], [d, kolSon[no + 1]]]) { if (gecis > 0) { v.x += (r.x - v.x) * Math.max(g3, hiz); v.z += (r.z - v.z) * Math.max(g3, hiz); r.x = v.x; r.z = v.z; } else v.set(r.x, 0, r.z); }
     }
     if (alkis > 0.01) { // balık güverteye gelince alkış
       const v = 0.5 + 0.5 * Math.sin((t + faz) * 15);
@@ -223,8 +233,8 @@ export async function insanYap(tip, golge = true) {
     }
     if (bak !== null) { hedef = sinirla(bak, -1.15, 1.15); sonra = t + 1; }
     else if (t > sonra) { sonra = t + 2.5 + Math.random() * 5; hedef = (Math.random() - 0.5) * (durus === 'olta' ? 0.5 : 1); }
-    bakis += (hedef - bakis) * 0.03;
-    p.bas.rotation.set(durus === 'cek' ? -0.3 : durus === 'goster' ? 0.02 : durus === 'olta' ? -0.16 : durus === 'tezgah' ? -0.3 : 0.02 * n, bakis, 0);
+    bakis += (hedef - bakis) * Math.min(1, gt * (av && durus === 'cek' ? 5 : 2.2));
+    p.bas.rotation.set((av?.husran ?? 0) * -0.35 + (durus === 'cek' ? (av ? -0.3 + P * 0.16 + KOS * 0.12 : -0.3) : durus === 'goster' ? 0.02 : durus === 'olta' ? -0.16 : durus === 'tezgah' ? -0.3 : 0.02 * n), bakis + (av?.husran ?? 0) * Math.sin(t * 5.5) * 0.3, 0);
   }
   const cay = (t) => sinirla(Math.sin((t + faz) * 0.22) * 6 - 5, 0, 1); // arada çayından yudum alır
   return { g, p, poz };

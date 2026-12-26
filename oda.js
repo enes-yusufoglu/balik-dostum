@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { insanYap, oyuncuTipi } from './insan.js';
 import { gorunum, gorunumTipi, gecerliKod } from './gorunum.js';
-import { uzakTakim, HAL } from './uzak.js';
+import { avHali, uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
 import { agKur } from './ag.js';
 import { YERLER, kamarada, oyuncular, sandalyeler } from './tekne.js';
@@ -424,7 +424,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const m = { insan: null };
     insanYap(o.gr ? gorunumTipi(o.gr) : oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length])).then((i) => { if (!i) return; m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); });
     g.add(kisi); (tekne ?? sahne).add(g);
-    return Object.assign(m, { g, kisi, don, bacaklar, takim: uzakTakim(g, sahne), adim: 0, yuru: 0, cevir: 0, hal: 0 });
+    return Object.assign(m, { g, kisi, don, bacaklar, takim: uzakTakim(g, sahne), av: avHali(), adim: 0, yuru: 0, cevir: 0, hal: 0 });
   }
   // sandalyesi elinde ya da altında olan kişi (adı); iki kişi aynısını aldıysa tekneye önce binen kalır
   const sandalyede = (no) => { for (const [id, d] of durumlar) if (d.sn?.[0] === no && uyeler.has(id)) return uyeler.get(id).kayit.ad; return null; };
@@ -440,6 +440,9 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       digerleri().map((k) => { const d = durumlar.get(k.id) ?? { x: YERLER[k.yer][0], z: YERLER[k.yer][1], mk: 0 }; return { id: sesKim(k), x: d.x, z: d.z, mk: d.mk, kamarada: kamarada(d.x, d.z), duzey: ayar.kisiSes?.[k.id] ?? 1 }; }));
     kareNo++; oyuncular.length = 0;
     const benimki = b.sn?.[0];
+    // balıkla uğraşan biri varsa boştakiler ona bakar; ben uğraşıyorsam bana
+    const isli = (d) => [HAL.cekim, HAL.kaldir, HAL.guverte, HAL.tuttun].includes(d.h); let odak = isli(b) ? [null, b] : null;
+    if (!odak) for (const e of durumlar) if (isli(e[1]) && uyeler.has(e[0])) { odak = e; break; }
     const aralik = Math.max(seyrek, durumlar.size > 4 ? 2 : 1); let sirada = 0; // kalabalıkta herkesin eklemi her karede hesaplanmaz
     for (const [id, d] of durumlar) {
       const o = uyeler.get(id)?.kayit;
@@ -455,7 +458,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       const by = oturan ? sn[3] : d.yaw, dy = oturan ? Math.atan2(Math.sin(d.yaw - by), Math.cos(d.yaw - by)) : 0;
       const fx = (d.x - m.kisi.position.x) * k, fz = (d.z - m.kisi.position.z) * k;
       m.kisi.position.x += fx; m.kisi.position.z += fz;
-      const hiz = dt ? Math.hypot(fx, fz) / dt : 0;
+      const hiz = dt ? Math.hypot(fx, fz) / dt : 0; m.avDt = (m.avDt ?? 0) + dt;
       m.adim += hiz > 0.15 ? dt * 9 : 0; m.cevir += d.mk === 1 ? dt * 11 : 0;
       m.don.rotation.y += Math.atan2(Math.sin(by - m.don.rotation.y), Math.cos(by - m.don.rotation.y)) * k;
       m.yuru += ((hiz > 0.15 ? 1 : 0) - m.yuru) * Math.min(1, dt * 8);
@@ -464,7 +467,12 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         elYer.set(m.kisi.position.x - Math.sin(d.yaw) * 0.25, 1.05, m.kisi.position.z - Math.cos(d.yaw) * 0.25);
         if (m.insan) {
           const durus = d.h === HAL.dumen ? 'dumen' : d.h === HAL.tuttun ? 'goster' : d.kp ? 'kepce' : d.h === HAL.cekim || d.h === HAL.kaldir ? 'cek' : 'olta';
-          m.insan.poz(performance.now() / 1000, durus, m.yuru, m.adim, oturan ? dy * 0.6 : null, 0, d.mk === 1 ? m.cevir : 0, oturan ? { don: dy * 0.6 } : sn ? { tasi: true } : null);
+          const av = m.av(d, m.kisi.position.x, m.kisi.position.z, d.yaw, m.avDt), ek = { av }; m.avDt = 0;
+          if (oturan) ek.don = dy * 0.6 + av.yana * 0.6; else if (sn) ek.tasi = true;
+          let bak = oturan ? dy * 0.6 : null;
+          if (isli(d)) bak = durus === 'cek' ? av.yana * 0.7 : bak;
+          else if (odak && odak[0] !== id && !m.yuru) { const a = Math.atan2(-(odak[1].x - m.kisi.position.x), -(odak[1].z - m.kisi.position.z)) - by, q = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(q) < 1.9) bak = q; }
+          m.insan.poz(performance.now() / 1000, durus, m.yuru, m.adim, bak, 0, d.mk === 1 ? m.cevir : 0, ek);
           m.g.updateWorldMatrix(true, true);
           m.g.worldToLocal(m.insan.p.elD.localToWorld(elYer.set(0, -0.09, -0.02))); // avucun içi
           m.solY = m.g.worldToLocal(m.insan.p.elS.localToWorld((m.solY ?? new THREE.Vector3()).set(0, -0.09, -0.02)));

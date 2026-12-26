@@ -218,3 +218,61 @@ export function serpintiKur(sahne) {
     g.attributes.position.needsUpdate = true;
   };
 }
+
+// suya düşen ya da sudan çıkan şey: ince damla tacı, ortadan yükselen su, kısa ömürlü köpük ve sönen dalga halkaları
+export function sicramaKur(sahne) {
+  const N = 280, yer = new Float32Array(N * 3).fill(-9), hiz = new Float32Array(N * 3), boy = new Float32Array(N), g = new THREE.BufferGeometry(), renk = new THREE.Color(1, 1, 1);
+  g.setAttribute('position', new THREE.BufferAttribute(yer, 3)); g.setAttribute('hiz', new THREE.BufferAttribute(hiz, 3)); g.setAttribute('boy', new THREE.BufferAttribute(boy, 1));
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { renk: { value: renk } },
+    vertexShader: 'attribute vec3 hiz; attribute float boy; varying float uz; void main(){ vec4 m = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * m; uz = 1. + min(1.6, length(hiz) * .32); gl_PointSize = clamp(boy * uz * projectionMatrix[1][1] * 420. / -m.z, 1., 26.); }',
+    fragmentShader: 'uniform vec3 renk; varying float uz; void main(){ vec2 q = (gl_PointCoord - .5) * 2.; q.x *= uz; float r = dot(q,q); if (r > 1.) discard; float kenar = smoothstep(1., .45, r); gl_FragColor = vec4(renk * mix(.62, 1.12, smoothstep(.5, -.6, q.y + q.x * .4)), kenar * .72); }' });
+  const o = new THREE.Points(g, mat); o.frustumCulled = false; o.visible = false; sahne.add(o);
+  let sira = 0, canli = 0, zaman = 0, bekleyen = [], izler = [];
+  const at = (x, y, z, vx, vy, vz, b) => { const i = (sira = (sira + 1) % N), j = i * 3; yer[j] = x; yer[j + 1] = y; yer[j + 2] = z; hiz[j] = vx; hiz[j + 1] = vy; hiz[j + 2] = vz; boy[i] = b; canli = 3; };
+  // halka: sırtı açık, çukuru koyu üç dalga; köpük: delikli, düzensiz leke
+  const doku = (ciz) => { const t = document.createElement('canvas'); t.width = t.height = 256; const c = t.getContext('2d'), d = c.createImageData(256, 256); for (let i = 0; i < 65536; i++) { const x = (i % 256 - 127.5) / 127.5, y = ((i >> 8) - 127.5) / 127.5, [a, k] = ciz(Math.hypot(x, y), Math.atan2(y, x), x, y); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = k; d.data[i * 4 + 3] = Math.max(0, Math.min(1, a)) * 255; } c.putImageData(d, 0, 0); return new THREE.CanvasTexture(t); };
+  const halkaDoku = doku((r, a) => { r += 0.012 * Math.sin(a * 3 + 1) + 0.008 * Math.sin(a * 7); const u = (0.93 - r) / 0.8, d = Math.cos((0.86 - r) * 24), z = u > 0 && r < 0.97 ? Math.exp(-u * 3.2) * Math.min(1, (0.97 - r) * 14) : 0; return [Math.abs(d) ** 1.5 * z * (d > 0 ? 0.55 : 0.4) * (0.75 + 0.25 * Math.sin(a * 2 + 0.6)), d > 0 ? 235 : 18]; });
+  const tohum = Float32Array.from({ length: 4096 }, () => Math.random()), gur = (x, y) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, w = y - b, U = u * u * (3 - 2 * u), V = w * w * (3 - 2 * w), h = (m, n) => tohum[((n & 63) << 6) | (m & 63)]; return (h(a, b) * (1 - U) + h(a + 1, b) * U) * (1 - V) + (h(a, b + 1) * (1 - U) + h(a + 1, b + 1) * U) * V; };
+  const kopukDoku = doku((r, a, x, y) => { // delikli köpük: ince damarlar, kenarı saçaklı
+    const e = gur(x * 3 + 9, y * 3 + 9) - 0.5, X = x + e * 0.3, Y = y - e * 0.25, d = 1 - Math.abs(gur(X * 7 + 20, Y * 7 + 20) * 2 - 1), k = 1 - Math.abs(gur(X * 15 + 5, Y * 15 + 40) * 2 - 1), n = d ** 3 * 0.6 + k ** 4 * 0.5 + gur(x * 34, y * 34 + 7) * 0.12;
+    return [Math.max(0, n - 0.12 - Math.max(0, r + e * 0.5 - 0.35) * 1.1) * Math.min(1, Math.max(0, 0.97 - r) * 5) * 1.1, 240];
+  });
+  const duz = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  const iz = (x, z, b, omur, kopuk, bas = 0) => {
+    const m = new THREE.Mesh(duz, new THREE.MeshBasicMaterial({ map: kopuk ? kopukDoku : halkaDoku, color: renk, transparent: true, depthWrite: false, opacity: 0 }));
+    m.rotation.order = 'ZXY'; m.position.set(x, 0.035, z); m.userData.don = Math.random() * 6.3; m.renderOrder = 1; sahne.add(m); izler.push({ m, t: -bas, omur, boy: b, kopuk });
+  };
+  return {
+    renk,
+    halka(x, z, b, omur = 2) { // giden şeyin ardında halkalar üst üste yığılmasın
+      const en = Math.max(0.35, b * 0.55);
+      if (!izler.some((h) => !h.kopuk && h.t < 0.75 && Math.hypot(h.m.position.x - x, h.m.position.z - z) < en)) iz(x, z, b * 1.15, omur * 1.25, false);
+    },
+    sicrat(x, z, guc) {
+      const k = Math.sqrt(guc), r0 = 0.03 + guc * 0.22, y = dalgaY(x, z, zaman);
+      for (let i = Math.min(90, 8 + guc * 170); i > 0; i--) { const a = Math.random() * 6.283, c = Math.cos(a), s = Math.sin(a), d = (0.35 + Math.random() * 0.75) * k * 1.5, r = r0 * (0.7 + Math.random() * 0.5); at(x + c * r, y + 0.01, z + s * r, c * d, (0.9 + Math.random() ** 2 * 3.1) * k * 1.25, s * d, 0.005 + Math.random() ** 3 * 0.017); }
+      if (guc > 0.08) { bekleyen.push([0.13, x, z, k]); iz(x, z, 0.12 + guc * 1.5, 1.3 + guc * 2.5, true); }
+      iz(x, z, 0.25 + guc * 2.6, 1.5 + guc * 1.6, false); if (guc > 0.15) iz(x, z, 0.2 + guc * 1.7, 1.6 + guc, false, 0.35);
+    },
+    kay(f) { for (let j = 0; j < N * 3; j += 3) if (yer[j + 1] > -5) [yer[j], yer[j + 2]] = f(yer[j], yer[j + 2]); for (const { m } of izler) [m.position.x, m.position.z] = f(m.position.x, m.position.z); },
+    guncelle(dt, t) {
+      zaman = t;
+      if (bekleyen.length) bekleyen = bekleyen.filter((b) => { if ((b[0] -= dt) > 0) return true; const [, x, z, k] = b; for (let i = 0; i < 6 + k * 14; i++) at(x + (Math.random() - 0.5) * 0.03, dalgaY(x, z, t), z + (Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.35 * k, (1.6 + Math.random() * 2.6) * k, (Math.random() - 0.5) * 0.35 * k, 0.012 + Math.random() * 0.02); return false; });
+      o.visible = canli > 0;
+      if (canli > 0) {
+        canli -= dt;
+        for (let j = 0; j < N * 3; j += 3) if (yer[j + 1] > -5) { hiz[j + 1] -= 9.8 * dt; const s = 1 - dt * 0.9; hiz[j] *= s; hiz[j + 2] *= s; yer[j] += hiz[j] * dt; yer[j + 1] += hiz[j + 1] * dt; yer[j + 2] += hiz[j + 2] * dt; if (hiz[j + 1] < 0 && yer[j + 1] < dalgaY(yer[j], yer[j + 2], t) - 0.02) yer[j + 1] = -9; }
+        for (const a of ['position', 'hiz', 'boy']) g.attributes[a].needsUpdate = true;
+      }
+      izler = izler.filter((h) => {
+        h.t += dt; if (h.t < 0) return true;
+        const p = h.t / h.omur, q = h.m.position, [ex, ez] = dalgaEgim(q.x, q.z, t);
+        if (p >= 1) { h.m.removeFromParent(); h.m.material.dispose(); return false; }
+        h.m.scale.setScalar(h.kopuk ? h.boy * (0.55 + 0.45 * Math.sqrt(p)) : 0.06 + h.boy * (1 - (1 - p) ** 1.6));
+        q.y = dalgaY(q.x, q.z, t) + 0.03; h.m.rotation.set(ez, h.m.userData.don, -ex); // dalganın eğimine yatar
+        h.m.material.color.copy(renk); h.m.material.opacity = (h.kopuk ? 0.85 : 0.62) * Math.min(1, p * 9) * (1 - p) ** 1.3;
+        return true;
+      });
+    },
+  };
+}

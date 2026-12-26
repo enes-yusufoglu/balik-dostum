@@ -8,7 +8,8 @@ import { murettebat } from './insan.js';
 import { yemKutusuKur } from './yemkutusu.js';
 import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
-import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur } from './deniz.js';
+import { konsolKur } from './konsol.js';
+import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur, sicramaKur } from './deniz.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const rastgele = (a, b) => a + Math.random() * (b - a);
@@ -630,7 +631,6 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     tekne.visible = true;
   };
 
-  let damlalar = [], halkalar = [];
   const zerreN = 260, zerre = new Float32Array(zerreN * 3);
   let cevre = null, cevreId = null, cevreAda = 0, sonYer = { x: 0, z: 0, h: 0 };
   function cevreKur(id) {
@@ -666,7 +666,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     const dX = t.x - sonYer.x, dZ = t.z - sonYer.z, dh = t.h - sonYer.h;
     if (Math.abs(dX) + Math.abs(dZ) < 15 && (dX || dZ || dh)) {
       const f = tasiyici(sonYer, dX, dZ, dh);
-      for (const { m } of [...halkalar, ...damlalar]) [m.position.x, m.position.z] = f(m.position.x, m.position.z);
+      sicrama.kay(f);
       for (let i = 0; i < zerreN * 3; i += 3) [zerre[i], zerre[i + 2]] = f(zerre[i], zerre[i + 2]);
     }
     sonYer = { x: t.x, z: t.z, h: t.h }; yerAl(t); suU.tkn.value.set(t.x, t.z, t.h);
@@ -697,32 +697,15 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   });
   let hedef = null;
 
-  const tekne = tekneYap();
+  const tekne = tekneYap(); let konsol = () => {};
   let golgeNo = 0;
-  const model = tekneModeli(tekne).catch((h) => console.warn('tekne modeli yüklenemedi, eski tekne kullanılıyor', h));
+  const model = tekneModeli(tekne).catch((h) => console.warn('tekne modeli yüklenemedi, eski tekne kullanılıyor', h)); // konsol ekranı modelden sonra: model eski parçaları söker
+  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); });
   const yemKutusu = yemKutusuKur(tekne);
   const insanlar = murettebat(tekne, engeller, true);
   sahne.add(tekne);
   // su damlaları ve halkalar
-  const damlaGeo = new THREE.SphereGeometry(0.025, 6, 4);
-  const damlaMat = new THREE.MeshBasicMaterial({ color: 0xdff1ff, transparent: true, opacity: 0.8 });
-  const halkaGeo = new THREE.RingGeometry(0.85, 1, 40).rotateX(-Math.PI / 2);
-  function halkaEkle(x, z, boy, omur = 2) {
-    const m = new THREE.Mesh(halkaGeo, new THREE.MeshBasicMaterial({ color: 0xe8f4ff, transparent: true, depthWrite: false }));
-    m.position.set(x, 0.035, z); m.scale.setScalar(0.01);
-    sahne.add(m);
-    halkalar.push({ m, t: 0, omur, boy });
-  }
-  function sicrat(x, z, guc) {
-    for (let i = 0; i < 70 * guc; i++) {
-      const m = new THREE.Mesh(damlaGeo, damlaMat);
-      m.position.set(x, 0.05, z);
-      m.scale.setScalar(rastgele(0.5, 1.6));
-      sahne.add(m);
-      damlalar.push({ m, v: new THREE.Vector3(rastgele(-1, 1) * guc * 1.6, rastgele(1, 4) * Math.sqrt(guc), rastgele(-1, 1) * guc * 1.6) });
-    }
-    for (let i = 0; i < 3; i++) halkaEkle(x, z, guc * (1 + i), 1.4 + i * 0.6);
-  }
+  const sicrama = sicramaKur(sahne), sicrat = sicrama.sicrat, halkaEkle = sicrama.halka;
 
   for (let i = 0; i < zerreN; i++) zerre.set([rastgele(-22, 22), 0.03, rastgele(-22, 22)], i * 3);
   const zerreGeo = new THREE.BufferGeometry(); zerreGeo.setAttribute('position', new THREE.BufferAttribute(zerre, 3));
@@ -784,21 +767,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
         dirsek.rotation.y = pike ? -yon * 0.6 : 0;
       }
     });
-    damlalar = damlalar.filter((d) => {
-      d.v.y -= 9.8 * dt;
-      d.m.position.addScaledVector(d.v, dt);
-      if (d.m.position.y < dalgaY(d.m.position.x, d.m.position.z, t) - 0.05) { sahne.remove(d.m); return false; }
-      return true;
-    });
-    halkalar = halkalar.filter((h) => {
-      h.t += dt;
-      const p = h.t / h.omur;
-      h.m.scale.setScalar(0.08 + h.boy * p);
-      { const q = h.m.position, [ex, ez] = dalgaEgim(q.x, q.z, t); q.y = dalgaY(q.x, q.z, t) + 0.03; h.m.rotation.set(ez, 0, -ex); } // halka dalganın eğimine yatar
-      h.m.material.opacity = 0.5 * (1 - p);
-      if (p >= 1) { sahne.remove(h.m); h.m.material.dispose(); return false; }
-      return true;
-    });
+    sicrama.guncelle(dt, t);
   }
   tekne.add(fener);
   // seyir ışıkları: iskele kırmızı, sancak yeşil, direk tepesi beyaz (dünya koordinatı değil, tekneye bağlı)
@@ -813,7 +782,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     suU.duzA.value.setHex(V.duzA, THREE.LinearSRGBColorSpace); suU.duzB.value.setHex(V.duzB, THREE.LinearSRGBColorSpace);
     yildiz.visible = g; disk.visible = !!V.disk; fener.visible = g; fener.intensity = 9; seyir.visible = g || vakit === 'batim'; tekne.userData.bayrakRenk?.setScalar(g ? 0.22 : 1); // bayrak çatının üstünde: güverte lambası ona vurmaz
     if (V.disk) { disk.material.color.setHex(V.disk); disk.position.copy(gunes).multiplyScalar(3200); disk.scale.setScalar(g ? 62 : 88); disk.lookAt(0, 0, 0); disk.rotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), gunes.clone().negate())); }
-    damlaMat.color.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
+    sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
     if (cevre) cevre.userData.lamba && (cevre.userData.lamba.visible = g);
     cizici.shadowMap.needsUpdate = true;
   }
@@ -847,5 +816,5 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = d.zerre > 0;
   }
   grafikUygula();
-  return { sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, yemKutusu };
+  return { konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, yemKutusu };
 }

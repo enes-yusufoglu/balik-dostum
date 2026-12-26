@@ -32,6 +32,27 @@ function makineYap() { // bir kez kurulur, herkes aynı ağı kullanır
 }
 
 // ust: tekneyle sallanan küme (kamış, balık, kepçe); sahne: misina
+// karşıdaki oyuncunun mücadelesi: gelen durumdan beden diline. Yük, kalama, kamışın yüksekliği, balığın yönü; vuruş, sevinç ve kaçırma anlık
+export function avHali() {
+  const s = { yuk: 0, kos: 0, pompa: 0, yana: 0, vurus: 0, sevinc: 0, husran: 0 }; let once = -1, sure = 0;
+  return (d, x, z, yaw, dt) => {
+    const av = d.h === HAL.cekim || d.h === HAL.kaldir, y = (a, b, h) => a + (b - a) * (1 - Math.exp(-dt * h));
+    if (av) sure += dt;
+    if (d.h !== once) {
+      if (d.h === HAL.cekim && once >= 0 && once !== HAL.kaldir) { s.vurus = 1; sure = 0; }
+      if (d.h === HAL.tuttun) s.sevinc = 1;
+      if (once === HAL.cekim && (d.h === HAL.hazir || d.h === HAL.bekle) && sure > 2) s.husran = 1; // balık kaçtı
+      once = d.h;
+    }
+    s.vurus = Math.max(0, s.vurus - dt * 2.2); s.sevinc = Math.max(0, s.sevinc - dt * 0.6); s.husran = av ? 0 : Math.max(0, s.husran - dt * 0.55);
+    s.yuk = y(s.yuk, av ? Math.min(1, d.ge * 1.3) : 0, 7); s.kos = y(s.kos, av && d.mk === 2 ? 1 : 0, 9);
+    s.pompa = y(s.pompa, av ? Math.max(-1, Math.min(1, (d.uc[1] - 2.3) / 0.9)) : 0, 6);
+    const b = d.ye ?? d.yem, a = Math.atan2(-(b[0] - x), -(b[2] - z)) - yaw;
+    s.yana = y(s.yana, av ? Math.max(-0.5, Math.min(0.5, Math.atan2(Math.sin(a), Math.cos(a)) * 0.6)) : 0, 3);
+    return s;
+  };
+}
+
 export function uzakTakim(ust, sahne) {
   const kok = new THREE.Group(); ust.add(kok);
   const geo = new THREE.BufferGeometry(), nk = HALKA * (KENAR + 1), idx = [];
