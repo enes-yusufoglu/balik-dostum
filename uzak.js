@@ -15,6 +15,7 @@ const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 const HALKA = 15, KENAR = 6, NOKTA = 14, SAP = 0.3; // SAP: elin altında kalan kamış boyu
 export const HAL = { hazir: 0, bekle: 1, cekim: 2, kaldir: 3, guverte: 4, tuttun: 5, dumen: 6 };
 
+const kolGeo = [new THREE.CapsuleGeometry(0.0055, 0.03, 2, 5).rotateZ(Math.PI / 2).translate(-0.045, 0, 0), new THREE.CapsuleGeometry(0.0048, 0.05, 2, 5).translate(-0.062, 0.025, 0), new THREE.SphereGeometry(0.016, 10, 8).scale(1.15, 1, 1).translate(-0.085, 0.05, 0)], kolMat = [0xc9ced2, 0x2a2d33, 0xd9a93a].map((color) => new THREE.MeshLambertMaterial({ color })); // sarım kolu ayrı döner
 let ortakMakine = null;
 function makineYap() { // bir kez kurulur, herkes aynı ağı kullanır
   if (ortakMakine) return ortakMakine.clone();
@@ -24,8 +25,6 @@ function makineYap() { // bir kez kurulur, herkes aynı ağı kullanır
   ekle(new THREE.SphereGeometry(0.036, 10, 8), 0x2a2d33, 0, -0.085, 0.02);
   ekle(new THREE.CylinderGeometry(0.036, 0.036, 0.05, 12), 0x3fd257, 0, -0.085, -0.045, Math.PI / 2);
   ekle(new THREE.CylinderGeometry(0.041, 0.041, 0.01, 12), 0xd9a93a, 0, -0.085, -0.073, Math.PI / 2);
-  ekle(new THREE.CapsuleGeometry(0.006, 0.05, 2, 5), 0xc9ced2, -0.055, -0.085, 0.02, 0, Math.PI / 2);
-  ekle(new THREE.SphereGeometry(0.017, 8, 6), 0xd9a93a, -0.09, -0.085, 0.02);
   birlestir(g);
   ortakMakine = g;
   return g.clone();
@@ -63,6 +62,7 @@ export function uzakTakim(ust, sahne) {
   geo.setIndex(idx);
   const kamis = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.2 }));
   const makine = makineYap();
+  const kolu = new THREE.Group(); kolu.position.set(0, -0.085, 0.02); kolGeo.forEach((g, i) => kolu.add(new THREE.Mesh(g, kolMat[i]))); makine.add(kolu);
   kok.add(kamis, makine);
   // halkalar: gerçek kamışın sayısı ve boyuyla; ip makineden halkaların dibinden uca gider
   const halkaM = new THREE.MeshLambertMaterial({ color: 0x8b9398 }), hGeo = new THREE.TorusGeometry(1, 0.14, 5, 14).translate(0, -1.35, 0);
@@ -84,7 +84,7 @@ export function uzakTakim(ust, sahne) {
   const kursun = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 6), new THREE.MeshLambertMaterial({ color: 0x5d6469 })); kursun.scale.y = 1.7;
   const yemci = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshLambertMaterial({ color: 0xd9825f })); yemci.position.y = -0.09;
   uc.add(kursun, yemci); sahne.add(uc);
-  const samandira = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshLambertMaterial({ color: 0xe02d22, emissive: 0x500c08 })); samandira.scale.y = 1.5; sahne.add(samandira);
+  const samandira = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshLambertMaterial({ color: 0xe02d22, emissive: 0x500c08 })); samandira.onBeforeRender = (r, s, kam) => { const b = Math.min(1, Math.max(0.3, kam.position.distanceTo(samandira.position) / 22)); samandira.scale.set(b, b * 1.5, b); samandira.updateMatrixWorld(true); }; sahne.add(samandira); // uzaktan seçilsin diye büyür, yakında gerçek boyunda
   for (const n of [kamis, makine, hat, kursun, yemci, samandira]) n.frustumCulled = false;
 
   let balik = null, balikId = '', kepce = null, faz = 0;
@@ -95,7 +95,8 @@ export function uzakTakim(ust, sahne) {
 
   return {
     // d: gelen durum; el: kamışı tutan el, solEl: öbür el, yaw: baktığı yön (ust kümesinin koordinatı); t: saat
-    guncelle(d, el, solEl, yaw, dt, t) {
+    guncelle(d, el, solEl, yaw, dt, t, cevir = 0) {
+      kolu.rotation.x = cevir;
       const k = Math.min(1, dt * 14), gor = d.h !== HAL.dumen;
       hedef.fromArray(d.uc);
       if (ilk || ucY.distanceTo(hedef) > 3) ucY.copy(hedef); else ucY.lerp(hedef, k);

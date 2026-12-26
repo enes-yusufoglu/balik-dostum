@@ -7,7 +7,7 @@ const ESLIK = { cizme: ['cizme_taban'], spor: ['spor_taban'], bot: ['bot_taban']
 const TAKIM = { polo: ['tisort', 'polo_ek'], gomlek: ['uzunkol', 'gomlek_ek'], kapusonlu: ['kazak', 'kapuson_ek'], kot: ['pantolon', 'kot_ek'], esofman: ['pantolon', 'esofman_ek'] }; // takım = ana kabuk + küçük ek; rengi takım adından alır
 const SAPKA = /^(kep|bere|hasir|kova|bandana)$/;
 const TEN = ['ten_bas', 'ten_el', 'ten_kol', 'ten_gogus', 'ten_bacak', 'ten_ayak', 'goz'];
-const TUTUS = { acik: [.06, .08], yumruk: [1, .8], kamis: [.88, .75], kol: [.72, .9], gevsek: [.28, .3] }; // [dört parmak, başparmak] kapanma
+const TUTUS = { acik: [.06, .08], yumruk: [1, .8], kamis: [.88, .75], kol: [.72, .9], gevsek: [.3, .3], bardak: [.62, .7] }; // [dört parmak, başparmak] kapanma
 const coz = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 function hazirla(gltf) { // ağ verisini bir kez çözer
   if (gltf.insanVeri) return gltf.insanVeri;
@@ -22,6 +22,17 @@ function hazirla(gltf) { // ağ verisini bir kez çözer
     const sj = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { sj[i * 4 + j] = g.attributes.skinIndex.getComponent(i, j); sw[i * 4 + j] = g.attributes.skinWeight.getComponent(i, j); }
     P[m.name] = { n, pos, hedef, kay, giz, nor: oku(g.attributes.normal, 3), uv: oku(g.attributes.uv, 2), renk: oku(g.attributes.color, 3), sj, sw, ix: g.index.array, malz: m.material, mad: e.parcalar[m.name].malz };
   });
+  // ayakkabı: taban yüzden taşmaz, burunda parmak izi kalmaz
+  for (const [ad, en] of [['spor_taban', .87], ['bot_taban', .88], ['cizme_taban', .88], ['spor', 0], ['bot', 0]]) {
+    const q = P[ad]; if (!q) continue; const c = [0, 0], s = [0, 0], z = [9, -9]; for (let i = 0; i < q.n; i++) { const y = q.pos[i * 3] > 0 ? 1 : 0; c[y] += q.pos[i * 3]; s[y]++; z[0] = Math.min(z[0], q.pos[i * 3 + 2]); z[1] = Math.max(z[1], q.pos[i * 3 + 2]); }
+    const oz = (z[0] + z[1]) / 2;
+    if (en) { for (let i = 0; i < q.n; i++) { const m = c[q.pos[i * 3] > 0 ? 1 : 0] / s[q.pos[i * 3] > 0 ? 1 : 0]; q.pos[i * 3] = m + (q.pos[i * 3] - m) * en; q.pos[i * 3 + 2] = oz + (q.pos[i * 3 + 2] - oz) * .965; } continue; }
+    const kom = Array.from({ length: q.n }, () => new Set()); for (let t = 0; t < q.ix.length; t += 3) for (let j = 0; j < 3; j++) { const a = q.kay[q.ix[t + j]], b = q.kay[q.ix[t + (j + 1) % 3]]; kom[a].add(b); kom[b].add(a); }
+    const ag = (i) => Math.min(1, Math.max(0, (z[0] + .115 - q.pos[i * 3 + 2]) / .035)), A = new Float32Array(q.n); for (let i = 0; i < q.n; i++) A[i] = ag(i);
+    for (let tur = 0; tur < 14; tur++) { const e = q.pos.slice(); for (let i = 0; i < q.n; i++) { if (q.kay[i] !== i || !A[i] || kom[i].size < 3) continue; for (let j = 0; j < 3; j++) { let o = 0; for (const b of kom[i]) o += e[b * 3 + j]; q.pos[i * 3 + j] += (o / kom[i].size - e[i * 3 + j]) * .6 * A[i]; } } }
+    for (let i = 0; i < q.n; i++) if (q.kay[i] === i && A[i] && kom[i].size >= 3) for (let j = 0; j < 3; j++) q.pos[i * 3 + j] += q.nor[i * 3 + j] * .006 * A[i];
+    for (let i = 0; i < q.n; i++) { const b = q.kay[i]; if (b !== i) for (let j = 0; j < 3; j++) q.pos[i * 3 + j] = q.pos[b * 3 + j]; }
+  }
   const el = P.ten_el, km = P.tisort; // eldiven: elin 1,3 mm dışında kumaş kabuk
   if (el && km) { const pos = el.pos.slice(), uv = el.uv.slice(); for (let i = 0; i < pos.length; i++) pos[i] += el.nor[i] * .0013; for (let i = 0; i < el.n; i++) { uv[i * 2] = e.duz[0]; uv[i * 2 + 1] = e.duz[1]; } P.eldiven = { ...el, pos, uv, giz: {}, renk: new Float32Array(el.n * 3).fill(.9), malz: km.malz, mad: 'kumas' }; }
   return (gltf.insanVeri = { e, P });
@@ -50,8 +61,8 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
       if (desen && desenli.includes(a)) ds.fill(255, o, o + p.n);
       pos.set(v, o * 3); nor.set(nn, o * 3); uv.set(p.uv, o * 2); si.set(p.sj, o * 4); sw.set(p.sw, o * 4);
       C.set(mad === 'ten' ? ten : mad === 'sac' ? sac : mad === 'goz' ? 0xffffff : renk[a] ?? (/_taban$|gozluk|esofman_ek/.test(a) ? 0xffffff : 0x8a8f94)); for (let i = 0; i < p.n; i++) { col[(o + i) * 3] = p.renk[i * 3] * C.r; col[(o + i) * 3 + 1] = p.renk[i * 3 + 1] * C.g; col[(o + i) * 3 + 2] = p.renk[i * 3 + 2] * C.b; }
-      const giz = sec.map((d) => p.giz[d]).filter(Boolean);
-      for (let t = 0, q = 0; t < p.ix.length; t += 3, q++) if (!giz.some((g) => g[q >> 3] >> (q & 7) & 1)) ix.push(p.ix[t] + o, p.ix[t + 1] + o, p.ix[t + 2] + o);
+      const giz = sec.map((d) => p.giz[d]).filter(Boolean), kapali = a === 'ten_ayak' && ['spor', 'bot', 'cizme'].some((x) => parcalar.includes(x)); // kapalı ayakkabının içindeki ayak çizilmez
+      for (let t = 0, q = 0; t < p.ix.length; t += 3, q++) if (!(kapali && Math.min(p.pos[p.ix[t] * 3 + 1], p.pos[p.ix[t + 1] * 3 + 1], p.pos[p.ix[t + 2] * 3 + 1]) < .08) && !giz.some((g) => g[q >> 3] >> (q & 7) & 1)) ix.push(p.ix[t] + o, p.ix[t + 1] + o, p.ix[t + 2] + o);
       o += p.n;
     }
     const duz = mad !== 'ten' && mad !== 'goz' && !(mad === 'kumas' && desen), km = P[liste[0]], m = duz ? (km.ortak ??= Object.assign(km.malz.clone(), { userData: { ortak: true } })) : km.malz.clone(); // düz kumaş, parlak ve saç herkeste ortak m.vertexColors = true; m.color.set(0xffffff);
@@ -86,6 +97,6 @@ function desenle(m, tur, renk) {
 // el kapanması. ad: acik | gevsek | kamis | kol | yumruk
 export function tut(kisi, gltf, yan, ad) {
   const { e } = hazirla(gltf), [a, b] = TUTUS[ad], x = new THREE.Vector3();
-  for (const f of ['isaret', 'orta', 'yuzuk', 'serce']) [1.15, 1.5, .9].forEach((q, i) => kisi.p[`${f}${i + 1}${yan}`].quaternion.setFromAxisAngle(x.fromArray(e.eksen[f + yan]), q * a));
+  for (const f of ['isaret', 'orta', 'yuzuk', 'serce']) [1.15, 1.5, .9].forEach((q, i) => kisi.p[`${f}${i + 1}${yan}`].quaternion.setFromAxisAngle(x.fromArray(e.eksen[f + yan]), -q * a * (f === 'isaret' ? .92 : f === 'serce' ? 1.08 : 1)));
   [.35, .55, .6].forEach((q, i) => kisi.p[`bas${i + 1}${yan}`].quaternion.setFromAxisAngle(x.fromArray(e.eksen['bas' + yan]), q * b));
 }

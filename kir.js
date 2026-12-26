@@ -1,4 +1,4 @@
-// Güverte kiri: yem kırıntısı, pul, kan, ıslak iz. Kovayla yıkanır; çok birikince miço süpürür. Kırıntıya martı konar.
+// Güverte kiri: yem kırıntısı, pul, kan, ıslak iz. Kovayla yıkanır; çok birikince kaptan yıkar. Kırıntıya martı konar.
 import * as THREE from 'three';
 import { tekneIci, genislik, kamarada, MASA } from './tekne.js';
 
@@ -92,6 +92,7 @@ export function kirKur(tekne, martiYap) {
   }
 
   let mico = 0;
+  const kirliYer = () => T.kirinti.dizi[0] ?? T.kan.dizi[0] ?? T.pul.dizi[0];
   function guncelle(dt, t, oyuncu, haber) {
     for (const ad in T) {
       const n = T[ad];
@@ -106,13 +107,14 @@ export function kirKur(tekne, martiYap) {
       n.m.instanceMatrix.needsUpdate = true; if (n.m.instanceColor) n.m.instanceColor.needsUpdate = true;
     }
     martiYuru(dt, t, oyuncu);
-    // miço: güverte iyice batınca kendi yıkar, her seferinde en kirli köşeyi
-    if (kirlilik() > 85 && !mico) { mico = 6; haber?.('Miço: Güverte leş gibi oldu, bir kova su tutuyorum.'); }
+    // güverte iyice batınca kaptan fırçasını alır; gelemezse su yine dökülür
+    if (kirlilik() > 85 && !mico) { mico = 25; haber?.('Kaptan: Güverte leş gibi oldu, bir su tutayım.'); }
     if (mico) {
-      if ((mico -= dt) <= 0) { const k = T.kirinti.dizi[0] ?? T.kan.dizi[0] ?? T.pul.dizi[0]; if (k) yika(k.x, k.z, 1.6); mico = kirlilik() > 12 ? 2.5 : 0; }
+      if ((mico -= dt) <= 0) firca();
     }
   }
   // havadan düşen yem nereye konar: 0 deniz, değilse güverte ya da küpeşte yüksekliği
   const zemin = (x, z) => (!tekneIci(x, z) ? 0 : kamarada(x, z) ? 2.4 : Math.abs(x) > genislik(z) - 0.12 ? KUPESTE : GUV);
-  return { zemin, kirinti, pul, kan, su, yika, kirlilik, guncelle, T };
+  function firca() { const k = kirliYer(); if (k) yika(k.x, k.z, 1.6); mico = kirlilik() > 12 ? 25 : 0; }
+  return { zemin, kirinti, pul, kan, su, yika, kirlilik, guncelle, T, firca, get kirli() { return mico ? kirliYer() ?? null : null; } };
 }

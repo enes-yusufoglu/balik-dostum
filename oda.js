@@ -3,6 +3,7 @@
 // Sürümler karışık olabilir: bilinmeyen alan ve mesaj yok sayılır, kimse sayfa yenilemeye zorlanmaz.
 import * as THREE from 'three';
 import { insanYap, oyuncuTipi } from './insan.js';
+import { AVUC, cevrimBoyu } from './el.js';
 import { gorunum, gorunumTipi, gecerliKod } from './gorunum.js';
 import { avHali, uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
@@ -486,7 +487,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       m.kisi.position.y = karaYuksek(m.kisi.position.x, m.kisi.position.z); const kiyida = karada(m.kisi.position.x, m.kisi.position.z);
       const hiz = dt ? Math.hypot(fx, fz) / dt : 0; m.avDt = (m.avDt ?? 0) + dt;
       sesler(m, d, b, dt, hiz > 0.15);
-      m.adim += hiz > 0.15 ? dt * 9 : 0; m.cevir += d.mk === 1 ? dt * 11 : 0;
+      m.adim += hiz > 0.15 ? (Math.PI * 2 * hiz * dt) / cevrimBoyu(hiz) : 0; m.hiz = (m.hiz ?? 0) + (hiz - (m.hiz ?? 0)) * Math.min(1, dt * 6); m.cevir += d.mk === 1 ? dt * 11 : 0;
       m.don.rotation.y += Math.atan2(Math.sin(by - m.don.rotation.y), Math.cos(by - m.don.rotation.y)) * k;
       m.yuru += ((hiz > 0.15 ? 1 : 0) - m.yuru) * Math.min(1, dt * 8);
       if ((kareNo + sirada++) % aralik && m.elY) elYer.copy(m.elY);
@@ -495,18 +496,21 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         if (m.insan) {
           const durus = kiyida ? 'ayakta' : d.h === HAL.dumen ? 'dumen' : d.h === HAL.tuttun ? 'goster' : d.kp ? 'kepce' : d.h === HAL.cekim || d.h === HAL.kaldir ? 'cek' : 'olta';
           const av = m.av(d, m.kisi.position.x, m.kisi.position.z, d.yaw, m.avDt), ek = { av }; m.avDt = 0;
+          { const c = Math.cos(m.don.rotation.y), s = Math.sin(m.don.rotation.y), yer = (x, z, y, h) => h.set(x * c - z * s, y, x * s + z * c).normalize(); // dünyadan kişinin uzayına
+            if (hiz > 0.15) { const v = yer(fx, fz, 0, m.yonV ??= new THREE.Vector3()); ek.yur = { hiz: Math.min(2, m.hiz), x: v.x, z: v.z }; } else ek.yur = m.yurS; m.yurS = ek.yur;
+            if (m.elY && durus !== 'dumen') { ek.kamis = yer(d.uc[0] - m.elY.x, d.uc[2] - m.elY.z, d.uc[1] - m.elY.y, m.kamV ??= new THREE.Vector3()); if (durus === 'cek') { ek.kamis.y += 0.1 * d.ge; ek.kamis.normalize(); } } }
           if (oturan) ek.don = dy * 0.6 + av.yana * 0.6; else if (sn) ek.tasi = true;
           let bak = oturan ? dy * 0.6 : null;
           if (isli(d)) bak = durus === 'cek' ? av.yana * 0.7 : bak;
           else if (odak && odak[0] !== id && !m.yuru) { const a = Math.atan2(-(odak[1].x - m.kisi.position.x), -(odak[1].z - m.kisi.position.z)) - by, q = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(q) < 1.9) bak = q; }
           m.insan.poz(performance.now() / 1000, durus, m.yuru, m.adim, bak, 0, d.mk === 1 ? m.cevir : 0, ek);
           m.g.updateWorldMatrix(true, true);
-          m.g.worldToLocal(m.insan.p.elD.localToWorld(elYer.set(0, -0.09, -0.02))); // avucun içi
-          m.solY = m.g.worldToLocal(m.insan.p.elS.localToWorld((m.solY ?? new THREE.Vector3()).set(0, -0.09, -0.02)));
+          m.g.worldToLocal(m.insan.p.elD.localToWorld(elYer.copy(AVUC.D))); // avucun içi
+          m.solY = m.g.worldToLocal(m.insan.p.elS.localToWorld((m.solY ?? new THREE.Vector3()).copy(AVUC.S)));
         } else m.bacaklar.forEach((x, i) => (x.rotation.x = hiz > 0.15 ? Math.sin(m.adim + i * Math.PI) * 0.6 : 0));
         m.elY = (m.elY ?? new THREE.Vector3()).copy(elYer);
       }
-      m.takim.guncelle(kiyida ? { ...d, h: HAL.dumen } : d, elYer, m.solY ?? solYer.set(elYer.x, 1.2, elYer.z), m.don.rotation.y, dt, performance.now() / 1000);
+      m.takim.guncelle(kiyida ? { ...d, h: HAL.dumen } : d, elYer, m.solY ?? solYer.set(elYer.x, 1.2, elYer.z), m.don.rotation.y, dt, performance.now() / 1000, m.cevir);
     }
   }
 
