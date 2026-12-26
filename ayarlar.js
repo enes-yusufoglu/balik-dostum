@@ -40,6 +40,7 @@ export function ayarlarKur(o) {
       ozel('Kare sınırı', 'sinir', [[30, '30'], [45, '45'], [60, '60'], [0, 'Yok']], 'Saniyede en çok kaç görüntü çizilsin. Düşük sınır bilgisayarı serinletir, kolun hissi değişmez.'),
       sec('Kare sayısını göster', [[1, 'Açık'], [0, 'Kapalı']], () => (grafik.kare ? 1 : 0), (v) => { grafik.kare = !!v; grafik.sakla(); document.getElementById('kareSay').hidden = true; }, 0),
       kay('Parlaklık', 'parlaklik', 0.6, 1.5, 0.05, 1, 'Ekran karanlık ya da çok parlak geliyorsa.', { sonra: o.isikVer }),
+      sec('Günün vakti', [['saat', 'Gerçek saat'], ['sabah', 'Sabah'], ['gunduz', 'Gündüz'], ['batim', 'Gün batımı'], ['gece', 'Ay ışığı']], () => ayar.vakit ?? 'saat', (v) => { ayar.vakit = v; sakla(); o.vakitUygula(); }, 'saat', 'Gerçek saat: Türkiye saatine göre güneş doğar, batar, gece ay çıkar. Yalnız senin ekranını değiştirir, balığı etkilemez.'),
       kay('Görüş açısı', 'gorus', 55, 90, 1, 68, 'Büyüdükçe çevreyi daha çok görürsün, kamış küçülür.', { goster: (v) => v + '°', sonra: o.boyutla }),
       kay('Dalga sallantısı', 'sallanti', 0, 1.5, 0.1, 1, 'Miden bulanırsa azalt.'),
       ozel('Gölge', 'golge', [[0, 'Yok'], [768, 'Düşük'], [1024, 'Orta'], [1536, 'Yüksek']]),

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { kol, tetik } from './dualsense.js';
-import { dunyaKur, dalgaY, ruzgar, martiYap } from './dunya.js';
+import { dunyaKur, simdikiVakit, dalgaY, ruzgar, martiYap } from './dunya.js';
 import { kirKur } from './kir.js';
 import { yemlemeKur } from './yemleme.js';
 import { balikDunyasi, agirlikliSec } from './balik.js';
@@ -53,7 +53,10 @@ function boyutla() {
 addEventListener('resize', boyutla);
 boyutla();
 const deneme = location.port === '8084' ? (window.__b = {}) : null;
-const dunya = dunyaKur(sahne, cizici);
+const vakitAdi = () => (!ayar.vakit || ayar.vakit === 'saat' ? simdikiVakit() : ayar.vakit);
+const dunya = dunyaKur(sahne, cizici, vakitAdi());
+const vakitUygula = () => dunya.vakitSec(vakitAdi());
+setInterval(vakitUygula, 30000);
 const olta = oltaKur(sahne);
 const kepce = kepceKur(sahne);
 const balik = balikDunyasi(sahne, dunya);
@@ -1949,7 +1952,7 @@ function tekneIzle(dt) {
   if (b) Object.assign(b, sakli);
 }
 ayarPen = ayarlarKur({
-  oda: () => oda, guncel: () => guncel, grafik, SEVIYELER, grafikUygula, grafikOlc, olcuyor: () => olcuyor, kaliteSec, cozListe, boyutla, isikVer, S, titret, klavyeAc,
+  oda: () => oda, guncel: () => guncel, grafik, SEVIYELER, grafikUygula, grafikOlc, olcuyor: () => olcuyor, kaliteSec, cozListe, boyutla, isikVer, vakitUygula, S, titret, klavyeAc,
   boyut: () => `${cizici.domElement.width}×${cizici.domElement.height}`,
   kisiDegis: () => { kayit.cik(); menudenGeldi = false; ayarlarAc(false); if (oda.acik) oda.in(); oda.girisAc(); },
   tusYardimi: (v) => { if (v !== undefined) { tusAcik = v; koy('balik-tuslar', v ? '1' : '0'); } return tusAcik; },

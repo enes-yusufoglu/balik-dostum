@@ -72,7 +72,7 @@ vec2 yrl(vec2 v){ float c=cos(tkn.z), s=sin(tkn.z); return vec2(v.x*c-v.y*s, v.x
 `;
 // Water gölgelendiricisine dünya dalgası, köpük, akıntı izi ve dümen suyu ekler
 export function suBagla(mat, izDoku) {
-  Object.assign(mat.uniforms, { tkn: { value: new THREE.Vector3() }, dz: { value: 0 }, kabar: { value: 0.3 }, tekHiz: { value: 0 }, iz: { value: izDoku }, izGuc: { value: 0 }, akT: { value: 0 }, akG: { value: 0 }, ayr: { value: 1 }, ruz: { value: 0.3 } });
+  Object.assign(mat.uniforms, { tkn: { value: new THREE.Vector3() }, dz: { value: 0 }, kabar: { value: 0.3 }, tekHiz: { value: 0 }, iz: { value: izDoku }, izGuc: { value: 0 }, kopukIsi: { value: 1 }, akT: { value: 0 }, akG: { value: 0 }, ayr: { value: 1 }, ruz: { value: 0.3 } });
   const dalgalar = DALGA.map((d) => `{ float a=(${f(d.g0)}+${f(d.g1)}*kabar)*(1.-smoothstep(${f(d.boy * 2.5)},${f(d.boy * 7)},r)); float q=${f(d.kx)}*W.x+${f(d.kz)}*W.y-${f(d.w)}*dz+${f(d.faz)}; h+=a*sin(q); e+=a*cos(q)*vec2(${f(d.kx)},${f(d.kz)}); }`).join('\n');
   const v0 = mat.vertexShader, f0 = mat.fragmentShader;
   mat.vertexShader = v0
@@ -89,7 +89,7 @@ export function suBagla(mat, izDoku) {
     .replace('worldPosition = mirrorCoord.xyzw;', 'worldPosition = modelMatrix * vec4( yp, 1.0 );')
     .replace('vec4 mvPosition =  modelViewMatrix * vec4( position, 1.0 );', 'vec4 mvPosition = modelViewMatrix * vec4( yp, 1.0 );');
   mat.fragmentShader = f0
-    .replace('void main() {', `${ORTAK} varying vec3 dlg; uniform sampler2D iz; uniform float izGuc, akT, akG, ayr, ruz;
+    .replace('void main() {', `${ORTAK} varying vec3 dlg; uniform sampler2D iz; uniform float izGuc, akT, akG, ayr, ruz, kopukIsi;
       float hs(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
       float gn(vec2 p){ vec2 i=floor(p),k=fract(p); k=k*k*(3.-2.*k); return mix(mix(hs(i),hs(i+vec2(1,0)),k.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),k.x),k.y); }
       // su kesimindeki gövde yarı genişliği (baş sivri)
@@ -120,10 +120,10 @@ export function suBagla(mat, izDoku) {
         if (bd < 1.6) { float en=.28+kabar*.22+hz*.75; kp = max(kp, smoothstep(.45,.8,k+(.3-bd/en)*.5+hz*.15)*(1.-smoothstep(en*.3,en,bd))*(.4+kabar*.35+hz*.4)); }
         kp = max(kp, akG*.22*smoothstep(.49,.52,serit)*(1.-smoothstep(.52,.56,serit))*smoothstep(.5,.75,k)*(1.-smoothstep(20.,70.,r)));
       }
-      albedo += vec3(.0,.05,.05)*clamp(dlg.z*2.2,0.,1.)*(1.-smoothstep(40.,160.,r)); // ışık dalga tepesinden süzülür
+      albedo += vec3(.0,.05,.05)*kopukIsi*clamp(dlg.z*2.2,0.,1.)*(1.-smoothstep(40.,160.,r)); // ışık dalga tepesinden süzülür
       // dalganın güneşe bakan yüzü aydınlık, arkası koyu: kabartı uzaktan da okunur
       albedo *= 1.+clamp(dot(-dlg.xy*1.3+(izr.rg-.5)*2.6*izs, normalize(sunDirection.xz)),-.45,.7)*(1.-smoothstep(120.,500.,r));
-      vec3 outgoingLight = mix(albedo, vec3(.8,.86,.88), clamp(kp,0.,1.));`);
+      vec3 outgoingLight = mix(albedo, vec3(.8,.86,.88)*kopukIsi, clamp(kp,0.,1.));`);
   for (const [ad, s] of [['getNoise( W', mat.fragmentShader], ['float esinti', mat.fragmentShader], ['float kp', mat.fragmentShader], ['vec4( yp, 1.0 );\n', mat.vertexShader]]) if (!s.includes(ad)) console.warn('deniz: gölgelendirici eşleşmedi', ad);
 }
 
