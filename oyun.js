@@ -350,12 +350,17 @@ cizici.domElement.addEventListener('wheel', (e) => {
 }, { passive: true });
 
 const tuslar = Object.assign(document.createElement('div'), { id: 'tuslar' });
-tuslar.innerHTML = [['Tıkla', 'fareyle bak (Esc: bırak)'], ['Sol tık', 'at / sar / tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W A S D', 'yürü'], ['← →', 'balığı yönlendir'], ['B', 'teli aç, kapat'], ['F', 'kova (tut: yem at)'], ['R V', 'kurşunu kaldır, indir'], ['N · T', 'demir · dümen'], ['Tab · O', 'takım · oda'], ['J', 'skoru değiştir'], ['H', 'bu listeyi gizle']].map(([k, a]) => `<kbd>${k}</kbd><span>${a}</span>`).join('');
+const TUS_KLAVYE = [['Tıkla · Esc', 'fareyle bak · bırak'], ['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W A S D', 'yürü'], ['← →', 'balığı yönlendir'], ['B', 'teli aç, kapat'], ['F', 'kova (tut: yem at)'], ['R · V', 'kurşunu kaldır, indir'], ['N · T', 'demir · dümen'], ['Tab · Y', 'mera ve takım · sohbet'], ['M · L', 'mikrofon · ses'], ['H', 'bu listeyi gizle']];
+const TUS_KOL = [['Kolu kaldır', 'tasmala, kamışı kaldır'], ['R2', 'basılı tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat'], ['Çubuklar', 'sol: yürü · sağ: bak'], ['Yön ← →', 'kalama'], ['Yön ↑ ↓', 'kurşunu kaldır, indir'], ['✕ · ▢', 'seç, kepçe · kova (tut: yem at)'], ['△ · ◯', 'mera ve takım · dümen'], ['L1 · R1', 'demir · karşıya bak'], ['Mik tuşu', 'mikrofon']];
+let tusTuru;
+const tusYaz = () => { if (tusTuru !== (tusTuru = kol.bagli)) tuslar.innerHTML = (tusTuru ? TUS_KOL : TUS_KLAVYE).map(([k, a]) => `<kbd>${k}</kbd><span>${a}</span>`).join(''); };
 document.body.append(tuslar);
 let tusAcik = localStorage.getItem('balik-tuslar') !== '0';
 addEventListener('keydown', (e) => { if (e.code === 'KeyJ' && !e.repeat) bildir('Skor: ' + skorSirala(), 1.5); });
 addEventListener('keydown', (e) => { if (e.code === 'KeyH' && !e.repeat) { tusAcik = !tusAcik; koy('balik-tuslar', tusAcik ? '1' : '0'); } });
-const tuslarGoster = () => { tuslar.hidden = !tusAcik || dokunda() || kol.bagli || menuAcik || o.hal === 'cekim' || o.hal === 'tuttun'; };
+let tusBoy = 0, tusSigar = true; // kişi listesi uzayınca üstüne binmesin
+setInterval(() => { if (!tuslar.hidden) tusBoy = tuslar.offsetHeight; tusSigar = $('sol').getBoundingClientRect().bottom < innerHeight - tusBoy - 16; }, 1000);
+const tuslarGoster = () => { tusYaz(); tuslar.hidden = !tusAcik || !tusSigar || dokunda() || menuAcik || o.hal === 'cekim' || o.hal === 'tuttun'; };
 
 let egim = 0, yatis = 0, sonOrnek = 0;
 let basYaw = 0, demirli = true, kalamaAn = -1;
@@ -1206,7 +1211,7 @@ function mucadele(dt, g) {
   o.asiri = G > 0.93 ? o.asiri + dt : Math.max(0, o.asiri - dt * 0.6);
   if (o.asiri > 0.5 && !o.kalUyari && kalamaAyari > 0.5) { o.kalUyari = true; bildir('Balık çok yükleniyor: kalamayı gevşet, ip kopacak!', 2.5); }
   if (f !== 'tasma') {
-    if (yuk > 1 && !o.yukUyari && (o.yukT = (o.yukT ?? 0) + dt) > 2) { o.yukUyari = true; bildir(yuk > 1.6 ? 'Bu balık takımına göre çok iri! Kalamayı gevşet, acele etme.' : 'Balık iri, takımın sınırında: kalamayı gevşek tut, yorarak getir.', 4); }
+    if (yuk > 1 && !o.yukUyari && (o.yukT = (o.yukT ?? 0) + dt) > 2) { o.yukUyari = true; bildir(sade() ? (yuk > 1.6 ? 'Bu balık takımına göre çok iri! Kaçarken sarma, yorulmasını bekle.' : 'Balık iri: kaçarken sarmayı bırak, yorulunca sar.') : yuk > 1.6 ? 'Bu balık takımına göre çok iri! Kalamayı gevşet, acele etme.' : 'Balık iri, takımın sınırında: kalamayı gevşek tut, yorarak getir.', 4); }
     if (Math.random() < dt * kopmaHizi(yuk, G, o.dinc, sade())) {
       const h = guc4(), kg = `${b.kilo.toFixed(1)} kg ${b.ad}`;
       S.kopma(); TIT.kopma();
@@ -1220,7 +1225,7 @@ function mucadele(dt, g) {
   if (bosluklu && (o.bosUyari -= dt) < 0) { bildir('Misina boşaldı! R2 ile sar.', 1.2); o.bosUyari = 2.5; }
   if (o.asiri > z.kopma * dayanim * misina().esnek / Math.sqrt(Math.max(1, yuk))) { S.kopma(); TIT.kopma(); return kacti('Misina koptu! Kalamayı gevşet, kırmızıda R2’yi bırak.'); }
   if (o.gevsek > (1.5 + o.igne * 3.5) * (sade() ? 3 : 1)) return kacti('Misina boş kaldı, iğne ağzından çıktı.');
-  if (Math.hypot(m, o.dik) > misina().boy * 0.6) { S.kopma(); return kacti('Makarada misina bitti. Kalamayı biraz sık.'); }
+  if (Math.hypot(m, o.dik) > misina().boy * 0.6) { S.kopma(); return kacti(sade() ? 'Makarada misina bitti. Bu balığa daha büyük makine gerek.' : 'Makarada misina bitti. Kalamayı biraz sık.'); }
   if (!model.userData.igne) igneTak(model, o.yer);
   // yanaşan balıkta seçim oyuncunundur: kepçe ya da kamışla kaldırma. Sarmak yalnız balığı yüzeyde tutar
   o.kepce = Math.hypot(b.x - hx, b.z - hz) < (o.kepce ? 2.1 : 1.6) && o.dik < (o.kepce ? 1.1 : 0.8) && f !== 'zipla';
@@ -1732,7 +1737,7 @@ function hud(dt) {
     const G = sinirla(o.gerilim, 0, 1);
     $('ibre').style.left = G * 100 + '%';
     $('dinc').style.width = o.dinc * 100 + '%';
-    yazdir('mesafe', `${Math.max(0, Math.hypot(yem.x, yem.z) - 4).toFixed(0)} m · derinlik ${o.derin.toFixed(0)} m${sade() ? '' : ` · kalama ${yuzde(kalamaAyari)}${dokunda() ? '' : ` (${kl ? 'Q/E' : 'sağ çubuk'})`}`}`);
+    yazdir('mesafe', `${Math.max(0, Math.hypot(yem.x, yem.z) - 4).toFixed(0)} m · derinlik ${o.derin.toFixed(0)} m${sade() ? '' : ` · kalama ${yuzde(kalamaAyari)}${dokunda() ? '' : ` (${kl ? 'Q/E' : 'yön ← →'})`}`}`);
     const [gy, gr] = o.alis ? ['Misina alıyor', '#ffd166'] : (o.bos ?? 0) > 0.12 || G < 0.17 ? ['Gevşek, sar!', '#8fd0ff'] : G > 0.87 ? ['Kopacak!', '#ff8a80'] : G > 0.69 ? ['Gergin', '#ffc46b'] : ['İyi', '#8df0ab'];
     yazdir('gerilimYazi', gy); if ($('gerilimYazi').style.color !== gr) $('gerilimYazi').style.color = gr;
   }

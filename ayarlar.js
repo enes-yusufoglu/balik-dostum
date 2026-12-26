@@ -94,7 +94,7 @@ export function ayarlarKur(o) {
       sec('Balık bulucu', [[1, 'Balıkları göster'], [2, 'Gerçek yankı']], () => (ayar.bulucu === 2 ? 2 : 1), (v) => { ayar.bulucu = v; sakla(); }, 1, 'Balıkları göster: şekilleriyle görünür. Gerçek yankı: gerçek cihaz gibi kayıt akar.'),
       kay('Bulucu boyu', 'bulucuBoy', 0.6, 1.5, 0.05, 1, '', { sonra: gorunum }),
       kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
-      sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 1, 'Klavyeyle oynarken köşede duran liste. Kısayol: H.'),
+      sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 1, 'Köşede duran tuş listesi. Kol bağlıyken kolun tuşlarını gösterir. Kısayol: H.'),
       acik('Kaptanın sözleri', 'kaptan', 1, 'Yemleme ve mera hakkında verdiği ipuçları.'),
       ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
       ...(yoneticiMi() ? [is('Yönetici paneli', () => 'Aç', yonetici, 'Kişiler, kullanıcı adları ve ilk şifreler. Şifreyle açılır.')] : []),

@@ -38,7 +38,7 @@ if (dokunmatik) {
   #dokun .yan{position:absolute;left:var(--sol);bottom:calc(var(--alt) + var(--cubuk) + 10px);display:flex;gap:8px}
   #dokun .yan button{width:calc(var(--b)*1.02);height:calc(var(--b)*1.02);border-radius:16px;font-size:10.5px} #dokun .yan .sim{font-size:calc(var(--b)*.34)}
   #dokun .yan button{display:none}
-  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is([data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=dumen] #dokun .demir{display:flex}
+  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is([data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=dumen] #dokun .demir{display:flex}
   /* ayrıntılı oyunda ek düğmeler */
   #dokun .ince{display:none}
   body.dokun:not(.sade):is([data-hal=hazir],[data-hal=bekle],[data-hal=cekim],[data-hal=kaldir]) #dokun .ince{position:absolute;right:calc(var(--sag) + var(--b)*3.1 + 16px);bottom:var(--alt);display:grid;grid-template-columns:repeat(3,calc(var(--b)*.9));gap:7px}
@@ -134,6 +134,7 @@ if (dokunmatik) {
   const yan = kutu(kok, 'yan');
   tus(yan, simge('kova'), 'Yemle', 'KeyF', 'yemle');
   tus(yan, simge('dumen'), 'Dümen', 'KeyT', 'dumen');
+  tus(yan, simge('canta'), 'Takım', 'Tab', 'takimTus');
   tus(yan, simge('capa'), 'Demir', 'KeyN', 'demir');
 
   const ince = kutu(kok, 'ince');
@@ -159,7 +160,6 @@ if (dokunmatik) {
   satir(simge('simit'), 'Oda', () => [...document.getElementById('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click());
   satir(simge('disli'), 'Ayarlar', () => document.getElementById('ayarlarAc').click());
   ic.lastChild.insertAdjacentHTML('beforeend', '<span class="rozet guncRozet" hidden></span>');
-  satir(simge('dumen'), 'Dümen', () => kisa('KeyT'));
   satir(simge('capa'), 'Demir', () => kisa('KeyN'));
   if (document.documentElement.requestFullscreen) satir(cizim('tam'), 'Tam ekran', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); });
   const ac = document.createElement('button'); ac.id = 'cekmeceAc'; ac.setAttribute('aria-label', 'Menü'); ac.innerHTML = cizim('menu') + '<span class="rozet guncRozet" hidden></span>';

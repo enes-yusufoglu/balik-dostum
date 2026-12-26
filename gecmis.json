@@ -1,5 +1,15 @@
 [
  {
+  "no": 112,
+  "an": "2026-12-26T16:36:25.855Z",
+  "notlar": [
+   "Telefon: Takım düğmesi artık ekranda, yem ve takımı menüye girmeden değiştirirsin",
+   "Kol: bağlayınca köşede kolun tuş listesi çıkar; kalama ipucu doğru tuşu (yön ← →) gösterir",
+   "Bilgisayar: tuş listesi kısaldı, sohbet ve mikrofon tuşları eklendi; kişi listesi uzayınca üstüne binmez",
+   "Kolay oyunda iri balıkta artık olmayan bir düğmeyi değil, ne yapacağını söyler"
+  ]
+ },
+ {
   "no": 111,
   "an": "2026-12-26T16:32:31.434Z",
   "notlar": [

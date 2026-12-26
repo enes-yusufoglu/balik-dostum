@@ -37,7 +37,7 @@
   #ust button { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 5px 13px; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--zemin); color: #eef6fa; font-weight: 600; }
   .rozet[hidden] { display: none; }
   #ust button:hover { background: #1c4860; } #ust .sim { font-size: 15px; margin: -4px 0 -4px -5px; }
-  #durum { color: var(--soluk); max-width: 170px; }
+  #durum { color: var(--soluk); max-width: 170px; } #durum:has(+ #baglan:not([hidden])) { display: none; }
 
   /* üst orta: durum, ipucu ve haber aynı akışta */
   #orta { position: fixed; top: 64px; left: 0; right: 0; margin: 0 auto; width: min(620px, 46vw); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; pointer-events: none; }
