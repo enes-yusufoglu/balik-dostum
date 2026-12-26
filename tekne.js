@@ -7,11 +7,12 @@ export const tekneIci = (x, z) => z >= BAS && z <= KIC && Math.abs(x) < genislik
 
 // yem masası: güvertenin ortasında, herkes buradan yem alır
 export const MASA = { z: 0.6, en: 0.7, boy: 1.5 };
-export const DUMEN = { z: -6.5, goz: -5.8 };
+export const DUMEN = { z: -5.75, goz: -5.05 };
 // kapalı kamara: önde dümen, iskelede mutfak, sancakta oturma; kapısı kıça bakar
 export const GOZ = 1.88; // güverte 0,22 + göz 1,66 m
-export const KAMARA = { on: -6.9, arka: -3, enOn: 1, enArka: 1.75, kapi: 0.55 };
-export const kamaraYari = (z) => KAMARA.enOn + (KAMARA.enArka - KAMARA.enOn) * (z - KAMARA.on) / (KAMARA.arka - KAMARA.on);
+// dar ve önü kavisli: iki yanında 0,75-1 m yürüyüş yolu kalır (model: blender/tekne.py)
+export const KAMARA = { on: -6.5, arka: -3.2, en: 1.25, burun: 1, kapi: 0.5 };
+export const kamaraYari = (z) => KAMARA.en * Math.max(0, 1 - (1 - Math.max(0, Math.min(1, (z - KAMARA.on) / KAMARA.burun))) ** 2.4) ** (1 / 2.4);
 export const kamarada = (x, z) => z > KAMARA.on && z < KAMARA.arka && Math.abs(x) < kamaraYari(z);
 // küpeşte boyunca 10 sandalye
 export const SANDALYELER = [2, 2.95, 3.9, 4.85, 5.8].flatMap((z) => [-1, 1].map((yon) => [yon * (genislik(z) - 0.45), z]));
@@ -24,9 +25,9 @@ export const basilir = (x, z) => {
   const ax = Math.abs(x);
   if (z > KAMARA.arka + 0.2) return z < KIC - 0.3 && ax < genislik(z) - 0.3 && !(ax < MASA.en / 2 + 0.2 && Math.abs(z - MASA.z) < MASA.boy / 2 + 0.2);
   if (z < KAMARA.on - 0.15) return z > -8.3 && ax < genislik(z) - 0.22 && !(ax < 0.42 && z < -7.95);
-  if (ax > kamaraYari(Math.max(KAMARA.on, Math.min(KAMARA.arka, z))) + 0.08) return ax < genislik(z) - 0.08; // yan geçit: korkuluğa tutunarak
+  if (ax > kamaraYari(z + 0.2) + 0.2) return ax < genislik(z) - 0.2; // yan geçit
   if (z > KAMARA.arka - 0.3) return ax < KAMARA.kapi - 0.1;
-  return z > DUMEN.z + 0.45 && ax < kamaraYari(z) - (z < -3.5 && z > -5.5 ? 0.75 : 0.25);
+  return z > DUMEN.z + 0.45 && ax < kamaraYari(z) - (z < -3.3 && z > -5.3 ? 0.75 : 0.25);
 };
 
 // güvertedeki insanlar [x, z, yarıçap]: içlerinden geçilmez, ama yanlarından her zaman uzaklaşılır
@@ -51,7 +52,7 @@ export function adim(konum, yaw, sag, ileri, yol) {
     const ca = Math.cos(a) * Math.cos(a * yon), sa = Math.cos(a) * Math.sin(a * yon), x = konum.x + dx * ca - dz * sa, z = konum.z + dx * sa + dz * ca;
     if (olur(x, z)) { konum.x = x; konum.z = z; return; }
   }
-  if (konum.x === ilk[0] && konum.z === ilk[1] && Math.abs(dz) > Math.abs(dx) && konum.z < KAMARA.arka + 1 && Math.abs(konum.x) > (konum.z < KAMARA.on ? 0.5 : 0.8)) { // geçit ağzı: ortasına doğru kaydır
+  if (konum.x === ilk[0] && konum.z === ilk[1] && Math.abs(dz) > Math.abs(dx) && konum.z < KAMARA.arka + 1 && Math.abs(konum.x) > (konum.z < KAMARA.on ? 0.05 : 0.6)) { // geçit ağzı: ortasına doğru kaydır
     const z = Math.max(KAMARA.on, Math.min(KAMARA.arka, konum.z + Math.sign(dz) * 0.3)), h = Math.sign(konum.x) * (dz < 0 && konum.z < KAMARA.on + 0.4 ? 0.6 : (kamaraYari(z) + genislik(z)) / 2), x = konum.x + Math.max(-k, Math.min(k, h - konum.x)) * 0.7;
     if (olur(x, konum.z)) konum.x = x;
   }

@@ -166,6 +166,7 @@ export const tasma = (guc) => {
 };
 export const vinlama = (g) => nota(180 + g * 420, 170 + g * 430, 0.14, 0.012 + g * 0.02, 'triangle'); // gergin misina
 export const secim = () => nota(880, 660, 0.05, 0.03, 'square');
+export const deklansor = () => { nota(2600, 1500, 0.03, 0.04, 'square'); setTimeout(() => nota(1500, 900, 0.04, 0.035, 'square'), 70); };
 
 // teknenin bir şeye çarpması: tok gövde sesi ve su
 export const carpma = (guc) => {

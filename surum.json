@@ -1,10 +1,11 @@
 {
-  "no": 114,
-  "ad": "26 Aralık · 114",
+  "no": 115,
+  "ad": "26 Aralık · 115",
   "notlar": [
-    "Oyunda artık gün doğuyor ve batıyor: sabah, gündüz, gün batımı ve ay ışığı var. Türkiye saatine göre kendiliğinden değişir.",
-    "Hep gündüz ya da hep gün batımı istersen: Ayarlar, Görüntü, Günün vakti. Yalnız senin ekranını değiştirir, balığı etkilemez.",
-    "Gece ay ve yıldızlar çıkar, kamaranın arkasında güverte lambası, kıyıda evlerin ışığı yanar.",
-    "Dağlar ve adalar daha gerçekçi: kaya, kuru ot ve maki dokusu, su kenarında ıslak taş, yamaçta çalılar."
+    "Kamara baştan çizildi: daha dar, önü kavisli, ön camı yatık, çatısı bombeli. Ege'deki gerçek balıkçı tekneleri örnek alındı.",
+    "Kamaranın iki yanında artık gerçek yürüyüş yolu var. Kıçtan ileri yürüyünce sağdan ya da soldan buruna çıkarsın, burundan da olta atarsın.",
+    "Teknenin burnu daha belirgin yükseliyor. Dümende ön direk artık görüşü kapatmıyor.",
+    "Burunda ya da kamara köşesinde yürürken takılma düzeltildi.",
+    "Tuttuğun balığın fotoğrafını çekebilirsin: bilgisayarda F, kolda kare tuşu, telefonda Fotoğraf düğmesi. Üstünde balığın adı, kilosu, boyu, yer ve tarih yazar."
   ]
 }

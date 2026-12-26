@@ -168,12 +168,12 @@ function tekneYap() {
   const mavi = new THREE.MeshStandardMaterial({ color: 0x1f62a8, roughness: 0.55 });
   const silindir = (r1, r2, h, mat, x, y, z, n = 16) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, n), mat); m.position.set(x, y, z); tekne.add(m); return m; };
   const halka = (r, k, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, k, 8, 24), mat); m.position.set(x, y, z); tekne.add(m); return m; };
-  const { on: ON, arka: ARKA, enOn, enArka, kapi } = KAMARA;
+  const { on: ON, arka: ARKA, kapi } = KAMARA, enOn = 0.95, enArka = KAMARA.en; // model gelene kadarki sade kamara
   const boy = ARKA - ON, orta = (ON + ARKA) / 2, egik = Math.atan((enArka - enOn) / boy), yanBoy = Math.hypot(boy, enArka - enOn);
   for (const yon of [-1, 1]) {
     const yanParca = (h, mat, y, kalin) => { kutu(kalin, h, yanBoy, mat, yon * (enOn + enArka) / 2, y, orta).rotation.y = yon * egik; };
     yanParca(0.95, beyaz, 0.68, 0.06); yanParca(0.07, koyu, 1.18, 0.1); yanParca(0.95, cam, 1.69, 0.015); yanParca(0.22, beyaz, 2.27, 0.06); yanParca(0.06, mavi, 2.2, 0.075);
-    for (const z of [ON, ON + boy / 3, ON + boy * 2 / 3, ARKA]) kutu(0.08, 2.2, 0.08, beyaz, yon * kamaraYari(z), 1.3, z);
+    for (const z of [ON, ON + boy / 3, ON + boy * 2 / 3, ARKA]) kutu(0.08, 2.2, 0.08, beyaz, yon * (enOn + (enArka - enOn) * (z - ON) / boy), 1.3, z);
     const g = enArka - kapi;
     kutu(g, 0.95, 0.06, beyaz, yon * (kapi + g / 2), 0.68, ARKA);
     kutu(g, 0.95, 0.015, cam, yon * (kapi + g / 2), 1.69, ARKA);
@@ -526,7 +526,7 @@ async function tekneModeli(tekne) {
   for (let i = 0; i < 10; i++) { const r2 = i % 2 ? 12.2 : 32, a = Math.PI + i * Math.PI / 5; b.lineTo(213 + Math.cos(a) * r2, 128 + Math.sin(a) * r2); } b.fill();
   const bd = new THREE.CanvasTexture(bt); bd.colorSpace = THREE.SRGBColorSpace;
   const bg = new THREE.PlaneGeometry(0.72, 0.48, 14, 4).translate(0.36, 0, 0), bayrak = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: bd, side: THREE.DoubleSide, roughness: 0.8 }));
-  bayrak.position.set(-1.45, 3.22, -2.75); bayrak.rotation.y = -Math.PI / 2; bayrak.castShadow = true;
+  bayrak.position.set(-1.05, 3.22, -2.95); bayrak.rotation.y = -Math.PI / 2; bayrak.castShadow = true;
   const ilk = Float32Array.from(bg.attributes.position.array);
   tekne.userData.bayrak = (t) => { const a = bg.attributes.position, g = 0.35 + ruzgar.g; for (let i = 0; i < a.count; i++) { const x = ilk[i * 3]; a.setXYZ(i, x * (0.97 - 0.05 * g), ilk[i * 3 + 1] - x * x * 0.12 / (0.4 + g), Math.sin(x * 9 - t * (5 + g * 5)) * 0.07 * x / 0.72); } a.needsUpdate = true; bg.computeVertexNormals(); };
   scene.add(bayrak);

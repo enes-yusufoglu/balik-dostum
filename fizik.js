@@ -5,8 +5,8 @@
 import { BAS, KIC, genislik } from './tekne.js';
 
 export const G = 9.81, SU = 1025, HAVA = 1.2;
-export const GUVERTE = 0.22, KUPESTE = 1.17, OMURGA = -0.7, KALIN = 0.05; // KUPESTE: en yüksek yeri (baş)
-export const kupeste = (z) => 0.85 + Math.max(0, 0.25 - (z - BAS) / (KIC - BAS)) ** 2 * 5;
+export const GUVERTE = 0.22, KUPESTE = 1.4, OMURGA = -0.7, KALIN = 0.05; // KUPESTE: en yüksek yeri (baş)
+export const kupeste = (z) => 0.85 + Math.max(0, 0.3 - (z - BAS) / (KIC - BAS)) ** 2 * 6;
 
 export const IPLER = {
   orgu: { ad: 'Örgü 0,20 mm', cap: 0.0002, EA: 3000, yogunluk: 975, B: 1e-6, kopma: 130 },

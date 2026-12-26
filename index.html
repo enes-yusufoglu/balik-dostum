@@ -66,7 +66,8 @@
   #kartResim { grid-area: resim; width: 100%; height: auto; max-height: 30vh; object-fit: contain; border-radius: 14px; background: radial-gradient(circle at 50% 40%, #2c6f8f, #123a50); }
   #kartOzet { grid-area: ozet; } #kartAd { font-size: 28px; font-weight: 800; line-height: 1.15; } #kartOlcu { font-size: 18px; margin-top: 3px; color: var(--altin); font-weight: 700; } #kartNot { margin-top: 6px; font-size: 13px; font-weight: 700; color: #9ff0b8; }
   #kartBilgi { grid-area: bilgi; overflow: auto; min-height: 0; max-height: 230px; padding-right: 6px; }
-  #kartDevam { grid-area: dugme; justify-self: center; min-width: 200px; padding: 11px 20px; background: var(--altin); font-weight: 800; }
+  #kartDugme { grid-area: dugme; display: flex; gap: 10px; } #kartDugme button { padding: 11px 12px; font-weight: 800; white-space: nowrap; } #kartFoto { flex: 1; } #kartDevam { flex: 1.5; background: var(--altin); }
+  #flas { position: fixed; inset: 0; z-index: 9; background: #fff; opacity: 0; pointer-events: none; } #flas.yan { animation: flas .45s ease-out; } @keyframes flas { from { opacity: .9; } to { opacity: 0; } }
   .bilgi { text-align: left; font-size: 13px; line-height: 1.4; } .bilgi > div { padding: 5px 0; border-top: 1px solid rgba(150,205,228,.14); } .bilgi > div:first-child { border: 0; }
   .bilgi em { display: block; font-style: normal; font-weight: 700; font-size: 11px; color: #7fc8e0; }
 
@@ -178,7 +179,7 @@
 <div id="etiket" hidden></div>
 <div id="guc" hidden><div class="gBas"><b>Atış gücü</b><span>dolunca bırak</span></div><div class="cubuk"><div id="gucDolu"></div></div></div>
 <div id="mucadele" hidden><div class="gBas"><b id="mesafe"></b><span id="gerilimYazi"></span></div><div class="gSat"><i class="sim" style="--x:1;--y:1"></i><div id="gerilimCubuk"><div id="ibre"></div></div></div><div class="gSat"><i class="sim" style="--x:4;--y:0"></i><div class="cubuk"><div id="dinc"></div></div></div></div>
-<div id="kart" hidden><canvas id="kartResim" width="480" height="240"></canvas><div id="kartOzet"><div id="kartAd"></div><div id="kartOlcu"></div><div id="kartNot"></div></div><div id="kartBilgi" class="bilgi"></div><button id="kartDevam">Devam</button></div>
+<div id="kart" hidden><canvas id="kartResim" width="480" height="240"></canvas><div id="kartOzet"><div id="kartAd"></div><div id="kartOlcu"></div><div id="kartNot"></div></div><div id="kartBilgi" class="bilgi"></div><div id="kartDugme"><button id="kartFoto">Fotoğraf</button><button id="kartDevam">Devam</button></div></div>
 <div id="kova" hidden></div>
 <div id="yemPanel" hidden><div id="yemListe"></div><div id="yemAlt"><button id="yemBoy"></button><div id="yemNot"></div></div></div>
 <div id="ham"></div>

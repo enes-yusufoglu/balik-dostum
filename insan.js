@@ -170,8 +170,8 @@ export function elKamisi(renk = 0x1c2226) { // iki nokta arasında incelen kamı
 // Teknenin kendi insanları: kaptan, çayı demleyen tayfa ve üç misafir. Odada misafirler çekilir (yer oyuncularındır).
 export function murettebat(tekne, engeller, golge) {
   const KISI = [
-    { tip: 'kaptan', x: 0.92, z: -5.95, yaw: 0.12, durus: 'dumen', r: 0.42 },
-    { tip: 'tayfa', x: -0.62, z: -4.35, yaw: Math.PI / 2, durus: 'tezgah', r: 0.4 },
+    { tip: 'kaptan', x: 0.66, z: -5.32, yaw: 0.12, durus: 'dumen', r: 0.42 },
+    { tip: 'tayfa', x: -0.54, z: -4.15, yaw: Math.PI / 2, durus: 'tezgah', r: 0.4 },
     { tip: 'dede', x: 0, z: 4.85, yaw: Math.PI / 2, durus: 'otur', r: 0.5, koltuk: 1, misafir: true },
     { tip: 'genc', x: 0, z: 3.9, yaw: -Math.PI / 2, durus: 'otur', r: 0.5, koltuk: -1, misafir: true },
     { tip: 'abla', x: -1.8, z: 0.7, yaw: Math.PI / 2, durus: 'olta', r: 0.5, misafir: true },

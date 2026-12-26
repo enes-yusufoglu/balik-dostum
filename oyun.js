@@ -16,6 +16,7 @@ import { IGNE_YERI, igneTak, igneSok, kepceKur } from './inis.js';
 import { odaKur } from './oda.js';
 import { ayarlarKur } from './ayarlar.js';
 import { guncelleKur, devamSakla, devamAl } from './guncelle.js';
+import { fotoDuzenle, fotoVer } from './foto.js';
 import { kolArayuz, arayuzAcik, klavyeAc } from './kolarayuz.js';
 import { tekneIci, adim, DUMEN, GOZ, MASA, kamarada, BAS, KIC, genislik, basUstu, geciste, basilir, KAMARA, kamaraYari } from './tekne.js';
 import { don, dunyaya } from './yon.js';
@@ -295,6 +296,27 @@ const kumeyeGec = (k) => { menuSira = Math.max(0, menuSatirlari().findIndex((m) 
 $('menuGrup').onclick = (e) => { const b = e.target.closest('button'); if (b) kumeyeGec(Number(b.dataset.k)); };
 $('yemListe').onclick = (e) => { const k = e.target.closest('.yemKart')?.dataset.yem; if (!k || !seciciAcik) return; S.sesAc(); if (k === secim.yem) { bakHedef = -0.17; yemTak(); } else { secim.yem = k; secimSakla(); S.secim(); } };
 $('yemBoy').onclick = () => { if (sahte()) return; secim.yemBoy = (secim.yemBoy + 1) % 3; secimSakla(); S.secim(); $('yemBoy').blur(); };
+// balık fotoğrafı: istek bir sonraki çizimde, sahne ekrandayken alınır
+let fotoIste = false;
+const flas = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'flas' }));
+$('kartFoto').onclick = () => { $('kartFoto').blur(); fotoIste = true; };
+function fotoAl() {
+  fotoIste = false;
+  const b = o.balik; if (o.hal !== 'tuttun' || !b?.model) return;
+  const dik = kamera.aspect < 1, eskiOran = cizici.getPixelRatio();
+  cizici.setPixelRatio(sinirla(1350 / (innerHeight * (dik ? 0.42 : 1)), 1, 3)); cizici.render(sahne, kamera);
+  const W = cizici.domElement.width, H = cizici.domElement.height;
+  const tuval = fotoDuzenle(cizici.domElement, dik ? { x: 0, y: 0, w: W, h: H * 0.42 } : { x: 0, y: 0, w: W * 0.58, h: H }, {
+    ad: b.ad, olcu: `${b.kilo.toFixed(2)} kg · ${b.uzunluk} cm`, rozet: o.yeniRekor ? 'Yeni rekor' : o.ilkKez ? 'İlk kez' : '',
+    alt: [kayit.ad, mera().ad, new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' · '),
+  });
+  cizici.setPixelRatio(eskiOran); boyutla(); cizici.render(sahne, kamera);
+  if (deneme) deneme.foto = tuval;
+  flas.classList.remove('yan'); void flas.offsetWidth; flas.classList.add('yan'); S.deklansor();
+  fotoVer(tuval, `balik-dostum-${b.ad.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]+/g, '-')}-${b.uzunluk}cm`, dokunda())
+    .then((n) => { if (n === 'indi') bildir('Fotoğraf İndirilenler klasörüne kaydedildi.', 3); })
+    .catch(() => bildir('Fotoğraf kaydedilemedi. Bir daha dene.', 3));
+}
 $('kartDevam').onclick = () => { $('kartDevam').blur(); tus('keydown', 'Enter'); setTimeout(() => tus('keyup', 'Enter'), 80); };
 $('menuAc').onclick = () => { S.sesAc(); menuAc(!menuAcik); $('menuAc').blur(); };
 $('menuKapat').onclick = () => { menuAc(false); $('menuKapat').blur(); };
@@ -923,7 +945,7 @@ const IP_ENAZ = 1, KUPESTE = 1.05;
 function guverteYeri() { // balığın konacağı yer: güvertede yanımız, başta ırgatın gerisi, yan geçitte arkamız
   const x = konum.x, z = konum.z, y = Math.sign(x || 1);
   if (basUstu(z)) return GUVERTE_YER.set(Math.abs(x) < 0.3 ? 0.55 * -y : 0, GUVERTE, -7.5);
-  if (geciste(x, z)) { const zz = Math.min(z + 0.8, -3.2); return GUVERTE_YER.set(y * (kamaraYari(zz) + genislik(zz)) / 2, GUVERTE, zz); }
+  if (geciste(x, z)) { const zz = Math.min(z + 0.8, KAMARA.arka - 0.2); return GUVERTE_YER.set(y * (kamaraYari(zz) + genislik(zz)) / 2, GUVERTE, zz); }
   return GUVERTE_YER.set(x - y * 0.9, GUVERTE, sinirla(z - 0.4, KAMARA.arka + 0.4, KIC - 0.8));
 }
 function elTasi(dt, g) {
@@ -1608,6 +1630,7 @@ function guncelle(dt, g) {
       if (b.cirpinma > 0.9) titret([0.3, 0, 0.05]);
       govdeDon(o.denizYaw, dt);
       yem.set(olta.uc.x, olta.uc.y - 0.55, olta.uc.z);
+      if (o.t > 0.6 && g.yemle) fotoIste = true;
       if (o.t > 1 && g.onay) { igneSok(b.model); kir.kan(konum.x - Math.sign(konum.x || 1) * 0.35, konum.z - 0.3, 0.09); kir.pul(konum.x - Math.sign(konum.x || 1) * 0.35, konum.z - 0.3, 3 + b.kilo * 6 | 0); if (b.kilo < 0.3) yemleme.ufakEkle(); balik.yenile(b); o.balik = null; gec('hazir', { tepe: 0, dolum: 0 }); }
       break;
     }
@@ -1759,6 +1782,7 @@ function hud(dt) {
     $('kartBilgi').scrollTop += (klavye.has('ArrowDown') || kol.veri?.asagiTus ? 4 : 0) - (klavye.has('ArrowUp') || kol.veri?.yukariTus ? 4 : 0);
     yazdir('kartNot', [o.ilkKez && 'Deftere yeni tür!', o.yeniRekor && 'Yeni rekor!', `+${o.puan} puan`].filter(Boolean).join(' · '));
     $('kartNot').hidden = false;
+    yazdir('kartFoto', dokunda() ? 'Fotoğraf' : kl ? 'Fotoğraf (F)' : 'Fotoğraf (□)');
     yazdir('kartDevam', dokunda() ? 'Devam' : kl ? 'Devam (Enter)' : 'Devam (✕)');
   }
 
@@ -2066,6 +2090,7 @@ const ciz = (dt) => {
   hud(dt);
   if (deneme?.kamera) { kamera.position.set(...deneme.kamera[0]); kamera.lookAt(...deneme.kamera[1]); }
   cizici.render(sahne, kamera);
+  if (fotoIste) fotoAl();
 };
 let sonCiz = 0, sonCizZaman = 0, durdu = false;
 function ilerlet(simdi) {
