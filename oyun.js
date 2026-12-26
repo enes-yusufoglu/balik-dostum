@@ -1889,7 +1889,8 @@ function akicilik(simdi) {
   if (dusuk < 4) return;
   dusuk = 0; uyardi = true;
   if (grafik.secili) { bildir('Oyun takılıyor. Ayarlar > Görüntü\'den bir kademe düşürebilirsin.', 5); return; }
-  grafikUygula(1); bildir('Oyun takılıyordu, grafik kalitesi Çok düşük yapıldı.', 4);
+  uyardi = false; grafik.oto = grafik.seviye - 1; grafik.otoGpu = grafik.gpu; grafik.sakla();
+  grafikUygula(grafik.oto); bildir(`Oyun takılıyordu, grafik kalitesi ${grafik.d.ad} yapıldı. Ayarlar > Görüntü'den değiştirebilirsin.`, 4);
 }
 function grafikUygula(n, modelDe = true) {
   grafik.seviye = n; grafik.yenile();
@@ -1898,22 +1899,38 @@ function grafikUygula(n, modelDe = true) {
 }
 // "Bana uygun olanı bul": tekneye bakan ağır sahneyi kısa süre çizip bu bilgisayarın rahat kaldırdığı seviyeyi bulur
 let olcuyor = false; // ölçerken oyun çizimi durur, hesap sürer
-async function grafikOlc() {
+async function grafikOlc(oto = false) {
   if (olcuyor) return {};
   olcuyor = true;
-  try { return await grafikOlc2(); } finally { olcuyor = false; olcum = performance.now(); kare = dusuk = 0; }
+  try { return await (oto ? otoOlc() : grafikOlc2()); } finally { olcuyor = false; olcum = performance.now(); kare = dusuk = 0; }
 }
-async function grafikOlc2() {
+function olcucu() {
   const gl = cizici.getContext(), nk = new Uint8Array(4), bekle = () => new Promise((r) => setTimeout(r, 30));
   const bak = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.05, 6000); bak.position.set(0, GOZ, 4.5); bak.rotation.set(-0.15, 0, 0);
-  const sure = async (n) => {
+  return async (n) => {
     grafikUygula(n, false);
     const say = (k) => { const t = performance.now(); for (let i = 0; i < k; i++) { dunya.guncelle(0, zaman); cizici.render(sahne, bak); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, nk); } return (performance.now() - t) / k; };
-    say(5); await bekle(); // ilk kareler gölge ve gölgelendirici hazırlığıyla yavaştır, sayılmaz
+    say(1); if (say(1) > 90) return 999; // çok yavaş: uzatmadan geç
+    say(4); await bekle(); // ilk kareler gölge ve gölgelendirici hazırlığıyla yavaştır, sayılmaz
     const l = [];
     for (let i = 0; i < 4; i++) { l.push(say(4)); await bekle(); }
     return Math.min(...l);
   };
+}
+// ilk açılış: Düşük'ten başlar, rahat kaldırdıkça çıkar. Teknede on kişi ve balık da olacağı için pay bırakır; telefon ısınmasın diye Normal'i geçmez
+async function otoOlc() {
+  const sure = olcucu(), ms = {}, ust = document.body.classList.contains('dokun') ? 3 : 5;
+  let n = 2;
+  ms[2] = await sure(2);
+  if (ms[2] > 24) n = 1;
+  else if (ms[2] <= 9) while (n < ust) { ms[n + 1] = await sure(n + 1); if (ms[n + 1] > 10) break; n++; }
+  if (grafik.secili) n = grafik.secili; // ölçerken oyuncu seçtiyse onunki geçerli
+  else { grafik.oto = n; grafik.otoGpu = grafik.gpu; grafik.sakla(); }
+  grafik.kis = 1; grafikUygula(n); once = performance.now();
+  return ms;
+}
+async function grafikOlc2() {
+  const sure = olcucu();
   const eski = grafik.seviye, ms = {};
   grafik.coz = 0; grafik.kis = 1; grafik.ozelSil();
   let n = 3;
@@ -1927,7 +1944,15 @@ async function grafikOlc2() {
 }
 Promise.all([dunya.model, dunya.insanlar.hazir]).then(() => setTimeout(() => {
   if (grafik.yazilim) bildir('Tarayıcı ekran kartını kullanmıyor, oyun çok kasar. Chrome > Ayarlar > Sistem > "Grafik hızlandırmayı kullan" seçeneğini aç, sonra Chrome\'u yeniden başlat.', 20);
+  otoDene();
 }, 1500));
+async function otoDene() {
+  if (!grafik.otoGerek) return;
+  if (document.hidden || olcuyor || o.hal !== 'hazir') { setTimeout(otoDene, 3000); return; }
+  await grafikOlc(true);
+  if (!grafik.secili) bildir(`Grafik cihazına göre ayarlandı: ${grafik.d.ad}. Ayarlar > Görüntü'den değiştirebilirsin.`, 5);
+  ayarPen?.ciz();
+}
 // ---------- güncelleme ve kaldığın yerden devam ----------
 let meraBekle = null; // balıktayken gelen mera değişikliği, balık alınınca uygulanır
 let ayarPen = null; // ayarlar penceresi, oda kurulduktan sonra dolar

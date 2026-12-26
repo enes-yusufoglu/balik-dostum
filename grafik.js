@@ -8,7 +8,7 @@ export const SEVIYELER = [null,
   { ad: 'Yüksek', ada: 1, sadeMalzeme: false, mp: 2.1, golge: 1024, golgeKare: 4, yansima: 384, yansimaKare: 2, hafifInsan: false, marti: 11, zerre: 260, insanKare: 1, sinir: 60, ipKalin: 1 },
   { ad: 'Ultra', ada: 1, sadeMalzeme: false, mp: 3.3, golge: 1536, golgeKare: 4, yansima: 512, yansimaKare: 2, hafifInsan: false, marti: 11, zerre: 260, insanKare: 1, sinir: 0, ipKalin: 1 },
 ];
-export const VARSAYILAN = 2; // ilk açılış Düşük: zayıf bilgisayar da zorlanmasın, isteyen artırır
+export const VARSAYILAN = 2; // ölçüm bitene kadar Düşük: zayıf bilgisayar da zorlanmasın
 export const COZUNURLUK = [0, 540, 720, 900, 1080, 1440, 9999]; // satır sayısı; 0 = seviyeye göre, 9999 = ekranın tamamı
 let kayit = {};
 try { kayit = JSON.parse(localStorage.getItem('balik-grafik2')) ?? {}; } catch { /* bozuk kayıt: baştan */ }
@@ -21,12 +21,14 @@ for (const [k, [a, b]] of Object.entries(OZEL)) { const v = kayit.ozel?.[k]; if 
 
 export const grafik = {
   secili, ozel,
+  oto: gecerli(kayit.oto) ? kayit.oto : 0, // ilk açılışta cihaza göre ölçülüp bulunan seviye; oyuncu seçince geçersiz
+  otoGpu: String(kayit.otoGpu ?? ''),
   kare: !!kayit.kare,
   gpu: '',
   yazilim: false, // tarayıcı ekran kartını kullanmıyor
   coz: COZUNURLUK.includes(kayit.coz) ? kayit.coz : 0,
   kis: 1, // kasınca çözünürlük geçici olarak bu orana iner
-  seviye: secili || VARSAYILAN,
+  seviye: secili || (gecerli(kayit.oto) ? kayit.oto : VARSAYILAN),
   _d: null,
   get d() {
     if (this._d) return this._d;
@@ -37,7 +39,9 @@ export const grafik = {
   yenile() { this._d = null; },
   get ozelMi() { return Object.keys(this.ozel).length > 0; },
   ozelSil() { this.ozel = {}; this._d = null; },
-  sakla() { try { localStorage.setItem('balik-grafik2', JSON.stringify({ secili: this.secili, kare: this.kare, coz: this.coz, ozel: this.ozel })); } catch { /* gizli pencere */ } },
+  sakla() { try { localStorage.setItem('balik-grafik2', JSON.stringify({ secili: this.secili, oto: this.oto, otoGpu: this.otoGpu, kare: this.kare, coz: this.coz, ozel: this.ozel })); } catch { /* gizli pencere */ } },
+  // oyuncu hiçbir şey seçmediyse ve bu ekran kartı daha önce ölçülmediyse ölçmek gerekir
+  get otoGerek() { return !this.secili && !this.ozelMi && !this.coz && !this.yazilim && !(this.oto && this.otoGpu === this.gpu); },
   tani(gl) {
     const e = gl.getExtension('WEBGL_debug_renderer_info');
     const ham = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');

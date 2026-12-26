@@ -425,7 +425,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kisi.add(don, yazi);
     // model yüklenince eklemli insan gelir, basit gövde kalkar
     const m = { insan: null };
-    insanYap(o.gr ? gorunumTipi(o.gr) : oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length])).then((i) => { if (!i) return; m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); });
+    insanYap(o.gr ? gorunumTipi(o.gr) : oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length])).then((i) => { if (!i) return; if (m.yok) { i.birak(); return; } m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); });
     g.add(kisi); (tekne ?? sahne).add(g);
     return Object.assign(m, { g, kisi, don, bacaklar, takim: uzakTakim(g, sahne), av: avHali(), adim: 0, yuru: 0, cevir: 0, hal: 0 });
   }
@@ -433,7 +433,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const sandalyede = (no) => { for (const [id, d] of durumlar) if (d.sn?.[0] === no && uyeler.has(id)) return uyeler.get(id).kayit.ad; return null; };
   const elYer = new THREE.Vector3(), solYer = new THREE.Vector3();
 
-  const govdeSil = (id) => { const m = govdeler.get(id); if (m) { m.g.removeFromParent(); m.takim.sil(); govdeler.delete(id); } };
+  const govdeSil = (id) => { const m = govdeler.get(id); if (m) { m.yok = true; m.insan?.birak(); m.g.removeFromParent(); m.takim.sil(); govdeler.delete(id); } };
   let kareNo = 0;
   function kare(dt, seyrek = 1) {
     for (const id of govdeler.keys()) if (!durumlar.has(id) || !uyeler.has(id) || !ben) govdeSil(id);

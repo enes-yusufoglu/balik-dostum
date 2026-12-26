@@ -1,12 +1,12 @@
 {
-  "no": 122,
-  "surum": "2.1.0",
-  "ad": "26 Aralık · 2.1.0",
+  "no": 123,
+  "surum": "2.2.0",
+  "ad": "26 Aralık · 2.2.0",
   "notlar": [
-    "Oyunda saat akıyor: 1 oyun saati 10 dakika. Şafak, gün batımı ve gece kendiliğinden gelir",
-    "Saati değiştirmek için oylama açılır: yarıdan fazlası Evet derse geçilir (K ya da kolda Create)",
-    "Martılar saate, güne ve yere göre çoğalıp azalıyor; yem atınca geliyorlar, sesleri yenilendi",
-    "Telefonda çift dokununca ekran artık yakınlaşmıyor",
-    "Vuruşta balık iğneye sıçramıyor; hafif takımla iri balık çıkarılabiliyor"
+    "Teknedeki insanlar baştan yapıldı: gerçekçi yüz, vücut, el ve kıyafetler.",
+    "Karakterim genişledi: cinsiyet, boy, kilo, kas, yaş, yüz, 13 saç, sakal, desenli kıyafetler, ayakkabılar, gözlük, saat, kolye, küpe ve 14 hazır kombin.",
+    "Grafik kalitesi ilk açılışta cihazına göre kendiliğinden seçilir. İstersen Ayarlar > Görüntü'den değiştirirsin; kendi seçimin hep korunur.",
+    "Oyun takılırsa grafik en alta değil, bir kademe aşağı iner.",
+    "Dar pencerede skorun Oda düğmesinin altında kalması ve telefonda taşan düğmeler düzeltildi."
   ]
 }
