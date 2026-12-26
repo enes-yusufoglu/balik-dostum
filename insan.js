@@ -2,7 +2,12 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const yukle = new GLTFLoader().loadAsync('./model/insan.glb').then((g) => g.scene).catch((h) => { console.warn('insan modeli yüklenemedi', h); return null; });
+import { grafik } from './grafik.js';
+import { tekParca } from './birlestir.js';
+
+const kaynak = {};
+const model = () => (grafik.d.hafifInsan ? 'insan-hafif' : 'insan');
+const yukle = (ad = model()) => (kaynak[ad] ??= new GLTFLoader().loadAsync(`./model/${ad}.glb`).then((g) => g.scene).catch((h) => { console.warn('insan modeli yüklenemedi', h); delete kaynak[ad]; return null; }));
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // giysi ve görünüş: ten, saç, üst, alt, ayakkabı; baş: sapka | hasir | sac | uzunsac
@@ -17,7 +22,7 @@ const OYUNCU = ['genc', 'abla', 'tayfa', 'dede', 'kaptan'];
 export const oyuncuTipi = (yer, renk) => ({ ...TIPLER[OYUNCU[yer % OYUNCU.length]], tisort: renk, sapka: yer % 2 ? 0xf1efe8 : 0x2c3e50 });
 
 export async function insanYap(tip, golge = true) {
-  const kok = await yukle;
+  const ad0 = model(), kok = await yukle(ad0);
   if (!kok) return null;
   const g = kok.clone(true), malz = {}, p = {};
   g.traverse((n) => {
@@ -43,6 +48,7 @@ export async function insanYap(tip, golge = true) {
   p.govde.scale.set(tip.en, 1, tip.en); p.bas.scale.x /= tip.en; p.bas.scale.z /= tip.en;
   if (golge) for (const ad of ['govde', 'uylukS', 'uylukD', 'bas', 'omuzS', 'omuzD']) p[ad]?.traverse((n) => { if (n.isMesh && !/goz|bebek|kapak|kas|biyik/.test(n.name + n.parent.name)) n.castShadow = true; });
   g.traverse((n) => { if (n.isMesh) n.receiveShadow = golge; });
+  if (ad0 === 'insan-hafif') tekParca(g, golge);
   const faz = Math.random() * 20;
   let bakis = 0, hedef = 0, sonra = 0;
 
@@ -102,8 +108,11 @@ export function murettebat(tekne, engeller, golge) {
   let odada = false, izlenen = null, alkisla = false, oyuncu = null;
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
   const engelle = () => { engeller.length = 0; for (const k of hepsi) if (k.g.visible) engeller.push([k.g.position.x, k.g.position.z, k.r]); };
-  for (const k of KISI) insanYap(TIPLER[k.tip], golge).then((i) => {
-    if (!i) return;
+  let kurulu = null;
+  const kur = () => { const bu = kurulu = model(); return Promise.all(KISI.map((k) => insanYap(TIPLER[k.tip], golge).then((i) => {
+    if (!i || bu !== kurulu) return;
+    const eski = hepsi.findIndex((e) => e.tip === k.tip); // yeni model hazır olunca eskisinin yerini alır
+    if (eski >= 0) { const e = hepsi.splice(eski, 1)[0]; e.g.removeFromParent(); e.kamis?.removeFromParent(); e.ip?.removeFromParent(); }
     const x = k.koltuk ? k.koltuk * 1.52 : k.x;
     i.g.position.set(x, 0.2, k.z); i.g.rotation.y = k.yaw; i.g.visible = !(odada && k.misafir);
     tekne.add(i.g); hepsi.push({ ...i, ...k });
@@ -114,11 +123,15 @@ export function murettebat(tekne, engeller, golge) {
     if (k.durus === 'olta') {
       const kamis = elKamisi(0x7a1f1f), ip = new THREE.Line(new THREE.BufferGeometry().setFromPoints([v1, v2]), new THREE.LineBasicMaterial({ color: 0xcfe8dc, transparent: true, opacity: 0.7 }));
       ip.frustumCulled = false; tekne.add(kamis, ip);
+      kamis.visible = ip.visible = i.g.visible;
       Object.assign(hepsi.at(-1), { kamis, ip });
     }
     engelle();
-  });
+  }))); };
+  const hazir = kur();
   return {
+    hazir,
+    yenile() { if (model() === kurulu) return false; kur(); return true; },
     izle(k, bak, alkis) { oyuncu = k; izlenen = bak || alkis ? k : null; alkisla = alkis; },
     odada(v) { if (v === odada) return; odada = v; for (const k of hepsi) if (k.misafir) { k.g.visible = !v; if (k.kamis) k.kamis.visible = k.ip.visible = !v; } engelle(); },
     guncelle(t) {

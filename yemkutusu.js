@@ -1,5 +1,6 @@
 // Güvertedeki masada duran yem kutusu: yanına gidip bakınca açılır, bölmeden yem seçilir.
 import * as THREE from 'three';
+import { birlestir } from './birlestir.js';
 
 const mat = (renk, puruz = 0.7, metal = 0) => new THREE.MeshStandardMaterial({ color: renk, roughness: puruz, metalness: metal });
 const kap = (r, b, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, b, 4, 10), m);
@@ -49,6 +50,7 @@ export function yemKutusuKur(tekne) {
     taban.scale.set((sutun * e + 0.02) / 0.66, 1, (sira * e + 0.02) / 0.34);
     for (let i = 0; i <= sutun; i++) cita(0.012, sira * e, (i - sutun / 2) * e, 0);
     for (let j = 0; j <= sira; j++) cita(sutun * e, 0.012, 0, (j - sira / 2) * e);
+    birlestir(citalar);
     yerler = liste.map((yem, i) => {
       const y = new THREE.Group();
       y.position.set((i % sutun - (sutun - 1) / 2) * e, 0.028, (Math.floor(i / sutun) - (sira - 1) / 2) * e);
@@ -59,6 +61,7 @@ export function yemKutusuKur(tekne) {
         tasiyici.rotation.y = k * 1.1 - 0.9 + i;
         y.add(tasiyici);
       }
+      birlestir(y, { kaba: true });
       g.add(y);
       return y;
     });

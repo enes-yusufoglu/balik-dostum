@@ -2,6 +2,7 @@
 import { hatKur, kupeste } from './hat.js';
 import { BAS, KIC, genislik } from './tekne.js';
 import * as THREE from 'three';
+import { birlestir } from './birlestir.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -83,6 +84,7 @@ function makineYap() {
   const topuz = ekle(new THREE.Mesh(new THREE.SphereGeometry(0.018, 24, 16), altin), -0.048, 0.06, 0, 0, 0, 0, kol);
   topuz.scale.set(0.82, 1, 1);
   ekle(halka(0.0176, 0.0013, siyah), -0.048, 0.06, 0, 0, Math.PI / 2, 0, kol);
+  for (const x of [g, rotor, tel, kafa, kol]) birlestir(x, { ayri: true });
   return { g, kol, rotor, kafa, tel, ip };
 }
 
@@ -225,10 +227,12 @@ export function oltaKur(sahne) {
   };
 
   // d: { kamera, yaw, egim, yan, hal, gerilim, savurma, hedefBukum, yem, yemSuda, altta, bosluk, acik, sariyor, takim, yemTur, kamisSecimi, makineSecimi, misina }
+  // guncelle: kamış ve misina hesabı (saniyede en az 50). ciz: görüntü (yalnız ekrana çizilirken)
+  let sonD = null, sonT = 0;
+  const egri = (s, v) => hat.nokta(s * hat.UC, 0, hat.UC, v);
   function guncelle(d, dt, t) {
+    sonD = d; sonT = t;
     boy = d.kamisSecimi.boy;
-    blank.color.setHex(d.kamisSecimi.blank); sapMat.color.setHex(d.kamisSecimi.sap);
-    yazilar.visible = d.kamisSecimi.boy === 1.7;
     const hedefEl = 0.52 + d.tasma * 0.65 + sinirla(d.egim, -40, 70) * 0.014 + (d.savurma ? 0.55 : 0) - (d.hal === 'ucus' ? 0.3 : 0);
     const k = Math.min(1, dt * (d.tasma > 0.3 ? 30 : 18));
     yukseklik += (sinirla(hedefEl, -0.25, 1.5) - yukseklik) * k;
@@ -237,7 +241,15 @@ export function oltaKur(sahne) {
     kok.set(0.17 + sapma * 0.13, -0.3 + (yukseklik - 0.52) * 0.08, -0.5).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
     yon.set(Math.sin(sapma) * Math.cos(yukseklik), Math.sin(yukseklik), -Math.cos(sapma) * Math.cos(yukseklik)).applyAxisAngle(yukari, d.yaw);
     hat.guncelle(d, kok, yon, dt);
-    const egri = (s, v) => hat.nokta(s * hat.UC, 0, hat.UC, v);
+    egri(1, uc);
+    if (d.sariyor) donus += dt * 3;
+    telAci += ((d.acik ? -1.9 : 0.5) - telAci) * Math.min(1, dt * 16); // tel aç / kapat
+  }
+  function ciz(kalin = 1) {
+    const d = sonD, t = sonT;
+    if (!d) return;
+    blank.color.setHex(d.kamisSecimi.blank); sapMat.color.setHex(d.kamisSecimi.sap);
+    yazilar.visible = d.kamisSecimi.boy === 1.7;
     const p = kamisGeo.attributes.position;
     for (let i = 0; i <= DILIM; i++) {
       const s = i / DILIM;
@@ -269,11 +281,9 @@ export function oltaKur(sahne) {
     gecici.set(0, -1, 0).applyQuaternion(makine.g.quaternion);
     makine.g.position.addScaledVector(gecici, 0.092 * olcu);
     makine.g.scale.setScalar(olcu);
-    if (d.sariyor) donus += dt * 3;
     makine.kol.rotation.x = donus;
     makine.rotor.rotation.z = donus * 5.2;
     makine.kafa.position.z = Math.sin(donus * 0.55) * 0.007;
-    telAci += ((d.acik ? -1.9 : 0.5) - telAci) * Math.min(1, dt * 16); // tel aç / kapat
     makine.tel.rotation.x = telAci;
     makine.ip.color.setHex(d.misina.renk);
     tambur.set(0, 0.024, 0.062).multiplyScalar(olcu).applyQuaternion(makine.g.quaternion).add(makine.g.position);
@@ -314,7 +324,7 @@ export function oltaKur(sahne) {
     misinaMat.color.copy(yesil);
     if (g1 > 0.72) misinaMat.color.lerp(g1 < 0.86 ? sari : kirmizi, sinirla((g1 - 0.72) / 0.2, 0, 1));
     araMat.color.setHex(d.misina.renk); altMat.color.setHex(d.misina.renk);
-    misinaMat.linewidth = 1 + g1 * 0.3;
+    misinaMat.linewidth = (1 + g1 * 0.3) * kalin; // düşük çözünürlükte de seçilsin
     misinaMat.opacity = 0.85 + g1 * 0.15; // gergin misina ışığı yakalar
     for (const m of [misinaMat, araMat, altMat]) m.resolution.set(innerWidth, innerHeight);
 
@@ -349,7 +359,7 @@ export function oltaKur(sahne) {
   };
 
   return {
-    uc, hat, guncelle, samandiraKoy, goster,
+    uc, hat, guncelle, ciz, samandiraKoy, goster,
     sar: (m) => { donus += m * 8; },
     bosalt: (m) => { makine.kafa.rotation.z += m * 14; },
   };

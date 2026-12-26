@@ -75,6 +75,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       el('h2', { textContent: 'Balık Dostum', style: 'margin:0' }), el('small', { textContent: 'Özbek Kaptan teknesi · Kaptan Enes Özbek' }), ad,
       ...(davet() ? [katilSira, kurDugme] : [kurDugme, katilSira]),
       dugme('Tek başıma oyna', () => { perde.hidden = true; }, 'ikinci'),
+      dugme('Ayarlar (grafik kalitesi)', () => document.getElementById('ayarlarAc').click(), 'ikinci'),
       el('div', { textContent: uyari }),
       el('small', { textContent: 'Bilgisayarda W A S D: yürü, fare: bak, M: mikrofon (DualSense için Chrome/Edge). Telefonda ekrandaki tuşlar; dik ya da yan tutabilirsin.' }),
     );
@@ -326,6 +327,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
 
   return {
     kare,
+    yenile() { for (const m of govdeler.values()) { m.g.removeFromParent(); m.ip.removeFromParent(); } govdeler.clear(); }, // grafik seviyesi değişince gövdeler yeni modelle kurulur
     yay,
     // yem atma, torba, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
     olay: (y) => { if (rol === 'misafir') kurucuHat.send({ t: 'olay', y }); else if (rol) for (const h of hatlar.values()) h.send({ t: 'olay', kim: 'k', y }); },

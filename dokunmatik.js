@@ -31,7 +31,7 @@ if (dokunmatik) {
   #cubuk{position:absolute;left:var(--sol);bottom:var(--alt);width:clamp(104px,30vmin,140px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(9,30,45,.25),rgba(9,30,45,.55));border:1.5px solid rgba(255,255,255,.3);pointer-events:auto;touch-action:none}
   #cubuk i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 
-  body.dokun #ayarAc,body.dokun #baglan,body.dokun #durum,body.dokun #menuAc,body.dokun #takim,body.dokun #ham{display:none}
+  body.dokun #baglan,body.dokun #durum,body.dokun #menuAc,body.dokun #takim,body.dokun #ham{display:none}
   body.dokun #ust{top:var(--ust);right:var(--sag)}
   body.dokun #ust button{padding:6px 12px;border-radius:12px;font:700 12px system-ui}
   body.dokun #skor{top:calc(var(--ust) + 6px);left:var(--sol);font-size:12px;max-width:calc(100vw - 170px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

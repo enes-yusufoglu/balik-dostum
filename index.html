@@ -25,7 +25,7 @@
   #gosterge { position: fixed; bottom: 22px; left: 20px; width: 260px; font-size: 13px; }
   .cubuk { height: 10px; background: rgba(0,0,0,.45); border-radius: 5px; overflow: hidden; margin-top: 4px; }
   #gerilim { height: 100%; width: 0; }
-  #ayar { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); width: min(520px, 90vw); padding: 20px 24px; border-radius: 14px; background: rgba(10,24,32,.92); text-align: center; }
+  #ayar { z-index: 32; position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); width: min(520px, 90vw); padding: 20px 24px; border-radius: 14px; background: rgba(10,24,32,.92); text-align: center; }
   #ayarBaslik { font-size: 22px; font-weight: 800; }
   #ayarMetin { margin: 8px 0; }
   #ayarDurum { min-height: 22px; font-size: 14px; color: #ffd166; }
@@ -61,6 +61,14 @@
   .satir button { width: 26px; height: 26px; flex: none; padding: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 17px; line-height: 1; }
   .satir.secili button { background: #ffd166; color: #10222c; }
   #menuNot { font-size: 13px; color: #cfe6ee; margin: 2px 0 12px; min-height: 34px; padding: 8px 12px; border-radius: 10px; background: rgba(255,209,102,.08); }
+  html body #menu.ayarda { width: min(620px, 94vw); z-index: 31; }
+  #menu.ayarda #menuSatirlar { columns: 1; }
+  #menu.ayarda .satir { padding: 8px 10px; }
+  #menu.ayarda .satir span { flex: 0 0 150px; font-size: 13.5px; opacity: .85; }
+  .seviyeler { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+  #menu .satir .seviyeler button { width: auto; height: auto; padding: 8px 4px; border-radius: 8px; font-size: 12.5px; font-weight: 600; background: rgba(255,255,255,.12); color: #fff; line-height: 1.2; }
+  #menu .satir .seviyeler button.on { background: #ffd166; color: #10222c; }
+  @media (max-width: 560px) { #menu.ayarda .satir:has(.seviyeler) { flex-wrap: wrap; } #menu.ayarda .satir:has(.seviyeler) .seviyeler { flex: 1 0 100%; gap: 3px; } #menu .satir .seviyeler button { font-size: 11px; padding: 8px 2px; } #menu.ayarda .satir span { flex-basis: 110px; } }
   #menuKapat { background: #ffd166; font-weight: 700; }
   #kartResim { width: min(300px, 60vw); height: auto; margin: 0 auto; }
   #harita { position: fixed; left: 16px; top: 66px; width: 150px; height: 150px; border-radius: 50%; opacity: .85; pointer-events: none; transition: width .25s, height .25s; }
@@ -91,9 +99,10 @@
 </head>
 <body>
 <div id="skor"></div>
-<div id="ust"><span id="durum">Kol bağlı değil</span><button id="baglan">Kolu bağla</button><button id="menuAc">Mera ve takım</button><button id="ayarAc">Kol ayarı</button></div>
+<div id="ust"><span id="durum">Kol bağlı değil</span><button id="baglan">Kolu bağla</button><button id="menuAc">Mera ve takım</button><button id="ayarlarAc">Ayarlar</button></div>
 <div id="orta"><div id="baslik">Yükleniyor…</div><div id="alt"></div></div>
 <div id="bildirim"></div>
+<div id="kareSay" hidden style="position:fixed;left:14px;bottom:10px;font-size:12px;opacity:.85;pointer-events:none"></div>
 <div id="etiket" hidden></div>
 <div id="guc" hidden>Atış gücü<div class="cubuk"><div id="gucDolu"></div></div></div>
 <div id="mucadele" hidden><div id="mesafe"></div>Misina gerginliği<div id="gerilimCubuk"><div id="ibre"></div></div>Balığın gücü<div class="cubuk"><div id="dinc"></div></div></div>

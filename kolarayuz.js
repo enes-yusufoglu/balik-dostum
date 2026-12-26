@@ -16,8 +16,9 @@ const gorunur = (el) => el && !el.hidden && getComputedStyle(el).display !== 'no
 function pencere() {
   if (tus) return tus;
   const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
-  if (gorunur(oda)) return oda;
-  return gorunur(ayar) ? ayar : null;
+  if (gorunur(ayar)) return ayar;
+  if (gorunur(document.getElementById('menu'))) return null; // menüyü oyun.js yönetir (giriş ekranından açılan Ayarlar)
+  return gorunur(oda) ? oda : null;
 }
 export const arayuzAcik = () => !!pencere();
 
