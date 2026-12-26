@@ -10,7 +10,7 @@ import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
 
 const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk' };
-const SESSIZ = 20000, SESSIZ_GIZLI = 75000; // bu kadar haber gelmezse kişi inmiş sayılır (arka plandaki sekme yavaş yazar)
+const SESSIZ = 20000, SESSIZ_GIZLI = 75000, SESSIZ_F5 = 15000; // bu kadar haber gelmezse kişi inmiş sayılır (arka plandaki sekme yavaş yazar)
 
 const sayi = (v, enAz = -200, enCok = 200) => (Number.isFinite(v) ? Math.min(enCok, Math.max(enAz, v)) : 0);
 const dizi = (a) => [0, 1, 2].map((i) => sayi(a?.[i]));
@@ -22,7 +22,7 @@ const temizDurum = (d) => ({
 });
 const temizKayit = (id, v) => ({
   id, ad: metin(v.ad) || 'Balıkçı', yer: Math.round(sayi(v.yer, 0, YERLER.length - 1)), g: sayi(v.g, 0, 1e15), n: metin(v.n), s: sayi(v.s, 0, 1e9),
-  h: String(v.h ?? '01').replace(/[^01]/g, ''), dm: sayi(v.dm, 0, 1e15), gizli: !!v.gizli, yenile: !!v.yenile, an: sayi(v.an, 0, 1e15),
+  h: String(v.h ?? '01').replace(/[^01]/g, ''), dm: sayi(v.dm, 0, 1e15), gizli: !!v.gizli, yenile: v.yenile === 2 ? 2 : !!v.yenile, an: sayi(v.an, 0, 1e15),
 });
 const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce gelir
 
@@ -42,7 +42,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const digerleri = () => hepsi().filter((k) => k.id !== kimlik);
   const dumenci = () => hepsi().filter((k) => k.dm > 0).sort((a, b) => a.dm - b.dm)[0];
   // teknenin yerini tek kişi hesaplar: dümendeki, yoksa en eski kişi (kimse fark etmez, inince sıradakine geçer)
-  const yoneten = () => { const l = hepsi(); return dumenci() ?? l.find((k) => !k.gizli) ?? l[0]; };
+  const yoneten = () => { const l = hepsi().filter((k) => !k.yenile), d = dumenci(); return (d && !d.yenile ? d : null) ?? l.find((k) => !k.gizli) ?? l[0] ?? hepsi()[0]; };
   const yonetir = () => !ben || yoneten()?.id === kimlik;
 
   const ag = agKur({ kok: KOK, id: kimlik, geldi, durum: agDurum });
@@ -174,6 +174,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     else if (konu === 'o' && v.y) { if (v.y.ne === 'cik') cikar(v.id); else olayGeldi(v.id, v.y, u.kayit.ad); }
   }
 
+  const yenileSure = (u) => (u.kayit.yenile === 2 ? SESSIZ_F5 : 30000);
   function kayitGeldi(id, v, no, kalici) {
     if (id === kimlik) {
       if (!ben) return;
@@ -182,7 +183,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       return;
     }
     let u = uyeler.get(id);
-    if (!v) { if (u) { u.son[no] = 0; u.sil = Date.now() + (u.kayit.yenile ? 30000 : 1500); } return; }
+    // kaydı silinen: isteyerek inen 'cik' der ve hemen çıkar; burada yalnız bağlantısı kopan ya da sayfasını yenileyen kalır, dönmesi beklenir
+    if (!v) { if (u) { u.son[no] = 0; if (!u.son.some((s) => Date.now() - s < 6000)) u.kayit.yenile ||= 2; u.sil = Date.now() + yenileSure(u); } return; }
     const k = temizKayit(id, v), simdi = Date.now();
     // sunucuda kalmış eski kayıt: canlı haber gelene kadar sayılmaz, çok eskiyse silinir
     if (kalici && simdi - k.an > 90000 && !u) { if (simdi - k.an > 36e5) ag.kayit('u/' + id, null, no); return; }
@@ -268,7 +270,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (!devir) { yolla('o', { y: { ne: 'cik' } }); ag.kayit('u/' + kimlik, null); }
     ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar']); liste.hidden = true; giris();
   }
-  addEventListener('pagehide', () => { if (yenileniyor) return; in_(); ag.kapat(); });
+  // sayfa kapanırken yenileme mi, gerçekten çıkış mı bilinmez: kayıt "yenileniyor" bırakılır, 15 sn'de dönmezse inmiş sayılır
+  addEventListener('pagehide', () => { if (yenileniyor) return; if (ben) { ben.yenile = 2; duyur(); } yenileniyor = true; ag.kapat(); });
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   addEventListener('visibilitychange', () => { duyur(); if (!document.hidden) { const t = Date.now(); for (const u of uyeler.values()) u.son = u.son.map((s) => (s ? t : 0)); } }); // uykudan dönünce hemen kimse düşmesin
   // güncelleme için yenilemede kimse "indi" görmez: kayıt işaretli bırakılır, dönünce sürer
@@ -279,8 +282,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   setInterval(() => {
     const t = Date.now();
     if (ag.bagliHatlar) for (const [id, u] of uyeler) {
-      const sure = u.kayit.yenile ? 30000 : u.kayit.gizli ? SESSIZ_GIZLI : SESSIZ;
-      if ((u.sil && t > u.sil && !u.son.some((s) => t - s < sure)) || !u.son.some((s) => t - s < sure) && !u.sil) cikar(id);
+      const sure = u.kayit.yenile ? yenileSure(u) : u.kayit.gizli ? SESSIZ_GIZLI : SESSIZ;
+      if ((u.sil && t > u.sil && !u.son.some((s) => t - s < sure)) || !u.son.some((s) => t - s < sure) && !u.sil) { if (u.kayit.yenile && yonetir()) ag.kayit('u/' + id, null); cikar(id); } // dönmeyenin kaydı silinir, hayalet kalmaz
     }
     if (!perde.hidden && !ben) canliYaz();
   }, 1000);
