@@ -14,21 +14,35 @@ let kayit = {};
 try { kayit = JSON.parse(localStorage.getItem('balik-grafik2')) ?? {}; } catch { /* bozuk kayıt: baştan */ }
 const gecerli = (n) => Number.isInteger(n) && n >= 1 && n <= 5;
 const secili = gecerli(kayit.secili) ? kayit.secili : 0; // 0 = oyuncu henüz seçmedi
+// oyuncunun tek tek değiştirdikleri: seviyenin üstüne yazılır
+const OZEL = { ada: [0.35, 1], sadeMalzeme: [0, 1], golge: [0, 1536], yansima: [0, 512], hafifInsan: [0, 1], marti: [0, 11], zerre: [0, 260], sinir: [0, 60], ipKalin: [0.8, 2] };
+const ozel = {};
+for (const [k, [a, b]] of Object.entries(OZEL)) { const v = kayit.ozel?.[k]; if (typeof v === 'boolean' || (Number.isFinite(v) && v >= a && v <= b)) ozel[k] = v; }
 
 export const grafik = {
-  secili,
+  secili, ozel,
   kare: !!kayit.kare,
   gpu: '',
   yazilim: false, // tarayıcı ekran kartını kullanmıyor
   coz: COZUNURLUK.includes(kayit.coz) ? kayit.coz : 0,
+  kis: 1, // kasınca çözünürlük geçici olarak bu orana iner
   seviye: secili || VARSAYILAN,
-  get d() { return SEVIYELER[this.seviye]; },
-  sakla() { try { localStorage.setItem('balik-grafik2', JSON.stringify({ secili: this.secili, kare: this.kare, coz: this.coz })); } catch { /* gizli pencere */ } },
+  _d: null,
+  get d() {
+    if (this._d) return this._d;
+    const d = { ...SEVIYELER[this.seviye], ...this.ozel };
+    d.golgeKare ||= 8; d.yansimaKare ||= 4;
+    return (this._d = d);
+  },
+  yenile() { this._d = null; },
+  get ozelMi() { return Object.keys(this.ozel).length > 0; },
+  ozelSil() { this.ozel = {}; this._d = null; },
+  sakla() { try { localStorage.setItem('balik-grafik2', JSON.stringify({ secili: this.secili, kare: this.kare, coz: this.coz, ozel: this.ozel })); } catch { /* gizli pencere */ } },
   tani(gl) {
     const e = gl.getExtension('WEBGL_debug_renderer_info');
     const ham = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
     this.gpu = (ham.match(/ANGLE \([^,]+, ([^,(]+(?:\([^)]*\))?[^,(]*)/)?.[1] ?? ham).replace(/\(0x[0-9a-f]+\)|Direct3D.*|\((?:R|TM)\)/gi, '').trim();
     this.yazilim = /swiftshader|llvmpipe|basic render|software/i.test(ham);
-    if (this.yazilim && !this.secili) this.seviye = 1;
+    if (this.yazilim && !this.secili) { this.seviye = 1; this._d = null; }
   },
 };

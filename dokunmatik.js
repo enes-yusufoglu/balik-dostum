@@ -16,6 +16,7 @@ if (dokunmatik) {
   #dokun .sag{position:absolute;right:var(--sag);bottom:var(--alt);display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   #dokun .ana{display:grid;grid-template-columns:auto auto;gap:10px;align-items:end;justify-items:center}
   #dokun .ana button{border-radius:50%;width:calc(var(--b)*1.28);height:calc(var(--b)*1.28);font-size:12px}
+  #dokun{--b:calc(clamp(46px,14vmin,62px)*var(--tusBoy,1))}
   #dokun .ana .at{width:calc(var(--b)*1.55);height:calc(var(--b)*1.55);background:rgba(255,209,102,.92);color:#10222c;border-color:#fff}
   #dokun .ana .at b{font-size:24px}
   #dokun .ana .kaldir{grid-column:2;background:rgba(56,176,0,.82)}

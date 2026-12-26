@@ -160,8 +160,9 @@ function suGorunumu(b, gorus, dt) {
 // türün geldiği aşama: 1 ufaklar, 2 sürü balığı, 3 seçici dip balığı, 4 iri ve tek gezen
 const ASAMA = { isparoz: 1, kupes: 2, melanur: 2, istavrit: 2, kefal: 2, zargana: 2, kolyoz: 2, barbun: 2, mirmir: 3, karagoz: 3, sargoz: 3, cipura: 3, levrek: 3, mercan: 3, lufer: 3, palamut: 3, sinarit: 4, akya: 4, migri: 4 };
 const YIRTICI = { lufer: 1, palamut: 1, akya: 1, kolyoz: 1 }, KOVALAR = { sinarit: 1, akya: 1, lufer: 1, palamut: 1 };
-// yemin batışı (m/sn) ve ne kadarının inerken dağıldığı
-const BATIS = { hamur: [0.45, 0.25], yengec: [0.25, 0.4], karides: [0.12, 0.5], sardalya: [0.1, 0.55], ekmek: [0.015, 0.9] };
+// yemin batışı (m/sn) ve inerken suda çözünen payı; balığın yediği ayrıca eksilir (yemYurut)
+const BATIS = { hamur: [0.45, 0.12], yengec: [0.25, 0.1], karides: [0.12, 0.18], sardalya: [0.1, 0.2], ekmek: [0.06, 0.35] };
+const EKMEK_YUZER = 60; // sn: ekmek ıslanana kadar yüzeyde
 const YEMRENK = { hamur: 0xd8b070, yengec: 0x9a4f2c, karides: 0xe39a78, sardalya: 0xb9c4cc, ekmek: 0xe6d3a4 };
 const YER_CAP = 22, KOKU_OMRU = 150;
 
@@ -381,16 +382,19 @@ export function balikDunyasi(sahne, dunya) {
         if (y.derin > h - 2 && y.kalan > 0) { const m = Math.min(y.kalan, y.miktar / 360 * dt); y.kalan -= m; kokuSal(y, m, dip); }
         continue;
       }
-      const [v, iner] = BATIS[y.tur];
+      const [hizi, iner] = BATIS[y.tur], v = y.tur === 'ekmek' && y.t < EKMEK_YUZER ? 0.015 : hizi;
+      if ((y.sayT = (y.sayT ?? 0) - dt) < 0) { y.sayT = 1; y.yiyen = 0; for (const f of liste) if (Math.hypot(f.x - y.x, f.z - y.z) < 6 && Math.abs(-f.y - y.derin) < 4) y.yiyen++; }
       if (y.derin < dip - 0.1) {
         y.derin = Math.min(dip, y.derin + v * dt);
         const k = 1 - 0.6 * y.derin / dip; y.x += ax * k * dt; y.z += az * k * dt;
-        const m = Math.min(y.kalan, y.miktar * iner * v / dip * dt); y.kalan -= m; kokuSal(y, m, dip);
-      } else { const m = y.kalan * dt / 60; y.kalan -= m; kokuSal(y, m, dip); }
+        // ufaklar ağzının aldığı kadar yer: az yemin çoğu yolda biter, çok yemin artanı dibe iner
+        const yenen = 0.01 * (0.5 + Math.min(1.5, y.yiyen / 6)) * y.kalan / (y.kalan + 0.8);
+        const m = Math.min(y.kalan, (y.miktar * iner * v / dip + yenen) * dt); y.kalan -= m; kokuSal(y, m, dip);
+      } else { y.dipte = true; const m = y.kalan * dt / 110; y.kalan -= m; kokuSal(y, m, dip); }
       if (y.bulut) {
         const b = y.bulut; b.position.x += ax * dt; b.position.z += az * dt; b.scale.setScalar(1.6 + Math.min(y.t, 45) * 0.1);
-        b.material.opacity = sinirla(y.t / 2, 0, 1) * sinirla((42 - y.t) / 30, 0, 0.5) * Math.min(1, y.miktar);
-        if (y.t > 42) bulutSil(y);
+        b.material.opacity = sinirla(y.t / 2, 0, 1) * sinirla((42 - y.t) / 30, 0, 0.5) * sinirla(1 - (y.derin - 0.3) / 2.2, 0, 1) * Math.min(1, y.miktar); // yem battıkça yüzeyden silinir
+        if (y.t > 42 && y.derin > 2.5) bulutSil(y);
       }
     }
     for (const y of yemler) if (!y.torba && y.kalan < y.miktar * 0.04) { y.bitti = true; bulutSil(y); }

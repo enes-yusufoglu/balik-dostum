@@ -1,37 +1,56 @@
-// Çok oyunculu oda: kurucunun tarayıcısı odayı yönetir (mesajlar ag.js üzerinden).
-// Oyun ayarları yalnız kurucudan gelir; herkesin balığı kendi bilgisayarında hesaplanır.
+// Sabit oda: tek, sürekli açık tekne. Yönetici yok, herkes eşit; isteyen biner, isteyen iner.
+// Kişi kayıtları ve oda ayarları aktarma sunucusunda durur (ag.js). Herkesin balığı kendi bilgisayarında hesaplanır.
+// Sürümler karışık olabilir: bilinmeyen alan ve mesaj yok sayılır, kimse sayfa yenilemeye zorlanmaz.
 import * as THREE from 'three';
 import { insanYap, oyuncuTipi, elKamisi } from './insan.js';
-import { peerKur } from './ag.js';
+import { agKur } from './ag.js';
 import { SANDALYELER as YERLER, kamarada } from './tekne.js';
 import { konusKur } from './konus.js';
+import { ayar, sakla } from './ayar.js';
+import { SURUM } from './surum.js';
 
-const ON_EK = 'egebalik-oda-';
 const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk' };
-const KILITLI = ['Mera', 'Akıntı', 'Rüzgâr', 'Zorluk'];
+const SESSIZ = 20000, SESSIZ_GIZLI = 75000; // bu kadar haber gelmezse kişi inmiş sayılır (arka plandaki sekme yavaş yazar)
 
 const sayi = (v, enAz = -200, enCok = 200) => (Number.isFinite(v) ? Math.min(enCok, Math.max(enAz, v)) : 0);
 const dizi = (a) => [0, 1, 2].map((i) => sayi(a?.[i]));
 const metin = (s, n = 12) => String(s ?? '').slice(0, n);
+const rastgele = () => Math.random().toString(36).slice(2, 10);
 const temizDurum = (d) => ({
   x: sayi(d?.x, -2.6, 2.6), z: sayi(d?.z, -10, 8), yaw: sayi(d?.yaw, -1000, 1000),
   uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2), mik: sayi(d?.mik, 0, 1),
 });
+const temizKayit = (id, v) => ({
+  id, ad: metin(v.ad) || 'Balıkçı', yer: Math.round(sayi(v.yer, 0, YERLER.length - 1)), g: sayi(v.g, 0, 1e15), n: metin(v.n), s: sayi(v.s, 0, 1e9),
+  h: String(v.h ?? '01').replace(/[^01]/g, ''), dm: sayi(v.dm, 0, 1e15), gizli: !!v.gizli, yenile: !!v.yenile, an: sayi(v.an, 0, 1e15),
+});
+const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce gelir
 
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, olayGeldi, olanlar, bildir, sesDegisti }) {
-  let rol = null, peer = null, kurucuHat = null, kod = '', basladi = false, benimId = 'k', sayac = 0, benimYer = null;
-  let oyuncular = []; // { id, ad, hazir, yer }
-  let mesgul = false, sonVeri = 0;
-  const sonGorulen = new Map();
-  const hatlar = new Map(), durumlar = new Map(), govdeler = new Map();
+// yerel denemede her sekme ayrı kişi olabilsin: ?kim=…
+const yerel = location.port === '8084', kimlik = (yerel && new URLSearchParams(location.search).get('kim'))
+  || (() => { let k = localStorage.getItem('balik-kim'); if (!/^[a-z0-9]{6,12}$/.test(k ?? '')) localStorage.setItem('balik-kim', k = rastgele()); return k; })();
+const KOK = yerel ? 'egebalik7/deneme/' : 'egebalik7/ozbek/';
 
-  // sesli sohbet: el sıkışma mesajları yönetici üzerinden geçer
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, olayGeldi, olanlar, bildir, sesDegisti, ayarlarAc, yeniSurum }) {
+  const oturum = rastgele(); // her sayfa açılışında ayrı
+  let ben = null;            // teknedeysem kaydım
+  let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
+  const uyeler = new Map();   // id -> { kayit, son: [sunucu başına son haber], sil }
+  const durumlar = new Map(), siralar = new Map(), govdeler = new Map(), gorulen = new Set();
+
+  const hepsi = () => [...uyeler.values()].map((u) => u.kayit).concat(ben ?? []).sort(once);
+  const digerleri = () => hepsi().filter((k) => k.id !== kimlik);
+  const dumenci = () => hepsi().filter((k) => k.dm > 0).sort((a, b) => a.dm - b.dm)[0];
+  // teknenin yerini tek kişi hesaplar: dümendeki, yoksa en eski kişi (kimse fark etmez, inince sıradakine geçer)
+  const yoneten = () => { const l = hepsi(); return dumenci() ?? l.find((k) => !k.gizli) ?? l[0]; };
+  const yonetir = () => !ben || yoneten()?.id === kimlik;
+
+  const ag = agKur({ kok: KOK, id: kimlik, geldi, durum: agDurum });
+  const sesKim = (k) => k.id + '.' + k.n; // sayfasını yenileyenle ses yeniden kurulsun
   const konus = konusKur({
     bildir, degisti: () => sesDegisti?.(),
-    sinyal: (kime, veri) => {
-      if (rol === 'misafir') kurucuHat.send({ t: 'ses', kime, veri });
-      else hatlar.get(kime)?.send({ t: 'ses', kimden: 'k', veri });
-    },
+    sinyal: (kime, veri) => { const [id, n] = kime.split('.'), k = uyeler.get(id)?.kayit; if (ben && k) yolla('m/' + id, { hn: n, veri }, [k]); },
+    veriGeldi: (kime, v) => { const [id, n] = kime.split('.'); if (uyeler.get(id)?.kayit.n === n) durumAlindi({ ...v, id, n }); },
   });
 
   // ---------- arayüz ----------
@@ -39,14 +58,16 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   stil.textContent = `
   #oda{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(4,16,26,.72);color:#eef6fa;font:15px system-ui}
   #oda[hidden],#odaListe[hidden]{display:none}
-  #oda .kutu{width:min(440px,92vw);max-height:92vh;overflow:auto;background:#0d2635;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
-  #oda input,#oda select,#oda button{font:inherit;padding:9px 12px;border-radius:8px;border:0}
+  #oda .kutu{width:min(440px,92vw);max-height:92vh;overflow:auto;background:#0d2635;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+  #oda input:not([type=range]),#oda select,#oda button{font:inherit;padding:9px 12px;border-radius:8px;border:0;min-width:0}
   #oda button{background:#ffd166;color:#10222c;cursor:pointer;font-weight:600}
   #oda button.ikinci{background:#2a4a5e;color:#eef6fa}
-  #oda button:disabled,#oda select:disabled{opacity:.55;cursor:default}
+  #oda button:disabled{opacity:.55;cursor:default}
   #oda .sira{display:flex;gap:8px;align-items:center;justify-content:space-between}
-  #oda .kod{font-size:40px;font-weight:700;letter-spacing:8px;text-align:center}
-  #oda .qr{align-self:center;background:#fff;padding:8px;border-radius:8px;line-height:0}
+  #oda .canli{background:#12384c;border-radius:10px;padding:11px 13px;line-height:1.5}
+  #oda .canli b{font-size:16px}
+  #oda .nokta{display:inline-block;width:9px;height:9px;border-radius:50%;background:#59d98e;margin-right:7px}
+  #oda .nokta.yok{background:#e0a03a}
   #oda .oyuncu i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
   #odaListe{position:fixed;left:12px;top:200px;z-index:5;background:rgba(6,28,42,.7);color:#eef6fa;border-radius:8px;padding:8px 12px;font:13px system-ui;pointer-events:none}`;
   document.head.append(stil);
@@ -54,193 +75,252 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const kutu = document.createElement('div'); kutu.className = 'kutu'; perde.append(kutu);
   const liste = document.createElement('div'); liste.id = 'odaListe'; liste.hidden = true;
   document.body.append(perde, liste);
-  // lobide yazılanlar oyuna gitmesin
-  for (const olay of ['keydown', 'keyup']) perde.addEventListener(olay, (e) => e.stopPropagation());
+  for (const olay of ['keydown', 'keyup']) perde.addEventListener(olay, (e) => e.stopPropagation()); // burada yazılanlar oyuna gitmesin
 
   const el = (etiket, ozellik = {}, ...cocuk) => { const n = Object.assign(document.createElement(etiket), ozellik); n.append(...cocuk); return n; };
   const dugme = (yazi, is, sinif = '', kapali = false) => el('button', { textContent: yazi, onclick: is, className: sinif, disabled: kapali });
-  let uyari = '';
-  const davet = () => new URLSearchParams(location.search).get('oda') ?? '';
-  const adresYaz = (k) => history.replaceState(null, '', location.pathname + (k ? '?oda=' + k : ''));
+  const renk = (yer) => '#' + RENKLER[yer % RENKLER.length].toString(16).padStart(6, '0');
+  const hazir = () => ag.bagliHatlar && okundu && Date.now() - okundu > 1200;
 
-  function giris() {
-    const ad = el('input', { placeholder: 'Adın', maxLength: 12, value: localStorage.getItem('balik-ad') ?? '' });
-    const kodKutu = el('input', { placeholder: '4 haneli kod', maxLength: 4, inputMode: 'numeric', value: davet() || kod, style: 'width:100%' });
-    const adAl = () => { const a = metin(ad.value.trim()) || 'Balıkçı'; localStorage.setItem('balik-ad', a); return a; };
-    const gir = () => katil(kodKutu.value.trim(), adAl());
-    const katilSira = el('div', { className: 'sira' }, kodKutu, dugme('Katıl', gir, '', mesgul));
-    const kurDugme = dugme('Oda kur', () => kur(adAl()), davet() ? 'ikinci' : '', mesgul);
-    kodKutu.onkeydown = ad.onkeydown = (e) => { if (e.key === 'Enter' && !mesgul) { if (kodKutu.value) gir(); else kur(adAl()); } };
-    kutu.replaceChildren(
-      el('h2', { textContent: 'Balık Dostum', style: 'margin:0' }), el('small', { textContent: 'Özbek Kaptan teknesi · Kaptan Enes Özbek' }), ad,
-      ...(davet() ? [katilSira, kurDugme] : [kurDugme, katilSira]),
-      dugme('Tek başıma oyna', () => { perde.hidden = true; }, 'ikinci'),
-      dugme('Ayarlar (grafik kalitesi)', () => document.getElementById('ayarlarAc').click(), 'ikinci'),
-      konus.izinSatiri,
-      el('div', { textContent: uyari }),
-      el('small', { textContent: 'Bilgisayarda W A S D: yürü, fare: bak, M: mikrofon, L: ses (DualSense için Chrome/Edge). Telefonda ekrandaki tuşlar; dik ya da yan tutabilirsin.' }),
-    );
-    (ad.value ? kodKutu : ad).focus();
+  const canli = el('div', { className: 'canli' }), ekle = el('div');
+  function canliYaz() {
+    const l = hepsi(), var_ = hazir();
+    canli.replaceChildren(el('i', { className: 'nokta' + (var_ ? '' : ' yok') }), el('b', { textContent: 'Özbek Kaptan teknesi' }),
+      el('div', { textContent: var_ ? `Canlı · ${l.length} / ${YERLER.length} kişi` : koptu ? 'Bağlantı yok, yeniden deneniyor…' : 'Bağlanılıyor…' }),
+      el('small', { textContent: l.length ? l.map((k) => k.ad).join(', ') : var_ ? 'Şu an kimse yok, ilk sen bin.' : '' }));
+    ekle.textContent = uyari; ekle.hidden = !uyari;
+    odaDugme.textContent = var_ || ben ? `Oda · ${l.length} kişi` : 'Oda';
   }
-
-  function lobi() {
-    if (!rol) return;
-    const ben = oyuncular.find((o) => o.id === benimId), a = ayarlar(), s = secenekler();
-    const baglanti = `${location.origin}${location.pathname}?oda=${kod}`;
-    const qr = el('div', { className: 'qr' });
-    if (window.__qr) { const q = window.__qr(0, 'M'); q.addData(baglanti); q.make(); qr.innerHTML = q.createSvgTag(4, 0); }
+  const adim = () => localStorage.getItem('balik-ad') || 'Balıkçı';
+  const adYaz = (v) => { const a = metin(String(v).trim()); if (a) localStorage.setItem('balik-ad', a); if (ben && a && ben.ad !== a) { ben.ad = a; duyur(); degisti(); } };
+  function giris() {
+    const ad = el('input', { placeholder: 'Adın', maxLength: 12, value: localStorage.getItem('balik-ad') ?? '', oninput: () => adYaz(ad.value) });
+    ad.onkeydown = (e) => { if (e.key === 'Enter') bin(); };
+    canliYaz();
+    kutu.replaceChildren(
+      el('h2', { textContent: 'Balık Dostum', style: 'margin:0' }), canli, ad,
+      dugme(bekleyen ? 'Biniliyor…' : 'Tekneye bin', () => bin(), '', bekleyen),
+      dugme('Tek başıma oyna', () => { bekleyen = false; perde.hidden = true; }, 'ikinci'),
+      dugme('Ayarlar', () => ayarlarAc(), 'ikinci'),
+      konus.izinSatiri, ekle,
+      el('small', { textContent: 'Tekne hep açık: istediğin zaman bin, istediğin zaman in. Bilgisayarda W A S D: yürü, fare: bak, M: mikrofon, L: ses. Telefonda ekrandaki tuşlar.' }),
+    );
+  }
+  // kişinin ses düzeyi: bu bilgisayarda hatırlanır
+  function kisiSatiri(k) {
+    const s = el('div', { className: 'sira oyuncu' }, el('span', {}, el('i', { style: 'background:' + renk(k.yer) }), k.ad + (k.id === kimlik ? ' (sen)' : '')));
+    if (k.id === kimlik) return s;
+    const deger = () => ayar.kisiSes?.[k.id] ?? 1, yaz = (v) => { ayar.kisiSes = { ...ayar.kisiSes, [k.id]: v }; sakla(); konus.kisiSes(sesKim(k), v); };
+    const kaydir = el('input', { type: 'range', min: 0, max: 2, step: 0.1, value: deger(), title: 'Ses düzeyi', style: 'width:110px', oninput: () => { yaz(+kaydir.value); sus.textContent = deger() ? '🔊' : '🔇'; } });
+    const sus = dugme(deger() ? '🔊' : '🔇', () => { yaz(deger() ? 0 : 1); kaydir.value = deger(); sus.textContent = deger() ? '🔊' : '🔇'; }, 'ikinci');
+    s.append(el('span', { className: 'sira' }, kaydir, sus));
+    return s;
+  }
+  function teknede() {
+    const a = ayarlar(), s = secenekler();
     const secimler = Object.keys(AYAR_AD).map((k) => {
-      const sec = el('select', { disabled: rol !== 'kurucu', onchange: () => { uygula({ ...ayarlar(), [k]: k === 'mera' ? sec.value : Number(sec.value) }); yay(); } },
+      const sec = el('select', { onchange: () => { uygula({ ...ayarlar(), [k]: k === 'mera' ? sec.value : Number(sec.value) }); yay(); } },
         ...s[k].map(([deger, ad]) => el('option', { value: deger, textContent: ad })));
       sec.value = a[k];
       return el('div', { className: 'sira' }, el('span', { textContent: AYAR_AD[k] }), sec);
     });
-    const herkesHazir = oyuncular.every((o) => o.hazir || o.id === 'k');
-    kutu.replaceChildren(
-      el('div', { textContent: 'Oda kodu' }), el('div', { className: 'kod', textContent: kod }), qr,
-      dugme('Bağlantıyı kopyala', (e) => { const d = e.target; navigator.clipboard.writeText(baglanti).then(() => { d.textContent = 'Kopyalandı ✓'; }, () => { d.textContent = baglanti; }); }, 'ikinci'),
-      el('b', { textContent: `${basladi ? 'Teknede' : 'Lobide'} ${oyuncular.length} / ${YERLER.length} kişi` }),
-      ...oyuncular.map((o) => el('div', { className: 'sira oyuncu' },
-        el('span', {}, el('i', { style: 'background:#' + RENKLER[o.yer % RENKLER.length].toString(16).padStart(6, '0') }), o.ad + (o.id === benimId ? ' (sen)' : '')),
-        el('span', { textContent: o.id === 'k' ? 'yönetici' : basladi ? 'teknede' : o.hazir ? '✓ hazır' : 'bekliyor' }))),
-      konus.izinSatiri,
-      el('b', { textContent: rol === 'kurucu' ? 'Oyun ayarları' : 'Oyun ayarları (yalnız yönetici değiştirir)' }), ...secimler,
-      basladi ? dugme('Ava dön', () => { perde.hidden = true; })
-        : rol === 'kurucu' ? dugme('Başlat', () => { basladi = true; yay(); perde.hidden = true; }, '', !herkesHazir)
-          : dugme(ben?.hazir ? 'Hazır değilim' : 'Hazırım', () => kurucuHat.send({ t: 'hazir', v: !ben?.hazir })),
-      dugme(rol === 'kurucu' ? 'Odayı kapat' : 'Odadan ayrıl', () => { adresYaz(''); kod = ''; bozuldu(''); }, 'ikinci'),
-    );
+    canliYaz();
+    kutu.replaceChildren(canli, ...hepsi().map(kisiSatiri), konus.izinSatiri, ekle,
+      el('b', { textContent: 'Oyun ayarları (herkes değiştirebilir)' }), ...secimler,
+      dugme('Ava dön', () => { perde.hidden = true; }),
+      dugme('Bağlantıyı kopyala', (e) => { const d = e.target, b = location.origin + location.pathname; navigator.clipboard.writeText(b).then(() => { d.textContent = 'Kopyalandı ✓'; }, () => { d.textContent = b; }); }, 'ikinci'),
+      dugme('Ayarlar', () => ayarlarAc(), 'ikinci'),
+      dugme('Tekneden in', () => { in_(); }, 'ikinci'));
   }
+  const ciz = () => (ben ? teknede() : giris());
+  let cizT = 0;
+  function degisti() { if (!perde.hidden && ben) { clearTimeout(cizT); cizT = setTimeout(() => { if (ben && !perde.hidden && document.activeElement?.type !== 'range') teknede(); else canliYaz(); }, 60); } else canliYaz(); }
 
-  const odaDugme = el('button', { textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; if (rol) lobi(); else giris(); odaDugme.blur(); } });
+  const odaDugme = el('button', { textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; ciz(); odaDugme.blur(); } });
   document.getElementById('ust').prepend(odaDugme);
-  addEventListener('keydown', (e) => { if (e.code === 'KeyO' && !e.repeat) { if (perde.hidden) odaDugme.click(); else if (rol) perde.hidden = true; } });
-  // kim katıldı, kim ayrıldı
-  function haberVer(once) {
-    const eski = new Set(once.map((o) => o.id)), yeni = new Set(oyuncular.map((o) => o.id));
-    for (const o of oyuncular) if (!eski.has(o.id) && o.id !== benimId) bildir(`${o.ad} tekneye katıldı`, 3);
-    for (const o of once) if (!yeni.has(o.id)) bildir(`${o.ad} ayrıldı`, 3);
+  addEventListener('keydown', (e) => { if (e.code === 'KeyO' && !e.repeat && !e.target.closest?.('input')) { if (perde.hidden) odaDugme.click(); else if (ben) perde.hidden = true; } });
+
+  // ---------- ağ ----------
+  const yolla = (konu, v, uyelerListe = digerleri()) => { if (ben) ag.gonder(konu, { id: kimlik, n: oturum, s: ++sira, ...v }, uyelerListe.map((k) => k.h)); };
+  const duyur = () => { if (ben) { Object.assign(ben, { h: ag.bagliHatlar, an: Date.now(), gizli: document.hidden, s: SURUM.no }); const { id, ...v } = ben; ag.kayit('u/' + kimlik, { v: 1, ...v }); } };
+
+  function agDurum(no, acik) {
+    if (acik) {
+      okundu ||= Date.now();
+      const simdi = Date.now();
+      for (const u of uyeler.values()) if (koptu || u.son[no]) u.son[no] = simdi; // kopukken geçen süre kimseye yazılmaz
+      if (koptu && ben) bildir('Odaya yeniden bağlandın.', 2.5);
+      koptu = false;
+      // önce sunucudaki kayıtlar okunsun, sonra benimki yazılsın
+      setTimeout(() => { duyur(); }, 150);
+      setTimeout(() => { if (ben && ayarNo && (ayarGorulen[no] ?? 0) < ayarNo) ayarYolla(no); }, 2500);
+    } else if (!ag.bagliHatlar && okundu && !koptu) { koptu = true; if (ben) bildir('Bağlantı koptu, yeniden bağlanıyor… Oyuna devam et.', 4); }
+    else if (ben) duyur();
+    degisti();
   }
 
-  // ---------- bağlantı ----------
-  // biri açılmazsa öbür dağıtım ağından dene
-  const yukle = (paket) => import('https://esm.sh/' + paket).catch(() => import(`https://cdn.jsdelivr.net/npm/${paket}/+esm`));
-  async function kitaplik() {
-    const [m, qr] = await Promise.all([import('https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.esm.js'), yukle('qrcode-generator@1.4.4').catch(() => null)]);
-    window.__qr = qr?.default;
-    return peerKur(m.default);
+  function geldi(konu, v, no, kalici) {
+    if (konu.startsWith('u/')) return kayitGeldi(konu.slice(2), v, no, kalici);
+    if (konu === 'ayar') return ayarGeldi(v, no);
+    if (!ben || !v || v.id === kimlik) return;
+    const u = uyeler.get(v.id);
+    if (!u || u.kayit.n !== v.n) return;
+    u.son[no] = Date.now(); u.sil = 0;
+    if (konu === 'd') return durumAlindi(v);
+    const anahtar = v.id + v.n + v.s;
+    if (gorulen.has(anahtar)) return;
+    gorulen.add(anahtar); if (gorulen.size > 400) gorulen.delete(gorulen.values().next().value);
+    if (konu === 'm/' + kimlik) { if (v.olanlar) for (const [kim, y] of v.olanlar.slice(0, 20)) olayGeldi(kim === 'k' ? v.id : kim, y); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); }
+    else if (konu === 'o' && v.y) { if (v.y.ne === 'cik') cikar(v.id); else olayGeldi(v.id, v.y, u.kayit.ad); }
   }
-  const bozuldu = (m) => { document.exitPointerLock?.(); odaDugme.textContent = 'Oda'; const eski = peer; peer = null; eski?.destroy(); rol = null; mesgul = false; benimYer = null; basladi = false; oyuncular = []; sonGorulen.clear(); hatlar.clear(); durumlar.clear(); liste.hidden = true; uyari = m; perde.hidden = false; giris(); };
-  // telefon uygulama değiştirince bağlantı kopabilir: aynı odaya kendiliğinden dön
-  let denendi = 0;
-  const geriDon = () => {
-    const eskiKod = kod, mesaj = 'Odayla bağlantı koptu. "Katıl" ile geri dön.';
-    bozuldu(mesaj);
-    if (Date.now() - denendi < 60000) return;
-    denendi = Date.now(); katil(eskiKod, localStorage.getItem('balik-ad') || 'Balıkçı');
-  };
-  // uykudan dönünce hemen kimseyi atma
-  addEventListener('visibilitychange', () => { if (document.hidden) return; sonVeri = Date.now(); for (const id of sonGorulen.keys()) sonGorulen.set(id, sonVeri); });
-  const bosYer = () => YERLER.findIndex((_, i) => !oyuncular.some((o) => o.yer === i));
 
+  function kayitGeldi(id, v, no, kalici) {
+    if (id === kimlik) {
+      if (!ben) return;
+      if (!v) return void setTimeout(duyur, 100); // eski sekmemin vedası benim kaydımı sildi: yeniden yaz
+      if (v.n !== oturum && !v.yenile && v.g > ben.g) { in_(true); uyari = 'Bu cihazda oyunu başka bir sekmede açtın; oda orada sürüyor.'; giris(); document.exitPointerLock?.(); perde.hidden = false; }
+      return;
+    }
+    let u = uyeler.get(id);
+    if (!v) { if (u) { u.son[no] = 0; u.sil = Date.now() + (u.kayit.yenile ? 30000 : 1500); } return; }
+    const k = temizKayit(id, v), simdi = Date.now();
+    // sunucuda kalmış eski kayıt: canlı haber gelene kadar sayılmaz, çok eskiyse silinir
+    if (kalici && simdi - k.an > 90000 && !u) { if (simdi - k.an > 36e5) ag.kayit('u/' + id, null, no); return; }
+    if (u && (u.kayit.n === k.n ? k.an < u.kayit.an : k.g < u.kayit.g)) return;
+    const yeni = !u, eskiYer = u?.kayit.yer;
+    if (yeni) uyeler.set(id, u = { kayit: k, son: [0, 0], sil: 0 });
+    const sayfaYenilendi = u.kayit.n !== k.n;
+    if (sayfaYenilendi) siralar.delete(id);
+    u.kayit = k; u.son[no] = simdi; u.sil = 0;
+    if (k.s > SURUM.no) yeniSurum?.();
+    if (yeni || sayfaYenilendi) {
+      if (ben) {
+        if (yeni && !kalici && k.g > ben.g) bildir(`${k.ad} tekneye bindi`, 3);
+        if (yonetir()) setTimeout(() => { if (ben && uyeler.has(id)) yolla('m/' + id, { olanlar: olanlar() }, [k]); }, 700);
+        sonDurum = 0;
+      }
+    }
+    if (eskiYer != null && eskiYer !== k.yer) govdeSil(id);
+    yerDenetle(); degisti();
+  }
+  function cikar(id, sessiz) {
+    const u = uyeler.get(id); if (!u) return;
+    uyeler.delete(id); durumlar.delete(id); siralar.delete(id);
+    if (ben && !sessiz) bildir(`${u.kayit.ad} tekneden indi`, 3);
+    degisti();
+  }
+  // iki kişi aynı anda aynı sandalyeye binerse sonra gelen kayar
+  const bosYer = () => YERLER.findIndex((_, i) => !digerleri().some((k) => k.yer === i));
+  function yerDenetle() {
+    if (!ben) return;
+    if (hepsi().findIndex((k) => k.id === kimlik) >= YERLER.length) { in_(); uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; return giris(); }
+    if (digerleri().some((k) => k.yer === ben.yer && once(k, ben) < 0)) { const y = bosYer(); if (y >= 0) { ben.yer = y; otur(YERLER[y]); duyur(); } }
+    // aynı anda iki kişi dümene geçtiyse ilk geçen kalır
+    if (ben.dm && dumenci().id !== kimlik) { ben.dm = 0; duyur(); }
+  }
+
+  // ---------- oda ayarı: mera, akıntı, rüzgâr, zorluk; en son değişiklik geçerli ----------
+  const ayarGorulen = {};
+  let odaAyari = null, sonAyar = '';
+  const ayarYolla = (no) => ag.kayit('ayar', { ...ayarlar(), no: ayarNo, kim: ben?.ad ?? '' }, no);
   function yay() {
-    if (rol !== 'kurucu') return;
-    odaDugme.textContent = `Oda ${kod} · ${oyuncular.length} kişi`;
-    for (const [id, h] of hatlar) h.send({ t: 'oda', sen: id, oyuncular, ayar: ayarlar(), basladi, kod });
-    lobi();
+    if (!ben) return;
+    const a = JSON.stringify(ayarlar());
+    if (a === sonAyar) return;
+    const meraDegisti = odaAyari && odaAyari.mera !== ayarlar().mera;
+    sonAyar = a; ayarNo++; odaAyari = { ...ayarlar(), no: ayarNo }; ayarYolla(); degisti();
+    if (meraDegisti) yolla('o', { y: olanlar()[0][1] }); // balıkların durduğu yerler herkeste aynı olsun
   }
+  function ayarGeldi(v, no) {
+    if (!v || !Number.isFinite(v.no)) return;
+    ayarGorulen[no] = Math.max(ayarGorulen[no] ?? 0, v.no);
+    if (v.no < ayarNo || (v.no === ayarNo && (odaAyari ? JSON.stringify([v.mera, v.akinti, v.ruzgar, v.zorluk]) <= JSON.stringify([odaAyari.mera, odaAyari.akinti, odaAyari.ruzgar, odaAyari.zorluk]) : false))) return;
+    const degisen = ben && odaAyari && Object.keys(AYAR_AD).find((k) => v[k] !== undefined && v[k] !== odaAyari[k]);
+    odaAyari = v; ayarNo = v.no;
+    if (!ben) return;
+    odaAyariUygula();
+    if (degisen) { const ad = secenekler()[degisen].find(([d]) => d === v[degisen])?.[1]; bildir(`${metin(v.kim) || 'Biri'} değiştirdi: ${AYAR_AD[degisen]} ${ad ?? ''}`, 3); }
+    degisti();
+  }
+  const odaAyariUygula = () => { uygula({ ...ayarlar(), ...Object.fromEntries(Object.keys(AYAR_AD).filter((k) => odaAyari[k] !== undefined).map((k) => [k, odaAyari[k]])) }); sonAyar = JSON.stringify(ayarlar()); };
 
-  async function kur(ad) {
-    if (mesgul) return;
-    mesgul = true; uyari = 'Oda kuruluyor…'; giris();
-    let Peer;
-    try { Peer = await kitaplik(); } catch { return bozuldu('Bağlantı kitaplığı yüklenemedi. İnterneti kontrol et.'); }
-    // sayfa yenilense de aynı kod: gönderilmiş bağlantı ölmesin
-    const dene = (kalan) => {
-      kod = (kalan === 3 && sessionStorage.getItem('balik-kod')) || String(1000 + Math.floor(Math.random() * 9000));
-      peer = new Peer(ON_EK + kod);
-      peer.on('error', (e) => { if (e.type === 'unavailable-id' && kalan) { peer.destroy(); dene(kalan - 1); } else if (!rol) bozuldu('Oda kurulamadı: ' + e.type); });
-      // eşleştirme sunucusu koparsa yeniden bağlan, yoksa yeni gelen giremez
-      peer.on('disconnected', () => setTimeout(() => { if (peer && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000));
-      peer.on('open', () => {
-        if (rol) return;
-        mesgul = false; uyari = ''; adresYaz(''); sessionStorage.setItem('balik-kod', kod); rol = 'kurucu'; benimId = 'k'; basladi = false;
-        oyuncular = [{ id: 'k', ad, hazir: true, yer: 0 }]; benimYer = 0; otur(YERLER[0]);
-        liste.hidden = false; lobi();
-      });
-      peer.on('connection', kabul);
-    };
-    dene(3);
+  // ---------- binmek, inmek ----------
+  let binT = 0;
+  function bin({ sessiz, konumKoru } = {}) {
+    if (ben) return;
+    clearTimeout(binT); uyari = '';
+    if (!hazir()) { bekleyen = true; if (!perde.hidden) giris(); binT = setTimeout(() => { if (bekleyen) bin({ sessiz, konumKoru }); }, 300); return; }
+    bekleyen = false;
+    if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
+    const yer = bosYer();
+    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0 };
+    if (odaAyari) odaAyariUygula(); else yay();
+    if (!konumKoru) otur(YERLER[yer]);
+    ag.abone(['u/+', 'ayar', 'o', 'd', 'm/' + kimlik]);
+    duyur(); setTimeout(duyur, 1500);
+    perde.hidden = true; liste.hidden = false; sonDurum = 0;
+    if (!sessiz) bildir(digerleri().length ? `Tekneye bindin. Teknede ${hepsi().length} kişi var, rastgele!` : 'Tekneye bindin. Arkadaşların gelince burada görünür, rastgele!', 3);
+    canliYaz();
   }
+  // devir: kayıt başka sekmeye geçti, silinmez
+  function in_(devir) {
+    if (!ben) return;
+    if (!devir) { yolla('o', { y: { ne: 'cik' } }); ag.kayit('u/' + kimlik, null); }
+    ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar']); liste.hidden = true; giris();
+  }
+  addEventListener('pagehide', () => { if (yenileniyor) return; in_(); ag.kapat(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  addEventListener('visibilitychange', () => { duyur(); if (!document.hidden) { const t = Date.now(); for (const u of uyeler.values()) u.son = u.son.map((s) => (s ? t : 0)); } }); // uykudan dönünce hemen kimse düşmesin
+  // güncelleme için yenilemede kimse "indi" görmez: kayıt işaretli bırakılır, dönünce sürer
+  let yenileniyor = false;
+  function yenilemeyeHazirlan() { if (!ben) return; ben.yenile = true; duyur(); yenileniyor = true; ag.kapat(); }
 
-  function kabul(hat) {
-    const id = 'm' + ++sayac;
-    hat.on('data', (v) => {
-      sonGorulen.set(id, Date.now());
-      if (v?.t === 'merhaba') {
-        if (hatlar.has(id)) return;
-        const yer = bosYer();
-        if (yer < 0) { hat.send({ t: 'dolu' }); return; }
-        hatlar.set(id, hat); const once = [...oyuncular];
-        oyuncular.push({ id, ad: metin(v.ad) || 'Balıkçı', hazir: basladi, yer }); haberVer(once); yay();
-        for (const [kim, y] of olanlar()) hat.send({ t: 'olay', kim, y }); // sonradan gelen kurulu meraya katılır
-        return;
-      }
-      const o = oyuncular.find((x) => x.id === id);
-      if (!o) return;
-      if (v?.t === 'hazir') { o.hazir = !!v.v; yay(); }
-      if (v?.t === 'durum') durumlar.set(id, temizDurum(v.d));
-      if (v?.t === 'olay' && v.y && v.y.ne !== 'liman') { olayGeldi(id, v.y); for (const [b, h] of hatlar) if (b !== id) h.send({ t: 'olay', kim: id, y: v.y }); }
-      if (v?.t === 'ses' && v.veri) {
-        if (v.kime === 'k') konus.sinyal(id, v.veri);
-        else hatlar.get(v.kime)?.send({ t: 'ses', kimden: id, veri: v.veri });
-      }
-    });
-    const gitti = () => { sonGorulen.delete(id); if (!hatlar.delete(id)) return; const once = oyuncular; oyuncular = oyuncular.filter((o) => o.id !== id); durumlar.delete(id); haberVer(once); yay(); };
-    hat.on('close', gitti);
-    hat.on('iceStateChanged', (s) => { if (s === 'disconnected' || s === 'failed') gitti(); });
-  }
+  setInterval(duyur, 8000);
+  setInterval(() => {
+    const t = Date.now();
+    if (ag.bagliHatlar) for (const [id, u] of uyeler) {
+      const sure = u.kayit.yenile ? 30000 : u.kayit.gizli ? SESSIZ_GIZLI : SESSIZ;
+      if ((u.sil && t > u.sil && !u.son.some((s) => t - s < sure)) || !u.son.some((s) => t - s < sure) && !u.sil) cikar(id);
+    }
+    if (!perde.hidden && !ben) canliYaz();
+  }, 1000);
 
-  async function katil(girilen, ad) {
-    if (mesgul) return;
-    if (!/^\d{4}$/.test(girilen)) { uyari = 'Kod 4 rakam olmalı.'; return giris(); }
-    mesgul = true; uyari = 'Odaya bağlanılıyor…'; giris();
-    let Peer;
-    try { Peer = await kitaplik(); } catch { return bozuldu('Bağlantı kitaplığı yüklenemedi. İnterneti kontrol et.'); }
-    kod = girilen; peer = new Peer();
-    const sure = setTimeout(() => { if (!rol) bozuldu('Odaya bağlanılamadı. Yönetici oyunu açık tutmalı; tekrar dene.'); }, 25000);
-    peer.on('error', (e) => { if (!rol) { clearTimeout(sure); bozuldu(e.type === 'peer-unavailable' ? 'Bu kodla açık oda yok. Yönetici sayfayı açık tutup "Oda kur"a basmış olmalı.' : 'Bağlantı kurulamadı. İnterneti kontrol et.'); } });
-    peer.on('open', () => {
-      kurucuHat = peer.connect(ON_EK + kod);
-      kurucuHat.on('open', () => kurucuHat.send({ t: 'merhaba', ad }));
-      const buPeer = peer;
-      kurucuHat.on('close', () => { if (peer === buPeer) geriDon(); });
-      kurucuHat.on('data', (v) => {
-        sonVeri = Date.now();
-        if (v?.t === 'dolu') { clearTimeout(sure); return bozuldu('Oda dolu.'); }
-        if (v?.t === 'oda') {
-          clearTimeout(sure);
-          const ilk = !rol, basliyor = v.basladi && !basladi, once = oyuncular;
-          rol = 'misafir'; mesgul = false; uyari = ''; adresYaz(kod); benimId = v.sen; oyuncular = v.oyuncular; basladi = v.basladi;
-          uygula(v.ayar);
-          const yer = oyuncular.find((o) => o.id === benimId)?.yer;
-          if (yer != null && yer !== benimYer) { benimYer = yer; otur(YERLER[yer]); }
-          liste.hidden = false;
-          odaDugme.textContent = `Oda ${kod} · ${oyuncular.length} kişi`;
-          if (!ilk) haberVer(once);
-          if (ilk || !perde.hidden) lobi();
-          if (basliyor) { perde.hidden = true; bildir(ilk ? 'Tekneye katıldın, rastgele!' : 'Av başladı, rastgele!', 2.5); }
-        }
-        if (v?.t === 'ses' && v.veri && oyuncular.some((o) => o.id === v.kimden)) konus.sinyal(v.kimden, v.veri);
-        if (v?.t === 'olay' && v.y) olayGeldi(v.kim, v.y);
-        if (v?.t === 'herkes') {
-          tekneUygula(sayi(v.tekne?.[0], -200, 200), sayi(v.tekne?.[1], -200, 200), sayi(v.tekne?.[2], -7, 7));
-          durumlar.clear();
-          for (const [id, d] of Object.entries(v.d)) if (id !== benimId) durumlar.set(id, temizDurum(d));
-        }
-      });
-    });
+  // ---------- durum paylaşımı ----------
+  function durumAlindi(v) {
+    if (!(v.s > (siralar.get(v.id) ?? 0))) return; // iki yoldan gelen aynı ya da geç kalan haber
+    siralar.set(v.id, v.s);
+    if (v.d) durumlar.set(v.id, temizDurum(v.d));
+    const t = v.t;
+    if (Array.isArray(t) && ben && yoneten()?.id === v.id && (t[5] ?? ayarNo) === ayarNo) tekneUygula(sayi(t[0]), sayi(t[1]), sayi(t[2], -7, 7), sayi(t[3], -10, 10), !!t[4]);
   }
+  let sonDurum = 0, sonSunucu = 0, sonYazi = '', sonTekne = [0, 0, 0];
+  const kisalt = (x) => Math.round(x * 100) / 100;
+  setInterval(() => {
+    if (!ben || !digerleri().length) return;
+    const t = Date.now(), d = { ...durumAl(), mik: konus.mik.acik ? 1 : 0 };
+    for (const k of ['x', 'z', 'yaw', 'kg']) d[k] = kisalt(d[k]);
+    d.uc = d.uc.map(kisalt); d.yem = d.yem.map(kisalt);
+    const v = { d };
+    if (yonetir()) v.t = [...tekneAl().map((x) => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x)), ayarNo];
+    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, v.t?.[4]]);
+    const oynadi = v.t && Math.abs(v.t[0] - sonTekne[0]) + Math.abs(v.t[1] - sonTekne[1]) + Math.abs(v.t[2] - sonTekne[2]) > 0.004;
+    const kalabalik = uyeler.size > 5 ? 140 : 95;
+    if (t - sonDurum < (yazi !== sonYazi || (oynadi && ben.dm) ? kalabalik : oynadi ? 200 : 1500)) return;
+    sonDurum = t; sonYazi = yazi; if (v.t) sonTekne = v.t;
+    // cihazdan cihaza yol açıksa sunucuyu yorma; yine de arada bir oradan da gitsin
+    const p = { s: ++sira, ...v }, ulasan = konus.yolla(p);
+    if (digerleri().every((k) => ulasan.has(sesKim(k))) && t - sonSunucu < 3000) return;
+    sonSunucu = t; ag.gonder('d', { id: kimlik, n: oturum, ...p }, digerleri().map((k) => k.h));
+  }, 50);
+  setInterval(() => {
+    if (!ben) return;
+    const benim = durumAl(), dum = dumenci();
+    liste.replaceChildren(el('b', { textContent: `Özbek Kaptan · ${hepsi().length} kişi${koptu ? ' · bağlanıyor…' : ''}` }), ...hepsi().map((k) => {
+      const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k);
+      const not = k.yenile ? ' (yenileniyor)' : k.gizli ? ' (başka pencerede)' : s && konus.ulasmiyor(s) ? ' (sesi ulaşmıyor)' : d && !d.mik ? ' (mikrofon kapalı)' : '';
+      return el('div', { textContent: `${konus.konusuyor(s) ? '🎤 ' : ''}${k.id === dum?.id ? '☸ ' : ''}${k.ad}${not}: ${d?.adet ?? 0} balık · ${(d?.kg ?? 0).toFixed(1)} kg${d?.elde ? ' · ' + d.elde : ''}` });
+    }));
+  }, 500);
 
   // ---------- diğer oyuncular ----------
   const malzeme = (color) => new THREE.MeshLambertMaterial({ color });
@@ -275,68 +355,65 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const elYer = new THREE.Vector3(), ucYer = new THREE.Vector3();
   const uclar = (cizgi, a, b) => { const p = cizgi.geometry.attributes.position; p.setXYZ(0, ...a); p.setXYZ(1, ...b); p.needsUpdate = true; };
 
-  function kare(dt) {
-    for (const [id, m] of govdeler) if (!durumlar.has(id) || !rol) { m.g.removeFromParent(); m.ip.removeFromParent(); govdeler.delete(id); }
-    if (!rol) return konus.kare(dt, null);
-    const ben = durumAl();
-    konus.kare(dt, { id: benimId, x: ben.x, z: ben.z, yaw: ben.yaw, kamarada: kamarada(ben.x, ben.z) },
-      [...durumlar].map(([id, d]) => ({ id, x: d.x, z: d.z, mk: d.mk, kamarada: kamarada(d.x, d.z) })));
+  const govdeSil = (id) => { const m = govdeler.get(id); if (m) { m.g.removeFromParent(); m.ip.removeFromParent(); govdeler.delete(id); } };
+  let kareNo = 0;
+  function kare(dt, seyrek = 1) {
+    for (const id of govdeler.keys()) if (!durumlar.has(id) || !uyeler.has(id) || !ben) govdeSil(id);
+    if (!ben) return konus.kare(dt, null);
+    const b = durumAl();
+    konus.kare(dt, { id: sesKim(ben), x: b.x, z: b.z, yaw: b.yaw, kamarada: kamarada(b.x, b.z) },
+      digerleri().map((k) => { const d = durumlar.get(k.id) ?? { x: YERLER[k.yer][0], z: YERLER[k.yer][1], mk: 0 }; return { id: sesKim(k), x: d.x, z: d.z, mk: d.mk, kamarada: kamarada(d.x, d.z), duzey: ayar.kisiSes?.[k.id] ?? 1 }; }));
+    kareNo++;
+    const aralik = Math.max(seyrek, durumlar.size > 4 ? 2 : 1); let sirada = 0; // kalabalıkta herkesin eklemi her karede hesaplanmaz
     for (const [id, d] of durumlar) {
-      const o = oyuncular.find((x) => x.id === id);
+      const o = uyeler.get(id)?.kayit;
       if (!o) continue;
       let m = govdeler.get(id);
-      if (!m) { m = govdeKur(o); govdeler.set(id, m); m.kisi.position.set(d.x, 0, d.z); }
+      if (m && m.ad !== o.ad) { govdeSil(id); m = null; }
+      if (!m) { m = govdeKur(o); m.ad = o.ad; govdeler.set(id, m); m.kisi.position.set(d.x, 0, d.z); }
       const k = Math.min(1, dt * 10);
       const fx = (d.x - m.kisi.position.x) * k, fz = (d.z - m.kisi.position.z) * k;
       m.kisi.position.x += fx; m.kisi.position.z += fz;
       const hiz = dt ? Math.hypot(fx, fz) / dt : 0;
       m.adim += hiz > 0.15 ? dt * 9 : 0;
-      m.bacaklar.forEach((b, i) => (b.rotation.x = hiz > 0.15 ? Math.sin(m.adim + i * Math.PI) * 0.6 : 0));
       m.don.rotation.y += Math.atan2(Math.sin(d.yaw - m.don.rotation.y), Math.cos(d.yaw - m.don.rotation.y)) * k;
       m.yuru += ((hiz > 0.15 ? 1 : 0) - m.yuru) * Math.min(1, dt * 8);
-      elYer.set(m.kisi.position.x - Math.sin(d.yaw) * 0.25, 1.05, m.kisi.position.z - Math.cos(d.yaw) * 0.25);
-      if (m.insan) {
-        m.insan.poz(performance.now() / 1000, 'olta', m.yuru, m.adim);
-        m.g.updateWorldMatrix(true, true); m.g.worldToLocal(m.insan.p.elD.getWorldPosition(elYer));
+      if ((kareNo + sirada++) % aralik && m.elY) elYer.copy(m.elY);
+      else {
+        elYer.set(m.kisi.position.x - Math.sin(d.yaw) * 0.25, 1.05, m.kisi.position.z - Math.cos(d.yaw) * 0.25);
+        if (m.insan) {
+          m.insan.poz(performance.now() / 1000, 'olta', m.yuru, m.adim);
+          m.g.updateWorldMatrix(true, true); m.g.worldToLocal(m.insan.p.elD.getWorldPosition(elYer));
+        } else m.bacaklar.forEach((x, i) => (x.rotation.x = hiz > 0.15 ? Math.sin(m.adim + i * Math.PI) * 0.6 : 0));
+        m.elY = (m.elY ?? new THREE.Vector3()).copy(elYer);
       }
-      m.kamis.userData.kur(elYer, ucYer.set(...d.uc));
-      m.ip.visible = d.suda; if (d.suda) uclar(m.ip, d.uc, d.yem);
+      m.ucG = (m.ucG ?? new THREE.Vector3(...d.uc)).lerp(ucYer.set(...d.uc), Math.min(1, dt * 14)); // kamış ucu haberler arasında da akıcı
+      m.kamis.userData.kur(elYer, ucYer.copy(m.ucG));
+      m.ip.visible = d.suda; if (d.suda) uclar(m.ip, [m.ucG.x, m.ucG.y, m.ucG.z], d.yem);
     }
   }
-  // saniyede 10 kez paylaş; sekme arkadayken de sürer (tarayıcı yavaşlatır)
-  setInterval(() => {
-    if (!rol) return;
-    // sessizce kopanları ayıkla (arka plandaki sekme saniyede 1 gönderir)
-    const simdi = Date.now();
-    if (rol === 'misafir' && simdi - sonVeri > 45000) return geriDon();
-    if (rol === 'kurucu') for (const [id, t] of sonGorulen) if (simdi - t > 90000) { sonGorulen.delete(id); hatlar.get(id)?.close(); if (hatlar.delete(id)) { const once = oyuncular; oyuncular = oyuncular.filter((o) => o.id !== id); durumlar.delete(id); haberVer(once); yay(); } }
-    const benim = { ...durumAl(), mik: konus.mik.acik ? 1 : 0 };
-    if (rol === 'misafir') kurucuHat.send({ t: 'durum', d: benim });
-    else {
-      const d = Object.fromEntries(durumlar); d.k = benim;
-      for (const h of hatlar.values()) h.send({ t: 'herkes', d, tekne: tekneAl() });
-    }
-    const hepsi = new Map(durumlar).set(benimId, benim);
-    liste.replaceChildren(el('b', { textContent: 'Oda ' + kod }), ...oyuncular.map((o) => {
-      const d = hepsi.get(o.id);
-      return el('div', { textContent: `${konus.konusuyor(o.id === benimId ? null : o.id) ? '🎤 ' : ''}${o.ad}${d && !d.mik ? ' (mikrofon kapalı)' : ''}: ${d?.adet ?? 0} balık · ${(d?.kg ?? 0).toFixed(1)} kg${d?.elde ? ' · ' + d.elde : ''}` });
-    }));
-  }, 100);
 
-  addEventListener('pagehide', () => peer?.destroy());
-  kitaplik().catch(() => {}); // giriş hızlansın diye önden indir
+  ag.abone(['u/+', 'ayar']);
+  ag.baslat().catch(() => { koptu = true; uyari = 'Bağlantı kitaplığı yüklenemedi. İnterneti kontrol edip sayfayı yenile.'; giris(); });
   giris();
+  if (kutu.querySelector('input')?.value === '') kutu.querySelector('input').focus();
 
   return {
-    kare,
-    yenile() { for (const m of govdeler.values()) { m.g.removeFromParent(); m.ip.removeFromParent(); } govdeler.clear(); }, // grafik seviyesi değişince gövdeler yeni modelle kurulur
-    yay,
-    // yem atma, torba, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
-    olay: (y) => { if (rol === 'misafir') kurucuHat.send({ t: 'olay', y }); else if (rol) for (const h of hatlar.values()) h.send({ t: 'olay', kim: 'k', y }); },
+    kare, yay, bin, in: in_, yenilemeyeHazirlan, konus, adYaz,
+    yenile() { for (const id of [...govdeler.keys()]) govdeSil(id); }, // grafik seviyesi değişince gövdeler yeni modelle kurulur
+    // yem atma, torba, demir, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
+    olay: (y) => yolla('o', { y }),
     mikrofon: () => konus.mikDegistir(),
-    konus,
-    get acik() { return !!rol; },
-    get misafir() { return rol === 'misafir'; },
-    kilitli: (ad) => rol === 'misafir' && KILITLI.includes(ad),
+    kapat() { perde.hidden = true; },
+    get acik() { return !!ben; },
+    get yonetir() { return yonetir(); },
+    get kisiler() { return hepsi(); },
+    get kimlik() { return kimlik; },
+    get ad() { return adim(); },
+    get surucu() { const d = dumenci(); return d && d.id !== kimlik ? d.ad : ''; },
+    dumenAl() { if (!ben) return true; const d = dumenci(); if (d && d.id !== kimlik) return false; ben.dm = Date.now(); duyur(); return true; },
+    dumenBirak() { if (ben?.dm) { ben.dm = 0; duyur(); } },
+    get dumendeyim() { return !ben || ben.dm > 0; },
+    _: { uyeler, durumlar, ag, siralar },
   };
 }

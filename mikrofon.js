@@ -4,7 +4,7 @@ import { baglam } from './ses.js';
 import { ayar, sakla } from './ayar.js';
 
 const KAPI = `registerProcessor('kapi', class extends AudioWorkletProcessor {
-  constructor() { super(); this.taban = 0.001; this.g = 1; this.acik = 0; }
+  constructor() { super(); this.taban = 0.001; this.g = 1; this.acik = 0; this.k = 0.5; this.port.onmessage = (e) => { this.k = e.data; }; }
   process([giris], [cikis]) {
     const a = giris[0], c = cikis[0];
     if (!a) return true;
@@ -13,9 +13,9 @@ const KAPI = `registerProcessor('kapi', class extends AudioWorkletProcessor {
     const dt = a.length / sampleRate;
     // sessiz anların düzeyi: hızla iner, yavaş yükselir; konuşma bunun belirgin üstündedir
     this.taban = Math.min(0.012, Math.max(0.0004, e < this.taban ? this.taban + (e - this.taban) * 0.05 : this.taban * (1 + 0.15 * dt)));
-    if (e > Math.max(0.003, this.taban * 2.2)) this.acik = 0.4;
+    if (e > Math.max(0.006 * this.k, this.taban * (1 + 2.4 * this.k))) this.acik = 0.4;
     this.acik -= dt;
-    const hedef = this.acik > 0 ? 1 : 0.1, once = this.g;
+    const hedef = this.acik > 0 ? 1 : Math.max(0.02, 1 - 1.8 * this.k), once = this.g;
     this.g += (hedef - once) * Math.min(1, dt / (hedef > once ? 0.006 : 0.12));
     for (let i = 0; i < a.length; i++) c[i] = a[i] * (once + (this.g - once) * i / a.length);
     return true;
@@ -23,7 +23,7 @@ const KAPI = `registerProcessor('kapi', class extends AudioWorkletProcessor {
 });`;
 
 export function mikrofonKur({ bildir, parcaDegisti, degisti }) {
-  let akis = null, dugumler = null, odada = false, calisiyor = false, tekrar = false, izin = 'bilinmiyor', cihazlar = [], kapiHazir = null, seviye = 0, tut = 0;
+  let test = false, dinle = null, tus = false, akis = null, dugumler = null, odada = false, calisiyor = false, tekrar = false, izin = 'bilinmiyor', cihazlar = [], kapiHazir = null, seviye = 0, tut = 0, ham = 0;
   const istek = () => ayar.mik !== 0; // son seçim hatırlanır; ilk açılışta açık
   const veri = new Float32Array(512);
   const NASIL = 'Mikrofon bu sitede engelli. Adres çubuğunun solundaki simgeye dokun, Mikrofon için "İzin ver"i seç; kendiliğinden açılır.';
@@ -43,7 +43,7 @@ export function mikrofonKur({ bildir, parcaDegisti, degisti }) {
 
   async function al() {
     if (!navigator.mediaDevices?.getUserMedia) { izin = 'yok'; throw new Error('yok'); }
-    const temel = { echoCancellation: true, noiseSuppression: true, autoGainControl: true, voiceIsolation: true, channelCount: 1, sampleRate: 48000 };
+    const temel = { echoCancellation: ayar.mikYanki !== 0, noiseSuppression: ayar.mikGurultu !== 0, autoGainControl: ayar.mikOto !== 0, voiceIsolation: ayar.mikGurultu !== 0, channelCount: 1, sampleRate: 48000 };
     try {
       const a = await navigator.mediaDevices.getUserMedia({ audio: { ...temel, ...(ayar.mikCihaz ? { deviceId: { ideal: ayar.mikCihaz } } : {}) } });
       izin = 'granted'; cihazOku();
@@ -59,17 +59,27 @@ export function mikrofonKur({ bildir, parcaDegisti, degisti }) {
     kapiHazir ??= ses.audioWorklet.addModule(URL.createObjectURL(new Blob([KAPI], { type: 'text/javascript' })));
     await kapiHazir;
     const kaynak = ses.createMediaStreamSource(a), alt = ses.createBiquadFilter(), kapi = new AudioWorkletNode(ses, 'kapi', { outputChannelCount: [1], channelCount: 1, channelCountMode: 'explicit' });
-    const analiz = ses.createAnalyser(), cikis = ses.createMediaStreamDestination();
+    const guc = ses.createGain(), analiz = ses.createAnalyser(), cikis = ses.createMediaStreamDestination();
     alt.type = 'highpass'; alt.frequency.value = 95; analiz.fftSize = 512; // masa titremesi ve uğultu
-    kaynak.connect(alt).connect(kapi); kapi.connect(analiz); kapi.connect(cikis);
-    return { kaynak, alt, kapi, analiz, parca: cikis.stream.getAudioTracks()[0] };
+    guc.gain.value = ayar.mikGuc ?? 1; kapi.port.postMessage(ayar.mikKapi ?? 0.5);
+    kaynak.connect(alt).connect(guc).connect(kapi); kapi.connect(analiz); kapi.connect(cikis);
+    return { kaynak, alt, guc, kapi, analiz, parca: cikis.stream.getAudioTracks()[0] };
+  }
+  // bas konuşta tuşa basılmadıkça ses hiç gitmez (sınama sırasında yalnız kendin duyarsın)
+  const tusUygula = () => { const t = akis?.getAudioTracks()[0]; if (t) t.enabled = test || !ayar.basKonus || tus; };
+  function dinleKur() {
+    dinle?.disconnect(); dinle = null;
+    if (!test || test === 'ses' || !dugumler) return;
+    dinle = baglam().createDelay(1); dinle.delayTime.value = 0.2;
+    dugumler.kapi.connect(dinle); dinle.connect(baglam().destination);
   }
   function birak() {
+    dinle?.disconnect(); dinle = null;
     akis?.getTracks().forEach((t) => { t.onended = null; t.stop(); });
     if (dugumler) { dugumler.kaynak.disconnect(); dugumler.alt.disconnect(); dugumler.kapi.disconnect(); dugumler.parca.stop(); }
     akis = dugumler = null; seviye = 0;
   }
-  const parca = () => (dugumler && baglam().state === 'running' ? dugumler.parca : akis?.getAudioTracks()[0]) ?? null;
+  const parca = () => (!(odada && istek()) || (test && ayar.basKonus) ? null : dugumler && baglam().state === 'running' ? dugumler.parca : akis?.getAudioTracks()[0]) ?? null;
 
   // istenen durumla gerçek durumu eşitler; izin beklerken yapılan değişiklikler sıraya girer
   async function esitle() {
@@ -78,16 +88,17 @@ export function mikrofonKur({ bildir, parcaDegisti, degisti }) {
     try {
       do {
         tekrar = false;
-        const olmali = odada && istek();
+        const olmali = test || (odada && istek());
         if (olmali && !akis) {
           const a = await al();
-          if (!odada || !istek()) { a.getTracks().forEach((t) => t.stop()); continue; }
+          if (!(test || (odada && istek()))) { a.getTracks().forEach((t) => t.stop()); continue; }
           akis = a;
           a.getAudioTracks()[0].contentHint = 'speech';
           a.getAudioTracks()[0].onended = () => { birak(); parcaDegisti(); degisti(); setTimeout(esitle, 800); }; // kulaklık çıktı: kalan mikrofona geç
           dugumler = await temizle(a).catch(() => null); // temizleme kurulamazsa ham ses gider
           if (dugumler) dugumler.parca.contentHint = 'speech';
-          if (akis) { parcaDegisti(); bildir('Mikrofonun açık, tekne seni duyuyor.', 2.5); }
+          tusUygula();
+          if (akis) { parcaDegisti(); if (odada && istek()) bildir(ayar.basKonus ? 'Mikrofon hazır: konuşurken C tuşunu basılı tut.' : 'Mikrofonun açık, tekne seni duyuyor.', 2.5); }
         } else if (!olmali && akis) { birak(); parcaDegisti(); }
       } while (tekrar);
     } catch { /* bildirildi */ }
@@ -96,6 +107,12 @@ export function mikrofonKur({ bildir, parcaDegisti, degisti }) {
 
   return {
     parca, esitle,
+    konusTus(v) { if (tus !== v) { tus = v; tusUygula(); } },
+    // ayar penceresindeki sınama: 'ses' yalnız düzey çubuğu, 'dinle' kendi sesini 0,2 sn sonra duyurur, false kapatır
+    async sina(v) { if (test === v) return; test = v; await esitle(); tusUygula(); parcaDegisti(); dinleKur(); degisti(); },
+    get sinama() { return test; },
+    ayarla() { if (dugumler) { dugumler.guc.gain.value = ayar.mikGuc ?? 1; dugumler.kapi.port.postMessage(ayar.mikKapi ?? 0.5); } tusUygula(); degisti(); },
+    async yenidenAl() { if (akis) { birak(); await esitle(); dinleKur(); } degisti(); },
     // sayfa açılınca bir kez izin sorar; mikrofon odaya girene kadar kapalı kalır
     async sor() {
       await izinOku;
@@ -125,14 +142,15 @@ export function mikrofonKur({ bildir, parcaDegisti, degisti }) {
     get izin() { return izin; },
     // konuşurken 0'dan büyük
     olc(dt) {
-      if (!dugumler) return (seviye = akis ? seviye : 0);
+      if (!dugumler) return (ham = 0, seviye = akis ? seviye : 0);
       dugumler.analiz.getFloatTimeDomainData(veri);
       let t = 0; for (const x of veri) t += x * x;
-      t = Math.sqrt(t / veri.length);
+      ham = t = Math.sqrt(t / veri.length);
       tut = t > 0.012 ? 0.4 : tut - dt;
       return (seviye = tut > 0 ? Math.min(1, 0.3 + t * 6) : 0);
     },
     get seviye() { return seviye; },
+    get ham() { return Math.min(1, ham * 7); }, // düzey çubuğu
     NASIL,
   };
 }

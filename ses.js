@@ -1,14 +1,15 @@
 // Tüm sesler kodla üretilir: su, rüzgâr, kuş, sıçrama, makara, kalama.
 // Üç kanal: deniz (su, rüzgâr), oyun (makara, balık, martı, motor), konuşma. Hepsi tek çıkışta birleşir.
-let ses, ana, deniz, konusma, cikis, gurultuTampon;
-const duzey = { acik: true, oyun: 1, deniz: 1, konusma: 1, biri: false };
+let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, cikis, gurultuTampon;
+const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, kisma: 0.7, biri: false };
 // biri konuşurken deniz iyice, oyun sesi biraz çekilir; susunca yavaşça döner
 function karistir() {
   if (!ses) return;
   const t = ses.currentTime, s = duzey.biri ? 0.06 : 0.6;
-  cikis.gain.setTargetAtTime(duzey.acik ? 1 : 0, t, 0.03);
-  deniz.gain.setTargetAtTime(duzey.deniz * (duzey.biri ? 0.3 : 1), t, s);
-  ana.gain.setTargetAtTime(duzey.oyun * (duzey.biri ? 0.6 : 1), t, s);
+  const kis = duzey.biri ? duzey.kisma : 0; // 0,7: deniz %30'a, oyun %60'a iner
+  cikis.gain.setTargetAtTime(duzey.acik ? duzey.genel : 0, t, 0.03);
+  deniz.gain.setTargetAtTime(duzey.deniz * (1 - kis), t, s); ruzgarK.gain.setTargetAtTime(duzey.ruzgar * (1 - kis), t, s);
+  for (const [k, d] of [[ana, duzey.oyun], [su, duzey.su], [marti, duzey.marti], [motorK, duzey.motor]]) k.gain.setTargetAtTime(d * (1 - kis * 0.57), t, s);
   konusma.gain.setTargetAtTime(duzey.konusma * 1.5, t, 0.05);
 }
 export const duzeyVer = (d) => { Object.assign(duzey, d); karistir(); };
@@ -22,7 +23,9 @@ export function sesAc() {
   cikis = ses.createGain(); cikis.connect(ses.destination);
   const oyunSik = ses.createDynamicsCompressor(), konusSik = ses.createDynamicsCompressor();
   ana = ses.createGain(); deniz = ses.createGain(); konusma = ses.createGain();
-  ana.connect(oyunSik).connect(cikis); deniz.connect(cikis);
+  su = ses.createGain(); marti = ses.createGain(); motorK = ses.createGain(); ruzgarK = ses.createGain();
+  ana.connect(oyunSik).connect(cikis); for (const k of [su, marti, motorK]) k.connect(oyunSik);
+  deniz.connect(cikis); ruzgarK.connect(cikis);
   // kısık konuşanla bağıran arasındaki farkı azaltır
   konusSik.threshold.value = -26; konusSik.ratio.value = 4; konusSik.attack.value = 0.004; konusSik.release.value = 0.2;
   konusma.connect(konusSik).connect(cikis);
@@ -31,14 +34,14 @@ export function sesAc() {
   const d = gurultuTampon.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   surekli('lowpass', 380, 0.027, 0.12, 0.016); // deniz
-  ruzgarSes = surekli('bandpass', 320, 0.018, 0.07, 0.012); // rüzgâr
+  ruzgarSes = surekli('bandpass', 320, 0.018, 0.07, 0.012, ruzgarK); // rüzgâr
   lapirti();
   kus();
 }
 
 const r = (a, b) => a + Math.random() * (b - a);
 
-function surekli(tip, frekans, guc, lfoHizi, lfoGuc) {
+function surekli(tip, frekans, guc, lfoHizi, lfoGuc, kanal = deniz) {
   const k = ses.createBufferSource(), f = ses.createBiquadFilter(), g = ses.createGain();
   k.buffer = gurultuTampon; k.loop = true;
   f.type = tip; f.frequency.value = frekans;
@@ -46,7 +49,7 @@ function surekli(tip, frekans, guc, lfoHizi, lfoGuc) {
   const lfo = ses.createOscillator(), lg = ses.createGain();
   lfo.frequency.value = lfoHizi; lg.gain.value = lfoGuc;
   lfo.connect(lg).connect(g.gain);
-  k.connect(f).connect(g).connect(deniz);
+  k.connect(f).connect(g).connect(kanal);
   k.start(); lfo.start();
   return g;
 }
@@ -69,7 +72,7 @@ function patla({ frekans, son = frekans, sure, guc, tip = 'bandpass', q = 1, pan
   k.connect(f).connect(g).connect(p).connect(kanal);
   k.start(t, Math.random() * 2, sure + 0.05);
 }
-function nota(frekans, son, sure, guc, tip = 'sine', gecikme = 0, pan = 0) {
+function nota(frekans, son, sure, guc, tip = 'sine', gecikme = 0, pan = 0, kanal = ana) {
   if (ses?.state !== 'running') return;
   const t = ses.currentTime + gecikme;
   const o = ses.createOscillator(), g = ses.createGain(), p = ses.createStereoPanner();
@@ -80,7 +83,7 @@ function nota(frekans, son, sure, guc, tip = 'sine', gecikme = 0, pan = 0) {
   g.gain.exponentialRampToValueAtTime(guc, t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
   p.pan.value = pan;
-  o.connect(g).connect(p).connect(ana);
+  o.connect(g).connect(p).connect(kanal);
   o.start(t); o.stop(t + sure + 0.05);
 }
 
@@ -90,14 +93,14 @@ function lapirti() { // tekneye vuran su
 }
 function kus() { // martı çığlığı
   const pan = r(-1, 1), n = Math.ceil(r(1, 4)), f = r(950, 1350);
-  for (let i = 0; i < n; i++) nota(f * 1.35, f * 0.75, r(0.18, 0.32), 0.016, 'sawtooth', i * 0.36, pan);
+  for (let i = 0; i < n; i++) nota(f * 1.35, f * 0.75, r(0.18, 0.32), 0.016, 'sawtooth', i * 0.36, pan, marti);
   setTimeout(kus, r(4000, 12000));
 }
 
 export function sicrama(guc, pan = 0) {
-  patla({ frekans: 2600, son: 500, sure: 0.35 + guc * 0.5, guc: 0.12 + guc * 0.3, q: 0.6, pan });
-  patla({ frekans: 500, son: 90, sure: 0.25 + guc * 0.3, guc: guc * 0.45, tip: 'lowpass', pan });
-  for (let i = 0; i < 14 * guc; i++) nota(r(500, 1500), r(900, 2400), 0.05, 0.025, 'sine', r(0.1, 0.7), pan); // damlalar
+  patla({ frekans: 2600, son: 500, sure: 0.35 + guc * 0.5, guc: 0.12 + guc * 0.3, q: 0.6, pan, kanal: su });
+  patla({ frekans: 500, son: 90, sure: 0.25 + guc * 0.3, guc: guc * 0.45, tip: 'lowpass', pan, kanal: su });
+  for (let i = 0; i < 14 * guc; i++) nota(r(500, 1500), r(900, 2400), 0.05, 0.025, 'sine', r(0.1, 0.7), pan, su); // damlalar
 }
 export const savurma = (guc) => {
   patla({ frekans: 500, son: 2600, sure: 0.35, guc: 0.2 + guc * 0.3, q: 3, atak: 0.12 });
@@ -159,7 +162,7 @@ export function motor(guc) {
   if (!motorSes) {
     const kaynak = ses.createOscillator(), suzgec = ses.createBiquadFilter(), kazanc = ses.createGain();
     kaynak.type = 'sawtooth'; suzgec.type = 'lowpass'; suzgec.frequency.value = 260; kazanc.gain.value = 0;
-    kaynak.connect(suzgec).connect(kazanc).connect(ana);
+    kaynak.connect(suzgec).connect(kazanc).connect(motorK);
     kaynak.start();
     motorSes = { kaynak, kazanc };
   }

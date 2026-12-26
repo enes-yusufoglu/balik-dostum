@@ -6,7 +6,7 @@ let sira = 0, tus = null, hedef = null, bekle = 0, sonPencere = null, odakli = n
 
 const stil = document.createElement('style');
 stil.textContent = `.kolodak{outline:3px solid #fff !important;outline-offset:2px;box-shadow:0 0 14px #ffd166}
-#kolTus{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);z-index:30;background:#0b2233;padding:12px;border-radius:14px;display:grid;gap:6px;box-shadow:0 8px 30px #000a;font:600 18px system-ui;color:#eef6fa}
+#kolTus{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);z-index:40;background:#0b2233;padding:12px;border-radius:14px;display:grid;gap:6px;box-shadow:0 8px 30px #000a;font:600 18px system-ui;color:#eef6fa}
 #kolTus b{grid-column:1/-1;text-align:center;letter-spacing:3px;min-height:24px}
 #kolTus button{font:inherit;padding:9px 0;width:46px;border:0;border-radius:8px;background:#2a4a5e;color:#eef6fa}
 #kolTus button.genis{width:auto;grid-column:span 3;background:#ffd166;color:#10222c}`;
@@ -17,19 +17,19 @@ function pencere() {
   if (tus) return tus;
   const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
   if (gorunur(ayar)) return ayar;
-  if (gorunur(document.getElementById('menu'))) return null; // menüyü oyun.js yönetir (giriş ekranından açılan Ayarlar)
+  if (gorunur(document.getElementById('menu')) || gorunur(document.getElementById('ayarlar'))) return null; // menüyü oyun.js yönetir (giriş ekranından açılan Ayarlar)
   return gorunur(oda) ? oda : null;
 }
 export const arayuzAcik = () => !!pencere();
 
 function klavyeKapat() { tus?.remove(); tus = null; sira = 0; }
-function klavyeAc(kutu) {
+export function klavyeAc(kutu) {
   hedef = kutu;
   const sayi = kutu.inputMode === 'numeric', tuslar = sayi ? RAKAM : HARF, sutun = sayi ? 5 : 8;
   tus = document.createElement('div'); tus.id = 'kolTus';
   tus.style.gridTemplateColumns = `repeat(${sutun}, 46px)`; tus.dataset.sutun = sutun;
   const yazi = document.createElement('b'); yazi.textContent = kutu.value;
-  const yaz = (v) => { kutu.value = v.slice(0, kutu.maxLength > 0 ? kutu.maxLength : 40); yazi.textContent = kutu.value; };
+  const yaz = (v) => { kutu.value = v.slice(0, kutu.maxLength > 0 ? kutu.maxLength : 40); yazi.textContent = kutu.value; kutu.dispatchEvent(new Event('input', { bubbles: true })); };
   const dugme = (ad, is, sinif = '') => { const b = document.createElement('button'); b.textContent = ad; b.className = sinif; b.onclick = is; return b; };
   tus.append(yazi, ...tuslar.map((h) => dugme(h, () => yaz(kutu.value + (kutu.value && !sayi ? h.toLocaleLowerCase('tr') : h)))),
     dugme('⌫ Sil (▢)', () => yaz(kutu.value.slice(0, -1)), 'genis'), dugme('Tamam (○)', klavyeKapat, 'genis'));

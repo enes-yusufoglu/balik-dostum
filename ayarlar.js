@@ -1,0 +1,205 @@
+// Ayarlar penceresi: solda bölümler, sağda satırlar. Fare, parmak, klavye ve kolla aynı çalışır.
+// Hiçbir ayar odadaki başkalarını etkilemez; hepsi bu cihazda saklanır.
+import { ayar, sakla } from './ayar.js';
+import { SURUM } from './surum.js';
+
+const yuzde = (v) => '%' + Math.round(v * 100);
+const kirp = (v, a, b) => Math.max(a, Math.min(b, v));
+const VAR = { 0: 'Kapalı', 1: 'Açık' };
+
+export function ayarlarKur(o) {
+  const { grafik, SEVIYELER, S, titret } = o;
+  const oda = () => o.oda(), konus = () => oda().konus, mik = () => konus().mik;
+  // --- satır türleri ---
+  const kay = (ad, k, enaz, encok, adim, vars, not, { goster = yuzde, sonra = () => {}, ne = ayar } = {}) => ({ ad, tur: 'kay', enaz, encok, adim, vars, not, goster, al: () => ne[k] ?? vars, ver: (v) => { ne[k] = v; sakla(); sonra(v); } });
+  const sec = (ad, liste, al, ver, vars, not) => ({ ad, tur: 'sec', liste, al, ver, vars, not }); // liste: [[değer, ad], …]
+  const acik = (ad, k, vars, not, sonra = () => {}) => sec(ad, [[1, 'Açık'], [0, 'Kapalı']], () => ayar[k] ?? vars, (v) => { ayar[k] = v; sakla(); sonra(v); }, vars, not);
+  const is = (ad, yazi, yap, not) => ({ ad, tur: 'is', yazi, yap, not });
+  const ses = (ad, k, not, sonra) => kay(ad, k, 0, 1.5, 0.05, 1, not, { sonra: () => { konus().duzeyler(); sonra?.(); } });
+  const ozel = (ad, k, liste, not) => sec(ad, liste, () => grafik.d[k], (v) => { grafik.ozel[k] = v; grafik.sakla(); o.grafikUygula(grafik.seviye); }, undefined, not);
+
+  const BOLUM = {
+    'Görüntü': () => [
+      sec('Grafik kalitesi', SEVIYELER.slice(1).map((s, i) => [i + 1, s.ad]), () => (grafik.ozelMi ? 0 : grafik.seviye), (n) => o.kaliteSec(n), 2,
+        `${grafik.ozelMi ? `Özel (temel: ${SEVIYELER[grafik.seviye].ad}). ` : ''}Seçince aşağıdaki ayrıntılar o seviyeye döner. Kol, misina ve balık her seviyede aynıdır. Ekran kartın: ${grafik.gpu || 'bilinmiyor'}.`),
+      is('Bana uygun olanı bul', () => (o.olcuyor() ? 'Ölçülüyor…' : 'Ölç'), () => o.grafikOlc().then(ciz), 'Birkaç saniye ölçer, bu bilgisayarın rahat kaldırdığı kaliteyi seçer. Başka ağır program açıksa düşük bulur.'),
+      { ...sec('Çözünürlük', o.cozListe().map((c) => [c, !c ? 'Kaliteye göre' : c === 9999 ? 'Tam' : c + 'p']), () => grafik.coz, (c) => { grafik.coz = c; grafik.sakla(); o.boyutla(); }, 0), notAl: () => `Şu an ${o.boyut()}. Yükseldikçe görüntü keskinleşir, ekran kartı daha çok yorulur.` },
+      acik('Kasınca çözünürlüğü düşür', 'otoCoz', 1, 'Oyun takılınca görüntü geçici olarak biraz yumuşar, düzelince geri gelir.', () => { grafik.kis = 1; o.boyutla(); }),
+      ozel('Kare sınırı', 'sinir', [[30, '30'], [45, '45'], [60, '60'], [0, 'Yok']], 'Saniyede en çok kaç görüntü çizilsin. Düşük sınır bilgisayarı serinletir, kolun hissi değişmez.'),
+      sec('Kare sayısını göster', [[1, 'Açık'], [0, 'Kapalı']], () => (grafik.kare ? 1 : 0), (v) => { grafik.kare = !!v; grafik.sakla(); document.getElementById('kareSay').hidden = true; }, 0),
+      kay('Parlaklık', 'parlaklik', 0.6, 1.5, 0.05, 1, 'Ekran karanlık ya da çok parlak geliyorsa.', { sonra: o.isikVer }),
+      kay('Görüş açısı', 'gorus', 55, 90, 1, 68, 'Büyüdükçe çevreyi daha çok görürsün, kamış küçülür.', { goster: (v) => v + '°', sonra: o.boyutla }),
+      kay('Dalga sallantısı', 'sallanti', 0, 1.5, 0.1, 1, 'Miden bulanırsa azalt.'),
+      ozel('Gölge', 'golge', [[0, 'Yok'], [768, 'Düşük'], [1024, 'Orta'], [1536, 'Yüksek']]),
+      ozel('Su yansıması', 'yansima', [[0, 'Yok'], [128, 'Düşük'], [256, 'Orta'], [512, 'Yüksek']]),
+      ozel('Ada ayrıntısı', 'ada', [[0.35, 'Az'], [0.5, 'Orta'], [0.75, 'İyi'], [1, 'Tam']]),
+      ozel('İnsan ayrıntısı', 'hafifInsan', [[true, 'Hafif'], [false, 'Ayrıntılı']], 'Oda kalabalıksa hafif seç.'),
+      ozel('Yüzey parlaklığı', 'sadeMalzeme', [[true, 'Sade'], [false, 'Gerçekçi']]),
+      ozel('Martı', 'marti', [[0, 'Yok'], [3, 'Az'], [5, '5'], [8, '8'], [11, 'Çok']]),
+      ozel('Su zerreleri', 'zerre', [[0, 'Yok'], [80, 'Az'], [160, 'Orta'], [260, 'Çok']]),
+      { ...kay('Misina kalınlığı', 'ipKalin', 0.8, 2, 0.05, 1, 'Misinayı seçemiyorsan artır. Yalnız görüntüdür.', { ne: grafik.ozel }), al: () => grafik.d.ipKalin, ver: (v) => { grafik.ozel.ipKalin = v; grafik.yenile(); grafik.sakla(); }, vars: undefined },
+    ],
+    Ses: () => [
+      sec('Ses', [[1, 'Açık'], [0, 'Kapalı']], () => (ayar.sesAcik === 0 ? 0 : 1), (v) => { if ((ayar.sesAcik === 0 ? 0 : 1) !== v) konus().sesDegistir(); }, 1, 'Bütün sesler. Mikrofonunu etkilemez. Kısayol: L.'),
+      ses('Genel ses', 'sesGenel'),
+      ses('Arkadaşların sesi', 'sesKonusma', 'Kişi kişi ayarı Oda bölümünde.'),
+      ses('Olta ve makara', 'sesOyun', 'Makara, kalama, zil, savurma.', () => S.makara?.()),
+      ses('Balık ve su sıçraması', 'sesSu', '', () => S.sicrama(0.25)),
+      ses('Dalga', 'sesDeniz', 'Dalga ve tekneye vuran su.'),
+      ses('Rüzgâr', 'sesRuzgar'),
+      ses('Martı', 'sesMarti'),
+      ses('Motor', 'sesMotor'),
+      kay('Konuşunca oyunu kıs', 'sesKisma', 0, 1, 0.05, 0.7, 'Biri konuşurken deniz ve oyun sesi ne kadar çekilsin.', { sonra: () => konus().duzeyler() }),
+    ],
+    Mikrofon: () => [
+      sec('Mikrofon', [[1, 'Açık'], [0, 'Kapalı']], () => (mik().istek ? 1 : 0), (v) => mik().sec(v === 1), 1, 'Tekneye binince açılır. Kısayol: M, kolda mikrofon tuşu.'),
+      sec('Konuşma şekli', [[0, 'Sürekli açık'], [1, 'Bas konuş']], () => ayar.basKonus ?? 0, (v) => { ayar.basKonus = v; sakla(); mik().ayarla(); konus().yaz(); }, 0, 'Bas konuşta C tuşunu, kolun mikrofon tuşunu ya da ekrandaki Bas konuş düğmesini basılı tutarken ses gider.'),
+      { ad: 'Mikrofon düzeyi', tur: 'cubuk', al: () => mik().ham, not: 'Konuşurken yeşile çıkmalı. Hep kırmızıdaysa kazancı düşür.' },
+      sec('Kendini dinle', [[1, 'Açık'], [0, 'Kapalı']], () => (mik().sinama === 'dinle' ? 1 : 0), (v) => mik().sina(v ? 'dinle' : olcMu()), 0, 'Sesin 0,2 saniye sonra sana geri gelir. Kulaklıkla dene, hoparlörde çınlar. Pencere kapanınca kapanır.'),
+      sec('Mikrofon cihazı', null, () => mik().cihazAd, (y) => mik().cihazSec(y), undefined, 'Yanlış mikrofon seçiliyse buradan değiştir.'),
+      kay('Mikrofon kazancı', 'mikGuc', 0, 2, 0.1, 1, 'Arkadaşların seni az duyuyorsa artır.', { sonra: () => mik().ayarla() }),
+      kay('Gürültü kapısı', 'mikKapi', 0, 1, 0.05, 0.5, 'Konuşmadığın anlarda sesi kısar. Sözlerinin başı yutuluyorsa düşür, klavye sesi gidiyorsa artır.', { sonra: () => mik().ayarla() }),
+      acik('Gürültü azaltma', 'mikGurultu', 1, 'Vantilatör, uğultu gibi sürekli sesleri siler.', () => mik().yenidenAl()),
+      acik('Yankı engelleme', 'mikYanki', 1, 'Hoparlör kullanıyorsan açık kalsın.', () => mik().yenidenAl()),
+      acik('Otomatik ses seviyesi', 'mikOto', 1, 'Alçak ve yüksek konuşmayı dengeler.', () => mik().yenidenAl()),
+    ],
+    'Kol ve kontrol': () => [
+      is('Kol ayarı', () => 'Başlat', o.kolAyari, 'Kolun yönlerini ve atış gücünü senin hareketinden ölçer.'),
+      kay('Tetik sertliği', 'tetik', 0, 1.4, 0.05, 1, 'Buradayken R2 ile deneyebilirsin.'),
+      kay('Titreşim gücü', 'titresim', 0, 1.8, 0.05, 1, '', { sonra: () => titret([0.7, 0.7, 0.2]) }),
+      sec('Boşluk hassasiyeti', [[0, 'Az'], [1, 'Orta'], [2, 'Çok']], () => ayar.boslukHassas ?? 1, (v) => { ayar.boslukHassas = v; sakla(); }, 1, 'Misina boşluğunun vuruşu ne kadar zayıflattığı.'),
+      kay('Kamış hassasiyeti', 'hassas', 0.5, 2, 0.05, 1, 'Kolu ne kadar oynatınca kamış ne kadar gitsin.'),
+      kay('Çubukla bakış hızı', 'bakHiz', 0.4, 2, 0.1, 1),
+      kay('Jiroskopla bakış', 'jiroGuc', 0, 2, 0.1, 1, 'Kolu sağa sola çevirince görüşün dönmesi. 0: kapalı.'),
+      sec('Sağ-sol yönü', [[1, 'Düz'], [-1, 'Ters']], () => ayar.gyIsaret, (v) => { ayar.gyIsaret = v; sakla(); }, 1, 'Kolu çevirince görüş ters dönüyorsa değiştir.'),
+      sec('Yukarı-aşağı bakış', [[0, 'Düz'], [1, 'Ters']], () => ayar.bakTers ?? 0, (v) => { ayar.bakTers = v; sakla(); }, 0),
+      kay('Fare hızı', 'fareHiz', 0.3, 2.5, 0.1, 1),
+      kay('Telefon tuşlarının boyu', 'tusBoy', 0.7, 1.4, 0.05, 1, '', { sonra: gorunum }),
+    ],
+    Oyun: () => [
+      sec('Balık bulucu', [[1, 'Balıkları göster'], [2, 'Gerçek yankı']], () => (ayar.bulucu === 2 ? 2 : 1), (v) => { ayar.bulucu = v; sakla(); }, 1, 'Balıkları göster: şekilleriyle görünür. Gerçek yankı: gerçek cihaz gibi kayıt akar.'),
+      kay('Bulucu boyu', 'bulucuBoy', 0.6, 1.5, 0.05, 1, '', { sonra: gorunum }),
+      kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
+      sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 1, 'Klavyeyle oynarken köşede duran liste. Kısayol: H.'),
+      acik('Kaptanın sözleri', 'kaptan', 1, 'Yemleme ve mera hakkında verdiği ipuçları.'),
+      is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca ekranda kutu belirir. Sen güncelleyene kadar şu anki oyunla devam edersin.'),
+    ],
+    Oda: () => [
+      { ad: 'Adın', tur: 'yazi', al: () => oda().ad, ver: (v) => oda().adYaz(v) },
+      ...oda().kisiler.filter((k) => k.id !== oda().kimlik).map((k) => ({ ad: `${k.ad} · sesi`, tur: 'kay', enaz: 0, encok: 2, adim: 0.1, vars: 1, goster: (v) => (v ? yuzde(v) : 'Susturuldu'), al: () => ayar.kisiSes?.[k.id] ?? 1, ver: (v) => { ayar.kisiSes = { ...ayar.kisiSes, [k.id]: v }; sakla(); }, not: 'Yalnız sende değişir.' })),
+      is(oda().acik ? `Teknedesin · ${oda().kisiler.length} kişi` : `Teknede ${oda().kisiler.length} kişi var`, () => (oda().acik ? 'Tekneden in' : 'Tekneye bin'), () => { if (oda().acik) oda().in(); else { ac(false); oda().bin(); } }, 'Tekne hep açık: istediğin zaman biner, istediğin zaman inersin.'),
+    ],
+  };
+  const ADLAR = Object.keys(BOLUM);
+  let bolum = ADLAR[0], sira = 0, satirlar = [], acikMi = false, tutma = 0, sonTut = 0, bakti = '';
+
+  // --- pencere ---
+  const stil = document.createElement('style');
+  stil.textContent = `
+#ayarlar{color-scheme:dark;position:fixed;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;background:rgba(4,16,26,.6);color:#eef6fa;font:14.5px system-ui;text-shadow:none}
+#ayarlar[hidden]{display:none}
+#ayarlar .pen{display:grid;grid-template:auto 1fr auto auto/176px 1fr;width:min(880px,95vw);height:min(640px,94vh);background:#0b2434;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px #000a}
+#ayarlar header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid #ffffff18}
+#ayarlar header b{font-size:19px}
+#ayarlar button{font:600 13.5px system-ui;border:0;border-radius:9px;padding:8px 12px;background:#24465a;color:#eef6fa;cursor:pointer}
+#ayarlar nav{grid-row:2/5;display:flex;flex-direction:column;gap:5px;padding:12px 10px;background:#00000026;overflow:auto}
+#ayarlar nav button{text-align:left;background:none;padding:11px 13px}
+#ayarlar nav button.on{background:#ffd166;color:#10222c}
+#ayarlar .liste{overflow:auto;padding:10px 14px}
+#ayarlar .sat{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;min-height:44px;padding:5px 10px;border-radius:10px;border:2px solid transparent}
+#ayarlar .sat.on{background:#ffffff12;border-color:#ffd166}
+#ayarlar .deg{display:flex;align-items:center;gap:10px;justify-content:flex-end;min-width:0}
+#ayarlar input[type=range]{flex:1;min-width:0;accent-color:#ffd166;height:26px}
+#ayarlar input[type=text]{flex:1;min-width:0;font:inherit;padding:8px 10px;border:0;border-radius:8px}
+#ayarlar output{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+#ayarlar .grup{display:flex;flex:1;gap:4px;min-width:0}
+#ayarlar .grup button{flex:1;padding:8px 4px;min-width:0;font-size:12.5px;background:#ffffff1c}
+#ayarlar .grup button.on{background:#ffd166;color:#10222c}
+#ayarlar .cub{flex:1;height:14px;border-radius:7px;background:#ffffff1c;overflow:hidden}
+#ayarlar .cub i{display:block;height:100%;width:0;background:#59d98e}
+#ayarlar .not{padding:9px 18px;min-height:38px;font-size:13px;line-height:1.4;color:#cfe6ee;background:#ffd16612}
+#ayarlar footer{display:flex;gap:8px;justify-content:flex-end;padding:11px 16px}
+#ayarlar footer .kapat{background:#ffd166;color:#10222c}
+#ayarlar .ipucu{margin-right:auto;align-self:center;font-size:12px;opacity:.65}
+@media (max-width:640px){#ayarlar .pen{grid-template:auto auto 1fr auto auto/1fr;height:94vh}#ayarlar nav{grid-row:2;flex-direction:row;padding:7px;overflow-x:auto}#ayarlar nav button{white-space:nowrap;padding:8px 11px}#ayarlar .liste{padding:6px}#ayarlar .sat{grid-template-columns:1fr;gap:4px;padding:7px 9px}#ayarlar .ipucu{display:none}#ayarlar header{padding:9px 14px}}
+@media (max-height:480px){#ayarlar .pen{height:97vh}#ayarlar header{padding:6px 14px}#ayarlar footer{padding:6px 12px}#ayarlar .not{min-height:20px;padding:5px 14px;font-size:12px}#ayarlar nav button{padding:7px 11px}}
+`;
+  document.head.append(stil);
+  const gor = document.createElement('style'); document.head.append(gor);
+  // bulucu, yazı ve telefon tuşu boyları
+  function gorunum() {
+    const b = ayar.bulucuBoy ?? 1, y = ayar.yaziBoy ?? 1, t = ayar.tusBoy ?? 1;
+    document.body.style.setProperty('--tusBoy', t);
+    gor.textContent = (b !== 1 ? `#bulucu{zoom:${b}}` : '') + (y !== 1 ? `#orta,#bildirim,#skor,#takim,#etiket,#odaListe,#tuslar,#yemPanel{zoom:${y}}` : '');
+  }
+  gorunum();
+  const el = (e, oz = {}, ...c) => { const n = Object.assign(document.createElement(e), oz); n.append(...c); return n; };
+  const kok = el('div', { id: 'ayarlar', hidden: true }), nav = el('nav'), liste = el('div', { className: 'liste' }), not = el('div', { className: 'not' });
+  const kapat = el('button', { className: 'kapat', textContent: 'Kapat (○ / Esc)', onclick: () => ac(false) });
+  const sifir = el('button', { textContent: 'Varsayılana dön', onclick: () => { for (const s of BOLUM[bolum]()) if (s.vars !== undefined && s.al() !== s.vars) s.ver(s.vars); if (bolum === 'Görüntü') o.kaliteSec(2); ciz(); } });
+  kok.append(el('div', { className: 'pen' }, el('header', {}, el('b', { textContent: 'Ayarlar' })), nav, liste, not, el('footer', {}, el('span', { className: 'ipucu', textContent: 'L1 R1 / Q E: bölüm · yön tuşları: gez, değiştir' }), sifir, kapat)));
+  document.body.append(kok);
+  for (const olay of ['keydown', 'keyup']) kok.addEventListener(olay, (e) => { if (e.target.type === 'text') e.stopPropagation(); });
+
+  const notYaz = () => { const s = satirlar[sira]; not.textContent = s?.notAl?.() || s?.not || 'Ayarlar yalnız bu cihazda saklanır, odadaki arkadaşlarını etkilemez.'; };
+  const isaret = (i, kaydir) => { sira = i; [...liste.children].forEach((n, k) => n.classList.toggle('on', k === i)); if (kaydir) liste.children[i]?.scrollIntoView({ block: 'nearest' }); notYaz(); };
+  const yuvarla = (s, v) => kirp(Math.round(v / s.adim) * s.adim, s.enaz, s.encok);
+  const ver = (s, v) => { s.ver(Math.round(v * 1000) / 1000); };
+  function degistir(i, y) { // bir adım sağa/sola
+    const s = satirlar[i]; if (!s) return;
+    if (s.tur === 'kay') { ver(s, yuvarla(s, s.al() + y * s.adim)); tazele(i); return; }
+    if (s.tur === 'sec') {
+      if (!s.liste) s.ver(y);
+      else { const n = s.liste.findIndex(([v]) => v === s.al()), m = n < 0 ? (s.ad === 'Grafik kalitesi' ? grafik.seviye - 1 : 0) : kirp(n + y, 0, s.liste.length - 1); if (m !== n) s.ver(s.liste[m][0]); }
+      S.secim(); ciz();
+    }
+  }
+  // kaydırırken satırı baştan kurmaz
+  function tazele(i) { const s = satirlar[i], n = liste.children[i]; if (!n || s.tur !== 'kay') return; const v = s.al(); n.querySelector('input').value = v; n.querySelector('output').textContent = s.goster(v); }
+  function kontrol(s, i) {
+    if (s.tur === 'kay') {
+      const v = s.al(), cikti = el('output', { textContent: s.goster(v) });
+      const r = el('input', { type: 'range', min: s.enaz, max: s.encok, step: s.adim, value: v, tabIndex: -1, oninput: () => { ver(s, +r.value); cikti.textContent = s.goster(+r.value); }, onpointerup: () => r.blur() });
+      return [r, cikti];
+    }
+    if (s.tur === 'sec' && s.liste) return [el('div', { className: 'grup' }, ...s.liste.map(([v, ad]) => el('button', { textContent: ad, tabIndex: -1, className: v === s.al() ? 'on' : '', onclick: () => { s.ver(v); S.secim(); sira = i; ciz(); } })))];
+    if (s.tur === 'sec') return [el('button', { textContent: '‹', onclick: () => { sira = i; degistir(i, -1); } }), el('span', { textContent: s.al(), style: 'flex:1;text-align:center' }), el('button', { textContent: '›', onclick: () => { sira = i; degistir(i, 1); } })];
+    if (s.tur === 'is') return [el('button', { textContent: s.yazi(), tabIndex: -1, onclick: () => { sira = i; s.yap(); if (acikMi) ciz(); } })];
+    if (s.tur === 'yazi') { const k = el('input', { type: 'text', maxLength: 12, value: s.al(), oninput: () => s.ver(k.value), onkeydown: (e) => { if (['Enter', 'Escape'].includes(e.key)) k.blur(); } }); return [k]; }
+    return [el('div', { className: 'cub' }, el('i'))];
+  }
+  function ciz() {
+    if (!acikMi || document.activeElement?.type === 'text' && kok.contains(document.activeElement)) return;
+    const y = liste.scrollTop;
+    nav.replaceChildren(...ADLAR.map((a) => el('button', { textContent: a, tabIndex: -1, className: a === bolum ? 'on' : '', onclick: () => gec(a) })));
+    satirlar = BOLUM[bolum](); sira = kirp(sira, 0, satirlar.length - 1);
+    liste.replaceChildren(...satirlar.map((s, i) => el('div', { className: 'sat' + (i === sira ? ' on' : ''), onpointerdown: () => isaret(i), onpointerenter: (e) => { if (e.pointerType === 'mouse' && !e.buttons) isaret(i); } }, el('span', { textContent: s.ad }), el('div', { className: 'deg' }, ...kontrol(s, i)))));
+    liste.scrollTop = y; notYaz();
+  }
+  const olcMu = () => (acikMi && bolum === 'Mikrofon' && mik().istek && mik().izin === 'granted' ? 'ses' : false);
+  function gec(a) { bolum = a; sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
+  function ac(v) {
+    if (v === acikMi) return;
+    acikMi = v; kok.hidden = !v;
+    if (v) { document.exitPointerLock?.(); gec(bolum); } else { document.activeElement?.blur(); mik().sina(false); o.kapandi(); }
+  }
+  // kol ve klavye; g: oyun.js girdisi
+  function gir(g, dt, klavye, yatayTut) {
+    if (document.activeElement?.type === 'text' && kok.contains(document.activeElement)) return;
+    const s = satirlar[sira], c = liste.querySelector('.cub i');
+    if (c) { const v = s ? mik().ham : 0; c.style.width = v * 100 + '%'; c.style.background = v > 0.85 ? '#e5533d' : '#59d98e'; }
+    const kayma = (g.r1 || klavye.has('bas:KeyE') ? 1 : 0) - (g.demir || klavye.has('bas:KeyQ') ? 1 : 0);
+    if (kayma) { gec(ADLAR[(ADLAR.indexOf(bolum) + kayma + ADLAR.length) % ADLAR.length]); S.secim(); return; }
+    if (g.ust) isaret((sira - Math.sign(g.ust) + satirlar.length) % satirlar.length, true);
+    if (g.yan) degistir(sira, Math.sign(g.yan));
+    // basılı tutunca kaydırma hızlanır
+    if (yatayTut && s?.tur === 'kay') { tutma += dt; if (tutma > 0.4 && (sonTut -= dt) < 0) { sonTut = 0.06; degistir(sira, yatayTut); } } else tutma = 0;
+    if (g.onay && s) {
+      if (s.tur === 'is') { s.yap(); if (acikMi) ciz(); }
+      else if (s.tur === 'yazi') { const k = liste.children[sira].querySelector('input'); if (klavye.has('bas:Enter')) k.focus(); else o.klavyeAc(k); }
+      else if (s.tur === 'sec' && s.liste) { const n = s.liste.findIndex(([v]) => v === s.al()); s.ver(s.liste[(n + 1) % s.liste.length][0]); S.secim(); ciz(); }
+      else if (s.tur === 'kay') { if (s.vars !== undefined) { ver(s, s.vars); tazele(sira); } }
+    } else if (g.dumen || g.menu || klavye.has('bas:Escape')) ac(false);
+  }
+  return { ac, gir, ciz, get acik() { return acikMi; }, get bolum() { return bolum; }, gec };
+}

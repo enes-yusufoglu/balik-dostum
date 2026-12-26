@@ -1,112 +1,46 @@
-// Oda ağı: mesajlar herkese açık bir MQTT aktarma sunucusundan (wss) geçer, her internette çalışır.
-// PeerJS'in kullandığımız kadarıyla aynı arayüz: new Peer(id), on, connect, send, destroy.
+// Oda ağı: tek sabit oda, herkes eşit. Mesajlar herkese açık iki MQTT aktarma sunucusundan (wss) geçer;
+// biri düşse öbürü yeter. Odanın kaydı sunucuda durur, kimsenin bilgisayarına bağlı değildir.
 const SUNUCULAR = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
-const KOK = 'egebalik6/';
-const rastgele = () => Math.random().toString(36).slice(2, 10);
 
-export function peerKur(mqtt) {
-  const olaylar = () => {
-    const d = {};
-    return { on: (ad, is) => (d[ad] ??= []).push(is), yay: (ad, v) => d[ad]?.forEach((is) => is(v)) };
-  };
-  const ac = (url, will) => new Promise((ok, hata) => {
-    const c = mqtt.connect(url, { connectTimeout: 7000, keepalive: 30, reconnectPeriod: 2000, will });
-    const vazgec = setTimeout(() => { c.end(true); hata(new Error('zaman')); }, 8000);
-    c.once('connect', () => { clearTimeout(vazgec); ok(c); });
-  });
-  // konudaki kalıcı "oda açık" kaydını oku
-  const kayit = (c, konu, sure) => new Promise((ok) => {
-    const al = (k, m) => { if (k === konu && m.length) bitir(String(m)); };
-    const bitir = (v) => { clearTimeout(t); c.removeListener('message', al); ok(v); };
-    const t = setTimeout(() => bitir(null), sure);
-    c.on('message', al);
-    c.subscribe(konu);
-  });
-  const yaz = (c, konu, v) => c.publish(konu, JSON.stringify(v));
+export function agKur({ kok, id, geldi, durum }) {
+  const hatlar = SUNUCULAR.map((url, no) => ({ url, no, c: null, bagli: false }));
+  let kapali = false, konular = [];
+  const yaz = (h, konu, v, kalici) => { if (h.bagli) h.c.publish(kok + konu, v == null ? '' : JSON.stringify(v), { retain: !!kalici }); };
 
-  return class Peer {
-    constructor(id) {
-      Object.assign(this, olaylar(), { id, hatlar: new Map(), destroyed: false, disconnected: false });
-      (id ? this.kurucu() : this.misafir()).catch(() => this.yay('error', { type: 'ag' }));
-    }
-
-    async kurucu() {
-      const kok = KOK + this.id, varlik = kok + '/acik';
-      let jeton = sessionStorage.getItem('balik-jeton');
-      if (!jeton) sessionStorage.setItem('balik-jeton', jeton = rastgele());
-      for (const url of SUNUCULAR) {
-        try { this.c = await ac(url, { topic: varlik, payload: '', retain: true, qos: 0 }); break; } catch { /* sıradaki */ }
-      }
-      if (!this.c) throw new Error('sunucu yok');
-      if (this.destroyed) return this.c.end(true);
-      const eski = await kayit(this.c, varlik, 1200);
-      if (eski && eski !== jeton) { this.c.end(true); return this.yay('error', { type: 'unavailable-id' }); }
-      const duyur = () => this.c.publish(varlik, jeton, { retain: true });
-      this.kapanis = () => this.c.publish(varlik, '', { retain: true });
-      this.c.on('message', (konu, m) => {
-        if (!konu.startsWith(kok + '/k/') || !m.length) return;
-        const kim = konu.slice(kok.length + 3);
-        let v;
-        try { v = JSON.parse(m); } catch { return; }
-        let h = this.hatlar.get(kim);
-        if (v.k === 'baglan') {
-          if (!h) { h = this.hat(kim, kok + '/m/' + kim); this.yay('connection', h); }
-          return yaz(this.c, h.hedef, { k: 'acik' });
-        }
-        if (!h) return;
-        if (v.k === 'kapa') { this.hatlar.delete(kim); h.yay('close'); } else h.yay('data', v.d);
+  async function baslat() {
+    const yol = 'npm/mqtt@5.10.1/dist/mqtt.esm.js';
+    const mqtt = (await import('https://cdn.jsdelivr.net/' + yol).catch(() => import('https://unpkg.com/' + yol.slice(4)))).default;
+    for (const h of hatlar) {
+      if (kapali) return;
+      const c = h.c = mqtt.connect(h.url, {
+        connectTimeout: 7000, keepalive: 15, reconnectPeriod: 2000, queueQoSZero: false,
+        will: { topic: kok + 'u/' + id, payload: '', retain: true, qos: 0 }, // sekme aniden kapanırsa kaydı sunucu siler
       });
-      this.c.on('connect', duyur);
-      this.c.subscribe(kok + '/k/+', () => { duyur(); this.yay('open'); });
+      const kes = () => { if (h.bagli) { h.bagli = false; durum(h.no, false); } };
+      c.on('connect', () => { h.bagli = true; if (konular.length) c.subscribe(konular.map((k) => kok + k)); durum(h.no, true); });
+      c.on('close', kes); c.on('offline', kes); c.on('error', () => {});
+      c.on('message', (konu, m, paket) => {
+        let v = null;
+        if (m.length) try { v = JSON.parse(m); } catch { return; }
+        geldi(konu.slice(kok.length), v, h.no, !!paket.retain);
+      });
     }
-
-    async misafir() { await 0; this.yay('open'); } // dinleyiciler kurulsun diye bir tur bekle
-
-    hat(kim, hedef) {
-      const h = Object.assign(olaylar(), { hedef });
-      h.send = (d) => this.c && yaz(this.c, h.hedef, { d });
-      h.close = () => { if (this.hatlar.delete(kim)) { yaz(this.c, h.hedef, { k: 'kapa' }); h.yay('close'); } };
-      this.hatlar.set(kim, h);
-      return h;
-    }
-
-    // misafir: odayı açan sunucuyu bul, yöneticiyle el sıkış
-    connect(hostId) {
-      const kok = KOK + hostId, ben = rastgele(), h = this.hat(ben, kok + '/k/' + ben);
-      (async () => {
-        let ulasti = false;
-        for (const url of SUNUCULAR) {
-          let c;
-          try { c = await ac(url); } catch { continue; }
-          ulasti = true;
-          if (this.destroyed) return c.end(true);
-          if (!(await kayit(c, kok + '/acik', 2500))) { c.end(true); continue; }
-          this.c = c;
-          let acik = false;
-          c.on('message', (konu, m) => {
-            if (konu !== kok + '/m/' + ben) return;
-            let v;
-            try { v = JSON.parse(m); } catch { return; }
-            if (v.k === 'acik') { if (!acik) { acik = true; h.yay('open'); } } else if (v.k === 'kapa') { this.hatlar.delete(ben); h.yay('close'); } else h.yay('data', v.d);
-          });
-          c.subscribe(kok + '/m/' + ben, () => yaz(c, h.hedef, { k: 'baglan' }));
-          return;
-        }
-        this.yay('error', { type: ulasti ? 'peer-unavailable' : 'ag' });
-      })();
-      return h;
-    }
-
-    reconnect() {}
-
-    destroy() {
-      if (this.destroyed) return;
-      this.destroyed = true;
-      if (!this.c) return;
-      for (const h of this.hatlar.values()) yaz(this.c, h.hedef, { k: 'kapa' });
-      this.hatlar.clear();
-      this.kapanis?.();
-      this.c.end();
-    }
+  }
+  const agac = {
+    baslat,
+    abone(yeni) {
+      const ekle = yeni.filter((k) => !konular.includes(k)), cik = konular.filter((k) => !yeni.includes(k));
+      konular = yeni;
+      for (const h of hatlar) if (h.bagli) { if (ekle.length) h.c.subscribe(ekle.map((k) => kok + k)); if (cik.length) h.c.unsubscribe(cik.map((k) => kok + k)); }
+    },
+    kayit: (konu, v, yalniz) => { for (const h of hatlar) if (yalniz == null || h.no === yalniz) yaz(h, konu, v, true); },
+    // uyeHatlari: her üyenin bağlı olduğu sunucular ('0', '1', '01'); hepsine tek sunucu yetiyorsa yalnız o kullanılır
+    gonder(konu, v, uyeHatlari) {
+      const yeten = hatlar.find((h) => h.bagli && uyeHatlari.every((u) => u.includes(h.no)));
+      for (const h of yeten ? [yeten] : hatlar) yaz(h, konu, v);
+    },
+    get bagliHatlar() { return hatlar.filter((h) => h.bagli).map((h) => h.no).join(''); },
+    kapat() { kapali = true; for (const h of hatlar) h.c?.end(); },
   };
+  return agac;
 }

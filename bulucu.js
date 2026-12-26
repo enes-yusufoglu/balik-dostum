@@ -63,8 +63,10 @@ export function bulucuCiz({ t, mera, balik, merkez, yem, yemDerin, tekne, yaw })
     const ox = yanal(yem.x - merkez.x, yem.z - merkez.z);
     if (Math.hypot(yem.x - merkez.x, yem.z - merkez.z) > YARI) continue;
     c.fillStyle = 'rgba(214,176,110,.7)';
-    for (let i = 0; i < 34; i++) {
-      const px = EN / 2 + (ox + Math.sin(i * 7.3) * 1.6) * (EN / 2 / YARI), pd = Math.max(0.2, Math.min(dip, yem.derin + Math.sin(i * 3.1) * 0.8));
+    // inerken tane tane, dibe varınca zeminde yayılmış yığın; yenip eridikçe azalır
+    const tane = Math.min(60, Math.ceil(yem.torba ? 34 : 6 + 16 * yem.kalan)), en = yem.dipte ? 2.4 : 1.6;
+    for (let i = 0; i < tane; i++) {
+      const px = EN / 2 + (ox + Math.sin(i * 7.3) * en) * (EN / 2 / YARI), pd = yem.dipte ? yem.derin - Math.abs(Math.sin(i * 3.1)) * 0.25 : Math.max(0.2, Math.min(dip, yem.derin + Math.sin(i * 3.1) * 0.8));
       c.fillRect(px, y(pd), 2.5, 2.5);
     }
   }

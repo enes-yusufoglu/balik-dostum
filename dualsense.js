@@ -77,6 +77,7 @@ export const kol = {
       asagiTus: [3, 4, 5].includes(b(7) & 0x0f),
       solTus: [5, 6, 7].includes(b(7) & 0x0f),
       options: !!(b(8) & 0x20),
+      create: !!(b(8) & 0x10),
       mik: !!(b(9) & 0x04),
       r1: !!(b(8) & 0x02),
       l1: !!(b(8) & 0x01),

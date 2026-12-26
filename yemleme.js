@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { KOVA, TURLER } from './turler.js';
 import { genislik, kamarada, tekneIci } from './tekne.js';
+import { ayar } from './ayar.js';
 
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 const DOLU = 16;
@@ -81,9 +82,9 @@ export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, 
     S.savurma(0.1 + m / 40); titret([0.25, 0.6, 0.12]);
     const d = dipDerin(x, z), kayma = akisHizi() * 0.7 * d / INER[tur];
     if (ic) bildir('Yem teknenin içine gitti! Halka denize düşünce bırak.', 3.5);
-    else if (tur === 'ekmek') bildir('Ekmek yüzeyde kalır: kefal, melanur, zargana toplar.', 3.5);
+    else if (tur === 'ekmek') bildir('Ekmek bir dakika kadar yüzer, sonra ağır ağır batar: kefal, melanur, zargana toplar.', 3.5);
     else if (kayma > 10) bildir(`Kaptan: ${d.toFixed(0)} metrede bu yem ${kayma.toFixed(0)} m ileriye düşer. Dibi yemlemek için dip torbası indir.`, 5.5);
-    else bildir(`${KOVA[tur].ad} dibe ${Math.round(d / INER[tur])} saniyede iner${kayma > 3 ? `, akıntı ${kayma.toFixed(0)} m sürükler` : ''}.`, 3.5);
+    else bildir(`${bedel < 2 && d / INER[tur] > 60 ? 'Az yem: çoğunu inerken ufaklar yer. ' : ''}${KOVA[tur].ad} dibe ${Math.round(d / INER[tur])} saniyede iner${kayma > 3 ? `, akıntı ${kayma.toFixed(0)} m sürükler` : ''}.`, 3.5);
   }
 
   // ---- kaptan meraya bakar: aşamaları ve yanlış giden şeyi söyler ----
@@ -92,7 +93,7 @@ export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, 
     sus -= dt; if ((kaptanT -= dt) > 0) return; kaptanT = 1;
     const { yer, say } = balik.durum(x, z), top = say[1] + say[2] + say[3] + say[4];
     if (yer !== sonYer) { sonYer = yer; gorulen = yer?.taban ? 2 : 0; }
-    const soyle = (m, bek = 30) => { if (sus > 0 || !bosMu()) return false; bildir('Kaptan: ' + m, 5.5); sus = bek; return true; };
+    const soyle = (m, bek = 30) => { if (sus > 0 || !bosMu() || ayar.kaptan === 0) return false; bildir('Kaptan: ' + m, 5.5); sus = bek; return true; };
     const adlar = (a) => [...new Set(balik.liste.filter((f) => (f.obek?.asama ?? 1) === a && Math.hypot(f.x - x, f.z - z) < 12).map((f) => f.ad))].join(', ');
     if (yer) {
       if (say[4] && gorulen < 4 && yer.puan >= 3) { if (soyle('Bulucuda iri bir iz var, kalamana ve kösteğine bak!')) gorulen = 4; }
@@ -141,7 +142,7 @@ export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, 
   }
   return {
     guncelle, ciz, disaridan, torbalar,
-    get acik() { return acik; }, get hak() { return hak; }, get nisan() { return basim != null && basim > 0.25; }, get torba() { return torba; }, get kucuk() { return kucuk; },
+    get acik() { return acik; }, get hak() { return hak; }, geriYukle(h, k) { hak = Math.max(0, Math.min(DOLU, Math.round(h) || 0)); kucuk = Math.max(0, Math.min(12, Math.round(k) || 0)); }, get nisan() { return basim != null && basim > 0.25; }, get torba() { return torba; }, get kucuk() { return kucuk; },
     ozet: () => `Kova ${hak}/${DOLU}${torba ? ` · torba dipte %${Math.round(torba.kalan / torba.miktar * 100)}` : ''}`,
     ufakEkle() { kucuk = Math.min(12, kucuk + 1); },
     doldur() { hak = DOLU; torbaKaldir(); sonYer = null; gorulen = 0; },
