@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import { KOVA, TURLER } from './turler.js';
 import { genislik, kamarada, tekneIci } from './tekne.js';
 import { ayar } from './ayar.js';
+import { simge } from './simge.js';
 
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 const DOLU = 16;
 const YOL = { avuc: ['Avuçla', 1, 8, 'en çok 8 m'], kepce: ['Kepçeyle', 2, 12, 'en çok 12 m'], torba: ['Dip torbası', 3, 0, 'dibe iner, yem orada dağılır'] };
+const RESIM = { ekmek: 'hamur', avuc: 'kova', torba: 'canta', dogra: 'balik', yika: 'simit' };
 const INER = { hamur: 0.45, yengec: 0.25, karides: 0.12, sardalya: 0.1, ekmek: 0.015 };
 
 export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, bildir, bosMu, S, titret, konum, mera, bakisYonu, dipDerin, akisHizi, dalga, kolay }) {
@@ -69,10 +71,15 @@ export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, 
   }
   function ciz() {
     kutu.hidden = !acik; if (!acik) return;
-    const h = `<b>Kova · ${hak}/${DOLU} avuç</b>` + secenekler().map(([tip, k, ad, not], i) => `<button data-i="${i}" class="${i === imlec ? 'secili' : ''}">${(tip === 'tur' && k === tur) || (tip === 'yol' && k === yol) ? '✓ ' : ''}${ad}<small>${not}</small></button>`).join('');
+    const BASLIK = { tur: 'Kovadaki yem', yol: 'Nasıl atılsın', is: 'Güvertede' }; let son = '';
+    const h = `<div id="kovaBas">Kova <span>${hak}/${DOLU}</span><div class="cubuk"><i style="width:${hak / DOLU * 100}%"></i></div><button data-kapat>Kapat</button></div>` + secenekler().map(([tip, k, ad, not], i) => {
+      const bas = tip === son ? '' : `<h4>${BASLIK[son = tip]}</h4>`, sec = (tip === 'tur' && k === tur) || (tip === 'yol' && k === yol);
+      return `${bas}<button data-i="${i}" class="${tip}${sec ? ' sec' : ''}${i === imlec ? ' secili' : ''}">${simge(RESIM[k] ?? k)}<span>${ad}</span><small>${not}</small></button>`;
+    }).join('');
     if (h !== html) { kutu.innerHTML = html = h; kutu.querySelector('.secili')?.scrollIntoView({ block: 'nearest' }); }
   }
-  kutu.addEventListener('pointerdown', (e) => { const b = e.target.closest('button'); if (b) { e.preventDefault(); e.stopPropagation(); sure = 12; sec(+b.dataset.i); ciz(); } });
+  kutu.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; b.blur(); if (b.dataset.kapat != null) acik = false; else { sure = 12; sec(+b.dataset.i); } ciz(); });
+  kutu.addEventListener('scroll', () => { sure = 12; });
 
   const el = () => { const f = bakisYonu(); return { x: konum.x + f.x * 0.3 - f.z * 0.25, y: 1.25, z: konum.z + f.z * 0.3 + f.x * 0.25 }; };
   const menzil = (t) => 1 + (YOL[yol][2] - 1) * sinirla((t - 0.25) / 1.6, 0, 1);
@@ -125,7 +132,7 @@ export function yemlemeKur({ sahne, dunya, balik, kir, paylas = () => {}, kutu, 
         if (t < 0.25) { acik = true; sure = 12; imlec = secenekler().findIndex(([, k]) => k === tur); S.secim(); }
         else if (yol !== 'torba' && hak) firlat(menzil(t));
       } else if ((basim += dt) >= 0.25) {
-        if (!hak || kamarada(konum.x, konum.z)) { bildir(hak ? 'Kamaradan yem atılmaz, güverteye çık.' : 'Kova boş: △ menüsünden limana dönüp doldur ya da ufak balık doğra.', 4); basim = null; }
+        if (!hak || kamarada(konum.x, konum.z)) { bildir(hak ? 'Kamaradan yem atılmaz, güverteye çık.' : 'Kova boş: takım menüsünden limana dönüp doldur ya da ufak balık doğra.', 4); basim = null; }
         else {
           const m = menzil(basim), f = bakisYonu(), hx = konum.x + f.x * m, hz = konum.z + f.z * m, ic = tekneIci(hx, hz), r = 0.3 + m * 0.075;
           halka.visible = true; halka.position.set(hx, ic ? 0.3 : dalga(hx, hz) + 0.05, hz); halka.scale.setScalar(r);

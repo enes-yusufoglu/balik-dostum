@@ -27,6 +27,11 @@ function resim(id, sicak) {
   return (resimler[anahtar] = hale);
 }
 
+let yzBoy = 1, yzAn = 0;
+// tuval küçük çizilince (telefon) yazılar o oranda büyür
+const yz = (px) => { if (performance.now() - yzAn > 1000) { yzAn = performance.now(); yzBoy = Math.max(0.9, EN / (c.canvas.offsetWidth || EN)); } return Math.round(px * yzBoy); };
+const dar = () => yzBoy > 1.5;
+
 export function bulucuCiz({ t, mera, balik, merkez, yem, yemDerin, tekne, yaw }) {
   const dt = son === null ? 0 : Math.min(0.1, t - son);
   son = t;
@@ -40,12 +45,12 @@ export function bulucuCiz({ t, mera, balik, merkez, yem, yemDerin, tekne, yaw })
   merkez = orta;
   const dip = derinlikAl(mera, ...dunyaya(tekne, merkez.x, merkez.z));
   const enDerin = dip * 1.14;
-  const y = (m) => 22 + (m / enDerin) * (BOY - 36);
+  const tepe = Math.max(22, yz(15)), y = (m) => tepe + (m / enDerin) * (BOY - 14 - tepe);
   const g = c.createLinearGradient(0, 0, 0, BOY);
   g.addColorStop(0, '#0d5a7a'); g.addColorStop(1, '#03131f');
   c.fillStyle = g; c.fillRect(0, 0, EN, BOY);
-  c.strokeStyle = 'rgba(255,255,255,.1)'; c.fillStyle = 'rgba(255,255,255,.55)'; c.font = '10px system-ui';
-  for (let i = 1; i < 4; i++) { const m = dip * i / 4; c.beginPath(); c.moveTo(0, y(m)); c.lineTo(EN, y(m)); c.stroke(); c.fillText(m.toFixed(0) + ' m', 4, y(m) - 2); }
+  c.strokeStyle = 'rgba(255,255,255,.1)'; c.fillStyle = 'rgba(255,255,255,.6)'; c.font = yz(10) + 'px system-ui';
+  for (let i = 1; i < 4; i++) { const m = dip * i / 4; c.beginPath(); c.moveTo(0, y(m)); c.lineTo(EN, y(m)); c.stroke(); if (!dar() || i === 2) c.fillText(m.toFixed(0) + ' m', 4, y(m) - 2); }
 
   const yer = noktaBul(mera, ...dunyaya(tekne, merkez.x, merkez.z));
   const tur = yer?.dip ?? 'kum';
@@ -102,10 +107,10 @@ export function bulucuCiz({ t, mera, balik, merkez, yem, yemDerin, tekne, yaw })
     c.beginPath(); c.moveTo(EN / 2, 16); c.lineTo(px, y(yemDerin)); c.stroke(); c.setLineDash([]);
     c.fillStyle = '#fff'; c.beginPath(); c.arc(px, y(yemDerin), 3.5, 0, 7); c.fill();
   }
-  c.fillStyle = '#fff'; c.font = 'bold 12px system-ui';
-  c.fillText('Balık bulucu' + (sayi ? ` · ${sayi} balık` : ' · boş'), 8, 14);
+  c.fillStyle = '#fff'; c.font = `bold ${yz(11.5)}px system-ui`;
+  c.fillText(dar() ? (sayi ? sayi + ' balık' : 'boş') : 'Balık bulucu' + (sayi ? ` · ${sayi} balık` : ' · boş'), 8, yz(12));
   c.textAlign = 'right';
-  c.fillText(`dip ${dip.toFixed(0)} m · ${tur === 'kaya' ? 'kayalık' : tur === 'ot' ? 'erişte' : 'kum'}` + (yemDerin != null ? ` · yem ${yemDerin.toFixed(0)} m` : ''), EN - 8, 14);
+  c.fillText(dar() ? `dip ${dip.toFixed(0)} m` : `dip ${dip.toFixed(0)} m · ${tur === 'kaya' ? 'kayalık' : tur === 'ot' ? 'erişte' : 'kum'}` + (yemDerin != null ? ` · yem ${yemDerin.toFixed(0)} m` : ''), EN - 8, yz(12));
   c.textAlign = 'left';
 }
 
@@ -164,10 +169,11 @@ export function yankiCiz(d) {
   c.fillStyle = '#04101c'; c.fillRect(0, 0, EN, BOY);
   c.imageSmoothingEnabled = false; c.drawImage(kayit, 0, 22, GEN, ALT);
   for (let y = 0; y < ALT; y += 2) { const g = guc[y]; c.fillStyle = 'rgb(' + PALET[Math.max(0, Math.min(100, Math.round(g * 100)))].map(Math.round) + ')'; c.fillRect(GEN + 3, 22 + y, 2 + g * 16, 2); } // anlık yankı
-  c.font = '10px system-ui'; c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.75)'; c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 1;
-  for (let i = 1; i <= 4; i++) { const y = 22 + ALT * i / 4; c.beginPath(); c.moveTo(0, y); c.lineTo(GEN, y); c.stroke(); c.fillText(+(kademe * i / 4).toFixed(1), EN - 3, y - 3); }
-  c.textAlign = 'left'; c.font = 'bold 22px system-ui'; c.lineWidth = 4; c.strokeStyle = 'rgba(4,16,28,.85)'; c.fillStyle = '#fff';
-  const yazi = dipYazi.toFixed(1) + ' m'; c.strokeText(yazi, 8, 48); c.fillText(yazi, 8, 48);
+  c.font = yz(10) + 'px system-ui'; c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.75)'; c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 1;
+  for (let i = 1; i <= 4; i++) { const y = 22 + ALT * i / 4; c.beginPath(); c.moveTo(0, y); c.lineTo(GEN, y); c.stroke(); if (!dar() || i % 2 === 0) c.fillText(+(kademe * i / 4).toFixed(1), EN - 3, y - 3); }
+  c.textAlign = 'left'; c.font = `bold ${Math.max(22, yz(15))}px system-ui`; c.lineWidth = 4; c.strokeStyle = 'rgba(4,16,28,.85)'; c.fillStyle = '#fff';
+  const yazi = dipYazi.toFixed(1) + ' m'; const yy = dar() ? yz(15) : 48; c.strokeText(yazi, 8, yy); c.fillText(yazi, 8, yy);
+  if (dar()) { c.textAlign = 'left'; c.imageSmoothingEnabled = true; return; }
   c.font = 'bold 11px system-ui'; c.fillText('Balık bulucu', 8, 15); c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '10px system-ui';
   c.fillText((d.suda && d.yemDerin != null ? 'takım ' + d.yemDerin.toFixed(0) + ' m · ' : '') + 'sağ kenar: şimdi', EN - 6, 15); c.textAlign = 'left';
   c.imageSmoothingEnabled = true;

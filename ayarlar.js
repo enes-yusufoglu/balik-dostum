@@ -98,9 +98,9 @@ export function ayarlarKur(o) {
   // --- pencere ---
   const stil = document.createElement('style');
   stil.textContent = `
-#ayarlar{color-scheme:dark;position:fixed;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;background:rgba(4,16,26,.6);color:#eef6fa;font:14.5px system-ui;text-shadow:none}
+#ayarlar{color-scheme:dark;position:fixed;inset:0;z-index:31;display:flex;align-items:center;justify-content:center;background:rgba(4,16,26,.62);color:#eef6fa;font:14px system-ui;text-shadow:none}
 #ayarlar[hidden]{display:none}
-#ayarlar .pen{display:grid;grid-template:auto 1fr auto auto/176px 1fr;width:min(880px,95vw);height:min(640px,94vh);background:#0b2434;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px #000a}
+#ayarlar .pen{display:grid;grid-template:auto 1fr auto auto/176px 1fr;width:min(880px,95vw);height:min(640px,94vh);background:linear-gradient(165deg,#113449,#081c2a);border:1px solid rgba(150,205,228,.2);border-radius:20px;overflow:hidden;box-shadow:0 18px 60px #000a}
 #ayarlar header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid #ffffff18}
 #ayarlar header b{font-size:19px}
 #ayarlar button{font:600 13.5px system-ui;border:0;border-radius:9px;padding:8px 12px;background:#24465a;color:#eef6fa;cursor:pointer}
@@ -123,8 +123,9 @@ export function ayarlarKur(o) {
 #ayarlar footer{display:flex;gap:8px;justify-content:flex-end;padding:11px 16px}
 #ayarlar footer .kapat{background:#ffd166;color:#10222c}
 #ayarlar .ipucu{margin-right:auto;align-self:center;font-size:12px;opacity:.65}
-@media (max-width:640px){#ayarlar .pen{grid-template:auto auto 1fr auto auto/1fr;height:94vh}#ayarlar nav{grid-row:2;flex-direction:row;padding:7px;overflow-x:auto}#ayarlar nav button{white-space:nowrap;padding:8px 11px}#ayarlar .liste{padding:6px}#ayarlar .sat{grid-template-columns:1fr;gap:4px;padding:7px 9px}#ayarlar .ipucu{display:none}#ayarlar header{padding:9px 14px}}
-@media (max-height:480px){#ayarlar .pen{height:97vh}#ayarlar header{padding:6px 14px}#ayarlar footer{padding:6px 12px}#ayarlar .not{min-height:20px;padding:5px 14px;font-size:12px}#ayarlar nav button{padding:7px 11px}}
+body.dokun #ayarlar .ipucu{display:none}
+@media (max-width:640px){#ayarlar .pen{grid-template:auto auto 1fr auto auto/1fr;height:94vh;height:94dvh}#ayarlar nav{grid-row:2;flex-direction:row;padding:7px;overflow-x:auto}#ayarlar nav button{white-space:nowrap;padding:8px 11px}#ayarlar .liste{padding:6px}#ayarlar .sat{grid-template-columns:1fr;gap:3px;min-height:0;padding:6px 10px;font-size:13px}#ayarlar .grup button{padding:9px 4px}#ayarlar .ipucu{display:none}#ayarlar header{padding:9px 14px}}
+@media (max-height:480px) and (min-width:641px){#ayarlar{font-size:13px}#ayarlar .pen{width:96vw;height:96vh;height:96dvh;grid-template:1fr auto/128px minmax(0,1fr) auto}#ayarlar header,#ayarlar .ipucu{display:none}#ayarlar nav{grid-row:1/3;padding:8px 6px;gap:3px}#ayarlar nav button{padding:9px 10px;font-size:13px}#ayarlar .liste{grid-column:2/4;padding:6px 10px}#ayarlar .sat{min-height:42px;padding:3px 8px}#ayarlar .not{grid-column:2;min-height:0;padding:6px 12px;font-size:11.5px;line-height:1.3;display:flex;align-items:center}#ayarlar footer{grid-column:3;padding:6px 10px}#ayarlar footer button{padding:8px 10px;font-size:12.5px}}
 `;
   document.head.append(stil);
   const gor = document.createElement('style'); document.head.append(gor);
@@ -132,12 +133,12 @@ export function ayarlarKur(o) {
   function gorunum() {
     const b = ayar.bulucuBoy ?? 1, y = ayar.yaziBoy ?? 1, t = ayar.tusBoy ?? 1;
     document.body.style.setProperty('--tusBoy', t);
-    gor.textContent = (b !== 1 ? `#bulucu{zoom:${b}}` : '') + (y !== 1 ? `#orta,#bildirim,#skor,#takim,#etiket,#odaListe,#tuslar,#yemPanel{zoom:${y}}` : '');
+    gor.textContent = (b !== 1 ? `#bulucu{zoom:${b}}` : '') + (y !== 1 ? `#orta,#skor,#takim,#etiket,#odaListe,#tuslar,#yemPanel{zoom:${y}}` : '');
   }
   gorunum();
   const el = (e, oz = {}, ...c) => { const n = Object.assign(document.createElement(e), oz); n.append(...c); return n; };
   const kok = el('div', { id: 'ayarlar', hidden: true }), nav = el('nav'), liste = el('div', { className: 'liste' }), not = el('div', { className: 'not' });
-  const kapat = el('button', { className: 'kapat', textContent: 'Kapat (○ / Esc)', onclick: () => ac(false) });
+  const kapat = el('button', { className: 'kapat', textContent: document.body.classList.contains('dokun') || matchMedia('(pointer: coarse)').matches ? 'Kapat' : 'Kapat (○ / Esc)', onclick: () => ac(false) });
   const sifir = el('button', { textContent: 'Varsayılana dön', onclick: () => { for (const s of BOLUM[bolum]()) if (s.vars !== undefined && s.al() !== s.vars) s.ver(s.vars); if (bolum === 'Görüntü') o.kaliteSec(2); ciz(); } });
   kok.append(el('div', { className: 'pen' }, el('header', {}, el('b', { textContent: 'Ayarlar' })), nav, liste, not, el('footer', {}, el('span', { className: 'ipucu', textContent: 'L1 R1 / Q E: bölüm · yön tuşları: gez, değiştir' }), sifir, kapat)));
   document.body.append(kok);

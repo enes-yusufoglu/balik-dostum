@@ -11,7 +11,7 @@ export function devamAl() {
 export function guncelleKur({ mesgul, hazirlan, degisti = () => {} }) {
   let yeni = null, ertele = 0, sonBak = 0, bakiyor = false;
   const stil = document.createElement('style');
-  stil.textContent = `#guncel{position:fixed;left:50%;top:max(56px,calc(env(safe-area-inset-top) + 48px));transform:translateX(-50%);z-index:45;width:min(430px,92vw);box-sizing:border-box;padding:14px 16px;border-radius:14px;background:#0d2635;border:2px solid #ffd166;box-shadow:0 10px 34px #000a;color:#eef6fa;font:14px/1.45 system-ui;text-align:left}
+  stil.textContent = `#guncel{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 66px));transform:translateX(-50%);z-index:45;width:min(430px,92vw);box-sizing:border-box;padding:14px 16px;border-radius:14px;background:#0d2635;border:2px solid #ffd166;box-shadow:0 10px 34px #000a;color:#eef6fa;font:14px/1.45 system-ui;text-align:left}
 #guncel[hidden]{display:none}
 #guncel b{font-size:16px}#guncel ul{margin:6px 0 10px;padding-left:18px}#guncel small{display:block;margin-top:8px;opacity:.8}
 #guncel button{font:600 14px system-ui;padding:9px 16px;border:0;border-radius:9px;background:#ffd166;color:#10222c;cursor:pointer;margin-right:8px}

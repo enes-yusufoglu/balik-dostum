@@ -6,10 +6,11 @@ const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.sta
 if (!kurulu) {
   const stil = document.createElement('style');
   stil.textContent = `
-  #yukle{position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));z-index:40;background:#38b000;color:#fff;font:700 14px system-ui;padding:9px 16px;border-radius:20px;white-space:nowrap}
+  #yukle{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));z-index:31;background:rgba(8,28,41,.8);border:1px solid rgba(150,205,228,.35);color:#fff;font:700 13.5px system-ui;padding:10px 16px;border-radius:12px;white-space:nowrap}
+  @media (max-aspect-ratio:1/1){#yukle{left:auto;right:12px;bottom:auto;top:max(12px,env(safe-area-inset-top))}}
   body:not(:has(#oda:not([hidden]))) #yukle{display:none}`;
   document.head.append(stil);
-  const d = document.createElement('button'); d.id = 'yukle'; d.textContent = '📲 Uygulamayı yükle'; d.hidden = true;
+  const d = document.createElement('button'); d.id = 'yukle'; d.textContent = 'Uygulamayı yükle'; d.hidden = true;
   document.body.append(d);
   let istem = null;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); istem = e; d.hidden = false; });

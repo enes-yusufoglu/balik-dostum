@@ -3,6 +3,7 @@
 import { baglam, konusmaKanali, biriKonusuyor, duzeyVer, sesAc, uzakMakara } from './ses.js';
 import { mikrofonKur } from './mikrofon.js';
 import { ayar, sakla } from './ayar.js';
+import { cizim } from './simge.js';
 
 const BUZ = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
 
@@ -15,11 +16,11 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   const ust = document.getElementById('ust');
   const stil = document.createElement('style');
   stil.textContent = `
-  .sesDugme .im{position:relative;display:inline-block;width:1.25em;text-align:center}
-  .sesDugme.kapali{background:#5b2630;color:#ffdfe0}
+  #ust .sesDugme .im{position:relative;display:flex}
+  #ust .sesDugme.kapali{background:rgba(110,36,48,.88);color:#ffdfe0}
   .sesDugme.kapali .im::after{content:'';position:absolute;left:-1px;right:-1px;top:50%;height:2.5px;border-radius:2px;background:#ff5a5f;transform:rotate(-45deg)}
   .sesDugme.konusuyor{box-shadow:0 0 0 3px #59d98e}
-  #oda .mikIzin{display:flex;flex-direction:column;gap:6px;background:#12384c;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.4}`;
+  #oda .mikIzin{display:flex;align-items:center;gap:10px;background:rgba(255,209,102,.1);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.35}#oda .mikIzin span{flex:1}#oda .mikIzin button{flex:none;padding:8px 11px;font-size:13px}`;
   document.head.append(stil);
   const dugmeYap = (id, is) => { const d = document.createElement('button'); d.id = id; d.onclick = () => { sesAc(); is(); d.blur(); }; return d; };
   const mikDugme = dugmeYap('mikAc', () => { if (!(ayar.basKonus && mik.istek && mik.izin === 'granted')) mikDegistir(); }), sesDugme = dugmeYap('sesAcKapa', () => sesDegistir());
@@ -44,11 +45,11 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
     if (!mik) return;
     const engel = mik.istek && (mik.izin === 'denied' || mik.izin === 'yok'), acik = mik.istek && !engel;
     mikDugme.className = 'sesDugme' + (acik ? '' : ' kapali');
-    mikDugme.innerHTML = `<span class="im">🎤</span><span class="mikYazi"> ${engel ? 'İzin yok' : acik && mik.izin !== 'granted' ? 'Mikrofona izin ver' : acik ? (odada && !mik.acik ? 'Açılıyor' : ayar.basKonus ? 'Bas konuş' : 'Mikrofon açık') : 'Mikrofon kapalı'}</span>`;
+    mikDugme.innerHTML = `<span class="im">${cizim('mik')}</span><span class="mikYazi"> ${engel ? 'İzin yok' : acik && mik.izin !== 'granted' ? 'Mikrofona izin ver' : acik ? (odada && !mik.acik ? 'Açılıyor' : ayar.basKonus ? 'Bas konuş' : 'Mikrofon açık') : 'Mikrofon kapalı'}</span>`;
     mikDugme.title = 'Mikrofonu aç ya da kapat (M)';
     const s = ayar.sesAcik !== 0;
     sesDugme.className = 'sesDugme' + (s ? '' : ' kapali');
-    sesDugme.innerHTML = `<span class="im">🔊</span><span class="mikYazi"> ${s ? 'Ses açık' : 'Ses kapalı'}</span>`;
+    sesDugme.innerHTML = `<span class="im">${cizim('ses')}</span><span class="mikYazi"> ${s ? 'Ses açık' : 'Ses kapalı'}</span>`;
     sesDugme.title = 'Bütün sesleri aç ya da kapat (L)';
     izinSatiri.hidden = !mik.istek || mik.izin === 'granted'; izinSatiri.style.display = izinSatiri.hidden ? 'none' : '';
     izinYazi.textContent = mik.izin === 'denied' ? mik.NASIL : mik.izin === 'yok' ? 'Bu tarayıcıda mikrofon kullanılamıyor. Chrome ya da Edge ile aç.' : 'Arkadaşların seni duysun diye mikrofona izin ver.';
