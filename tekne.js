@@ -23,6 +23,10 @@ export const basilir = (x, z) => {
   return z > DUMEN.z + 0.45 && ax < kamaraYari(z) - (z < -3.5 && z > -5.5 ? 0.75 : 0.25);
 };
 
+// güvertedeki insanlar [x, z, yarıçap]: içlerinden geçilmez, ama yanlarından her zaman uzaklaşılır
+export const engeller = [];
+const dolu = (x, z, ex, ez) => engeller.some(([a, b, r]) => { const y = Math.hypot(x - a, z - b); return y < r && y < Math.hypot(ex - a, ez - b); });
+
 // bakış yönüne göre yürüyüş; bakış tekne eksenine yakınsa düz gider, çapraz kaymaz
 export function adim(konum, yaw, sag, ileri, yol) {
   if (Math.abs(sag) < Math.abs(ileri) * 0.5) sag = 0;
@@ -35,7 +39,8 @@ export function adim(konum, yaw, sag, ileri, yol) {
   let dx = (c * sag - s * ileri) * k, dz = (-s * sag - c * ileri) * k;
   if (Math.abs(dx) < 1e-9) dx = 0;
   if (Math.abs(dz) < 1e-9) dz = 0;
-  if (basilir(konum.x + dx, konum.z + dz)) { konum.x += dx; konum.z += dz; }
-  else if (dx && basilir(konum.x + dx, konum.z)) konum.x += dx;
-  else if (dz && basilir(konum.x, konum.z + dz)) konum.z += dz;
+  const olur = (x, z) => basilir(x, z) && !dolu(x, z, konum.x, konum.z);
+  if (olur(konum.x + dx, konum.z + dz)) { konum.x += dx; konum.z += dz; }
+  else if (dx && olur(konum.x + dx, konum.z)) konum.x += dx;
+  else if (dz && olur(konum.x, konum.z + dz)) konum.z += dz;
 }

@@ -1,6 +1,7 @@
 // Çok oyunculu oda: kurucunun tarayıcısı odayı yönetir (mesajlar ag.js üzerinden).
 // Oyun ayarları yalnız kurucudan gelir; herkesin balığı kendi bilgisayarında hesaplanır.
 import * as THREE from 'three';
+import { insanYap, oyuncuTipi, elKamisi } from './insan.js';
 import { peerKur } from './ag.js';
 import { SANDALYELER as YERLER, kamarada } from './tekne.js';
 import { konusKur } from './konus.js';
@@ -17,7 +18,7 @@ const temizDurum = (d) => ({
   uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2),
 });
 
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bildir }) {
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, olayGeldi, olanlar, bildir }) {
   let rol = null, peer = null, kurucuHat = null, kod = '', basladi = false, benimId = 'k', sayac = 0, benimYer = null;
   let oyuncular = []; // { id, ad, hazir, yer }
   let mesgul = false, sonVeri = 0;
@@ -179,12 +180,14 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         if (yer < 0) { hat.send({ t: 'dolu' }); return; }
         hatlar.set(id, hat); const once = [...oyuncular];
         oyuncular.push({ id, ad: metin(v.ad) || 'Balıkçı', hazir: basladi, yer }); haberVer(once); yay();
+        for (const [kim, y] of olanlar()) hat.send({ t: 'olay', kim, y }); // sonradan gelen kurulu meraya katılır
         return;
       }
       const o = oyuncular.find((x) => x.id === id);
       if (!o) return;
       if (v?.t === 'hazir') { o.hazir = !!v.v; yay(); }
       if (v?.t === 'durum') durumlar.set(id, temizDurum(v.d));
+      if (v?.t === 'olay' && v.y && v.y.ne !== 'liman') { olayGeldi(id, v.y); for (const [b, h] of hatlar) if (b !== id) h.send({ t: 'olay', kim: id, y: v.y }); }
       if (v?.t === 'ses' && v.veri) {
         if (v.kime === 'k') konus.sinyal(id, v.veri);
         else hatlar.get(v.kime)?.send({ t: 'ses', kimden: id, veri: v.veri });
@@ -226,6 +229,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
           if (basliyor) { perde.hidden = true; bildir(ilk ? 'Tekneye katıldın, rastgele!' : 'Av başladı, rastgele!', 2.5); }
         }
         if (v?.t === 'ses' && v.veri && oyuncular.some((o) => o.id === v.kimden)) konus.sinyal(v.kimden, v.veri);
+        if (v?.t === 'olay' && v.y) olayGeldi(v.kim, v.y);
         if (v?.t === 'herkes') {
           tekneUygula(sayi(v.tekne?.[0], -200, 200), sayi(v.tekne?.[1], -200, 200), sayi(v.tekne?.[2], -7, 7));
           durumlar.clear();
@@ -254,14 +258,18 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kollar.forEach((k) => (k.rotation.x = 0.9)); // eller kamışta
     const beden = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.36, 3, 8), renk); beden.position.y = 0.92;
     const bas = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), malzeme(0xd9a878)); bas.position.y = 1.4;
-    const yazi = adEtiketi(o.ad); yazi.position.y = 1.78;
+    const yazi = adEtiketi(o.ad); yazi.position.y = 2.2;
     don.add(beden, bas);
     kisi.add(don, yazi);
+    // model yüklenince eklemli insan gelir, basit gövde kalkar
+    const m = { insan: null };
+    insanYap(oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length])).then((i) => { if (!i) return; m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); });
     const cizgi = (renkKodu) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: renkKodu })); l.frustumCulled = false; return l; };
-    const kamis = cizgi(0x16181b), ip = cizgi(0x9dffb0);
+    const kamis = elKamisi(), ip = cizgi(0x9dffb0);
     g.add(kisi, kamis); (tekne ?? sahne).add(g); sahne.add(ip);
-    return { g, kisi, don, bacaklar, kamis, ip, adim: 0 };
+    return Object.assign(m, { g, kisi, don, bacaklar, kamis, ip, adim: 0, yuru: 0 });
   }
+  const elYer = new THREE.Vector3(), ucYer = new THREE.Vector3();
   const uclar = (cizgi, a, b) => { const p = cizgi.geometry.attributes.position; p.setXYZ(0, ...a); p.setXYZ(1, ...b); p.needsUpdate = true; };
 
   function kare(dt) {
@@ -282,8 +290,13 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       m.adim += hiz > 0.15 ? dt * 9 : 0;
       m.bacaklar.forEach((b, i) => (b.rotation.x = hiz > 0.15 ? Math.sin(m.adim + i * Math.PI) * 0.6 : 0));
       m.don.rotation.y += Math.atan2(Math.sin(d.yaw - m.don.rotation.y), Math.cos(d.yaw - m.don.rotation.y)) * k;
-      const el2 = [m.kisi.position.x - Math.sin(d.yaw) * 0.25, 1.05, m.kisi.position.z - Math.cos(d.yaw) * 0.25];
-      uclar(m.kamis, el2, d.uc);
+      m.yuru += ((hiz > 0.15 ? 1 : 0) - m.yuru) * Math.min(1, dt * 8);
+      elYer.set(m.kisi.position.x - Math.sin(d.yaw) * 0.25, 1.05, m.kisi.position.z - Math.cos(d.yaw) * 0.25);
+      if (m.insan) {
+        m.insan.poz(performance.now() / 1000, 'olta', m.yuru, m.adim);
+        m.g.updateWorldMatrix(true, true); m.g.worldToLocal(m.insan.p.elD.getWorldPosition(elYer));
+      }
+      m.kamis.userData.kur(elYer, ucYer.set(...d.uc));
       m.ip.visible = d.suda; if (d.suda) uclar(m.ip, d.uc, d.yem);
     }
   }
@@ -314,7 +327,10 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   return {
     kare,
     yay,
+    // yem atma, torba, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
+    olay: (y) => { if (rol === 'misafir') kurucuHat.send({ t: 'olay', y }); else if (rol) for (const h of hatlar.values()) h.send({ t: 'olay', kim: 'k', y }); },
     mikrofon: () => { if (rol) konus.degistir(); },
+    get acik() { return !!rol; },
     get misafir() { return rol === 'misafir'; },
     kilitli: (ad) => rol === 'misafir' && KILITLI.includes(ad),
   };

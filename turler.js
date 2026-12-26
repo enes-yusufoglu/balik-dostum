@@ -154,7 +154,7 @@ export const MERALAR = {
   kazikli: { ad: 'Kazıklı Koyu · çiftlik', derin: 42, akinti: 0.25, not: 'Kafes yemiyle beslenen iri çupra, levrek, kefal',
     balik: { migri: 3, zargana: 6, cipura: 26, levrek: 14, kefal: 12, sargoz: 10, istavrit: 10, kupes: 9, kolyoz: 9, isparoz: 8, akya: 3, lufer: 4, melanur: 6 },
     noktalar: [
-      { ad: 'Kafes dibi', x: -18, z: -24, r: 16, derin: 46, dip: 'ot', kafes: true, carpan: { cipura: 2.2, levrek: 1.8, kefal: 1.5, akya: 2 } },
+      { ad: 'Kafes açığı', x: -5, z: -6, r: 20, derin: 46, dip: 'ot', ciftlik: true, carpan: { cipura: 2.2, levrek: 1.8, kefal: 1.5, akya: 2, kupes: 2 } },
       { ad: 'Eriştelik sığlık', x: 55, z: 20, r: 22, derin: 8, dip: 'ot', carpan: { cipura: 1.6, isparoz: 3, sargoz: 1.6, melanur: 2, levrek: 0.7, akya: 0 } },
       { ad: 'Açık su', x: 10, z: 70, r: 25, derin: 52, dip: 'kum', carpan: { kolyoz: 3, istavrit: 2.5, lufer: 2, kefal: 0.3, cipura: 0.5 } },
     ] },

@@ -1,5 +1,5 @@
 // Kamış (Ryuji Sparrow), makine (Ryuji Ares X), misina, şamandıra ve uçtaki takım.
-import { ruzgar } from './dunya.js';
+import { hatKur, kupeste } from './hat.js';
 import { BAS, KIC, genislik } from './tekne.js';
 import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
@@ -8,7 +8,7 @@ import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
-const DILIM = 32, KENAR = 10, NOKTA = 40, ARA = 22;
+const DILIM = 32, KENAR = 10, NOKTA = 60, ARA = 22, ALTN = 8;
 
 const mat = (color, roughness = 0.4, metalness = 0.4) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const sil = (r1, r2, boy, m, dilim = 24) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, boy, dilim), m);
@@ -87,14 +87,15 @@ function makineYap() {
 }
 
 function takimYap() { // misinanın ucunda havadayken görünen: kurşun, iğne+yem ya da sahte
-  const g = new THREE.Group();
+  const g = new THREE.Group(), ust = new THREE.Group(), altG = new THREE.Group(); // ust: kurşun düğümünde, altG: iğne düğümünde
+  g.add(ust, altG);
   const kursun = mat(0x6b7176, 0.45, 0.8), celik = mat(0x8d969c, 0.3, 1), yemM = mat(0xd9825f, 0.7, 0), pul = mat(0xdfe8ee, 0.15, 1), sirt = mat(0x2a6f8f, 0.3, 0.6);
   const parca = {};
-  const grup = (ad) => { const x = new THREE.Group(); parca[ad] = x; g.add(x); return x; };
+  const grup = (ad) => { const x = new THREE.Group(); parca[ad] = x; (ad === 'kursun' || ad === 'uclu' || ad === 'yay' || ad === 'tuy' ? ust : altG).add(x); return x; };
   const igne = (ust, y) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0022, 6, 14, Math.PI * 1.35), celik); m.position.y = y; m.rotation.z = Math.PI * 0.85; ust.add(m); };
   const dogal = grup('dogal'); igne(dogal, -0.02);
   const et = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.028, 4, 8), yemM); et.position.y = -0.028; et.rotation.z = 0.7; dogal.add(et);
-  const k = grup('kursun'); const d = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 10), kursun); d.scale.y = 1.7; d.position.y = 0.09; k.add(d);
+  const k = grup('kursun'); const d = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 10), kursun); d.scale.y = 1.7; k.add(d);
   const rapala = grup('rapala');
   const gv = new THREE.Mesh(new THREE.SphereGeometry(0.02, 16, 10), pul); gv.scale.set(0.8, 3.6, 0.8); gv.position.y = -0.05;
   const st = new THREE.Mesh(new THREE.SphereGeometry(0.019, 16, 10), sirt); st.scale.set(0.75, 3.3, 0.6); st.position.set(0.006, -0.05, 0);
@@ -104,19 +105,20 @@ function takimYap() { // misinanın ucunda havadayken görünen: kurşun, iğne+
   const sl = grup('silikon'); const s = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.07, 4, 8), mat(0xa8f060, 0.5, 0)); s.position.y = -0.05; sl.add(s);
   const bas = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 8), kursun); sl.add(bas); igne(sl, -0.06);
   // üçlü köstek: yanlara iki iğne daha; yaylı kurşun: kurşunun üstüne tel yay
-  const uc = grup('uclu'), etler = [et];
+  const uc = grup('uclu'); uc.position.y = 0.04; const etler = [et];
   for (const [x, y] of [[-0.05, 0.03], [0.05, 0.16]]) {
     const kol = new THREE.Group(); kol.position.set(x, y, 0); igne(kol, -0.02);
     const e2 = et.clone(); kol.add(e2); etler.push(e2); uc.add(kol);
     const ip = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0012, Math.abs(x), 4), celik); ip.position.set(x / 2, y, 0); ip.rotation.z = Math.PI / 2; uc.add(ip);
   }
-  const yay = grup('yay');
+  const yay = grup('yay'); yay.position.y = -0.09;
   for (let i = 0; i < 7; i++) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.003, 6, 16), celik); h.rotation.x = Math.PI / 2 + 0.18; h.position.y = 0.055 + i * 0.012; yay.add(h); }
-  const tuy = grup('tuy'), renk = [0xf4f1e8, 0xe8c33a, 0xd2503a];
+  const tuy = grup('tuy'); tuy.position.y = 0.12; const renk = [0xf4f1e8, 0xe8c33a, 0xd2503a];
   renk.forEach((r, i) => {
     const kol = new THREE.Group(); kol.position.set(i % 2 ? 0.03 : -0.03, i * 0.075 - 0.04, 0); igne(kol, -0.02);
     const t = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.055, 6), mat(r, 0.8, 0)); t.position.y = -0.025; kol.add(t); tuy.add(kol);
   });
+  g.userData.ust = ust; g.userData.alt = altG;
   g.userData.sec = (takim, yem, yemli, boy, kalan = 1) => {
     const sahte = parca[yem] ? yem : null, cok = takim === 'uclu' || takim === 'yayli';
     for (const e of etler) { e.visible = yemli; e.scale.setScalar(([0.7, 1, 1.45][boy] ?? 1) * (0.5 + 0.5 * kalan)); }
@@ -126,10 +128,7 @@ function takimYap() { // misinanın ucunda havadayken görünen: kurşun, iğne+
   return g;
 }
 
-// misina teknenin içinden geçmez: gövde üstünde kalan kısım küpeştenin üstünden aşar
-const kupeste = (z) => 0.45 + Math.max(0, 0.25 - (z - BAS) / (KIC - BAS)) ** 2 * 3;
 const tekneUstu = (x, z) => z > BAS - 0.05 && z < KIC + 0.05 && Math.abs(x) < genislik(z) + 0.05;
-const asir = (p) => { if (tekneUstu(p.x, p.z)) p.y = Math.max(p.y, kupeste(p.z)); };
 const gozden = V();
 function gorunur(kamera, n) { // suya giriş noktası gözle arasında güverte/borda varsa su altı çizgisi çizilmez
   const h = kupeste(kamera.z);
@@ -160,7 +159,7 @@ export function oltaKur(sahne) {
   }
   kamisGeo.setIndex(idx);
   const kamis = new THREE.Mesh(kamisGeo, blank);
-  kamis.frustumCulled = false;
+  kamis.frustumCulled = false; kamis.castShadow = true;
 
   const parca = (s, m) => ({ s, m });
   const sap = [
@@ -196,64 +195,8 @@ export function oltaKur(sahne) {
   // su altındaki misina: soluk görünür, yemin hangi yöne ve ne kadar indiğini gösterir
   const altMat = hatMat(0.7);
   altMat.opacity = 0.32; altMat.depthTest = false; altMat.depthWrite = false;
-  const alt2 = hatYap(2, altMat);
-  const ip = Array.from({ length: NOKTA }, () => ({ p: V(), eski: V() }));
-  let ipKurulu = false, ipBoyu = 0;
-  const sonUc = V(), sonSu = V(), fark = V();
-
-  // uçtan suya misina: uzamayan ip benzetimi (boşluk varsa sarkar, suya serilir, salınır)
-  function ipYap(bas, son, bosluk, suDuzey, dt, t, G, orgu, asili, sariyor) {
-    const mesafe = bas.distanceTo(son), hedefBoy = mesafe * (1 + bosluk);
-    if (!ipKurulu || sonUc.distanceTo(bas) > 3 || sonSu.distanceTo(son) > 6) {
-      ip.forEach((n, i) => { n.p.lerpVectors(bas, son, i / (NOKTA - 1)); n.eski.copy(n.p); });
-      ipKurulu = true; ipBoyu = hedefBoy;
-    }
-    sonUc.copy(bas); sonSu.copy(son);
-    // boy kendi başına değişmez: uç yaklaşınca bolluk kalır (sarkar), ancak makine hızıyla toplanır
-    if (asili || mesafe > ipBoyu) ipBoyu = asili ? hedefBoy : Math.max(mesafe, ipBoyu);
-    ipBoyu += sinirla(hedefBoy - ipBoyu, -(sariyor ? 3 : 1.2) * dt, 8 * dt);
-    if (ipBoyu - mesafe < Math.max(0.003, mesafe * 0.0015)) { // gergin: dümdüz, yük altında titrer
-      for (let i = 0; i < NOKTA; i++) {
-        const n = ip[i], s = i / (NOKTA - 1);
-        n.p.lerpVectors(bas, son, s);
-        n.p.x += Math.sin(s * Math.PI) * ruzgar.g * Math.max(0, 0.3 - G) * 0.08; // yüksüzken rüzgârda hafif bombe
-        if (G > 0.35) n.p.y += Math.sin(t * (80 + G * 60)) * Math.sin(s * Math.PI * 3) * 0.003 * G;
-        asir(n.p);
-        n.eski.copy(n.p);
-      }
-      return;
-    }
-    const parcaBoy = Math.max(ipBoyu, mesafe) / (NOKTA - 1), h = Math.min(dt, 1 / 40);
-    for (let i = 1; i < NOKTA - 1; i++) {
-      const n = ip[i];
-      fark.subVectors(n.p, n.eski).multiplyScalar(n.p.y > suDuzey + 0.05 ? (orgu ? 0.94 : 0.96) : (orgu ? 0.55 : 0.8)); // havada savrulur, suda durulur
-      n.eski.copy(n.p);
-      n.p.add(fark);
-      n.p.y -= (orgu ? 11 : 6) * h * h;
-      n.p.x += (Math.sin(t * 1.3 + i * 0.21) * (0.1 + ruzgar.g * 0.7) + ruzgar.g * 0.45) * h * h; // rüzgâr misinayı savurur
-      if (n.p.y < suDuzey) { n.p.y = suDuzey; n.eski.lerp(n.p, 0.6); } // suya değen kısım tutunur
-    }
-    ip[0].p.copy(bas); ip[NOKTA - 1].p.copy(son);
-    for (let tur = 0; tur < (orgu ? 80 : 36); tur++) {
-      for (let k = 0; k < NOKTA - 1; k++) {
-        const i = tur % 2 ? NOKTA - 2 - k : k, a = ip[i].p, b = ip[i + 1].p;
-        fark.subVectors(b, a);
-        const u = fark.length();
-        if (u <= parcaBoy) continue; // ip itmez, yalnız çeker
-        const wa = i === 0 ? 0 : 1, wb = i === NOKTA - 2 ? 0 : 1;
-        if (!(wa + wb)) continue;
-        fark.multiplyScalar((u - parcaBoy) / u / (wa + wb));
-        a.addScaledVector(fark, wa); b.addScaledVector(fark, -wb);
-      }
-    }
-    // son geçiş: iki uçtan da hiçbir parça boyundan uzun kalmasın, yoksa lastik gibi görünür
-    const cek = (i, j) => { fark.subVectors(ip[i].p, ip[j].p); const u = fark.length(); if (u > parcaBoy) ip[i].p.copy(ip[j].p).addScaledVector(fark, parcaBoy / u); };
-    for (let gecis = 0; gecis < (orgu ? 4 : 2); gecis++) {
-      for (let i = 1; i < NOKTA - 1; i++) cek(i, i - 1);
-      for (let i = NOKTA - 2; i > 0; i--) cek(i, i + 1);
-    }
-    for (let i = 1; i < NOKTA - 1; i++) asir(ip[i].p);
-  }
+  const alt2 = hatYap(ALTN, altMat);
+  const hat = hatKur();
 
   const samandira = new THREE.Group();
   const yariKure = (r, renk2, ust) => new THREE.Mesh(
@@ -266,9 +209,9 @@ export function oltaKur(sahne) {
   samandira.add(ust, alt, anten);
   sahne.add(samandira);
 
-  const uc = V(0, 2, -1), kok = V(), yon = V(), cekis = V(), nokta = V(), teget = V(), n1 = V(), n2 = V(), yukari = V(0, 1, 0);
+  const uc = V(0, 2, -1), kok = V(), yon = V(), nokta = V(), teget = V(), n1 = V(), n2 = V(), yukari = V(0, 1, 0);
   const tambur = V(), gecici = V(), ex = V(), ey = V(), ez = V(), taban = new THREE.Matrix4();
-  let bukum = 0, bukumHizi = 0, yukseklik = 0.5, sapma = 0, donus = 0, boy = 1.7, telAci = 0.5, bosluk = 0;
+  let yukseklik = 0.5, sapma = 0, donus = 0, boy = 1.7, telAci = 0.5;
   const yesil = new THREE.Color(), sari = new THREE.Color(0xffc53d), kirmizi = new THREE.Color(0xff3b30);
 
   // yuvarlanmasız yönelim: parça yönüne döner ama kendi ekseninde dönmez
@@ -293,12 +236,8 @@ export function oltaKur(sahne) {
 
     kok.set(0.17 + sapma * 0.13, -0.3 + (yukseklik - 0.52) * 0.08, -0.5).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
     yon.set(Math.sin(sapma) * Math.cos(yukseklik), Math.sin(yukseklik), -Math.cos(sapma) * Math.cos(yukseklik)).applyAxisAngle(yukari, d.yaw);
-    bukumHizi += ((d.hedefBukum - bukum) * 300 - bukumHizi * (d.hedefBukum < bukum - 0.1 ? 34 : 21)) * dt; // yük kalkınca kamış sallanmadan doğrulur
-    bukum = sinirla(bukum + bukumHizi * dt, -0.25, 1.35);
-    cekis.copy(d.yem).sub(kok).addScaledVector(yon, -boy).normalize();
-    cekis.addScaledVector(yon, -cekis.dot(yon));
-
-    const egri = (s, v) => v.copy(kok).addScaledVector(yon, boy * s - bukum * bukum * 0.28 * s ** 3).addScaledVector(cekis, bukum * s ** (2.7 - 0.8 * sinirla(bukum, 0, 1.2)));
+    hat.guncelle(d, kok, yon, dt);
+    const egri = (s, v) => hat.nokta(s * hat.UC, 0, hat.UC, v);
     const p = kamisGeo.attributes.position;
     for (let i = 0; i <= DILIM; i++) {
       const s = i / DILIM;
@@ -316,7 +255,7 @@ export function oltaKur(sahne) {
       egri(h.s, h.g.position);
       yonelt(h.g.quaternion, egri(h.s + 0.01, teget).sub(h.g.position));
     }
-    for (const x of sap) { egri(x.s / boy * 1.7, x.m.position); dikYonelt(x.m.quaternion, yon); }
+    for (const x of sap) { x.m.castShadow = true; egri(x.s / boy * 1.7, x.m.position); dikYonelt(x.m.quaternion, yon); }
     egri(0.25, yazilar.position);
     yazilar.position.y += 0.016;
     ex.copy(yon); ey.crossVectors(yukari, ex).normalize(); ez.crossVectors(ex, ey); // düzlem yukarı bakar, yazı kamış boyunca
@@ -353,19 +292,21 @@ export function oltaKur(sahne) {
     yonelt(halkalar[0].g.quaternion, egri(halkalar[0].s + 0.01, teget).sub(egri(halkalar[0].s, nokta)));
     ara.geo.setPositions(ara.dizi);
 
-    // uçtan suya misina
-    const G = d.gerilim, su = d.yemSuda, havada = d.hal === 'ucus' || d.hal === 'hazir' || d.hal === 'suzul';
-    const hedefBosluk = havada ? (d.hal === 'ucus' ? 0.05 : 0.001) : d.bosluk;
-    if (d.asili || d.hal === 'hazir' || d.hal === 'suzul') bosluk = 0;
-    bosluk += (hedefBosluk - bosluk) * Math.min(1, dt * (hedefBosluk < bosluk ? (d.ipMi ? 60 : 18) : d.ipMi ? 28 : 7));
-    if (d.ipMi && bosluk < 0.006 && hedefBosluk < 0.006) bosluk = 0; // gergin örgü dümdüz iptir
-    ipYap(uc, su, bosluk, havada ? -9 : su.y > -0.05 ? Math.min(su.y, 0.012) : 0.012, dt, t, d.hal === 'cekim' ? G : havada || d.asili ? 0.32 : 0, d.ipMi, d.asili || d.hal === 'hazir' || d.hal === 'suzul', d.sariyor);
-    for (let i = 0; i < NOKTA; i++) ip[i].p.toArray(misina.dizi, i * 3);
+    // uçtan suya misina: çözücünün düğümlerinden geçen eğri
+    const G = d.gerilim, D = hat.durum, suda = D.su && !d.yuzer && !d.havada;
+    const bit = suda ? D.k : d.yuzer ? hat.KUR : hat.IGNE;
+    for (let i = 0; i < NOKTA; i++) {
+      hat.nokta(hat.UC + (bit - hat.UC) * i / (NOKTA - 1), hat.UC, hat.IGNE, nokta);
+      if (d.yuzer && i) nokta.y = Math.max(nokta.y, d.suY + 0.012); // yüzen misina suya serilir
+      if (G > 0.35 && d.hal === 'cekim') nokta.y += Math.sin(t * (80 + G * 60)) * Math.sin(i / (NOKTA - 1) * Math.PI * 3) * 0.003 * G;
+      nokta.toArray(misina.dizi, i * 3);
+    }
     misina.geo.setPositions(misina.dizi);
-    alt2.l.visible = !!d.altta && gorunur(d.kamera.position, su);
-    if (alt2.l.visible) {
-      su.toArray(alt2.dizi, 0);
-      gecici.lerpVectors(su, d.altta, Math.min(1, 0.5 / Math.max(0.01, su.y - d.altta.y))).toArray(alt2.dizi, 3);
+    alt2.l.visible = suda && gorunur(d.kamera.position, gecici.set(...D.giris));
+    if (alt2.l.visible) { // su altında yarım metre daha seçilir
+      const a = D.k, j = Math.min(hat.KUR - 1, Math.floor(a)), x = hat.f.x, q = 3 * j;
+      const boyu = Math.max(0.01, Math.hypot(x[q + 3] - x[q], x[q + 4] - x[q + 1], x[q + 5] - x[q + 2])), b = Math.min(hat.IGNE, a + 0.6 / boyu);
+      for (let i = 0; i < ALTN; i++) hat.nokta(a + (b - a) * i / (ALTN - 1), hat.UC, hat.IGNE, nokta).toArray(alt2.dizi, i * 3);
       alt2.geo.setPositions(alt2.dizi);
     }
     const g1 = d.hal === 'cekim' ? sinirla(G, 0, 1) : 0;
@@ -377,10 +318,16 @@ export function oltaKur(sahne) {
     misinaMat.opacity = 0.85 + g1 * 0.15; // gergin misina ışığı yakalar
     for (const m of [misinaMat, araMat, altMat]) m.resolution.set(innerWidth, innerHeight);
 
-    takimUcu.visible = d.hal === 'hazir' || d.hal === 'ucus' || d.hal === 'suzul';
-    takimUcu.userData.sec(d.takim, d.yemTur, d.yemli, d.yemBoy, d.yemKalan);
-    takimUcu.position.copy(su);
-    takimUcu.quaternion.setFromUnitVectors(yukari, gecici.copy(uc).sub(su).normalize()); // takım misinayla aynı doğrultuda durur
+    takimUcu.visible = d.havada || d.kursunGor;
+    if (takimUcu.visible) {
+      takimUcu.userData.sec(d.takim, d.yemTur, d.yemli, d.yemBoy, d.yemKalan);
+      for (const [grup, i] of [[takimUcu.userData.ust, hat.KUR], [takimUcu.userData.alt, hat.IGNE]]) {
+        hat.nokta(i, hat.UC, hat.IGNE, grup.position);
+        hat.nokta(i - 1, hat.UC, hat.IGNE, gecici).sub(grup.position).normalize();
+        grup.quaternion.setFromUnitVectors(yukari, gecici); // takım misinayla aynı doğrultuda durur
+      }
+      takimUcu.userData.alt.visible = d.havada;
+    }
   }
 
   function samandiraKoy(konum, gorunur, yatma) {
@@ -402,7 +349,7 @@ export function oltaKur(sahne) {
   };
 
   return {
-    uc, guncelle, samandiraKoy, goster,
+    uc, hat, guncelle, samandiraKoy, goster,
     sar: (m) => { donus += m * 8; },
     bosalt: (m) => { makine.kafa.rotation.z += m * 14; },
   };

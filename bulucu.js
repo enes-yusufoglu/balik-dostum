@@ -59,18 +59,13 @@ export function bulucuCiz({ t, mera, balik, merkez, yem, yemDerin, tekne, yaw })
   c.lineTo(EN, BOY);
   c.fillStyle = tur === 'kaya' ? '#6e5a3e' : tur === 'ot' ? '#4c5a30' : '#8f7a4c'; c.fill();
   if (tur === 'ot') { c.strokeStyle = '#6c8a3a'; c.lineWidth = 2; for (let x = 0; x < EN + 9; x += 9) { const bx = (x - kayma % 9); c.beginPath(); c.moveTo(bx, y(dip)); c.quadraticCurveTo(bx + 4, y(dip) - 8, bx + Math.sin(t + x) * 4, y(dip) - 13); c.stroke(); } }
-  if (yer?.kafes) { // ağ kafesin alt kesiti
-    c.strokeStyle = 'rgba(200,220,225,.25)'; c.lineWidth = 1;
-    for (let x = 4; x < 90; x += 8) { c.beginPath(); c.moveTo(x, 18); c.lineTo(x, y(dip * 0.55)); c.stroke(); }
-    for (let m = 0; m <= dip * 0.55; m += dip * 0.08) { c.beginPath(); c.moveTo(4, y(m)); c.lineTo(84, y(m)); c.stroke(); }
-  }
-
   for (const yem of balik.yemler) {
+    const ox = yanal(yem.x - merkez.x, yem.z - merkez.z);
     if (Math.hypot(yem.x - merkez.x, yem.z - merkez.z) > YARI) continue;
     c.fillStyle = 'rgba(214,176,110,.7)';
     for (let i = 0; i < 34; i++) {
-      const px = EN / 2 + Math.sin(i * 7.3 + kayma * 0.03) * 44, pd = Math.min(dip, yem.derin + Math.sin(i * 3.1) * 2);
-      c.fillRect(px, y(Math.min(pd, yem.t * 3)), 2.5, 2.5);
+      const px = EN / 2 + (ox + Math.sin(i * 7.3) * 1.6) * (EN / 2 / YARI), pd = Math.max(0.2, Math.min(dip, yem.derin + Math.sin(i * 3.1) * 0.8));
+      c.fillRect(px, y(pd), 2.5, 2.5);
     }
   }
   let sayi = 0;
@@ -110,4 +105,68 @@ export function bulucuCiz({ t, mera, balik, merkez, yem, yemDerin, tekne, yaw })
   c.textAlign = 'right';
   c.fillText(`dip ${dip.toFixed(0)} m · ${tur === 'kaya' ? 'kayalık' : tur === 'ot' ? 'erişte' : 'kum'}` + (yemDerin != null ? ` · yem ${yemDerin.toFixed(0)} m` : ''), EN - 8, 14);
   c.textAlign = 'left';
+}
+
+// ---------- gerçek bulucu: yankı kaydı sağdan sola akar ----------
+// Bu ekran resim değil kayıttır: en sağdaki sütun şu an, soldakiler geçmiş. Balığın hangi yanda olduğunu söylemez;
+// koniden geçen balık yay çizer, duran balık düz iz bırakır, dibe yapışan balık dip yankısına karışır.
+const ALT = 218, SUTUN = 165, GEN = 330, ADIM = 1 / 6, KONI = 0.38;
+const kayit = document.createElement('canvas'); kayit.width = SUTUN; kayit.height = ALT;
+const kc = kayit.getContext('2d', { willReadFrequently: false }), sutun = kc.createImageData(1, ALT), guc = new Float32Array(ALT);
+const RENKLER = [[0, 6, 22, 46], [0.14, 10, 52, 98], [0.3, 28, 140, 190], [0.46, 60, 190, 110], [0.62, 235, 215, 70], [0.8, 240, 120, 40], [1, 190, 28, 24]];
+const PALET = Array.from({ length: 101 }, (_, n) => {
+  const g = n / 100, k = Math.max(1, RENKLER.findIndex((r) => r[0] >= g)), a = RENKLER[k - 1], b = RENKLER[k], f = (g - a[0]) / (b[0] - a[0]);
+  return [1, 2, 3].map((q) => a[q] + (b[q] - a[q]) * f);
+});
+const KADEME = [10, 15, 20, 30, 40, 60, 80, 120];
+let sonSutun = -1, kademe = 0, ilk = true, dipYazi = 0;
+function yankiEkle(menzil, siddet, kalin) {
+  const m = ALT / kademe, a = Math.max(0, Math.floor((menzil - kalin) * m)), b = Math.min(ALT - 1, Math.ceil((menzil + kalin) * m));
+  for (let y = a; y <= b; y++) guc[y] = Math.max(guc[y], siddet * Math.exp(-(((y / m - menzil) / kalin) ** 2) * 1.4));
+}
+function sutunHesapla({ mera, balik, konum, tekne, yem, suda, yemDerin }) {
+  const sx = (Math.sign(konum.x) || 1) * 2.4, sz = Math.max(-5, Math.min(6, konum.z)); // dönüştürücü oyuncunun bordasında
+  const [WX, WZ] = dunyaya(tekne, sx, sz), dip = derinlikAl(mera, WX, WZ), tur = noktaBul(mera, WX, WZ)?.dip ?? 'kum';
+  dipYazi += (dip - dipYazi) * (ilk ? 1 : 0.3); ilk = false;
+  const iste = KADEME.find((k) => k >= dip * 1.12) ?? 120;
+  if (iste > kademe || iste < kademe * 0.8) kademe = iste;
+  for (let y = 0; y < ALT; y++) guc[y] = Math.random() < 0.012 ? 0.2 * Math.random() : 0.02;
+  const m = ALT / kademe;
+  for (let y = 0; y < Math.min(ALT, 1.6 * m + 3); y++) guc[y] = Math.max(guc[y], (0.75 - y / (1.6 * m + 3) * 0.7) * (0.6 + Math.random() * 0.4)); // yüzey karmaşası
+  const gor = (x, z, d, s, k) => { // koni içindeki hedef: eksenden uzaklaştıkça zayıf ve daha uzak görünür
+    if (d < 0.2) return;
+    const h = Math.hypot(x - sx, z - sz), a = Math.atan2(h, d); if (a > KONI) return;
+    yankiEkle(Math.hypot(h, d), s * Math.exp(-((a / 0.22) ** 2)), k);
+  };
+  for (const b of balik.liste) gor(b.x, b.z, -b.y, Math.min(0.95, 0.42 + b.olcek * 0.95), 0.16 + kademe * 0.005);
+  for (const y of balik.yemler) {
+    if (y.torba) { gor(y.x, y.z, y.derin, 0.6, 0.18); continue; }
+    const kalan = y.kalan / y.miktar;
+    for (let i = 0; i < 9 * kalan; i++) gor(y.x + (Math.random() - 0.5) * 2, y.z + (Math.random() - 0.5) * 2, Math.min(dip - 0.05, y.derin * (0.93 + Math.random() * 0.09)), 0.34 * Math.random() + 0.12, 0.07);
+  }
+  if (suda && yemDerin != null) gor(yem.x, yem.z, yemDerin, 0.55, 0.1 + kademe * 0.002); // kurşunun izi
+  // dip: sert zemin kalın ve kırmızı, ardından ikinci yankı; kum orta; erişte tüylü
+  const sert = tur === 'kaya' ? 1 : tur === 'ot' ? 0.72 : 0.84, kuyruk = (tur === 'kaya' ? 0.11 : tur === 'ot' ? 0.05 : 0.065) * dip + 0.5;
+  const pd = dip + (tur === 'kaya' ? (Math.random() - 0.5) * 0.35 : 0);
+  if (tur === 'ot') for (let y = Math.floor((dip - 0.9) * m); y < dip * m; y++) if (y >= 0 && y < ALT && Math.random() < 0.6) guc[y] = Math.max(guc[y], 0.3 + Math.random() * 0.25);
+  for (let y = Math.max(0, Math.floor(pd * m)); y < ALT; y++) guc[y] = Math.max(guc[y] * 0.4, sert * Math.exp(-((Math.max(0, y / m - pd) / kuyruk) ** 1.5)) * (0.88 + Math.random() * 0.12), 0.1 * Math.random());
+  if (tur === 'kaya') yankiEkle(pd * 2, 0.45, 0.6);
+  for (let y = 0; y < ALT; y++) { const [r, g, b] = PALET[Math.max(0, Math.min(100, Math.round(guc[y] * 100)))]; sutun.data.set([r, g, b, 255], y * 4); }
+}
+export function yankiCiz(d) {
+  if (sonSutun < 0 || d.t < sonSutun) { sonSutun = d.t - ADIM; kc.fillStyle = 'rgb(6,22,46)'; kc.fillRect(0, 0, SUTUN, ALT); }
+  if (d.t - sonSutun < ADIM) return;
+  sonSutun = d.t - sonSutun > 0.5 ? d.t : sonSutun + ADIM;
+  sutunHesapla(d);
+  kc.drawImage(kayit, -1, 0); kc.putImageData(sutun, SUTUN - 1, 0);
+  c.fillStyle = '#04101c'; c.fillRect(0, 0, EN, BOY);
+  c.imageSmoothingEnabled = false; c.drawImage(kayit, 0, 22, GEN, ALT);
+  for (let y = 0; y < ALT; y += 2) { const g = guc[y]; c.fillStyle = 'rgb(' + PALET[Math.max(0, Math.min(100, Math.round(g * 100)))].map(Math.round) + ')'; c.fillRect(GEN + 3, 22 + y, 2 + g * 16, 2); } // anlık yankı
+  c.font = '10px system-ui'; c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.75)'; c.strokeStyle = 'rgba(255,255,255,.13)'; c.lineWidth = 1;
+  for (let i = 1; i <= 4; i++) { const y = 22 + ALT * i / 4; c.beginPath(); c.moveTo(0, y); c.lineTo(GEN, y); c.stroke(); c.fillText(+(kademe * i / 4).toFixed(1), EN - 3, y - 3); }
+  c.textAlign = 'left'; c.font = 'bold 22px system-ui'; c.lineWidth = 4; c.strokeStyle = 'rgba(4,16,28,.85)'; c.fillStyle = '#fff';
+  const yazi = dipYazi.toFixed(1) + ' m'; c.strokeText(yazi, 8, 48); c.fillText(yazi, 8, 48);
+  c.font = 'bold 11px system-ui'; c.fillText('Balık bulucu', 8, 15); c.textAlign = 'right'; c.fillStyle = 'rgba(255,255,255,.7)'; c.font = '10px system-ui';
+  c.fillText((d.suda && d.yemDerin != null ? 'takım ' + d.yemDerin.toFixed(0) + ' m · ' : '') + 'sağ kenar: şimdi', EN - 6, 15); c.textAlign = 'left';
+  c.imageSmoothingEnabled = true;
 }

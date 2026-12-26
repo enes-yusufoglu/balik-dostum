@@ -1,5 +1,5 @@
 // Önce ağ: yeni sürüm hemen gelir; ağ yoksa son indirilen açılır.
-const DEPO = 'ege-v6';
+const DEPO = 'ege-v8b';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
@@ -8,7 +8,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const depo = await caches.open(DEPO);
     try {
-      const y = await fetch(e.request);
+      const y = await fetch(e.request, u.origin === location.origin ? { cache: 'no-cache' } : undefined); // yeni sürümde eski dosyayla karışmasın
       if (y.ok) depo.put(e.request, y.clone());
       return y;
     } catch (hata) {
