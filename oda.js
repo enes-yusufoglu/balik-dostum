@@ -40,6 +40,8 @@ const temizDurum = (d) => ({
   ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null,
   // sandalye: [no, x, z, yön, 1 oturuyor | 2 sürüklüyor]
   sn: Array.isArray(d?.sn) && sandalyeler[d.sn[0]] ? [d.sn[0], sayi(d.sn[1], -2.6, 2.6), sayi(d.sn[2], -8, 7), sayi(d.sn[3], -1000, 1000), d.sn[4] === 2 ? 2 : 1] : null,
+  // balık kovası: [x, z, yön, 1 elinde]; yoksa çantasının yanında
+  kv: Array.isArray(d?.kv) ? [sayi(d.kv[0], -2.5, 2.5), sayi(d.kv[1], -8, 7), sayi(d.kv[2], -10, 10), d.kv[3] ? 1 : 0] : null,
   b: Array.isArray(d?.b) && Object.hasOwn(TURLER, d.b[0]) ? [d.b[0], sayi(d.b[1], 0.05, 3), ...dizi(d.b.slice(2, 5)), sayi(d.b[5], -1000, 1000), sayi(d.b[6], -7, 7), sayi(d.b[7], -7, 7)] : null,
 });
 const temizKayit = (id, v) => ({
@@ -397,7 +399,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     d.uc = d.uc.map(kisalt); d.yem = d.yem.map(kisalt);
     const v = { d };
     if (yonetir()) v.t = [...tekneAl().map((x) => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x)), ayarNo, bagli() ? 1 : 0];
-    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, d.h, d.ge, d.mr, d.kr, d.sm, d.bo, d.b, d.kp, d.sn, d.ye.map((x) => Math.round(x * 10)), v.t?.[4]]);
+    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, d.h, d.ge, d.mr, d.kr, d.sm, d.bo, d.b, d.kp, d.sn, d.kv, d.ye.map((x) => Math.round(x * 10)), v.t?.[4]]);
     const oynadi = v.t && Math.abs(v.t[0] - sonTekne[0]) + Math.abs(v.t[1] - sonTekne[1]) + Math.abs(v.t[2] - sonTekne[2]) > 0.004;
     const kalabalik = uyeler.size > 5 ? 140 : 95;
     if (t - sonDurum < (yazi !== sonYazi || (oynadi && ben.dm) ? kalabalik : oynadi ? 200 : 1500)) return;
@@ -519,7 +521,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
           { const c = Math.cos(m.don.rotation.y), s = Math.sin(m.don.rotation.y), yer = (x, z, y, h) => h.set(x * c - z * s, y, x * s + z * c).normalize(); // dünyadan kişinin uzayına
             if (hiz > 0.15) { const v = yer(fx, fz, 0, m.yonV ??= new THREE.Vector3()); ek.yur = { hiz: Math.min(2, m.hiz), x: v.x, z: v.z }; } else ek.yur = m.yurS; m.yurS = ek.yur;
             if (m.elY && durus !== 'dumen') { ek.kamis = yer(d.uc[0] - m.elY.x, d.uc[2] - m.elY.z, d.uc[1] - m.elY.y, m.kamV ??= new THREE.Vector3()); if (durus === 'cek') { ek.kamis.y += 0.1 * d.ge; ek.kamis.normalize(); } } }
-          if (oturan) ek.don = dy * 0.6 + av.yana * 0.6; else if (sn) ek.tasi = true;
+          if (oturan) ek.don = dy * 0.6 + av.yana * 0.6; else if (sn) ek.tasi = true; else if (d.kv?.[3] && durus === 'ayakta') ek.kova = true;
           let bak = oturan ? dy * 0.6 : null;
           if (isli(d)) bak = durus === 'cek' ? av.yana * 0.7 : bak;
           else if (odak && odak[0] !== id && !m.yuru) { const a = Math.atan2(-(odak[1].x - m.kisi.position.x), -(odak[1].z - m.kisi.position.z)) - by, q = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(q) < 1.9) bak = q; }
@@ -569,7 +571,9 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     get ad() { return adim(); },
     get adim() { return ben?.ad ?? ''; },
     // öbür oyuncuların yem kutuları; sahibi başındayken kapağı açık durur
-    cantalar() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = CANTA_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, sirtta: !!d && karada(d.x, d.z), acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 0.75 }; }) : []; },
+    // kovasını taşıyanın sağ eli, güverte ekseninde
+    kovaEli(id) { const m = govdeler.get(id), k = m?.kisi.position; if (!k) return null; const y = m.don.rotation.y; return [k.x + Math.cos(y) * 0.33 - Math.sin(y) * 0.05, k.y + 0.55, k.z - Math.sin(y) * 0.33 - Math.cos(y) * 0.05, y, 0]; },
+    cantalar() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = CANTA_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, kv: d?.kv ?? null, sirtta: !!d && karada(d.x, d.z), acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 0.75 }; }) : []; },
     kutular() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = KUTU_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 1.1 }; }) : []; },
     get yerim() { return ben?.yer ?? 0; },
     get surucu() { const d = dumenci(); return d && d.id !== kimlik ? d.ad : ''; },

@@ -808,6 +808,8 @@ export function balikDunyasi(sahne, dunya) {
     set kir(k) { kirli = k; },
     babaKoy, babaAl, meraSec, guncelle, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, cagir, bereket, cekiyor, durum, yakinYer, kacir, modelAl,
     korkut(b, sure) { korkut(b, sure); if (b.obek) ortak.gonder({ t: 'kork', f: kim(b), s: Math.round(sure / kolay) }); },
+    // kovadan alınıp gösterilen balık: denizdekilerden değildir, bir süreye yayılmaz
+    goster(id, kilo, uzunluk, ad) { const b = { ...TURLER[id], ad, id, kilo, uzunluk, olcek: uzunluk / 100, x: 0, y: 1, z: 0, derinlik: 0, aci: 0, hiz: 0, faz: 0, tok: 1, mesgul: 'elde', gosteri: true, model: null, kac: 0, sakin: 0, kx: 0, ky: 0, kz: 0, bekle: 0, dur: 0 }; liste.push(b); modelAl(b); return b; },
     yenile(b) { yenile(b); if (b.obek) ortak.gonder({ t: 'al', f: kim(b) }); },
     kaynamaya, kaydir,
   };

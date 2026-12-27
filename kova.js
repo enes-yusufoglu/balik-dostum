@@ -1,0 +1,45 @@
+// Balık kovamız: güvertedeyken eline alınır, istenen yere taşınıp bırakılır. Yeri odada herkese görünür.
+import { KOVA_YERI, KAMARA, genislik, yerVar, kosesiz, karada, kamarada, zemin, GOZ } from './tekne.js';
+
+const AD = 'balik-kova', sar = (a) => Math.atan2(Math.sin(a), Math.cos(a)), y2 = (v) => Math.round(v * 100) / 100;
+// yan geçit ve iskele kapısı açık kalır
+const gecit = (x, z) => (z > KAMARA.on - 0.3 && z < KAMARA.arka + 0.3) || (x > 1.1 && Math.abs(z - 2.5) < 0.5);
+const uygun = (x, z) => !gecit(x, z) && yerVar(x, z, 0.17) && kosesiz(x, z);
+
+export function kovaKur({ konum, bakis, oda, bildir, S, titret, musait, eliBosalt }) {
+  let yer = null, elde = false, sal = 0, salHiz = 0, adim = 0, sonX = 0, sonZ = 0, sonYaw = 0; // yer: [x, z, yön]; yoksa çantanın yanı
+  try { const d = JSON.parse(localStorage.getItem(AD)); if (Array.isArray(d) && d.length === 3 && d.every(Number.isFinite) && Math.abs(d[0]) < genislik(d[1]) - 0.25 && !gecit(d[0], d[1])) yer = d; } catch { /* ilk yer */ }
+  const sakla = () => { try { yer ? localStorage.setItem(AD, JSON.stringify(yer)) : localStorage.removeItem(AD); } catch { /* yer yok */ } };
+  const nerede = () => { if (yer) return yer; const no = oda()?.yerim ?? 0, k = KOVA_YERI(no); return [k.x, k.z, (no % 2 ? -1 : 1) * Math.PI / 2]; };
+  // kovaya bakıyor muyuz: küçük olan daha yakın, bakmıyorsak sonsuz
+  function puan() {
+    if (elde || !musait() || karada(konum.x, konum.z) || kamarada(konum.x, konum.z) || bakis.pitch > -0.3) return Infinity;
+    const [x, z] = nerede(), dx = x - konum.x, dz = z - konum.z, u = Math.hypot(dx, dz), a = Math.abs(sar(Math.atan2(-dx, -dz) - bakis.yaw));
+    return u > 1.15 || (u > 0.4 && a > 0.7) ? Infinity : u + a * 0.7;
+  }
+  return {
+    get elde() { return elde; }, puan, nerede,
+    al() { if (elde || !eliBosalt()) return false; elde = true; sal = 0.25; salHiz = 0; sonX = konum.x; sonZ = konum.z; sonYaw = bakis.yaw; S.sandalye?.(0.3); titret([0.35, 0.25, 0.08]); return true; },
+    // önümüzdeki en yakın boş yere; zorla: yer yoksa çantanın yanına döner
+    birak(zorla) {
+      if (!elde) return true;
+      const kara = karada(konum.x, konum.z);
+      if (!kara) for (const u of [0.55, 0.45, 0.68, 0.8]) for (const a of [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6]) {
+        const x = konum.x - Math.sin(bakis.yaw + a) * u, z = konum.z - Math.cos(bakis.yaw + a) * u;
+        if (uygun(x, z)) { yer = [y2(x), y2(z), y2(sar(bakis.yaw))]; elde = false; sakla(); S.sandalye?.(0.45); titret([0.4, 0.2, 0.07]); return true; }
+      }
+      if (zorla) { yer = null; elde = false; sakla(); return true; }
+      bildir(kara ? 'Kovayı teknede bırakabilirsin.' : 'Burada kovaya yer yok, biraz ilerle.', 2.5); return false;
+    },
+    sifirla() { if (!elde) { yer = null; sakla(); } },
+    // elde: sapından asılı, yürüyünce sallanır
+    guncelle(dt) {
+      if (!elde) return;
+      const yol = Math.hypot(konum.x - sonX, konum.z - sonZ), don = sar(bakis.yaw - sonYaw); sonX = konum.x; sonZ = konum.z; sonYaw = bakis.yaw; adim += yol * 4.2;
+      const it = Math.min(1, yol / Math.max(dt, 0.001) / 1.8); salHiz += (-sal * 34 - salHiz * 3.2 + Math.cos(adim * 2) * it * 2.6 - don * 14) * dt; sal = Math.max(-0.4, Math.min(0.4, sal + salHiz * dt));
+    },
+    // güverte ekseninde [x, y, z, yön, sallanma]
+    elYeri() { const s = Math.sin(bakis.yaw), c = Math.cos(bakis.yaw), i = 0.66, r = 0.3; return [konum.x - s * i + c * r, zemin(konum.x, konum.z)[0] + GOZ - 0.86, konum.z - c * i - s * r, bakis.yaw, sal]; },
+    durum: () => (elde ? [0, 0, 0, 1] : yer ? [...yer, 0] : null),
+  };
+}

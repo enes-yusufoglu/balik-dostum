@@ -31,13 +31,22 @@ function cantaYap(no) {
   const k = new THREE.Group(), kk = new THREE.Group(), cift = mat(GOVDE[no % GOVDE.length], { side: THREE.DoubleSide });
   kk.add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0.004], [0.105, 0.004], [0.11, 0.012], [0.142, 0.27], [0.152, 0.272], [0.152, 0.284], [0.138, 0.284], [0.104, 0.014]].map(([x, y]) => new THREE.Vector2(x, y)), 26), cift));
   const s = new THREE.Mesh(new THREE.CircleGeometry(0.124, 22), su); s.position.y = 0.13; s.rotation.x = -Math.PI / 2; kk.add(s);
-  const sap = new THREE.Mesh(new THREE.TorusGeometry(0.149, 0.004, 6, 24, Math.PI), metal); sap.position.y = 0.268; sap.rotation.x = -1.35; kk.add(sap);
-  birlestir(kk, { kaba: true }); k.add(kk);
+  const sap = new THREE.Mesh(new THREE.TorusGeometry(0.149, 0.004, 6, 24, Math.PI), metal); sap.position.y = 0.268; sap.rotation.x = -1.35;
+  birlestir(kk, { kaba: true }); k.add(kk, sap);
   const ke = new THREE.Mesh(new THREE.CylinderGeometry(0.1415, 0.131, 0.056, 12, 1, true, -0.78, 1.56), yaziMat); ke.position.y = 0.205; k.add(ke);
   const c = CANTA_YERI(no), v = KOVA_YERI(no); at(g, c.x, c.z, no); at(k, v.x, v.z, no);
-  let adi = null, aci = 0;
+  let adi = null, aci = 0, sapH = -1.35, ilkYer = true; const asa = new THREE.Vector3();
   return {
     g, k,
+    // yer: güvertede durduğu nokta [x, z, yön]; el: taşınırken [x, y, z, yön, sallanma]
+    kovaKoy(yer, el, dt, kesin) {
+      const h = el ? 0 : -1.35; if (sapH !== h) { sapH += (h - sapH) * Math.min(1, dt * 10); if (Math.abs(h - sapH) < 0.01) sapH = h; sap.rotation.x = sapH; }
+      if (el && kesin) { k.rotation.set(el[4] * 0.6, el[3], el[4], 'YXZ'); asa.set(0, -0.417, 0).applyQuaternion(k.quaternion); k.position.set(el[0] + asa.x, el[1] + 0.417 + asa.y, el[2] + asa.z); ilkYer = false; return; }
+      const [x, y, z, r] = el ?? (yer ? [yer[0], 0.205, yer[1], yer[2]] : [v.x, 0.205, v.z, (no % 2 ? -1 : 1) * Math.PI / 2]), t = ilkYer ? 1 : Math.min(1, dt * (el ? 10 : 9)); ilkYer = false;
+      if (t < 1 && !el && k.position.x === x && k.position.y === y && k.position.z === z && !k.rotation.x && !k.rotation.z) return;
+      k.position.lerp(asa.set(x, y, z), t); if (!el && k.position.distanceToSquared(asa) < 4e-6) { k.position.copy(asa); k.rotation.set(0, r, 0, 'YXZ'); return; }
+      k.rotation.set(k.rotation.x * (1 - t), k.rotation.y + Math.atan2(Math.sin(r - k.rotation.y), Math.cos(r - k.rotation.y)) * t, k.rotation.z * (1 - t), 'YXZ');
+    },
     ad(a) { if (a === adi) return; adi = a; yaziMat.map?.dispose(); yaziMat.map = etiket(a); yaziMat.needsUpdate = true; },
     ac(d, dt) { const h = d ? 1.75 : 0; if (aci === h) return; aci += (h - aci) * Math.min(1, dt * 7); if (Math.abs(h - aci) < 0.004) aci = h; kapak.rotation.x = -aci; },
     birak() { for (const p of [g, k]) { p.removeFromParent(); p.traverse((n) => { if (n.isMesh) n.geometry.dispose(); }); } yaziMat.map?.dispose(); yaziMat.dispose(); },
@@ -57,12 +66,14 @@ function masaYap(tekne) {
 export function malzemeKur(tekne) {
   masaYap(tekne); const l = new Map();
   return {
-    // kisiler: [{ id, ad, yer, acik, sirtta }]; sirtta: iskeledeyken çanta sahibinin sırtındadır
+    // kisiler: [{ id, ad, yer, acik, sirtta, kv }]; kv: kovanın yeri [x, z, yön, elde mi], boşsa çantanın yanı; sirtta: iskeledeyken çanta sahibinin sırtındadır
     diz(kisiler) {
-      kosede.length = 0; for (const x of kisiler) { const c = CANTA_YERI(x.yer), v = KOVA_YERI(x.yer), b = x.id === 'ben'; kosede.push([c.x, c.z, 0.11, 0.21, b], [v.x, v.z, 0.15, 0.15, b]); }
+      kosede.length = 0; for (const x of kisiler) { const c = CANTA_YERI(x.yer), v = KOVA_YERI(x.yer), b = x.id === 'ben'; kosede.push([c.x, c.z, 0.11, 0.21, b]); if (!x.kv?.[3]) kosede.push([x.kv?.[0] ?? v.x, x.kv?.[1] ?? v.z, 0.15, 0.15, b]); }
       for (const [id, k] of l) if (!kisiler.some((x) => x.id === id && x.yer === k.yer)) { k.birak(); l.delete(id); }
-      for (const x of kisiler) { let k = l.get(x.id); if (!k) { k = cantaYap(x.yer); k.yer = x.yer; tekne.add(k.g, k.k); l.set(x.id, k); } k.ad(x.ad); k.acik = x.acik; k.g.visible = !x.sirtta; }
+      for (const x of kisiler) { let k = l.get(x.id); if (!k) { k = cantaYap(x.yer); k.yer = x.yer; tekne.add(k.g, k.k); l.set(x.id, k); } k.kv = x.kv; k.ad(x.ad); k.acik = x.acik; k.g.visible = !x.sirtta; }
     },
-    guncelle(dt) { for (const k of l.values()) k.ac(k.acik, dt); },
+    // el(id): kovası elinde olanın o anki eli
+    guncelle(dt, el, benim) { for (const [id, k] of l) { k.ac(k.acik, dt); const kv = id === 'ben' ? benim : k.kv; k.kovaKoy(kv, kv?.[3] ? el(id) : null, dt, id === 'ben'); } },
+    kova: (id) => l.get(id)?.k,
   };
 }

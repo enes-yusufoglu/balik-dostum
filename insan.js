@@ -113,7 +113,7 @@ export async function insanYap(tip, golge = true) {
   g.scale.setScalar(tip.boy);
   const [acik, icine] = bedenHatti(kisi, tip); // kolun gövdeden açıklığı, dirseğin içe dönüşü
   let elde = '';
-  const TUT = { olta: ['kol', 'kamis'], cek: ['kol', 'kamis'], kepce: ['kamis', 'kamis'], goster: ['yumruk', 'kamis'], dumen: ['kamis', 'kamis'], otur: ['gevsek', 'bardak'], tasi: ['kamis', 'kamis'], tezgah: ['gevsek', 'gevsek'] }, SERBEST = ['gevsek', 'gevsek'];
+  const TUT = { olta: ['kol', 'kamis'], cek: ['kol', 'kamis'], kepce: ['kamis', 'kamis'], goster: ['yumruk', 'kamis'], dumen: ['kamis', 'kamis'], otur: ['gevsek', 'bardak'], tasi: ['kamis', 'kamis'], tezgah: ['gevsek', 'gevsek'], kova: ['gevsek', 'kamis'] }, SERBEST = ['gevsek', 'gevsek'];
   const elAl = (y) => { // parmaklar tutulan şeye göre kapanır
     if (y[0] + y[1] === elde) return; elde = y[0] + y[1]; tut(kisi, gltf, 'S', y[0]); tut(kisi, gltf, 'D', y[1]);
   };
@@ -130,7 +130,7 @@ export async function insanYap(tip, golge = true) {
   //       yur: { hiz, x, z } yürüdüğü yön, el: { S, D: { p, r, f, tut } } özel iş, egil, cok }; yönler kişinin kendi uzayında
   function poz(t, durus, yuru = 0, adim = 0, bak = null, alkis = 0, cevir = 0, ek = null) {
     const gt = sinirla(t - sonT, 0, 0.1), hiz = 1 - Math.exp(-gt * 6), av = ek?.av, G = av?.yuk ?? 0, KOS = av?.kos ?? 0, P = av?.pompa ?? 0; sonT = t;
-    const ad = durus + (ek?.tasi ? 't' : '') + (ek?.is ?? '');
+    const ad = durus + (ek?.tasi ? 't' : ek?.kova ? 'k' : '') + (ek?.is ?? '');
     if (ad !== sonDurus) { sonDurus = ad; gecis = 1; } else gecis = Math.max(0, gecis - gt * 2.8); // kollar yeni duruşa sıçramaz, akar
     const n = Math.sin((t + faz) * 1.5), agir = Math.sin((t + faz) * 0.33), agirY = Math.sin((t + faz) * 0.21 + 2);
     const otur = durus === 'otur' || ek?.don !== undefined, ayri = durus === 'otur'; // ayri: elinde çay
@@ -152,11 +152,12 @@ export async function insanYap(tip, golge = true) {
 
     // kollar: tuttuğu şeye uzanır
     p.kalca.updateMatrix(); govdeAl(p);
-    const oz = ek?.el, T = ek?.tasi ? TUT.tasi : TUT[durus] ?? SERBEST; elAl([oz ? oz.S?.tut ?? 'gevsek' : T[0], oz ? oz.D?.tut ?? 'gevsek' : T[1]]);
+    const oz = ek?.el, T = ek?.tasi ? TUT.tasi : ek?.kova ? TUT.kova : TUT[durus] ?? SERBEST; elAl([oz ? oz.S?.tut ?? 'gevsek' : T[0], oz ? oz.D?.tut ?? 'gevsek' : T[1]]);
     for (const [k, y] of [['S', 1], ['D', -1]]) {
       let var_ = true, ac = 0; const s = Math.sin(adim + (y > 0 ? 0 : Math.PI)), oltali = durus === 'olta' || durus === 'cek' || durus === 'kepce' || durus === 'goster';
       if (oz) { const h = oz[k]; if (h) { kp.copy(h.p); kr.copy(h.r); kf.copy(h.f); ac = h.ac ?? 0; } else var_ = false; }
       else if (ek?.tasi) { kp.set(-y * 0.19, 0.84 + n * 0.004, -0.42); kr.set(y, 0, 0); kf.set(0, -0.35, -1); }
+      else if (ek?.kova) { if (y < 0) { kp.set(0.33, 0.765 + n * 0.003, -0.05); kr.set(0, 0, -1); kf.set(0, -1, 0); } else var_ = false; }
       else if (oltali && (y < 0 || durus === 'olta' || durus === 'cek')) { // sağ el kamışta, sol el makinenin kolunda
         if (durus === 'cek') {
           const sars = (Math.sin(t * 27) * 0.008 * KOS + Math.sin(t * 11.3) * 0.005 * G), uzan = KOS * 0.13 + Math.max(0, -P) * 0.09, kir = Math.max(0, P) * 0.13 + (av?.vurus ?? 0) * 0.16;

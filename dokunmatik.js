@@ -43,7 +43,8 @@ if (dokunmatik) {
   #dokun .yan button{display:none}
   body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is([data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=dumen] #dokun .demir,body.dokun[data-hal=bekle] #dokun .hsar{display:flex}
   body.dokun.hizlisar #dokun .hsar{background:#ffd166;color:#14212b}
-  body.dokun:is([data-koltuk=otur],[data-koltuk=kalk],[data-koltuk=tut]) #dokun .koltuk{display:flex}
+  body.dokun:is([data-koltuk=otur],[data-koltuk=kalk],[data-koltuk=tut],[data-koltuk=oturk],[data-koltuk=kova],[data-koltuk=kovab]) #dokun .koltuk{display:flex}
+  body.dokun:not([data-koltuk^=kova]) #dokun .kvs,body.dokun[data-koltuk^=kova] #dokun .ots{display:none} #dokun .kvs{display:contents}
   /* ayrıntılı oyunda ek düğmeler */
   #dokun .ince{display:none}
   body.dokun:not(.sade):is([data-hal=hazir],[data-hal=bekle],[data-hal=cekim],[data-hal=kaldir]) #dokun .ince{position:absolute;right:calc(var(--sag) + var(--b)*3.1 + 16px);bottom:var(--alt);display:grid;grid-template-columns:repeat(3,calc(var(--b)*.9));gap:7px}
@@ -141,7 +142,7 @@ if (dokunmatik) {
   tus(yan, simge('canta'), 'Takım', 'Tab', 'takimTus');
   tus(yan, simge('makara'), 'Hızlı sar', 'Enter', 'hsar');
   tus(yan, simge('capa'), 'Demir', 'KeyN', 'demir');
-  tus(yan, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
+  tus(yan, `<i class="kvs">${simge('kova')}</i>` + '<svg class="ots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
 
   const ince = kutu(kok, 'ince');
   for (const [yazi, kod, sinif] of [
