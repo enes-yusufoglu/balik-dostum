@@ -223,16 +223,18 @@ function haramiYokla(dt) {
     o.haramiSira = rastgele(0.07, 0.35);
     o.tik = 0.05; o.tikGuc = 0.1; o.dalis = Math.max(o.dalis, secim.takim === 'samandira' ? 0.2 : 0.12);
     titret([0, 0.16, 0.025]); S.tik();
-    if (!--o.haramiTik && Math.random() < 0.5) yemEksil(rastgele(0.1, 0.28));
+    if (!--o.haramiTik && Math.random() < 0.6) haramiYedi();
     if (!o.haramiTik) isirik = null;
     return;
   }
   if (((o.harami ??= rastgele(10, 24)) , (o.harami -= dt)) > 0) return;
+  o.harami = rastgele(25, 50) * (secim.takim.startsWith('yayli') ? 0.7 : 1);
+  if (Math.random() < 0.3) { haramiYedi(); isirik = null; return; } // küçük ağızlar ucundan sessizce kemirir: ne kamış oynar ne yazı çıkar
   o.haramiTik = 3 + (Math.random() * 5 | 0); o.haramiSira = 0;
-  o.harami = rastgele(20, 45) * (secim.takim.startsWith('yayli') ? 0.7 : 1);
 }
+// bekleme uzadıkça iğnenin başına üşüşen çoğalır; yemin bittiği ancak yukarı sarınca görülür
+function haramiYedi() { const c = 1 + Math.min(1, o.t / 180); yemEksil(rastgele(0.1, 0.26) * c); if (kanca() > 1 && Math.random() < 0.6) { isirik = null; yemEksil(rastgele(0.1, 0.26) * c); } }
 let yemHtml = '', kutuT = -1;
-const BOS_IGNE = 'İğne boş. Yukarı sar, yem kutundan yem tak.';
 // küçük parça ufak balığa da sığar, iri parça yalnız irisine gider
 const boyEtki = (b) => (sahte() || igneBoy() === 1 ? 1 : igneBoy() === 0 ? sinirla(0.55 / (b.kilo + 0.15), 0.55, 1.3) : sinirla(b.kilo / 0.6, 0.25, 1.35));
 
@@ -936,7 +938,7 @@ function disaKay(a, kx, kz) {
 const pimYer = V(), AKIS = 0.35; // oyunun akıntı gücü 1 = 0,35 m/sn
 const TAKIM_FIZ = { samandira: [0.012, 0.003, 0.3], spin: [0.001, 0.02, 0.12], atcek: [0.001, 0.035, 0.12] };
 function fizikIste(g) {
-  const [kursun, igneKg, kostekBoy] = TAKIM_FIZ[secim.takim] ?? [secim.kursun / 1000, 0.003, secim.takim === 'capari' ? 0.06 : 0.3];
+  const [kursun, igneKg, kostekBoy] = TAKIM_FIZ[secim.takim] ?? [secim.kursun / 1000, 0.003, secim.takim === 'capari' || secim.takim.startsWith('yayli') ? 0.06 : 0.3];
   const hal = o.hal, b = o.balik, f = olta.hat.f, guc = kamis().guc / 1.3;
   if ((hal === 'hazir' || hal === 'tuttun') && D.L > 9) olta.hat.sifirla(); // oyun sıfırlandı: takım yenilenir
   const kx = f ? D.x : yem.x, kz = f ? D.z : yem.z, d0 = dipDerin(kx, kz), akis = akintiGucu() * AKIS * (0.8 + ruzgar.g * 0.7);
@@ -1309,7 +1311,7 @@ function tasmala(sertlik) {
     o.tasma = 1; S.tasma(0.5); titret([0.6, 0.3, 0.08]);
     const geri = { derin: o.derin, ip: o.ip, yandan: o.yandan, bosluk: o.bosluk, acik: o.acik, dipte: o.dipte };
     if (b.vurus === 'cupra' && Math.random() < 0.5) { yeniBekleme({ ...geri, balik: b }); o.balik = b; bildir('İğne tutmadı! Çupra hâlâ yemde, bekle.', 2.5); }
-    else { yemYuttu(b); birak(); yeniBekleme(geri); bildir((b.vurus === 'cupra' ? 'İğne sert damağa denk geldi, tutmadı.' : 'İğne tutmadı, balık kurtuldu.') + (sahte() ? '' : yemli ? ` ${doluIgne()} iğnede yem duruyor.` : ' Yem gitti: sar, yeniden tak.'), 3); }
+    else { yemYuttu(b); birak(); yeniBekleme(geri); bildir((b.vurus === 'cupra' ? 'İğne sert damağa denk geldi, tutmadı.' : 'İğne tutmadı, balık kurtuldu.') + (sahte() ? '' : ' Yemden ne kaldı, çekince belli olur.'), 3); }
     return;
   }
   const z = cg?.kendi ? 0.7 : igne + rastgele(-0.18, 0.14), yer = z > 0.84 ? 'damak' : z > 0.56 ? 'kose' : 'dudak';
@@ -2147,7 +2149,7 @@ function guncelle(dt, g) {
             if (Math.random() < 0.7) { balik.korkut(b, 20); birak(); o.ilgi = 0; o.dizi = null; kaptanDe2('erken', 2, { ara: 7, olas: 0.6 }); bildir(b.vurus === 'cupra' ? 'Erken vurdun! Çupra önce ezer; kamış ucu çekilip kalınca vur.' : 'Erken vurdun, ürktü kaçtı. Sert çekişi bekle.', 4); }
             else { o.sira = 1.2; bildir('Boşa vurdun! Sert çekişi bekle.'); }
           } else if (o.sira < 0) {
-            if (o.dizi.length) { if (!hizli) yemEksil(rastgele(0.03, 0.09), 0.2); /* yoklarken ucundan koparır */ olay(o.dizi.shift()); o.sira = o.dizi[0]?.[2] ?? rastgele(0.3, 0.9); }
+            if (o.dizi.length) { if (!hizli) yemEksil(rastgele(0.03, 0.08) * sinirla(0.6 + b.kilo * 0.6, 0.6, 2) * (b.vurus === 'cupra' ? 1.6 : 1), 0.12); /* yoklarken ucundan koparır: iri ağız çok, çupra ezerek daha çok */ olay(o.dizi.shift()); o.sira = o.dizi[0]?.[2] ?? rastgele(0.3, 0.9); }
             else sonVurus();
           }
         }
@@ -2178,7 +2180,7 @@ function guncelle(dt, g) {
         tasmala(vur ? o.vurTepe / (ayar.cekEsik * 1.6) : 0.8); if (o.hal === 'vurdu') { o.t = ilk; o.vurT = null; o.vurTepe = 0; }
       } else if (o.t > zorluk().pencere * PENCERE[b.vurus]) {
         if (Math.random() < (!sahte() && cengel().kendi ? 0.8 : kendiTakilir(b) ? 0.5 : 0)) { tasmala(0.6); bildir('Balık kendini taktı!', 2); }
-        else { kaptanDe2('gec', 2, { ara: 7, olas: 0.6 }); yemYuttu(b); balik.korkut(b, 20); birak(); bildir(sahte() ? 'Bırakıp kaçtı. Daha çabuk tasmala.' : 'Geç kaldın, yemi sıyırıp kaçtı. ' + (yemli ? `${doluIgne()} iğnede yem duruyor.` : BOS_IGNE), 4); yeniBekleme({ derin: o.derin, ip: o.ip, yandan: o.yandan, bosluk: o.bosluk, acik: o.acik, dipte: o.dipte }); }
+        else { kaptanDe2('gec', 2, { ara: 7, olas: 0.6 }); yemYuttu(b); balik.korkut(b, 20); birak(); bildir(sahte() ? 'Bırakıp kaçtı. Daha çabuk tasmala.' : 'Geç kaldın, bırakıp kaçtı.', 4); yeniBekleme({ derin: o.derin, ip: o.ip, yandan: o.yandan, bosluk: o.bosluk, acik: o.acik, dipte: o.dipte }); }
       }
       break;
     }
@@ -2920,7 +2922,7 @@ function tepkiIzle(dt) {
   const b = o.balik, m = kacMesaj; if (o.hal !== 'hazir') kacMesaj = '';
   tepki.guncelle(dt, { hal: o.hal, kilo: b?.kilo ?? 0, tur: b?.id ?? '', kucuk: !!b && b.kilo < 0.12, iriSinir: Math.max(1.2, Math.min(4, guc4().kg * 0.35)), gerilim: o.gerilim ?? 0, bos: o.bos ?? 0, kepce: o.kepceT != null && o.kepceT > 0, kafa: o.faz === 'kafa' || (o.hal === 'cekim' && b?.huy === 'kafaci' && o.faz && o.faz !== 'yorgun' && o.faz !== 'zipla'),
     kacti: !!m, kop: /kop|kes|dolan|bitti/i.test(m), zorlandi: /Misina koptu! /.test(m), zayif: (o.igne ?? 1) < 0.5, rekor: !!o.yeniRekor && !o.ilkKez, kos: o.faz === 'kos', yorgun: o.faz === 'yorgun', yuzde: !!b && b.y > -1.6, yokluyor: o.hal === 'bekle' && !!o.dizi,
-    kova: para.liste.length, yemSay: sahte() ? 99 : para.yem(secim.yem), kisi: oda.acik ? oda.kisiler.length : 0, ...esDurum(), yagmur: hava.yagmur, bulut: hava.bulut, ruzgar: ruzgar.g, dipte: dipli(), icerde: icerideyim(), yol: Math.abs(gemiHiz) > 0.8, yayin: yayin.durum.oynuyor, takili: !!o.takili, yemli: yemHazir(), elBos, kosuyor: kosuT > 0, oturuyor: sandalye.oturuyor, dumen, kiyi: sefer.bagli || karada(konum.x, konum.z), menu: menuAcik || arayuzAcik(), duyar: kaptanDuyulur(3) });
+    kova: para.liste.length, yemSay: sahte() ? 99 : para.yem(secim.yem), kisi: oda.acik ? oda.kisiler.length : 0, ...esDurum(), yagmur: hava.yagmur, bulut: hava.bulut, ruzgar: ruzgar.g, dipte: dipli(), icerde: icerideyim(), yol: Math.abs(gemiHiz) > 0.8, yayin: yayin.durum.oynuyor, takili: !!o.takili, yemli: o.hal === 'bekle' || yemHazir(), elBos, kosuyor: kosuT > 0, oturuyor: sandalye.oturuyor, dumen, kiyi: sefer.bagli || karada(konum.x, konum.z), menu: menuAcik || arayuzAcik(), duyar: kaptanDuyulur(3) });
   if (kaptanSes.konusuyor && kural.kesilsin()) kaptanSes.sus();
   kosuT = Math.max(0, kosuT - dt);
 }

@@ -67,7 +67,7 @@ function igneCiz(c, k, w, h) {
   const [ux, uy] = k.daire ? [x + r * 1.05, y + L - r * 1.05] : [x + 2 * r - 1, y + L - r * 1.25]; c.beginPath(); c.moveTo(ux + (k.daire ? 5 : 0), uy + (k.daire ? 1 : 6)); c.lineTo(ux - (k.daire ? -4 : 5), uy + (k.daire ? 7 : 9)); c.stroke();
   c.fillStyle = '#d8e6ec'; c.font = 'bold 15px system-ui'; c.textAlign = 'left'; c.fillText(k.no, w - 46, 24);
 }
-const TAKIM_SEMA = { samandira: [['s', 60], ['k', 120], ['i', 210]], dip: [['f', 70], ['i', 150], ['k', 215]], daldirma: [['f', 60], ['i', 130], ['k', 205]], uclu: [['i', 70], ['i', 115], ['i', 160], ['k', 215]], yayli: [['y', 90], ['i', 150], ['i', 185], ['i', 220]], yaylitek: [['y', 110], ['i', 200]], surgulu: [['k', 90], ['f', 135], ['i', 215]], capari: [['t', 60], ['t', 100], ['t', 140], ['t', 180], ['k', 222]], spin: [['f', 80], ['r', 185]], atcek: [['f', 80], ['j', 185]] };
+const TAKIM_SEMA = { samandira: [['s', 60], ['k', 120], ['i', 210]], dip: [['f', 70], ['i', 150], ['k', 215]], daldirma: [['f', 60], ['i', 130], ['k', 205]], uclu: [['i', 70], ['i', 115], ['i', 160], ['k', 215]], yayli: [['i', 60], ['i', 110], ['i', 160], ['y', 205]], yaylitek: [['i', 130], ['y', 195]], surgulu: [['k', 90], ['f', 135], ['i', 215]], capari: [['t', 60], ['t', 100], ['t', 140], ['t', 180], ['k', 222]], spin: [['f', 80], ['r', 185]], atcek: [['f', 80], ['j', 185]] };
 function takimCiz(c, _, w, h, id) {
   const y = h * 0.42; c.strokeStyle = '#cfe6ee'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14, y); c.lineTo(TAKIM_SEMA[id].at(-1)[1], y); c.stroke();
   const igne = (x, y0) => { c.strokeStyle = '#e9eef0'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y0 + 20); c.arc(x - 7, y0 + 20, 7, 0, Math.PI * 0.95); c.stroke(); };
