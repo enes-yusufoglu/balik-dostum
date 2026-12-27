@@ -259,6 +259,8 @@ export const dip = (tur, k = 1) => {
 export const guverte = () => { nota(150, 55, 0.16, 0.4, 'triangle'); patla({ frekans: 700, son: 200, sure: 0.12, guc: 0.3, q: 2 }); };
 // kalama düğmesi: tek diş, sertleştikçe tizleşir
 export const disli = (k) => patla({ frekans: 1400 + k * 2600, sure: 0.02, guc: 0.3, q: 12, atak: 0.001 });
+export function catirti(g = 1, metal = false) { for (let i = 0; i < 2 + Math.floor(g * 3); i++) { const s = i * r(0.03, 0.07); patla({ frekans: metal ? r(2200, 3400) : r(900, 1700), son: metal ? 1500 : 300, sure: r(0.02, 0.05), guc: 0.32 * g, q: metal ? 9 : 2.5, atak: 0.001, gecikme: s }); } nota(metal ? 420 : 170, metal ? 300 : 80, 0.12, 0.12 * g, 'triangle'); } // kamış lifi ya da dişli atar
+export function tutuk() { for (let i = 0; i < 4; i++) patla({ frekans: r(1200, 1900), sure: 0.03, guc: 0.28, q: 10, atak: 0.001, gecikme: i * 0.06 }); nota(r(150, 190), r(90, 120), 0.3, 0.06, 'sawtooth'); } // kuru dişli
 export const gicirti = () => nota(r(90, 140), r(160, 220), 0.25, 0.035, 'sawtooth');
 export const kopma = () => { nota(900, 90, 0.25, 0.25, 'sawtooth'); patla({ frekans: 3000, son: 300, sure: 0.3, guc: 0.3 }); };
 export const uyari = () => { nota(120, 60, 0.18, 0.3); patla({ frekans: 900, son: 300, sure: 0.2, guc: 0.2 }); };

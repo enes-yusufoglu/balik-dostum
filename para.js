@@ -6,6 +6,7 @@ import { boyAdi } from './bilgi.js';
 import { oyunGunu } from './saat.js';
 import { GIYIM } from './gorunum.js';
 import { kayit, BASLANGIC_AN } from './kayit.js';
+import { yeni as yeniParca, yaz as ekipYaz, oku as ekipOku, DEDE, tamirTl, bakimTl } from './ekipman.js';
 
 export const BASLANGIC = 250;
 // Yeni dönem (Enes, 27 Ara 2026): para, takım, kasa ve yem herkeste sıfırdan. Av kaydı durur. Eski dönemin defteri okunmaz.
@@ -160,20 +161,26 @@ const YEMEK_ANAHTAR = () => 'balik-yemek-' + kayit.id;
 const yemekYaz = (y) => Math.round(y.tok * 10) / 10 + ';' + Object.entries(y.v).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(',');
 const yemekAc = (m) => { if (typeof m !== 'string' || !m.includes(';')) return null; const [t, l] = m.split(';'), v = {}; for (const p of l.split(',')) { const [k, n] = p.split(':'); if (Object.hasOwn(YEMEK, k) && +n > 0) v[k] = Math.round(sayi(n, 0, DOLAP_EN)); } return { tok: sayi(t, 0, TOK.en), v }; };
 const yemekYerel = () => { try { return yemekAc(localStorage.getItem(YEMEK_ANAHTAR())); } catch { return null; } };
+// kamış ve makinenin yıpranması: yemek gibi hem defterde hem cihazda durur
+const EKIP_ANAHTAR = () => 'balik-ekip-' + kayit.id, ekipVar = (k) => { const [t, id] = String(k).split('.'); return (t === 'kamis' && Object.hasOwn(KAMISLAR, id)) || (t === 'makine' && Object.hasOwn(MAKINELER, id)); };
+const ekipYerel = () => { try { return ekipOku(localStorage.getItem(EKIP_ANAHTAR()), ekipVar); } catch { return null; } };
+const E = () => (P.ek ??= ekipYerel() ?? {});
+const kirik = (tablo, id) => (tablo === 'kamis' || tablo === 'makine') && id !== DEDE && E()[tablo + '.' + id]?.d <= 0;
+let ekipAn = 0; // yıpranma her karede değişir, deftere on saniyede bir yazılır
 const Y = () => (P.ye ??= yemekYerel() ?? { tok: TOK.basla, v: {} });
 let P = bos(), kisi, yurur = false, sayac = 0;
 const dinleyen = new Set(), haber = () => dinleyen.forEach((f) => f());
 const ANAHTAR = () => 'balik-para2-' + kayit.id;
 
 // bulutta kişi kaydı en çok 5000 harf: her balık kısa bir satır (tür.köken.gram.binde sağlık.no)
-const paket = () => ({ d: DONEM, x: P.x, y: Object.entries(P.yem).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), t: tzYaz(P.tz), v: Object.entries(P.kova).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), n: P.n, z: P.z, tl: P.tl, l: P.livar, k: P.kutu, b: Math.round(P.buz * 100) / 100, s: P.satis, ...(P.borc ? { r: P.borc } : {}), m: P.takim.join(','), a: yemekYaz(Y()), f: P.liste.map((f) => [TUR_AD.indexOf(f.t).toString(36) + f.c, Math.round(f.kg * 1000).toString(36), Math.round(f.s * 10).toString(36), f.no].join('.')).join(';') });
+const paket = () => ({ d: DONEM, x: P.x, y: Object.entries(P.yem).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), t: tzYaz(P.tz), v: Object.entries(P.kova).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), n: P.n, z: P.z, tl: P.tl, l: P.livar, k: P.kutu, b: Math.round(P.buz * 100) / 100, s: P.satis, ...(P.borc ? { r: P.borc } : {}), m: P.takim.join(','), a: yemekYaz(Y()), e: ekipYaz(E()), f: P.liste.map((f) => [TUR_AD.indexOf(f.t).toString(36) + f.c, Math.round(f.kg * 1000).toString(36), Math.round(f.s * 10).toString(36), f.no].join('.')).join(';') });
 function ac(v) {
   if (!v || typeof v !== 'object' || v.d !== DONEM) return null;
   const liste = String(v.f ?? '').split(';').filter(Boolean).slice(0, EN_COK).map((y) => {
     const [a, g, s, no] = y.split('.'), t = TUR_AD[parseInt(a?.[0], 36)], kg = parseInt(g, 36) / 1000;
     return t && kg > 0 ? { t, c: a[1] === '1' ? 1 : 0, kg: Math.min(kg, TURLER[t].kg[1] * 1.3), s: sayi(parseInt(s, 36) / 10, 0, 100), no: String(no) } : null;
   }).filter(Boolean);
-  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)), livar: v.l ? 1 : 0, kutu: v.k ? 1 : 0, buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), borc: Math.round(sayi(v.r, 0, BORC_EN)), takim: String(v.m ?? '').split(',').filter(parcaVar), ye: yemekAc(v.a), liste });
+  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)), livar: v.l ? 1 : 0, kutu: v.k ? 1 : 0, buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), borc: Math.round(sayi(v.r, 0, BORC_EN)), takim: String(v.m ?? '').split(',').filter(parcaVar), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste });
 }
 const yerel = () => { try { return ac(JSON.parse(localStorage.getItem(ANAHTAR()))); } catch { return null; } };
 // alınan takım ayrıca cihazda da durur: eski sürümle açılan sekme defteri yazarken onu bilmez, silinmesin
@@ -186,7 +193,7 @@ function takimBirlestir(...l) {
 function sakla(olay) {
   if (olay) { P.n++; P.z = Math.max(Date.now(), BASLANGIC_AN); }
   const p = paket();
-  try { localStorage.setItem(YEMEK_ANAHTAR(), p.a); localStorage.setItem(ANAHTAR(), JSON.stringify(p)); } catch { /* gizli pencere: açık kaldığı sürece sürer */ }
+  try { localStorage.setItem(YEMEK_ANAHTAR(), p.a); localStorage.setItem(EKIP_ANAHTAR(), p.e); localStorage.setItem(ANAHTAR(), JSON.stringify(p)); } catch { /* gizli pencere: açık kaldığı sürece sürer */ }
   if (olay) { kayit.paraYaz?.(p); haber(); }
 }
 // kişi değişince ya da başka cihazdan yenisi gelince: en çok işlem görmüş defter geçerlidir
@@ -296,7 +303,17 @@ export const para = {
   // yem olan, bırakılan, kediye verilen: tek numara ya da liste; çıkanları döndürür
   cikar(nolar) { const l = [].concat(nolar), c = P.liste.filter((x) => l.includes(x.no)); if (c.length) { P.liste = P.liste.filter((x) => !c.includes(x)); sakla(true); } return c; },
   // takım: tablo 'kamis' | 'makine' | 'misina' | 'kostek' | 'takim'
-  sahip: (tablo, id) => !(MAGAZA[tablo]?.[id] > 0) || P.takim.includes(tablo + '.' + id),
+  sahip: (tablo, id) => !(MAGAZA[tablo]?.[id] > 0) || (P.takim.includes(tablo + '.' + id) && !kirik(tablo, id)),
+  // yıpranma: { d: sağlamlık, b: bakım }
+  parca: (tablo, id) => E()[tablo + '.' + id] ?? yeniParca(),
+  yipran(tablo, id, d, b = 0) {
+    const h = (E()[tablo + '.' + id] ??= yeniParca()), onceki = h.d; h.d = Math.max(0, h.d - d); h.b = Math.max(0, h.b - b);
+    const bitti = h.d <= 0 && onceki > 0; if (bitti || performance.now() - ekipAn > 1e4) { ekipAn = performance.now(); sakla(bitti); }
+    return bitti;
+  },
+  kirik,
+  tamirTl: (tablo, id) => tamirTl(MAGAZA[tablo]?.[id], para.parca(tablo, id).d), bakimTl: (id) => bakimTl(MAGAZA.makine[id], para.parca('makine', id).b),
+  tamir(tablo, id, ne) { const f = ne === 'bakim' ? para.bakimTl(id) : para.tamirTl(tablo, id); if (!f || P.tl < f) return false; P.tl -= f; const h = (E()[tablo + '.' + id] ??= yeniParca()); if (ne === 'bakim') h.b = 100; else h.d = 100; sakla(true); return true; },
   takimFiyat: (tablo, id) => MAGAZA[tablo]?.[id] ?? 0,
   // para istemeden eline geçenler: ['giysi.ust4', …]
   hediye(l) { if (takimBirlestir(l.filter(parcaVar))) { sakla(); haber(); } },
@@ -305,7 +322,7 @@ export const para = {
     if (para.sahip(tablo, id)) return 'Sende var';
     if (para.seviye < kilit(tablo, id)) return `Seviye ${kilit(tablo, id)} olunca açılır`;
     if (P.tl < f) return `${tl(f - P.tl)} daha gerek`;
-    P.tl -= f; takimBirlestir([tablo + '.' + id]); sakla(true); return '';
+    P.tl -= f; takimBirlestir([tablo + '.' + id]); if (tablo === 'kamis' || tablo === 'makine') E()[tablo + '.' + id] = yeniParca(); sakla(true); return '';
   },
   al(urun) {
     const u = URUN[urun]; if (!u) return 'Yok';
