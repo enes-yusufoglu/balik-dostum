@@ -174,7 +174,7 @@ if (dokunmatik) {
   satir(simge('disli'), 'Ayarlar', () => document.getElementById('ayarlarAc').click());
   ic.lastChild.insertAdjacentHTML('beforeend', '<span class="rozet guncRozet" hidden></span>');
   satir(simge('capa'), 'Demir', () => kisa('KeyN'));
-  if (document.documentElement.requestFullscreen) satir(cizim('tam'), 'Tam ekran', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); });
+  if (document.documentElement.requestFullscreen) satir(cizim('tam'), 'Tam ekran', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => screen.orientation?.lock?.('landscape'))).catch(() => {}); });
   const ac = document.createElement('button'); ac.id = 'cekmeceAc'; ac.setAttribute('aria-label', 'Menü'); ac.innerHTML = cizim('menu') + '<span class="rozet guncRozet" hidden></span>';
   ac.onclick = () => { cek.hidden = !cek.hidden; ac.blur(); };
   document.getElementById('ust').append(ac);

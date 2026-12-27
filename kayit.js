@@ -155,11 +155,12 @@ export const kayit = {
   cik() { localStorage.removeItem(AKTIF); localStorage.removeItem('balik-ad'); etkin = null; degisti(); },
   // birlikte çıkan balıklar tek seferde yazılır
   ekle(tur, kilolar, { mera, yem, zorluk }) {
-    const o = ozet(), ilkKez = !o.turler[tur], yeniRekor = kilolar[0] > o.buyuk, an = Math.max(Date.now(), BASLANGIC_AN); // saati geri kalmış cihazda da sayılsın
+    const o = ozet(), ilkKez = !o.turler[tur], yeniRekor = kilolar[0] > o.buyuk, turRekor = !ilkKez && kilolar[0] > o.turler[tur].buyuk, an = Math.max(Date.now(), BASLANGIC_AN); // saati geri kalmış cihazda da sayılsın
     const temiz = kilolar.map((kg) => Math.round(kg * 1000) / 1000);
     ekleHepsi(temiz.map((kg) => [rasgele(), tur, kg, an, mera, yem, zorluk]));
-    return { ilkKez, yeniRekor, puan: temiz.reduce((t, kg) => t + balikPuan(tur, kg, zorluk), 0) + (ilkKez ? ILK_TUR : 0) };
+    return { ilkKez, yeniRekor, turRekor, puan: temiz.reduce((t, kg) => t + balikPuan(tur, kg, zorluk), 0) + (ilkKez ? ILK_TUR : 0) };
   },
+  enIyi: (tur) => { let e = null; for (const b of sayilan()) if (b[1] === tur && (!e || b[2] > e[2])) e = b; return e && { kg: e[2], zaman: e[3], mera: e[4], yem: e[5] }; },
   sonAvlar: (n = 100) => sayilan().slice(-n).reverse().map(([no, tur, kg, zaman, mera, yem]) => ({ no, tur, kg, zaman, mera, yem })),
   // kayıt özelliği gelmeden önceki oturumun toplamı (güncelleme sırasında bir kez)
   oturumDevral(adet, kg) {

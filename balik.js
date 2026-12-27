@@ -183,7 +183,8 @@ const YEMRENK = { hamur: 0xd8b070, yengec: 0x9a4f2c, karides: 0xe39a78, sardalya
 const YER_CAP = 22, KOKU_OMRU = 150;
 
 export function balikDunyasi(sahne, dunya) {
-  let mera = MERALAR.kazikli, liste = [], yemler = [], yerler = [], obekler = [], kaynama = null, zipSayac = 6, kaynamaSayac = 90, saniye = 0, gocSayac = 300, urkSayac = 0;
+  const surYer = { x: 0, z: 0, gez: true };
+  let mera = MERALAR.kazikli, liste = [], yemler = [], yerler = [], obekler = [], kaynama = null, surOb = null, surBak = 3, zipSayac = 6, kaynamaSayac = 90, saniye = 0, gocSayac = 300, urkSayac = 0;
   let akis = 0, kolay = 1, ilkObek = 0, sonGelen = '', vakit = (Date.now() / 1000) % 1e6, sonNo = 0, yerNo = 0, meraId = 'kazikli', cakisma = null;
   const tekne = { x: 0, z: 0, h: 0 };
   const taneGeo = [new THREE.DodecahedronGeometry(0.018, 0), new THREE.DodecahedronGeometry(0.03, 0), new THREE.BoxGeometry(0.03, 0.012, 0.045)];
@@ -702,7 +703,10 @@ export function balikDunyasi(sahne, dunya) {
     const ustYem = yemler.find((y) => !y.torba && y.derin < 1.2);
     if (ustYem && Math.random() < dt * 0.8 && liste.some((f) => f.y > -1.8 && Math.hypot(f.x - ustYem.x, f.z - ustYem.z) < 5)) dunya.halkaEkle(ustYem.x + rastgele(-1.4, 1.4), ustYem.z + rastgele(-1.4, 1.4), rastgele(0.15, 0.4), 1);
     const tazeYem = yemler.find((y) => !y.torba && y.t > 1 && y.t < 12 && y.derin < 1.6);
-    dunya.martiHedefi(kaynama ?? tazeYem ?? null);
+    // martılar gerçek bir yüzey sürüsünün üstünde toplanır
+    if ((surBak -= dt) < 0) { surBak = 5; const uz = (n) => Math.hypot(n.X - tekne.x, n.Z - tekne.z), uy = (n) => n.canli.length > 3 && !n.kork && uz(n) > 12 && uz(n) < 110 && n.canli.reduce((a, f) => a + f.y, 0) / n.canli.length > -7; if (!surOb || !obekler.includes(surOb) || !uy(surOb)) surOb = obekler.filter(uy).sort((a, b) => uz(a) - uz(b))[0] ?? null; }
+    if (surOb) [surYer.x, surYer.z] = yerele(tekne, surOb.X, surOb.Z);
+    dunya.martiHedefi(kaynama ?? tazeYem ?? (surOb ? surYer : null));
   }
 
   // arkadaşın yemine giden ya da oltasındaki balık: onun yeminin yanında durur

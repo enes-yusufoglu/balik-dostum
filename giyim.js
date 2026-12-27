@@ -12,6 +12,13 @@ export const giysiAdi = (k, v) => { const a = ALANLAR.find((x) => x.k === k); re
 function ustundekiler() { const l = [gorunum.kod, ...dolapOku()].filter(Boolean).flatMap(eksikler).map(([k, v]) => `giysi.${k}${v}`); if (l.length) para.hediye(l); }
 export function giyimBaslat() { ustundekiler(); gorunum.dinle(ustundekiler); }
 
+// kıyafetin ava küçük katkısı: hiçbiri şart değil
+const ETKI = { eldiven1: 'Sarması %5 hızlı', ayak1: 'Güvertede %8 hızlı', ayak5: 'Güvertede %8 hızlı', dis2: 'Yağmurda av artar', dis3: 'Yağmurda av artar', gozluk1: 'Gündüz av %5 artar', gozluk3: 'Gündüz av %5 artar', gozluk4: 'Gündüz av %5 artar' };
+let etK = null, etki = null;
+export function giysiEtki() {
+  const k = gorunum.kod; if (etki && k === etK) return etki; etK = k; const g = k ? coz(k) : {};
+  return (etki = { sar: g.eldiven === 1 ? 1.05 : 1, yuru: g.ayak === 1 || g.ayak === 5 ? 1.08 : 1, yagmur: g.dis === 2 || g.dis === 3 ? 0.15 : 0, gunduz: [1, 3, 4].includes(g.gozluk) ? 0.05 : 0 });
+}
 export const BOLUM = [['ust', 'Üst'], ['dis', 'Dış'], ['alt', 'Alt'], ['ayak', 'Ayakkabı'], ['bas', 'Başlık'], ['gozluk', 'Gözlük'], ['taki', 'Takı']];
 const ALAN = { taki: ['saat', 'kolye', 'kupe', 'bilek', 'eldiven'] };
 
@@ -60,7 +67,7 @@ export function giyimKur({ el, ciz, sor, bitti, bildir, bagli, S, kapat }) {
       const l = (ALAN[bolum] ?? [bolum]).flatMap((k) => { const a = ALANLAR.find((x) => x.k === k); return a.liste.map((_, v) => [k, v]).filter(([, v]) => RESIM[k][v]); }).sort((a, b) => f(...a) - f(...b));
       for (const [k, v] of l) {
         const var_ = giysiVar(k, v), on = g[k] === v, d = den && den[0] === k && den[1] === v, kl = kilit('giysi', k + v), kap = !var_ && para.seviye < kl;
-        const b = el('button', { className: 'urun giysi' + (on && !den ? ' on' : '') + (d ? ' den' : '') + (kap ? ' kilitli' : ''), innerHTML: `${giysiResim(k, v)}<b>${giysiAdi(k, v)}</b><span class="${var_ ? 'rozet sv' : 'tl'}">${on ? (ALANLAR.find((x) => x.k === k).liste[0] === 'Yok' ? 'Üstünde · çıkar' : 'Üstünde') : var_ ? 'Sende · giy' : kap ? 'Seviye ' + kl : tl(f(k, v))}</span>${d ? '<small>Üstünde deniyorsun. Almak için bir daha seç.</small>' : ''}`, onclick: () => bas(k, v) });
+        const b = el('button', { className: 'urun giysi' + (on && !den ? ' on' : '') + (d ? ' den' : '') + (kap ? ' kilitli' : ''), innerHTML: `${giysiResim(k, v)}<b>${giysiAdi(k, v)}</b><span class="${var_ ? 'rozet sv' : 'tl'}">${on ? (ALANLAR.find((x) => x.k === k).liste[0] === 'Yok' ? 'Üstünde · çıkar' : 'Üstünde') : var_ ? 'Sende · giy' : kap ? 'Seviye ' + kl : tl(f(k, v))}</span>${d ? '<small>Üstünde deniyorsun. Almak için bir daha seç.</small>' : ETKI[k + v] ? `<small>${ETKI[k + v]}</small>` : ''}`, onclick: () => bas(k, v) });
         b.dataset.k = 'G' + k + v; b.setAttribute('aria-disabled', !var_ && para.tl < f(k, v)); raf.append(b);
       }
       ic.append(cip, el('div', { className: 'giy' }, kabin, raf)); goster();

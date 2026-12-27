@@ -266,6 +266,7 @@ function tekneYap() {
   kol.position.set(-0.2, 0.23, -8.33); kol.rotation.x = Math.PI / 2; tekne.add(kol);
   const kova = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.3, 20, 1, true), metal);
   kova.position.set(-0.25, 0.36, 6.5); tekne.add(kova);
+  const kovaSu = new THREE.Mesh(new THREE.CircleGeometry(0.158, 20), new THREE.MeshStandardMaterial({ color: 0x2f6f86, roughness: 0.12, metalness: 0.1 })); kovaSu.rotation.x = -Math.PI / 2; kovaSu.position.set(-0.25, 0.44, 6.5); tekne.add(kovaSu);
   kutu(0.32, 0.4, 0.38, siyah, 0, 0.62, KIC + 0.22);
   kutu(0.11, 0.85, 0.11, metal, 0, 0.1, KIC + 0.2);
   // kıç platformu ve borda lastikleri
@@ -523,7 +524,7 @@ async function tekneModeli(tekne) {
 
 export function dunyaKur(sahne, cizici, kamera) {
   let vakit = vakitAdi(), gunSaat = oyunSaati(); gunHesapla(gunSaat);
-  const havaU = { kap: { value: 0 }, orta: { value: 0.5 } }; let hava = { bulut: 0, yagmur: 0 }; // bulut arttıkça gök kendi parlaklığında griye döner
+  const havaU = { kap: { value: 0 }, orta: { value: 0.5 }, sisG: { value: 0 }, sisR: { value: new THREE.Color() } }; let hava = { bulut: 0, yagmur: 0, sis: 0 }; // bulut arttıkça gök kendi parlaklığında griye döner
   const gokB = gokYap(ZAYIF ? 768 : 1280, havaU); gokB.ver();
   const gok = new THREE.Mesh(new THREE.SphereGeometry(3500, 48, 32), gokB.malzeme);
   { const u = gok.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, Math.max(0.002, (u.getY(i) - 0.5) * 2)); } // doku yalnız üst yarıküre
@@ -668,7 +669,7 @@ export function dunyaKur(sahne, cizici, kamera) {
     const isik = Math.min(1, Math.max(0, s - 5), Math.max(0, 21 - s)); // gece uyurlar
     const zaman = isik * (0.45 + 0.55 * Math.max(Math.exp(-(((s - 7) / 2) ** 2)), Math.exp(-(((s - 18.5) / 2) ** 2))));
     const gun = 0.25 + 1.05 * karma(g), dalga = 0.35 + 0.8 * (karma(g * 16 + dilim) * (1 - kes) + karma(g * 16 + dilim + 1) * kes);
-    const yem = hedef ? isik * (0.35 + 0.4 * meraPay) : 0; // balık ya da yem gören martı her yerden gelir
+    const yem = hedef ? isik * (hedef.gez ? 0.3 : 0.35 + 0.4 * meraPay) : 0; // balık ya da yem gören martı her yerden gelir
     return Math.round(Math.min(1, Math.max(zaman * gun * dalga * meraPay, yem)) * grafik.d.marti);
   }
   const martilar = Array.from({ length: 16 }, (_, i) => {
@@ -728,10 +729,11 @@ export function dunyaKur(sahne, cizici, kamera) {
       const kal = i < martiSayi;
       if (!k.kus.visible) { if (!kal) return; const a = k.faz + t; k.kus.position.set(Math.cos(a) * 170, rastgele(14, 26), Math.sin(a) * 170); k.kus.visible = true; }
       else if (!kal && Math.hypot(k.kus.position.x, k.kus.position.z) > 165) { k.kus.visible = false; return; }
-      const av = kal && hedef && i < 8; // kaynama ya da yem varsa üstünde döner, sırayla dalar
-      const a = t * k.hiz * (av ? 5 : 1) * (i % 3 ? 1 : -1) + k.faz;
-      const r = !kal ? 190 : av ? 1.5 + (i % 4) * 1.3 : k.r;
-      let h = !kal ? 24 : av ? 3 + (i % 3) * 1.6 + Math.sin(t + k.faz) : k.h + Math.sin(a * 3 + k.faz);
+      const gez = kal && hedef?.gez && i < 4; // yüzeye yakın sürünün üstünde yüksekten döner: uzaktan sürünün yerini gösterir
+      const av = kal && hedef && !hedef.gez && i < 8; // kaynama ya da yem varsa üstünde döner, sırayla dalar
+      const a = t * k.hiz * (av ? 5 : gez ? 3 : 1) * (i % 3 ? 1 : -1) + k.faz;
+      const r = !kal ? 190 : av ? 1.5 + (i % 4) * 1.3 : gez ? 5 + i * 1.6 : k.r;
+      let h = !kal ? 24 : av ? 3 + (i % 3) * 1.6 + Math.sin(t + k.faz) : gez ? 8 + i * 1.7 + Math.sin(a * 2 + k.faz) : k.h + Math.sin(a * 3 + k.faz);
       let pike = 0;
       if (av) {
         k.dalis -= dt;
@@ -739,7 +741,7 @@ export function dunyaKur(sahne, cizici, kamera) {
         if (k.dalis < -1.3) { k.dalis = rastgele(2, 7); k.suda = false; }
       }
       const p = k.kus.position;
-      const hx = (av ? hedef.x : 0) + Math.cos(a) * r, hz = (av ? hedef.z : 0) + Math.sin(a) * r;
+      const hx = (av || gez ? hedef.x : 0) + Math.cos(a) * r, hz = (av || gez ? hedef.z : 0) + Math.sin(a) * r;
       const y = Math.min(1, dt * 1.1), ox = p.x, oy = p.y, oz = p.z;
       const uz = Math.hypot(hx - p.x, hz - p.z), adim = Math.min(uz * y, 13 * dt) / (uz || 1); // en çok saniyede 13 m uçar
       p.x += (hx - p.x) * adim;
@@ -762,7 +764,7 @@ export function dunyaKur(sahne, cizici, kamera) {
     });
     // yalnız görünen martı öter; çoğu zaman uzun sessizlik olur, yem başında sıklaşır
     if ((otusBekle -= dt) < 0) {
-      const l = martilar.filter((k) => k.kus.visible), k = l[Math.floor(Math.random() * l.length)], av = !!hedef && l.length > 1;
+      const l = martilar.filter((k) => k.kus.visible), k = l[Math.floor(Math.random() * l.length)], av = !!hedef && !hedef.gez && l.length > 1;
       otusBekle = av ? rastgele(3, 9) : rastgele(18, 70) / (0.6 + l.length * 0.12);
       if (k) otus?.(k.kus.position, av);
     }
@@ -810,9 +812,9 @@ export function dunyaKur(sahne, cizici, kamera) {
   // bulut ve yağmur: saatin renklerinin üstüne biner
   const hr = new THREE.Color(), gr = new THREE.Color();
   function havaBoya() {
-    const k = hava.bulut, y = hava.yagmur, sade = grafik.d.sadeMalzeme, grile = (c, renk, m) => { c.copy(renk); const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.lerp(gr.setRGB(l * 0.9, l * 0.96, l * 1.03).multiplyScalar(m), k * 0.9); };
-    grile(hr, V.sis, 0.82 - y * 0.12); havaU.kap.value = k; havaU.orta.value = (hr.r + hr.g + hr.b) / 3; sahne.fog.color.copy(hr);
-    sahne.fog.near = 220 - y * 190; sahne.fog.far = 1600 - k * 300 - y * 650;
+    const ss = hava.sis, k = Math.max(hava.bulut, ss * 0.8), y = hava.yagmur, sade = grafik.d.sadeMalzeme, grile = (c, renk, m) => { c.copy(renk); const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.lerp(gr.setRGB(l * 0.9, l * 0.96, l * 1.03).multiplyScalar(m), k * 0.9); };
+    grile(hr, V.sis, 0.82 - y * 0.12); havaU.kap.value = k; havaU.orta.value = (hr.r + hr.g + hr.b) / 3; sahne.fog.color.copy(hr); havaU.sisG.value = ss * ss; havaU.sisR.value.copy(hr);
+    sahne.fog.near = (220 - y * 190) * (1 - ss * 0.97); sahne.fog.far = (1600 - k * 300 - y * 650) * (1 - ss) ** 2 + 105 * ss;
     grile(isik.color, V.isik, 1); isik.intensity = V.guc * (1 - k * 0.74); gokIsik.intensity = V.gokG * (sade ? 1.9 : 1) * (1 + k * (sade ? 0.12 : 0.75) - y * 0.15); sahne.environmentIntensity = V.cevre * (1 - k * 0.55);
     suU.aynaG.value = V.aynaG; suU.aynaR.value.copy(V.ayna).lerp(bulutlu, k * 0.85);
     grile(gokIsik.color, V.gokR, 1.05); grile(gokIsik.groundColor, V.yerR, 1.1);
@@ -843,7 +845,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   }
   // şimşek: ortalık bir an aydınlanır
   let isil = null, cakma = 0; function cak(v) { gokIsik.intensity += (v - cakma) * 2.4; cakma = v; gok.material.color.setScalar(1 + v * 0.8); }
-  function havaVer(h) { if (Math.abs(h.bulut - hava.bulut) + Math.abs(h.yagmur - hava.yagmur) < 0.008) return; hava = { bulut: h.bulut, yagmur: h.yagmur }; havaBoya(); }
+  function havaVer(h) { if (Math.abs(h.bulut - hava.bulut) + Math.abs(h.yagmur - hava.yagmur) + Math.abs((h.sis ?? 0) - hava.sis) < 0.008) return; hava = { bulut: h.bulut, yagmur: h.yagmur, sis: h.sis ?? 0 }; havaBoya(); }
   function vakitSec() { gunBak = 0; }
   function grafikUygula() {
     const d = grafik.d;

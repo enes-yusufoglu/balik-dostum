@@ -199,6 +199,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
         b.dataset.k = 't' + k; b.setAttribute('aria-disabled', !on && (kl || para.tl < u.tl)); ic.append(b);
       }
     } else if (mod === 'kahve') {
+      { const g = gorev.gunun, ad = isYazi(g)[0], b = el('button', { className: 'urun es isk' + (g.tamam ? ' on' : ''), innerHTML: `${cizim('gunes')}<b>${ad}</b><span class="cub" style="--w:${Math.round(Math.min(1, g.y / g.n) * 100)}%;--r:${g.tamam ? '#4cc777' : '#f2cf4a'}"><i></i></span><small>${g.k === 'sat' ? `${tl(g.y)} / ${tl(g.n)}` : `${g.y} / ${g.n}`} · Bugün herkese aynı iş</small><span class="tl">${g.tamam ? 'Tamam, yarın yenisi gelir' : `${tl(g.tl)} + ${g.xp} puan`}</span>`, onclick: () => bildir(g.tamam ? 'Bugünkü işi bitirdin. Yarın yenisi gelir.' : `${ad}. Bitince ödülü kendiliğinden gelir.`, 3.5) }); b.dataset.k = 'gunun'; ic.append(el('h4', { textContent: 'Günün avı' }), b); }
       ic.append(el('h4', { textContent: `Osman Kaptan'ın işleri · bitirdiğin: ${gorev.biten}` }));
       gorev.liste.forEach((g, i) => {
         const [ad, not] = isYazi(g), bitti = g.y >= g.n, t = isBalik(g), say = g.k === 'sat' ? `${tl(g.y)} / ${tl(g.n)}` : `${g.y} / ${g.n}`;

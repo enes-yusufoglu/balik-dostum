@@ -35,10 +35,21 @@ export const DEFTER = [
   [18, 'Babamın kerterizi', 'Defterin arasında babamın el yazısı var: minareyi çınara getir, burnu fenere kapat. Haritada yazmaz. Sana gösterdim, sende kalsın.'],
   [20, 'Dümen sende', 'Artık anlatacak bir şey kalmadı, hepsini gördün. Balığı iğneye ben değil, sen takıyorsun. Ben biraz oturayım. Dümen sende.'],
 ];
+// günün avı: gerçek takvim gününden çıkar, o gün herkese aynı iş gelir
+const gunNo = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5);
+const GUNLUK = [...['istavrit', 'isparoz', 'karagoz', 'melanur', 'kupes'].map((t) => ({ k: 'tur', t, n: 3 })), ...['cipura', 'sargoz', 'mirmir', 'kolyoz'].map((t) => ({ k: 'tur', t, n: 2 })), { k: 'cesit', n: 4 }, { k: 'iri', g: 0.4, n: 1 }, { k: 'gece', n: 3 }, { k: 'sat', n: 400 }];
+const gunIsi = (gun) => ({ ...GUNLUK[(gun * 5) % GUNLUK.length], y: 0, l: [], tl: 150, xp: 40 });
 export function gorevKur({ bildir, S }) {
   let v = null, sahip = null; const dinle = new Set();
   const yeni = (haric = []) => { const s = para.seviye, l = Object.keys(YAP).filter((k) => !haric.includes(k) && (k !== 'gece' || s >= 2) && (k !== 'iri' || s >= 2)), k = biri([...l, ...(l.includes('tur') ? ['tur', 'tur'] : [])]); return { k, y: 0, ...YAP[k](s) }; };
   const sakla = () => { try { localStorage.setItem(AD(), JSON.stringify(v)); } catch { /* gizli pencere */ } dinle.forEach((f) => f()); };
+  const gunAl = () => { const d = gunNo(); if (v.g?.gun !== d || !Number.isFinite(v.g.y)) v.g = { gun: d, y: 0, l: [], tamam: false }; const g = gunIsi(d); g.y = v.g.y; g.l = Array.isArray(v.g.l) ? v.g.l : []; g.tamam = !!v.g.tamam; return g; };
+  function gunOlay(k, o) {
+    const g = gunAl(); if (g.tamam) return; let n = 0;
+    if (k === 'balik') { if (g.k === 'tur' && g.t === o.t) n = o.n ?? 1; if (g.k === 'iri' && o.kg >= g.g) n = 1; if (g.k === 'gece' && o.gece) n = o.n ?? 1; if (g.k === 'cesit' && !g.l.includes(o.t)) { g.l.push(o.t); n = 1; } } else if (g.k === k) n = o.n ?? 1;
+    if (!n) return; v.g.y = Math.min(g.n, g.y + n); v.g.l = g.l;
+    if (v.g.y >= g.n) { v.g.tamam = true; para.kazan(g.tl); const s = para.ogren(g.xp); setTimeout(() => { bildir(`Günün avı tamam: ${isYazi(g)[0]}. ${tl(g.tl)} ve ${g.xp} puan senin.${s ? ` Seviye ${s} oldun!` : ''}`, 5); S.para(); }, 4600); }
+  }
   const al = () => {
     if (v && sahip === AD()) return v; sahip = AD();
     try { v = JSON.parse(localStorage.getItem(sahip)); } catch { v = null; }
@@ -49,9 +60,10 @@ export function gorevKur({ bildir, S }) {
   };
   function ilerle(g, n) { if (g.y >= g.n) return; g.y = Math.min(g.n, g.y + n); if (g.y >= g.n) setTimeout(() => { bildir(`İş bitti: ${isYazi(g)[0]}. Ödülünü İşler sayfasından al.`, 5); S.para(); }, 4200); }
   return {
-    get liste() { return al().l; }, get biten() { return al().b; }, get hazir() { return al().l.filter((g) => g.y >= g.n).length; },
+    get liste() { return al().l; }, get gunun() { al(); return gunAl(); }, get biten() { return al().b; }, get hazir() { return al().l.filter((g) => g.y >= g.n).length; },
     get yeniSayfa() { const n = DEFTER.filter((d) => d[0] <= para.seviye).length; return Math.max(0, n - al().d); }, okundu() { al().d = DEFTER.filter((d) => d[0] <= para.seviye).length; sakla(); },
     olay(k, o = {}) {
+      al(); gunOlay(k, o);
       for (const g of al().l) {
         if (k === 'balik') { if (g.k === 'tur' && g.t === o.t) ilerle(g, o.n ?? 1); if (g.k === 'iri' && o.kg >= g.g) ilerle(g, 1); if (g.k === 'gece' && o.gece) ilerle(g, o.n ?? 1); if (g.k === 'cesit' && !g.l?.includes(o.t)) { (g.l ??= []).push(o.t); ilerle(g, 1); } }
         else if (g.k === k) ilerle(g, o.n ?? 1);

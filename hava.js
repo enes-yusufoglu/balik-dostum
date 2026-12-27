@@ -5,7 +5,9 @@ const rast = (n) => { const s = Math.sin(n * 91.7 + 47.3) * 43758.5453; return s
 const ara = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 export function havaBak(ms) { // { bulut: 0-1, yagmur: 0-1 }
   const d = Math.floor(ms / DILIM), v = rast(d) + (rast(d + 1) - rast(d)) * ara(0.15, 0.85, ms / DILIM - d);
-  return { bulut: ara(0.46, 0.78, v), yagmur: ara(0.79, 0.93, v) };
+  // sis: bazı sabahlar 4.30-9 arası çöker, güneş yükselince dağılır; yağmurla birlikte olmaz
+  const s = (ms / 3600e3 + 3) % 24, g = Math.floor((ms / 3600e3 + 3) / 24), yag = ara(0.79, 0.93, v);
+  return { bulut: ara(0.46, 0.78, v), yagmur: yag, sis: rast(g * 3.3 + 9) > 0.7 ? ara(4, 5.5, s) * (1 - ara(7.5, 9.5, s)) * (1 - yag) : 0 };
 }
 
 const ALAN = [-26, 26, -12, 40], UST = 12, BOY = 13; // çatı haritası: x, z sınırları; üstten bakılır

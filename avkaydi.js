@@ -7,6 +7,9 @@ import { balikCiz } from './balikcizim.js';
 import { boyAdi } from './bilgi.js';
 import { komsu } from './kolarayuz.js';
 import { simge as yemSimge } from './simge.js';
+import { gunlukOku } from './avgunlugu.js';
+import { mevsimYazi, mevsimde } from './mevsim.js';
+import { saatYaz } from './saat.js';
 
 const stil = document.createElement('style');
 stil.textContent = `
@@ -62,6 +65,11 @@ function turKarti(id, t) {
     el('b', { textContent: TURLER[id].ad }), el('span', { textContent: t ? `En büyük ${kg(t.buyuk)}` : 'Henüz tutmadın' }),
     el('small', { textContent: !t ? ' ' : t.adet ? `${t.adet} tutuldu · ${kg(t.kg)}` : 'Eski defterinden' }), ...((n) => (n ? [el('small', { className: 'kovada', textContent: `Kovanda ${n}` })] : []))(para.liste.filter((f) => f.t === id).length));
 }
+// en iri balığın günlüğü: yeri, yemi, günü; bu cihazda tutulduysa saati ve havası da
+function rekorYazi(id) {
+  const e = kayit.enIyi(id), g = gunlukOku(id), v = g && e && Math.abs(g.kg - e.kg) < 0.01 ? g : null;
+  return e ? [v && `${v.cm} cm`, MERALAR[e.mera]?.ad.split(' ·')[0], YEMLER[e.yem] && yemAd(e.yem), v ? `saat ${saatYaz(v.s)}, ${v.h}` : '', tarih(e.zaman)].filter(Boolean).join(' · ') : 'Eski defterinden';
+}
 function detay(id, t) {
   const T = TURLER[id], c = el('canvas', { width: 640, height: 300 }), m = madalya(id, t), y = yerleri(id), enP = y[0]?.p ?? 1; balikCiz(c.getContext('2d'), T, 305, 155, 520, {});
   const sat = (ad, ...c2) => el('div', { className: 'dSat' }, el('small', { textContent: ad }), el('div', {}, ...c2)), sonra = ESIK[(m < 0 ? 3 : m) - 1];
@@ -69,6 +77,8 @@ function detay(id, t) {
   return [el('div', { className: 'dUst' + (t ? '' : ' yok') }, c, el('div', { className: 'dAd' }, el('b', { textContent: T.ad }), el('span', { innerHTML: t ? `${pul(m, 34)}<span>${m < 0 ? 'Madalya yok' : ESIK[m][2] + ' madalya'}<small>${sonra ? `${sonra[2]} için ${kg(T.kg[1] * sonra[0])}` : 'En iri boydan!'}</small></span>` : 'Henüz tutmadın' }))),
     el('div', { className: 'dBil' },
       sat('Senin rekorun', t ? `${kg(t.buyuk)} · ${t.adet ? t.adet + ' tane, ' + kg(t.kg) : 'eski defterinden'}` : 'Yok. Aşağıdaki yerlerde ara.'),
+      ...(t?.adet ? [sat('En irisi', rekorYazi(id))] : []),
+      sat('Mevsimi', mevsimYazi(id) + (mevsimde(id) ? ' · şimdi tam zamanı' : '')),
       sat('Boyu', `${T.cm[0]}–${T.cm[1]} cm · ${T.kg[1] < 1 ? Math.round(T.kg[1] * 1000) + ' grama' : String(T.kg[1]).replace('.', ',') + ' kiloya'} kadar`),
       sat('Durduğu su', T.derin > 0.75 ? 'Dipte' : T.derin > 0.45 ? 'Dibe yakın' : T.derin > 0.2 ? 'Orta suda' : 'Yüzeye yakın'),
       sat('En bol yerler', ...y.map((r) => el('span', { className: 'dYer', innerHTML: `<b>${r.ad}</b><i style="--w:${Math.round(r.p / enP * 100)}%"></i><small>${r.nok?.ad ?? ''}</small>` }))),

@@ -67,7 +67,7 @@ export function gokYap(W, havaU) {
   m.onBeforeCompile = (s) => {
     for (const k in u) s.uniforms[k] = { value: u[k] }; Object.assign(s.uniforms, sayi, havaU);
     s.vertexShader = 'varying vec3 vYon;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vYon = position;');
-    s.fragmentShader = `varying vec3 vYon; uniform vec3 ufuk, orta1, tepe, ates, bulutR, haleR, gunY, ayY; uniform float kiz, golge, bk, haleG, haleA, kay, kap, orta;
+    s.fragmentShader = `varying vec3 vYon; uniform vec3 ufuk, orta1, tepe, ates, bulutR, haleR, gunY, ayY; uniform float kiz, golge, bk, haleG, haleA, kay, kap, orta, sisG; uniform vec3 sisR;
       float hal(float n){ return pow(n,8.)*.22+pow(n,60.)*.35+pow(n,900.)*.9; }\n` + s.fragmentShader.replace('#include <map_fragment>', `
       vec3 yn = normalize(vYon); float y = max(0., yn.y), c = max(.001, length(yn.xz));
       vec3 g = mix(mix(ufuk, orta1, smoothstep(0., .22, y)), tepe, smoothstep(.15, .9, y));
@@ -81,7 +81,7 @@ export function gokYap(W, havaU) {
       g = mix(g, bulutR, b.g); g = mix(g, bulutR * isikli, b.r * bk);
       g += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; // renk basamağı görünmesin
       g = clamp(g, 0., 1.); g = mix(g / 12.92, pow((g + .055) / 1.055, vec3(2.4)), step(.04045, g));
-      float gri = dot(g, vec3(.3, .59, .11)); g = mix(g, mix(vec3(orta), vec3(gri), .45) * vec3(.9, .96, 1.03), kap * .93);
+      float gri = dot(g, vec3(.3, .59, .11)); g = mix(g, mix(vec3(orta), vec3(gri), .45) * vec3(.9, .96, 1.03), kap * .93); g = mix(g, sisR, sisG * (1. - .45 * smoothstep(.1, .8, y)));
       diffuseColor.rgb *= g;`);
   };
   const ver = () => { sayi.kiz.value = palet.kiz; sayi.golge.value = palet.golge; sayi.bk.value = palet.bk; sayi.haleG.value = palet.hale * durum.gunes; sayi.haleA.value = 0.5 * durum.ay; };

@@ -56,6 +56,7 @@ export function ayrintiKur(g) {
         + (o.kursun ? etki(o.uygun ? 'iyi' : 'orta', o.uygun ? `Akıntı: ${o.kursun} g dibi tutar` : o.kursun < o.ideal ? `Akıntı: ${o.kursun} g hafif kalır` : `Akıntı: ${o.kursun} g fazla ağır`, o.uygun ? 'Akıntı artarsa ağır kurşun tak, yoksa yem sürüklenir.' : `Bu derinlikte ${o.ideal} g civarı en iyisi.`) : etki('yok', 'Akıntı: bu takımda kurşun yok', 'Yem akıntıyla gezer.'))
         + etki(o.demir || d.ruzgar < 6 ? 'iyi' : d.ruzgar < 14 ? 'orta' : 'kotu', o.demir ? 'Rüzgâr: demir tutuyor' : d.ruzgar < 6 ? 'Rüzgâr: tekne yerinde duruyor' : 'Rüzgâr: tekne kayıyor', o.demir ? 'Demirdeyken merada kalırsın.' : 'Merada kalmak için demir at.')
         + etki(ist > 1.1 ? 'iyi' : ist < 0.85 ? 'kotu' : 'orta', ist > 1.1 ? 'Saat: balık iştahlı' : ist < 0.85 ? 'Saat: iştah düşük' : 'Saat: iştah normal', 'Balık en çok gün doğumu ve gün batımında yer.')
+        + g.mevsim().map((m) => etki(...m)).join('')
         + etki('yok', { bozuyor: 'Basınç düşüyor: hava bozuyor', açıyor: 'Basınç yükseliyor: hava açıyor', sakin: 'Basınç sakin' }[d.donuyor], 'Havanın nereye gittiğini gösterir; iştahı değiştirmez.')
         + etki(d.yagmur > 0.05 ? 'iyi' : 'yok', d.yagmur > 0.05 ? 'Yağmur: vuruş biraz artar' : 'Yağmur yok', d.yagmur > 0.05 ? 'Balık yüzeye yakın gezer.' : 'Yağsaydı vuruş biraz artardı.') });
       return [el('div', { className: 'uc' }, sol, orta, sag)];
