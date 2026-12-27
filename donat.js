@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { usta } from './filo.js';
 import { genislikS, genislik, kupeste, BAS, KIC, ESYA } from './tekne.js';
+import { bordaKur } from './borda.js';
 import { grafik } from './grafik.js';
 
 const TAU = Math.PI * 2;
@@ -117,6 +118,7 @@ export function donatKur(tekne) {
   for (let i = 0; i < N; i++) { const a = ip((i + 0.6) / N), b = ip((i + 1.15) / N); fl.push([a, b]); C.set(renk[i % 5]); for (let j = 0; j < 3; j++) C.toArray(fr, i * 9 + j * 3); }
   fg.setAttribute('position', new THREE.BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.BufferAttribute(fr, 3));
   const flama = new THREE.Mesh(fg, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); flama.frustumCulled = false; g.add(flama);
+  g.add(bordaKur());
   const flamaCiz = (t, r) => { fl.forEach(([a, b], i) => { const s = Math.sin(t * (3.4 + r * 4) + i * 1.7) * (0.05 + r * 0.09) + r * 0.09; fp.set([...a, ...b, s, (a[1] + b[1]) / 2 - 0.2 + Math.abs(s) * 0.35, (a[2] + b[2]) / 2 + 0.03 + s * 0.4], i * 9); }); fg.attributes.position.needsUpdate = true; };
   flamaCiz(0, 0.3); fg.computeVertexNormals(); fg.computeBoundingSphere();
   // gece ampulleri: çatı saçağında ve telde

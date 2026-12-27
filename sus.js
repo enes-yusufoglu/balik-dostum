@@ -17,7 +17,7 @@ export function susKur({ kok, isikNoktalari, DY, sade }) {
   }
   const doku = new THREE.CanvasTexture(c); doku.colorSpace = THREE.SRGBColorSpace;
   const o = new THREE.Object3D(), renk = new THREE.Color(), yer = [], dal = [], N = sade ? 170 : 300;
-  const PEMBE = [0xd6246e, 0xe0357f, 0xb81f78, 0xc93a8e], YESIL = [0x4d6b2c, 0x5f7d38, 0x3f5b28];
+  const PEMBE = [0xd6246e, 0xe0357f, 0xb81f78, 0xc93a8e], YESIL = [0x6f9440, 0x86a850, 0x5f8238];
   const biri = (k) => k[Math.floor(zar() * k.length)];
   for (const [bx, bz, boy, yay, yon] of BEGONVIL) {
     dal.push([bx, bz, boy]);

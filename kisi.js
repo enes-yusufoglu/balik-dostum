@@ -1,4 +1,4 @@
-// insan-hazirlik/oyuna-kur.mjs üretir; elle değiştirme.
+// insan-hazirlik/oyuna-kur.mjs'den doğdu, sonra elle geliştirildi: yeniden üretilirse gece dolgusu ve saç kenarı (kenarla, killa) kaybolur.
 // Yeni insan modelini kişiye göre pişirir: seçilen parçalar + biçim ağırlıkları -> tek SkinnedMesh (en çok 5 malzeme grubu).
 // import { kisiYap } ; const k = kisiYap(gltf, { parcalar: ['tisort', 'sort', 'spor', 'sac_kisa'], bicim: { sisman: .6 }, ten: 0xb98262, sac: 0x17120f, renk: { tisort: 0x1d2f4a } })
 // dönen: { g, p, ag, capa } ; p[ad] eklem düğümleridir, poz() olduğu gibi yazabilir.
@@ -33,9 +33,63 @@ function hazirla(gltf) { // ağ verisini bir kez çözer
     for (let i = 0; i < q.n; i++) if (q.kay[i] === i && A[i] && kom[i].size >= 3) for (let j = 0; j < 3; j++) q.pos[i * 3 + j] += q.nor[i * 3 + j] * .006 * A[i];
     for (let i = 0; i < q.n; i++) { const b = q.kay[i]; if (b !== i) for (let j = 0; j < 3; j++) q.pos[i * 3 + j] = q.pos[b * 3 + j]; }
   }
+  for (const [ad, q] of Object.entries(P)) if (/^(sakal|biyik|sac_(kisa|tepe|geri|uzun|yanlar|kut|dalgali))/.test(ad)) kenarla(ad, q);
+  derindenKil(P);
   const el = P.ten_el, km = P.tisort; // eldiven: elin 1,3 mm dışında kumaş kabuk
   if (el && km) { const pos = el.pos.slice(), uv = el.uv.slice(); for (let i = 0; i < pos.length; i++) pos[i] += el.nor[i] * .0013; for (let i = 0; i < el.n; i++) { uv[i * 2] = e.duz[0]; uv[i * 2 + 1] = e.duz[1]; } P.eldiven = { ...el, pos, uv, giz: {}, renk: new Float32Array(el.n * 3).fill(.9), malz: km.malz, mad: 'kumas' }; }
   return (gltf.insanVeri = { e, P });
+}
+// saç ve sakal kabuğunun kenarına uzaklık: kenar tel tel seyrelir, kesik durmaz
+function kenarla(ad, q) {
+  const say = new Map(), kom = new Map(), U = ad.startsWith('biyik') ? .005 : ad.startsWith('sakal') ? .012 : .02;
+  for (let t = 0; t < q.ix.length; t += 3) for (let j = 0; j < 3; j++) { const a = q.kay[q.ix[t + j]], b = q.kay[q.ix[t + (j + 1) % 3]], k = Math.min(a, b) * 65536 + Math.max(a, b); say.set(k, (say.get(k) || 0) + 1); for (const [x, y] of [[a, b], [b, a]]) (kom.get(x) ?? kom.set(x, []).get(x)).push(y); }
+  const u = new Float32Array(q.n).fill(9), sira = []; for (const [k, s] of say) if (s === 1) for (const a of [Math.floor(k / 65536), k % 65536]) if (u[a]) { u[a] = 0; sira.push(a); }
+  for (let i = 0; i < sira.length; i++) { const a = sira[i]; for (const b of kom.get(a)) { const d = u[a] + Math.hypot(q.pos[a * 3] - q.pos[b * 3], q.pos[a * 3 + 1] - q.pos[b * 3 + 1], q.pos[a * 3 + 2] - q.pos[b * 3 + 2]); if (d < u[b] - 1e-5 && d < .06) { u[b] = d; sira.push(b); } } }
+  q.ken = new Uint8Array(q.n); for (let i = 0; i < q.n; i++) q.ken[i] = 255 * Math.min(1, u[q.kay[i]] / U);
+  if (!ad.startsWith('sac')) for (let i = 0; i < q.n; i++) for (let j = 0; j < 3; j++) q.pos[i * 3 + j] += q.nor[i * 3 + j] * .0024 * q.ken[i] / 255; // yüz biçimi değişince yanağa gömülmesin
+}
+// sakal ve şapka altı saç yüzün kendi derisinden çıkar: kıl maskesinin olduğu yer kat kat dışarı itilir, her katta tel seyrelir. Yüz biçimi ne olursa olsun oturur
+function derindenKil(P) {
+  const b = P.ten_bas, r = b?.malz.emissiveMap?.image, kay = P.sakal_3; if (!r || !kay) return;
+  let d; const B = 96; try { const c = document.createElement('canvas'); c.width = c.height = B; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(r, 0, 0, B, B); d = x.getImageData(0, 0, B, B).data; } catch { return; } // okunamazsa eski kabuk kalır
+  const mk = (i, k) => { const u = Math.min(B - 1, Math.max(0, b.uv[i * 2] * B | 0)), v = Math.min(B - 1, Math.max(0, b.uv[i * 2 + 1] * B | 0)); return d[(v * B + u) * 4 + k] / 255; };
+  let tam = 0; for (let i = 0; i < kay.n; i++) if (kay.ken[i] > kay.ken[tam]) tam = i;
+  const cene = [9, -9]; for (let i = 0; i < P.sakal_2.n; i++) { cene[0] = Math.min(cene[0], P.sakal_2.pos[i * 3]); cene[1] = Math.max(cene[1], P.sakal_2.pos[i * 3]); }
+  const kur = (ad, kanal, boy, KAT, sec = () => 1) => {
+    const ag = new Float32Array(b.n); for (let i = 0; i < b.n; i++) ag[i] = Math.min(1, mk(i, kanal) * 1.35) * sec(i);
+    const yeni = new Int32Array(b.n).fill(-1), kim = [], ix1 = []; for (let t = 0; t < b.ix.length; t += 3) { const u = [b.ix[t], b.ix[t + 1], b.ix[t + 2]]; if (Math.max(ag[u[0]], ag[u[1]], ag[u[2]]) < .12) continue; for (const i of u) { if (yeni[i] < 0) { yeni[i] = kim.length; kim.push(i); } ix1.push(yeni[i]); } }
+    const m = kim.length, n = m * KAT; if (!m) return;
+    const q = { ...kay, n, giz: {}, hedef: {}, pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), uv: new Float32Array(n * 2), renk: new Float32Array(n * 3), kay: new Uint32Array(n), sj: new Uint8Array(n * 4), sw: new Float32Array(n * 4), ken: new Uint8Array(n), ix: new Uint32Array(ix1.length * KAT) };
+    for (const h in b.hedef) q.hedef[h] = new Float32Array(n * 3);
+    const ilk = new Map(); kim.forEach((i, j) => { const k = b.kay[i]; if (!ilk.has(k)) ilk.set(k, j); });
+    for (let k = 0; k < KAT; k++) { const f = (k + 1) / KAT;
+      kim.forEach((i, j) => { const o = k * m + j; q.kay[o] = k * m + ilk.get(b.kay[i]); q.ken[o] = 255 * Math.max(0, ag[i] * (1.05 - f * .8)); q.uv[o * 2] = kay.uv[tam * 2]; q.uv[o * 2 + 1] = kay.uv[tam * 2 + 1];
+        for (let a = 0; a < 3; a++) { q.pos[o * 3 + a] = b.pos[i * 3 + a] + b.nor[i * 3 + a] * boy * f * (.35 + .65 * ag[i]) - (a === 1 ? boy * f * f * .45 : 0); q.nor[o * 3 + a] = b.nor[i * 3 + a]; q.renk[o * 3 + a] = .62 + .38 * f; for (const h in b.hedef) q.hedef[h][o * 3 + a] = b.hedef[h][i * 3 + a]; }
+        for (let a = 0; a < 4; a++) { q.sj[o * 4 + a] = b.sj[i * 4 + a]; q.sw[o * 4 + a] = b.sw[i * 4 + a]; } });
+      q.ix.set(ix1.map((i) => i + k * m), k * ix1.length); }
+    P[ad] = q;
+  };
+  const K = b.n > 1800 ? 6 : 3, yum = (x, a, c) => { const t = Math.min(1, Math.max(0, (x - a) / (c - a))); return t * t * (3 - 2 * t); }, yari = (cene[1] - cene[0]) / 2;
+  kur('sakal_2', 1, .009, K, (i) => 1 - yum(Math.abs(b.pos[i * 3]), yari * .8, yari * 1.15)); kur('sakal_3', 1, .007, K); kur('sakal_4', 1, .016, K + 1); 
+  const kk = [0, 0, 0]; for (let i = 0; i < b.n; i++) if (Math.abs(b.pos[i * 3]) > kk[0]) { kk[0] = Math.abs(b.pos[i * 3]); kk[1] = b.pos[i * 3 + 1]; kk[2] = b.pos[i * 3 + 2]; } // kulak: başın en dışarı çıkan yeri, kıl bürümez
+  const kulak = (i) => { const x = Math.abs(b.pos[i * 3]); return 1 - yum(x, kk[0] - .021, kk[0] - .015) * (1 - yum(Math.hypot(b.pos[i * 3 + 1] - kk[1] + .012, b.pos[i * 3 + 2] - kk[2]), .036, .046)); };
+  kur('sac_dip', 2, .005, K > 3 ? 4 : 2, kulak);
+  for (const [t, boy] of [[1, .0035], [2, .006], [3, .0085]]) { // bıyık: eski parçanın kapladığı yer kadar
+    const q = P['biyik_' + t], s = [9, -9, 9, -9]; for (let i = 0; i < q.n; i++) { s[0] = Math.min(s[0], q.pos[i * 3]); s[1] = Math.max(s[1], q.pos[i * 3]); s[2] = Math.min(s[2], q.pos[i * 3 + 1]); s[3] = Math.max(s[3], q.pos[i * 3 + 1]); }
+    const gx = (s[1] - s[0]) / 2; kur('biyik_' + t, 1, boy, K, (i) => (1 - yum(Math.abs(b.pos[i * 3]), gx * .85, gx * 1.1)) * yum(b.pos[i * 3 + 1], s[2] - .004, s[2] + .002) * (1 - yum(b.pos[i * 3 + 1], s[3] + .002, s[3] + .008)));
+    P['biyik_' + t].kutu = s;
+  }
+}
+function killa(m) {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float ken; varying float vKen; varying vec3 vDur;\nvoid main() { vKen = ken; vDur = position;');
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vKen; varying vec3 vDur;\nfloat tel(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }\nvoid main() {').replace('#include <color_fragment>', `#include <color_fragment>
+ { float aci = atan(vDur.x, -vDur.z) * 85., kay = aci + sin(vDur.y * 90.) * .5, uz = smoothstep(.35, 1.1, fwidth(aci));
+   float t1 = tel(vec2(kay, vDur.y * 45. + tel(vec2(kay, 3.)) * 9.)), t2 = tel(vec2(kay * 1.9, vDur.y * 30.));
+   if (vKen < mix(.06 + t1 * .9, .42, uz)) discard;
+   diffuseColor.rgb *= mix(.72 + .4 * t2 + .16 * t1, 1., uz); diffuseColor.rgb += vec3(.034, .028, .022) * mix(t2 * t2 * 1.6, .5, uz); }`);
+  };
+  m.customProgramCacheKey = () => 'insan-kil'; m.userData.killi = true;
 }
 export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac = 0x17120f, renk = {}, kirli = 0, kazinmis = 0, kas = 1, tutus = {}, goz = 0x3a2113, desen = 0, desenRenk = 0xffffff, desenli = [] } = {}) {
   const { e, P } = hazirla(gltf), w = { ...bicim }, N = e.kemikler.length;
@@ -44,7 +98,11 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
   if (w.kadin) { w.kadin_yasli = w.kadin * (w.yasli || 0); w.kadin_sisman = w.kadin * (w.sisman || 0); }
   const W = Object.entries(w).filter(([b, v]) => v && e.dJ[b]), ait = {}, sec = [...new Set([...TEN, ...parcalar.flatMap((p) => [...(TAKIM[p] || [p]), ...(ESLIK[p] || [])])])].filter((p) => P[p] && !(p === 'ten_el' && parcalar.includes('eldiven')) && !(p === 'kapuson_ek' && parcalar.some((x) => x === 'yagmurluk' || x === 'canyelegi')));
   for (const t of parcalar) for (const p of TAKIM[t] || []) if (p !== 'esofman_ek') ait[p] = t;
+  if (P.sac_dip && parcalar.some((x) => SAPKA.test(x)) && parcalar.some((x) => /^(sac_|kuyruk|topuz|orgu)/.test(x))) sec.push('sac_dip');
   if (parcalar.includes('sac_yanlar') || (parcalar.some((x) => SAPKA.test(x)) && parcalar.some((x) => /^(sac_|kuyruk|topuz|orgu)/.test(x)))) kazinmis = Math.max(kazinmis, .75); // saç dibi görünür
+  if (parcalar.some((x) => /^sac_(kisa|tepe|geri|uzun|kut|dalgali|yanlar)/.test(x))) kazinmis = Math.max(kazinmis, .75); // seyrelen saç kenarının altı çıplak kalmaz
+  if (parcalar.some((x) => /^sakal_[34]/.test(x))) kirli = Math.max(kirli, .85); else if (parcalar.includes('sakal_2')) kirli = Math.max(kirli, .5);
+  const ken = [];
   const grup = {}; let top = 0; for (const a of sec) { (grup[P[a].mad] ??= []).push(a); top += P[a].n; }
   const pos = new Float32Array(top * 3), nor = new Float32Array(top * 3), uv = new Float32Array(top * 2), col = new Float32Array(top * 3), si = new Uint8Array(top * 4), sw = new Float32Array(top * 4), ds = new Uint8Array(top), ix = [], geo = new THREE.BufferGeometry(), malz = [], C = new THREE.Color(); let o = 0;
   for (const [mad, liste] of Object.entries(grup)) {
@@ -59,6 +117,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
         if (a === 'ten_bas') for (let i = 0; i < p.n; i++) if (p.pos[i * 3 + 1] < 1.5) for (let j = 0; j < 3; j++) nn[i * 3 + j] = p.nor[i * 3 + j]; // boyun dikişi
       }
       if (desen && desenli.includes(a)) ds.fill(255, o, o + p.n);
+      if (mad === 'sac') ken.push([o, p.ken, p.n]);
       pos.set(v, o * 3); nor.set(nn, o * 3); uv.set(p.uv, o * 2); si.set(p.sj, o * 4); sw.set(p.sw, o * 4);
       C.set(mad === 'ten' ? ten : mad === 'sac' ? sac : mad === 'goz' ? 0xffffff : renk[a] ?? (/_taban$|gozluk|esofman_ek/.test(a) ? 0xffffff : 0x8a8f94)); for (let i = 0; i < p.n; i++) { col[(o + i) * 3] = p.renk[i * 3] * C.r; col[(o + i) * 3 + 1] = p.renk[i * 3 + 1] * C.g; col[(o + i) * 3 + 2] = p.renk[i * 3 + 2] * C.b; }
       const giz = sec.map((d) => p.giz[d]).filter(Boolean), kapali = a === 'ten_ayak' && ['spor', 'bot', 'cizme'].some((x) => parcalar.includes(x)); // kapalı ayakkabının içindeki ayak çizilmez
@@ -72,10 +131,11 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
     }
     if (mad === 'goz') { m.onBeforeCompile = (s) => { s.uniforms.irisR = { value: new THREE.Color(goz) }; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 irisR;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n float ir = length(vMapUv * 2. - 1.); if (ir < .5) diffuseColor.rgb = mix(diffuseColor.rgb, irisR * (.35 + dot(diffuseColor.rgb, vec3(3.2))), (1. - smoothstep(.43, .5, ir)) * smoothstep(.17, .22, ir));'); }; m.customProgramCacheKey = () => 'insan-goz'; }
     if (mad === 'kumas' && desen) desenle(m, desen, desenRenk);
+    if (mad === 'sac' && !m.userData.killi) killa(m);
     if (!m.userData.dolgulu) dolgula(m);
     geo.addGroup(bas, ix.length - bas, malz.length); malz.push(m);
   }
-  for (const [ad, d, k] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3], ['skinIndex', si, 4], ['skinWeight', sw, 4]]) geo.setAttribute(ad, new THREE.BufferAttribute(d, k)); if (desen) geo.setAttribute('ds', new THREE.BufferAttribute(ds, 1, true)); geo.setIndex(ix);
+  for (const [ad, d, k] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3], ['skinIndex', si, 4], ['skinWeight', sw, 4]]) geo.setAttribute(ad, new THREE.BufferAttribute(d, k)); if (desen) geo.setAttribute('ds', new THREE.BufferAttribute(ds, 1, true)); if (ken.length) { const k = new Uint8Array(top); for (const [b, d, n] of ken) d ? k.set(d, b) : k.fill(255, b, b + n); geo.setAttribute('ken', new THREE.BufferAttribute(k, 1, true)); } geo.setIndex(ix);
   // iskelet: eklem yerleri biçime göre kayar, kemikler durağanda dönüşsüzdür
   const J = e.J.slice(); for (const [b, k] of W) e.dJ[b].forEach((x, i) => { J[i] += x * k; });
   const v = (i) => new THREE.Vector3(J[i * 3], J[i * 3 + 1], J[i * 3 + 2]), R = (i) => { const r = e.R.slice(i * 9, i * 9 + 9); return new THREE.Matrix4().set(r[0], r[1], r[2], 0, r[3], r[4], r[5], 0, r[6], r[7], r[8], 0, 0, 0, 0, 1); }, p = {}, K = [], T = [];
