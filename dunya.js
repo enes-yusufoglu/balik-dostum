@@ -393,12 +393,20 @@ function cevreYap(id) {
   if (id === 'kazikli') for (const [a, m] of [[-32, 34], [-12, 46], [-48, 52], [-24, 66], [38, 55]]) { const [x, z] = yonde(a, m); pencere.push(x, 1.5, z - KAFES_UZAK); }
   if (pencere.length) {
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pencere, 3));
-    const l = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffc766, size: 3.2, sizeAttenuation: false, fog: false, toneMapped: false }));
+    const l = new THREE.Points(pg, new THREE.PointsMaterial({ map: yuvarlak(), transparent: true, depthWrite: false, color: 0xffc766, size: 4.4, sizeAttenuation: false, fog: false, toneMapped: false }));
     l.visible = false; l.frustumCulled = false; g.add(l); g.userData.lamba = l;
   }
   return g;
 }
 
+// nokta çizimleri dokusuz kalırsa kare görünür: hepsi bu yuvarlak, kenarı yumuşak dokuyu kullanır
+let yuvarlakDoku = null;
+function yuvarlak() {
+  if (yuvarlakDoku) return yuvarlakDoku;
+  const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), h = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  h.addColorStop(0, 'rgba(255,255,255,1)'); h.addColorStop(0.4, 'rgba(255,255,255,.85)'); h.addColorStop(0.75, 'rgba(255,255,255,.25)'); h.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = h; x.fillRect(0, 0, 32, 32); return yuvarlakDoku = new THREE.CanvasTexture(c);
+}
 // geceleri parlayan ışıklar: ortası beyaz, kenarı yumuşak hale; tek çizimde hepsi
 let haleDoku = null;
 function isikNoktalari(liste, boy) {
@@ -576,7 +584,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   const yg = new THREE.BufferGeometry(), yk = [], yr = [];
   for (let i = 0; i < 900; i++) { const a = Math.random() * 6.283, y = 0.05 + Math.random() * 0.95, c = Math.sqrt(1 - y * y), p = 0.25 + Math.random() ** 3 * 0.75; yk.push(Math.cos(a) * c * 3300, y * 3300, Math.sin(a) * c * 3300); yr.push(p, p, p * 1.05); }
   yg.setAttribute('position', new THREE.Float32BufferAttribute(yk, 3)); yg.setAttribute('color', new THREE.Float32BufferAttribute(yr, 3));
-  const yildiz = new THREE.Points(yg, new THREE.PointsMaterial({ size: 1.7, sizeAttenuation: false, vertexColors: true, fog: false, toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const yildiz = new THREE.Points(yg, new THREE.PointsMaterial({ map: yuvarlak(), size: 2.6, sizeAttenuation: false, vertexColors: true, fog: false, toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
   gok.add(disk, yildiz); gok.renderOrder = -3; yildiz.renderOrder = -2; disk.renderOrder = -1;
   sahne.fog = new THREE.Fog(V.sis, 220, 1600);
   const isik = new THREE.DirectionalLight(V.isik, V.guc);
@@ -729,7 +737,8 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
 
   for (let i = 0; i < zerreN; i++) zerre.set([rastgele(-22, 22), 0.03, rastgele(-22, 22)], i * 3);
   const zerreGeo = new THREE.BufferGeometry(); zerreGeo.setAttribute('position', new THREE.BufferAttribute(zerre, 3));
-  const zerreler = new THREE.Points(zerreGeo, new THREE.PointsMaterial({ color: 0xdfeef2, size: 0.045, transparent: true, opacity: 0.55, depthWrite: false }));
+  const zerreler = new THREE.Points(zerreGeo, new THREE.PointsMaterial({ map: yuvarlak(), color: 0xdfeef2, size: 0.045, transparent: true, opacity: 0.5, depthWrite: false }));
+  zerreler.material.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = min(gl_PointSize, 6.0);\n#include <logdepthbuf_vertex>'); }; // dibine gelen tane büyüyüp leke olmasın
   zerreler.frustumCulled = false; sahne.add(zerreler);
 
   function guncelle(dt, t, akinti = 0) {
@@ -814,7 +823,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     suU.duzA.value.setHex(V.duzA, THREE.LinearSRGBColorSpace); suU.duzB.value.setHex(V.duzB, THREE.LinearSRGBColorSpace);
     geceDolgu.value = g ? 0.32 : vakit === 'batim' ? 0.05 : 0; donat?.vakit(vakit); filo.gece(g || vakit === 'batim'); yildiz.visible = g; disk.visible = !!V.disk; fener.visible = g; fener.intensity = 9; seyir.visible = g || vakit === 'batim'; tekne.userData.bayrakRenk?.setScalar(g ? 0.22 : 1); // bayrak çatının üstünde: güverte lambası ona vurmaz
     if (V.disk) { disk.material.color.setHex(V.disk); disk.position.copy(gunes).multiplyScalar(3200); disk.scale.setScalar(g ? 62 : 88); disk.lookAt(0, 0, 0); disk.rotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), gunes.clone().negate())); }
-    sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
+    sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk); zerreler.material.opacity = 0.5 * V.kopuk;
     if (cevre) cevre.userData.lamba && (cevre.userData.lamba.visible = g);
     kiyi.vakit(g); havaBoya();
     cizici.shadowMap.needsUpdate = true;
