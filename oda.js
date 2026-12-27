@@ -10,6 +10,7 @@ import { avHali, uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
 import { agKur } from './ag.js';
 import { yerel, kimlik, KOK } from './onbag.js';
+import { sirtCanta } from './sirtcanta.js';
 import { CANTA_YERI, KUTU_YERI, YERLER, kamarada, karada, oyuncular, sandalyeler } from './tekne.js';
 import { karaYuksek } from './iskele.js';
 import { konusKur } from './konus.js';
@@ -460,7 +461,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kisi.add(don, yazi);
     // model yüklenince eklemli insan gelir, basit gövde kalkar
     const m = { insan: null };
-    m.giy = () => { const ys = m.ys = yagmurda; insanYap(havaTipi(o.gr ? gorunumTipi(o.gr) : oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length]), ys, o.yer)).then((i) => { if (!i) return; if (m.yok || m.ys !== ys) { i.birak(); return; } m.insan?.birak(); m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); }); };
+    m.giy = () => { const ys = m.ys = yagmurda; insanYap(havaTipi(o.gr ? gorunumTipi(o.gr) : oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length]), ys, o.yer)).then((i) => { if (!i) return; if (m.yok || m.ys !== ys) { i.birak(); return; } m.insan?.birak(); m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); if (m.canta) don.add(m.canta.g); }); };
     m.giy();
     g.add(kisi); (tekne ?? sahne).add(g);
     return Object.assign(m, { g, kisi, don, bacaklar, takim: uzakTakim(g, sahne), av: avHali(), adim: 0, yuru: 0, cevir: 0, hal: 0 });
@@ -544,18 +545,16 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         } else m.bacaklar.forEach((x, i) => (x.rotation.x = hiz > 0.15 ? Math.sin(m.adim + i * Math.PI) * 0.6 : 0));
         m.elY = (m.elY ?? new THREE.Vector3()).copy(elYer);
       }
-      canta(m, (kiyida || d.bo || d.h === HAL.dumen) && !oturan && !d.ol, d.kr); const sapY = !d.kp || !d.ky ? null : d.ky === kimlik ? kepceSap(b.x, b.z, b.yaw, sapYer) : govdeler.get(d.ky)?.solY;
+      canta(m, !oturan && d.h !== HAL.dumen, (kiyida || !!d.bo) && !d.ol, d.kr, o.ad, o.yer); const sapY = !d.kp || !d.ky ? null : d.ky === kimlik ? kepceSap(b.x, b.z, b.yaw, sapYer) : govdeler.get(d.ky)?.solY;
       m.takim.guncelle(kiyida || d.bo ? { ...d, h: HAL.dumen } : d, elYer, sapY ?? m.solY ?? solYer.set(elYer.x, 1.2, elYer.z), m.don.rotation.y, dt, performance.now() / 1000, m.cevir);
     }
   }
 
-  // sırtta kamış kılıfı ve omuz çantası: olta elde değilken görünür
-  const kilif = [new THREE.CylinderGeometry(0.045, 0.055, 1.15, 10), new THREE.BoxGeometry(0.3, 0.24, 0.13, 2, 2, 2), new THREE.TorusGeometry(0.24, 0.013, 5, 22)], kilifM = [0x2d4a3a, 0x3c4a2c, 0x1d2420].map((c) => new THREE.MeshLambertMaterial({ color: c })), ucM = new Map();
-  function canta(m, v, renk) {
-    if (!m.canta) { if (!v) return; const g = m.canta = new THREE.Group(), k = new THREE.Mesh(kilif[0], kilifM[0]), c = new THREE.Mesh(kilif[1], kilifM[1]), a = new THREE.Mesh(kilif[2], kilifM[2]);
-      k.position.set(-0.02, 0.2, 0.05); k.rotation.z = 0.42; c.position.set(0.02, -0.12, 0.04); a.position.set(0, 0.1, -0.1); a.scale.set(0.95, 1.25, 1); a.rotation.set(0.1, 0, 0.5);
-      const u = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.012, 0.55, 6), ucM.get(renk) ?? ucM.set(renk, new THREE.MeshLambertMaterial({ color: renk })).get(renk)); u.position.set(-0.35, 0.95, 0.05); u.rotation.z = 0.42; g.add(k, c, a, u); g.position.set(0, 1.2, 0.17); m.don.add(g); }
-    m.canta.visible = v;
+  // sırttaki kişisel çanta: otururken çıkar; olta içindeyken ucu görünür
+  function canta(m, v, dolu, renk, ad, no) {
+    if (m.canta && (m.canta.renk !== renk || m.canta.ad !== ad || m.canta.no !== no)) { m.canta.birak(); m.canta = null; }
+    if (!m.canta) { if (!v) return; m.canta = sirtCanta(no, ad, renk); m.don.add(m.canta.g); }
+    m.canta.g.visible = v; m.canta.dolu(dolu);
   }
   ag.abone(['u/+', 'ayar', 'saat']);
   ag.baslat();

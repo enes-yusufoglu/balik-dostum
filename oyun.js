@@ -673,8 +673,8 @@ cizici.domElement.addEventListener('wheel', (e) => {
 
 const koltukYazi = Object.assign(document.createElement('div'), { id: 'koltukYazi', hidden: true }); document.body.append(koltukYazi);
 const tuslar = Object.assign(document.createElement('div'), { id: 'tuslar' });
-const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı bırak, al (küpeştede tutucuya, başka yerde çantaya)'], ['↑|↓', 'kamışı kaldır, indir'], ['Enter', 'olta sudayken: hızlı sar, dur · orta tık da olur'], ['B', 'teli aç, kapat'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'baştaki ırgatın yanında: demiri bırak, çek'], ['T', 'dümenin yanında: geç, bırak'], ['G', 'otur, kalk · tut: sandalye çek, kovanı al'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'kaptanla konuş'], ['0', 'radyo ve televizyon'], ['9', 'su altı kamerası'], ['U', 'sesli hazır söz'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'fareyi bırak']];
-const TUS_KOL = [['Kol', 'kaldır: kamış kalkar · R2 ile birlikte sert kaldır: tasmala'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'olta elde: çantaya koy, al · suda: kurşunu kaldır, indir'], ['✕', 'yanındaki işi yap: demir, masa, çanta, kaptan · seç, kepçe · olta sudayken: hızlı sar, dur'], ['▢', 'kova · tut: yem at'], ['△', 'mera ve takım'], ['◯', 'dümenin yanında: geç, bırak'], ['L1', 'bas konuş · sürekli açıkta: mikrofonu aç, kapat'], ['R1', 'karşıya bak'], ['R3', 'otur, kalk · tut: sandalye çek, kovanı al'], ['Create', 'envanter'], ['Options', 'menü ve ayarlar'], ['Mik tuşu', 'mikrofon']];
+const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantana koy, çıkar · küpeştede bir daha V: tutucuya tak'], ['↑|↓', 'kamışı kaldır, indir'], ['Enter', 'olta sudayken: hızlı sar, dur · orta tık da olur'], ['B', 'teli aç, kapat'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'baştaki ırgatın yanında: demiri bırak, çek'], ['T', 'dümenin yanında: geç, bırak'], ['G', 'otur, kalk · tut: sandalye çek, kovanı al'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'kaptanla konuş'], ['0', 'radyo ve televizyon'], ['9', 'su altı kamerası'], ['U', 'sesli hazır söz'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'fareyi bırak']];
+const TUS_KOL = [['Kol', 'kaldır: kamış kalkar · R2 ile birlikte sert kaldır: tasmala'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'oltayı çantana koy, çıkar · küpeştede bir daha ↓: tutucuya tak · suda: kurşunu kaldır, indir'], ['✕', 'yanındaki işi yap: demir, masa, çanta, kaptan · seç, kepçe · olta sudayken: hızlı sar, dur'], ['▢', 'kova · tut: yem at'], ['△', 'mera ve takım'], ['◯', 'dümenin yanında: geç, bırak'], ['L1', 'bas konuş · sürekli açıkta: mikrofonu aç, kapat'], ['R1', 'karşıya bak'], ['R3', 'otur, kalk · tut: sandalye çek, kovanı al'], ['Create', 'envanter'], ['Options', 'menü ve ayarlar'], ['Mik tuşu', 'mikrofon']];
 // jiroskopsuz kol: kamış R1 ve sağ çubukla, atış klavyedeki gibi tut-bırak
 const TUS_DUZ = [['R2', 'basılı tut, güç dolunca bırak: at · sonra sar'], ['R1', 'kamışı kaldır · balık vurunca: tasmala'], ['RS', 'bak · balık çekerken: kamışı yatır, kaldır, indir'], ...TUS_KOL.filter(([k]) => !['Kol', 'R2', 'R1', 'RS', 'Mik tuşu'].includes(k))];
 let tusTuru;
@@ -725,12 +725,17 @@ const oltaUzak = () => (oltalik ? Math.hypot(konum.x - oltalik.x, konum.z - olta
 const elVer = (v) => { if (!v) { oltalik = null; elOto = false; } if (elBos !== v) { elBos = v; document.body.classList.toggle('elbos', v); } };
 let elBos = false, kosu = false, kosuK = 0, kosuT = 0, elAn = -9;
 function oltaKoy(v, soyle = true) {
-  if (elBos && v && soyle && elOto) { elOto = false; return bildir('Olta çantada, elin boş.', 1.6); }
+  if (elBos && v && soyle) { // olta zaten elde değil: ikinci basış küpeştedeki tutucuyla çanta arasında taşır
+    if (oltalik) { if (oltalikta()) { oltalik = null; S.secim(); bildir('Oltanı küpeşteden alıp çantana koydun.', 1.8); } else if (zaman - elAn > 1.5) { elAn = zaman; bildir(oltaYeri(), 2.5); } return; }
+    const k = !elOto || !sandalye.oturuyor ? kupesteYeri(konum) : null; elOto = false;
+    if (k && !sandalye.oturuyor && o.hal === 'hazir' && !dumen) { oltalik = k; S.disli?.(0.35); titret([0.3, 0.2, 0.06]); return bildir('Oltanı küpeşteye taktın. Altında adın yazıyor.', 1.8); }
+    return bildir('Oltan çantanda. Almak için ' + (dokunda() ? 'Çıkar.' : kol.bagli ? '↑.' : 'R.'), 1.8);
+  }
   if (elBos && !v && oltalik && !oltalikta()) { if (zaman - elAn > 1.5) { elAn = zaman; bildir(oltaYeri(), 2.5); } return; }
   if (elBos === v || (v && o.hal !== 'hazir') || (!v && kovam.elde && !kovam.birak())) return;
   elVer(v); elAn = zaman; S.secim(); titret([0.3, 0.2, 0.06]);
-  if (v) { elOto = !soyle; oltalik = soyle && !sandalye.oturuyor ? kupesteYeri(konum) : null; if (oltalik) S.disli?.(0.35); }
-  if (soyle) bildir(v ? (oltalik ? 'Oltanı küpeşteye bıraktın, elin boş.' : 'Olta çantada, elin boş.') : 'Oltanı aldın.', 1.8);
+  if (v) { elOto = !soyle; oltalik = null; }
+  if (soyle) bildir(v ? (!sandalye.oturuyor && kupesteYeri(konum) ? `Olta çantanda. ${dokunda() ? 'Menüden' : kol.bagli ? 'Bir daha ↓:' : 'Bir daha V:'} küpeşteye tak.` : 'Olta çantanda, elin boş.') : 'Oltanı aldın.', 1.8);
 }
 // uzun yürüyünce olta çantaya girer, küpeştede denize bakıp durunca ele gelir
 function elBak(dt) {
@@ -3113,7 +3118,7 @@ const ciz = (dt) => {
   olta.goster(true);
   olta.ciz(grafik.d.ipKalin, cizici.getPixelRatio());
   olta.samandiraKoy(samandiraYer, samGorunur, samYatma);
-  oltaliklar.diz([...(oltalik ? [{ id: 'ben', ...oltalik, renk: kamis().blank }] : []), ...oda.kisiler.flatMap((k) => { const d = k.id === oda.kimlik ? null : oda.durumu(k.id); return d?.ol ? [{ id: k.id, x: d.ol[0], z: d.ol[1], yon: d.ol[2], renk: d.kr }] : []; })]);
+  oltaliklar.diz([...(oltalik ? [{ id: 'ben', ...oltalik, renk: kamis().blank, ad: oda.adim || kayit.kisa || 'Oltam' }] : []), ...oda.kisiler.flatMap((k) => { const d = k.id === oda.kimlik ? null : oda.durumu(k.id); return d?.ol ? [{ id: k.id, x: d.ol[0], z: d.ol[1], yon: d.ol[2], renk: d.kr, ad: k.ad }] : []; })]);
   olta.goster(oltaGor = !(o.hal === 'hazir' && (dumen || yuksekte() || kamarada(konum.x, konum.z) || (sefer.bagli && konum.x > KAPI && Math.abs(konum.z - 2.5) < 0.5) || karada(konum.x, konum.z) || elBos)));
 
   nisan.visible = !menuAcik && !dumen && !dikeyAt() && o.hal === 'hazir' && (g.r2 > 0.6 || (klavye.has('Enter') && o.dolum > 0));
