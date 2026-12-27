@@ -1,6 +1,6 @@
 // Sandalyeler: yanına gelip R3 / G'ye dokununca oturulur, aynı tuşla kalkılır; basılı tutup yürüyünce sürüklenir.
 // Yerleri odada ortaktır: elde tutanın durumu saniyede birkaç kez gider, bırakınca son yer bir kez daha bildirilir.
-import { sandalyeler, SANDALYE_YER, tutulan, oturusYeri, yerVar, adim, basilir, kamarada, engeller } from './tekne.js';
+import { sandalyeler, SANDALYE_YER, tutulan, oturusYeri, yerVar, ustunde, kosesiz, adim, basilir, kamarada, engeller } from './tekne.js';
 
 const AD = 'balik-sandalye', ACIK = 0.85; // ACIK: gövde dönmeden iki yana bakılabilen açı
 const sar = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -76,6 +76,15 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul }) {
     if (Math.hypot(s.x - konum.x, s.z - konum.z) > 1.4) birak();
   }
 
+  // sandalye bizim çantamızın ya da kovamızın üstünde kaldıysa en yakın boş yere çekilir; herkes yalnız kendi eşyasını açar
+  let acSure = 6;
+  function esyaAc() {
+    sandalyeler.forEach((s, i) => {
+      if (i === otur || i === tut || !ustunde(i) || dolu(i)) return;
+      for (let u = 0.06; u < 1.6; u += 0.06) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, x = s.x + Math.cos(a) * u, z = s.z + Math.sin(a) * u; if (kosesiz(x, z) && yerVar(x, z, 0.24, i)) { s.x = x; s.z = z; bildirYer(i); return; } }
+    });
+  }
+
   return {
     get oturuyor() { return otur >= 0; }, get tasiyor() { return tut >= 0; },
     kay, get boy() { return boy; }, // göz yüksekliği geçişi
@@ -88,6 +97,7 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul }) {
       const eski = [konum.x, konum.z]; adim(konum, bakis.yaw, sag, ileri, 0.95 * dt); cek(eski, dt);
     },
     guncelle(dt, basili) {
+      if ((acSure -= dt) < 0) { acSure = 2; esyaAc(); }
       boy += ((otur >= 0 ? 1 : 0) - boy) * Math.min(1, dt * 5.5); const sonum = Math.exp(-dt * 5.5); kay[0] *= sonum; kay[1] *= sonum;
       if (basili) {
         if (basAn === null) { basAn = 0; tuttuk = false; } else basAn += dt;

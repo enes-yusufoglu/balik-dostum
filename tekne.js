@@ -63,6 +63,8 @@ export const engeller = [];
 export const oyuncular = []; // odadaki öbür oyuncular; dar yan geçitte engel sayılmazlar ki iki kişi birbirini kilitlemesin
 // yerinden oynamayan eşya: [x, z, yarı en, yarı boy] kutu ya da [x, z, yarıçap] yuvarlak
 export const ESYA = [[0.8, 6.425, 0.37, 0.3], [-0.95, 6.5, 0.33, 0.23], BALIK_MASASI, [0, -7.12, 0.2], [0.92, -2.88, 0.22]];
+// küpeşte dibindeki çantalar ve kovalar (malzeme.js doldurur): üstlerine sandalye konmaz, yürümeye engel olmazlar. [x, z, yarı en, yarı boy, bizim mi]
+export const kosede = [];
 const GOVDE = 0.2;
 const gomulu = ([a, b, w, h], x, z, pay) => (h ? Math.min(w + pay - Math.abs(x - a), h + pay - Math.abs(z - b)) : w + pay - Math.hypot(x - a, z - b));
 export const tutulan = { no: -1 }; // sürüklenen sandalye taşıyana engel olmaz
@@ -73,7 +75,10 @@ const dolu = (x, z, ex, ez) => {
     || sandalyeler.some((s, i) => i !== tutulan.no && girer([s.x, s.z, 0.24], GOVDE));
 };
 // (x, z) noktasında r yarıçaplı bir şeye yer var mı: borda, masa, kamara, eşya, öbür sandalyeler, insanlar
+export const ustunde = (no) => kosede.some((e) => e[4] && gomulu(e, sandalyeler[no].x, sandalyeler[no].z, 0.24) > 0.01);
+export const kosesiz = (x, z) => !kosede.some((e) => gomulu(e, x, z, 0.24) > 0);
 export function yerVar(x, z, r, haric = -1) {
+  if (r >= 0.2 && kosede.some((e) => { const y = gomulu(e, x, z, r), s = sandalyeler[haric]; return y > 0 && !(s && gomulu(e, s.x, s.z, r) > y); })) return false; // üstünde kalmış sandalye uzağa çekilebilir
   if (z > KIC - 0.12 - r || z < -7.6 || Math.abs(x) > Math.min(genislik(z - r), genislik(z + r)) - 0.13 - r) return false;
   if (Math.abs(x) < MASA.en / 2 + r && Math.abs(z - MASA.z) < MASA.boy / 2 + r) return false;
   if (z > KAMARA.on - r && z < KAMARA.arka + r + 0.05 && Math.abs(x) < kamaraYari(Math.min(z + r, KAMARA.arka)) + r + 0.05) return false;

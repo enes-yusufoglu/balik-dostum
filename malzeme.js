@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { birlestir } from './birlestir.js';
 import { etiket, GOVDE } from './yemkutusu.js';
-import { CANTA_YERI, KOVA_YERI, BALIK_MASASI } from './tekne.js';
+import { CANTA_YERI, KOVA_YERI, BALIK_MASASI, kosede } from './tekne.js';
 
 const mat = (renk, ek) => new THREE.MeshLambertMaterial({ color: renk, ...ek });
 const koyu = mat(0x23292d), ic = mat(0xcfd4cf), metal = mat(0xa9b4ba), kurs = mat(0x5d666c), turuncu = mat(0xe0762f), beyaz = mat(0xe9ebe6), tahta = mat(0x9a6a3c), su = mat(0x4c8497);
@@ -59,6 +59,7 @@ export function malzemeKur(tekne) {
   return {
     // kisiler: [{ id, ad, yer, acik, sirtta }]; sirtta: iskeledeyken çanta sahibinin sırtındadır
     diz(kisiler) {
+      kosede.length = 0; for (const x of kisiler) { const c = CANTA_YERI(x.yer), v = KOVA_YERI(x.yer), b = x.id === 'ben'; kosede.push([c.x, c.z, 0.11, 0.21, b], [v.x, v.z, 0.15, 0.15, b]); }
       for (const [id, k] of l) if (!kisiler.some((x) => x.id === id && x.yer === k.yer)) { k.birak(); l.delete(id); }
       for (const x of kisiler) { let k = l.get(x.id); if (!k) { k = cantaYap(x.yer); k.yer = x.yer; tekne.add(k.g, k.k); l.set(x.id, k); } k.ad(x.ad); k.acik = x.acik; k.g.visible = !x.sirtta; }
     },
