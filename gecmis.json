@@ -1,5 +1,15 @@
 [
  {
+  "no": 203,
+  "surum": "3.63.0",
+  "an": "2026-12-27T16:19:12.101Z",
+  "notlar": [
+   "Kovadaki balıklar gerçek kilosu ve boyuyla duruyor: bir kiloluk sargoz dipte tek balık, kova sekiz kiloya yaklaşınca doluyor",
+   "Kova 20 litre oldu, suyu saydam ve balık eklendikçe yükseliyor",
+   "Küçük balıkların kilosu boyuna uygun: 18 santimlik sargoz artık 130 gram"
+  ]
+ },
+ {
   "no": 202,
   "surum": "3.62.0",
   "an": "2026-12-27T16:13:14.971Z",

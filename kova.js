@@ -4,7 +4,7 @@ import { KOVA_YERI, KAMARA, genislik, yerVar, kosesiz, karada, kamarada, zemin, 
 const AD = 'balik-kova', sar = (a) => Math.atan2(Math.sin(a), Math.cos(a)), y2 = (v) => Math.round(v * 100) / 100;
 // yan geçit ve iskele kapısı açık kalır
 const gecit = (x, z) => (z > KAMARA.on - 0.3 && z < KAMARA.arka + 0.3) || (x > 1.1 && Math.abs(z - 2.5) < 0.5);
-const uygun = (x, z) => !gecit(x, z) && yerVar(x, z, 0.17) && kosesiz(x, z);
+const uygun = (x, z) => !gecit(x, z) && yerVar(x, z, 0.2) && kosesiz(x, z);
 
 export function kovaKur({ konum, bakis, oda, bildir, S, titret, musait, eliBosalt }) {
   let yer = null, elde = false, sal = 0, salHiz = 0, adim = 0, sonX = 0, sonZ = 0, sonYaw = 0; // yer: [x, z, yön]; yoksa çantanın yanı
