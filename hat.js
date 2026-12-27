@@ -39,6 +39,7 @@ export function hatKur() {
     s.kursun = z.kursun; s.igneKg = z.igneKg; s.dip = z.dipTur; s.derinlik = z.dip ? -z.dip.y : 100; f.duzlem = z.dip;
     f.akis = z.akis; f.hava = z.ruzgar; f.acik = z.acik; f.enUzun = z.enUzun ?? Infinity; f.sinirN = z.gergin; f.ucYuk = z.ucYuk ?? 0; f.verme = z.verme ?? 0; f.inis = z.acik ? z.inis ?? 1 : 1;
     f.hizSinir = z.hizli ? 45 : 25;
+    f.yukN += ((z.yuk ?? 0) - f.yukN) * Math.min(1, dt * ((z.yuk ?? 0) > f.yukN ? 14 : 7)); // yük birden yok olmaz: kamış yaylanıp fırlamaz, ağır ağır doğrulur
     const i = z.ucta ? f.IGNE : f.KUR;
     if (z.pim) {
       if (!z.hizli && uzaklik(i, z.pim) > 6) ser(z.pim);

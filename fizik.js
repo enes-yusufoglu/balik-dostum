@@ -68,6 +68,7 @@ export class Olta {
     this.acik = false;           // makinenin teli açık mı
     this.pim = null;             // { i, x, y, z, K }: düğümü bir noktaya bağlayan sert yay (balığın ağzı, şamandıra)
     this.ucYuk = 0;              // kamış ucuna misina boyunca binen ek çekiş (vuruş), N
+    this.yukN = 0;               // balığın uca bindirdiği yük, N: ip o an gerilmese de eksiği uçtan balığa doğru biner, kamış boşa kalkmaz
     this.topla = 0; this.verme = 0; // m/sn: makineye sarılan / elle verilen misina
     this.enUzun = Infinity;      // tel açıkken boşalacak en uzun boy
     this.sinirN = null;          // verilirse kalamanın yerine geçen misina gerginliği
@@ -228,6 +229,10 @@ export class Olta {
       D[q + 3] = e * tx * ty; D[q + 4] = e * tx * tz; D[q + 5] = e * ty * tz;
     }
     if (this.ucYuk) { const a = 3 * R, l = Math.hypot(x[a + 3] - x[a], x[a + 4] - x[a + 1], x[a + 5] - x[a + 2]) || 1; for (let k = 0; k < 3; k++) f[a + k] += this.ucYuk * (x[a + 3 + k] - x[a + k]) / l; }
+    if (this.yukN > 0.05 && this.pim) {
+      const a = 3 * R, p = this.pim, bx = p.x - x[a], by = p.y - x[a + 1], bz = p.z - x[a + 2], l = Math.hypot(bx, by, bz) || 1, ek = Math.max(0, this.yukN - this.T) * Math.min(1, l / 0.6);
+      f[a] += ek * bx / l; f[a + 1] += ek * by / l; f[a + 2] += ek * bz / l;
+    }
     for (let k = 0; k < 3 * N; k++) xh[k] = x[k] + h * v[k];
   }
 

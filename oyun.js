@@ -987,9 +987,12 @@ function fizikIste(g) {
     else pimle(yem.x, -Math.max(0.02, o.derin), yem.z, { gergin: o.takili ? 6 + (g.r2 + sinirla(g.egim, 0, 60) / 60) * 10 : 1.8, boy: o.hatBoy, topla: o.hatBoy == null ? 3 : 0 });
   } else if (hal === 'cekim' && b) {
     const bos = (o.bos ?? 0) > 0.05, G = sinirla(o.gerilim, 0, 1.1);
-    pimle(b.x, b.y, b.z, { ucta: true, gergin: bos ? 0.12 : (1.2 + 14 * Math.pow(G, 0.8) + (o.vurdu > 0 ? 4 : 0)) * guc * (o.yonCek ?? 1) * (1 + 0.7 * sinirla(-g.egim / 35, 0, 1)), boy: o.ipUz == null ? null : o.ipUz - kostekBoy, topla: bos ? 0 : 3 });
+    const gerN = (1.2 + 14 * Math.pow(G, 0.8) + (o.vurdu > 0 ? 4 : 0)) * guc * (o.yonCek ?? 1) * (1 + 0.7 * sinirla(-g.egim / 35, 0, 1));
+    z.yuk = o.zip >= 0 ? 0 : sinirla(1 - (o.bos ?? 0) / 0.5, 0, 1) * Math.min(gerN * 0.85, 1 + b.kilo * 17 * (0.35 + G)); // balığın kamışa bindirdiği yük: kilosu ve çekişi kadar
+    pimle(b.x, b.y, b.z, { ucta: true, gergin: bos ? 0.12 : gerN, boy: o.ipUz == null ? null : o.ipUz - kostekBoy, topla: bos ? 0 : 3 });
   } else if (hal === 'kaldir' && b) {
     const yuk = o.yol === 'kepce' ? 2 : o.iceride && g.egim < 8 ? 0.8 : Math.min(22 * guc, (yem.y > 0.05 ? b.kilo * 9.81 : b.kilo * 4) + 1.2);
+    if (o.yol !== 'el' && o.yol !== 'kepce' && !o.iceride) z.yuk = yuk * 0.95; // havadaki balığın ağırlığı kamışa biner
     const boy = o.yol === 'el' ? o.ipBoy : o.ipUz, cek = Math.max(0, olta.uc.distanceTo(yem) - (boy ?? 99)); // uç fazla uzaklaşırsa ip uzamaz, kamış bükülür
     pimle(yem.x, yem.y, yem.z, { ucta: true, gergin: Math.min(60, yuk + cek * 90), boy: boy == null ? null : boy - kostekBoy, topla: boy == null ? 3 : 0 });
   } else if (hal === 'guverte' && b) pimle(yem.x, yem.y, yem.z, { ucta: true, gergin: 6, boy: o.boyG == null ? null : o.boyG - kostekBoy });

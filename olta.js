@@ -249,7 +249,7 @@ export function oltaKur(sahne) {
   // guncelle: kamış ve misina hesabı (saniyede en az 50). ciz: görüntü (yalnız ekrana çizilirken)
   let sonD = null, sonT = 0, sonL = null;
   const egri = (s, v) => hat.nokta(s * hat.UC, 0, hat.UC, v);
-  let el = 0;
+  let el = 0, elHiz = 0, yukHiz = 0, yanHizi = 0, kamisYaw = 0;
   // kamışın inebileceği en alçak açı
   function enAlt(d) {
     const s = Math.sin(d.yaw - sapma), c = Math.cos(d.yaw - sapma), K = kok, Y = K.y || 1.5;
@@ -270,14 +270,19 @@ export function oltaKur(sahne) {
     const alt = enAlt(d), asagi = sinirla(-d.egim / 40, 0, 1);
     // gergin misinada kamış balıktan hızlı kalkamaz: misina esnemez, yük kamışa biner
     const enKalk = d.kalkHiz == null ? 9 : d.kalkHiz / boy * dt;
-    el += asagi < el && d.kalkHiz != null ? Math.max(asagi - el, -enKalk) : (asagi - el) * Math.min(1, dt * 12);
+    // el ve kamış ağırlığı olan bir kütledir: yavaş hızlanır, yavaş durur; uçtaki yük arttıkça daha ağır davranır. Dip birden sıçramaz, uç esner
+    const yukU = Math.min(20, hat.f?.T ?? 0), vurus = d.tasma > 0.3, atis = d.savurma || d.hal === 'ucus', w = vurus ? 26 : atis ? 20 : 13 / (1 + yukU * 0.03), enIvme = vurus ? 400 : atis ? 160 : 45 / (1 + yukU * 0.05);
+    const kutle = (hiz, fark, asag, yuk) => { let y = (hiz + dt * w * w * fark) / (1 + 2 * w * dt + w * w * dt * dt); if (y * hiz >= 0 && Math.abs(y) > Math.abs(hiz)) y = hiz + sinirla(y - hiz, -enIvme * dt, enIvme * dt); return sinirla(y, asag, yuk); };
+    elHiz = kutle(elHiz, asagi - el, d.kalkHiz != null ? -Math.min(3, enKalk / dt) : -4, 4); el += elHiz * dt;
     const hedefEl = 0.52 + d.tasma * 0.65 + (d.egim < 0 ? (alt - 0.52) * asagi : Math.min(70, d.egim) * 0.014) + (d.savurma ? 0.55 : 0) - (d.hal === 'ucus' ? 0.3 : 0);
-    const k = Math.min(1, dt * (d.tasma > 0.3 ? 30 : 18));
-    yukseklik += Math.min((sinirla(hedefEl, alt, 1.5) - yukseklik) * k, enKalk);
-    sapma += (sinirla(d.yan, -70, 70) * 0.0165 - sapma) * k;
+    yukHiz = kutle(yukHiz, sinirla(hedefEl, alt, 1.5) - yukseklik, d.hal === 'cekim' ? -1.7 : -5, Math.min(12, enKalk / dt)); yukseklik += yukHiz * dt;
+    if (yukseklik < alt) { yukseklik += (alt - yukseklik) * Math.min(1, dt * 18); yukHiz = Math.max(0, yukHiz); }
+    yanHizi = kutle(yanHizi, sinirla(d.yan, -70, 70) * 0.0165 - sapma, -4, 4); sapma += yanHizi * dt;
+    // başını çevirince kamış bir an geriden gelir
+    { const f = Math.atan2(Math.sin(d.yaw - kamisYaw), Math.cos(d.yaw - kamisYaw)); kamisYaw = d.yaw - sinirla(f * (1 - Math.min(1, dt * 14)), -0.3, 0.3); }
 
     kok.set(0.17 + el * 0.34 + sapma * 0.13, -0.3 + Math.max(-0.05, (yukseklik - 0.52) * 0.08) - el * 0.3, -0.5 - el * 0.2).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
-    yon.set(Math.sin(sapma) * Math.cos(yukseklik), Math.sin(yukseklik), -Math.cos(sapma) * Math.cos(yukseklik)).applyAxisAngle(yukari, d.yaw);
+    yon.set(Math.sin(sapma) * Math.cos(yukseklik), Math.sin(yukseklik), -Math.cos(sapma) * Math.cos(yukseklik)).applyAxisAngle(yukari, kamisYaw);
     hat.guncelle(d, kok, yon, dt);
     egri(1, uc);
     { const adim = Math.min(donBek * Math.min(1, dt * 16), 27 * dt); donus += adim; donBek = Math.min(donBek - adim, 2.2); donHiz += (adim / Math.max(dt, 1e-4) * (d.makineSecimi.oran ?? 5.2) - donHiz) * Math.min(1, dt * 10); } // kol yumuşak kalkar, yumuşak durur
