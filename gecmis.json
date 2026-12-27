@@ -1,5 +1,15 @@
 [
  {
+  "no": 225,
+  "surum": "225",
+  "an": "2026-12-27T19:57:44.571Z",
+  "notlar": [
+   "Dümene geçmek için kaptandan izin istenir: önce demiri çeker, sonra anahtarı takıp motoru çalıştırır ve dümeni bırakır.",
+   "Anahtar kaptanda durur; anahtarsız motor çalışmaz, demir toplanmadan tekne yol almaz.",
+   "Dümeni alıp gitmezsen kaptan söylenir, anahtarı geri alıp demiri yine atar; hemen yeniden istersen daha çok kızar."
+  ]
+ },
+ {
   "no": 224,
   "surum": "224",
   "an": "2026-12-27T19:36:22.633Z",

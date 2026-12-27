@@ -290,6 +290,14 @@ export const carpma = (guc) => {
   patla({ frekans: 300, son: 90, sure: 0.35, guc: 0.3 + guc * 0.4, tip: 'lowpass' });
 };
 
+// kontak: marş dinamosu, sonra ilk patlamalar
+export function mars(guc = 1) {
+  patla({ frekans: 2600, son: 1800, sure: 0.03, guc: 0.12 * guc, q: 4 });
+  for (let i = 0; i < 7; i++) { const g = 0.12 + i * 0.13; patla({ frekans: 420 + i * 25, son: 260, sure: 0.1, guc: 0.16 * guc, q: 2.2, gecikme: g }); nota(150 + i * 7, 118, 0.11, 0.05 * guc, 'sawtooth', g); }
+  for (let i = 0; i < 5; i++) patla({ frekans: 170, son: 70, sure: 0.12, guc: (0.5 - i * 0.07) * guc, tip: 'lowpass', gecikme: 1.05 + i * 0.13 });
+}
+export function motorSus() { patla({ frekans: 160, son: 60, sure: 0.3, guc: 0.3, tip: 'lowpass' }); }
+
 // tekne motoru: 0 kapalı, büyüdükçe devir yükselir
 let motorSes = null;
 export function motor(guc) {

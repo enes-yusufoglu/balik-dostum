@@ -16,7 +16,7 @@ const Tani = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 const sade = (s) => s.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const MIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
-export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, cay }) {
+export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, cay, izin }) {
   const p = Object.assign(document.createElement('div'), { id: 'diyalog', hidden: true }), soz = document.createElement('div'), sec = document.createElement('div'); soz.className = 'soz'; sec.className = 'sec'; p.append(soz, sec); document.body.append(p);
   const sayac = {}; let tani = null, dugmeler = [], kapanir = 0, sorulan = '';
   // aynı soruya sırayla başka cevap
@@ -32,10 +32,14 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
   function yereGit(n) { yaz([goster(...isaret(n))], `Kaptan, ${n.ad} tarafına götür.`); kapatirken(3800); }
   function don(ben) { const { sefer } = bilgi(); if (sefer.bagli) { cevap('kalkalim', ben); kapatirken(); return sefer.kalk(); } cevap('donelim', ben); kapatirken(); sefer.don(); }
 
+  // dümeni ister: kaptan izin verir, demiri çeker, anahtarı takar (kaptanizin.js)
+  function dumenIste(ben) { const l = izin(); cevap(l === true ? 'al' : l || 'izin4', ben); kapatirken(); }
+
   // ---------- seçenekler: [simge, yazı, iş] ----------
   const geri = ['yukari', 'Başka bir şey soracağım', () => { yaz(rast('buyur', 4)); ciz(ana); }];
   const ana = () => { const { sefer, dumen, surucu } = bilgi(), yolda = sefer.suruyor || sefer.gidecek; return [
     yolda && sefer.hedef ? ['hayir', 'Burada duralım', (b) => { sefer.dur(); cevap('vazgec', b); kapatirken(); }] : sefer.bagli ? ['capa', 'Hadi denize açılalım', don] : dumen || surucu ? ['dumen', 'Dümen nasıl gidiyor?', (b) => cevap(dumen ? 'dumendesin' : 'dumen2', b)] : ['capa', 'Şuraya gidelim, göstereyim', (b) => { cevap('gosterH', b); setTimeout(() => { kapat(); haritaAc(); }, 1500); }],
+    ...(dumen || surucu || yolda ? [] : [['dumen', 'Dümene ben geçeyim mi?', dumenIste]]),
     ['balik', 'Burada ne çıkar?', (b) => cevap(neCikar(), b)],
     ['dalga', 'Altımız kaç metre?', (b) => cevap(derinlik(), b)],
     ['sohbet', 'Biraz muhabbet edelim', () => { yaz('buyur1'); de('buyur1', false); ciz(muhabbet); }],
@@ -81,6 +85,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     if (var_(/iskele|limana|eve dön|kıyıya|dönelim|geri dön|balık hal/) && !d.sefer.bagli) return don(ben);
     if (var_(/vazgeç|dur(alım|sana)?( |$)|bekle/) && (d.sefer.hedef || d.sefer.suruyor)) { d.sefer.dur(); cevap('vazgec', ben); return kapatirken(); }
     if (d.sefer.bagli && var_(/açılalım|kalk|gidelim|halat|vira|hadi/)) return don(ben);
+    if (var_(/dümen|anahtar|ben sür|ben kullan|tekneyi (sür|kullan)|motoru çalış/) && !d.dumen && !d.surucu) return dumenIste(ben);
     const yer = d.mera.noktalar.find((n) => sade(n.ad).split(' ').filter((k) => k.length > 3).every((k) => s.includes(k.slice(0, Math.max(4, k.length - 2)))));
     if (yer) { if (var_(/götür|gid|gitsek|yanaş|geç|sür|çek/)) return yereGit(yer); return cevap(`n_${d.meraId}${d.mera.noktalar.indexOf(yer)}`, ben); }
     if (var_(/götür|gidelim|yer değiş|başka yer|harita|şuraya|oraya/)) { if (var_(/öner|güzel|iyi|sen seç|bildiğin|balıklı/)) { const e = enIyi(); if (e) return yereGit(e.n); } cevap('gosterH', ben); return void setTimeout(() => { kapat(); haritaAc(); }, 1500); }
