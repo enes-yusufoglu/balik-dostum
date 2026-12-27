@@ -30,7 +30,7 @@ body.dokun #kasa .ek{display:none} body.dokun #kasa.genis .ek{display:flex} body
 #halPen[hidden]{display:none}
 #halPen .pen{position:relative;display:flex;flex-direction:column;width:min(960px,95vw);height:min(600px,94vh);height:min(600px,94dvh);background:linear-gradient(165deg,#113449,#081c2a);border:1px solid rgba(150,205,228,.2);border-radius:20px;overflow:hidden;box-shadow:0 18px 60px #000a}
 #halPen header,#halPen footer{display:flex;align-items:center;gap:8px;padding:11px 16px;flex-wrap:wrap} #halPen header{border-bottom:1px solid #ffffff18} #halPen footer{border-top:1px solid #ffffff18;justify-content:flex-end} #halPen footer:empty{display:none}
-#halPen header>svg{width:28px;height:28px;color:var(--altin)} #halPen header>b{font-size:19px;margin-right:auto} #halPen header button{white-space:nowrap} @media(min-width:900px){#halPen header{flex-wrap:nowrap} #halPen header button{padding-left:12px;padding-right:12px;font-size:14px}} #halPen .cuzdan{display:flex;white-space:nowrap;align-items:center;gap:6px;font-size:18px;font-weight:800;color:var(--altin);margin:0 6px} #halPen .cuzdan svg{width:22px;height:22px}
+#halPen header>svg{width:28px;height:28px;color:var(--altin)} #halPen header>b{font-size:19px;margin-right:auto} #halPen header button{white-space:nowrap} @media(min-width:900px){#halPen header{flex-wrap:nowrap} @media (min-width:900px){#halPen .pen{width:min(1080px,95vw)} #halPen header>b{white-space:nowrap}} #halPen header button{padding-left:12px;padding-right:12px;font-size:14px}} #halPen .cuzdan{display:flex;white-space:nowrap;align-items:center;gap:6px;font-size:18px;font-weight:800;color:var(--altin);margin:0 6px} #halPen .cuzdan svg{width:22px;height:22px}
 #halPen button{font:700 14px system-ui;border:0;border-radius:11px;padding:10px 14px;min-height:44px;background:#24465a;color:#eef6fa;cursor:pointer;display:inline-flex;align-items:center;gap:7px} #halPen button svg{width:20px;height:20px}
 #halPen button.on,#halPen .buyuk{background:var(--altin);color:#10222c} #halPen button:focus{outline:3px solid #fff;outline-offset:1px} #halPen button[aria-disabled=true]{opacity:.5}
 #halPen .ic{flex:1;overflow:auto;padding:14px;display:grid;gap:10px;align-content:start;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
@@ -58,7 +58,7 @@ export const saglikHTML = (s) => `<span class="saglik" style="--w:${Math.round(s
 const kgYaz = (kg) => kg.toFixed(kg < 10 ? 2 : 1).replace('.', ',') + '\u00a0kg';
 
 const CAY = '<svg class="cizim" viewBox="0 0 24 24"><path d="M8 4h8l-1.2 6 1.4 7H7.8l1.4-7zM5 20h14"/><path d="M8.6 8h6.8"/></svg>';
-export function halKur({ baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, kaptan = () => {} }) {
+export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, kaptan = () => {} }) {
   const pen = el('div', { id: 'halPen', hidden: true }), kutu = el('div', { className: 'pen' }); pen.append(kutu); document.body.append(pen);
   const serit = el('div', { id: 'kasa' }); document.getElementById('sol').prepend(serit);
   let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', seritSon = '', sure = 0, an = 0, genis = 0;
@@ -83,7 +83,7 @@ export function halKur({ baba, esya, takimAc, konum, bakis, bildir: bildirDis, S
   function mezatBasla(f) {
     const m = mezatAc(f, { el, S, baba: Object.values(BABALAR).find((b) => b.tur === f.t && Math.abs(b.kilo - f.kg) < 0.02)?.ad, cekildi: kapat, bitti: ({ tl: ucret, kim }) => {
       const r = para.sat([f.no], ucret); if (!r.fis.length) { fis = null; ciz(); return bildir('Balık kasanda yok.', 2.5); }
-      gorev.olay('sat', { n: r.toplam }); fis = { ...r, kim }; S.para(); ciz(); kaptan('sat', 2, { gec: 1.5, ara: 4 });
+      gorev.olay('sat', { n: r.toplam }); fis = { ...r, kim }; S.para(); ciz(); haber?.({ b: f.t, kg: f.kg, tl: ucret }); kaptan('sat', 2, { gec: 1.5, ara: 4 });
     } });
     fis = { mezat: m }; S.secim(); ciz();
   }

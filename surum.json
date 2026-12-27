@@ -1,10 +1,9 @@
 {
-  "no": 152,
-  "surum": "3.22.1",
-  "ad": "27 Aralık · 3.22.1",
+  "no": 153,
+  "surum": "3.22.2",
+  "ad": "27 Aralık · 3.22.2",
   "notlar": [
-    "Telefonda balıklar, takımlar, yemler ve tekneler ikişerli dizilir, başlık iki satıra indi",
-    "Yem masasında elindeki yemler başta gelir, biten yem seçili gelmez",
-    "Yeşil seçili kartların küçük yazısı artık okunuyor"
+    "Arkadaşın mezatta balık satınca haberin olur: balık, kilo ve fiyat",
+    "Bilgisayarda hal ekranı genişledi, başlık tek satır"
   ]
 }
