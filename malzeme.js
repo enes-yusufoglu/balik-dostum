@@ -1,0 +1,67 @@
+// Herkesin küpeşte dibinde kendi malzeme çantası ve kovası durur, üstünde adı yazar. Takım çantadan değişir; balık kıçtaki masada ayıklanır.
+import * as THREE from 'three';
+import { birlestir } from './birlestir.js';
+import { etiket, GOVDE } from './yemkutusu.js';
+import { CANTA_YERI, KOVA_YERI, BALIK_MASASI } from './tekne.js';
+
+const mat = (renk, ek) => new THREE.MeshLambertMaterial({ color: renk, ...ek });
+const koyu = mat(0x23292d), ic = mat(0xcfd4cf), metal = mat(0xa9b4ba), kurs = mat(0x5d666c), turuncu = mat(0xe0762f), beyaz = mat(0xe9ebe6), tahta = mat(0x9a6a3c), su = mat(0x4c8497);
+const kap = (g, w, h, d, m, x, y, z) => { const n = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); n.position.set(x, y, z); n.castShadow = true; g.add(n); return n; };
+const sil = (g, r, h, m, x, y, z, rx = 0, rz = 0) => { const n = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 14), m); n.position.set(x, y, z); n.rotation.set(rx, 0, rz); g.add(n); return n; };
+const at = (k, x, z, no) => { k.position.set(x, 0.205, z); k.rotation.y = (no % 2 ? -1 : 1) * Math.PI / 2; }; // önü güverteye bakar
+
+const EN = 0.42, YUK = 0.25, DERIN = 0.2;
+function cantaYap(no) {
+  const g = new THREE.Group(), govde = new THREE.Group(), kapak = new THREE.Group(), renk = mat(GOVDE[no % GOVDE.length]), yaziMat = mat(0xffffff);
+  kap(govde, EN, 0.05, DERIN, koyu, 0, 0.025, 0);
+  for (const s of [-1, 1]) { kap(govde, 0.012, YUK - 0.05, DERIN, renk, s * (EN / 2 - 0.006), YUK / 2 + 0.025, 0); kap(govde, EN, YUK - 0.05, 0.012, renk, 0, YUK / 2 + 0.025, s * (DERIN / 2 - 0.006)); kap(govde, 0.03, YUK, 0.006, koyu, s * 0.165, YUK / 2, DERIN / 2 + 0.003); }
+  kap(govde, 0.25, 0.09, 0.02, koyu, 0, 0.075, DERIN / 2 + 0.008); // ön cep
+  // içi: iki makine, misina makarası, iğne kutusu
+  kap(govde, EN - 0.03, 0.004, DERIN - 0.03, ic, 0, 0.15, 0); sil(govde, 0.032, 0.05, metal, -0.14, 0.185, 0.02, 0, Math.PI / 2); sil(govde, 0.02, 0.07, kurs, -0.14, 0.185, 0.02, 0, Math.PI / 2);
+  sil(govde, 0.036, 0.03, turuncu, -0.05, 0.168, -0.03); sil(govde, 0.036, 0.03, beyaz, -0.05, 0.168, 0.05); kap(govde, 0.15, 0.03, 0.11, beyaz, 0.09, 0.168, 0); for (const x of [0.045, 0.09, 0.135]) kap(govde, 0.03, 0.004, 0.08, kurs, x, 0.185, 0);
+  birlestir(govde, { kaba: true }); g.add(govde);
+  kapak.position.set(0, YUK, -DERIN / 2); g.add(kapak);
+  const kg = new THREE.Group(); kapak.add(kg);
+  kap(kg, EN + 0.008, 0.028, DERIN + 0.01, renk, 0, 0.014, DERIN / 2); kap(kg, EN + 0.012, 0.007, DERIN + 0.014, koyu, 0, 0.002, DERIN / 2);
+  const kulp = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.009, 6, 14, Math.PI), koyu); kulp.position.set(0, 0.026, DERIN * 0.24); kulp.rotation.x = -0.9; kg.add(kulp);
+  birlestir(kg, { kaba: true });
+  const on = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.065), yaziMat); on.position.set(0, 0.185, DERIN / 2 + 0.004); g.add(on);
+  const ust = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.065).rotateX(-Math.PI / 2), yaziMat); ust.position.set(0, 0.03, DERIN * 0.74); kapak.add(ust);
+  // kova: 12 litrelik balıkçı kovası, aynı renk, aynı ad
+  const k = new THREE.Group(), kk = new THREE.Group(), cift = mat(GOVDE[no % GOVDE.length], { side: THREE.DoubleSide });
+  kk.add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0.004], [0.105, 0.004], [0.11, 0.012], [0.142, 0.27], [0.152, 0.272], [0.152, 0.284], [0.138, 0.284], [0.104, 0.014]].map(([x, y]) => new THREE.Vector2(x, y)), 26), cift));
+  const s = new THREE.Mesh(new THREE.CircleGeometry(0.124, 22), su); s.position.y = 0.13; s.rotation.x = -Math.PI / 2; kk.add(s);
+  const sap = new THREE.Mesh(new THREE.TorusGeometry(0.149, 0.004, 6, 24, Math.PI), metal); sap.position.y = 0.268; sap.rotation.x = -1.35; kk.add(sap);
+  birlestir(kk, { kaba: true }); k.add(kk);
+  const ke = new THREE.Mesh(new THREE.CylinderGeometry(0.1415, 0.131, 0.056, 12, 1, true, -0.78, 1.56), yaziMat); ke.position.y = 0.205; k.add(ke);
+  const c = CANTA_YERI(no), v = KOVA_YERI(no); at(g, c.x, c.z, no); at(k, v.x, v.z, no);
+  let adi = null, aci = 0;
+  return {
+    g, k,
+    ad(a) { if (a === adi) return; adi = a; yaziMat.map?.dispose(); yaziMat.map = etiket(a); yaziMat.needsUpdate = true; },
+    ac(d, dt) { const h = d ? 1.75 : 0; if (aci === h) return; aci += (h - aci) * Math.min(1, dt * 7); if (Math.abs(h - aci) < 0.004) aci = h; kapak.rotation.x = -aci; },
+    birak() { for (const p of [g, k]) { p.removeFromParent(); p.traverse((n) => { if (n.isMesh) n.geometry.dispose(); }); } yaziMat.map?.dispose(); yaziMat.dispose(); },
+  };
+}
+
+function masaYap(tekne) {
+  const g = new THREE.Group(), [x, z, w, d] = BALIK_MASASI, y = 0.62; g.position.set(x, 0.205, z);
+  kap(g, w * 2, 0.03, d * 2, beyaz, 0, y, 0); for (const s of [-1, 1]) { kap(g, w * 2, 0.03, 0.012, beyaz, 0, y + 0.02, s * d); kap(g, 0.012, 0.03, d * 2, beyaz, s * w, y + 0.02, 0); for (const t of [-1, 1]) sil(g, 0.014, y, metal, s * (w - 0.03), y / 2, t * (d - 0.03)); }
+  kap(g, w * 2 - 0.06, 0.012, d * 2 - 0.06, metal, 0, 0.2, 0);
+  kap(g, 0.27, 0.018, 0.17, tahta, -0.08, y + 0.025, -0.07); kap(g, 0.13, 0.003, 0.022, metal, -0.07, y + 0.037, -0.07).rotation.y = 0.35; kap(g, 0.08, 0.014, 0.02, koyu, -0.168, y + 0.041, -0.034).rotation.y = 0.35;
+  kap(g, 0.14, 0.05, 0.13, koyu, 0.14, y + 0.042, 0.06); kap(g, 0.15, 0.008, 0.14, metal, 0.14, y + 0.072, 0.06); // el terazisi
+  const kad = sil(g, 0.035, 0.006, beyaz, 0.14, y + 0.042, -0.007, Math.PI / 2); kad.castShadow = false;
+  birlestir(g, { kaba: true }); tekne.add(g);
+}
+
+export function malzemeKur(tekne) {
+  masaYap(tekne); const l = new Map();
+  return {
+    // kisiler: [{ id, ad, yer, acik, sirtta }]; sirtta: iskeledeyken çanta sahibinin sırtındadır
+    diz(kisiler) {
+      for (const [id, k] of l) if (!kisiler.some((x) => x.id === id && x.yer === k.yer)) { k.birak(); l.delete(id); }
+      for (const x of kisiler) { let k = l.get(x.id); if (!k) { k = cantaYap(x.yer); k.yer = x.yer; tekne.add(k.g, k.k); l.set(x.id, k); } k.ad(x.ad); k.acik = x.acik; k.g.visible = !x.sirtta; }
+    },
+    guncelle(dt) { for (const k of l.values()) k.ac(k.acik, dt); },
+  };
+}

@@ -58,7 +58,7 @@ export function kaptanKur(tekne, golge) {
   }
 
   // --- yol bulma: 20 cm'lik kareler
-  const N = 21, X0 = -2, Z0 = -5.4, M_ = 61, no = (i, j) => j * N + i;
+  const N = 25, X0 = -2.4, Z0 = -5.4, M_ = 61, no = (i, j) => j * N + i;
   const insanlar = () => { const l = [...oyuncular]; if (durum.oyuncu && !durum.dumende) l.push([durum.oyuncu.x, durum.oyuncu.z, 0.4]); return l; };
   const gecer = (x, z, kisi) => {
     if (z > 6.4 || Math.abs(x) > genislik(z) - 0.32 || (z < -3.2 && !kamarada(x, z)) || !basilir(x, z)) return false;

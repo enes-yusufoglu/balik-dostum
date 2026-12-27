@@ -8,13 +8,13 @@ import { KUTU_YERI } from './tekne.js';
 // Lambert: düşük grafikte malzeme değiştirilmesin (renk ve ad sonradan yazılıyor), her seviyede ucuz kalsın
 const mat = (renk) => new THREE.MeshLambertMaterial({ color: renk });
 const EN = 0.258, DERIN = 0.366, YUK = 0.08; // kutunun içi masaya on kişilik sığacak kadar
-const GOVDE = [0x2f6f9f, 0xc24a33, 0x3d8a55, 0xd29a28, 0x7a4fa0, 0x2a8f8f, 0xb04270, 0x67752e, 0x4756b8, 0x80563a];
+export const GOVDE = [0x2f6f9f, 0xc24a33, 0x3d8a55, 0xd29a28, 0x7a4fa0, 0x2a8f8f, 0xb04270, 0x67752e, 0x4756b8, 0x80563a];
 const kapakMat = new THREE.MeshLambertMaterial({ color: 0xdfeef5, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
 const ic = mat(0xe4e8e8), cita = mat(0x8fa0a8), koyu = mat(0x22282c), isik = new THREE.MeshBasicMaterial({ color: 0xffd166 });
 const kap = (g, w, h, d, m, x, y, z) => { const n = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); n.position.set(x, y, z); g.add(n); return n; };
 
 // beyaz bant üstüne keçeli kalemle yazılmış ad
-function etiket(ad) {
+export function etiket(ad) {
   const c = Object.assign(document.createElement('canvas'), { width: 256, height: 64 }), k = c.getContext('2d');
   k.fillStyle = '#f4f0e2'; k.fillRect(0, 0, 256, 64); k.fillStyle = '#1c2a33'; k.textAlign = 'center'; k.textBaseline = 'middle';
   let p = 42; do k.font = `700 ${p}px "Segoe Print","Comic Sans MS",system-ui`; while (k.measureText(ad).width > 236 && (p -= 2) > 16);

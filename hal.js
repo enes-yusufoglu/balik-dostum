@@ -64,7 +64,7 @@ export const saglikHTML = (s) => `<span class="saglik" style="--w:${Math.round(s
 const kgYaz = (kg) => kg.toFixed(kg < 10 ? 2 : 1).replace('.', ',') + '\u00a0kg';
 
 const CAY = '<svg class="cizim" viewBox="0 0 24 24"><path d="M8 4h8l-1.2 6 1.4 7H7.8l1.4-7zM5 20h14"/><path d="M8.6 8h6.8"/></svg>';
-export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, yemStok, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, esnaf }) {
+export function halKur({ nedenTakilmaz = () => 'Olta sudayken değişmez, önce topla.', haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, yemStok, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, esnaf }) {
   const pen = el('div', { id: 'halPen', hidden: true }), kutu = el('div', { className: 'pen' }); pen.append(kutu); document.body.append(pen);
   const serit = el('div', { id: 'kasa' }); document.getElementById('sol').prepend(serit);
   let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', seritSon = '', sure = 0, an = 0, genis = 0;
@@ -128,10 +128,10 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     const ad = parcaAdi('misina', id), sende = para.sahip('misina', id), m = para.ipM(id), al = kapasite(takili('makine'), RAF.misina[2][id]), kl = kilit('misina', id);
     if (!sende && para.seviye < kl) return bildir(`${ad}: seviye ${kl} olunca satarlar.`, 3);
     const d = [['vazgec', 'kasa', 'Vazgeç', '', kapat]];
-    if (sende && takili('misina') !== id) d.push(['tak', 'makara', 'Bunu tak', `${m} m sarılı`, () => { if (!tak('misina', id)) return bildir('Olta sudayken değişmez, önce topla.', 3); bitti(ad + ' takıldı.'); }, 'buyuk']);
+    if (sende && takili('misina') !== id) d.push(['tak', 'makara', 'Bunu tak', `${m} m sarılı`, () => { if (!tak('misina', id)) return bildir(nedenTakilmaz(), 3); bitti(ad + ' takıldı.'); }, 'buyuk']);
     for (const b of IP_BOY) { const f = para.ipFiyat(id, b), yeter = para.tl >= f; d.push(['b' + b, 'para', `${b} metre`, yeter ? tl(f) : `${tl(f - para.tl)} daha gerek`, () => {
       if (!bagli()) return bildir('Mağaza iskelede: dönünce alırsın.', 3);
-      if (sende && takili('misina') === id && !tak('misina', id)) return bildir('Olta sudayken ip sarılmaz, önce topla.', 3);
+      if (sende && takili('misina') === id && !tak('misina', id)) return bildir(nedenTakilmaz(), 3);
       const n = para.ipAl(id, b); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); }
       lafDe('aldi', { fiyat: f }); S.para(); S.disli?.(0.5); const tk = tak('misina', id); bitti(`${b} metre alındı${tk ? `, makinene ${Math.min(b, al)} metre sarıldı` : ''}.`);
     }, b === 200 && !sende && yeter ? 'buyuk' : '']); }
@@ -142,7 +142,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     const kr = t === 'kursun', ad = kr ? `${id} g kurşun` : parcaAdi(t, id), n = para.stok(t, id), f = para.stokFiyat(t, id), kl = kr ? 0 : kilit(t, id), yeter = para.tl >= f, p = STOK_PAKET[t];
     if (!n && !kr && !para.sahip(t, id) && para.seviye < kl) return bildir(`${ad}: seviye ${kl} olunca satarlar.`, 3);
     const d = [['vazgec', 'kasa', 'Vazgeç', '', kapat]];
-    if (!kr && para.sahip(t, id) && takili(t) !== id && n) d.push(['tak', 'igne', 'Bunu tak', '', () => { if (!tak(t, id)) return bildir('Olta sudayken değişmez, önce topla.', 3); bitti(ad + ' takıldı.'); }]);
+    if (!kr && para.sahip(t, id) && takili(t) !== id && n) d.push(['tak', 'igne', 'Bunu tak', '', () => { if (!tak(t, id)) return bildir(nedenTakilmaz(), 3); bitti(ad + ' takıldı.'); }]);
     d.push(['evet', 'para', !bagli() ? 'Mağaza iskelede' : yeter ? `${p} tane al` : `${tl(f - para.tl)} daha gerek`, yeter && bagli() ? tl(f) : '', () => {
       if (!bagli()) return bildir('Mağaza iskelede: dönünce alırsın.', 3);
       const ilk = !kr && !para.sahip(t, id), h = para.stokAl(t, id); if (h) { S.carpma(0.05); return bildir(h + '.', 2.5); }
@@ -153,7 +153,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
   function parcaSor(t, id) {
     if (t === 'misina') return ipSor(id); if (t === 'igne' || t === 'kostek') return stokSor(t, id);
     const ad = parcaAdi(t, id), f = para.takimFiyat(t, id);
-    if (para.sahip(t, id)) { if (takili(t) === id) return bildir(ad + ' takılı.', 2); if (!tak(t, id)) return bildir('Olta sudayken değişmez, önce topla.', 3); S.secim(); ciz(); return bildir(ad + ' takıldı.', 2.5); }
+    if (para.sahip(t, id)) { if (takili(t) === id) return bildir(ad + ' takılı.', 2); if (!tak(t, id)) return bildir(nedenTakilmaz(), 3); S.secim(); ciz(); return bildir(ad + ' takıldı.', 2.5); }
     const kl = kilit(t, id), yeter = para.tl >= f; if (para.seviye < kl) return bildir(`${ad}: seviye ${kl} olunca satarlar.`, 3);
     sor('parca', [parcaTuval(t, id), el('h3', { textContent: ad }), el('p', { innerHTML: `<b>${tl(f)}</b><span>Cüzdanın: ${tl(para.tl)}</span>` })], [['vazgec', 'kasa', 'Vazgeç', '', kapat], ['evet', 'para', !bagli() ? 'Mağaza iskelede' : yeter ? 'Satın al ve tak' : `${tl(f - para.tl)} daha gerek`, yeter && bagli() ? tl(f) : '', () => {
       if (!bagli()) return bildir('Mağaza iskelede: dönünce alırsın.', 3);

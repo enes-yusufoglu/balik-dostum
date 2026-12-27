@@ -50,7 +50,7 @@ function topla(l) {
 }
 const duz = (ad, o, a, b) => yuzey(ad, 1, 1, (u, v) => o.map((q, i) => q + a[i] * u + b[i] * v)); // köşe, sağa giden kenar, aşağı giden kenar
 const zS = (s) => BAS + s * (KIC - BAS), burun = (s) => Math.max(0, 0.3 - s) ** 2 * 6;
-const BURUN_X = [[-8.5, 0.385], [-8, 0.812], [-7.5, 1.141], [-6.5, 1.639]]; // baştaki gövde yarı eni (ışın ölçümü, y 0,9)
+const BURUN_X = [[-8.5, 0.435], [-8, 0.918], [-7.5, 1.29], [-6.5, 1.853]]; // baştaki gövde yarı eni (ışın ölçümü, y 0,9)
 const burunX = (z) => { for (let i = 1; i < BURUN_X.length; i++) if (z <= BURUN_X[i][0]) { const [a, x] = BURUN_X[i - 1], [b, y] = BURUN_X[i]; return x + (y - x) * (z - a) / (b - a); } return 1.6; };
 
 export function donatKur(tekne) {

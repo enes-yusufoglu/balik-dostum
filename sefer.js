@@ -46,7 +46,7 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
   }
   function coz(benden) {
     if (benden) gonder({ t: 'coz' });
-    kalkis = null; bagla(false); demir(false); if (karada(konum.x, konum.z) || konum.x > 1.4) otur(GUVERTE_YER);
+    kalkis = null; bagla(false); demir(false); if (karada(konum.x, konum.z) || konum.x > 1.7) otur(GUVERTE_YER);
     if (dumende() || oda().surucu || !oda().yonetir) S.motor?.(0.4); if (!dumende() && !oda().surucu) rotaYaz('mera');
     bildir(dumende() ? 'Halat çözüldü, yol senin.' : 'Halat çözüldü, meraya gidiyoruz.', 3);
   }
@@ -158,7 +158,7 @@ body.dokun #seferOy{bottom:auto;top:calc(var(--ust) + 52px)} #oylama:not([hidden
 
   // kalkışta karada kalan, gemiye kendi yürür
   function otoYuru(dt) {
-    if (!kalkis || !(karada(konum.x, konum.z) || konum.x > 1.42)) { otoYol = null; return false; }
+    if (!kalkis || !(karada(konum.x, konum.z) || konum.x > 1.72)) { otoYol = null; return false; }
     if (!otoYol) {
       const y = donusYolu(konum.x, konum.z); let m = 0, [a, b] = [konum.x, konum.z]; for (const [x, z] of y) { m += Math.hypot(x - a, z - b); [a, b] = [x, z]; }
       if (kalkis.son - zaman > m / 2.4 + 1) return false;
@@ -181,7 +181,7 @@ body.dokun #seferOy{bottom:auto;top:calc(var(--ust) + 52px)} #oylama:not([hidden
     // dümene geçen kaptanı durdurur
     iptal() { if (rota) rotaVer(''); topla = null; },
     baslat(b) { if (bagli !== b) bagla(b); else dunya.kiyi.bagla(b); },
-    tekneHaberi(b) { if (zaman - sonBag < 1.5 || b === bagli) return; bagla(b); if (!b && (karada(konum.x, konum.z) || konum.x > 1.42)) otur(null); },
+    tekneHaberi(b) { if (zaman - sonBag < 1.5 || b === bagli) return; bagla(b); if (!b && (karada(konum.x, konum.z) || konum.x > 1.72)) otur(null); },
     haber: () => ({ ne: 'sefer', t: 'hal', r: rota, k: kalkis ? Math.max(0, kalkis.son - zaman) : null, ...(yer ? { x: yer[0], z: yer[1] } : {}) }),
     geldi(kim, y, ad) {
       if (y.t === 'kalk') { if (!bagli) return; kalkis = { son: zaman + KALKIS, bekledim: false }; S.secim(); if (karada(konum.x, konum.z)) bildir('⚓ Tekne kalkıyor, bin!', 4); }

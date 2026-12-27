@@ -186,6 +186,8 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
       if (a === 'buzz') { k.roughness = 0.35; k.emissive = new THREE.Color(0x9fc4d6); k.emissiveIntensity = 0.12; }
     }); return g; };
     yakin = al('yakin'); uzak = al('uzak'); gecit = al('gecit');
+    // basamaklar geniş teknenin küpeştesine göre: iç uç 30 cm iskeleye kayar, tahtanın iskele ucu yerinde kalır
+    gecit?.traverse((m) => { if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setX(i, x < 2.05 ? x + 0.3 : 2.35 + (x - 2.05) * 0.749); } p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
     const agaclar = []; for (const g of [yakin, uzak]) g?.traverse((m) => { if (m.isMesh && m.material.name === 'yaprak') agaclar.push(m); }); agaclar.forEach((m) => yaprakla(m, grafik.d.sadeMalzeme ? 2000 : 3000));
     // mağaza açık: kepengi yukarı sarılı dursun 
     yakin.traverse((m) => { if (m.material?.name !== 'kepenk') return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 2.94 - (2.94 - p.getY(i)) * 0.1); p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
@@ -213,7 +215,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   });
   { // bağlama halatları
     const mat = new THREE.MeshStandardMaterial({ color: 0xcfc3a2, roughness: 0.9 });
-    for (const [a, b] of [[[2.99, DY + 0.28, -7.3], [1.35, 0.92, -6.4]], [[2.99, DY + 0.28, 7.4], [1.75, 0.86, 6.3]], [[2.99, DY + 0.28, -3.2], [1.5, 0.95, -6.2]]]) {
+    for (const [a, b] of [[[2.99, DY + 0.28, -7.3], [1.6, 0.92, -6.4]], [[2.99, DY + 0.28, 7.4], [2.05, 0.86, 6.3]], [[2.99, DY + 0.28, -3.2], [1.75, 0.95, -6.2]]]) {
       const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), o = p.clone().lerp(q, 0.5); o.y -= 0.22;
       const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p, o, q), 14, 0.016, 6), mat); m.castShadow = true; ipler.add(m);
     }

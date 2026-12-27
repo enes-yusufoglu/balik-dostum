@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { para } from './para.js';
 import { TURLER } from './turler.js';
+import { KOVA_YERI } from './tekne.js';
 
-const EN_COK = 14, KOVA = [-0.25, 0.21, 6.5], KUTU = [0.8, 0.22, 6.42];
+const EN_COK = 14, KUTU = [0.8, 0.22, 6.42];
 const zar = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5; return x - Math.floor(x); };
 function balikGeo() { // 1 birim boy: yassı gövde, kuyruk
   const g = new THREE.SphereGeometry(0.5, 20, 12), p = g.attributes.position;
@@ -15,6 +16,7 @@ function balikGeo() { // 1 birim boy: yassı gövde, kuyruk
   s.setAttribute('color', new THREE.BufferAttribute(C, 3)); return s;
 }
 export function kasaKur(tekne) {
+  let KOVA = [KOVA_YERI(0).x, 0.21, KOVA_YERI(0).z]; // kendi kovamız: yerimize göre
   const geo = balikGeo(), mat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, vertexColors: true }), yap = () => { const m = new THREE.InstancedMesh(geo, mat, EN_COK); m.count = 0; m.frustumCulled = false; tekne.add(m); return m; };
   const kova = yap(), kutu = yap(), yer = yap(), n = new THREE.Object3D(), renk = new THREE.Color(), beyaz = new THREE.Color(0xffffff);
   // strafor kutu: yalnız alınınca durur, içinde buz varsa beyaz kırık buz görünür
@@ -36,8 +38,8 @@ export function kasaKur(tekne) {
     // kovada baş aşağı: kuyruklar ağızdan görünür, kova doldukça yükselir
     koy(kova, al('kova'), (b, i) => { const L = Math.min(0.42, boy(b)), a = i * 2.4, r = 0.03 + 0.055 * Math.sqrt((i + 0.5) / EN_COK); n.scale.setScalar(L); n.position.set(KOVA[0] + Math.cos(a) * r, KOVA[1] + Math.max(0.03 + L * 0.5, 0.15 + dolu * 0.07), KOVA[2] + Math.sin(a) * r); n.rotation.set((zar(i) - 0.5) * 0.35, a, -Math.PI / 2 + (zar(i + 5) - 0.5) * 0.3, 'YXZ'); });
     koy(kutu, al('buz'), (b, i, t) => { const L = Math.min(0.5, boy(b)); n.scale.setScalar(L); n.position.set(KUTU[0] + (zar(i) - 0.5) * (0.5 - L), KUTU[1] + 0.14 + (i / t) * 0.05, KUTU[2] + ((i % 7) / 6 - 0.5) * 0.28); n.rotation.set(Math.PI / 2 + (zar(i + 3) - 0.5) * 0.3, (i % 2 ? Math.PI : 0) + (zar(i + 6) - 0.5) * 0.3, 0, 'YXZ'); });
-    koy(yer, al('guverte'), (b, i) => { const L = Math.min(0.9, boy(b)); n.scale.setScalar(L); n.position.set(0.15 + (zar(i + 2) - 0.5) * 0.2, 0.215 + L * 0.085 + (i % 3) * 0.012, 5.95 - (i % 5) * 0.17); n.rotation.set(Math.PI / 2, (i % 2 ? Math.PI : 0) + (zar(i) - 0.5) * 0.7, 0, 'YXZ'); });
+    koy(yer, al('guverte'), (b, i) => { const L = Math.min(0.9, boy(b)); n.scale.setScalar(L); n.position.set(0.2 + (zar(i + 2) - 0.5) * 0.2, 0.215 + L * 0.085 + (i % 3) * 0.012, 5.95 - (i % 5) * 0.17); n.rotation.set(Math.PI / 2, (i % 2 ? Math.PI : 0) + (zar(i) - 0.5) * 0.7, 0, 'YXZ'); });
   }
   para.dinle(guncelle); setInterval(guncelle, 5000); guncelle();
-  return { guncelle };
+  return { guncelle, yer(no) { const y = KOVA_YERI(no); if (y.x === KOVA[0] && y.z === KOVA[2]) return; KOVA = [y.x, 0.21, y.z]; son = ''; guncelle(); } };
 }

@@ -51,7 +51,7 @@ body.dokun #havaSerit{height:30px;padding:0 9px;gap:8px;font-size:12.5px} body.d
 body.dokun #kovaHap{top:calc(var(--ust) + 50px);right:var(--sag);bottom:auto;padding:5px 9px;font-size:12.5px;gap:2px;border-radius:9px} body.dokun #kovaHap .s1{gap:8px} body.dokun #kovaHap .s2{font-size:11px;justify-content:flex-end} body.dokun #kovaHap :is(.ad,.gen){display:none!important} body.dokun #kovaHap .sim{font-size:16px} body.dokun #kovaHap .cizim{width:16px;height:16px} body.dokun #ayrintiIp{display:none}
 body.dokun #baslik{font-size:21px;gap:8px} body.dokun #baslik .yonOk{width:24px;height:28px} body.dokun #alt{font-size:13px} body.dokun #durumKart{padding:0 4px} body.dokun #kart{padding:12px 14px}
 @media (orientation:landscape){body.dokun #orta{left:calc(var(--solEn,190px) + 10px);right:calc(var(--sag) + 190px)}}
-@media (orientation:portrait){body.dokun #kovaHap .s1>:not(:last-child){display:none} body.dokun #orta #baslik{font-size:18px} body.dokun #havaSerit .akn,body.dokun #havaSerit .akn+hr{display:none} body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 120px))}}
+@media (orientation:portrait){body.dokun #kovaHap .s1>:not(:last-child){display:none} body.dokun:not(.kiyi) #kovaHap{top:calc(var(--ust) + 142px);max-width:46vw} body.dokun #kovaHap .s1>:last-child{display:block;text-align:right} body.dokun #kovaHap .s1>:last-child .sim{display:none} body.dokun #kovaHap .s1>:last-child b{display:block} body.dokun #orta #baslik{font-size:18px} body.dokun #havaSerit .akn,body.dokun #havaSerit .akn+hr{display:none} body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 120px))}}
 @media (max-width:1100px){body:not(.dokun) #orta{top:58px;width:44vw}}`;
 document.head.append(stil);
 
