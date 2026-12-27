@@ -1,12 +1,12 @@
 {
-  "no": 168,
-  "surum": "3.34.0",
-  "ad": "27 Aralık · 3.34.0",
+  "no": 169,
+  "surum": "3.35.0",
+  "ad": "27 Aralık · 3.35.0",
   "notlar": [
-    "Oyun daha akıcı: su, uzak yapılar, televizyon ve radyo hafifledi",
-    "Yazışmalar ekranda küçük kutuda, saatiyle ve en yeni üstte",
-    "Durumun simgeyle görünüyor; yeni durum: Dışarıdayım",
-    "Misina sen salmadan uzamaz, balık sararak sudan kaldırılır",
-    "Gün 24 saat kesintisiz akar, sudaki noktalar gitti"
+    "Açılış ekranı baştan tasarlandı",
+    "Kıyılara dev rüzgâr gülleri kuruldu; rüzgâr estikçe hızlanır, durunca durur",
+    "Balık bulucuda derinlik ve mesafeler kolay okunur",
+    "Yunus ve karetta artık nadir, karetta yalnız Didim ve Bodrum'da",
+    "Uçurtma sörfçüsü yalnız rüzgârlı havada çıkar"
   ]
 }

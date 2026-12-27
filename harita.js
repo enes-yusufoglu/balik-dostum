@@ -25,11 +25,11 @@ export function yerDenetle({ meraId, tekne, carpma }, x, z) {
 // kaptanın işareti sınırın dışında kalıyorsa gidilebilen en yakın yere çekilir
 export function isaretYeri(d, n) { for (let u = 1; u > 0.3; u -= 0.04) if (!['yasak', 'kara', 'uzak'].includes(yerDenetle(d, n.x * u, n.z * u))) return [n.x * u, n.z * u]; return [n.x, n.z]; }
 
-// kıyı kerterizleri: değirmen, köy, fener, kale, tapınak
+// kıyı kerterizleri: rüzgâr gülü, köy, fener, kale, tapınak
 function kerterizCiz(c, tur, x, z, s) {
   c.save(); c.translate(x, z); c.scale(s, s); c.fillStyle = '#ffe9c4'; c.strokeStyle = '#04202f'; c.lineWidth = 1.2; c.lineJoin = 'round';
   const yol = (...n) => { c.beginPath(); n.forEach(([a, b]) => c.lineTo(a, b)); c.closePath(); c.stroke(); c.fill(); };
-  if (tur === 'degirmen') { yol([-3, 8], [-2.2, -1], [2.2, -1], [3, 8]); c.strokeStyle = '#ffe9c4'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.5; c.moveTo(0, -2); c.lineTo(Math.cos(a) * 8, -2 + Math.sin(a) * 8); } c.stroke(); }
+  if (tur === 'gul') { yol([-1.4, 9], [-0.8, -2], [0.8, -2], [1.4, 9]); for (let i = 0; i < 3; i++) { const a = i * 2.094 - 1.2, x = Math.cos(a), y = Math.sin(a); yol([-y * 1.3, -2 + x * 1.3], [x * 9.5, -2 + y * 9.5], [y * 1.1, -2 - x * 1.1]); } }
   else if (tur === 'fener') { yol([-3, 8], [-1.8, -4], [1.8, -4], [3, 8]); c.fillStyle = '#ff6a55'; yol([-2.6, -4], [0, -9], [2.6, -4]); }
   else if (tur === 'kale') yol([-8, 8], [-8, -6], [-5, -6], [-5, -3], [-1.6, -3], [-1.6, -6], [1.6, -6], [1.6, -3], [5, -3], [5, -6], [8, -6], [8, 8]);
   else if (tur === 'tapinak') { yol([-8, -4], [0, -9], [8, -4]); for (const q of [-6, -2, 2, 6]) yol([q - 1, -3], [q + 1, -3], [q + 1, 6], [q - 1, 6]); yol([-8, 6], [8, 6], [8, 8], [-8, 8]); }

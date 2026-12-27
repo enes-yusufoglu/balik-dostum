@@ -1,6 +1,6 @@
 // Yunuslar: ara sıra küçük bir sürü tekneye eşlik eder. Zamanı saatten çıkar, teknedeki herkes aynı anda aynı yerde görür.
 import * as THREE from 'three';
-const ARA = 11 * 60e3, SURE = 48; // 11 dakikada bir şans, 48 sn eşlik
+const ARA = 75 * 60e3, SURE = 48; // 75 dakikada bir şans, yarısında gelir; 48 sn eşlik
 const rast = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 function govde() { // boyuna halkalardan gövde, sırt yüzgeci, yan yüzgeçler, yatay kuyruk; 2,2 m, burun -z
   const P = [], R = [], I = [], K = [[-1.12, 0.012, -0.03], [-1.06, 0.035, -0.035], [-0.94, 0.05, -0.03], [-0.9, 0.09, -0.005], [-0.78, 0.15, 0.01], [-0.55, 0.205, 0], [-0.2, 0.24, 0], [0.15, 0.225, 0.005], [0.5, 0.16, 0.02], [0.78, 0.09, 0.035], [0.98, 0.045, 0.04], [1.06, 0.02, 0.04]], N = 12;
@@ -19,7 +19,7 @@ export function yunusKur({ sahne, dalgaY, sicrat, sesi, uygun, geldi }) {
     cagir() { deneme = Date.now(); }, get suru() { return suru; },
     guncelle(t) {
       const simdi = Date.now(), d = Math.floor(simdi / ARA), bas = deneme || d * ARA + (0.1 + rast(d) * 0.7) * ARA, s = (simdi - bas) / 1000, no = deneme ? 7 : d;
-      const var_ = s > 0 && s < SURE && (deneme || rast(d + 0.5) < 0.62) && uygun();
+      const var_ = s > 0 && s < SURE && (deneme || rast(d + 0.5) < 0.5) && uygun();
       if (!var_) { if (suru?.[0].parent && suru.some((y) => y.visible)) for (const y of suru) y.visible = false; if (deneme && s > SURE) deneme = 0; return; }
       if (!suru) kur(); const yon = rast(no + 0.2) < 0.5 ? -1 : 1, adet = 2 + Math.floor(rast(no + 0.7) * 3);
       if (dilim !== bas) { dilim = bas; geldi?.(yon); }

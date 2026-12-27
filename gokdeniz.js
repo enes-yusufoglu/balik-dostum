@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 const rast = (n) => { const s = Math.sin(n * 127.1 + 269.5) * 43758.5453; return s - Math.floor(s); };
 const TAU = Math.PI * 2, yon = (a, y, r) => { const c = Math.sqrt(1 - y * y) * r; return new THREE.Vector3(Math.cos(a) * c, y * r, Math.sin(a) * c); };
-const ARA = 9 * 60e3, SURE = 55; // caretta: 9 dakikada bir şans, 55 sn
+const ARA = 100 * 60e3, SURE = 55; // caretta: 100 dakikada bir şans, yarısında çıkar, 55 sn
 
 function kabukDoku() { // üstten bakış: ortada beş levha, yanlarda beşer, kenarda çerçeve levhaları
   const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#c99a5a'; g.fillRect(0, 0, 256, 320);
@@ -34,7 +34,7 @@ function kaplumba() { // caretta: kabuk, baş, dört yüzgeç; burun -z, boyu 0,
   g.userData = { bas, kol }; return g;
 }
 
-export function gokDenizKur({ sahne, gok, gunes, dalgaY, genislik, cak, sicrat, ses, seviye, bildir, sakin }) {
+export function gokDenizKur({ sahne, gok, gunes, dalgaY, genislik, cak, sicrat, ses, seviye, bildir, sakin, yuva = () => true }) {
   const dene = {}; // sınama: { simsek, yildiz, kusak, caretta }
   // ---------- şimşek ----------
   const parlak = (renk) => new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: 0, fog: false, toneMapped: false, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
@@ -60,7 +60,7 @@ export function gokDenizKur({ sahne, gok, gunes, dalgaY, genislik, cak, sicrat, 
   const izG = new THREE.BufferGeometry(); izG.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)); izG.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 0, 0, 0, 0, 0, 0], 3));
   const iz = new THREE.Mesh(izG, parlak(0xeaf2ff)); iz.material.vertexColors = true; iz.visible = false; iz.frustumCulled = false; iz.renderOrder = -1; gok.add(iz); let yNo = -1, dilek = 0;
   function yildiz(simdi, gece, bulut, kam) {
-    const DIL = 23e3, n = Math.floor(simdi / DIL), t = (simdi - (n + 0.1 + rast(n + 0.21) * 0.75) * DIL) / 1100;
+    const DIL = 210e3, n = Math.floor(simdi / DIL), t = (simdi - (n + 0.1 + rast(n + 0.21) * 0.75) * DIL) / 1100;
     iz.visible = !!(gece && t > 0 && t < 1 && (dene.yildiz || (bulut < 0.45 && rast(n + 0.77) < 0.5))); if (!iz.visible) return;
     const a = rast(n + 0.13) * TAU, y = 0.32 + rast(n + 0.33) * 0.38, da = (rast(n + 0.53) < 0.5 ? -1 : 1) * (0.25 + rast(n + 0.63) * 0.25), yer = (u) => yon(a + da * u, y - 0.2 * u, 3000), b = yer(t), k = yer(Math.max(0, t - 0.45)), en = new THREE.Vector3().subVectors(k, b).cross(b).normalize().multiplyScalar(9);
     izG.attributes.position.array.set([b.x, b.y, b.z, k.x + en.x, k.y + en.y, k.z + en.z, k.x - en.x, k.y - en.y, k.z - en.z]); izG.attributes.position.needsUpdate = true; iz.material.opacity = Math.sin(t * Math.PI) ** 0.6;
@@ -96,8 +96,8 @@ export function gokDenizKur({ sahne, gok, gunes, dalgaY, genislik, cak, sicrat, 
   let kap = null, dilim = -1, cik = 0, nefes = 0;
   function caretta(simdi, t) {
     const d = Math.floor(simdi / ARA), bas = dene.caretta || (d + 0.15 + rast(d + 0.4) * 0.7) * ARA, s = (simdi - bas) / 1000, no = dene.caretta ? 3 : d;
-    if (!(s > 0 && s < SURE && (dene.caretta || rast(d + 0.9) < 0.6))) { if (kap?.visible) kap.visible = false; cik = 0; return; }
-    if (dilim !== bas) { dilim = bas; cik = sakin() ? 1 : 0; if (cik) setTimeout(() => cik && bildir('Caretta! Nefes almaya çıktı.', 4), 3500); }
+    if (!(s > 0 && s < SURE && (dene.caretta || rast(d + 0.9) < 0.5))) { if (kap?.visible) kap.visible = false; cik = 0; return; }
+    if (dilim !== bas) { dilim = bas; cik = sakin() && (dene.caretta || yuva()) ? 1 : 0; if (cik) setTimeout(() => cik && bildir('Caretta! Nefes almaya çıktı.', 4), 3500); }
     if (!cik) return; if (!sakin()) { cik = 0; if (kap) kap.visible = false; return; }
     if (!kap) { kap = kaplumba(); kap.visible = false; sahne.add(kap); }
     const ya = rast(no + 0.2) < 0.5 ? -1 : 1, p = s / SURE, z = 6 - 13 * p, x = ya * (6.2 + Math.sin(p * 5 + no) * 0.9), y = s < 3 ? -1.3 + 1.305 * (s / 3) : s > SURE - 6 ? 0.005 - (s - SURE + 6) / 6 * 1.6 : 0.005 - 0.05 * Math.max(0, Math.sin(s * 0.5)), dal_ = s > SURE - 6 ? (s - SURE + 6) / 6 : 0;

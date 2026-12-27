@@ -1,5 +1,17 @@
 [
  {
+  "no": 169,
+  "surum": "3.35.0",
+  "an": "2026-12-27T09:43:18.761Z",
+  "notlar": [
+   "Açılış ekranı baştan tasarlandı",
+   "Kıyılara dev rüzgâr gülleri kuruldu; rüzgâr estikçe hızlanır, durunca durur",
+   "Balık bulucuda derinlik ve mesafeler kolay okunur",
+   "Yunus ve karetta artık nadir, karetta yalnız Didim ve Bodrum'da",
+   "Uçurtma sörfçüsü yalnız rüzgârlı havada çıkar"
+  ]
+ },
+ {
   "no": 168,
   "surum": "3.34.0",
   "an": "2026-12-27T09:19:39.699Z",

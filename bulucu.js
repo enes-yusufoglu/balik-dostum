@@ -15,7 +15,7 @@ let yzBoy = 1; const yz = (px) => px * yzBoy; // ekranda okunacak boy -> tuval b
 const ALT = 240, SUTUN = 152, GEN = 304, ADIM = 1 / 6, KONI = 0.38;
 const kayit = document.createElement('canvas'); kayit.width = SUTUN; kayit.height = ALT;
 const kc = kayit.getContext('2d', { willReadFrequently: false }), sutun = kc.createImageData(1, ALT), guc = new Float32Array(ALT);
-const KADEME = [10, 15, 20, 30, 40, 60, 80, 120];
+const KADEME = [10, 15, 20, 30, 40, 60, 80, 120], CETVEL = { 10: 5, 15: 5, 20: 5, 30: 10, 40: 10, 60: 20, 80: 20, 120: 40 };
 let sonSutun = -1, kademe = 0, ilk = true, dipYazi = 0, dipAd = '', hedef = null;
 function yankiEkle(menzil, siddet, kalin) {
   const m = ALT / kademe, a = Math.max(0, Math.floor((menzil - kalin) * m)), b = Math.min(ALT - 1, Math.ceil((menzil + kalin) * m));
@@ -61,11 +61,18 @@ export function yankiCiz(d) {
   const en = c.canvas.offsetWidth; if (!en) return; yzBoy = Math.max(0.6, EN / en);
   c.imageSmoothingEnabled = false; c.drawImage(kayit, 0, 0, GEN, ALT); c.fillStyle = '#030e20'; c.fillRect(GEN, 0, EN - GEN, BOY);
   for (let y = 0; y < ALT; y += 2) { const p = PALET[Math.max(0, Math.min(100, Math.round(guc[y] * 100)))]; c.fillStyle = `rgb(${p})`; c.fillRect(GEN + 2, y, 1 + guc[y] * (EN - GEN - 3), 2); } // anlık yankı
-  c.strokeStyle = '#eaf4f8'; c.lineWidth = yz(1); c.beginPath(); for (let i = 1; i < 10; i++) { const y = ALT * i / 10, u = yz(i % 5 ? 3 : 7); c.moveTo(GEN - u, y); c.lineTo(GEN, y); } c.stroke();
-  cihazYazi(c, String(+(kademe / 2).toFixed(1)).replace('.', ','), GEN - yz(9), ALT / 2 + yz(3.5), yz(10), { hiza: 'right' });
-  if (hedef) { const y = Math.max(yz(26), Math.min(ALT - yz(10), hedef.r / kademe * ALT)), x = GEN - yz(28); hedefKose(c, x, y, yz(13), yz(8), yz(1.2)); cihazYazi(c, Math.round(hedef.d) + ' m', x, y - yz(11), yz(10.5), { hiza: 'center' }); }
+  // derinlik cetveli: yuvarlak basamaklar, soluk çizgi ve rakam; en üst su yüzü
+  const adim = CETVEL[kademe] ?? 20, yer = (m) => m / kademe * ALT, vir = (m) => (m < 10 ? m.toFixed(1).replace(/\.0$/, '') : String(Math.round(m))).replace('.', ',');
+  c.strokeStyle = '#cfe6ee2b'; c.lineWidth = yz(0.8); c.beginPath(); for (let m = adim; m < kademe; m += adim) { c.moveTo(0, yer(m)); c.lineTo(GEN, yer(m)); } c.stroke();
+  c.strokeStyle = '#eaf4f8'; c.lineWidth = yz(1); c.beginPath(); for (let m = adim / 5; m < kademe; m += adim / 5) { const u = yz(Math.abs(m / adim - Math.round(m / adim)) < 0.01 ? 6 : 2.5); c.moveTo(GEN - u, yer(m)); c.lineTo(GEN, yer(m)); } c.stroke();
+  for (let m = adim; m < kademe; m += adim) if (yer(m) < BOY - yz(6)) cihazYazi(c, String(m), GEN - yz(8), yer(m) + yz(3.6), yz(10.5), { hiza: 'right' });
+  if (d.suda && d.yemDerin > 0.3) { // iğnenin derinliği: balıkla ve diple aynı cetvelde
+    const dipte = d.yemDerin > dipYazi - 0.5, y = yer(dipte ? dipYazi : d.yemDerin) - (dipte ? yz(5) : 0), ys = Math.max(yz(47), y + yz(3.6)), m = dipte ? 'yem dipte' : 'yem ' + vir(d.yemDerin) + ' m'; cihazYazi(c, m, yz(6), ys, yz(10.5), { renk: '#ffd166' });
+    c.strokeStyle = '#ffd166'; c.lineWidth = yz(1.1); c.setLineDash([yz(3), yz(3)]); c.beginPath(); c.moveTo(yz(6) + c.measureText(m).width + yz(4), y); c.lineTo(GEN - yz(24), y); c.stroke(); c.setLineDash([]);
+  }
+  if (hedef) { const y = Math.max(yz(26), Math.min(ALT - yz(10), hedef.r / kademe * ALT)), x = GEN - yz(42); hedefKose(c, x, y, yz(13), yz(8), yz(1.2)); cihazYazi(c, 'balık ' + vir(hedef.d) + ' m', x, y > yz(38) ? y - yz(11) : y + yz(19), yz(10.5), { hiza: 'center' }); }
   const b = yz(Math.min(21, en * 0.1 + 3)); cihazYazi(c, dipYazi.toFixed(1).replace('.', ','), yz(6), b + yz(2), b); const w = c.measureText(dipYazi.toFixed(1)).width; cihazYazi(c, 'm', yz(8) + w, b + yz(2), b * 0.55);
-  if (en > 120) cihazYazi(c, `su ${d.su}°`, yz(6), BOY - yz(6), yz(10.5));
-  cihazYazi(c, dipAd, GEN - yz(4), BOY - yz(6), yz(10.5), { hiza: 'right' });
+  cihazYazi(c, 'dip · ' + dipAd, yz(6), b + yz(14), yz(10.5), { renk: '#a9c6d3' });
+  if (en > 120 && !d.suda) cihazYazi(c, `su ${d.su}°`, yz(6), BOY - yz(6), yz(10.5));
   c.imageSmoothingEnabled = true;
 }
