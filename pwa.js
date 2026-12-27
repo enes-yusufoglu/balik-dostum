@@ -1,12 +1,11 @@
 // Uygulama olarak yükleme: servis çalışanı, giriş ekranındaki düğme ve Ayarlar > Oyun satırı.
 if ('serviceWorker' in navigator) {
-  const ilk = !navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  // ilk açılışta dosyalar servis çalışanından önce iner: internetsiz de açılsın diye bir kez onun üstünden geçirilir
-  if (ilk) navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(async () => {
-    const l = [location.pathname, ...new Set(performance.getEntriesByType('resource').map((k) => k.name).filter((u) => /^https?:/.test(u) && (u.startsWith(location.origin) || /jsdelivr|unpkg|esm\.sh/.test(u)) && !u.includes('surum.json')))];
-    await Promise.all([0, 1, 2].map(async () => { while (l.length) await fetch(l.shift()).then((y) => y.blob()).catch(() => {}); }));
-  }, 20000), { once: true });
+  // açılıştan sonra eksik dosyalar arkada tamamlanır: sonraki açılış cihazdan olur, internetsiz de açılır
+  setTimeout(() => navigator.serviceWorker.ready.then((k) => {
+    k.active?.postMessage('doldur');
+    for (const u of new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((r) => /jsdelivr|unpkg/.test(r)))) fetch(u).catch(() => {}); // kitaplıklar da depoya girsin
+  }), 20000);
 }
 
 const ua = navigator.userAgent;

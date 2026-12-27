@@ -1,41 +1,55 @@
-// Açılış perdesi: yüklenme çubuğu dolarken saat, hava, mera, tekne ve arkadaşlar arkada yerine oturur; perde kalkınca hiçbir şey değişmez.
+// Açılış: giriş ekranı hemen gelir, oyun onun arkasında hazırlanır. Oyuna geçerken hazır değilse yüklenme çubuğu tamamlanır;
+// saat, hava, mera, tekne ve arkadaşlar perde arkasında yerine oturur, perde kalkınca hiçbir şey değişmez.
 // Her beklemenin sınırı var: internet yoksa ya da yavaşsa oyun yine açılır.
 const dur = (ms) => new Promise((r) => setTimeout(r, ms));
 const enCok = (soz, ms) => Promise.race([Promise.resolve(soz).catch(() => {}), dur(ms)]);
 async function kadar(sart, ms) { const son = performance.now() + ms; while (!sart() && performance.now() < son) await dur(50); return !!sart(); }
 
-export function acilisKur({ modeller, oda, girecek, olcum, olcuyor, kareler, isikHazir, saatBak, sakin, bitti }) {
-  let acik = true;
-  const yaz = (p, m) => window.oyunYuzde?.(p, m);
+export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, kareler, isikHazir, saatBak, sakin, bitti }) {
+  let acik = true, yuklu = false, isindi = false, hazirlik = null;
+  const yaz = (p, m) => { performance.mark('acilis ' + p); window.oyunYuzde?.(p, m); };
   // yeni kurulan parçalar ilk karelerde takılır: kareler düzelene dek beklenir
   async function oturt(ms) {
     if (document.hidden) return;
-    await kadar(isikHazir, 4200); // lambalar perde arkasında yansın
+    await kadar(isikHazir, 1500); // lambalar perde arkasında yansın
     const son = performance.now() + ms; let n = kareler(), t = performance.now(), iyi = 0;
-    while (iyi < 8 && performance.now() < son) { await dur(16); const k = kareler(), s = performance.now(); if (k === n) continue; iyi = s - t < 90 * (k - n) ? iyi + 1 : 0; n = k; t = s; }
+    while (iyi < 4 && performance.now() < son) { await dur(16); const k = kareler(), s = performance.now(); if (k === n) continue; iyi = s - t < 90 * (k - n) ? iyi + 1 : 0; n = k; t = s; }
   }
   // teknede başkası varsa teknenin yeri ve gidişatı ondan gelir
   const haberBekle = () => kadar(() => !oda.acik || oda.yonetir || oda.tekneAlindi, 3500);
   function kapat() { if (!acik) return; acik = false; sakin(false); bitti(); window.oyunAcildi?.(); }
-  async function basla(donuyor) {
-    sakin(true);
+  async function hazirla(donuyor) {
+    const odaBas = performance.now();
     try {
       yaz(0.5, 'Tekne ve liman hazırlanıyor…');
       await enCok(modeller(), 25000);
+      await enCok(derle(), 3000); yuklu = true;
       yaz(0.7, 'Teknedekiler ve saat alınıyor…');
-      if (oda.girisTamam) { await kadar(() => oda.hazir, 5000); saatBak(); if (donuyor) { await kadar(() => oda.acik, 2500); await haberBekle(); } }
+      // oda bağlantısı modellerle aynı anda kurulur; internet yoksa beklenmez
+      if (oda.girisTamam && navigator.onLine !== false) { await kadar(() => oda.hazir, Math.max(1200, 5000 - (performance.now() - odaBas))); saatBak(); if (donuyor) { await kadar(() => oda.acik, 2500); await haberBekle(); } }
       yaz(0.8, 'Görüntü cihazına göre ayarlanıyor…');
-      await enCok(olcum(), 15000); await kadar(() => !olcuyor(), 10000); await enCok(modeller(), 8000);
+      await enCok(olcum(), 8000); await kadar(() => !olcuyor(), 6000); await enCok(modeller(), 8000);
       yaz(0.92, 'Son hazırlıklar…');
-      await oturt(4000);
-      yaz(1); await dur(220);
-    } catch (h) { console.error(h); } finally { kapat(); }
+      await oturt(1500);
+    } catch (h) { console.error(h); } finally { yuklu = isindi = true; }
+  }
+  async function basla(donuyor) {
+    sakin(true); hazirlik = hazirla(donuyor);
+    if (giriste()) {
+      kapat(); sakin(true);
+      // giriş ekranı kapanırken (tekneye bin ya da tek başına oyna) oyun hazır değilse çubuk görünür
+      const g = document.getElementById('oda'), goz = new MutationObserver(() => { if (!g.hidden) return; goz.disconnect(); biniyor(); }); goz.observe(g, { attributes: true, attributeFilter: ['hidden'] });
+      await hazirlik; if (!acik) sakin(false);
+      return;
+    }
+    await hazirlik; yaz(1); await dur(120); kapat();
   }
   // tekneye binince oda ayarları (mera, teknenin yeri) değişebilir: kısa perde
   async function biniyor(sessiz) {
     if (acik || sessiz) return; // internet sonradan geldiyse oyun kesilmez
-    acik = true; sakin(true); window.oyunKapat?.('Tekneye biniliyor…'); yaz(0.3);
-    try { await dur(120); yaz(0.6); await haberBekle(); yaz(0.9); await oturt(3000); yaz(1); await dur(180); } finally { kapat(); }
+    acik = true; sakin(true); window.oyunKapat?.('Hazırlanıyor…'); yaz(isindi ? 0.6 : 0.3);
+    try { await dur(60); await enCok(hazirlik, 30000); sakin(true); saatBak(); await haberBekle(); yaz(0.9); await oturt(1200); yaz(1); await dur(120); } finally { kapat(); }
   }
-  return { basla, biniyor, get acik() { return acik; } };
+  // bosta: modeller inene dek ve resimli giriş ekranı açıkken arkada boşuna çizim yapılmaz
+  return { basla, biniyor, get acik() { return acik; }, get bosta() { return !yuklu || (isindi && !acik && giriste()); } };
 }

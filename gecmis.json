@@ -1,5 +1,16 @@
 [
  {
+  "no": 228,
+  "surum": "228",
+  "an": "2026-12-27T20:45:28.900Z",
+  "notlar": [
+   "Oyun çok daha çabuk açılıyor: değişmeyen dosyalar cihazından geliyor, yalnız değişenler iniyor.",
+   "Giriş ekranı hemen geliyor, oyun onun arkasında hazırlanıyor.",
+   "Güncelleme sen oynarken arkada iniyor, bastığında beklemeden açılıyor.",
+   "İnternet yavaşken ya da yokken oyun yine açılıyor (ilk kez internetle açılıp 1 dakika kadar açık kalmış olmalı)."
+  ]
+ },
+ {
   "no": 227,
   "surum": "227",
   "an": "2026-12-27T20:25:15.019Z",

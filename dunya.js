@@ -60,16 +60,13 @@ function suNormali() {
     const kx = Math.round(rastgele(-28, 28)), kz = Math.round(rastgele(-28, 28));
     return { kx, kz, f: rastgele(0, 7), g: 0.8 / (2 + Math.hypot(kx, kz)) };
   });
-  const v = new THREE.Vector3();
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    let dx = 0, dy = 0;
-    for (const d of dalgalar) {
-      const c = Math.cos((d.kx * x + d.kz * y) * Math.PI * 2 / n + d.f) * d.g * 0.22;
-      dx += c * d.kx; dy += c * d.kz;
-    }
-    v.set(-dx, -dy, 1).normalize();
-    veri.set([v.x * 127 + 128, v.y * 127 + 128, v.z * 127 + 128, 255], (y * n + x) * 4);
+  // dalgalar tam sayılı olduğundan her birinin değeri n basamaklı tablodan okunur: aynı sonuç, onda bir süre
+  const X = new Float64Array(n * n), Y = new Float64Array(n * n), c = new Float64Array(n);
+  for (const d of dalgalar) {
+    for (let i = 0; i < n; i++) c[i] = Math.cos(i * Math.PI * 2 / n + d.f) * d.g * 0.22;
+    for (let y = 0, o = 0; y < n; y++) for (let x = 0; x < n; x++, o++) { const v = c[(d.kx * x + d.kz * y) & (n - 1)]; X[o] += v * d.kx; Y[o] += v * d.kz; }
   }
+  for (let o = 0; o < n * n; o++) { const l = Math.sqrt(X[o] * X[o] + Y[o] * Y[o] + 1); veri[o * 4] = -X[o] / l * 127 + 128; veri[o * 4 + 1] = -Y[o] / l * 127 + 128; veri[o * 4 + 2] = 127 / l + 128; veri[o * 4 + 3] = 255; }
   const d = new THREE.DataTexture(veri, n, n);
   d.wrapS = d.wrapT = THREE.RepeatWrapping;
   d.magFilter = THREE.LinearFilter; d.minFilter = THREE.LinearMipmapLinearFilter;
@@ -622,7 +619,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   }
   // çiftlik ve sığ kıyı martı toplar, açık denizde seyrektir
   const payHesap = (id) => { const m = MERALAR[id]; return !m ? 0.6 : m.noktalar.some((n) => n.ciftlik) ? 1 : m.derin < 15 ? 0.85 : m.derin < 30 ? 0.7 : 0.4; };
-  function meraSec(id) { meraPay = payHesap(id); sonYer = { x: 0, z: 0, h: 0 }; iz.sil(); cevreKur(id); }
+  function meraSec(id) { meraPay = payHesap(id); sonYer = { x: 0, z: 0, h: 0 }; iz.sil(); if (cevre && cevreId === id && cevreAda === grafik.d.ada) kaydir(sonYer); else cevreKur(id); } // aynı mera yeniden kurulmaz
   // hafif seviyelerde parlaklık ve gök yansıması hesaplanmaz; asıl malzeme saklanır, seviye yükselince geri gelir
   function sadelestir(kok) {
     const sade = grafik.d.sadeMalzeme;
@@ -803,7 +800,7 @@ export function dunyaKur(sahne, cizici, kamera) {
       adim();
     }, bekle);
   }
-  isit(5000); setTimeout(() => isit(0), 25000);
+  setTimeout(() => isit(0), 25000); // ilk hazırlık açılış perdesinden sonra (anlik)
   const Z1 = new THREE.Vector3(0, 0, 1), ters = new THREE.Vector3(), yerles = (m, y, r) => { m.position.copy(y).multiplyScalar(r); m.quaternion.setFromUnitVectors(Z1, ters.copy(y).negate()); };
   function vakitBoya() {
     const g = V.g, acik = g > 0.3;
@@ -882,5 +879,5 @@ export function dunyaKur(sahne, cizici, kamera) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
     tekne.getObjectByName('tekne')?.userData.duzTek?.tazele();
   }
-  return { malzeme, anlik: (v) => { anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k) => alt?.goster(k.x, k.z, k.kat), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { malzeme, anlik: (v) => { if (anlik && !v) isit(4000); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k) => alt?.goster(k.x, k.z, k.kat), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }

@@ -43,7 +43,7 @@ body.dokun #guncel button{min-height:28px;padding:5px 12px;font-size:12px} body.
         yeni = v; gorunen = 0; let g = 0; try { g = Number(localStorage.getItem(GORULDU)) || 0; } catch { /* gizli pencere */ } if (g >= v.no) gorunen = 99; // notları gören bir daha açık görmez, çubuk kalır
         baslik.textContent = `Yeni sürüm var${typeof v.surum === 'string' ? ': ' + v.surum.slice(0, 12) : ''}`;
         notlar.replaceChildren(...(Array.isArray(v.notlar) ? v.notlar : []).slice(0, 12).map((n) => el('li', { textContent: String(n).slice(0, 220) })));
-        degisti();
+        degisti(); navigator.serviceWorker?.controller?.postMessage('yeni'); // değişen dosyalar oyun sürerken arkada iner, güncelleme anında açılır
       }
     } catch { /* internet yok: sonra yine bakılır */ }
     bakiyor = false;

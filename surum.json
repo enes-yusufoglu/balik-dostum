@@ -1,10 +1,11 @@
 {
-  "no": 227,
-  "surum": "227",
-  "ad": "27 Aralık · 227",
+  "no": 228,
+  "surum": "228",
+  "ad": "27 Aralık · 228",
   "notlar": [
-    "İnternet kopsa da oyun sürer: tuttuğun balıklar, paran ve eşyan cihazında saklanır",
-    "Bağlantı gelince hepsi arkada hemen eşitlenir, ekranda kısa bir haber çıkar",
-    "Uzun kopukluktan dönünce tekne arkadaşlarının olduğu yerden sürer"
+    "Oyun çok daha çabuk açılıyor: değişmeyen dosyalar cihazından geliyor, yalnız değişenler iniyor.",
+    "Giriş ekranı hemen geliyor, oyun onun arkasında hazırlanıyor.",
+    "Güncelleme sen oynarken arkada iniyor, bastığında beklemeden açılıyor.",
+    "İnternet yavaşken ya da yokken oyun yine açılıyor (ilk kez internetle açılıp 1 dakika kadar açık kalmış olmalı)."
   ]
 }

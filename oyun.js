@@ -3112,7 +3112,7 @@ const kare1 = (simdi) => {
   const sinir = grafik.d.sinir;
   if (sinir && simdi - sonCiz < 1000 / sinir - 5) return; // çizim sınırı: arada hesap sürer
   sonCiz = simdi;
-  if (olcuyor) return;
+  if (olcuyor || !acilis || acilis.bosta) return; // perde arkasında modeller inerken çizim yapılmaz: yükleme hızlanır
   akicilik(simdi);
   ciz(sinirla(zaman - sonCizZaman, 0, 0.1)); sonCizZaman = zaman; kareSayisi++; isSure += performance.now() - isBas;
 };
@@ -3128,7 +3128,7 @@ cizici.setAnimationLoop(kareAdimi);
 let kayip = 0;
 cizici.domElement.addEventListener('webglcontextlost', () => { clearTimeout(kayip); kayip = setTimeout(() => window.oyunHata?.('Görüntü durdu. Yenileyince kaldığın yerden devam edersin.'), 4000); });
 cizici.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(kayip); if (!acilis.acik) window.oyunAcildi?.(); });
-acilis = acilisKur({ oda, modeller: () => Promise.all([dunya.model, dunya.insanlar.hazir, dunya.kiyi.hazir]).then(() => kira.baslat()), olcum: ilkOlcum, olcuyor: () => olcuyor, kareler: () => kareSayisi, isikHazir: () => dunya.isikHazir, saatBak: () => saat.tahminBak(), sakin: (v) => dunya.anlik(v), bitti: () => klavye.clear() });
+acilis = acilisKur({ oda, modeller: () => Promise.all([dunya.model, dunya.insanlar.hazir, dunya.kiyi.hazir]).then(() => kira.baslat()), olcum: ilkOlcum, olcuyor: () => olcuyor, kareler: () => kareSayisi, derle: () => cizici.compileAsync(sahne, kamera), giriste: () => !$('oda').hidden && !$('oda').classList.contains('icerde'), isikHazir: () => dunya.isikHazir, saatBak: () => saat.tahminBak(), sakin: (v) => dunya.anlik(v), bitti: () => klavye.clear() });
 acilis.basla(!!devam?.bindi);
 // yalnız yerel denemede: dışarıdan bakış ve durum okuma
 const ayrinti = ayrintiKur({ dh: denizAn, kol: () => kol.bagli, rozet: () => { const r = document.querySelector('#ayarlarAc .guncRozet'); return !!r && !r.hidden; }, mevsim() {
