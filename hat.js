@@ -4,7 +4,7 @@
 import { Olta, IPLER, kupeste } from './fizik.js';
 export { kupeste };
 
-const ADIM = 1 / 240, PARCA = 24, U = Olta.UC;
+const ADIM = 1 / 240, ELDE = 1 / 120, PARCA = 24, U = Olta.UC;
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 
 export function hatKur() {
@@ -45,7 +45,7 @@ export function hatKur() {
       if (!z.hizli && uzaklik(i, z.pim) > 6) ser(z.pim);
       if (!f.pim || f.pim.i !== i) f.pim = { i, x: f.x[3 * i], y: f.x[3 * i + 1], z: f.x[3 * i + 2], K: 2500 };
     } else f.pim = null;
-    const n = Math.max(1, Math.ceil(dt / ADIM - 1e-6)), h = Math.max(1e-4, dt / n), el = f.el;
+    const n = Math.max(1, Math.ceil(dt / (d.hal === 'hazir' && !f.pim && !z.hizli ? ELDE : ADIM) - 1e-6)), h = Math.max(1e-4, dt / n), el = f.el;
     const x0 = son.x, y0 = son.y, z0 = son.z, q0 = son.yon, hizPim = (z.hizli ? 60 : 8) * h;
     let temas = false;
     for (let a = 1; a <= n; a++) {

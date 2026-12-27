@@ -66,6 +66,7 @@ import { don, dunyaya, yerele } from './yon.js';
 import { capa as zincir, capaAdim, IRGAT } from './capa.js';
 import { izinKur } from './kaptanizin.js';
 import { grafik, SEVIYELER, EN_COK, COZUNURLUK } from './grafik.js';
+import { hizliMatris } from './matris.js';
 import { simge, cizim } from './simge.js';
 import { tusla, tusCiz, tusDizi, tusKol } from './tus.js';
 import { radarCiz, sonarTikla } from './radar.js';
@@ -102,7 +103,7 @@ cizici.toneMapping = THREE.ACESFilmicToneMapping;
 const isikVer = () => { cizici.toneMappingExposure = 0.55 * (ayar.parlaklik ?? 1); };
 isikVer();
 document.body.prepend(cizici.domElement);
-const sahne = new THREE.Scene(), murekkep = murekkepKur(sahne);
+const sahne = new THREE.Scene(), murekkep = murekkepKur(sahne); hizliMatris(sahne);
 const kamera = new THREE.PerspectiveCamera(68, 1, 0.05, 6000);
 kamera.rotation.order = 'YXZ';
 function boyutla() {
@@ -2393,6 +2394,7 @@ function tahtaKoy() {
 }
 const yazHtml = (id, h) => { if (hazirHtml[id] !== h) $(id).innerHTML = hazirHtml[id] = h; };
 const acikMi = (id) => { const n = $(id); return !!n && !n.hidden; };
+let hudSn = 0, hudNo = 0, hudHal = '';
 function hud(dt) {
   // tam ekran bir pencere açıksa göstergeler ve telefon düğmeleri çekilir
   document.body.classList.toggle('perde', menuAcik || o.hal === 'tuttun' || pencereAcik());
@@ -2435,7 +2437,7 @@ function hud(dt) {
       };
       alt = ipucu[secim.takim];
       const dd = dipDerin(yem.x, yem.z);
-      baslik = `${o.derin.toFixed(0)} / ${dd.toFixed(0)} m` + (o.takili ? ' · TAKILDI' : o.dipte ? ` · dipte (${DIP_AD[dipTuru()] ?? dipTuru()})` : o.acik ? ' · iniyor' : '') + (o.acik ? ' · tel açık' : '');
+      baslik = `${o.derin.toFixed(0)} / ${dd.toFixed(0)} m` + (o.takili ? ' · TAKILDI' : o.dipte ? dokunda() ? ' · dipte' : ` · dipte (${DIP_AD[dipTuru()] ?? dipTuru()})` : o.acik ? ' · iniyor' : '') + (o.acik && !dokunda() ? ' · tel açık' : '');
   } else if (o.hal === 'vurdu') { baslik = 'TASMALA!'; alt = kl ? '↑ tuşu' : 'R2’yi sıkıp kolu sertçe kaldır'; }
   else if (o.hal === 'cekim') {
     if (o.kepceT != null) { baslik = 'Yüzeyde tut…'; alt = 'Misinayı gergin tut, kepçe altından giriyor'; }
@@ -3163,7 +3165,7 @@ const ciz = (dt) => {
   if (ayar.gCihaz !== 0) yankiCiz({ cekim: o.hal === 'cekim', isaret: ayar.bulucu !== 4, su: kesir(denizAn().su), konum, suda, t: zaman, mera: mera(), balik, yaw: bakis.yaw, yem, merkez: capa ?? atisNoktasi(), yemDerin: o.hal === 'cekim' ? o.derin : suda ? yemDerinligi() : null, tekne: balik.tekne });
   radarCiz({ acik: ayar.radar !== 0 && !menuAcik, konum, yaw: bakis.yaw, balik, yem, suda, resimli: ayar.bulucu === 3, fov: 2 * Math.atan(Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect), meraId: secim.mera, mera: mera(), dumen, yolda: sefer.suruyor, hedef: sefer.hedef, filo: dunya.filo.liste, iskele: iskelePozu(secim.mera) });
   { const kp = dunya.insanlar.kaptan.yer, bx = dumen ? 0 : konum.x, bz = dumen ? DUMEN.goz : konum.z; kaptanSes.guncelle(() => ({ x: kp.x, z: kp.z, yaw: kp.yaw, kam: kamarada(kp.x, kp.z) })); kulakVer({ x: bx, z: bz, yaw: bakis.yaw, pitch: bakis.pitch, kam: !dumen && konum.kat === -1 ? 2 : kamarada(bx, bz) }); }
-  hud(dt);
+  hudSn += dt; if (grafik.seviye > 3 || !['hazir', 'bekle'].includes(o.hal) || (hudNo ^= 1) || o.hal !== hudHal) { hud(hudSn); hudSn = 0; hudHal = o.hal; } // hafif ayarda yazılar iki karede bir tazelenir
   if (deneme?.kamera) { kamera.position.set(...deneme.kamera[0]); kamera.lookAt(...deneme.kamera[1]); }
   { const [ax, az] = akisYonu();
     suKam.guncelle({ acik: suda && ayar.sukam !== 0 && para.sahip('alet', 'sukam') && !menuAcik && !arayuzAcik() && !fotoIste && !document.body.classList.contains('perde') && !document.body.classList.contains('kiyi') && !!o.balik + yemDerinligi() > 0.3,

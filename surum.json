@@ -1,11 +1,9 @@
 {
-  "no": 238,
-  "surum": "238",
-  "ad": "28 Aralık · 238",
+  "no": 239,
+  "surum": "239",
+  "ad": "28 Aralık · 239",
   "notlar": [
-    "Dümendeki radarda artık balık sürüleri de görünür: leke büyüdükçe ve kızardıkça balık çok, üstünde kaç tane olduğu yazar",
-    "Balıkla uğraşırken yuvarlak radar kaybolmaz, telefonda da iki ekran birlikte durur",
-    "Balık bulucu altından geçen balığı boyuna göre çizer, kaç santim ve kaç tane olduğunu yazar; iriler sarıdır",
-    "İşaretsiz eski görünüm isteyen: Ayarlar, Balık bulucu, Yalnız yankı"
+    "Telefonda oyun daha az işlemci harcar: görünmeyen parçalar her karede hesaplanmaz",
+    "Telefonda olta suda iken başlık kısaldı, panelin altında kalmaz"
   ]
 }
