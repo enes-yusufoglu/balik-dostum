@@ -2,12 +2,13 @@
 // Takımın gücü en zayıf halkası kadardır: kamış, makine, ip/misina, köstek.
 const kis = (v, a, b) => (v < a ? a : v > b ? b : v);
 
-export function takimGucu(kamis, makine, misina, kostek) {
+export function takimGucu(kamis, makine, misina, kostek, igne) {
   const h = [
     ['kamis', 'kamış', 5.9 * kamis.guc ** 2], // LRF ~2 kg · Sparrow ~10 kg · ağır tekne ~21 kg
     ['makine', 'makine', 7 * makine.drag ** 1.8], // 2500 ~4 kg · 4000 ~7 kg · 10000 ~27 kg
     ['misina', misina.tip === 'ip' ? 'ip' : 'misina', misina.kg * (misina.tip === 'ip' ? 1 : 1.1)], // misina esner, darbeyi yutar
     ['kostek', 'köstek', kostek.kg],
+    ...(igne ? [['igne', 'iğne', igne.kg]] : []),
   ].sort((a, b) => a[2] - b[2])[0];
   return { halka: h[0], ad: h[1], kg: h[2] };
 }

@@ -1,8 +1,8 @@
 // Deniz mağazasının rafı: kamış, makine ve ipin küçük resmi ile sade künyesi
-import { turCm, KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, TAKIMLAR, YEMLER } from './turler.js';
+import { turCm, KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, TAKIMLAR, YEMLER } from './turler.js';
 import { MAGAZA } from './para.js';
 
-export const RAF = { kamis: ['Kamış', 'olta', KAMISLAR], makine: ['Makine', 'makara', MAKINELER], misina: ['İp', 'tel', MISINALAR], kostek: ['Köstek', 'igne', KOSTEKLER], takim: ['Takım', 'kursun', TAKIMLAR] };
+export const RAF = { kamis: ['Kamış', 'olta', KAMISLAR], makine: ['Makine', 'makara', MAKINELER], misina: ['İp', 'tel', MISINALAR], kostek: ['Köstek', 'igne', KOSTEKLER], igne: ['İğne', 'igne', IGNELER], takim: ['Takım', 'kursun', TAKIMLAR] };
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const virgul = (n) => String(n).replace('.', ',');
 // ucuzdan pahalıya; herkeste olan (0 TL) en başta
@@ -13,11 +13,12 @@ export function kunye(tablo, id) {
   const p = RAF[tablo][2][id];
   if (tablo === 'takim') return [['Yem', p.yem.length / 11, p.yem.length > 2 ? 'doğal' : p.yem.map((y) => YEMLER[y].replace(/ \(.*/, '')).join(', ')]];
   if (tablo === 'kostek') return [['Çeker', p.kg / 36, `${virgul(p.kg)} kg`], ['Görünmez', 1 - p.urkme, '']];
+  if (tablo === 'igne') return [['Çeker', p.kg / 40, `${virgul(p.kg)} kg`], ['Balık', Math.min(1, p.az / 1.5), p.az < 0.03 ? 'en ufağı' : p.az < 1 ? `${Math.round(p.az * 1000)} g üstü` : `${virgul(p.az)} kg üstü`], ['Tel', p.tel / 1.7, `${virgul(p.tel)} mm`]];
   if (tablo === 'kamis') return [['Güç', p.guc / 1.9, `~${Math.round(5.9 * p.guc ** 2)} kg`], ['Hassas', (p.hassas - 0.4) / 1.1, ''], ['Atış', p.atis / 1.45, '']];
   if (tablo === 'makine') return [['Fren', p.drag / 2.1, `~${Math.round(7 * p.drag ** 1.8)} kg`], ['Sarma', p.hiz / 1.38, `${turCm(p)} cm / tur`], ['Hafiflik', 1.45 - p.boy, '']];
   return [['Çeker', p.kg / 30, `${virgul(p.kg)} kg`], ['Hassas', p.hassas / 1.32, ''], ['İncelik', 1 - p.mm / 0.55, `${virgul(p.mm.toFixed(2))} mm`]];
 }
-export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'takim' ? 'Olta takımı' : tablo === 'kostek' ? 'Köstek' : tablo === 'kamis' ? KAMIS_TUR[p.tur].ad : tablo === 'makine' ? 'Olta makinesi' : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };
+export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'takim' ? 'Olta takımı' : tablo === 'kostek' ? 'Köstek' : tablo === 'igne' ? 'İğne · ' + p.not : tablo === 'kamis' ? KAMIS_TUR[p.tur].ad : tablo === 'makine' ? 'Olta makinesi' : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };
 
 function kamisCiz(c, k, w, h) {
   const boy = (0.62 + (k.boy - 1.6) * 0.24) * w, x0 = (w - boy) / 2, y0 = h * 0.8, x1 = x0 + boy, y1 = h * 0.24, kal = Math.max(3, k.dipMm * 0.42);
@@ -54,6 +55,17 @@ function kostekCiz(c, k, w, h) {
   c.strokeStyle = '#7fb8c9'; c.lineWidth = 0.8 + k.kg * 0.06; for (let i = 0; i < 7; i++) { c.beginPath(); c.ellipse(x, y - 8, 34 - i * 1.6, 17 - i * 1.4, 0, 0, 7); c.stroke(); }
   c.fillStyle = '#10222c'; c.font = 'bold 12px system-ui'; c.textAlign = 'center'; c.fillText(virgul(k.kg) + ' kg', x, y + 26.500);
 }
+// iğne yandan: halka, sap, bükülme, sivri uç ve damak. Hepsi aynı ölçekte: büyüğü rafta da büyük
+function igneCiz(c, k, w, h) {
+  const b = 0.42 + k.boy * 0.36, L = 44 * k.sap * b, r = 13 * k.agiz * b + 3, x = w / 2 - r, y = h * 0.5 - (L + r) / 2 + 2, kal = 1.4 + k.tel * 2.4;
+  const yol = () => { c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + L); c.arc(x + r, y + L, r, Math.PI, k.daire ? -0.35 : 0.05, true); if (k.daire) c.lineTo(x + r * 1.05, y + L - r * 1.05); else c.lineTo(x + 2 * r - 1, y + L - r * 1.25); };
+  c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#0006'; c.lineWidth = kal + 2; yol(); c.stroke();
+  const g = c.createLinearGradient(x - 4, 0, x + 2 * r, 0); g.addColorStop(0, '#f2f6f8'); g.addColorStop(1, k.tel > 1.1 ? '#9aa6ad' : '#c3ced4'); c.strokeStyle = g; c.lineWidth = kal; yol(); c.stroke();
+  c.lineWidth = Math.max(1.2, kal * 0.6); c.beginPath(); c.arc(x, y - 4, 3 + kal * 0.4, 0, 7); c.stroke(); // halka
+  if (k.damak) for (const s of [0.3, 0.5]) { c.beginPath(); c.moveTo(x, y + L * s); c.lineTo(x - 5, y + L * s - 5); c.stroke(); }
+  const [ux, uy] = k.daire ? [x + r * 1.05, y + L - r * 1.05] : [x + 2 * r - 1, y + L - r * 1.25]; c.beginPath(); c.moveTo(ux + (k.daire ? 5 : 0), uy + (k.daire ? 1 : 6)); c.lineTo(ux - (k.daire ? -4 : 5), uy + (k.daire ? 7 : 9)); c.stroke();
+  c.fillStyle = '#d8e6ec'; c.font = 'bold 15px system-ui'; c.textAlign = 'left'; c.fillText(k.no, w - 46, 24);
+}
 const TAKIM_SEMA = { samandira: [['s', 60], ['k', 120], ['i', 210]], dip: [['f', 70], ['i', 150], ['k', 215]], daldirma: [['f', 60], ['i', 130], ['k', 205]], uclu: [['i', 70], ['i', 115], ['i', 160], ['k', 215]], yayli: [['y', 90], ['i', 150], ['i', 185], ['i', 220]], yaylitek: [['y', 110], ['i', 200]], surgulu: [['k', 90], ['f', 135], ['i', 215]], capari: [['t', 60], ['t', 100], ['t', 140], ['t', 180], ['k', 222]], spin: [['f', 80], ['r', 185]], atcek: [['f', 80], ['j', 185]] };
 function takimCiz(c, _, w, h, id) {
   const y = h * 0.42; c.strokeStyle = '#cfe6ee'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14, y); c.lineTo(TAKIM_SEMA[id].at(-1)[1], y); c.stroke();
@@ -70,5 +82,5 @@ function takimCiz(c, _, w, h, id) {
 }
 export function parcaTuval(tablo, id) {
   const t = Object.assign(document.createElement('canvas'), { width: 260, height: 110 }), c = t.getContext('2d');
-  ({ kamis: kamisCiz, makine: makineCiz, misina: ipCiz, kostek: kostekCiz, takim: takimCiz })[tablo](c, RAF[tablo][2][id], 260, 110, id); return t;
+  ({ kamis: kamisCiz, makine: makineCiz, misina: ipCiz, kostek: kostekCiz, igne: igneCiz, takim: takimCiz })[tablo](c, RAF[tablo][2][id], 260, 110, id); return t;
 }

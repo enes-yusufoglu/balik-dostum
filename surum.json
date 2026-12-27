@@ -1,11 +1,11 @@
 {
-  "no": 179,
-  "surum": "3.44.0",
-  "ad": "27 Aralık · 3.44.0",
+  "no": 180,
+  "surum": "3.45.0",
+  "ad": "27 Aralık · 3.45.0",
   "notlar": [
-    "Makinenin kolu gerçekten sardığın misina kadar döner; bir turda kaç cm topladığı kartında yazar",
-    "Kaliteli kamış daha az esner, ağır kurşunu sarmak daha zordur",
-    "Balık arada sana doğru yüzer: boşluğu hemen sar. Dibe dalınca kol ağırlaşır",
-    "Kalama artık %0'dan başlar; gevşekte küçük balık bile misina alır"
+    "Altı çeşit iğne geldi: ince iğne küçük balığa, kalın iğne büyük balığa. İnce iğne büyük balıkta açılır, kocaman iğneye ufak balık sığmaz",
+    "Yemin dayanıklılığı var: suda bekledikçe ve tırtıklandıkça azalır; balıktan sonra bazen iğnede işe yarar yem kalır",
+    "Arkadaşınla yem paylaş: Menü, Teknede, Yem paylaş",
+    "Yemin biterse kaptan çuvaldan dünkü yem verir; paran yetmezse borca yazar, ilk satışta keser"
   ]
 }

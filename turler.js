@@ -83,6 +83,16 @@ export const KOSTEKLER = {
   kalin60: { ad: 'Florokarbon 0.60 · iri balık', kg: 22, urkme: 0.65 },
   kalin80: { ad: 'Florokarbon 0.80 · dev balık', kg: 36, urkme: 0.85 },
 };
+// iğneler. no: numarası · tel: kalınlık (mm) · kg: bundan ağır yükte açılır · az: bundan hafif balığın ağzına sığmaz · cok: bundan irisinde küçük kalır, iyi oturmaz
+// urk: kalın demiri gören ürkek balık · dayan: yemi tutma çarpanı · canli: uzun, ince yemi iyi taşır · kendi: balığı kendi yakalar (ağız kenarından)
+export const IGNELER = {
+  sode10: { ad: 'Sode · no 10', no: '10', tel: 0.45, kg: 2.5, az: 0, cok: 0.6, urk: -0.05, dayan: 0.9, boy: 0.7, agiz: 0.5, sap: 0.9, not: 'İncecik. Ufak ağızlı balık: isparoz, kupes, istavrit.' },
+  aber6: { ad: 'Aberdeen · no 6 uzun pala', no: '6', tel: 0.6, kg: 5, az: 0.03, cok: 1.2, urk: -0.02, dayan: 1, canli: 1.4, boy: 0.85, agiz: 0.55, sap: 1.35, not: 'Uzun saplı. Kurt, mamun ve sülünez boylu boyunca takılır.' },
+  cinu4: { ad: 'Chinu · no 4 (senin)', no: '4', tel: 0.85, kg: 14, az: 0.03, cok: 3.5, urk: 0, dayan: 1, boy: 1, agiz: 0.72, sap: 0.8, not: 'Kıyının her işe yarayan iğnesi. Çupra, karagöz, mercan.' },
+  beak1: { ad: 'Damaklı Beak · no 1', no: '1', tel: 1, kg: 16, az: 0.12, cok: 5, urk: 0.05, dayan: 1.25, damak: 1, boy: 1.1, agiz: 0.75, sap: 1, not: 'Sapındaki çentikler yemi bırakmaz. Levrek, mırmır, mercan.' },
+  daire30: { ad: 'Daire · 3/0', no: '3/0', tel: 1.25, kg: 26, az: 0.5, cok: 15, urk: 0.08, dayan: 1.1, kendi: 1, daire: 1, boy: 1.25, agiz: 0.95, sap: 0.7, not: 'Balık kendini takar, ağız kenarından tutar, kolay çıkmaz.' },
+  oshau50: { ad: "O'Shaughnessy · 5/0", no: '5/0', tel: 1.7, kg: 40, az: 1.5, cok: 99, urk: 0.15, dayan: 1.1, boy: 1.5, agiz: 1, sap: 1.05, not: 'Kalın dövme iğne. Akya, sinarit, mığrı. Ufak balık yalnız yemi yer.' },
+};
 export const KURSUNLAR = [20, 30, 40, 60, 80, 100, 125, 150, 200];
 
 // Yandan profil: [s, y] noktaları; s 0 kuyruk sapı → 1 burun, y boyun kesri olarak.

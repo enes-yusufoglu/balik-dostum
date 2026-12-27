@@ -10,7 +10,7 @@ export function devamAl() {
 }
 
 const GORULDU = 'balik-gunc-gordu', TUT = 900; // tuşa bu kadar ms basılı tutunca günceller: yanlış basış oyunu yenilemesin
-const PENCERE = ['menu', 'ayarlar', 'ayar', 'kova', 'kilavuz', 'avKaydi', 'yemPanel', 'yonetim', 'saatPen', 'oylama', 'halPen', 'seferOy', 'haritaPen', 'sozPen', 'yayinPen', 'mangalPen', 'yarisPen', 'diyalog', 'oda', 'sohbet', 'ayrinti'];
+const PENCERE = ['menu', 'ayarlar', 'ayar', 'kova', 'kilavuz', 'avKaydi', 'yemPanel', 'yonetim', 'saatPen', 'oylama', 'halPen', 'seferOy', 'haritaPen', 'sozPen', 'yayinPen', 'mangalPen', 'yemPen', 'yarisPen', 'diyalog', 'oda', 'sohbet', 'ayrinti'];
 
 export function guncelleKur({ mesgul, hazirlan, degisti = () => {}, kol = () => false }) {
   let yeni = null, sonBak = 0, bakiyor = false, gidiyor = false, gorunen = 0, bekliyor = false;

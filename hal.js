@@ -77,8 +77,9 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
   function ac(m = satabilir() ? 'sat' : 'kasa') { if (!pen.hidden) return; document.activeElement?.blur?.(); mod = m; fis = null; if (m === 'al') rafi = yakin() === 'al' ? 'saklama' : yakin() === 'yemci' ? 'yem' : yakin() === 'giyim' ? 'giyim' : ['saklama', 'yem', 'giyim'].includes(rafi) ? 'kamis' : rafi; laf = esnaf.de(yakin(), 'gel'); pen.hidden = false; S.secim(); ciz(); }
   function sat(nolar) {
     const r = para.sat(nolar); if (r.toplam) gorev.olay('sat', { n: r.toplam }); if (!r.fis.length) { fis = null; ciz(); return bildir('Hal bunu almıyor.', 2.5); }
-    fis = r; S.para(); lafDe('satti', { toplam: r.toplam }); ciz();
+    fis = r; S.para(); lafDe('satti', { toplam: r.toplam }); borcSoyle(r); ciz();
   }
+  const borcSoyle = (r) => { if (r.borc) setTimeout(() => bildir(`Kaptana yem borcundan ${tl(r.borc)} kesildi.${para.borc ? ` Kalan borcun ${tl(para.borc)}.` : ' Borcun kalmadı.'}`, 4), 1200); };
   // mezat: tek balık, tezgâhta, balık başına günde bir kez
   function mezatSor(f) {
     const c = el('canvas', { width: 300, height: 125 }); balikCiz(c.getContext('2d'), TURLER[f.t], 162, 60, 215, {});
@@ -87,15 +88,15 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
   function mezatBasla(f) {
     const m = mezatAc(f, { el, S, baba: Object.values(BABALAR).find((b) => b.tur === f.t && Math.abs(b.kilo - f.kg) < 0.02)?.ad, cekildi: kapat, bitti: ({ tl: ucret, kim }) => {
       const r = para.sat([f.no], ucret); if (!r.fis.length) { fis = null; ciz(); return bildir('Balık kasanda yok.', 2.5); }
-      gorev.olay('sat', { n: r.toplam }); fis = { ...r, kim }; S.para(); lafDe('satti', { toplam: r.toplam }); ciz(); haber?.({ b: f.t, kg: f.kg, tl: ucret });
+      gorev.olay('sat', { n: r.toplam }); fis = { ...r, kim }; S.para(); lafDe('satti', { toplam: r.toplam }); borcSoyle(r); ciz(); haber?.({ b: f.t, kg: f.kg, tl: ucret });
     } });
     fis = { mezat: m }; S.secim(); ciz();
   }
   function aletAl(k) {
-    if (para.sahip('alet', k)) return bildir('Sende var. Misina suya inince ekranda açılır.', 3);
+    if (para.sahip('alet', k)) return bildir('Sende var. ' + ALET[k].soz, 3);
     if (!bagli()) return bildir('Dükkân iskelede: dönünce alırsın.', 2.5);
     const n = para.takimAl('alet', k); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); }
-    S.para(); bildir(`${ALET[k].ad} artık senin. Misina suya inince ekranda açılır.`, 4); ciz();
+    S.para(); bildir(`${ALET[k].ad} artık senin. ${ALET[k].soz}`, 4); ciz();
   }
   function al(u) { if (!bagli()) return bildir('Dükkân iskelede: dönünce alırsın.', 2.5); const n = para.al(u); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); bildir(`${URUN[u].ad} artık senin.`, 2.5); ciz(); }
   let yBoy = 1, yTaze = 0, yKova = 0; // yemcide seçilen boy ve tazelik

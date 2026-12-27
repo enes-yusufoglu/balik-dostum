@@ -1,5 +1,5 @@
 // "Bu balığı tutmak istiyorsan şu takım": tür ve hedef kiloya göre takım önerisi. Saf hesap, node ile ölçülür.
-import { TURLER, TAKIMLAR, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, kamisUygun } from './turler.js';
+import { TURLER, TAKIMLAR, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, kamisUygun } from './turler.js';
 import { takimGucu } from './takim.js';
 
 const kamisKg = (k) => 5.9 * k.guc ** 2;
@@ -12,7 +12,7 @@ const cekim = (t) => 0.6 + 0.35 * t.guc; // takim.js yukOrani ile aynı
 // türün iri örneği: önerilen takım bunu rahat taşır
 export const hedefKilo = (id) => { const [a, b] = TURLER[id].kg; return a + (b - a) * 0.6; };
 // bu takımla rahat getirilen en iri balık (kg)
-export const rahatKilo = (id, kamis, makine, misina, kostek) => 0.9 * takimGucu(kamis, makine, misina, kostek).kg / cekim(TURLER[id]);
+export const rahatKilo = (id, kamis, makine, misina, kostek, igne) => 0.9 * takimGucu(kamis, makine, misina, kostek, igne).kg / cekim(TURLER[id]);
 
 // türün durduğu yere uyan takımlar, tercih sırasıyla
 function takimlar(id, yem) {
@@ -42,5 +42,6 @@ export function takimOner(id, sahip = () => true, yemVar = () => true) {
   });
   const { yem, takim, kamis } = en;
   return { id, kilo, yem, takim, kamis, makine: enAz(suz(MAKINELER, 'makine', sahip), makineKg, gerek), misina: enAz(suz(suz(IPLER, 'misina', sahip) === IPLER && !Object.keys(IPLER).some((k) => sahip('misina', k)) ? MISINALAR : IPLER, 'misina', sahip), ipKg, gerek),
-    kostek: enAz(suz(KOSTEKLER, 'kostek', sahip), (k) => k.kg, t.disli ? Math.max(gerek, 8) : gerek) };
+    kostek: enAz(suz(KOSTEKLER, 'kostek', sahip), (k) => k.kg, t.disli ? Math.max(gerek, 8) : gerek),
+    igne: enAz(suz(IGNELER, 'igne', sahip), (k) => Math.min(k.kg, k.cok / kilo * gerek), gerek) };
 }

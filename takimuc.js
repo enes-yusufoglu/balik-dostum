@@ -20,7 +20,7 @@ function igne(g, b = 1) {
   koy(x, boru([V(0, -0.005), V(0, -0.02), V(0.0004, -0.034), V(0.005, -0.045), V(0.0135, -0.046), V(0.0185, -0.038), V(0.0182, -0.027)], 0.00125, 26, 6), celik);
   koy(x, new THREE.ConeGeometry(0.0014, 0.007, 6), celik, 0.0181, -0.0236);
   koy(x, new THREE.ConeGeometry(0.0009, 0.0055, 5), celik, 0.0163, -0.0285, 0, 0, 0, 2.75); // damak
-  x.scale.setScalar(b); birlestir(x, { ayri: true }); g.add(x);
+  x.scale.setScalar(b); birlestir(x, { ayri: true }); x.userData.cengel = b; g.add(x);
   return x;
 }
 const kostekIp = (g, a, b) => { const d = b.clone().sub(a), n = koy(g, new THREE.CylinderGeometry(0.0009, 0.0009, d.length(), 4), naylon); n.position.copy(a).addScaledVector(d, 0.5); n.quaternion.setFromUnitVectors(V(0, 1), d.normalize()); return n; };
@@ -85,7 +85,8 @@ export function takimYap() {
   g.userData = {
     ust, alt: altG,
     // kursun: gram · yalnizUst: iğne balığın ağzında, yalnız kurşun tarafı görünür
-    sec(takim, yem, yemli, boy, kalan = [1], kursun = 40, yalnizUst = false, hamur = 1) {
+    sec(takim, yem, yemli, boy, kalan = [1], kursun = 40, yalnizUst = false, hamur = 1, igneB = 1) {
+      if (igneB !== this.igneB) { this.igneB = igneB; g.traverse((x) => { if (x.userData.cengel) x.scale.setScalar(x.userData.cengel * igneB); }); }
       const sahte = ['rapala', 'kasik', 'jig', 'silikon'].includes(yem) ? yem : null, l = sahte ? [sahte] : [...LISTE[takim] ?? LISTE.dip];
       if (yemli && takim.startsWith('yayli')) l.push('hamur0');
       if (yalnizUst && (takim === 'uclu' || takim === 'capari')) l.push('armut');
