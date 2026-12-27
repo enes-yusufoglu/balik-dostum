@@ -20,26 +20,27 @@ function takimlar(id, yem) {
   if (yem === 'tuy') return ['capari'];
   if (yem === 'rapala' || yem === 'kasik') return ['spin'];
   if (yem === 'silikon' || yem === 'jig') return ['atcek'];
-  if (!dipte) return ['samandira'];
+  if (!dipte) return ['samandira', 'daldirma'];
   if (yem === 'hamur') return ['yaylitek'];
   return hedefKilo(id) >= 4 ? ['daldirma'] : t.urkek >= 0.6 ? ['surgulu', 'dip'] : hedefKilo(id) < 0.3 ? ['uclu'] : ['dip', 'daldirma'];
 }
 // sahip: yalnız eldeki parçalardan kurulan takım için süzgeç
 const suz = (t, ad, sahip) => { const l = Object.entries(t).filter(([k]) => sahip(ad, k)); return l.length ? Object.fromEntries(l) : t; };
-export function takimOner(id, sahip = () => true) {
+export function takimOner(id, sahip = () => true, yemVar = () => true) {
   const RAFTA = suz(KAMISLAR, 'kamis', sahip);
   const t = TURLER[id], kilo = hedefKilo(id), gerek = kilo * cekim(t) / 0.9;
   let en = null;
   for (const [yem, deger] of Object.entries(t.yem)) takimlar(id, yem).forEach((takim, i) => {
     if (!TAKIMLAR[takim].yem.includes(yem)) return;
+    const eksik = (sahip('takim', takim) ? 0 : 1) + (yemVar(yem) ? 0 : 0.5);
     let uygun = Object.keys(RAFTA).filter((k) => (ASIL[takim] ? KAMISLAR[k].tur === ASIL[takim] : kamisUygun(KAMISLAR[k], takim)));
     const elde = uygun.length > 0; if (!elde) uygun = Object.keys(RAFTA);
     const yeten = uygun.filter((k) => kamisKg(KAMISLAR[k]) >= gerek).sort((a, b) => KAMISLAR[b].hassas - KAMISLAR[a].hassas);
     const kamis = yeten[0] ?? uygun.sort((a, b) => KAMISLAR[b].guc - KAMISLAR[a].guc)[0];
-    const puan = deger - i * 0.05 - (yeten.length ? 0 : 0.6) - (elde ? 0 : 0.8);
+    const puan = deger - i * 0.05 - (yeten.length ? 0 : 0.6) - (elde ? 0 : 0.8) - eksik;
     if (!en || puan > en.puan) en = { puan, yem, takim, kamis };
   });
   const { yem, takim, kamis } = en;
-  return { id, kilo, yem, takim, kamis, makine: enAz(suz(MAKINELER, 'makine', sahip), makineKg, gerek), misina: enAz(suz(IPLER, 'misina', sahip), ipKg, gerek),
-    kostek: enAz(KOSTEKLER, (k) => k.kg, t.disli ? Math.max(gerek, 8) : gerek) };
+  return { id, kilo, yem, takim, kamis, makine: enAz(suz(MAKINELER, 'makine', sahip), makineKg, gerek), misina: enAz(suz(suz(IPLER, 'misina', sahip) === IPLER && !Object.keys(IPLER).some((k) => sahip('misina', k)) ? MISINALAR : IPLER, 'misina', sahip), ipKg, gerek),
+    kostek: enAz(suz(KOSTEKLER, 'kostek', sahip), (k) => k.kg, t.disli ? Math.max(gerek, 8) : gerek) };
 }

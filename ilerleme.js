@@ -1,0 +1,32 @@
+// Ustalık: seviye, unvan, açılan ürünler; yem dolabı. Saf veri ve hesap.
+export const UNVAN = ['Acemi', 'Miço', 'Çırak', 'Tayfa', 'Oltacı', 'Kıyı balıkçısı', 'Balıkçı', 'Usta balıkçı', 'Reis yardımcısı', 'Reis', 'Mera kurdu', 'Koca reis', 'Ege kurdu', 'Derya reisi', 'Deniz efsanesi'];
+export const EN_SEVIYE = 30;
+// seviyeye gereken toplam ustalık: 2 → 60, 3 → 190, 5 → 610, 10 → 2300
+export const esik = (s) => (s <= 1 ? 0 : Math.round(60 * (s - 1) ** 1.66 / 10) * 10);
+export function seviye(x) { let s = 1; while (s < EN_SEVIYE && x >= esik(s + 1)) s++; return s; }
+export const unvan = (s) => UNVAN[Math.min(UNVAN.length - 1, Math.floor((s - 1) * 0.75))];
+export const doluluk = (x) => { const s = seviye(x); return s >= EN_SEVIYE ? 1 : (x - esik(s)) / (esik(s + 1) - esik(s)); };
+export const odul = (s) => 100 + s * 50; // seviye atlayınca kaptanın verdiği harçlık
+
+// Yemci: bir pakette kaç adet, kaç TL · dayanım: harami ve balık karşısında iğnede kalışı (1 orta)
+export const YEM_PAKET = {
+  hamur: { adet: 20, tl: 20, dayan: 0.6, not: 'Ucuz. Kefal, kupes, sarpa sever; iğnede çabuk dağılır.' },
+  midye: { adet: 12, tl: 45, dayan: 0.7, not: 'Çupra ve sargozun sevdiği. Yumuşaktır, iple sarılır.' },
+  karides: { adet: 12, tl: 70, dayan: 0.9, not: 'Her balığa gider. Haramiler de sever.' },
+  sardalya: { adet: 10, tl: 60, dayan: 0.8, not: 'Yağlıdır, kokusu uzağa gider. Yırtıcı balığa.' },
+  kurt: { adet: 10, tl: 95, dayan: 1, not: 'Mırmır, karagöz, lidaki. Suda kıpırdar.' },
+  sulunez: { adet: 8, tl: 90, dayan: 1.2, not: 'Çupranın gözdesi, sert ve temiz yem.' },
+  yengec: { adet: 6, tl: 75, dayan: 2.4, not: 'Ufak balık yiyemez, iri çupra kırar. Uzun durur.' },
+  kalamar: { adet: 8, tl: 85, dayan: 2, not: 'Serttir, iğneden kolay çıkmaz. Derin su ve iri balık.' },
+  mamun: { adet: 10, tl: 130, dayan: 0.9, not: 'Canlıdır. Levrek, karagöz, çupra dayanamaz.' },
+  tuy: { adet: 2, tl: 60, sahte: 1, not: 'Çapari takımı. Sürüye denk gelince üçer beşer.' },
+  silikon: { adet: 4, tl: 110, sahte: 1, not: 'Hafif silikon: levrek, iskorpit, istavrit.' },
+  kasik: { adet: 1, tl: 140, sahte: 1, not: 'Parlar, döner. Lüfer, palamut, levrek.' },
+  jig: { adet: 1, tl: 190, sahte: 1, not: 'Metal balık. Derinde akya, avcı, sinarit.' },
+  rapala: { adet: 1, tl: 260, sahte: 1, not: 'Sahte balık. Levrek ve lüferin peşine düştüğü.' },
+};
+export const YEM_BASLA = { karides: 12, hamur: 20 };
+export const YEM_EN_COK = 200;
+// mağazada seviye ister: az bulunan, güçlü ürünler
+export const KILIT = { 'kamis.jig': 4, 'kamis.sam30': 5, 'kamis.dipkarbon': 5, 'kamis.agir': 5, 'kamis.diputun': 6, 'kamis.spinust': 7, 'kamis.lrfust': 7, 'kamis.jigyavas': 8, 'makine.buyuk': 3, 'makine.m8000': 6, 'makine.m10000': 8, 'misina.kalin': 3, 'misina.jig': 5, 'takim.atcek': 3, 'kostek.kalin60': 4, 'kostek.kalin80': 6 };
+export const kilit = (tablo, id) => KILIT[tablo + '.' + id] ?? 1;

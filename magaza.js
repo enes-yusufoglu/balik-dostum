@@ -1,8 +1,8 @@
 // Deniz mağazasının rafı: kamış, makine ve ipin küçük resmi ile sade künyesi
-import { KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR } from './turler.js';
+import { KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, TAKIMLAR, YEMLER } from './turler.js';
 import { MAGAZA } from './para.js';
 
-export const RAF = { kamis: ['Kamış', 'olta', KAMISLAR], makine: ['Makine', 'makara', MAKINELER], misina: ['İp', 'tel', MISINALAR] };
+export const RAF = { kamis: ['Kamış', 'olta', KAMISLAR], makine: ['Makine', 'makara', MAKINELER], misina: ['İp', 'tel', MISINALAR], kostek: ['Köstek', 'igne', KOSTEKLER], takim: ['Takım', 'kursun', TAKIMLAR] };
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const virgul = (n) => String(n).replace('.', ',');
 // ucuzdan pahalıya; herkeste olan (0 TL) en başta
@@ -11,11 +11,13 @@ export const parcaAdi = (tablo, id) => RAF[tablo][2][id].ad.replace(/^(İp|Misin
 // kısa künye: [[ad, oran 0-1, yazı]]
 export function kunye(tablo, id) {
   const p = RAF[tablo][2][id];
+  if (tablo === 'takim') return [['Yem', p.yem.length / 11, p.yem.length > 2 ? 'doğal' : p.yem.map((y) => YEMLER[y].replace(/ \(.*/, '')).join(', ')]];
+  if (tablo === 'kostek') return [['Çeker', p.kg / 36, `${virgul(p.kg)} kg`], ['Görünmez', 1 - p.urkme, '']];
   if (tablo === 'kamis') return [['Güç', p.guc / 1.9, `~${Math.round(5.9 * p.guc ** 2)} kg`], ['Hassas', (p.hassas - 0.4) / 1.1, ''], ['Atış', p.atis / 1.45, '']];
   if (tablo === 'makine') return [['Fren', p.drag / 2.1, `~${Math.round(7 * p.drag ** 1.8)} kg`], ['Sarma', p.hiz / 1.38, ''], ['Hafiflik', 1.45 - p.boy, '']];
   return [['Çeker', p.kg / 30, `${virgul(p.kg)} kg`], ['Hassas', p.hassas / 1.32, ''], ['İncelik', 1 - p.mm / 0.55, `${virgul(p.mm.toFixed(2))} mm`]];
 }
-export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'kamis' ? KAMIS_TUR[p.tur].ad : tablo === 'makine' ? 'Olta makinesi' : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };
+export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'takim' ? 'Olta takımı' : tablo === 'kostek' ? 'Köstek' : tablo === 'kamis' ? KAMIS_TUR[p.tur].ad : tablo === 'makine' ? 'Olta makinesi' : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };
 
 function kamisCiz(c, k, w, h) {
   const boy = (0.62 + (k.boy - 1.6) * 0.24) * w, x0 = (w - boy) / 2, y0 = h * 0.8, x1 = x0 + boy, y1 = h * 0.24, kal = Math.max(3, k.dipMm * 0.42);
@@ -46,7 +48,27 @@ function ipCiz(c, m, w, h) {
   for (let i = 0, a = x - W + 5; a < x + W - 5; a += adim, i++) { c.strokeStyle = hex(renk[Math.floor((a - x + W) / (2 * W) * renk.length) % renk.length]); c.lineWidth = adim * 0.82; c.beginPath(); c.moveTo(a, y - H); c.lineTo(a + 2, y + H); c.stroke(); }
   c.globalAlpha = 1; const g = c.createLinearGradient(0, y - H, 0, y + H); g.addColorStop(0, '#0007'); g.addColorStop(0.35, '#fff3'); g.addColorStop(1, '#0009'); c.fillStyle = g; c.fillRect(x - W + 4, y - H, 2 * W - 8, 2 * H);
 }
+// köstek: karton makara üstünde sarılı ince tel · takım: kurşun, fırdöndü ve iğnelerin dizilişi
+function kostekCiz(c, k, w, h) {
+  const x = w / 2, y = h / 2; c.fillStyle = '#e9e2cc'; c.beginPath(); c.roundRect(x - 48, y - 36, 96, 72, 10); c.fill(); c.fillStyle = '#1f6fa8'; c.fillRect(x - 48, y + 16, 96, 12);
+  c.strokeStyle = '#7fb8c9'; c.lineWidth = 0.8 + k.kg * 0.06; for (let i = 0; i < 7; i++) { c.beginPath(); c.ellipse(x, y - 8, 34 - i * 1.6, 17 - i * 1.4, 0, 0, 7); c.stroke(); }
+  c.fillStyle = '#10222c'; c.font = 'bold 12px system-ui'; c.textAlign = 'center'; c.fillText(virgul(k.kg) + ' kg', x, y + 26.500);
+}
+const TAKIM_SEMA = { samandira: [['s', 60], ['k', 120], ['i', 210]], dip: [['f', 70], ['i', 150], ['k', 215]], daldirma: [['f', 60], ['i', 130], ['k', 205]], uclu: [['i', 70], ['i', 115], ['i', 160], ['k', 215]], yayli: [['y', 90], ['i', 150], ['i', 185], ['i', 220]], yaylitek: [['y', 110], ['i', 200]], surgulu: [['k', 90], ['f', 135], ['i', 215]], capari: [['t', 60], ['t', 100], ['t', 140], ['t', 180], ['k', 222]], spin: [['f', 80], ['r', 185]], atcek: [['f', 80], ['j', 185]] };
+function takimCiz(c, _, w, h, id) {
+  const y = h * 0.42; c.strokeStyle = '#cfe6ee'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14, y); c.lineTo(TAKIM_SEMA[id].at(-1)[1], y); c.stroke();
+  const igne = (x, y0) => { c.strokeStyle = '#e9eef0'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y0 + 20); c.arc(x - 7, y0 + 20, 7, 0, Math.PI * 0.95); c.stroke(); };
+  for (const [t, x] of TAKIM_SEMA[id]) {
+    if (t === 'i') { c.strokeStyle = '#9fd3e4'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 6, y + 14); c.stroke(); igne(x + 6, y + 14); }
+    else if (t === 't') { igne(x, y + 6); c.fillStyle = ['#f4f1e8', '#e8c33a', '#d2503a', '#8fd6ff'][(x / 40 | 0) % 4]; c.beginPath(); c.ellipse(x - 1, y + 17, 4, 11, 0.2, 0, 7); c.fill(); }
+    else if (t === 'k') { const g = c.createLinearGradient(x - 10, 0, x + 12, 0); g.addColorStop(0, '#c9d3d9'); g.addColorStop(1, '#5b666d'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, 14, 9, 0, 0, 7); c.fill(); }
+    else if (t === 'f') { c.fillStyle = '#d3a53c'; c.beginPath(); c.arc(x - 6, y, 4, 0, 7); c.arc(x + 6, y, 4, 0, 7); c.fill(); c.fillRect(x - 6, y - 2, 12, 4); }
+    else if (t === 's') { c.fillStyle = '#e8452f'; c.beginPath(); c.ellipse(x, y, 16, 11, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.fillRect(x - 3, y - 11, 6, 22); }
+    else if (t === 'y') { c.strokeStyle = '#c9d3d9'; c.lineWidth = 3; c.beginPath(); for (let a = 0; a < 26; a++) c.lineTo(x - 26 + a * 2, y + Math.sin(a * 1.5) * 13); c.stroke(); c.fillStyle = '#8a959c'; c.beginPath(); c.ellipse(x, y, 20, 6, 0, 0, 7); c.fill(); }
+    else { const g = c.createLinearGradient(0, y - 12, 0, y + 12); g.addColorStop(0, t === 'r' ? '#2a6f8f' : '#e9f2f6'); g.addColorStop(1, t === 'r' ? '#eef4f6' : '#6f828d'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, 34, t === 'r' ? 11 : 8, 0, 0, 7); c.fill(); c.fillStyle = '#10222c'; c.beginPath(); c.arc(x - 22, y - 2, 2.6, 0, 7); c.fill(); igne(x + 10, y + 8); igne(x + 32, y + 4); }
+  }
+}
 export function parcaTuval(tablo, id) {
   const t = Object.assign(document.createElement('canvas'), { width: 260, height: 110 }), c = t.getContext('2d');
-  ({ kamis: kamisCiz, makine: makineCiz, misina: ipCiz })[tablo](c, RAF[tablo][2][id], 260, 110); return t;
+  ({ kamis: kamisCiz, makine: makineCiz, misina: ipCiz, kostek: kostekCiz, takim: takimCiz })[tablo](c, RAF[tablo][2][id], 260, 110, id); return t;
 }

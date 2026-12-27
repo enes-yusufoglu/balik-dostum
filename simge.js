@@ -33,6 +33,8 @@ const YOL = {
   kisi: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-8 13-8 13 0M16 5a3.300 3.300 0 0 1 0 6.200M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>',
   dumen: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.800"/><path d="M12 2v8M12 14v8M2 12h8M14 12h8M5 5l5 5M14 14l5 5M19 5l-5 5M10 14l-5 5"/>',
   tekne: '<path d="M2 14h20l-3 6H5zM7 14V8h7v6M14 10h4v4M10 8V4"/>',
+  igne: '<circle cx="15" cy="4" r="1.800"/><path d="M15 6v9a5 5 0 0 1-10 0v-3l3 2.500"/>',
+  kursun: '<circle cx="12" cy="4" r="1.800"/><path d="M12 6c-5 6-6 9-5 12 1 4 9 4 10 0 1-3 0-6-5-12z"/>',
   carpi: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 export const cizim = (ad) => `<svg class="cizim" viewBox="0 0 24 24" aria-hidden="true">${YOL[ad]}</svg>`;

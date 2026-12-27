@@ -25,6 +25,7 @@ import { yolDisi, UZAK, iskelePozu } from './iskele.js';
 import { seferKur, KARA_YER } from './sefer.js';
 import { halKur } from './hal.js';
 import { para, ciftlikMi, tamAd, CESITLER, kiloFiyati, tl, ENAZ_CM, yemAvuc } from './para.js';
+import { YEM_PAKET, unvan, odul } from './ilerleme.js';
 import { takimOner, hedefKilo, rahatKilo } from './oneri.js';
 import { don, dunyaya } from './yon.js';
 import { grafik, SEVIYELER, EN_COK, COZUNURLUK } from './grafik.js';
@@ -80,7 +81,7 @@ sahne.add(nisan);
 
 // ---------- takım seçimi ----------
 const oku = (anahtar) => { try { return JSON.parse(localStorage.getItem(anahtar)) ?? {}; } catch { return {}; } };
-const VARSAYILAN_TAKIM = { mera: 'kazikli', takim: 'dip', yem: 'karides', derinlik: 6, kursun: 40, kostek: 'orta', kamis: 'sparrow', makine: 'ares', misina: 'winx' };
+const VARSAYILAN_TAKIM = { mera: 'kazikli', takim: 'dip', yem: 'karides', derinlik: 6, kursun: 40, kostek: 'ince', kamis: 'eski', makine: 'eski', misina: 'mono20' };
 const secim = { ...VARSAYILAN_TAKIM, ...oku('balik-takim') };
 for (const [k, tablo] of [['mera', MERALAR], ['takim', TAKIMLAR], ['yem', YEMLER], ['kostek', KOSTEKLER], ['kamis', KAMISLAR], ['makine', MAKINELER], ['misina', MISINALAR]]) if (!(k in tablo) && !(secim[k] in tablo)) secim[k] = VARSAYILAN_TAKIM[k];
 if (!TAKIMLAR[secim.takim].yem.includes(secim.yem)) secim.yem = TAKIMLAR[secim.takim].yem[0];
@@ -103,10 +104,21 @@ const dikeyAt = () => secim.takim === 'daldirma' || secim.takim === 'capari';
 const dipli = () => ['dip', 'daldirma', 'uclu', 'yayli', 'yaylitek', 'surgulu', 'capari'].includes(secim.takim);
 const kanca = () => ({ uclu: 3, yayli: 3, capari: 3 })[secim.takim] ?? 1;
 let yemKalan = 1; // 1: taze, 0: haramiler ya da balık bitirdi
-const yemHazir = () => sahte() || yemli;
+const yemHazir = () => (sahte() ? para.yem(secim.yem) > 0 : yemli);
 const yemGitti = () => { if (!sahte()) { yemli = false; yemKalan = 0; } };
-const yemEksil = (miktar) => { if (!sahte() && (yemKalan -= miktar) <= 0.05) yemGitti(); };
-const yemTak = () => { elVer(false); yemli = true; yemKalan = 1; S.secim(); titret([0.25, 0.5, 0.08], [0, 0.6, 0.03, 0.18]); bildir(`${YEMLER[secim.yem]} iğnede. At ya da bırak.`, 2.5); };
+const yemEksil = (miktar) => { if (!sahte() && (yemKalan -= miktar / (YEM_PAKET[secim.yem]?.dayan ?? 1)) <= 0.05) yemGitti(); };
+const yemAdi = (k = secim.yem) => YEMLER[k].replace(/ \(.*/, '');
+// dolapta hiç doğal yem kalmadıysa kaptan kendi yeminden verir: denizde kimse eli boş kalmaz
+function yemTak() {
+  if (sahte()) { if (!yemHazir()) bildir(`${yemAdi()} kalmadı. İskelede Yemci'de var; takım sekmesinden başka takıma geçebilirsin.`, 4); return; }
+  if (!para.yem(secim.yem)) {
+    const l = TAKIMLAR[secim.takim].yem.filter((k) => para.yem(k) > 0);
+    if (l.length) secim.yem = l.sort((a, b) => para.yem(b) - para.yem(a))[0]; // o yem bitti: dolaptakine geçer
+    else { para.yemEkle('karides', 4); secim.yem = 'karides'; kaptanDe2('fakir', 1, { ara: 2 }); bildir('Yemin bitmiş. Kaptan kendi kovasından 4 karides verdi.', 4.5); }
+    secimSakla();
+  }
+  para.yemKullan(secim.yem, Math.min(kanca(), para.yem(secim.yem))); elVer(false); yemli = true; yemKalan = 1; S.secim(); titret([0.25, 0.5, 0.08], [0, 0.6, 0.03, 0.18]); bildir(`${yemAdi()} iğnede, dolapta ${para.yem(secim.yem)} kaldı.`, 2.5);
+}
 function yemBak() { // yukarı çekince iğnede ne kaldığı görünür
   if (!sahte()) bildir(!yemli ? 'Yem gitmiş! Haramiler götürmüş olabilir. Yeni yem tak.' : yemKalan < 0.97 ? 'Yem didiklenmiş. İstersen yem masasından tazele.' : 'Yem yerinde duruyor.', 3.5);
 }
@@ -185,9 +197,10 @@ const benimSira = (ad, tablo) => (y) => { const l = benim(ad, tablo); if (l.leng
 function takTak(t, id) { if (o.hal !== 'hazir') return false; secim[t] = id; secimSakla(); oda.yay(); return true; }
 function takimDenetle() {
   if (!$('oda').hidden || !kayit.id || o.hal !== 'hazir') return;
-  para.takimHak(secim); let d = false;
-  for (const t of ['kamis', 'makine', 'misina']) if (!para.sahip(t, secim[t])) { secim[t] = VARSAYILAN_TAKIM[t]; d = true; }
-  if (d) { secimSakla(); oda.yay(); }
+  let d = false;
+  for (const t of ['kamis', 'makine', 'misina', 'kostek', 'takim']) if (!para.sahip(t, secim[t])) { secim[t] = VARSAYILAN_TAKIM[t]; d = true; }
+  if (d) { if (!TAKIMLAR[secim.takim].yem.includes(secim.yem)) secim.yem = 'karides'; secimSakla(); oda.yay(); }
+  if (para.eskidenMi()) bildir('Yeni dönem: herkes en baştan başlıyor. Av kaydın duruyor; takım, yem ve para sıfırlandı. Tut, sat, takımını büyüt.', 9);
 }
 function denizeBirak(l) {
   const yon = Math.sign(konum.x || 1), k = karada(konum.x, konum.z), x = k ? konum.x : yon * 3, z = k ? 15.7 : konum.z;
@@ -205,20 +218,20 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Mera', () => MERALAR[bakilan].ad, (y) => { bakilan = dondur(Object.keys(MERALAR), bakilan, y); }, null, false, 'pusula'],
   ['Bu meraya git', () => (!sefer.bagli ? 'Mera iskelede seçilir' : oda.acik && oda.kisiler.length > 1 ? 'Bütün tekne oraya açılır' : 'Tekne oraya açılır'), () => { if (!sefer.bagli) return void bildir('Mera iskelede seçilir: önce dön.', 3); secim.mera = bakilan; meraKur(); bildir(`${mera().ad}: iyi avlar!`, 3); }, () => bakilan !== secim.mera, true, 'dumen'],
   ['Takım', () => TAKIMLAR[secim.takim].ad, (y) => {
-    sira('takim', TAKIMLAR)(y);
+    benimSira('takim', TAKIMLAR)(y);
     if (!TAKIMLAR[secim.takim].yem.includes(secim.yem)) secim.yem = TAKIMLAR[secim.takim].yem[0];
   }, null, false, 'canta'],
-  ['Yem', () => YEMLER[secim.yem], (y) => { secim.yem = dondur(TAKIMLAR[secim.takim].yem, secim.yem, y); }, null, false, () => secim.yem],
+  ['Yem', () => `${YEMLER[secim.yem]} · ${para.yem(secim.yem)} adet`, (y) => { secim.yem = dondur(TAKIMLAR[secim.takim].yem, secim.yem, y); }, null, false, () => secim.yem],
   ['Şamandıra boyu', () => secim.derinlik + ' m', (y) => { secim.derinlik = sinirla(secim.derinlik + y, 1, 40); }, () => secim.takim === 'samandira', false, 'samandira'],
   ['Kurşun', () => `${secim.kursun} g · ideal ~${idealKursun(dipDerin())} g`, (y) => { secim.kursun = dondur(KURSUNLAR, secim.kursun, y); }, kursunlu, false, 'kursun'],
   ['Hedef balık', () => `${kisaAd(secim.hedef)}${mera().balik[secim.hedef] ? '' : ' · bu merada yok'}`, (y) => { secim.hedef = dondur(Object.keys(TURLER), secim.hedef, y); }, null, false, 'balik'],
   ['Önerilen takımı kur', () => (oneriKurulu() ? 'Kurulu: takımın bu balığa hazır' : 'Kamış, makine, ip, köstek ve yem tek dokunuşta'), () => oneriKur(), null, true, 'canta'],
-  ['Mağaza', () => `Kamış, makine, ip al · ${tl(para.tl)}`, () => { menuAc(false); hal.ac('al'); }, null, true, 'canta'],
+  ['Mağaza', () => `Kamış, makine, ip, yem al · ${tl(para.tl)}`, () => { menuAc(false); hal.ac('al'); }, null, true, 'canta'],
   ['Kamış türü', () => KAMIS_TUR[kamis().tur].ad, (y) => { const l = benim('kamis', KAMISLAR), tr = [...new Set(l.map((k) => KAMISLAR[k].tur))]; if (tr.length < 2) return rafSoyle(); const t = dondur(tr, kamis().tur, y); secim.kamis = l.filter((k) => KAMISLAR[k].tur === t).at(-1); }, null, false, 'kaldir'],
   ['Kamış', () => kamis().ad, (y) => { const l = benim('kamis', KAMISLAR).filter((k) => KAMISLAR[k].tur === kamis().tur); if (l.length < 2) return rafSoyle(); secim.kamis = dondur(l, secim.kamis, y); }, null, false, 'kaldir'],
   ['Makine', () => makine().ad, benimSira('makine', MAKINELER), null, false, 'makara'],
   ['İp / misina', () => misina().ad, benimSira('misina', MISINALAR), null, false, 'tel'],
-  ['Köstek', () => kostek().ad, sira('kostek', KOSTEKLER), null, false, 'igne'],
+  ['Köstek', () => kostek().ad, benimSira('kostek', KOSTEKLER), null, false, 'igne'],
   ['Rüzgâr', () => RUZGAR[ayar.ruzgar ?? 1], (y) => { ayar.ruzgar = sinirla((ayar.ruzgar ?? 1) + y, 0, RUZGAR.length - 1); ruzgarSayac = 0; }, null, false, 'bayrak'],
   ['Akıntı', () => AKINTI[ayar.akinti ?? 0], (y) => { ayar.akinti = sinirla((ayar.akinti ?? 0) + y, 0, AKINTI.length - 1); }, null, false, 'capa'],
   ['Zorluk', () => ZORLUK[ayar.zorluk], (y) => { ayar.zorluk = sinirla(ayar.zorluk + y, 0, 2); }, null, false, 'kupa'],
@@ -228,7 +241,7 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['İskeleye dön', () => (oda.acik && oda.kisiler.length > 1 ? 'Teknede oylanır' : 'Kaptan götürür, kova dolar'), () => { menuAc(false); sefer.don(); }, () => sefer && !sefer.bagli, true, 'capa'],
   ['Harita', () => 'İşaretle, kaptan götürsün', () => { menuAc(false); haritaAc(); }, null, true, 'capa'],
   ['Kaptanla konuş', () => 'Sor, söyle, muhabbet et', () => { menuAc(false); kaptanlaKonus(); }, null, true, 'dumen'],
-  ['Envanter', () => `${para.liste.length} balık · ${para.tl.toLocaleString('tr-TR')} TL`, () => { menuAc(false); hal.ac(); }, null, true, 'balik'],
+  ['Çantam', () => `${para.liste.length} balık · ${para.tl.toLocaleString('tr-TR')} TL`, () => { menuAc(false); hal.ac(); }, null, true, 'balik'],
   ['Sohbet', () => (oda.acik ? 'Teknedekiler, durumun, yazışma' : 'Önce tekneye bin'), () => { if (!oda.acik) return; menuAc(false); oda.sohbet.ac(true); }, null, true, 'simit'],
   ['Oda', () => 'Birlikte oyna', () => { menuAc(false); [...$('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click(); }, null, true, 'dumen'],
   ['Ayarlar', () => 'Görüntü, ses, kol', () => ayarlarAc(true), null, true, 'disli'],
@@ -252,9 +265,10 @@ function meraHtml() {
 const kisaAd = (id) => TURLER[id].ad.replace(/ \(.*/, ''), kgAd = (k) => (k < 1 ? Math.round(k * 20) * 50 + ' g' : k.toFixed(k < 5 ? 1 : 0).replace('.', ',') + ' kg');
 const PARCA = [['takim', 'Takım', TAKIMLAR], ['yem', 'Yem', null], ['kamis', 'Kamış', KAMISLAR], ['makine', 'Makine', MAKINELER], ['misina', 'İp', MISINALAR], ['kostek', 'Köstek', KOSTEKLER]];
 const parcaAd = (k, tablo, v) => (tablo ? tablo[v].ad : YEMLER[v]).replace(/^(İp|Misina) · /, '').replace(/ \(senin\)/, '');
-const oneriKurulu = () => { const r = takimOner(secim.hedef, para.sahip); return PARCA.every(([k]) => secim[k] === r[k]); };
+const oneriKurulu = () => { const r = takimOner(secim.hedef, para.sahip, yemVarMi); return PARCA.every(([k]) => secim[k] === r[k]); };
+const yemVarMi = (k) => para.yem(k) > 0;
 function oneriKur() {
-  const r = takimOner(secim.hedef, para.sahip), d = TURLER[secim.hedef].derin * dipDerin();
+  const r = takimOner(secim.hedef, para.sahip, yemVarMi), d = TURLER[secim.hedef].derin * dipDerin();
   for (const [k] of PARCA) secim[k] = r[k];
   if (secim.takim === 'samandira') secim.derinlik = sinirla(Math.round(d), 1, 40);
   if (kursunlu()) secim.kursun = KURSUNLAR.find((k) => k >= Math.max(gerekenKursun(dipDerin()) * 0.95, kamis().agirlik[0])) ?? KURSUNLAR.at(-1);
@@ -264,7 +278,7 @@ function oneriKur() {
 function oneriHtml() {
   const id = secim.hedef, r = takimOner(id), [az, cok] = TURLER[id].kg, rahat = rahatKilo(id, kamis(), makine(), misina(), kostek()), yer = Object.values(MERALAR).filter((m) => m.balik[id]).map((m) => m.ad.split(' ·')[0]);
   return `<div class="kamisKart oneri"><img src="${turResmi(id)}" alt=""><div><p class="etk"><span>${kgAd(az)} – ${kgAd(cok)}</span><span class="${rahat >= r.kilo ? 'd1' : 'd2'}">${rahat >= cok ? 'Takımın en irisini bile taşır' : rahat <= az ? 'Takımın bu balığa zayıf' : `Takımın ~${kgAd(rahat)} olanını rahat taşır`}</span></p>
-    <ul>${PARCA.map(([k, ad, tablo]) => `<li class="${secim[k] === r[k] ? 'tam' : ''}"><em>${ad}</em>${parcaAd(k, tablo, r[k])}${para.sahip(k, r[k]) ? '' : ` <span class="fy">${tl(para.takimFiyat(k, r[k]))}</span>`}</li>`).join('')}</ul>
+    <ul>${PARCA.map(([k, ad, tablo]) => `<li class="${secim[k] === r[k] ? 'tam' : ''}"><em>${ad}</em>${parcaAd(k, tablo, r[k])}${k === 'yem' ? (yemVarMi(r.yem) ? ` <small>${para.yem(r.yem)} adet</small>` : ` <span class="fy">${tl(YEM_PAKET[r.yem].tl)}</span>`) : para.sahip(k, r[k]) ? '' : ` <span class="fy">${tl(para.takimFiyat(k, r[k]))}</span>`}</li>`).join('')}</ul>
     <small>Bulunduğu yer: ${yer.join(', ')}. Bu takım ~${kgAd(r.kilo)} balığa göre seçildi.${PARCA.every(([k]) => para.sahip(k, r[k])) ? '' : ' Fiyatı yazanlar mağazada; düğme şimdilik elindekilerin en uygununu kurar.'}</small></div></div>`;
 }
 // Donanım sayfasındaki kamış künyesi
@@ -772,7 +786,7 @@ function kalamaDegis(y) {
 }
 function yeniBekleme(ek = {}) { const dipTakimi = dipli(); gec('bekle', { P: null, ilgi: 0, sabir: rastgele(3, 7), balik: null, hatBoy: null, dalis: 0, gerilim: 0, derin: secim.takim === 'samandira' ? 0.5 : 0.1, bos: 0, sicratma: 0, uyarildi: false, dizi: null, egimOnce: null, birakBekle: dikeyAt(), harami: null, haramiTik: 0, acik: dipTakimi, L: null, yandan: false, ip: 0.1, bosluk: dipTakimi ? 0.01 : 0.03, dipte: false, takili: false, asil: 0, tik: 0, suruk: 0, dipSes: 0, egimOnce: null, ...ek }); }
 let kacMesaj = '';
-function kacti(mesaj) { kacMesaj = mesaj; yemGitti(); if (o.balik) balik.korkut(o.balik, rastgele(120, 240)); birak(); gec('hazir', { gerilim: 0, tepe: 0, dolum: 0, acik: false, donSon: o.hal === 'kaldir' ? bakis.yaw : null }); bildir(mesaj, 4.5); }
+function kacti(mesaj) { kacMesaj = mesaj; if (sahte() && /kop|kes|dolan|bitti/i.test(mesaj) && para.yemKullan(secim.yem)) mesaj += ` ${yemAdi()} denizde kaldı.`; yemGitti(); if (o.balik) balik.korkut(o.balik, rastgele(120, 240)); birak(); gec('hazir', { gerilim: 0, tepe: 0, dolum: 0, acik: false, donSon: o.hal === 'kaldir' ? bakis.yaw : null }); bildir(mesaj, 4.5); }
 
 // balığın yeme ilgisi: tür iştahı × derinlik uyumu × takımdan çekinmemesi
 function istah(b) {
@@ -1203,6 +1217,7 @@ function yakala() {
   }
   const y = kayit.ekle(b.id, kilolar, { mera: secim.mera, yem: secim.yem, zorluk: ayar.zorluk });
   { const [X, Z] = dunyaya(balik.tekne, b.x, b.z), c = ciftlikMi(b.id, mera(), X, Z); o.kasa = para.ekle(b.id, c, b.kilo); for (const k of kilolar.slice(1)) para.ekle(b.id, c, k); if (!o.kasa) bildir('Kasan doldu, bu balık satılamaz.', 4); }
+  { const s = para.ogren(y.puan); if (s) setTimeout(() => { S.para(); bildir(`Seviye ${s}: ${unvan(s)}! Kaptan ${tl(odul(s))} harçlık verdi. Mağazada yeni ürünler olabilir.`, 6); kaptanDe2('seviye', 2, { ara: 1, gec: 2 }); }, 3500); }
   o.ilkKez = y.ilkKez; o.yeniRekor = y.yeniRekor; o.puan = y.puan;
   b.mesgul = 'elde'; bakHedef = -0.72;
   gec('guverte', { gerilim: 0, cirp: 0.3, zip: -1 });
@@ -1456,7 +1471,7 @@ function guncelle(dt, g) {
       if (dumen) { o.donSon = null; if (g.onay && sefer.yanasir) sefer.yanas(); break; }
       if (sefer.bagli && karada(konum.x, konum.z)) { // rıhtım: tezgâh, buz, dükkânlar
         o.dolum = 0; o.tepe = 0; const y = hal.yakin();
-        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat' || y === 'al') hal.ac(y); else if (y === 'magaza') hal.ac('al'); else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } else bildir('Yemci kapalı, yakında açılıyor.', 2.5); }
+        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat' || y === 'al') hal.ac(y); else if (y === 'magaza' || y === 'yemci') { hal.ac('al'); kaptanDe2(y, 1, { ara: 25, olas: 0.6 }); } else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } }
         break;
       }
       govdeDon(o.denizYaw, dt); // balıktan sonra yüzümüz yine denize döner
@@ -1880,7 +1895,7 @@ function hud(dt) {
   if (o.hal === 'hazir' && !seciciAcik && !yemleme.nisan) { // iskele ve yol
     const x = dokunda() ? '' : kl ? 'Enter: ' : '✕: ', kr = sefer.bagli && karada(konum.x, konum.z), y = hal.yakin();
     if (dumen) { if (sefer.yanasir) { baslik = 'İskeleye geldik'; alt = x + 'yanaş'; } else if (sefer.bagli) alt = sefer.kalkiyor ? 'Kalkıyoruz' : 'Gaz ver: kalk'; }
-    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'al' ? 'Buz al' : y === 'magaza' ? 'Deniz mağazası' : y === 'kedi' ? 'Kedi ve köpek' : y ? 'Kapalı' : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'al' || y === 'magaza' ? x + 'aç' : y ? 'Yakında' : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
+    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'al' ? 'Buz al' : y === 'magaza' ? 'Deniz mağazası' : y === 'kedi' ? 'Kedi ve köpek' : y === 'yemci' ? 'Yemci' : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'al' || y === 'magaza' || y === 'yemci' ? x + 'aç' : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
     else if (sefer.bagli) { baslik = sefer.kalkiyor ? 'Kalkıyoruz' : 'Tekne bağlı'; alt = sefer.kalkiyor ? '' : x + 'denize açıl'; }
     else if (sefer.donuyor) { baslik = 'İskeleye dönüyoruz'; alt = Math.round(sefer.uzak) + ' m'; }
     else if (sefer.rota) { const h = sefer.hedef ?? [0, 0]; baslik = sefer.hedef ? 'Kaptan götürüyor' : 'Meraya gidiyoruz'; alt = Math.round(Math.hypot(balik.tekne.x - h[0], balik.tekne.z - h[1])) + ' m'; }
@@ -1898,13 +1913,13 @@ function hud(dt) {
   const kursunYazi = kursunlu() ? `${secim.kursun} g (ideal ~${idealKursun(dipDerin(o.hal === 'bekle' ? yem.x : 0, o.hal === 'bekle' ? yem.z : 0))}) · ` : '';
   $('yemPanel').hidden = !seciciAcik || menuAcik;
   if (!$('yemPanel').hidden) {
-    const h = TAKIMLAR[secim.takim].yem.map((k) => `<div class="yemKart${k === secim.yem ? ' secili' : ''}" data-yem="${k}">${simge(k)}${YEMLER[k].replace(/ \(.*/, '')}</div>`).join('');
+    const h = TAKIMLAR[secim.takim].yem.map((k) => `<div class="yemKart${k === secim.yem ? ' secili' : ''}" data-yem="${k}"${para.yem(k) ? '' : ' style="opacity:.45"'}>${simge(k)}${yemAdi(k)}<b> ${para.yem(k)}</b></div>`).join('');
     if (h !== yemHtml) { $('yemListe').innerHTML = yemHtml = h; $('yemListe').querySelector('.secili')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     const sevenler = Object.keys(mera().balik).filter((k) => TURLER[k].yem[secim.yem] >= 0.5).map((k) => TURLER[k].ad).join(', ');
     $('yemBoy').hidden = sahte(); yazdir('yemBoy', YEM_BOY[secim.yemBoy] + (dokunda() ? '' : kl ? ' (R V)' : ' (↑↓)'));
     yazdir('yemNot', (sevenler ? 'Seveni: ' + sevenler : 'Bu merada seveni az') + (dokunda() ? '' : ` · ←→ seç, ${kl ? 'Enter' : '✕'} tak`));
   }
-  const igneYem = !['hazir', 'guverte', 'tuttun'].includes(o.hal) ? YEMLER[secim.yem] : yemHazir() ? YEMLER[secim.yem] + (!sahte() && yemKalan < 0.97 ? ' (didik)' : '') : 'İğne boş';
+  const igneYem = !['hazir', 'guverte', 'tuttun'].includes(o.hal) ? yemAdi() : yemHazir() ? `${yemAdi()} · ${para.yem(secim.yem)}` + (!sahte() && yemKalan < 0.97 ? ' (didik)' : '') : 'İğne boş';
   {
     const ideal = kursunlu() ? idealKursun(dipDerin(o.hal === 'bekle' ? yem.x : 0, o.hal === 'bekle' ? yem.z : 0)) : 0, oran = secim.kursun / (ideal || 1), ak = akintiAdi(), n = ['durgun', 'hafif akıntı', 'orta akıntı', 'sert akıntı'].indexOf(ak);
     yazHtml('takim', `<div class="mr">${simge('pusula')}<div><b>${mera().ad.split(' ·')[0]}</b>${yer ? `<small>${yer}</small>` : ''}</div><span class="dr">${cizim('yukari')}${Math.round(dipDerin())} m<small>${DIP_AD[nokta()?.dip ?? 'kum']}</small></span></div><div class="tk1">${simge('canta')}<span>${TAKIMLAR[secim.takim].ad}</span></div><div class="tk1${igneYem === 'İğne boş' ? ' bos' : ''}">${simge(igneYem === 'İğne boş' ? 'igne' : secim.yem)}<span>${igneYem}</span></div><div class="alt2">${ideal ? `<span class="${oran > 0.75 && oran < 1.5 ? 'iyi' : 'az'}">${simge('kursun')}${secim.kursun} g<small>ideal ${ideal}</small></span>` : ''}<span class="ak a${n}">${cizim('dalga')}<i></i><i></i><i></i><small>${ak.replace(' akıntı', '')}</small></span></div>`);
@@ -2155,7 +2170,7 @@ sefer = seferKur({
   ayaga: () => { sandalye.kalk(); sandalye.birak(); },
   degisti: () => { if (sefer?.bagli) { yemleme.doldur(); if (['suzul', 'bekle', 'vurdu', 'ucus'].includes(o.hal)) oltaTopla(); if (dumen) { dumen = false; oda.dumenBirak(); } } else if (oda.acik && oda.yonetir) oda.olay(meraHaber()); if (menuAcik && menuTur === 'av') menuCiz(); },
 });
-hal = halKur({ takimAc: () => menuAc(true), esya: () => [
+hal = halKur({ kaptan: (...a) => kaptanDe2(...a), takimAc: () => menuAc(true), esya: () => [
   { k: 'kova', s: 'kova', ad: 'Yemleme kovası', deger: `${yemleme.hak} avuç`, not: 'İskelede bedava dolar', oran: yemleme.hak / 16 },
   { k: 'kamis', s: 'olta', ad: 'Kamış', deger: kamis().ad, not: 'Değiştirmek için seç', takim: true },
   { k: 'makine', s: 'olta', ad: 'Makine', deger: makine().ad, not: 'Değiştirmek için seç', takim: true },

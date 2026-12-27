@@ -32,6 +32,7 @@ export const KAMIS_TUR = {
 };
 export const AKSIYON = { hizli: 'Uçtan bükülür (hızlı)', orta: 'Yarıdan bükülür (orta)', yavas: 'Dibe kadar bükülür (yavaş)' };
 export const KAMISLAR = {
+  eski: { ad: 'Dededen kalma 1.80 m · cam elyaf', tur: 'dip', kalite: 1, aksiyon: 'yavas', boy: 1.8, agirlik: [20, 100], hassas: 0.62, guc: 0.66, atis: 0.75, blank: 0x7a5a34, sap: 0x3a2413, dipMm: 11, ucMm: 2.4, halka: 5, ilkMm: 24, uc: 0xe8dcc0, yazi: '', yaziRenk: '#e8dcc0' },
   sparrow: { ad: 'Ryuji Sparrow 1.70 m · 15-200 g (senin)', tur: 'dip', kalite: 2, aksiyon: 'orta', boy: 1.7, agirlik: [15, 200], hassas: 0.9, guc: 1.3, atis: 0.85, blank: 0xc4dc2c, sap: 0x151617, dipMm: 12, ucMm: 2.2, halka: 6, ilkMm: 30, yazi: 'SPARROW 170', yaziRenk: '#111111' },
   dipcam: { ad: 'Dip 2.10 m · 60-180 g · cam elyaf', tur: 'dip', kalite: 1, aksiyon: 'yavas', boy: 2.1, agirlik: [60, 180], hassas: 0.75, guc: 1.3, atis: 0.9, blank: 0x9c2f22, sap: 0x1a1a1c, dipMm: 14, ucMm: 2.8, halka: 6, ilkMm: 30, uc: 0xf2efe6, yazi: 'BOAT 210', yaziRenk: '#f2e3c0' },
   dip: { ad: 'Dip 2.10 m · 50-150 g · karışık karbon', tur: 'dip', kalite: 2, aksiyon: 'orta', boy: 2.1, agirlik: [50, 150], hassas: 1, guc: 1.2, atis: 1.05, blank: 0x5a1f22, sap: 0x1a1a1c, dipMm: 12.5, ucMm: 2.2, halka: 7, ilkMm: 28, uc: 0xff7a2a, yazi: 'BOTTOM 210', yaziRenk: '#f0c878' },
@@ -52,6 +53,7 @@ export const KAMISLAR = {
 // kamışın seçili takıma uyması: yanlış tür kamış hissi ve atışı biraz düşürür
 export const kamisUygun = (k, takim) => KAMIS_TUR[k.tur].takim.includes(takim);
 export const MAKINELER = {
+  eski: { ad: 'Eski 2000 · gıcırtılı', boy: 0.76, drag: 0.56, hiz: 0.76, hassas: 0.92 },
   kucuk: { ad: '2500 · hafif', boy: 0.82, drag: 0.75, hiz: 0.85, hassas: 1.05 },
   ares: { ad: 'Ryuji Ares X 4000 (senin)', boy: 1, drag: 1, hiz: 1, hassas: 1 },
   buyuk: { ad: '6000 · orta-büyük', boy: 1.16, drag: 1.35, hiz: 1.12, hassas: 0.96 },
@@ -65,6 +67,7 @@ export const MISINALAR = {
   winx: { ad: 'İp · Winx X8 örgü 0.18 · 7,5 kg (senin)', tip: 'ip', mm: 0.18, kg: 7.5, cap: 0.9, hassas: 1.25, renk: 0x3fb257, boy: 150, esnek: 1 },
   kalin: { ad: 'İp · örgü 0.25 · 17 kg', tip: 'ip', mm: 0.25, kg: 17, cap: 1, hassas: 1.15, renk: 0x5d6b34, boy: 200, esnek: 1 },
   jig: { ad: 'İp · 5 renkli jig örgüsü 0.40 · 30 kg', tip: 'ip', mm: 0.4, kg: 30, cap: 1.2, hassas: 1.05, renk: 0xe07b2a, renkler: [0xe07b2a, 0x3a7fd0, 0x46a850, 0xd8407a, 0xe2c93a], boy: 300, esnek: 1 },
+  mono20: { ad: 'Misina · şeffaf 0.20 · 3 kg', tip: 'misina', mm: 0.2, kg: 3, cap: 1.05, hassas: 0.72, renk: 0xeaf3f5, say: 0.5, boy: 120, esnek: 1.45 },
   mono25: { ad: 'Misina · şeffaf 0.25 · 5 kg', tip: 'misina', mm: 0.25, kg: 5, cap: 1.15, hassas: 0.75, renk: 0xeaf3f5, say: 0.5, boy: 150, esnek: 1.45 },
   mono: { ad: 'Misina · şeffaf 0.30 · 6,5 kg', tip: 'misina', mm: 0.3, kg: 6.5, cap: 1.3, hassas: 0.7, renk: 0xe8f2f4, say: 0.52, boy: 150, esnek: 1.45 },
   mono45: { ad: 'Misina · mavi 0.45 · 13 kg', tip: 'misina', mm: 0.45, kg: 13, cap: 1.6, hassas: 0.6, renk: 0x9cc8ee, say: 0.6, boy: 200, esnek: 1.45 },

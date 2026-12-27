@@ -138,7 +138,7 @@ export const kayit = {
     for (const [k, v] of Object.entries(g.defter ?? {})) defter[k] = Math.max(Number(defter[k]) || 0, Number(v) || 0);
     const gor = (Number(g.gor?.z) || 0) > (Number(e.gor?.z) || 0) ? g.gor : e.gor; // görünüş: en son değiştirilen
     // para defteri: en çok işlem görmüş olan (para.js okur)
-    const para = (Number(g.para?.n) || 0) > (Number(e.para?.n) || 0) ? g.para : e.para;
+    const sira = (p) => (Number(p?.d) || 0) * 1e10 + (Number(p?.n) || 0), para = sira(g.para) > sira(e.para) ? g.para : e.para;
     const eski = { ...g, ...e, ...(gor && { gor }), ...(para && { para }), defter, rekor: Math.max(Number(e.rekor) || 0, Number(g.rekor) || 0) };
     if (JSON.stringify(eski) !== JSON.stringify(e)) { hesapYaz(etkin, { eski }); degisti(); }
   },

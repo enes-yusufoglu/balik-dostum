@@ -1,10 +1,14 @@
 // Kasa, balığın sağlığı, hal fiyatı ve kişinin defteri. Para, puandan ve av kaydından ayrıdır: satmak kaydı silmez.
-import { TURLER, noktaBul, KAMISLAR, MAKINELER, MISINALAR } from './turler.js';
+import { TURLER, noktaBul, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, TAKIMLAR } from './turler.js';
+import { canliFiyat, fiyatGetir, fiyatDinle } from './halfiyat.js';
+import { seviye, odul, YEM_PAKET, YEM_BASLA, YEM_EN_COK, kilit } from './ilerleme.js';
 import { boyAdi } from './bilgi.js';
 import { oyunGunu } from './saat.js';
 import { kayit, BASLANGIC_AN } from './kayit.js';
 
-export const BASLANGIC = 500;
+export const BASLANGIC = 250;
+// Yeni dönem (Enes, 27 Ara 2026): para, takım, kasa ve yem herkeste sıfırdan. Av kaydı durur. Eski dönemin defteri okunmaz.
+const DONEM = 2, TABAN = 1e6; // işlem sayısı tabandan başlar: açık kalmış eski sekmenin defteri yenisini geçemez
 // Halin bizden ALIŞ fiyatı, TL/kg (İzmir balık hali, Aralık 2026 listesi; T: listede yok, benzerinden tahmin).
 // Aynı türün boyları ve kökeni ayrı satılır: çiftlik/deniz, lidaki/çupra, çinekop/sarıkanat/lüfer, kraça/istavrit…
 const FIYAT = {
@@ -43,7 +47,12 @@ export function saglikPayi(s) {
 }
 export const kucuk = (f) => kucukMu(f.t, boyCm(f.t, f.kg));
 // tür, köken, boy ve güne göre taze balığın kilosu
-export const kiloFiyati = (f, gun) => temel(f) * boyCarpani(f.t, f.kg) * gunlukOran(f.t, gun) * (kucuk(f) ? 0 : 1);
+// İzmir halinin bülteninde varsa o fiyat (oyun günü içinde az oynar), yoksa yukarıdaki sabit liste
+export function kiloFiyati(f, gun) {
+  if (kucuk(f)) return 0;
+  const [a, b] = TURLER[f.t].kg, c = canliFiyat(f.t, f.kg, boyCm(f.t, f.kg), f.c, Math.max(0, Math.min(1, (f.kg - a) / (b - a))) ** 0.6);
+  return c ? c * (1 + (gunlukOran(f.t, gun) - 1) * 0.5) : temel(f) * boyCarpani(f.t, f.kg) * gunlukOran(f.t, gun);
+}
 // bu balığa bugün verilen kilo fiyatı: tazelik de içinde
 export const alisKilo = (f, gun) => kiloFiyati(f, gun) * saglikPayi(f.s);
 export const deger = (f, gun) => (kucuk(f) ? 0 : Math.max(1, Math.round(alisKilo(f, gun) * f.kg)));
@@ -88,33 +97,36 @@ export const URUN = {
   buz: { ad: 'Torba buz', tl: 60, simge: 'buz', not: '8 oyun saati dayanır (80 dakika)' },
 };
 const BUZ_SAAT = 8, EN_COK = 250;
-// Deniz mağazası (TL). Listede olmayan parça herkeste vardır: Sparrow, Ares X, Winx ve köstekler
+// Deniz mağazası (TL). Listede olmayan parça herkeste vardır: dededen kalma kamış, eski makine, 0.20 misina, ince köstek, dip takımları
 export const MAGAZA = {
-  kamis: { dipcam: 900, sam27: 1100, spingiris: 1200, lrfgiris: 1300, dip: 1800, spin: 2900, lrf: 3400, jig: 4200, sam30: 4800, dipkarbon: 5200, agir: 5500, diputun: 6500, spinust: 7200, lrfust: 7800, jigyavas: 9500 },
-  makine: { kucuk: 1200, buyuk: 3200, m8000: 6800, m10000: 11500 },
-  misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, kalin: 650, jig: 1200 },
+  kamis: { dipcam: 700, sparrow: 1500, sam27: 1100, spingiris: 1200, lrfgiris: 1300, dip: 1800, spin: 2900, lrf: 3400, jig: 4200, sam30: 4800, dipkarbon: 5200, agir: 5500, diputun: 6500, spinust: 7200, lrfust: 7800, jigyavas: 9500 },
+  makine: { kucuk: 800, ares: 1700, buyuk: 3200, m8000: 6800, m10000: 11500 },
+  misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, winx: 480, kalin: 750, jig: 1200 },
+  kostek: { orta: 90, kalin: 160, kalin60: 280, kalin80: 420 },
+  takim: { uclu: 90, capari: 90, surgulu: 120, samandira: 130, yayli: 140, spin: 260, atcek: 320 },
 };
-const PARCALAR = { kamis: KAMISLAR, makine: MAKINELER, misina: MISINALAR }, parcaVar = (x) => { const [k, id] = String(x).split('.'); return MAGAZA[k]?.[id] > 0; };
+const PARCALAR = { kamis: KAMISLAR, makine: MAKINELER, misina: MISINALAR, kostek: KOSTEKLER, takim: TAKIMLAR }, parcaVar = (x) => { const [k, id] = String(x).split('.'); return MAGAZA[k]?.[id] > 0; };
 
-const bos = () => ({ n: 0, z: 0, tl: BASLANGIC, livar: 0, kutu: 0, buz: 0, satis: 0, takim: [], liste: [] });
+const bos = () => ({ n: TABAN, z: 0, tl: BASLANGIC, x: 0, yem: { ...YEM_BASLA }, livar: 0, kutu: 0, buz: 0, satis: 0, takim: [], liste: [] });
+const yemAc = (m) => { const y = {}; for (const p of String(m ?? '').split(',')) { const [k, n] = p.split(':'); if (YEM_PAKET[k] && +n > 0) y[k] = Math.min(YEM_EN_COK, Math.round(+n)); } return y; };
 let P = bos(), kisi, yurur = false, sayac = 0;
 const dinleyen = new Set(), haber = () => dinleyen.forEach((f) => f());
-const ANAHTAR = () => 'balik-para-' + kayit.id;
+const ANAHTAR = () => 'balik-para2-' + kayit.id;
 const sayi = (v, a, b) => (Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : a);
 
 // bulutta kişi kaydı en çok 5000 harf: her balık kısa bir satır (tür.köken.gram.binde sağlık.no)
-const paket = () => ({ n: P.n, z: P.z, tl: P.tl, l: P.livar, k: P.kutu, b: Math.round(P.buz * 100) / 100, s: P.satis, m: P.takim.join(','), f: P.liste.map((f) => [TUR_AD.indexOf(f.t).toString(36) + f.c, Math.round(f.kg * 1000).toString(36), Math.round(f.s * 10).toString(36), f.no].join('.')).join(';') });
+const paket = () => ({ d: DONEM, x: P.x, y: Object.entries(P.yem).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), n: P.n, z: P.z, tl: P.tl, l: P.livar, k: P.kutu, b: Math.round(P.buz * 100) / 100, s: P.satis, m: P.takim.join(','), f: P.liste.map((f) => [TUR_AD.indexOf(f.t).toString(36) + f.c, Math.round(f.kg * 1000).toString(36), Math.round(f.s * 10).toString(36), f.no].join('.')).join(';') });
 function ac(v) {
-  if (!v || typeof v !== 'object') return null;
+  if (!v || typeof v !== 'object' || v.d !== DONEM) return null;
   const liste = String(v.f ?? '').split(';').filter(Boolean).slice(0, EN_COK).map((y) => {
     const [a, g, s, no] = y.split('.'), t = TUR_AD[parseInt(a?.[0], 36)], kg = parseInt(g, 36) / 1000;
     return t && kg > 0 ? { t, c: a[1] === '1' ? 1 : 0, kg: Math.min(kg, TURLER[t].kg[1] * 1.3), s: sayi(parseInt(s, 36) / 10, 0, 100), no: String(no) } : null;
   }).filter(Boolean);
-  return { n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)), livar: v.l ? 1 : 0, kutu: v.k ? 1 : 0, buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter(parcaVar), liste };
+  return { x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)), livar: v.l ? 1 : 0, kutu: v.k ? 1 : 0, buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter(parcaVar), liste };
 }
 const yerel = () => { try { return ac(JSON.parse(localStorage.getItem(ANAHTAR()))); } catch { return null; } };
 // alınan takım ayrıca cihazda da durur: eski sürümle açılan sekme defteri yazarken onu bilmez, silinmesin
-const TAKIM_ANAHTAR = () => 'balik-takimim-' + kayit.id;
+const TAKIM_ANAHTAR = () => 'balik-takimim2-' + kayit.id;
 const takimYerel = () => { try { return (localStorage.getItem(TAKIM_ANAHTAR()) ?? '').split(',').filter(parcaVar); } catch { return []; } };
 function takimBirlestir(...l) {
   const t = [...new Set([...P.takim, ...takimYerel(), ...l.flat()])]; if (t.length === P.takim.length) return false;
@@ -130,7 +142,7 @@ function sakla(olay) {
 function yukle() {
   const ayni = kisi === kayit.id, adaylar = [ayni ? P : null, yerel(), ac(kayit.eski?.para)].filter(Boolean);
   // hesapsız oynarken kazanılan, ilk girilen yeni hesaba geçer
-  if (!ayni && kisi === null && kayit.id && P.n && !adaylar.some((a) => a.n)) { adaylar.push(P); try { localStorage.removeItem('balik-para-null'); } catch { /* önemli değil */ } }
+  if (!ayni && kisi === null && kayit.id && P.n > TABAN && !adaylar.some((a) => a.n > TABAN)) { adaylar.push(P); try { localStorage.removeItem('balik-para2-null'); } catch { /* önemli değil */ } }
   kisi = kayit.id;
   const en = adaylar.reduce((a, b) => (b.n > a.n || (b.n === a.n && b.z > a.z) ? b : a), bos());
   const takimlar = adaylar.map((a) => a.takim);
@@ -149,9 +161,21 @@ function eskiyiAt() {
 
 export const para = {
   get tl() { return P.tl; }, get liste() { return P.liste; }, get livar() { return P.livar; }, get kutu() { return P.kutu; },
-  get buz() { return P.buz; }, get satis() { return P.satis; },
+  get buz() { return P.buz; }, get satis() { return P.satis; }, get x() { return P.x; }, get seviye() { return seviye(P.x); },
+  // eski dönemden gelen oyuncu ilk kez açınca bir kez haber verilir
+  eskidenMi() { const a = 'balik-donem2-' + kayit.id; try { if (localStorage.getItem(a)) return false; localStorage.setItem(a, '1'); } catch { return false; } return kayit.hepsi().length > 0; },
+  // ustalık: iri ve zor balık çok öğretir. Atlanan seviyeyi döndürür (yoksa 0), harçlığı kasaya ekler
+  ogren(puan) { const o = seviye(P.x); P.x += Math.max(0, Math.round(puan)); const y = seviye(P.x); if (y > o) for (let s = o + 1; s <= y; s++) P.tl += odul(s); sakla(true); return y > o ? y : 0; },
+  // yem dolabı
+  yem: (k) => P.yem[k] ?? 0,
+  yemVar: () => Object.keys(P.yem).filter((k) => P.yem[k] > 0),
+  yemKullan(k, n = 1) { if (!(P.yem[k] > 0)) return false; P.yem[k] = Math.max(0, P.yem[k] - n); sakla(true); return true; },
+  yemEkle(k, n) { if (!YEM_PAKET[k]) return; P.yem[k] = Math.min(YEM_EN_COK, (P.yem[k] ?? 0) + n); sakla(true); },
+  yemAl(k) { const p = YEM_PAKET[k]; if (!p) return 'Yok'; if ((P.yem[k] ?? 0) + p.adet > YEM_EN_COK) return 'Yem dolabın dolu'; if (P.tl < p.tl) return `${tl(p.tl - P.tl)} daha gerek`; P.tl -= p.tl; para.yemEkle(k, p.adet); return ''; },
+  harca(n) { if (P.tl < n) return false; P.tl -= Math.round(n); sakla(true); return true; },
+  kazan(n) { P.tl += Math.round(n); sakla(true); },
   dinle(f) { dinleyen.add(f); },
-  baslat() { yukle(); kayit.dinle(yukle); addEventListener('pagehide', () => sakla()); addEventListener('storage', (e) => { if (e.key === ANAHTAR()) yukle(); }); },
+  baslat() { fiyatDinle(haber); setTimeout(fiyatGetir, 6000); setInterval(fiyatGetir, 1800e3); yukle(); kayit.dinle(yukle); addEventListener('pagehide', () => sakla()); addEventListener('storage', (e) => { if (e.key === ANAHTAR()) yukle(); }); },
   toplamKg: () => P.liste.reduce((t, f) => t + f.kg, 0),
   toplamTl: () => P.liste.reduce((t, f) => t + deger(f), 0),
   // balıklar sırayla en iyi yere konur; sığmayan bir sonrakine, en sonda güverteye
@@ -165,7 +189,7 @@ export const para = {
     yurur = yuruyor; const saat = saniye / 600;
     if (P.liste.length) { const y = para.yerler(); P.liste.forEach((f, i) => { f.s = Math.max(0, f.s - YER[y[i]].kayip * saat); }); }
     if (P.buz > 0 && P.kutu) P.buz = Math.max(0, P.buz - saat);
-    if ((sayac += saniye) > 15) { sayac = 0; if (P.n) sakla(); }
+    if ((sayac += saniye) > 15) { sayac = 0; if (P.n > TABAN) sakla(); }
   },
   ekle(t, c, kg) { c = c ? 1 : 0;
     if (P.liste.length >= EN_COK) return null;
@@ -182,19 +206,15 @@ export const para = {
   },
   // yem olan, bırakılan, kediye verilen: tek numara ya da liste; çıkanları döndürür
   cikar(nolar) { const l = [].concat(nolar), c = P.liste.filter((x) => l.includes(x.no)); if (c.length) { P.liste = P.liste.filter((x) => !c.includes(x)); sakla(true); } return c; },
-  // takım: tablo 'kamis' | 'makine' | 'misina'
+  // takım: tablo 'kamis' | 'makine' | 'misina' | 'kostek' | 'takim'
   sahip: (tablo, id) => !(MAGAZA[tablo]?.[id] > 0) || P.takim.includes(tablo + '.' + id),
   takimFiyat: (tablo, id) => MAGAZA[tablo]?.[id] ?? 0,
   takimAl(tablo, id) {
     const f = MAGAZA[tablo]?.[id]; if (!f || !PARCALAR[tablo][id]) return 'Yok';
     if (para.sahip(tablo, id)) return 'Sende var';
+    if (para.seviye < kilit(tablo, id)) return `Seviye ${kilit(tablo, id)} olunca açılır`;
     if (P.tl < f) return `${tl(f - P.tl)} daha gerek`;
     P.tl -= f; takimBirlestir([tablo + '.' + id]); sakla(true); return '';
-  },
-  // mağaza açılmadan önce seçili olan parçalar oynayanın elinde kalır (hesap başına bir kez)
-  takimHak(secim) {
-    const a = 'balik-takimhak-' + kayit.id; try { if (localStorage.getItem(a)) return; if (!P.n && !kayit.hepsi().length) return; localStorage.setItem(a, '1'); } catch { return; }
-    if (takimBirlestir(Object.keys(MAGAZA).map((k) => k + '.' + secim[k]).filter(parcaVar))) sakla(true);
   },
   al(urun) {
     const u = URUN[urun]; if (!u) return 'Yok';
