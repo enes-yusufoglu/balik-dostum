@@ -53,7 +53,7 @@ function enYakin(ogeler, el, dx, dy) {
     const q = n.getBoundingClientRect(), x = q.left + q.width / 2 - ox, y = q.top + q.height / 2 - oy;
     const ileri = x * dx + y * dy, yana = dy ? Math.max(0, q.left - ox, ox - q.right) : Math.max(0, q.top - oy, oy - q.bottom);
     if (ileri < 6 || (dx && yana)) continue;
-    const p = ileri + yana * 3;
+    const p = ileri + yana * (el.closest('#yayinPen') ? 0.5 : 3); // teypte önce bir alt sıra: şarkılar atlanmasın
     if (p < puan) { puan = p; en = n; }
   }
   return en;
@@ -83,7 +83,8 @@ function degistir(el, y) {
   el.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
-const SIFIR = { onay: false, yemle: false, menu: false, dumen: false, sifirla: false, ust: 0, yan: 0, tel: 0, r2: 0, l2: 0, yukari: 0, asagi: 0 };
+const SIFIR = { kalama: 0, kalTut: 0, kaldir: 0, // yön tuşu pencerede gezerken arkada kalama dönmez, misina sarılmaz
+  onay: false, yemle: false, menu: false, dumen: false, sifirla: false, ust: 0, yan: 0, tel: 0, r2: 0, l2: 0, yukari: 0, asagi: 0 };
 
 // g'yi okur; pencere açıksa oyuna hiçbir kol girdisi geçmez
 export function kolArayuz(g, dt, bagli) {

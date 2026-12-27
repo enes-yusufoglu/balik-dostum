@@ -175,14 +175,22 @@ const dinleyen = new Set(), haber = () => dinleyen.forEach((f) => f());
 const ANAHTAR = () => 'balik-para2-' + kayit.id;
 
 // bulutta kişi kaydı en çok 5000 harf: her balık kısa bir satır (tür.köken.gram.binde sağlık.no)
-const paket = () => ({ d: DONEM, x: P.x, y: Object.entries(P.yem).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), t: tzYaz(P.tz), v: Object.entries(P.kova).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), n: P.n, z: P.z, tl: P.tl, l: P.livar, k: P.kutu, b: Math.round(P.buz * 100) / 100, ...(P.su > 0 ? { w: Math.round(P.su * 100) / 100 } : {}), s: P.satis, ...(P.borc ? { r: P.borc } : {}), m: P.takim.join(','), a: yemekYaz(Y()), e: ekipYaz(E()), f: P.liste.map((f) => [TUR_AD.indexOf(f.t).toString(36) + f.c, Math.round(f.kg * 1000).toString(36), Math.round(f.s * 10).toString(36), f.no].join('.')).join(';') });
+// h: yazan sürümün bildiği tür sayısı. Eski sürüm tanımadığı türü atıp defteri onsuz yazar; o balıklar cihazdaki yedekten geri konur (h yoksa 34 tür biliyordu).
+const satir = (f) => [TUR_AD.indexOf(f.t).toString(36) + f.c, Math.round(f.kg * 1000).toString(36), Math.round(f.s * 10).toString(36), f.no].join('.');
+const ILK_TUR = 34, YENITUR_ANAHTAR = () => 'balik-yenitur-' + kayit.id, turNo = (y) => parseInt(y.split('.')[0].slice(0, -1), 36);
+const yeniTurler = () => { try { return (localStorage.getItem(YENITUR_ANAHTAR()) ?? '').split(';').filter(Boolean); } catch { return []; } };
+const paket = () => ({ d: DONEM, h: TUR_AD.length, x: P.x, y: Object.entries(P.yem).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), t: tzYaz(P.tz), v: Object.entries(P.kova).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), n: P.n, z: P.z, tl: P.tl, l: P.livar, k: P.kutu, b: Math.round(P.buz * 100) / 100, ...(P.su > 0 ? { w: Math.round(P.su * 100) / 100 } : {}), s: P.satis, ...(P.borc ? { r: P.borc } : {}), m: P.takim.join(','), a: yemekYaz(Y()), e: ekipYaz(E()), f: [...P.liste.map(satir), ...(P.yabanci ?? [])].join(';') });
 function ac(v) {
   if (!v || typeof v !== 'object' || v.d !== DONEM) return null;
-  const liste = String(v.f ?? '').split(';').filter(Boolean).slice(0, EN_COK).map((y) => {
-    const [a, g, s, no] = y.split('.'), t = TUR_AD[parseInt(a?.[0], 36)], kg = parseInt(g, 36) / 1000;
-    return t && kg > 0 ? { t, c: a[1] === '1' ? 1 : 0, kg: Math.min(kg, TURLER[t].kg[1] * 1.3), s: sayi(parseInt(s, 36) / 10, 0, 100), no: String(no) } : null;
+  const ham = String(v.f ?? '').split(';').filter(Boolean), bilen = Math.round(sayi(v.h ?? ILK_TUR, 1, 1e4));
+  if (bilen < TUR_AD.length) for (const y of yeniTurler()) if (turNo(y) >= bilen && !ham.some((q) => q.split('.')[3] === y.split('.')[3] && turNo(q) === turNo(y))) ham.push(y);
+  // daha yeni sürümün balığı: burada görünmez ama defterde aynen durur
+  const yabanci = ham.filter((y) => /^[0-9a-z]{2,3}(\.[0-9a-z]+){3}$/.test(y) && turNo(y) >= TUR_AD.length).slice(0, 60);
+  const liste = ham.slice(0, EN_COK).map((y) => {
+    const [a, g, s, no] = y.split('.'), t = TUR_AD[turNo(y)], kg = parseInt(g, 36) / 1000;
+    return t && kg > 0 ? { t, c: a.at(-1) === '1' ? 1 : 0, kg: Math.min(kg, TURLER[t].kg[1] * 1.3), s: sayi(parseInt(s, 36) / 10, 0, 100), no: String(no) } : null;
   }).filter(Boolean);
-  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)), livar: v.l ? 1 : 0, kutu: v.k ? 1 : 0, buz: sayi(v.b, 0, BUZ_SAAT), su: sayi(v.w, 0, SU_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), borc: Math.round(sayi(v.r, 0, BORC_EN)), takim: String(v.m ?? '').split(',').filter(parcaVar), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste });
+  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)), livar: v.l ? 1 : 0, kutu: v.k ? 1 : 0, buz: sayi(v.b, 0, BUZ_SAAT), su: sayi(v.w, 0, SU_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), borc: Math.round(sayi(v.r, 0, BORC_EN)), takim: String(v.m ?? '').split(',').filter(parcaVar), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste, yabanci });
 }
 const yerel = () => { try { return ac(JSON.parse(localStorage.getItem(ANAHTAR()))); } catch { return null; } };
 // alınan takım ayrıca cihazda da durur: eski sürümle açılan sekme defteri yazarken onu bilmez, silinmesin
@@ -195,7 +203,7 @@ function takimBirlestir(...l) {
 function sakla(olay) {
   if (olay) { P.n++; P.z = Math.max(Date.now(), BASLANGIC_AN); }
   const p = paket();
-  try { localStorage.setItem(YEMEK_ANAHTAR(), p.a); localStorage.setItem(EKIP_ANAHTAR(), p.e); localStorage.setItem(ANAHTAR(), JSON.stringify(p)); } catch { /* gizli pencere: açık kaldığı sürece sürer */ }
+  try { localStorage.setItem(YENITUR_ANAHTAR(), P.liste.filter((f) => TUR_AD.indexOf(f.t) >= ILK_TUR).map(satir).join(';')); localStorage.setItem(YEMEK_ANAHTAR(), p.a); localStorage.setItem(EKIP_ANAHTAR(), p.e); localStorage.setItem(ANAHTAR(), JSON.stringify(p)); } catch { /* gizli pencere: açık kaldığı sürece sürer */ }
   if (olay) { kayit.paraYaz?.(p); haber(); }
 }
 // kişi değişince ya da başka cihazdan yenisi gelince: en çok işlem görmüş defter geçerlidir

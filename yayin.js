@@ -35,7 +35,7 @@ document.head.append(stil);
 const DUZ = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Safari\//.test(navigator.userAgent) && !/Chrom|Android/.test(navigator.userAgent)) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, seviye, olay }) {
-  let n = '', k = '', b = 0, an = 0, ac = '', calan = null, oynuyor = false, izin = '', son = 0, cizAn = 0, tara = 0, hataSay = 0, yeniden = 0;
+  let n = '', k = '', b = 0, an = 0, ac = '', calan = null, oynuyor = false, izin = '', son = 0, cizAn = 0, tara = 0, hataSay = 0, yeniden = 0, ozNo = -1, ozHata = 0; const ozL = []; // oz: takılı USB'nin şarkıları
   // ---------- eşyalar ----------
   const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const d = new THREE.CanvasTexture(c); d.colorSpace = THREE.SRGBColorSpace; d.anisotropy = 4; return [c.getContext('2d'), d]; };
   const [rx, rd] = tuval(512, 280), [kx, kd] = tuval(80, 45); kd.magFilter = THREE.NearestFilter; const video = document.createElement('video'); video.crossOrigin = 'anonymous'; video.playsInline = true; video.preload = 'none';
@@ -64,12 +64,13 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   function yaziYaz(s) { if (s === yaziNe) return; yaziNe = s; ax.clearRect(0, 0, 512, 72); if (s) { ax.fillStyle = '#0b1522d0'; ax.fillRect(0, 0, 512, 72); ax.fillStyle = TV[k]?.[3] ?? '#c8322c'; ax.fillRect(0, 0, 12, 72); ax.fillStyle = '#fff'; ax.font = '700 38px system-ui'; ax.fillText(s, 30, 49, 470); } adD.needsUpdate = true; }
 
   function teypCiz(bar = 0) {
-    const x = rx, r = n === 'r' ? RADYO[k] : null; const g = x.createLinearGradient(0, 0, 0, 280); g.addColorStop(0, '#d3d7da'); g.addColorStop(1, '#8f969c'); x.fillStyle = g; x.fillRect(0, 0, 512, 280);
+    const x = rx, r = n === 'r' && ozNo < 0 ? RADYO[k] : null, dis = ozNo >= 0 ? ['USB', ozL[ozNo].ad] : n === 'y' && ayar.yayinBende !== 0 ? ['BLUETOOTH', 'YouTube'] : null; const g = x.createLinearGradient(0, 0, 0, 280); g.addColorStop(0, '#d3d7da'); g.addColorStop(1, '#8f969c'); x.fillStyle = g; x.fillRect(0, 0, 512, 280);
     for (const cx of [84, 428]) { x.fillStyle = '#17191c'; x.beginPath(); x.arc(cx, 178, 74, 0, 7); x.fill(); x.fillStyle = '#2b2f34'; x.beginPath(); x.arc(cx, 178, 60 + bar * 3, 0, 7); x.fill(); x.fillStyle = '#0d0f11'; x.beginPath(); x.arc(cx, 178, 22 + bar * 3, 0, 7); x.fill(); x.strokeStyle = '#c9ced2'; x.lineWidth = 3; x.beginPath(); x.arc(cx, 178, 74, 0, 7); x.stroke(); }
-    x.fillStyle = r ? '#f6e3a8' : '#5d5a48'; x.fillRect(20, 14, 472, 66); x.fillStyle = '#2a2417'; x.font = '600 15px system-ui'; for (let f = 88; f <= 108; f += 4) x.fillText(f, 40 + (f - 88) * 21, 34); for (let i = 0; i <= 40; i++) x.fillRect(44 + i * 10.5, 40, 1.5, i % 4 ? 6 : 11);
+    x.fillStyle = r || dis ? '#f6e3a8' : '#5d5a48'; x.fillRect(20, 14, 472, 66); x.fillStyle = '#2a2417'; x.font = '600 15px system-ui'; for (let f = 88; f <= 108; f += 4) x.fillText(f, 40 + (f - 88) * 21, 34); for (let i = 0; i <= 40; i++) x.fillRect(44 + i * 10.5, 40, 1.5, i % 4 ? 6 : 11);
+    if (dis) { x.fillStyle = '#2a2417'; x.font = '800 21px system-ui'; x.fillText(dis[0], 40, 72); const g0 = 52 + x.measureText(dis[0]).width; x.font = '700 17px system-ui'; let s = dis[1]; while (s.length > 1 && x.measureText(s).width > 470 - g0) s = s.slice(0, -1); x.fillText(s, g0, 71); }
     if (r) { x.fillStyle = '#d2281e'; x.fillRect(44 + (r[4] - 88) * 21, 18, 4, 58); x.fillStyle = '#2a2417'; x.font = '800 21px system-ui'; const bag = !oynuyor && ac; if (bag) { x.globalAlpha = 0.55; x.fillText('ARANIYOR…', 40, 72); x.globalAlpha = 1; } else x.fillText(r[0].toLocaleUpperCase('tr'), 40, 72); if (!bag) { x.fillStyle = '#1f8a3c'; x.beginPath(); x.arc(476, 65, 6, 0, 7); x.fill(); x.font = '700 12px system-ui'; x.fillText('STEREO', 412, 70); } }
     x.fillStyle = '#23272b'; x.fillRect(170, 104, 172, 104); x.fillStyle = '#d8c7a0'; x.fillRect(186, 118, 140, 74); x.fillStyle = '#b5532f'; x.fillRect(186, 118, 140, 20); x.fillStyle = '#fff'; x.font = '700 13px system-ui'; x.fillText('EGE TÜRKÜLERİ', 200, 133); x.fillStyle = '#23272b'; for (const cx of [224, 288]) { x.beginPath(); x.arc(cx, 164, 13, 0, 7); x.fill(); }
-    ix.fillStyle = '#000'; ix.fillRect(0, 0, 256, 140); if (r) ix.drawImage(x.canvas, 20, 14, 472, 66, 10, 7, 236, 33); isD.needsUpdate = true;
+    ix.fillStyle = '#000'; ix.fillRect(0, 0, 256, 140); if (r || dis) ix.drawImage(x.canvas, 20, 14, 472, 66, 10, 7, 236, 33); isD.needsUpdate = true;
     for (let i = 0; i < 6; i++) { x.fillStyle = i === 1 && r ? '#d2281e' : '#3a3f45'; x.fillRect(172 + i * 29, 222, 24, 26); } rd.needsUpdate = true;
   }
   function karla() { const d = kx.createImageData(80, 45), v = d.data; for (let i = 0; i < v.length; i += 4) { const g = Math.random() * 190; v[i] = v[i + 1] = g; v[i + 2] = g + 14; v[i + 3] = 255; } kx.putImageData(d, 0, 0); kd.needsUpdate = true; }
@@ -78,20 +79,29 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
 
   // ---------- çalma ----------
   const yol = new Map(), corsuz = new Set(); // eşyadan çıkan ses yolu; izin vermeyen kanal düz çalar
-  const yolu = (e) => { if (DUZ || e === sesDuz) return null; if (!yol.has(e)) yol.set(e, e === ses ? hoparlor(ses, TEYP, { alt: 130, ust: 7500, govde: 850, guc: 3.5 }) : hoparlor(video, EKRAN, { alt: 190, ust: 9500, govde: 1500, guc: 2.5 })); return yol.get(e); };
+  const yolu = (e) => { if (DUZ || e === sesDuz) return null; if (!yol.has(e)) yol.set(e, e !== video ? hoparlor(e, TEYP, { alt: 130, ust: 7500, govde: 850, guc: 3.5 }) : hoparlor(video, EKRAN, { alt: 190, ust: 9500, govde: 1500, guc: 2.5 })); return yol.get(e); };
   let duzey = 0, ort = 0.15; // ort: kanalın ortalama gürlüğü; kısık ve bağıran kanallar eşitlenir
+  // USB: oyuncunun kendi cihazındaki şarkılar teypten çalar. Dosya hiçbir yere gönderilmez, yalnız seçen duyar.
+  const sesOz = new Audio();
+  const usbTak = new THREE.Group(); usbTak.position.set(0.075, 0.03, 0.0575); usbTak.visible = false; teyp.add(usbTak); kutu(usbTak, 0.02, 0.009, 0.045, boya('#2456a8', 0.4), 0, 0, 0.022); const usbIsik = kutu(usbTak, 0.005, 0.0025, 0.005, new THREE.MeshBasicMaterial({ color: '#5ad1ff' }), 0, 0.0055, 0.034); usbIsik.castShadow = false;
+  function ozCal(i) { if (!ozL.length) return; if (ayar.yayinBende === 0) { ayar.yayinBende = 1; sakla(); } dur(); ozNo = (i + ozL.length) % ozL.length; ac = 'usb' + ozNo; calan = sesOz; duzey = 0; sesOz.src = ozL[ozNo].u; const y = yolu(sesOz); if (y) y.kat = 0; sesOz.volume = y ? 1 : 0; usbTak.visible = true; dene(); teypCiz(); ciz(false); }
+  function ozKapat() { if (ozNo < 0) return; dur(); ozNo = -1; usbTak.visible = false; }
+  const ozSec = Object.assign(document.createElement('input'), { type: 'file', accept: 'audio/*', multiple: true });
+  ozSec.onchange = () => { const ilk = ozL.length; for (const f of ozSec.files) if (ozL.length < 200 && !ozL.some((x) => x.f === f.name + f.size)) ozL.push({ f: f.name + f.size, ad: f.name.replace(/\.[^.]+$/, '').slice(0, 80), u: URL.createObjectURL(f) }); ozSec.value = ''; ozHata = 0; if (ozL.length > ilk) { S.secim(); ozCal(ilk); } };
   const kes = (e) => { e.pause(); e.removeAttribute('src'); e.load(); };
   function dur() { if (calan) { kes(calan); calan = null; } oynuyor = false; ytKapat(); ac = ''; }
   function cal() {
+    if (ozNo >= 0) return; // kendi USB'si takılı: teknede kanal değişse de o çalar
     const anahtar = n + k; if (ac === anahtar) return; dur(); if (!n || ayar.yayinBende === 0) return; ac = anahtar;
     if ((n === 't' || n === 'y') && dokun() && izin !== anahtar) return; // telefonda görüntü mobil veri yer: başkası açtıysa sormadan indirme
     if (n === 'y') return ytAc();
     calan = n === 'r' ? (corsuz.has(k) ? sesDuz : ses) : video; duzey = 0; if (n === 't') { yaziNe = ''; yaziAn = Infinity; yaziYaz(ad() + ' · bağlanıyor'); } calan.src = n === 'r' ? RADYO[k][2] : hataSay > 1 ? TV[k][2] : tvBoy(TV[k][2], seviye(), dokun()); const y = yolu(calan); if (y) y.kat = 0; calan.volume = y ? 1 : 0; tara = 0; dene();
   }
   const dene = () => calan?.play().catch((e) => { if (e.name === 'NotAllowedError') addEventListener('pointerdown', () => dene(), { once: true }); });
-  for (const e of [ses, sesDuz, video]) {
-    e.addEventListener('playing', () => { if (e !== calan) return; oynuyor = true; hataSay = 0; atla = 0; if (e === video) { yaziYaz(ad()); yaziAn = son + 5; } else teypCiz(); }); e.addEventListener('waiting', () => { oynuyor = false; });
-    e.addEventListener('error', () => { if (e !== calan) return; oynuyor = false; if (e === ses && !DUZ && !corsuz.has(k)) { corsuz.add(k); ac = ''; return cal(); } if (hataSay++ < 2) { clearTimeout(yeniden); const a = ac; yeniden = setTimeout(() => { if (ac === a) { ac = ''; cal(); } }, 2500); } else { bildir(e.canPlayType('application/vnd.apple.mpegurl') || n === 'r' && !RADYO[k][2].endsWith('m3u8') ? `${ad()} şu an çekmiyor${sirada() ? ', sıradakine geçiyorum.' : ', başka kanal dene.'}` : 'Bu kanal için tarayıcını güncelle (Chrome 142 ve üstü).', 4); } });
+  sesOz.addEventListener('ended', () => { if (ozNo >= 0) ozCal(ozNo + 1); });
+  for (const e of [ses, sesDuz, video, sesOz]) {
+    e.addEventListener('playing', () => { if (e !== calan) return; oynuyor = true; hataSay = ozHata = 0; atla = 0; if (e === video) { yaziYaz(ad()); yaziAn = son + 5; } else teypCiz(); }); e.addEventListener('waiting', () => { oynuyor = false; });
+    e.addEventListener('error', () => { if (e !== calan) return; oynuyor = false; if (e === sesOz) { bildir(`${ozL[ozNo]?.ad ?? 'Şarkı'} açılamadı.`, 3); if (++ozHata < ozL.length) ozCal(ozNo + 1); else { ozKapat(); cal(); teypCiz(); ciz(false); } return; } if (e === ses && !DUZ && !corsuz.has(k)) { corsuz.add(k); ac = ''; return cal(); } if (hataSay++ < 2) { clearTimeout(yeniden); const a = ac; yeniden = setTimeout(() => { if (ac === a) { ac = ''; cal(); } }, 2500); } else { bildir(e.canPlayType('application/vnd.apple.mpegurl') || n === 'r' && !RADYO[k][2].endsWith('m3u8') ? `${ad()} şu an çekmiyor${sirada() ? ', sıradakine geçiyorum.' : ', başka kanal dene.'}` : 'Bu kanal için tarayıcını güncelle (Chrome 142 ve üstü).', 4); } });
   }
   // çekmeyen kanalı seçen oyuncunun teybi kendiliğinden sıradakine geçer
   let atla = 0; function sirada() { if (izin !== n + k || (n !== 'r' && n !== 't') || atla >= 3) return false; const l = Object.keys(n === 'r' ? RADYO : TV), y = l[(l.indexOf(k) + 1) % l.length], nn = n, eski = ac; atla++; setTimeout(() => { if (ac === eski) sec(nn, y); }, 1500); return true; }
@@ -103,9 +113,9 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   const ytDe = (func, ...args) => yt.firstChild?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com');
 
   function sec(nn, kk) { // bu oyuncu seçti
-    izin = nn + kk; if (nn && ayar.yayinBende === 0) { ayar.yayinBende = 1; sakla(); }
+    ozKapat(); izin = nn + kk; if (nn && ayar.yayinBende === 0) { ayar.yayinBende = 1; sakla(); }
     if (nn === n && kk === k && ac) { if (calan || nn === 'y') return; ac = ''; } else { n = nn; k = kk; b = an = Date.now(); gonder({ ne: 'sefer', t: 'yayin', n, k, b, an }); }
-    hataSay = 0; cal(); teypCiz(); ciz(false); olay?.(n, k, true);
+    hataSay = 0; cal(); teypCiz(); ciz(false); olay?.(n, k, true); if (nn === 'y') bildir('Telefonun teybe Bluetooth ile bağlandı.', 3);
   }
 
   // ---------- pencere ----------
@@ -113,22 +123,27 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   let sekme = 'r'; const el = (t, o = {}, ...c) => { const e = Object.assign(document.createElement(t), o); e.append(...c); return e; };
   const dugme = (ic, is, sinif = '') => { const d = el('button', { className: sinif }); d.innerHTML = ic; d.onclick = () => { d.blur(); is(); }; return d; };
   function ciz(odak = true) {
+    const eskiOd = !odak && p.querySelector('.kolodak')?.textContent; // kolla seçince çerçeve seçilenin üstünde kalır
     if (p.hidden) return;
-    bas.replaceChildren(...[['r', 'ses', 'Radyo'], ['t', 'tv', 'Televizyon'], ['y', 'oynat', 'YouTube']].map(([s, sim, yazi]) => dugme((cizim(sim) ?? '') + `<span>${yazi}</span>`, () => { sekme = s; S.secim(); ciz(false); }, s === sekme ? 'on' : '')), dugme(cizim('carpi') + '<span class="gz">Kapat</span>', kapat, 'kapat'));
-    if (sekme === 'y') {
+    bas.replaceChildren(...[['r', 'ses', 'Radyo'], ['t', 'tv', 'Televizyon'], ['y', 'oynat', 'YouTube'], ['u', 'usb', 'USB']].map(([s, sim, yazi]) => dugme((cizim(sim) ?? '') + `<span>${yazi}</span>`, () => { sekme = s; S.secim(); ciz(false); }, s === sekme ? 'on' : '')), dugme(cizim('carpi') + '<span class="gz">Kapat</span>', kapat, 'kapat'));
+    if (sekme === 'u') {
+      const ekle = dugme(cizim('usb') + '<span>Şarkı ekle<small>cihazından seç</small></span>', () => { if (navigator.userActivation && !navigator.userActivation.isActive) return bildir('Şarkıları fareyle ya da dokunarak seç, sonra kolla gezebilirsin.', 4); ozSec.click(); });
+      sc.replaceChildren(ekle, ...ozL.map((o, i) => { const d = dugme('<i style="background:#2456a8"></i><span></span>', () => { S.secim(); ozCal(i); }, i === ozNo ? 'on' : ''); d.lastChild.textContent = o.ad; return d; }), el('div', { className: 'yt' }, el('p', { textContent: 'Yalnız sen duyarsın, dosyan kimseye gönderilmez.' })));
+    } else if (sekme === 'y') {
       const g = el('input', { type: 'url', placeholder: 'YouTube bağlantısını yapıştır', autocomplete: 'off' }), oku = () => { const no = ytNo(g.value); if (!no) return bildir('Bu bir YouTube video bağlantısı değil.', 3); g.blur(); sec('y', no); }; g.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') oku(); if (e.key === 'Escape') kapat(); };
       sc.replaceChildren(el('div', { className: 'yt' }, g, dugme(cizim('oynat') + '<span>Teknede aç</span>', oku), dugme('<span>YouTube’da ara</span>', () => open('https://www.youtube.com/results?search_query=ege+t%C3%BCrk%C3%BCleri', '_blank', 'noopener')), el('p', { textContent: 'Video teknedeki herkeste aynı yerden başlar.' })));
     } else sc.replaceChildren(...Object.entries(sekme === 'r' ? RADYO : TV).map(([id, [yazi, tur, , renk]]) => dugme(`<i style="background:${renk}"></i><span>${yazi}<small>${tur}</small></span>`, () => { S.secim(); sec(sekme, id); }, n === sekme && k === id ? 'on' : '')));
     const v = el('input', { type: 'range', min: 0, max: 1.5, step: 0.05, value: ayar.sesYayin ?? 1, title: 'Yayın sesi' }); v.oninput = () => { ayar.sesYayin = +v.value; sakla(); };
-    const bende = ayar.yayinBende !== 0; alt.replaceChildren(el('span', { className: 'ne', textContent: n ? `Teknede: ${ad()}${bende ? '' : ' (sende kapalı)'}` : 'Teknede yayın yok' }), v);
-    if (n) alt.append(dugme(`<span>${bende ? 'Bende kapat' : 'Bende aç'}</span>`, () => { ayar.yayinBende = bende ? 0 : 1; sakla(); if (bende) dur(); else { izin = n + k; ac = ''; cal(); } ciz(false); }), dugme('<span>Herkeste kapat</span>', () => sec('', '')));
-    p.odak = odak ? sc.querySelector('.on') ?? sc.querySelector('button') : bas.querySelector('.on');
+    const bende = ayar.yayinBende !== 0; alt.replaceChildren(el('span', { className: 'ne', textContent: ozNo >= 0 ? `Teypte: ${ozL[ozNo].ad}` : n ? `Teknede: ${ad()}${bende ? '' : ' (sende kapalı)'}` : 'Teknede yayın yok' }), v);
+    if (ozNo >= 0) alt.append(dugme('<span>Sonraki</span>', () => ozCal(ozNo + 1)), dugme('<span>USB’yi çıkar</span>', () => { ozKapat(); cal(); teypCiz(); ciz(false); }));
+    else if (n) alt.append(dugme(`<span>${bende ? 'Bende kapat' : 'Bende aç'}</span>`, () => { ayar.yayinBende = bende ? 0 : 1; sakla(); if (bende) dur(); else { izin = n + k; ac = ''; cal(); } ciz(false); }), dugme('<span>Herkeste kapat</span>', () => sec('', '')));
+    p.odak = odak ? sc.querySelector('.on') ?? sc.querySelector('button') : (eskiOd && [...p.querySelectorAll('button')].find((b) => b.textContent === eskiOd)) || bas.querySelector('.on');
   }
   const kapat = () => { p.hidden = true; };
   addEventListener('keydown', (e) => { if (!p.hidden && e.code === 'Escape') kapat(); }, true);
 
   return {
-    ac(s) { if (!p.hidden) return kapat(); if (s) sekme = s; else if (n) sekme = n; p.hidden = false; ciz(); }, kapat, get acik() { return !p.hidden; }, get durum() { return { n, k, oynuyor, calan: !!calan, gur: calan ? yol.get(calan)?.acik() ?? null : 0 }; }, video, ses, sec, get yuksek() { return !!calan && oynuyor && duzey > 0.3; },
+    ac(s) { if (!p.hidden) return kapat(); if (ozNo >= 0 && s !== 't') sekme = 'u'; else if (s) sekme = s; else if (n) sekme = n; p.hidden = false; ciz(); }, kapat, get acik() { return !p.hidden; }, get durum() { return { n, k, oynuyor, calan: !!calan, gur: calan ? yol.get(calan)?.acik() ?? null : 0 }; }, video, ses, sec, usb: { l: ozL, cal: ozCal, sec: ozSec, get no() { return ozNo; } }, get yuksek() { return !!calan && oynuyor && duzey > 0.3; },
     haber: () => ({ ne: 'sefer', t: 'yayin', n, k, b, an }),
     geldi(v, kim) { if (!gecerli(v) || v.an <= an) return; const e = n + k; n = v.n; k = v.k; b = v.b; an = v.an; hataSay = 0; if (e === n + k) return; cal(); teypCiz(); ciz(false); if (kim) bildir(n ? `${kim} ${n === 'r' ? 'teypte' : n === 't' ? 'televizyonda' : ''} ${ad()} açtı.${(n === 't' || n === 'y') && dokun() ? ' İzlemek için ☰, Radyo ve televizyon.' : ''}`.replace('  ', ' ') : `${kim} yayını kapattı.`, 3.5); olay?.(n, k, false); },
     // yer: oyuncunun yeri; baktığı eşya: 'r' teyp, 't' televizyon
@@ -136,14 +151,14 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
     guncelle(t, yer, giriste) { // giriş ekranında susar
       if (yeniKare && ekran.material.map === vd) { yeniKare = false; if (yakinMi && performance.now() - gorAn < 150 && (seviye() > 3 || kareSay++ % 2)) vd.needsUpdate = true; }
       if (Math.abs(t - son) < 0.066) return; son = t;
-      const e = n === 't' ? EKRAN : TEYP, m = Math.hypot(yer.x - e.x, yer.z - e.z), v0 = (giriste ? 0 : yayinKis()) * (ayar.sesYayin ?? 1) * 0.5, v = v0 / (1 + (m / 6) ** 1.4), yl = calan && yol.get(calan);
+      const e = n === 't' && ozNo < 0 ? EKRAN : TEYP, m = Math.hypot(yer.x - e.x, yer.z - e.z), v0 = (giriste ? 0 : yayinKis()) * (ayar.sesYayin ?? 1) * 0.5, v = v0 / (1 + (m / 6) ** 1.4), yl = calan && yol.get(calan);
       duzey = calan ? Math.min(1, v * 1.15) : 0;
-      if (calan) { if (yl) { if (oynuyor) { yl.acik(); if (yl.rms > 0.004) ort += (yl.rms - ort) * 0.012; } yl.kat = v0 * 1.2 * Math.min(2.4, Math.max(0.55, 0.15 / ort)); } else calan.volume = duzey; if (!oynuyor && ac && hataSay < 3 && t > tara) { tara = t + 0.24; cizirti(v * 0.5); } }
+      if (calan) { if (yl) { if (oynuyor) { yl.acik(); if (yl.rms > 0.004) ort += (yl.rms - ort) * 0.012; } yl.kat = v0 * 1.2 * Math.min(2.4, Math.max(0.55, 0.15 / ort)); } else calan.volume = duzey; if (ozNo < 0 && !oynuyor && ac && hataSay < 3 && t > tara) { tara = t + 0.24; cizirti(v * 0.5); } }
       else if (!yt.hidden) { const y = giriste ? 0 : Math.round(yayinKis() * (ayar.sesYayin ?? 1) * 0.5 * 100); if (y !== ytSes || (Date.now() - ytAn < 15000 && t - ytGit > 1)) { ytDe('setVolume', y); ytSes = y; ytGit = t; } } // oynatıcı geç hazır olur, ilk saniyelerde yinelenir
       const gor = yer.z > -3.1 && m < 13;
-      if (n === 't' && ayar.yayinBende !== 0) { if (oynuyor && calan === video && video.videoWidth) { ekranMalz(vd); yakinMi = gor; if (!kareli && gor && t - cizAn > (seviye() <= 3 ? 0.13 : 0.066)) { cizAn = t; vd.needsUpdate = true; } } else { ekranMalz(kd); if (gor && t - cizAn > 0.09) { cizAn = t; karla(); } } } else ekranMalz(null);
-      isik.visible = n !== 't'; if (n === 'r' && oynuyor && gor && m < 5 && seviye() > 3 && t - cizAn > 0.2) { cizAn = t; teypCiz(yl ? Math.min(1, yl.acik() * 1.6) : Math.abs(Math.sin(t * 11)) * (0.4 + Math.random() * 0.6)); } // hoparlör gerçek müzikle titrer
-      const gc = Math.min(1, geceDolgu.value / 0.3); on.emissiveIntensity = n === 'r' ? 0.25 + gc * 0.9 : 0; yazi.visible = ekran.material.map !== null && t < yaziAn;
+      if (n === 't' && ozNo < 0 && ayar.yayinBende !== 0) { if (oynuyor && calan === video && video.videoWidth) { ekranMalz(vd); yakinMi = gor; if (!kareli && gor && t - cizAn > (seviye() <= 3 ? 0.13 : 0.066)) { cizAn = t; vd.needsUpdate = true; } } else { ekranMalz(kd); if (gor && t - cizAn > 0.09) { cizAn = t; karla(); } } } else ekranMalz(null);
+      isik.visible = n !== 't'; if ((n === 'r' || ozNo >= 0) && oynuyor && gor && m < 5 && seviye() > 3 && t - cizAn > 0.2) { cizAn = t; teypCiz(yl ? Math.min(1, yl.acik() * 1.6) : Math.abs(Math.sin(t * 11)) * (0.4 + Math.random() * 0.6)); } // hoparlör gerçek müzikle titrer
+      const gc = Math.min(1, geceDolgu.value / 0.3); on.emissiveIntensity = n === 'r' || n === 'y' || ozNo >= 0 ? 0.25 + gc * 0.9 : 0; yazi.visible = ekran.material.map !== null && t < yaziAn;
       hale.visible = n === 't' && gc > 0.1 && ekran.material.map !== null && gor;
       if (hale.visible) { if (t - isikAn > 0.2) { isikAn = t; if (ekran.material.map === vd) try { kx.drawImage(video, 0, 0, 2, 2); const d = kx.getImageData(0, 0, 2, 2).data; renkO.setRGB((d[0] + d[4] + d[8] + d[12]) / 1020, (d[1] + d[5] + d[9] + d[13]) / 1020, (d[2] + d[6] + d[10] + d[14]) / 1020); } catch { /* okunamaz */ } } hale.material.color.lerp(renkO, 0.35); hale.material.opacity = gc * 0.5; }
     },

@@ -1,5 +1,16 @@
 [
  {
+  "no": 199,
+  "surum": "3.61.0",
+  "an": "2026-12-27T16:00:32.437Z",
+  "notlar": [
+   "Teybe USB tak: kendi şarkılarını cihazından seç, teknede çal",
+   "YouTube açınca telefon teybe Bluetooth ile bağlanır",
+   "Kolla pencerelerde gezerken kalama artık kendi kendine değişmiyor",
+   "Eski sürümde açık kalan sekme kasadaki kalamarı silemez"
+  ]
+ },
+ {
   "no": 198,
   "surum": "3.60.0",
   "an": "2026-12-27T15:50:11.989Z",
