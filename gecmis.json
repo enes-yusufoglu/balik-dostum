@@ -1,5 +1,15 @@
 [
  {
+  "no": 209,
+  "surum": "3.67.2",
+  "an": "2026-12-27T17:39:23.902Z",
+  "notlar": [
+   "Giriş ekranının resmi yeni iki katlı tekneyle baştan çizildi.",
+   "Telefonda başlık artık tekneyi kapatmıyor.",
+   "Güvertede ve üst kattayken alt kat çizilmiyor, düşük bilgisayarlarda oyun daha hafif."
+  ]
+ },
+ {
   "no": 208,
   "surum": "3.67.1",
   "an": "2026-12-27T17:29:28.584Z",

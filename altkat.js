@@ -8,6 +8,7 @@ const yan = (z, y) => Math.min(1.86, kesitS((z - BAS) / (KIC - BAS), y) - 0.12);
 // lamba: yer, güç, hangi odalar görür
 const LAMBA = [[0.2, 0.02, 0.1, 1, 'hm'], [1.2, 0.02, 1.8, 0.9, 't'], [0, 0.02, 2.2, 0.95, 'k'], [0, 0.02, 4.1, 0.8, 'k'], [0, F + 0.86, 5.05, 0.35, 'k'], [1.45, 0.9, -1.6, 0.9, 'm']];
 
+const PAY = [0.6, 0.6, 1.6]; // ağzın çevresinde bırakılan pay: iskeleye, başa, kıça
 export function altKat(tekne) {
   const P = [], N = [], C = [], I = [], M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), v = new THREE.Vector3(), n = new THREE.Vector3(), r0 = new THREE.Color(), bir = new THREE.Vector3(1, 1, 1);
   let oda = 'h';
@@ -165,8 +166,11 @@ export function altKat(tekne) {
 
   // hiçbir parça gövdenin dışına taşmaz
   for (let i = 0; i < P.length; i += 3) { const e = kesitS((P[i + 2] - BAS) / (KIC - BAS), P[i + 1]) - 0.05; if (Math.abs(P[i]) > e) P[i] = Math.sign(P[i]) * e; }
+  // ambar ağzından uzaktan görülebilen yüzler öne alınır: ağzın dibinde değilken yalnız onlar çizilir
+  const on = [], son = []; for (let i = 0; i < I.length; i += 3) { let a = 9, b = -9, c = 9, d = -9; for (let k = 0; k < 3; k++) { const x = P[I[i + k] * 3], z = P[I[i + k] * 3 + 2]; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } (b > INIS.x0 - PAY[0] && a < INIS.x1 + 1 && d > INIS.ust - PAY[1] && c < INIS.alt + PAY[2] ? on : son).push(I[i], I[i + 1], I[i + 2]); }
+  const YAKIN = on.length; for (const t of [on, son]) for (let i = 0; i < t.length; i++) I[(t === on ? 0 : YAKIN) + i] = t[i];
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(P.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); geo.computeBoundingSphere();
   const ag = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); ag.name = 'altkat'; ag.matrixAutoUpdate = false; tekne.add(ag);
   // yalnız ambar ağzına yakınken ya da alt kattayken çizilir
-  return { ag, goster(x, z, kat) { ag.visible = kat === -1 || Math.hypot(x - INIS.orta, z + 1.5) < 9; } };
+  return { ag, goster(x, z, kat) { const u = kat === -1 ? 0 : Math.hypot(x - INIS.orta, z + 1.5); ag.visible = u < 9; geo.setDrawRange(0, u < (z < INIS.ust ? 6 : 3) && kat !== 1 ? Infinity : YAKIN); }, yakin: YAKIN };
 }
