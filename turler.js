@@ -53,13 +53,15 @@ export const KAMISLAR = {
 // kamışın seçili takıma uyması: yanlış tür kamış hissi ve atışı biraz düşürür
 export const kamisUygun = (k, takim) => KAMIS_TUR[k.tur].takim.includes(takim);
 export const MAKINELER = {
-  eski: { ad: 'Eski 2000 · gıcırtılı', boy: 0.76, drag: 0.56, hiz: 0.76, hassas: 0.92, govde: 0x5d5a52, sus: 0x7a4a2c, puruz: 0.62, yazi: 'DEDE 2000', yaziRenk: '#b8a888' },
-  kucuk: { ad: '2500 · hafif', boy: 0.82, drag: 0.75, hiz: 0.85, hassas: 1.05, govde: 0xb9c2c8, sus: 0x2f7fd0, yazi: 'LIGHT 2500', yaziRenk: '#123a66' },
-  ares: { ad: 'Ryuji Ares X 4000 (senin)', boy: 1, drag: 1, hiz: 1, hassas: 1 },
-  buyuk: { ad: '6000 · orta-büyük', boy: 1.16, drag: 1.35, hiz: 1.12, hassas: 0.96, govde: 0x14202e, sus: 0xc23a2e, yazi: 'POWER 6000', yaziRenk: '#f0d8d0' },
-  m8000: { ad: '8000 · büyük', boy: 1.28, drag: 1.7, hiz: 1.25, hassas: 0.92, govde: 0x18382e, sus: 0xd8b04a, yazi: 'DEEP 8000', yaziRenk: '#ecd48a' },
-  m10000: { ad: '10000 · iri balık / jig', boy: 1.4, drag: 2.1, hiz: 1.38, hassas: 0.87, govde: 0xe2e6e8, sus: 0xe0a020, yazi: 'OCEAN 10000', yaziRenk: '#1c2a38' },
+  eski: { ad: 'Eski 2000 · gıcırtılı', boy: 0.76, drag: 0.56, hiz: 0.76, oran: 4.7, hassas: 0.92, govde: 0x5d5a52, sus: 0x7a4a2c, puruz: 0.62, yazi: 'DEDE 2000', yaziRenk: '#b8a888' },
+  kucuk: { ad: '2500 · hafif', boy: 0.82, drag: 0.75, hiz: 0.85, oran: 5.2, hassas: 1.05, govde: 0xb9c2c8, sus: 0x2f7fd0, yazi: 'LIGHT 2500', yaziRenk: '#123a66' },
+  ares: { ad: 'Ryuji Ares X 4000 (senin)', boy: 1, drag: 1, hiz: 1, oran: 5.2, hassas: 1 },
+  buyuk: { ad: '6000 · orta-büyük', boy: 1.16, drag: 1.35, hiz: 1.12, oran: 5, hassas: 0.96, govde: 0x14202e, sus: 0xc23a2e, yazi: 'POWER 6000', yaziRenk: '#f0d8d0' },
+  m8000: { ad: '8000 · büyük', boy: 1.28, drag: 1.7, hiz: 1.25, oran: 4.9, hassas: 0.92, govde: 0x18382e, sus: 0xd8b04a, yazi: 'DEEP 8000', yaziRenk: '#ecd48a' },
+  m10000: { ad: '10000 · iri balık / jig', boy: 1.4, drag: 2.1, hiz: 1.38, oran: 4.6, hassas: 0.87, govde: 0xe2e6e8, sus: 0xe0a020, yazi: 'OCEAN 10000', yaziRenk: '#1c2a38' },
 };
+// kolun bir turunda makaraya sarılan misina (cm): büyük makara bir turda daha çok toplar
+export const turCm = (m) => Math.round(82 * m.hiz);
 // tip: ip (örgü) esnemez, dibi ve vuruşu net iletir; misina (monofil) hafif esner. cap: akıntının ipe bindirdiği yük
 // mm: gerçek çap (görünen kalınlık ve suyun sürüklemesi) · renkler: jig ipi her 10 m'de renk değiştirir, derinlik ipten okunur · say: saydamlık
 export const MISINALAR = {

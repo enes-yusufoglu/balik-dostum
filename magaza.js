@@ -1,5 +1,5 @@
 // Deniz mağazasının rafı: kamış, makine ve ipin küçük resmi ile sade künyesi
-import { KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, TAKIMLAR, YEMLER } from './turler.js';
+import { turCm, KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, TAKIMLAR, YEMLER } from './turler.js';
 import { MAGAZA } from './para.js';
 
 export const RAF = { kamis: ['Kamış', 'olta', KAMISLAR], makine: ['Makine', 'makara', MAKINELER], misina: ['İp', 'tel', MISINALAR], kostek: ['Köstek', 'igne', KOSTEKLER], takim: ['Takım', 'kursun', TAKIMLAR] };
@@ -14,7 +14,7 @@ export function kunye(tablo, id) {
   if (tablo === 'takim') return [['Yem', p.yem.length / 11, p.yem.length > 2 ? 'doğal' : p.yem.map((y) => YEMLER[y].replace(/ \(.*/, '')).join(', ')]];
   if (tablo === 'kostek') return [['Çeker', p.kg / 36, `${virgul(p.kg)} kg`], ['Görünmez', 1 - p.urkme, '']];
   if (tablo === 'kamis') return [['Güç', p.guc / 1.9, `~${Math.round(5.9 * p.guc ** 2)} kg`], ['Hassas', (p.hassas - 0.4) / 1.1, ''], ['Atış', p.atis / 1.45, '']];
-  if (tablo === 'makine') return [['Fren', p.drag / 2.1, `~${Math.round(7 * p.drag ** 1.8)} kg`], ['Sarma', p.hiz / 1.38, ''], ['Hafiflik', 1.45 - p.boy, '']];
+  if (tablo === 'makine') return [['Fren', p.drag / 2.1, `~${Math.round(7 * p.drag ** 1.8)} kg`], ['Sarma', p.hiz / 1.38, `${turCm(p)} cm / tur`], ['Hafiflik', 1.45 - p.boy, '']];
   return [['Çeker', p.kg / 30, `${virgul(p.kg)} kg`], ['Hassas', p.hassas / 1.32, ''], ['İncelik', 1 - p.mm / 0.55, `${virgul(p.mm.toFixed(2))} mm`]];
 }
 export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'takim' ? 'Olta takımı' : tablo === 'kostek' ? 'Köstek' : tablo === 'kamis' ? KAMIS_TUR[p.tur].ad : tablo === 'makine' ? 'Olta makinesi' : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };

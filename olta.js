@@ -266,8 +266,7 @@ export function oltaKur(sahne) {
     yon.set(Math.sin(sapma) * Math.cos(yukseklik), Math.sin(yukseklik), -Math.cos(sapma) * Math.cos(yukseklik)).applyAxisAngle(yukari, d.yaw);
     hat.guncelle(d, kok, yon, dt);
     egri(1, uc);
-    if (d.sariyor && donBek < 0.05) donBek += dt * 3;
-    { const adim = Math.min(donBek * Math.min(1, dt * 16), 13 * dt); donus += adim; donBek = Math.min(donBek - adim, 1.2); donHiz += (adim / Math.max(dt, 1e-4) * 5.2 - donHiz) * Math.min(1, dt * 10); } // kol yumuşak kalkar, yumuşak durur
+    { const adim = Math.min(donBek * Math.min(1, dt * 16), 27 * dt); donus += adim; donBek = Math.min(donBek - adim, 2.2); donHiz += (adim / Math.max(dt, 1e-4) * (d.makineSecimi.oran ?? 5.2) - donHiz) * Math.min(1, dt * 10); } // kol yumuşak kalkar, yumuşak durur
     dayan = Math.max(0, dayan - dt * 7);
     if (d.acik) cozul -= (hat.f.L - (sonL ?? hat.f.L)) * 26; sonL = hat.f.L; // açık telde ip makaradan halka halka boşalır
     telAci += ((d.acik ? -1.9 : 0.5) - telAci) * Math.min(1, dt * 16); // tel aç / kapat
@@ -309,7 +308,7 @@ export function oltaKur(sahne) {
     makine.g.position.addScaledVector(gecici, 0.092 * olcu);
     makine.g.scale.setScalar(olcu);
     makine.kol.rotation.x = donus + Math.sin(dayan * Math.PI) * 0.09; // karabina uca dayanınca kol azıcık esner, dönmez
-    makine.rotor.rotation.z = donus * 5.2;
+    makine.rotor.rotation.z = donus * (d.makineSecimi.oran ?? 5.2);
     makine.kafa.position.z = Math.sin(donus * 0.55) * 0.007;
     makine.tel.rotation.x = telAci;
     makine.giy(d.makineSecimi);
@@ -397,7 +396,7 @@ export function oltaKur(sahne) {
 
   return {
     uc, hat, makineYer: makine.g.position, guncelle, ciz, samandiraKoy, goster,
-    sar: (m) => { donBek += m * 8; },
+    sar: (m) => { donBek += m * 2 * Math.PI / (0.82 * (sonD?.makineSecimi.hiz ?? 1)); }, // kol, sarılan misina kadar döner
     sonaDayan: () => { dayan = 1; },
     bosalt: (m) => { makine.kafa.rotation.z += m * 14; },
   };

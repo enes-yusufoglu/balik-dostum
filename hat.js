@@ -12,7 +12,7 @@ export function hatKur() {
   const son = { x: 0, y: 0, z: 0, yon: [0, 0, -1] }, durum = { x: 0, y: 0, z: 0, L: 0.6, T: 0, hiz: 0, giris: [0, 0, 0], su: false, temas: false };
 
   function yeni(d, kok, yon) {
-    const K = d.kamisSecimi, g = K.guc / 1.3, b = (K.boy / 1.7) ** 2;
+    const K = d.kamisSecimi, g = K.guc / 1.3 * [0.86, 1, 1.12][(K.kalite ?? 2) - 1], /* iyi karbon aynı ağırlıkta daha az esner */ b = (K.boy / 1.7) ** 2;
     // uçtan bükülen kamışın dibi sert, ucu yumuşaktır; yavaş kamış boydan boya yay olur. İyi karbon salınımı çabuk söndürür
     const [sapK, ucK] = { hizli: [1.2, 0.75], yavas: [0.72, 1.35] }[K.aksiyon] ?? [1, 1], tur = IPLER[d.ipMi ? 'orgu' : 'misina'];
     const ipVeri = d.misina?.mm ? { ...tur, cap: Math.max(0.16, d.misina.mm) / 1000 } : tur;
