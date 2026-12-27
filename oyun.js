@@ -164,8 +164,10 @@ const kutuyaBakiyor = () => masada() && bakis.pitch < -0.35 && Math.abs(Math.ata
 const kutuyaDon = () => { bakis.yaw = masaYaw(); bakHedef = -sinirla(Math.atan2(GOZ - 0.87, masaUzak()), 0.45, 0.9); };
 const masayaGit = () => bildir('İğne boş. Yem güvertenin ortasındaki masada: yanına git.', 3);
 // yem kutusunda seçim: ←→ yem, ↑↓ parça boyu, ✕ tak
+// elde olan yemler başa gelir: yeni oyuncu kaydırmadan bulsun
+const yemDizi = () => { const l = TAKIMLAR[secim.takim].yem; return sahte() ? l : [...l.filter((k) => para.yem(k) > 0), ...l.filter((k) => !para.yem(k))]; };
 function yemSec(g) {
-  const liste = TAKIMLAR[secim.takim].yem;
+  const liste = yemDizi();
   const yan = g.yan + (klavye.has('bas:ArrowRight') ? 1 : 0) - (klavye.has('bas:ArrowLeft') ? 1 : 0);
   if (yan) { secim.yem = dondur(liste, secim.yem, yan); secimSakla(); S.secim(); titret([0, 0.3, 0.03]); }
   if (g.ust && !sahte()) { secim.yemBoy = sinirla(secim.yemBoy + Math.sign(g.ust), 0, 2); secimSakla(); S.secim(); titret([0, 0.2, 0.03]); }
@@ -1488,7 +1490,8 @@ function guncelle(dt, g) {
   if (yemleme.acik) klavye.delete('bas:Enter');
   yemleme.guncelle(dt, g, { olur: yemlenir, iptal: klavye.has('bas:Escape') || g.menu, x: oltaSuda ? yem.x : konum.x, z: oltaSuda ? yem.z : konum.z, suda: oltaSuda, hiz: gemiHiz, ok: ['hazir', 'bekle'].includes(o.hal) && !dumen });
 
-  seciciAcik = o.hal === 'hazir' && kutuyaBakiyor();
+  { const onc = seciciAcik; seciciAcik = o.hal === 'hazir' && kutuyaBakiyor();
+    if (seciciAcik && !onc && !sahte() && !para.yem(secim.yem)) { const k = yemDizi()[0]; if (para.yem(k) > 0) { secim.yem = k; secimSakla(); } } } // biten yem seçili gelmez
   if (g.kalama && !seciciAcik) kalamaDegis(g.kalama);
 
   switch (o.hal) {
@@ -1945,7 +1948,7 @@ function hud(dt) {
   const kursunYazi = kursunlu() ? `${secim.kursun} g (ideal ~${idealKursun(dipDerin(o.hal === 'bekle' ? yem.x : 0, o.hal === 'bekle' ? yem.z : 0))}) · ` : '';
   $('yemPanel').hidden = !seciciAcik || menuAcik;
   if (!$('yemPanel').hidden) {
-    const h = TAKIMLAR[secim.takim].yem.map((k) => `<div class="yemKart${k === secim.yem ? ' secili' : ''}" data-yem="${k}"${para.yem(k) ? '' : ' style="opacity:.45"'}>${simge(k)}${yemAdi(k)}<b> ${para.yem(k)}</b></div>`).join('');
+    const h = yemDizi().map((k) => `<div class="yemKart${k === secim.yem ? ' secili' : ''}" data-yem="${k}"${para.yem(k) ? '' : ' style="opacity:.45"'}>${simge(k)}${yemAdi(k)}<b> ${para.yem(k)}</b></div>`).join('');
     if (h !== yemHtml) { $('yemListe').innerHTML = yemHtml = h; $('yemListe').querySelector('.secili')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     const sevenler = Object.keys(mera().balik).filter((k) => TURLER[k].yem[secim.yem] >= 0.5).map((k) => TURLER[k].ad).join(', ');
     $('yemBoy').hidden = sahte(); yazdir('yemBoy', YEM_BOY[secim.yemBoy] + (dokunda() ? '' : kl ? ' (R V)' : ' (↑↓)'));
