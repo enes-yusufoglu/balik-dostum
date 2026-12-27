@@ -89,7 +89,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
       [/vurmuyor|gelmiyor|tutamı|çıkmıyor|yok balık|balık yok/, () => sirayla('vur', 'm_gelmiyor', 'm_gelmiyor2', 'm_akinti')], [/en büyük|kaç kilo|rekor/, () => sirayla('buyuk', 'm_buyuk', 'm_buyuk2')],
       [/kaç metre|derin|dip|altımız/, derinlik], [/nasıl pişir|yemek|ızgara|tava|yenir|çorba|acık/, () => sirayla('yemek', 'm_yemek', 'm_yemek2')],
       [/ne çıkar|ne var|hangi balık|balık var|ne tut|çupra|levrek|lüfer|sinarit|palamut/, neCikar],
-      [/saat|ne zaman|hangi vakit/, () => 'm_saat'], [/akıntı/, () => 'm_akinti'], [/hava|rüzgar|rüzgâr|deniz nasıl/, () => 'm_hava'],
+      [/saat|ne zaman|hangi vakit/, () => 'm_saat'], [/akıntı/, () => 'm_akinti'], [/hava|rüzgar|rüzgâr|deniz nasıl/, () => (d.yagmur > 0.2 ? 'lodos1' : d.bulut > 0.6 ? 'bak3' : 'm_hava')],
       [/fırtına|lodos|korktu|korkar/, () => sirayla('firtina', 'm_firtina', 'm_firtina2')], [/fıkra|güldür|espri|komik/, () => sirayla('fikra', 'm_fikra', 'm_fikra2')], [/hahaha|güldüm|ha ha/, () => 'm_gul'],
       [/şarkı|türkü|söyle bir/, () => 'm_sarki'], [/evli|çocuk|aile|eşin|hanım|kız|karın/, () => sirayla('aile', 'm_aile', 'm_aile2')], [/nereli|memleket|nerede doğ/, () => sirayla('nereli', 'm_nereli', 'm_nereli2')],
       [/kaç yaş|kaç yıl|ne zamandır|kaç sene/, () => (/tekne/.test(s) ? 'm_tekne' : 'm_genc')], [/tekne|motor/, () => sirayla('tekne', 'm_tekne', 'm_tekne2')], [/öğüt|tavsiye|öğret|nasıl tut|ne yap/, () => sirayla('vur2', 'm_ogut', 'm_gelmiyor2', 'b_derin')],

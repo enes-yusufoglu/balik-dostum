@@ -15,7 +15,7 @@ stil.textContent = `#radar{width:200px;pointer-events:none;text-align:center;z-i
 #radar div{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:10px;background:var(--zemin);border:1px solid var(--cizgi);color:#eef6fa;font:700 12.5px system-ui;white-space:nowrap} #radar div:empty{display:none}
 #radar[hidden],body.kiyi #radar{display:none} body.perde #radar{visibility:hidden} body[data-hal=dumen] #radar{width:min(300px,40vh)}
 @media (max-height:640px){#radar{width:150px}} @media (max-height:520px){#radar{width:120px}}
-body.dokun #radar{position:fixed;right:var(--sag);top:var(--radarUst,150px);width:104px} body.dokun[data-hal=dumen] #radar{width:min(46vmin,190px)} body.dokun #radar div{font-size:11px;padding:2px 7px;position:absolute;right:100%;top:50%;transform:translateY(-50%);margin:0 4px 0 0} body.dokun:is([data-hal=cekim],[data-hal=kaldir],[data-hal=guverte],[data-hal=tuttun]) #radar{display:none} @media (orientation:portrait){body.dokun #radar div{position:static;transform:none;margin:4px 0 0}}`;
+body.dokun #radar{position:fixed;right:var(--sag);top:var(--radarUst,150px);width:min(104px,26vh)} body.dokun[data-hal=dumen] #radar{width:min(46vmin,190px)} body.dokun #radar div{font-size:11px;padding:2px 7px;position:absolute;right:100%;top:50%;transform:translateY(-50%);margin:0 4px 0 0} body.dokun:is([data-hal=cekim],[data-hal=kaldir],[data-hal=guverte],[data-hal=tuttun]) #radar{display:none} @media (orientation:portrait){body.dokun #radar div{position:static;transform:none;margin:4px 0 0}}`;
 document.head.append(stil);
 const TUR = 3400, tarama = yuvarlak.querySelector('i').animate([{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }], { duration: TUR, iterations: Infinity });
 

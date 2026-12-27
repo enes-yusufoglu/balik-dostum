@@ -1,12 +1,11 @@
 {
-  "no": 141,
-  "surum": "3.12.0",
-  "ad": "27 Aralık · 3.12.0",
+  "no": 142,
+  "surum": "3.13.0",
+  "ad": "27 Aralık · 3.13.0",
   "notlar": [
-    "Teknenin arkasına eski bir teyp geldi: TRT Türkü, TRT FM, PowerTürk ve 9 radyo daha canlı çalar.",
-    "Kapının sağındaki televizyonda TRT 1, TRT Spor, TRT Haber ve 4 kanal daha canlı izlenir. Yanına gidip 0'a, kolda ✕'e bas; telefonda ekrandaki yazıya dokun.",
-    "YouTube bağlantısı yapıştırırsan video teknedeki herkeste aynı yerden başlar.",
-    "Kanal ortaktır, sesi herkes kendine göre ayarlar ya da kendinde kapatır. Biri konuşunca yayın kendiliğinden kısılır.",
-    "Açık denizde bazen yunuslar tekneye eşlik eder."
+    "Hava değişiyor: açık, parçalı bulutlu, kapalı ve yağmurlu; odadaki herkes aynı havayı görür",
+    "Yağmurda deniz halkalanır, balık biraz daha istekli olur, kamaraya girince ıslanmazsın",
+    "Menüde yeni Teknede bölümü: çanta, harita, kaptan, radyo ve televizyon",
+    "Telefonda pencere başlıkları ve pusula küçüldü"
   ]
 }

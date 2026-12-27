@@ -574,8 +574,11 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   sahne.environment = cevreIsik.texture;
   sahne.environmentIntensity = V.cevre;
   sahne.add(gok);
+  // bulut arttıkça gök kendi parlaklığında griye döner
+  const havaU = { kap: { value: 0 }, orta: { value: 0.5 } }; let hava = { bulut: 0, yagmur: 0 };
+  gok.material.onBeforeCompile = (s) => { Object.assign(s.uniforms, havaU); s.fragmentShader = 'uniform float kap, orta;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float gri = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(orta), vec3(gri), 0.45) * vec3(0.9, 0.96, 1.03), kap * 0.93);'); };
   // güneş ya da ay yuvarlağı ve yıldızlar: gökle birlikte döner
-  const disk = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ fog: false, toneMapped: false, depthWrite: false }));
+  const disk = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ transparent: true, fog: false, toneMapped: false, depthWrite: false }));
   const yg = new THREE.BufferGeometry(), yk = [], yr = [];
   for (let i = 0; i < 900; i++) { const a = Math.random() * 6.283, y = 0.05 + Math.random() * 0.95, c = Math.sqrt(1 - y * y), p = 0.25 + Math.random() ** 3 * 0.75; yk.push(Math.cos(a) * c * 3300, y * 3300, Math.sin(a) * c * 3300); yr.push(p, p, p * 1.05); }
   yg.setAttribute('position', new THREE.Float32BufferAttribute(yk, 3)); yg.setAttribute('color', new THREE.Float32BufferAttribute(yr, 3));
@@ -815,9 +818,21 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     if (V.disk) { disk.material.color.setHex(V.disk); disk.position.copy(gunes).multiplyScalar(3200); disk.scale.setScalar(g ? 62 : 88); disk.lookAt(0, 0, 0); disk.rotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), gunes.clone().negate())); }
     sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
     if (cevre) cevre.userData.lamba && (cevre.userData.lamba.visible = g);
-    kiyi.vakit(g);
+    kiyi.vakit(g); havaBoya();
     cizici.shadowMap.needsUpdate = true;
   }
+  // bulut ve yağmur: vaktin renklerinin üstüne biner
+  const hr = new THREE.Color(), gr = new THREE.Color();
+  function havaBoya() {
+    const k = hava.bulut, y = hava.yagmur, sade = grafik.d.sadeMalzeme, grile = (c, hex, uz, m) => { c.setHex(hex, uz); const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.lerp(gr.setRGB(l * 0.9, l * 0.96, l * 1.03).multiplyScalar(m), k * 0.9); };
+    grile(hr, V.sis, undefined, 0.82 - y * 0.12); havaU.kap.value = k; havaU.orta.value = (hr.r + hr.g + hr.b) / 3; sahne.fog.color.copy(hr);
+    sahne.fog.near = 220 - y * 190; sahne.fog.far = 1600 - k * 300 - y * 650;
+    grile(isik.color, V.isik, undefined, 1); isik.intensity = V.guc * (1 - k * 0.74); gokIsik.intensity = V.gokG * (sade ? 1.9 : 1) * (1 + k * (sade ? 0.12 : 0.75) - y * 0.15); sahne.environmentIntensity = V.cevre * (1 - k * 0.55);
+    grile(gokIsik.color, V.gokR, undefined, 1.05); grile(gokIsik.groundColor, V.yerR, undefined, 1.1);
+    grile(suU.sunColor.value, V.gunesSu, undefined, 1).multiplyScalar(1 - k * 0.9); grile(suU.waterColor.value, V.su, undefined, 1.05); grile(suU.duzA.value, V.duzA, THREE.LinearSRGBColorSpace, 0.85); grile(suU.duzB.value, V.duzB, THREE.LinearSRGBColorSpace, 0.95);
+    disk.material.opacity = Math.max(0, 1 - k * 1.3); yildiz.material.opacity = Math.max(0, 1 - k * 1.15);
+  }
+  function havaVer(h) { if (Math.abs(h.bulut - hava.bulut) + Math.abs(h.yagmur - hava.yagmur) < 0.008) return; hava = { bulut: h.bulut, yagmur: h.yagmur }; havaBoya(); }
   let vakitNo = 0;
   // yeni göğü küçük parçalarla hesaplar: oyun takılmaz
   function vakitSec(ad) {
@@ -830,9 +845,9 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
       do a = g.next(); while (!a.done && performance.now() < son);
       if (!a.done) { setTimeout(adim, 12); return; }
       gok.material.map.dispose(); gok.material.map = a.value; gunes.copy(yeni); V = v;
-      const don0 = gok.rotation.y; gok.rotation.y = 0; vakitBoya();
+      const don0 = gok.rotation.y; gok.rotation.y = 0; vakitBoya(); havaU.kap.value = 0; disk.material.opacity = 1;
       const ustu = gok.parent; gokSahne.add(gok); const eskiIsik = cevreIsik; cevreIsik = pmrem.fromScene(gokSahne, 0, 1, 5000); sahne.environment = cevreIsik.texture; eskiIsik.dispose();
-      ustu.add(gok); gok.rotation.y = don0; kaydir(sonYer);
+      ustu.add(gok); gok.rotation.y = don0; havaBoya(); kaydir(sonYer);
     };
     adim();
   }
@@ -852,5 +867,5 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   function tekneBoya({ renk, yazi }) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
   }
-  return { filo, tekneBoya, get engel() { return cevre.userData.engel; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { filo, tekneBoya, havaVer, get engel() { return cevre.userData.engel; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }

@@ -60,7 +60,12 @@ function surekli(tip, frekans, guc, lfoHizi, lfoGuc, kanal = deniz) {
   k.start(); lfo.start();
   return g;
 }
-let ruzgarSes = null;
+let ruzgarSes = null, yagmurSes = null;
+export function yagmur(g, ic) { // ic: kamaranın içinde boğuk
+  if (!ses || (!yagmurSes && g < 0.02)) return;
+  if (!yagmurSes) { yagmurSes = surekli('highpass', 1900, 0, 0.31, 0, ruzgarK); yagmurSes.ince = surekli('bandpass', 620, 0, 0.2, 0, ruzgarK); }
+  yagmurSes.gain.setTargetAtTime(g * (ic ? 0.006 : 0.02), ses.currentTime, 0.6); yagmurSes.ince.gain.setTargetAtTime(g * (ic ? 0.05 : 0.022), ses.currentTime, 0.6);
+}
 export const ruzgarSiddeti = (g) => ruzgarSes?.gain.setTargetAtTime(0.006 + g * 0.07, ses.currentTime, 0.5);
 
 // filtrelenmiş gürültü parçası

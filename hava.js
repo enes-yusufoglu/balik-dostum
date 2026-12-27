@@ -1,0 +1,51 @@
+// Hava: bulut ve yağmur. Oyun saatinden hesaplanır, teknedeki herkes aynı havayı görür. Yağmur çatının altına girmez.
+import * as THREE from 'three';
+const DILIM = 2.5 * 3600e3; // 2,5 oyun saati = 25 dakika
+const rast = (n) => { const s = Math.sin(n * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
+const ara = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+export function havaBak(ms) { // { bulut: 0-1, yagmur: 0-1 }
+  const d = Math.floor(ms / DILIM), v = rast(d) + (rast(d + 1) - rast(d)) * ara(0.15, 0.85, ms / DILIM - d);
+  return { bulut: ara(0.46, 0.78, v), yagmur: ara(0.79, 0.93, v) };
+}
+
+const ALAN = [-26, 26, -12, 40], UST = 12, BOY = 13; // çatı haritası: x, z sınırları; üstten bakılır
+export function havaKur({ sahne, cizici, ustler, damla, seviye }) {
+  const EN = 3600, yer = new Float32Array(EN * 6), uc = new Float32Array(EN * 2);
+  for (let i = 0; i < EN; i++) { const p = [Math.random(), Math.random(), Math.random()]; yer.set([...p, ...p], i * 6); uc[i * 2 + 1] = 1; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(yer, 3)); g.setAttribute('uc', new THREE.BufferAttribute(uc, 1));
+  const harita = new THREE.WebGLRenderTarget(256, 256, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const U = { t: { value: 0 }, ruz: { value: 0 }, goz: { value: new THREE.Vector3() }, renk: { value: new THREE.Color(0xc3d2dc) }, guc: { value: 0 }, harita: { value: harita.texture }, alan: { value: new THREE.Vector4(...ALAN) } };
+  const mal = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false,
+    vertexShader: `uniform float t, ruz; uniform vec3 goz; uniform vec4 alan; uniform sampler2D harita; attribute float uc; varying float gor;
+      void main() {
+        const vec3 kutu = vec3(15.0, 9.0, 15.0);
+        vec3 hiz = vec3(0.5 + ruz * 3.0, -9.5 - fract(position.x * 37.0) * 2.0, 0.4);
+        vec3 p = position * kutu + hiz * t; p = mod(p - goz + kutu * 0.5, kutu) - kutu * 0.5 + goz;
+        vec2 u = vec2((p.x - alan.x) / (alan.y - alan.x), (alan.w - p.z) / (alan.w - alan.z));
+        float cati = texture2D(harita, u).r * ${BOY.toFixed(1)} + ${(UST - BOY).toFixed(1)};
+        vec3 d = p - goz; gor = p.y > max(cati, 0.0) ? smoothstep(0.7, 2.0, length(d)) * (1.0 - smoothstep(5.5, 7.5, length(d.xz))) * (1.0 - uc * 0.75) : 0.0;
+        p -= normalize(hiz) * uc * 0.5;
+        gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: 'uniform vec3 renk; uniform float guc; varying float gor; void main() { if (gor < 0.01) discard; gl_FragColor = vec4(renk, gor * guc); }' });
+  const cizgi = new THREE.LineSegments(g, mal); cizgi.frustumCulled = false; cizgi.visible = false; cizgi.renderOrder = 5; sahne.add(cizgi);
+  const kam = new THREE.OrthographicCamera(ALAN[0], ALAN[1], -ALAN[2], -ALAN[3], 0, BOY); kam.position.set(0, UST, 0); kam.up.set(0, 0, -1); kam.lookAt(0, 0, 0);
+  const derin = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), sil = new THREE.Color();
+  let bak = 0, say = 0;
+  function catiCiz() {
+    const gizli = sahne.children.filter((c) => c.visible && !ustler.includes(c)), h = cizici.getRenderTarget(), a = cizici.getClearAlpha(), ar = sahne.background; cizici.getClearColor(sil);
+    for (const c of gizli) c.visible = false;
+    try { sahne.background = null; sahne.overrideMaterial = derin; cizici.setClearColor(0, 1); cizici.setRenderTarget(harita); cizici.clear(); cizici.render(sahne, kam); }
+    finally { sahne.overrideMaterial = null; sahne.background = ar; cizici.setRenderTarget(h); cizici.setClearColor(sil, a); for (const c of gizli) c.visible = true; }
+  }
+  return {
+    cizgi, harita, catiCiz,
+    guncelle(dt, yagmur, ruz, goz, isik) {
+      cizgi.visible = yagmur > 0.02; if (!cizgi.visible) { bak = 0; return; }
+      if ((bak -= dt) < 0) { bak = 4; catiCiz(); }
+      const n = Math.round((700 + seviye() * 290) * (0.35 + 0.65 * yagmur)); g.setDrawRange(0, Math.min(EN, n) * 2);
+      U.t.value = (U.t.value + dt) % 600; U.ruz.value += (ruz - U.ruz.value) * 0.004; U.goz.value.copy(goz); U.guc.value = 0.75 * isik * Math.min(1, yagmur * 3);
+      for (say += dt * yagmur * (6 + seviye() * 3); say > 1; say--) { const a = Math.random() * 6.283, m = 3 + Math.random() * 9; damla(Math.cos(a) * m, Math.sin(a) * m); }
+    },
+  };
+}

@@ -50,6 +50,7 @@ export function ayarlarKur(o) {
       is('Oyun saati', () => saatYaz(), () => { ac(false); o.saat().ac(); }, '1 oyun saati 10 dakika sürer ve teknede herkes için aynıdır. Değiştirmek için oylama açılır. Kısayol: Z.'),
       kay('Görüş açısı', 'gorus', 55, 90, 1, 68, 'Büyüdükçe çevreyi daha çok görürsün, kamış küçülür.', { goster: (v) => v + '°', sonra: o.boyutla }),
       kay('Dalga sallantısı', 'sallanti', 0, 1.5, 0.1, 1, 'Miden bulanırsa azalt.'),
+      acik('Bulut ve yağmur', 'hava', 1, 'Hava oyun saatine göre değişir. Kapatırsan sende hep açık olur, balığa etkisi çok azdır.'),
       ozel('Gölge', 'golge', [[0, 'Yok'], [768, 'Düşük'], [1024, 'Orta'], [1536, 'Yüksek'], [2048, 'En yüksek']]),
       ozel('Su yansıması', 'yansima', [[0, 'Yok'], [128, 'Düşük'], [256, 'Orta'], [512, 'Yüksek'], [768, 'En yüksek']]),
       ozel('Ada ayrıntısı', 'ada', [[0.35, 'Az'], [0.5, 'Orta'], [0.75, 'İyi'], [1, 'Tam']]),
