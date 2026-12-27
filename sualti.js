@@ -84,7 +84,7 @@ export function suAltiKur({ cizici, kutu, seviye }) {
   // d: { acik, dt, t, yem:{x,z}, derin, dipDerin, dipTur, batik, dipte, balik (yemdeki), liste, tekne, yemAd, yemVar, hal, tik, vakit, akis:[x,z] }
   function yerles(d) { // bulucunun altına (dokunmatik) ya da soluna oturur
     const r = kutu.getBoundingClientRect(); if (!r.width) return false; const dok = document.body.classList.contains('dokun');
-    const w = dok ? Math.max(150, r.width) : Math.min(400, Math.max(230, r.width * 0.95)), h = w * (dok ? 0.6 : 0.62), x = dok ? r.right - w : r.left - w - 12, y = dok ? r.bottom + 6 : r.bottom - h;
+    const w = dok ? Math.max(150, r.width) : Math.min(400, Math.max(230, r.width * 0.95)), h = w * (dok ? 0.6 : 0.62), x = dok ? r.left : r.right + 12, y = dok ? r.bottom + 6 : r.bottom - h;
     if (!yer || Math.abs(yer.x - x) + Math.abs(yer.y - y) + Math.abs(yer.w - w) > 0.5) { yer = { x, y, w, h }; Object.assign(pen.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); } return true;
   }
   return {

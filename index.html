@@ -70,7 +70,6 @@
   .bilgi { text-align: left; font-size: 13px; line-height: 1.4; } .bilgi > div { padding: 5px 0; border-top: 1px solid rgba(150,205,228,.14); } .bilgi > div:first-child { border: 0; }
   .bilgi em { display: block; font-style: normal; font-weight: 700; font-size: 11px; color: #7fc8e0; }
 
-  #bulucu { position: fixed; right: 12px; bottom: 12px; width: min(420px, 32vw); aspect-ratio: 380 / 240; border-radius: 14px; border: 2px solid rgba(150,205,228,.28); box-shadow: 0 4px 16px rgba(0,0,0,.4); pointer-events: none; }
 
   /* mera ve takım menüsü */
   #menu { position: fixed; inset: 0; margin: auto; width: min(860px, 95vw); height: min(520px, 94vh); height: min(520px, 94dvh); z-index: 6; display: grid; grid-template: auto 1fr auto auto / 176px 1fr; overflow: hidden; border-radius: 20px; background: var(--panel); border: 1px solid var(--cizgi); box-shadow: 0 20px 60px rgba(0,0,0,.55); }
@@ -114,10 +113,8 @@
   #kova h4 { grid-column: 1 / -1; margin: 2px 4px 0; font-size: 12px; color: #7fc8e0; } #kovaBas { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; } #kovaBas .cubuk { max-width: 180px; } #kovaBas .cubuk i { display: block; height: 100%; background: var(--altin); }
   #kova button { padding: 5px 4px 7px; border-radius: 12px; border: 2px solid transparent; background: rgba(255,255,255,.07); color: #eef6fa; font-size: 12.5px; font-weight: 700; line-height: 1.2; text-align: center; }
   #kova button .sim { display: block; margin: 0 auto 2px; font-size: 23px; } #kova button small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 10.5px; font-weight: 400; color: var(--soluk); }
-  body[data-hal=yem]:not(.dokun) #bulucu { display: none; }
   @media (max-width: 1290px) { body:not(.dokun) #ust { gap: 5px; font-size: 12px; } body:not(.dokun) #ust button { padding: 5px 8px; gap: 5px; } }
   @media (max-width: 1130px) { body:not(.dokun) #sol { top: 60px; } }
-  @media (max-width: 1290px) { body:not(.dokun) #bulucu { width: 300px; } }
   #kova .tur { grid-column: span 6; } #kova .yol { grid-column: span 10; } #kova .is { grid-column: span 15; } #kova .yol, #kova .is { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 6px; text-align: left; } #kova .yol .sim, #kova .is .sim { grid-row: 1 / 3; margin: 0; }
   #kova button.sec { background: rgba(255,209,102,.2); color: #ffe8ae; } #kova button.secili { border-color: var(--altin); }
   #kova [data-kapat] { margin-left: auto; padding: 7px 14px; font-size: 14px; }
@@ -142,8 +139,8 @@
   .fy { color: #ffd166; font-weight: 700; } #kartBirak { flex: 1.2; } #kartBirak.sor { background: #e2574c; color: #fff; } #kartDugme button { display: flex; align-items: center; justify-content: center; gap: 5px; } body:not(.dokun) #kartDugme { flex-wrap: wrap; } body:not(.dokun) #kartDevam { flex: 1 0 100%; order: -1; }
   @media (max-width: 1100px) { #orta { top: 70px; width: 40vw; }}
   /* tam ekran pencere açıkken oyun göstergeleri görünmez */
-  body.kiyi :is(#takim, #bulucu, #ham, #guc, .yemle, .dumen, .demir) { display: none !important; }
-  body.perde :is(#sol, #skor, #ust, #kasa, #orta, #bulucu, #etiket, #tuslar, #tusDugme, #mucadele, #guc, #yemPanel) { visibility: hidden; }
+  body.kiyi :is(#ham, #guc, .yemle, .dumen, .demir) { display: none !important; }
+  body.perde :is(#sol, #skor, #ust, #kasa, #orta, #cihaz, #etiket, #tuslar, #tusDugme, #mucadele, #guc, #yemPanel) { visibility: hidden; }
 </style>
 <style>
   #acilis { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 20px 12vh; box-sizing: border-box; text-align: center; background: #0b2130 url(kapak.webp) 30% 50%/cover no-repeat; font: 600 16px/1.45 system-ui; }
@@ -197,7 +194,7 @@
 <div id="kova" hidden></div>
 <div id="yemPanel" hidden><div id="yemListe"></div><div id="yemAlt"><button id="yemBoy"></button><div id="yemNot"></div></div></div>
 <div id="ham"></div>
-<canvas id="bulucu" width="380" height="240"></canvas>
+<div id="cihaz"><div id="cihazIc"><canvas id="bulucu" width="320" height="240"></canvas></div></div>
 <div id="menu" hidden><div id="menuBaslik">Mera ve takım</div><div id="menuGrup"></div><div id="menuSatirlar"></div><div id="menuNot"></div><div id="menuAlt"><button id="kilavuzAc">Balık kılavuzu</button><button id="menuKapat">Ava dön</button></div></div>
 <div id="kilavuz" hidden><div id="kilavuzBas">Balık kılavuzu<button id="kilavuzKapat">Kapat</button></div><div id="kilavuzListe"></div></div>
 <div id="ayar" hidden>

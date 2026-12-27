@@ -196,7 +196,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   let cizT = 0, tek = false; // tek: teknesiz de oynuyor, giriş penceresi kapanabilir
   function degisti() { if (!perde.hidden && ben && !girisi.formda) { clearTimeout(cizT); cizT = setTimeout(() => { if (ben && !perde.hidden && !girisi.formda && !['range', 'select-one'].includes(document.activeElement?.type)) teknede(); else canliYaz(); }, 60); } else canliYaz(); }
 
-  const odaDugme = el('button', { textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; ciz(); odaDugme.blur(); } });
+  const odaDugme = el('button', { className: 'odaDugme', textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; ciz(); odaDugme.blur(); } });
   document.getElementById('ust').prepend(odaDugme);
   // arkadaşın sesli sözü durduğu yerden gelir; kişi sesi ayarı burada da geçer
   const sozGeldi = (k, id) => { if (['mes', 'yok'].includes(ben?.dr)) return; const d = durumlar.get(k.id) ?? { x: YERLER[k.yer]?.[0] ?? 0, z: YERLER[k.yer]?.[1] ?? 0 }; let son = d; sozCal(id, gecerliKod(k.gr), () => { son = durumlar.get(k.id) ?? son; return { x: son.x, z: son.z, yaw: son.yaw, y: son.sn ? 1.25 : 1.62, kam: kamarada(son.x, son.z) }; }, ayar.kisiSes?.[k.id] ?? 1, (a) => { a ? sozAgzi.set(k.id, a) : sozAgzi.delete(k.id); }); };

@@ -4,7 +4,7 @@ import { SURUM } from './surum.js';
 import { yoneticiMi } from './yonetim.js';
 
 const HIZ = 6, GUN = 86400000, SURE = 30, ILK_SURUM = 122; // ILK_SURUM: oylamayı bilen en eski sürüm
-const DOGUS = 5.7, BATIS = 20.5; // yaz başı, Ege
+export const DOGUS = 5.7, BATIS = 20.5; // yaz başı, Ege
 const mod = (a, b) => ((a % b) + b) % b;
 const tam = (v) => (Number.isFinite(v) ? Math.round(v) : 0);
 let kay = 0, duzelt = 0; // kay: odanın saat farkı (oyun ms), duzelt: bu cihazın saat hatası (ms)

@@ -20,7 +20,7 @@ function pencere() {
   if (gorunur(av)) return av;
   const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
   if (gorunur(ayar)) return ayar;
-  for (const id of ['haritaPen', 'yayinPen', 'mangalPen', 'yarisPen', 'sozPen', 'diyalog']) { const e = document.getElementById(id); if (gorunur(e)) return e; }
+  for (const id of ['ayrinti', 'haritaPen', 'yayinPen', 'mangalPen', 'yarisPen', 'sozPen', 'diyalog']) { const e = document.getElementById(id); if (gorunur(e)) return e; }
   const hal = document.getElementById('halPen');
   if (gorunur(hal)) return hal;
   const saat = document.getElementById('saatPen');
@@ -116,7 +116,7 @@ export function kolArayuz(g, dt, bagli) {
     let el = ogeler[Math.min(sira, ogeler.length - 1)];
     const ayarli = el.tagName === 'SELECT' || el.type === 'range';
     let adim = 0;
-    if ((p.id === 'haritaPen' || p.id === 'mangalPen' || p.id === 'yarisPen' || p.id === 'diyalog' || p.id === 'sozPen' || (p.id === 'yayinPen' && !(yatay && ayarli)) || p.id === 'avKaydi' || p.id === 'saatPen' || p.id === 'halPen' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
+    if ((p.id === 'ayrinti' || p.id === 'haritaPen' || p.id === 'mangalPen' || p.id === 'yarisPen' || p.id === 'diyalog' || p.id === 'sozPen' || (p.id === 'yayinPen' && !(yatay && ayarli)) || p.id === 'avKaydi' || p.id === 'saatPen' || p.id === 'halPen' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
     else if (dikey) adim = dikey * (tus ? Number(p.dataset.sutun) : 1);
     else if (yatay && ayarli) degistir(el, yatay);
     else if (yatay) adim = yatay;
@@ -135,6 +135,7 @@ export function kolArayuz(g, dt, bagli) {
     const geri = p.querySelector('.fis [data-k=mcek]') ?? p.querySelector('.fis .dug button') ?? [...p.querySelectorAll('button')].find((b) => !b.disabled && (/Ava dön|^Vazgeç|Tek başıma|^Kapat/.test(b.textContent) || b.dataset.k === 'tamam'));
     if (!pencereGeri()) geri?.click();
   }
+  if (p.id === 'ayrinti') { if (g.demir) p.sekme(-1); if (g.r1) p.sekme(1); if (g.yemle) p.goster(); g.demir = g.r1 = false; }
   Object.assign(g, SIFIR, { git: [0, 0] });
   return true;
 }

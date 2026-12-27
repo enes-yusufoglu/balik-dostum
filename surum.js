@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":165,"surum":"3.31.1","ad":"27 Aralık · 3.31.1","notlar":["Denizin üstündeki beyaz kareler gitti: köpük taneleri artık küçük, yuvarlak ve gece soluk","Yıldızlar ve uzaktaki ev ışıkları da yuvarlak"]};
+export const SURUM = {"no":166,"surum":"3.32.0","ad":"27 Aralık · 3.32.0","notlar":["Ekran sadeleşti: dövüşte yalnız misina ve balık çubuğu kalır","Sonar ve balık bulucu tek cihazda, gerçek cihaz görünümünde","Kova ayrıntısı: kaç balık, kaç kilo, tazelik, hal değeri, bugün tutulan","Yeni Ayrıntılar penceresi: deniz, takım, kova, harita, ekran. Kolda dokunmatik yüzey, klavyede 1","Dümende pusula, rüzgâr ve basınç kadranları","Neyin görüneceğini Ayrıntılar > Ekran'dan sen seçersin"]};

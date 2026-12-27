@@ -5,19 +5,15 @@ import { balikCiz } from './balikcizim.js';
 import { BAS, KIC, genislik } from './tekne.js';
 import { dunyaya } from './yon.js';
 import { gizli } from './kesif.js';
+import { MENZIL, sonarTara, sonarResim } from './sonar.js';
 
-const T = document.createElement('canvas'), yazi = document.createElement('div'), kutu = document.createElement('div'), yuvarlak = document.createElement('button');
-kutu.id = 'radar'; T.width = T.height = 400; yuvarlak.append(T, document.createElement('i')); yuvarlak.title = 'Haritayı aç (P)'; kutu.append(yuvarlak, yazi); document.getElementById('sol').append(kutu);
+const T = document.createElement('canvas'), kutu = document.createElement('div'), yuvarlak = document.createElement('button');
+kutu.id = 'radar'; T.width = T.height = 400; yuvarlak.append(T); yuvarlak.title = 'Haritayı aç (P)'; kutu.append(yuvarlak); document.getElementById('cihazIc').prepend(kutu);
 export const sonarTikla = (f) => { yuvarlak.onclick = () => { yuvarlak.blur(); f(); }; };
 const stil = document.createElement('style');
-stil.textContent = `#radar{width:200px;pointer-events:none;text-align:center;z-index:2;transition:width .25s} #radar button{all:unset;box-sizing:border-box;display:block;position:relative;width:100%;border-radius:50%;pointer-events:auto;cursor:pointer;box-shadow:0 4px 16px #0006;overflow:hidden} #radar canvas{display:block;width:100%;aspect-ratio:1}
-#radar i{position:absolute;inset:3%;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,#5ff0c800 0 74%,#5ff0c80a 78%,#5ff0c84d 99.4%,#b8ffeacc 100%)}
-#radar div{display:inline-block;margin-top:4px;padding:3px 10px;border-radius:10px;background:var(--zemin);border:1px solid var(--cizgi);color:#eef6fa;font:700 12.5px system-ui;white-space:nowrap} #radar div:empty{display:none}
-#radar[hidden],body.kiyi #radar{display:none} body.perde #radar{visibility:hidden} body[data-hal=dumen] #radar{width:min(300px,40vh)}
-@media (max-height:640px){#radar{width:150px}} @media (max-height:520px){#radar{width:120px}}
-body.dokun #radar{position:fixed;right:var(--sag);top:var(--radarUst,150px);width:min(104px,26vh)} body.dokun[data-hal=dumen] #radar{width:min(46vmin,190px)} body.dokun #radar div{font-size:11px;padding:2px 7px;position:absolute;right:100%;top:50%;transform:translateY(-50%);margin:0 4px 0 0} body.dokun:is([data-hal=cekim],[data-hal=kaldir],[data-hal=guverte],[data-hal=tuttun]) #radar{display:none} @media (orientation:portrait){body.dokun #radar div{position:static;transform:none;margin:4px 0 0}}`;
+stil.textContent = `#radar{pointer-events:none;flex:none;box-sizing:border-box;background:#050d18;border-right:1px solid #2b3c49} #radar button{all:unset;display:block;width:var(--c);height:var(--c);pointer-events:auto;cursor:pointer} #radar canvas{display:block;width:100%;height:100%}
+#radar button:focus-visible{outline:2px solid #ffd166;outline-offset:-2px} #radar[hidden]{display:none} body:is([data-hal=cekim],[data-hal=kaldir]) #radar{display:none}`;
 document.head.append(stil);
-const TUR = 3400, tarama = yuvarlak.querySelector('i').animate([{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }], { duration: TUR, iterations: Infinity });
 
 // ---------- taranan dip: 1 piksel = 1 metre, orta = mera ortası ----------
 const YARIM = 360, HUCRE = 8, N = YARIM * 2 / HUCRE, TARA = 24;
@@ -81,48 +77,33 @@ export function hedefBayragi(c, x, y, b, t) {
   const n = (t % 1400) / 1400; c.strokeStyle = `rgba(255,209,102,${1 - n})`; c.lineWidth = b * 0.22; c.beginPath(); c.arc(x, y, b * (0.4 + n * 1.5), 0, 7); c.stroke();
   c.strokeStyle = '#fff'; c.lineWidth = b * 0.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - b * 2); c.stroke(); c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(x, y - b * 2); c.lineTo(x + b * 1.4, y - b * 1.5); c.lineTo(x, y - b); c.fill(); c.beginPath(); c.arc(x, y, b * 0.28, 0, 7); c.fill();
 }
-let son = 0, menzil = 26, sonAn = 0;
+let son = 0, menzil = 115, sonAn = 0;
 
-export function radarCiz({ acik, konum, yaw, balik, yem, suda, yanki, fov = 1, kesit, meraId, mera, dumen, yolda, hedef, iskele, filo }) {
+export function radarCiz({ acik, konum, yaw, balik, yem, suda, resimli, fov = 1, meraId, mera, dumen, yolda, hedef, iskele, filo }) {
   if (kutu.hidden === acik) kutu.hidden = !acik;
   const an = performance.now(), tk = balik.tekne; if (an - son < (yolda ? 50 : 80)) return; son = an;
   tara(meraId, mera, tk.x, tk.z); if (!acik || !kutu.offsetWidth) return;
-  const hm = dumen || yolda ? 115 : 26; menzil += (hm - menzil) * Math.min(1, (an - sonAn) / 350); sonAn = an; if (Math.abs(hm - menzil) < 0.3) menzil = hm;
+  if (!(dumen || yolda)) return cevreCiz({ konum, yaw, balik, yem, suda, resimli, fov, mera, tk, an });
+  menzil = 115; sonAn = an;
   const genis = menzil > 60, k = R / menzil, w = yaw + tk.h, bk = E / T.offsetWidth, yz = (p) => p * bk, kisi = dumen ? { x: 0, z: 0 } : konum;
   const cy = Math.cos(yaw), sy = -Math.sin(yaw), cw = Math.cos(w), sw = -Math.sin(w), [PX, PZ] = dunyaya(tk, kisi.x, kisi.z);
   const goz = (x, z) => { const a = x - kisi.x, b = z - kisi.z; return [a * cy + b * sy, a * sy - b * cy]; }; // tekne içi -> [sağa, ileri]
   const dun = (X, Z) => { const a = X - PX, b = Z - PZ; return [a * cw + b * sw, a * sw - b * cw]; }; // dünya -> [sağa, ileri]
   const nokta = ([s, i]) => [O + s * k, O - i * k];
   c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, E, E);
-  c.save(); c.beginPath(); c.arc(O, O, R + 20, 0, 7); c.clip();
+  c.save();
   const g = c.createRadialGradient(O, O, 10, O, O, R + 20); g.addColorStop(0, '#0a3442f2'); g.addColorStop(1, '#03161ff5'); c.fillStyle = g; c.fillRect(0, 0, E, E);
   // taranan dip
   c.save(); c.transform(cw * k, -sw * k, sw * k, cw * k, O - (cw * PX + sw * PZ) * k, O - (cw * PZ - sw * PX) * k); c.imageSmoothingEnabled = true; c.globalAlpha = genis ? 0.95 : 0.62; c.drawImage(iz2, -YARIM, -YARIM); c.restore();
   // görüş alanı, halkalar
-  c.fillStyle = '#ffffff17'; c.beginPath(); c.moveTo(O, O); c.arc(O, O, R + 20, -Math.PI / 2 - fov / 2, -Math.PI / 2 + fov / 2); c.fill();
+  c.fillStyle = '#ffffff17'; c.beginPath(); c.moveTo(O, O); c.arc(O, O, R + 110, -Math.PI / 2 - fov / 2, -Math.PI / 2 + fov / 2); c.fill();
   c.strokeStyle = '#7dffdc33'; c.lineWidth = 2; for (const m of [1 / 3, 2 / 3, 1]) { c.beginPath(); c.arc(O, O, R * m, 0, 7); c.stroke(); }
   c.beginPath(); c.moveTo(O, O - R); c.lineTo(O, O + R); c.moveTo(O - R, O); c.lineTo(O + R, O); c.strokeStyle = '#7dffdc22'; c.stroke();
   // tekne
   c.beginPath(); for (const y of [1, -1]) for (let i = 0; i <= 12; i++) { const s = y > 0 ? i / 12 : 1 - i / 12, z = BAS + (KIC - BAS) * s; c.lineTo(...nokta(goz(y * genislik(z), z))); }
   c.closePath(); c.fillStyle = '#f3ead6d0'; c.fill(); c.strokeStyle = '#2c6e9b'; c.lineWidth = genis ? 2 : 4; c.stroke();
   if (!genis) { const [x, y] = nokta(goz(0, BAS + 1.6)); c.fillStyle = '#2c6e9b'; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill(); } // baş taraf
-  if (kesit && !genis) { const [s, i] = goz(kesit.x, kesit.z); c.strokeStyle = '#8fd0ff'; c.lineWidth = 3; c.setLineDash([4, 8]); c.beginPath(); c.moveTo(...nokta([s - 14, i])); c.lineTo(...nokta([s + 14, i])); c.stroke(); c.setLineDash([]); } // alttaki kesitin geçtiği yer
-  // balıklar: tarama çizgisi üstünden geçince parlar
-  const cizgi = ((tarama.currentTime ?? 0) % TUR) / TUR * Math.PI * 2, iz_ = (s, i) => 1 - 0.55 * (((cizgi - Math.atan2(s, i)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
-  let yakin = null, n = 0;
-  if (!genis) {
-    for (const y of balik.yemler) { const [x, z] = nokta(goz(y.x, y.z)); c.fillStyle = '#e0b56caa'; c.beginPath(); c.arc(x, z, 9, 0, 7); c.fill(); }
-    for (const b of balik.liste) {
-      const p = goz(b.x, b.z), m = Math.hypot(...p); if (m > menzil + 2) continue; n++;
-      const [x, y] = nokta(p); if (!b.mesgul && (!yakin || m < yakin.m)) yakin = { m, x, y, ad: yonAdi(...p), derin: -b.y };
-      c.globalAlpha = Math.min(1, (menzil + 2 - m) / 3) * iz_(...p);
-      if (yanki) { c.fillStyle = b.mesgul ? '#ff7a4a' : '#ffd166'; c.beginPath(); c.arc(x, y, yz(3 + Math.min(4, b.uzunluk / 18)), 0, 7); c.fill(); }
-      else { const e = yz(14 + Math.min(14, b.uzunluk * 0.28)), hx = Math.cos(b.aci) * cy - Math.sin(b.aci) * sy; c.save(); c.translate(x, y); c.fillStyle = b.mesgul ? '#ff7a4a88' : '#ffe9a066'; c.beginPath(); c.ellipse(0, 0, e * 0.56, e * 0.36, 0, 0, 7); c.fill(); c.scale(hx < 0 ? -1 : 1, 1); c.drawImage(siluet(b.id), -e / 2, -e * 0.275, e, e * 0.55); c.restore(); }
-    }
-    c.globalAlpha = 1;
-    if (yakin) { c.strokeStyle = '#ffd166'; c.lineWidth = yz(1.6); c.beginPath(); c.arc(yakin.x, yakin.y, yz(11), 0, 7); c.stroke(); }
-    if (suda) { const [x, y] = nokta(goz(yem.x, yem.z)); c.strokeStyle = '#fff'; c.lineWidth = yz(1.2); c.setLineDash([8, 7]); c.beginPath(); c.moveTo(O, O); c.lineTo(x, y); c.stroke(); c.setLineDash([]); c.fillStyle = '#ff4f4f'; c.beginPath(); c.arc(x, y, yz(4), 0, 7); c.fill(); c.strokeStyle = '#fff'; c.stroke(); }
-  }
+
   // kaptanın işaretleri: görüntü dışındakiler kenarda yön ve uzaklık verir
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
   const yaz = (m, x, y, b, r = '#fff') => { c.font = `800 ${yz(b)}px system-ui`; c.lineWidth = yz(3); c.strokeStyle = '#04202f'; c.strokeText(m, x, y); c.fillStyle = r; c.fillText(m, x, y); };
@@ -136,13 +117,34 @@ export function radarCiz({ acik, konum, yaw, balik, yem, suda, yanki, fov = 1, k
   if (hedef) { const [x, y] = kenar(dun(hedef[0], hedef[1]), yz(16)); c.strokeStyle = '#ffd166'; c.lineWidth = yz(1.5); c.setLineDash([9, 8]); c.beginPath(); c.moveTo(O, O); c.lineTo(x, y); c.stroke(); c.setLineDash([]); hedefBayragi(c, x, y, yz(7), an); }
   c.fillStyle = '#ffd166'; c.strokeStyle = '#10222c'; c.lineWidth = 3; c.beginPath(); c.moveTo(O, O - yz(9)); c.lineTo(O + yz(6), O + yz(6)); c.lineTo(O, O + yz(3)); c.lineTo(O - yz(6), O + yz(6)); c.closePath(); c.fill(); c.stroke();
   c.restore();
-  c.strokeStyle = '#6fe8c8aa'; c.lineWidth = 5; c.beginPath(); c.arc(O, O, R + 18, 0, 7); c.stroke();
+
   const yb = dt ? 9 : 10; for (const [m, x, y, h] of [['ÖN', O, O - R + yz(dt ? 5 : 2), 'center'], ['ARKA', O, O + R - yz(dt ? 5 : 1), 'center'], ['SOL', O - R - 8 + yz(3), O, 'left'], ['SAĞ', O + R + 8 - yz(3), O, 'right']]) { c.textAlign = h; yaz(m, x, y, yb, '#d7fff3'); }
-  const dk = document.body.classList.contains('dokun'), m = genis ? `${Math.round(derinlikAl(mera, tk.x, tk.z))} m derin` : yakin ? `${yakin.ad} · ${Math.round(yakin.m)} m${dk ? '' : ` · ${Math.round(yakin.derin)} m derinde`}` : n ? '' : 'Yakında balık yok';
-  if (yazi.textContent !== m) yazi.textContent = m;
+
+
 }
-setInterval(() => {
-  const b = document.getElementById('bulucu').getBoundingClientRect();
-  document.body.style.setProperty('--ortaUst', Math.round(Math.max(document.getElementById('sol').getBoundingClientRect().bottom, kutu.getBoundingClientRect().bottom) + 8) + 'px');
-  document.body.style.setProperty('--bulucuUst', b.width ? Math.round(innerHeight - b.top) + 'px' : '4px'); document.body.style.setProperty('--radarUst', (b.width ? Math.round(b.bottom + 6) : 58) + 'px');
-}, 700);
+
+// ---------- çevre sonarı ----------
+const F = 'Bahnschrift,"Segoe UI",system-ui,sans-serif';
+export function cihazYazi(c, m, x, y, b, { hiza = 'left', kalin = 600, renk = '#eaf4f8' } = {}) { c.font = `${kalin} ${b}px ${F}`; c.textAlign = hiza; c.lineJoin = 'round'; c.lineWidth = b * 0.26; c.strokeStyle = '#020a16'; c.strokeText(m, x, y); c.fillStyle = renk; c.fillText(m, x, y); }
+export function hedefKose(c, x, y, g, b, k) { c.strokeStyle = '#fff'; c.lineWidth = k; for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.beginPath(); c.moveTo(x + i * g, y + j * (b - b * 0.6)); c.lineTo(x + i * g, y + j * b); c.lineTo(x + i * (g - b * 0.6), y + j * b); c.stroke(); } }
+let sonCevre = 0;
+function cevreCiz({ konum, yaw, balik, yem, suda, resimli, fov, mera, tk, an }) {
+  const RR = 197, k = RR / MENZIL, bk = E / (T.offsetWidth || 150), yz = (p) => p * bk, cy = Math.cos(yaw), sy = -Math.sin(yaw);
+  const goz = (x, z) => { const a = x - konum.x, b = z - konum.z; return [a * cy + b * sy, a * sy - b * cy]; }, nokta = ([s, i]) => [O + s * k, O - i * k];
+  const hedefler = []; let yakin = null;
+  for (const b of balik.liste) { const a = b.x - konum.x, d = b.z - konum.z, m = Math.hypot(a, d); if (m > MENZIL + 2) continue; hedefler.push([Math.atan2(a, -d), m, Math.min(1.02, 0.6 + b.olcek * 0.5), 0.55 + Math.min(1.2, b.uzunluk / 70)]); if (!b.mesgul && b.id && (!yakin || m < yakin.m) && m > 1.5) yakin = { m, b }; }
+  for (const y of balik.yemler) hedefler.push([Math.atan2(y.x - konum.x, konum.z - y.z), Math.hypot(y.x - konum.x, y.z - konum.z), 0.42, 0.9]);
+  const cizgi = sonarTara((an - sonCevre) / 1000, (s, i) => derinlikAl(mera, ...dunyaya(tk, konum.x + s, konum.z - i)), noktaBul(mera, tk.x, tk.z)?.dip === 'kaya' ? 0.62 : 0.42, hedefler); sonCevre = an;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#050d18'; c.fillRect(0, 0, E, E);
+  c.save(); c.translate(O, O); c.rotate(yaw); c.imageSmoothingEnabled = true; c.drawImage(sonarResim, -RR, -RR, RR * 2, RR * 2);
+  c.strokeStyle = '#d9f4ff66'; c.lineWidth = yz(0.9); c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.sin(cizgi) * RR, -Math.cos(cizgi) * RR); c.stroke(); c.restore();
+  c.strokeStyle = '#9fd0dcbf'; c.lineWidth = yz(1); c.beginPath(); c.arc(O, O, RR - 1, 0, 7); c.stroke(); c.strokeStyle = '#9fd0dc57'; c.beginPath(); c.arc(O, O, RR / 2, 0, 7); c.stroke();
+  c.setLineDash([yz(3), yz(3)]); c.strokeStyle = '#9fd0dc70'; c.beginPath(); for (const i of [-1, 1]) { c.moveTo(O, O); c.lineTo(O + Math.sin(fov / 2 * i) * RR, O - Math.cos(fov / 2) * RR); } c.stroke(); c.setLineDash([]);
+  c.strokeStyle = '#d6eaf0'; c.lineWidth = yz(0.8); c.beginPath(); for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, u = yz(i % 9 ? i % 3 ? 2 : 3.5 : 6); c.moveTo(O + Math.sin(a) * RR, O - Math.cos(a) * RR); c.lineTo(O + Math.sin(a) * (RR - u), O - Math.cos(a) * (RR - u)); } c.stroke();
+  c.beginPath(); for (const y of [1, -1]) for (let i = 0; i <= 12; i++) { const s = y > 0 ? i / 12 : 1 - i / 12, z = BAS + (KIC - BAS) * s; c.lineTo(...nokta(goz(y * genislik(z), z))); }
+  c.closePath(); c.fillStyle = '#e9eef026'; c.fill(); c.strokeStyle = '#e9eef0b0'; c.lineWidth = yz(1.1); c.stroke(); // teknenin gerçek boyu ve yönü
+  c.fillStyle = '#ffd166'; c.strokeStyle = '#02101c'; c.lineWidth = yz(1); c.beginPath(); c.moveTo(O, O - yz(5)); c.lineTo(O + yz(3.4), O + yz(3.6)); c.lineTo(O, O + yz(1.8)); c.lineTo(O - yz(3.4), O + yz(3.6)); c.closePath(); c.stroke(); c.fill();
+  if (resimli) for (const b of balik.liste) { const p = goz(b.x, b.z); if (Math.hypot(...p) > MENZIL - 1) continue; const [x, y] = nokta(p), e = yz(11 + Math.min(9, b.uzunluk * 0.2)), hx = Math.cos(b.aci) * cy + Math.sin(b.aci) * sy; c.save(); c.translate(x, y); c.scale((hx < 0 ? -1 : 1) * e / 60, e / 60); c.drawImage(siluet(b.id), -60, -33); c.restore(); }
+  if (suda) { const [x, y] = nokta(goz(yem.x, yem.z)), u = yz(3.6); c.strokeStyle = '#ffffffb0'; c.lineWidth = yz(0.9); c.beginPath(); c.moveTo(O, O); c.lineTo(x, y); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = yz(1.5); c.beginPath(); c.moveTo(x - u, y); c.lineTo(x + u, y); c.moveTo(x, y - u); c.lineTo(x, y + u); c.stroke(); }
+  if (yakin && yakin.m < MENZIL - 1) { const [x, y] = nokta(goz(yakin.b.x, yakin.b.z)), f = yz(10.5), ust = y > yz(30); hedefKose(c, x, y, yz(9), yz(8), yz(1.2)); cihazYazi(c, Math.round(yakin.m) + ' m', Math.max(yz(18), Math.min(E - yz(18), x)), ust ? y - yz(11) : y + yz(20), f, { hiza: 'center' }); }
+}

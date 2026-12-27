@@ -105,7 +105,7 @@ export function ayarlarKur(o) {
       kay('Telefon tuşlarının boyu', 'tusBoy', 0.7, 1.4, 0.05, 1, '', { sonra: gorunum }),
     ],
     Oyun: () => [
-      sec('Balık bulucu', [[1, 'Balıkları göster'], [2, 'Gerçek yankı']], () => (ayar.bulucu === 2 ? 2 : 1), (v) => { ayar.bulucu = v; sakla(); }, 1, 'Balıkları göster: şekilleriyle görünür. Gerçek yankı: gerçek cihaz gibi kayıt akar.'),
+      sec('Balık bulucu', [[1, 'Gerçek yankı'], [3, 'Balık resimli']], () => (ayar.bulucu === 3 ? 3 : 1), (v) => { ayar.bulucu = v; sakla(); }, 1, 'Gerçek yankı: gemi cihazı gibi kayıt akar. Balık resimli: çevre sonarında balıklar çizimle görünür.'),
       acik('Yön göstergesi', 'radar', 1, 'Balıklar hangi yanda: ön, arka, sağ, sol. Yukarısı baktığın yerdir.'),
       kay('Bulucu boyu', 'bulucuBoy', 0.6, 1.5, 0.05, 1, '', { sonra: gorunum }),
       kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
@@ -201,7 +201,7 @@ body.dokun #ayarlar .ipucu{display:none}
   function gorunum() {
     const b = ayar.bulucuBoy ?? 1, y = ayar.yaziBoy ?? 1, t = ayar.tusBoy ?? 1;
     document.body.style.setProperty('--tusBoy', t);
-    gor.textContent = (b !== 1 ? `#bulucu,#radar{zoom:${b}}` : '') + (y !== 1 ? `#orta,#skor,#takim,#etiket,#odaListe,#tuslar,#yemPanel{zoom:${y}}` : '');
+    gor.textContent = (b !== 1 ? `#cihaz{zoom:${b}}` : '') + (y !== 1 ? `#orta,#skor,#havaSerit,#kovaHap,#etiket,#odaListe,#tuslar,#yemPanel{zoom:${y}}` : '');
   }
   gorunum();
   const el = (e, oz = {}, ...c) => { const n = Object.assign(document.createElement(e), oz); n.append(...c); return n; };

@@ -1,5 +1,18 @@
 [
  {
+  "no": 166,
+  "surum": "3.32.0",
+  "an": "2026-12-27T07:57:24.936Z",
+  "notlar": [
+   "Ekran sadeleşti: dövüşte yalnız misina ve balık çubuğu kalır",
+   "Sonar ve balık bulucu tek cihazda, gerçek cihaz görünümünde",
+   "Kova ayrıntısı: kaç balık, kaç kilo, tazelik, hal değeri, bugün tutulan",
+   "Yeni Ayrıntılar penceresi: deniz, takım, kova, harita, ekran. Kolda dokunmatik yüzey, klavyede 1",
+   "Dümende pusula, rüzgâr ve basınç kadranları",
+   "Neyin görüneceğini Ayrıntılar > Ekran'dan sen seçersin"
+  ]
+ },
+ {
   "no": 165,
   "surum": "3.31.1",
   "an": "2026-12-27T06:46:19.994Z",
