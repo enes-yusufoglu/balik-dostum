@@ -519,7 +519,7 @@ async function tekneModeli(tekne) {
   for (let i = 0; i < 10; i++) { const r2 = i % 2 ? 12.2 : 32, a = Math.PI + i * Math.PI / 5; b.lineTo(213 + Math.cos(a) * r2, 128 + Math.sin(a) * r2); } b.fill();
   const bd = new THREE.CanvasTexture(bt); bd.colorSpace = THREE.SRGBColorSpace;
   const bg = new THREE.PlaneGeometry(0.72, 0.48, 14, 4).translate(0.36, 0, 0), bayrak = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: bd, side: THREE.DoubleSide, roughness: 0.8 }));
-  bayrak.position.set(-1.05, 3.22 + YUKSEK, -2.95); bayrak.rotation.y = -Math.PI / 2; bayrak.castShadow = true; tekne.userData.bayrakRenk = bayrak.material.color;
+  bayrak.position.set(-1.62, 4.82, -1.8); bayrak.rotation.y = -Math.PI / 2; bayrak.castShadow = true; tekne.userData.bayrakRenk = bayrak.material.color;
   const ilk = Float32Array.from(bg.attributes.position.array);
   tekne.userData.bayrak = (t) => { const a = bg.attributes.position, g = 0.35 + ruzgar.g; for (let i = 0; i < a.count; i++) { const x = ilk[i * 3]; a.setXYZ(i, x * (0.97 - 0.05 * g), ilk[i * 3 + 1] - x * x * 0.12 / (0.4 + g), Math.sin(x * 9 - t * (5 + g * 5)) * 0.07 * x / 0.72); } a.needsUpdate = true; bg.computeVertexNormals(); };
   scene.add(bayrak);
@@ -778,7 +778,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   }
   tekne.add(fener);
   // seyir ışıkları: iskele kırmızı, sancak yeşil, direk tepesi beyaz (dünya koordinatı değil, tekneye bağlı)
-  const seyir = isikNoktalari([[-0.33, 3.5 + YUKSEK, -4.95, 0xff2a1c], [0.33, 3.5 + YUKSEK, -4.95, 0x1cff7a], [0, 3.9 + YUKSEK, -4.95, 0xfff4dc]], 0.9); tekne.add(seyir);
+  const seyir = isikNoktalari([[-0.33, 5.02, -5.9, 0xff2a1c], [0.33, 5.02, -5.9, 0x1cff7a], [0, 5.52, -5.9, 0xfff4dc]], 0.9); tekne.add(seyir);
   // saatin ışığını sahneye uygular: her değer sürekli akar, lambalar alacada yanar
   let lambaAcik = null, feneriHazirla = false;
   // lambalı ve lambasız gölgeleyiciler önceden, birkaç malzemelik parçalarla derlenir: akşam lambalar yanarken oyun takılmaz

@@ -264,4 +264,4 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   };
 }
 // karadaki kişi tekneyle sallanmaz: tekne ekseninde çizilen gövdenin yükseklik düzeltmesi
-export const karaYuksek = (x, z) => { const [y, s] = zemin(x, z); return y - (1 - s) * guverteY(x, z); };
+export const karaYuksek = (x, z, kat) => { const [y, s] = zemin(x, z, kat); return y - (1 - s) * guverteY(x, z); };

@@ -38,6 +38,7 @@ const temizDurum = (d) => ({
   h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0, bo: d?.bo ? 1 : 0,
   kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx',
   ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null, kh: d?.kh ? 1 : 0, ky: d?.ky ? metin(d.ky, 60) : '', cz: d?.cz == null ? null : Math.round(sayi(d.cz, 0, 2)), // cz: olta dolaştı 1, çözmek için tutuyor 2, eski sürüm göndermez
+  ka: d?.ka === 1 ? 1 : 0, // üst katta mı
   // kh: balığı kepçelik; ky: kepçeyi tutan arkadaşı
   // sandalye: [no, x, z, yön, 1 oturuyor | 2 sürüklüyor]
   sn: Array.isArray(d?.sn) && sandalyeler[d.sn[0]] ? [d.sn[0], sayi(d.sn[1], -2.6, 2.6), sayi(d.sn[2], -8, 7), sayi(d.sn[3], -1000, 1000), d.sn[4] === 2 ? 2 : 1] : null,
@@ -504,12 +505,12 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       const k = Math.min(1, dt * 10), sn = d.sn;
       if (sn && sn[0] === benimki && once(o, ben) < 0) sandalyeAlindi?.(benimki);
       if (sn && sn[0] !== benimki) { const s = sandalyeler[sn[0]]; s.x += (sn[1] - s.x) * k; s.z += (sn[2] - s.z) * k; s.y += Math.atan2(Math.sin(sn[3] - s.y), Math.cos(sn[3] - s.y)) * k; }
-      const oturan = sn?.[4] === 1; if (!oturan) oyuncular.push([d.x, d.z, 0.38]);
+      const oturan = sn?.[4] === 1; if (!oturan && d.ka === (b.ka ?? 0)) oyuncular.push([d.x, d.z, 0.38]);
       // oturan, sandalyenin yönüne bakar; kalçası sırtlığa yakın durur
       const by = oturan ? sn[3] : d.yaw, dy = oturan ? Math.atan2(Math.sin(d.yaw - by), Math.cos(d.yaw - by)) : 0;
       const fx = (d.x - m.kisi.position.x) * k, fz = (d.z - m.kisi.position.z) * k;
       m.kisi.position.x += fx; m.kisi.position.z += fz;
-      m.kisi.position.y = karaYuksek(m.kisi.position.x, m.kisi.position.z); const kiyida = karada(m.kisi.position.x, m.kisi.position.z);
+      m.kisi.position.y = karaYuksek(m.kisi.position.x, m.kisi.position.z, d.ka); const kiyida = karada(m.kisi.position.x, m.kisi.position.z);
       const hiz = dt ? Math.hypot(fx, fz) / dt : 0; m.avDt = (m.avDt ?? 0) + dt;
       sesler(m, d, b, dt, hiz > 0.15);
       m.adim += hiz > 0.15 ? (Math.PI * 2 * hiz * dt) / cevrimBoyu(hiz) : 0; m.hiz = (m.hiz ?? 0) + (hiz - (m.hiz ?? 0)) * Math.min(1, dt * 6); m.cevir += d.mk === 1 ? dt * 11 : 0;

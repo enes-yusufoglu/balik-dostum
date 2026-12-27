@@ -127,7 +127,7 @@ export function kirKur(tekne, martiYap) {
     }
   }
   // havadan düşen yem nereye konar: 0 deniz, değilse güverte ya da küpeşte yüksekliği
-  const zemin = (x, z) => (!tekneIci(x, z) ? 0 : kamarada(x, z) ? 2.54 : Math.abs(x) > genislik(z) - 0.12 ? KUPESTE : GUV);
+  const zemin = (x, z) => (!tekneIci(x, z) ? 0 : kamarada(x, z) ? 2.76 : Math.abs(x) > genislik(z) - 0.12 ? KUPESTE : GUV);
   // x, z: fırçanın yeri; yoksa kaptan gelemedi demektir, su dökülür
   function firca(x, z) { if (x === undefined) { const k = kirliYer(); if (k) yika(k.x, k.z, 1.6); } else yika(x, z, 0.62, 2); mico = kirlilik() > 5 ? 30 : 0; }
   return { kopuk, zemin, kirinti, pul, kan, murek, su, yika, kirlilik, guncelle, T, firca, get kirli() { return mico ? kirliYer() ?? null : null; } };

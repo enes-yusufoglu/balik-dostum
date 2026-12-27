@@ -1,9 +1,9 @@
 // Balık kovamız: güvertedeyken eline alınır, istenen yere taşınıp bırakılır. Yeri odada herkese görünür.
-import { KAPI, KOVA_YERI, KAMARA, genislik, yerVar, kosesiz, karada, kamarada, zemin, GOZ } from './tekne.js';
+import { KAPI, KOVA_YERI, KAMARA, genislik, yerVar, kosesiz, karada, kamarada, zemin, GOZ, merdivenOnu, merdivende } from './tekne.js';
 
 const AD = 'balik-kova', sar = (a) => Math.atan2(Math.sin(a), Math.cos(a)), y2 = (v) => Math.round(v * 100) / 100;
 // yan geçit ve iskele kapısı açık kalır
-const gecit = (x, z) => (z > KAMARA.on - 0.3 && z < KAMARA.arka + 0.3) || (x > KAPI - 0.6 && Math.abs(z - 2.5) < 0.5);
+const gecit = (x, z) => (z > KAMARA.on - 0.3 && z < KAMARA.arka + 0.3) || (x > KAPI - 0.6 && Math.abs(z - 2.5) < 0.5) || merdivenOnu(x, z, 0.1);
 const uygun = (x, z) => !gecit(x, z) && yerVar(x, z, 0.2) && kosesiz(x, z);
 
 export function kovaKur({ konum, bakis, oda, bildir, S, titret, musait, eliBosalt }) {
@@ -13,7 +13,7 @@ export function kovaKur({ konum, bakis, oda, bildir, S, titret, musait, eliBosal
   const nerede = () => { if (yer) return yer; const no = oda()?.yerim ?? 0, k = KOVA_YERI(no); return [k.x, k.z, (no % 2 ? -1 : 1) * Math.PI / 2]; };
   // kovaya bakıyor muyuz: küçük olan daha yakın, bakmıyorsak sonsuz
   function puan() {
-    if (elde || !musait() || karada(konum.x, konum.z) || kamarada(konum.x, konum.z) || bakis.pitch > -0.3) return Infinity;
+    if (elde || !musait() || konum.kat || merdivende(konum.x, konum.z) || karada(konum.x, konum.z) || kamarada(konum.x, konum.z) || bakis.pitch > -0.3) return Infinity;
     const [x, z] = nerede(), dx = x - konum.x, dz = z - konum.z, u = Math.hypot(dx, dz), a = Math.abs(sar(Math.atan2(-dx, -dz) - bakis.yaw));
     return u > 1.15 || (u > 0.4 && a > 0.7) ? Infinity : u + a * 0.7;
   }

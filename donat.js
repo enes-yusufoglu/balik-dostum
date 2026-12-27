@@ -5,6 +5,7 @@ import { usta } from './filo.js';
 import { genislik, kupeste, kupesteS, kesitS, kesitZ, BAS, KIC, KIC_BOMBE, ESYA, YUKSEK, kamaraKaldir } from './tekne.js';
 import { bordaKur } from './borda.js';
 import { grafik } from './grafik.js';
+import { ustKat } from './ustkat.js';
 import { namazTabela } from './namaz.js';
 
 const TAU = Math.PI * 2;
@@ -88,7 +89,8 @@ export function donatKur(tekne) {
     const kab = 0.075 * (1 - (2 * u - 1) ** 4) * (1 - (2 * v - 1) ** 4), x = yuz * kab, y = 0.19 - 0.38 * v, q = 0.38 * (yuz > 0 ? 1 - u : u) - 0.19, e = 0.32; // sırta yaslı
     const xx = x * Math.cos(e) + y * Math.sin(e), yy = -x * Math.sin(e) + y * Math.cos(e); return [0.93 + xx * Math.cos(a) + q * Math.sin(a) * 0.4, 0.955 + yy, z + q * Math.cos(a) + xx * Math.sin(a)];
   }));
-  const kg = new THREE.Mesh(topla(Y), kumas); kamaraKaldir(kg.geometry.attributes.position); kg.receiveShadow = true; g.add(kg);
+  const ust = ustKat(Y, yuzey);
+  const kg = new THREE.Mesh(topla(Y), kumas); kamaraKaldir(kg.geometry.attributes.position, (x, y) => y > 2.6); kg.receiveShadow = true; g.add(kg);
   // ---- köşe renkli parçalar
   const u = usta(), kut = (w, h, d, r, x, y, z, ry = 0, rx = 0) => u.kutu(w, h, d, r, x, y, z, ry, rx), sil = (r1, r2, h, r, x, y, z, n = 12, rx = 0, rz = 0) => u.koy(new THREE.CylinderGeometry(r1, r2, h, n), r, x, y, z, rx, 0, rz), top = (r, k, x, y, z, a = 9, b = 7) => u.koy(new THREE.SphereGeometry(r, a, b), k, x, y, z), hal = (r, k, m, x, y, z, rx = 0, ry = 0, a = 14) => u.koy(new THREE.TorusGeometry(r, k, 5, a), m, x, y, z, rx, ry);
   const rnd = ((t) => () => ((t = (t * 16807) % 2147483647) / 2147483647))(4711);
@@ -111,12 +113,11 @@ export function donatKur(tekne) {
   const PN = [0, -6.79];
   for (let i = 0; i < 5; i++) hal(0.17, 0.011, '#9a6b3a', PN[0], 0.24 + i * 0.075, PN[1], Math.PI / 2, 0, 16);
   for (let i = 0; i < 12; i++) { const a = i * TAU / 12; sil(0.006, 0.006, 0.31, '#b98a55', PN[0] + Math.cos(a) * 0.17, 0.39, PN[1] + Math.sin(a) * 0.17, 4); } sil(0.07, 0.17, 0.09, '#8a5a33', PN[0], 0.58, PN[1], 12); top(0.05, '#e8862e', PN[0] + 0.05, 0.65, PN[1], 8, 6);
-  // kakıç ve kürekler: kamaranın çatısında bağlı
-  u.boru([1.18, 2.52, -5.9], [1.28, 2.53, -2.95], 6, 0.02, '#c89a5e'); kut(0.03, 0.03, 0.14, '#8c959b', 1.18, 2.52, -5.95); u.boru([1.08, 2.51, -5.6], [1.14, 2.52, -3.2], 6, 0.018, '#b98a55'); kut(0.13, 0.02, 0.5, '#d8492f', 1.06, 2.5, -5.75);
+  ust.kur(u, { kut, sil, top, hal, saksi });
   // roda edilmiş halatlar
   for (const [x, z] of [[-0.62, -7.35], [0.6, -7.42]]) for (let i = 0; i < 6; i++) hal(0.075 + (i % 3) * 0.028, 0.013, i % 2 ? '#d9c79a' : '#cdb988', x, 0.215 + (i / 3 | 0) * 0.024, z, Math.PI / 2, i, 18);
   // telli flama: direkten başa
-  const F0 = [0, 3.45 + YUKSEK, -5.45], F1 = [0, 1.72, -8.82], ip = (t) => [0, F0[1] + (F1[1] - F0[1]) * t - Math.sin(t * Math.PI) * 0.16, F0[2] + (F1[2] - F0[2]) * t], renk = ['#e30a17', '#f7f3e6', '#1f6fa8', '#f2c230', '#2f8f5b'];
+  const F0 = [0, 5.0, -5.95], F1 = [0, 1.72, -8.82], ip = (t) => [0, F0[1] + (F1[1] - F0[1]) * t - Math.sin(t * Math.PI) * 0.16, F0[2] + (F1[2] - F0[2]) * t], renk = ['#e30a17', '#f7f3e6', '#1f6fa8', '#f2c230', '#2f8f5b'];
   for (let i = 0; i < 10; i++) u.boru(ip(i / 10), ip((i + 1) / 10), 3, 0.005, '#e8e0c8');
   // kıç küpeştelerinin içine asılı ağlar: mantar yakalı, aralarında cam şamandıralar; üstüne basılmaz, küpeşteyi kapatmaz
   const agP = [];
@@ -127,7 +128,7 @@ export function donatKur(tekne) {
     for (let i = 2; i < G; i += 4) { const [x, y, z] = n(i, 0); u.koy(new THREE.CylinderGeometry(0.023, 0.023, 0.05, 8), i % 8 === 2 ? '#e8862e' : '#d9b98a', x, y, z, Math.PI / 2); }
     for (const [w, r, c] of [[0.27, 0.062, '#3f9d8a'], [0.35, 0.05, '#5fb6c4'], [0.77, 0.066, '#4c9a55']]) { const [x, y, z] = n(Math.round(w * G), 5); top(r, c, x - k * (r + 0.004), y, z, 14, 10); for (const [rx, ry] of [[0, 0], [0, Math.PI / 2], [Math.PI / 2, 0]]) hal(r + 0.003, 0.004, '#d9c79a', x - k * (r + 0.004), y, z, rx, ry, 16); }
   }
-  const ag = new THREE.Mesh(u.bitir(), boya); kamaraKaldir(ag.geometry.attributes.position, (x, y, z) => Math.abs(x) < 0.03 && z < -5.44); ag.castShadow = ag.receiveShadow = true; g.add(ag);
+  const ag = new THREE.Mesh(u.bitir(), boya); kamaraKaldir(ag.geometry.attributes.position, (x, y, z) => y > 2.6 || (Math.abs(x) < 0.03 && z < -5.94)); ag.castShadow = ag.receiveShadow = true; g.add(ag);
   // ---- sallananlar
   const sark = (x, y, z, kur, agir) => { const s = new THREE.Group(), w = usta(); s.position.set(x, y, z); kur(w); const m = new THREE.Mesh(w.bitir(), boya); m.castShadow = true; s.add(m); s.userData.agir = agir; g.add(s); return s; };
   const nazar = (w, y, r) => { w.koy(new THREE.CylinderGeometry(r, r, 0.012, 16), '#1746b8', 0, y, 0, Math.PI / 2); for (const [k, c, o] of [[0.64, '#f7f7f2', 0.0135], [0.42, '#4fb4e6', 0.015], [0.21, '#0b0d12', 0.0165]]) w.koy(new THREE.CylinderGeometry(r * k, r * k, o, 14), c, 0, y, 0, Math.PI / 2); };
@@ -150,7 +151,7 @@ export function donatKur(tekne) {
   const flamaCiz = (t, r) => { fl.forEach(([a, b], i) => { const s = Math.sin(t * (3.4 + r * 4) + i * 1.7) * (0.05 + r * 0.09) + r * 0.09; fp.set([...a, ...b, s, (a[1] + b[1]) / 2 - 0.2 + Math.abs(s) * 0.35, (a[2] + b[2]) / 2 + 0.03 + s * 0.4], i * 9); }); fg.attributes.position.needsUpdate = true; };
   flamaCiz(0, 0.3); fg.computeVertexNormals(); fg.computeBoundingSphere();
   // gece ampulleri: çatı saçağında ve telde
-  const amp = [], ip2 = []; for (let i = 0; i <= 8; i++) amp.push([-1.3 + i * 0.325, 2.33 + YUKSEK - Math.sin((i % 4) / 4 * Math.PI) * 0.035, -2.83]); for (let i = 1; i < 9; i++) { const q = ip(i / 9); amp.push([q[0], q[1] + 0.03, q[2]]); }
+  const amp = [], ip2 = []; for (let i = 0; i <= 8; i++) amp.push([-1.6 + i * 0.4, 2.4 - Math.sin((i % 4) / 4 * Math.PI) * 0.035, -1.62]); amp.push(...ust.ampul); for (let i = 1; i < 9; i++) { const q = ip(i / 9); amp.push([q[0], q[1] + 0.03, q[2]]); }
   const ampul = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 7, 5), new THREE.MeshBasicMaterial({ color: 0xfff2d8 }), amp.length), M = new THREE.Matrix4(); amp.forEach((q, i) => ampul.setMatrixAt(i, M.makeTranslation(...q))); ampul.frustumCulled = false; g.add(ampul);
   ESYA.push([AG[0], AG[1], 0.24], [PN[0], PN[1], 0.18], [-0.93, -2.93, 0.1]);
   const vakitT = namazTabela(tekne, [-0.92, 2.0, -3.09]); let onceki = -1, vakitS = -9;

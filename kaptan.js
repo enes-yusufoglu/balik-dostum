@@ -96,7 +96,7 @@ export function kaptanKur(tekne, golge) {
   const bosYer = (l, uz = 0.95) => { const k = insanlar(), bos = l.filter(([x, z]) => gecer(x, z, k)), ac = bos.filter(([x, z]) => k.every((e) => Math.hypot(e[0] - x, e[1] - z) > uz)); return ac.find(([x, z]) => !onunde(x, z)) ?? ac[0] ?? bos[0] ?? l[0]; };
   // yol verir: yana, geriye en yakın boş yere çekilir
   function cekil(t) {
-    const o = durum.oyuncu, k = insanlar(), l = []; for (const u of [0.9, 1.3, 1.8, 2.4]) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, x = yer.x + Math.sin(a) * u, z = yer.z + Math.cos(a) * u; if (gecer(x, z, k) && !onunde(x, z) && k.every((e) => Math.hypot(e[0] - x, e[1] - z) > 1.05)) l.push([x, z, u + (o ? 0.6 / Math.max(0.4, Math.hypot(o.x - x, o.z - z)) : 0)]); }
+    const o = durum.oyuncu ?? yer, k = insanlar(), l = []; for (const u of [0.9, 1.3, 1.8, 2.4]) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, x = yer.x + Math.sin(a) * u, z = yer.z + Math.cos(a) * u; if (gecer(x, z, k) && !onunde(x, z) && k.every((e) => Math.hypot(e[0] - x, e[1] - z) > 1.05)) l.push([x, z, u + (o ? 0.6 / Math.max(0.4, Math.hypot(o.x - x, o.z - z)) : 0)]); }
     l.sort((a, b) => a[2] - b[2]); for (const [x, z] of l.slice(0, 6)) { const y = yolBul(x, z); if (!y.tam) continue; is = 'cekil'; isT = 0; vardi = false; doluluk = 0; gizle(); pot(false); hedef = { x, z, yaw: Math.atan2(x - o.x, z - o.z), kisi: true, tam: true }; yol = y.l; bekle = 0; return true; } return false;
   }
 
