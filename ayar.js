@@ -66,7 +66,7 @@ addEventListener('keydown', (e) => { if (ayarAcik() && e.code === 'Escape') ayar
 export function ayarGuncelle(dt) {
   if (!ayarAcik()) return;
   const v = kol.bagli ? kol.veri : null;
-  if (kol.yalin) { $('ayarDurum').textContent = 'Bu kolda hareket algılayıcı yok, ayar gerekmez. R2: tut, bırak: at. R1: kamışı kaldır. (○: kapat)'; return; }
+  if (kol.yalin) { $('ayarDurum').textContent = 'Bu kolda hareket algılayıcı yok, ayar gerekmez. R2: tut, bırak: at. R1 ya da sağ çubuk: kamış. (○: kapat)'; return; }
   if (!v) { $('ayarDurum').textContent = 'Kol bağlı değil. Önce "Kolu bağla"ya bas. (Esc: kapat)'; return; }
   const sure = onceki ? Math.min((v.zaman - onceki) / 1000, 0.05) : dt;
   onceki = v.zaman;

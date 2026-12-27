@@ -2,7 +2,7 @@
 // Hiçbir düğümün yeri elle yazılmaz; yalnız kamışın sapı (0 ve 1. düğüm) ele bağlıdır.
 // Yöntem: örtük Euler, her adımda Newton + bant Cholesky. Kütle farkı (gram altı ip, kiloluk balık) sorun olmaz.
 // Birimler: metre, kilogram, saniye, newton. y = 0 su yüzü. Çizim kitaplığı kullanılmaz, node ile ölçülebilir.
-import { BAS, KIC, EN, KIC_BOMBE, genislik, kupeste as tepe } from './tekne.js';
+import { BAS, KIC, EN, KIC_BOMBE, PLAT, genislik, kupeste as tepe } from './tekne.js';
 
 export const G = 9.81, SU = 1025, HAVA = 1.2;
 export const GUVERTE = 0.22, KUPESTE = 1.6, OMURGA = -1.9, KALIN = 0.05; // KUPESTE: en yüksek yeri (baş)
@@ -37,9 +37,14 @@ function duvar(x, y, z, yon) { // küpeşte: üstü yuvarlak dik levha
 }
 function kicDuvar(x, y, z) {
   const w = genislik(KIC) - KALIN;
-  return Math.hypot(x - kis(x, -w, w), y - kis(y, GUVERTE, kupeste(KIC) - KALIN), z - kicZ(x) + KALIN) - KALIN;
+  return Math.hypot(Math.abs(x) - kis(Math.abs(x), PLAT.kapi, w), y - kis(y, GUVERTE, kupeste(KIC) - KALIN), z - kicZ(x) + KALIN) - KALIN;
 }
-const SEKILLER = [kutu, (x, y, z) => duvar(x, y, z, 1), (x, y, z) => duvar(x, y, z, -1), kicDuvar];
+const PB = (PLAT.bas - 0.1 + PLAT.son) / 2, PD = (PLAT.son - PLAT.bas + 0.1) / 2;
+function platform(x, y, z) { // kıçtaki tahta platform
+  const dx = Math.abs(x) - 2.4, dy = Math.abs(y - 0.165) - 0.05, dz = Math.abs(z - PB) - PD;
+  return Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0);
+}
+const SEKILLER = [kutu, (x, y, z) => duvar(x, y, z, 1), (x, y, z) => duvar(x, y, z, -1), kicDuvar, platform], SEK = SEKILLER.length;
 export const tekneUzaklik = (x, y, z) => Math.min(...SEKILLER.map((f) => f(x, y, z)));
 
 export class Olta {
@@ -60,7 +65,7 @@ export class Olta {
     this.g = new Float64Array(3 * M); this.A = new Float64Array(3 * M * W);
     this.m = new Float64Array(M); this.f = new Float64Array(3 * M);
     this.D = new Float64Array(6 * M); this.u = new Float64Array(3 * M); // sürtünme bloğu (xx yy zz xy xz yz) ve akış hızı
-    this.yN = new Float64Array(M); this.segN = new Float64Array(M * 4);
+    this.yN = new Float64Array(M); this.segN = new Float64Array(M * SEK);
     this.L0 = new Float64Array(M);
     this.rot = new Float64Array(3 * M); // balığın kas bükümü
     this.balik = null; this.bagli = false;
@@ -259,9 +264,9 @@ export class Olta {
       if (i === IGNE && !this.bagli) continue;
       const lx = xh[c] - xh[a], ly = xh[c + 1] - xh[a + 1], lz = xh[c + 2] - xh[a + 2], yb = Math.hypot(lx, ly, lz) / 2 + 0.15;
       const mx = xh[a] + lx / 2, my = xh[a + 1] + ly / 2 - ty, mz = xh[a + 2] + lz / 2;
-      if (Math.abs(mx) > EN - 0.1 + yb || my > KUPESTE + yb || my < OMURGA - yb || mz < BAS - yb || mz > KIC + KIC_BOMBE + yb) continue;
+      if (Math.abs(mx) > EN - 0.1 + yb || my > KUPESTE + yb || my < OMURGA - yb || mz < BAS - yb || mz > PLAT.son + yb) continue;
       const ra = i === R ? 0.003 : yaricap(i), rc = yaricap(i + 1);
-      for (let q = 0; q < 4; q++) {
+      for (let q = 0; q < SEK; q++) {
         const F = SEKILLER[q], sd = (t) => F(xh[a] + lx * t, xh[a + 1] + ly * t - ty, xh[a + 2] + lz * t) - ra - (rc - ra) * t;
         if (sd(0.5) > yb) continue;
         let lo = 0, hi = 1;
@@ -272,7 +277,7 @@ export class Olta {
         const e = 1e-4, Y = p[1] - ty;
         let nx = F(p[0] + e, Y, p[2]) - F(p[0] - e, Y, p[2]), ny = F(p[0], Y + e, p[2]) - F(p[0], Y - e, p[2]), nz = F(p[0], Y, p[2] + e) - F(p[0], Y, p[2] - e);
         const b = Math.hypot(nx, ny, nz); if (b < 1e-9) continue;
-        temaslar.push({ a: i, c: i + 1, t, nx: nx / b, ny: ny / b, nz: nz / b, o, x0: p[0], y0: p[1], z0: p[2], k: 15000, mu: i > IGNE ? 0.35 : 0.15, ek: 0, id: 4 * i + q });
+        temaslar.push({ a: i, c: i + 1, t, nx: nx / b, ny: ny / b, nz: nz / b, o, x0: p[0], y0: p[1], z0: p[2], k: 15000, mu: i > IGNE ? 0.35 : 0.15, ek: 0, id: SEK * i + q });
       }
     }
     for (const c of temaslar) { // sürtünme katsayısı: önceki adımın baskısıyla
@@ -292,7 +297,7 @@ export class Olta {
       const a = 3 * i, c = a + 3, yb = Math.hypot(x[c] - x[a], x[c + 1] - x[a + 1], x[c + 2] - x[a + 2]) / 2 + 0.02, my = (x[a + 1] + x[c + 1]) / 2 - ty;
       if (my > KUPESTE + yb || my < OMURGA - yb || Math.abs(x[a] + x[c]) / 2 > EN - 0.1 + yb) continue;
       const ra = i === R ? 0.003 : r(i), rc = r(i + 1);
-      for (let q = 0; q < 4; q++) {
+      for (let q = 0; q < SEK; q++) {
         const F = SEKILLER[q], uz = (P, t, dy) => F(P[a] + (P[c] - P[a]) * t, P[a + 1] + (P[c + 1] - P[a + 1]) * t - dy, P[a + 2] + (P[c + 2] - P[a + 2]) * t) - ra - (rc - ra) * t;
         const enaz = (P, dy) => { let lo = 0, hi = 1; for (let n = 0; n < 12; n++) { const t1 = lo + (hi - lo) * 0.382, t2 = lo + (hi - lo) * 0.618; if (uz(P, t1, dy) < uz(P, t2, dy)) hi = t2; else lo = t1; } return (lo + hi) / 2; };
         if (uz(x, 0.5, ty) > yb) continue;
@@ -300,7 +305,7 @@ export class Olta {
         const t = enaz(xn, this.tekneYn), o = uz(xn, t, this.tekneYn); if (o < -0.03) continue;
         const X0 = xn[a] + (xn[c] - xn[a]) * t, Y0 = xn[a + 1] + (xn[c + 1] - xn[a + 1]) * t - this.tekneYn, Z0 = xn[a + 2] + (xn[c + 2] - xn[a + 2]) * t, e = 1e-4;
         const nx = F(X0 + e, Y0, Z0) - F(X0 - e, Y0, Z0), ny = F(X0, Y0 + e, Z0) - F(X0, Y0 - e, Z0), nz = F(X0, Y0, Z0 + e) - F(X0, Y0, Z0 - e), b = Math.hypot(nx, ny, nz); if (b < 1e-9) continue;
-        temaslar.push({ a: i, c: i + 1, t, nx: nx / b, ny: ny / b, nz: nz / b, o, x0: X0, y0: Y0 + ty, z0: Z0, k: 15000, mu: 0, ek: 0, fr: 0, N: 0, id: 4 * i + q }); ek++;
+        temaslar.push({ a: i, c: i + 1, t, nx: nx / b, ny: ny / b, nz: nz / b, o, x0: X0, y0: Y0 + ty, z0: Z0, k: 15000, mu: 0, ek: 0, fr: 0, N: 0, id: SEK * i + q }); ek++;
       }
     }
     return ek;

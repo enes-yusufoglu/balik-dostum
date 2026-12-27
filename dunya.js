@@ -253,10 +253,6 @@ function tekneYap() {
   for (const [dx, dz] of [[-0.18, -0.18], [-0.18, 0.18], [0.18, -0.18], [0.18, 0.18]]) parca(new THREE.BoxGeometry(0.035, 0.34, 0.035), dx, 0.37, dz);
 
   // kıç: livar (balık kasası), buzluk, can simidi, halat, motor; başta çapa
-  const livar = new THREE.MeshStandardMaterial({ color: 0x2f6f8f, roughness: 0.55 });
-  for (const [w, d, x, z] of [[0.7, 0.04, 0.8, KIC - 0.85], [0.7, 0.04, 0.8, KIC - 0.3], [0.04, 0.55, 0.45, KIC - 0.58], [0.04, 0.55, 1.15, KIC - 0.58]]) kutu(w, 0.26, d, livar, x, 0.33, z);
-  kutu(0.6, 0.34, 0.4, beyaz, -0.95, 0.38, KIC - 0.45).rotation.y = 0.2;
-  kutu(0.62, 0.05, 0.42, boya, -0.95, 0.57, KIC - 0.45).rotation.y = 0.2;
   const simit = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.06, 8, 24), new THREE.MeshStandardMaterial({ color: 0xd8531f, roughness: 0.6 }));
   simit.position.set(0, 0.62, KIC - 0.07); tekne.add(simit);
   const halat = new THREE.MeshStandardMaterial({ color: 0xcdb98a, roughness: 0.9 });
@@ -272,11 +268,9 @@ function tekneYap() {
     ek(new THREE.CircleGeometry(0.13, 24), new THREE.MeshStandardMaterial({ color: 0x3f7d92, roughness: 0.15, metalness: 0.1 }), 0.15, -Math.PI / 2);
     const kulp = ek(new THREE.TorusGeometry(0.155, 0.004, 6, 28, Math.PI), metal, 0.268); kulp.rotation.set(1.35, 0, 0);
   }
-  kutu(0.32, 0.4, 0.38, siyah, 0, 0.62, KIC + 0.22);
-  kutu(0.11, 0.85, 0.11, metal, 0, 0.1, KIC + 0.2);
   // kıç platformu ve borda lastikleri
-  kutu(genislik(KIC) * 1.9, 0.09, 0.7, beyaz, 0, 0.18, KIC + 0.4);
-  kutu(genislik(KIC) * 1.9, 0.07, 0.05, mavi, 0, 0.18, KIC + 0.76);
+  kutu(4.8, 0.09, 1, beyaz, 0, 0.16, KIC + 0.6);
+  kutu(4.8, 0.07, 0.05, mavi, 0, 0.16, KIC + 1.1);
   for (const yon of [-1, 1]) for (const z of [-2, 1.5, 5]) halka(0.21, 0.08, siyah, yon * (genislik(z) + 0.08), 0.18, z).rotation.y = Math.PI / 2;
   return tekne;
 }

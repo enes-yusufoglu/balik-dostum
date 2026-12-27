@@ -5,6 +5,7 @@ import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
 import { kol } from './dualsense.js';
 import { telKol } from './telkol.js';
+import { kolTanit } from './koltanit.js';
 import { yoneticiMi } from './yonetim.js';
 import { saatYaz } from './saat.js';
 import { GECMIS } from './gecmis.js';
@@ -20,6 +21,12 @@ import { SATIRLAR, GORUNUM, gorunum as skorGorunum, gorunumSec, satirAcik, satir
 
 const yuzde = (v) => '%' + Math.round(v * 100);
 const kirp = (v, a, b) => Math.max(a, Math.min(b, v));
+const HAREKET = {
+  kol: 'Kamışı DualSense’in kendi jiroskopu oynatır. Telefonun hareketi hiç karışmaz.',
+  tel: 'Kol gerekmez. Telefonla dön: görüş döner. Olta sudayken telefonu kaldır, indir, yatır: kamış izler. Sertçe kaldır: tasmala. AT basılıyken aşağı savur: at.',
+  takili: 'Yalnız telefon kola tutucuyla takılıysa: kolun yerine telefonun jiroskopu okunur.',
+  yok: 'Kamış tuşla, çubukla ya da parmakla oynar.',
+};
 const VAR = { 0: 'Kapalı', 1: 'Açık' };
 
 export function ayarlarKur(o) {
@@ -101,15 +108,29 @@ export function ayarlarKur(o) {
         not.textContent = 'Bağlanıyor…'; const s = await o.kolBagla(); for (let i = 0; s === true && !kol._geldi && i < 45; i++) await new Promise((t) => setTimeout(t, 100)); ciz();
         not.textContent = s === true && !kol._geldi ? 'Kol açıldı ama jiroskop verisi göndermedi, temel bağlantıya dönüldü: bir tuşa bas. Olmazsa kolu kapatıp aç, yeniden dene.' : s === true ? 'Bağlandı. Jiroskopu ölçmek için Kol ayarını başlat.' : s?.name === 'SecurityError' ? 'Bu düğmeye ekrandan dokunarak bas.' : s?.message ? 'Bağlanamadı: ' + s.message : 'Kol seçilmedi. Listede yoksa önce Bluetooth’tan eşleştir.';
       }, telKol.engel() || (kol.sessiz ? 'Kol açıldı ama jiroskop verisi göndermedi. Kolu kapatıp aç, yeniden dene.' : 'Jiroskop, tetik direnci, titreşim ve ışık bununla açılır. Çıkan listeden DualSense’i seç.'))]),
-      ...(telKol.var && !kol.aygit?.opened ? [
-        sec('Telefonun jiroskopu', [[1, 'Açık'], [0, 'Kapalı']], () => (ayar.telJiro ? 1 : 0), async (v) => { const t = await telKol.ac(v); ciz(); if (t && v) setTimeout(() => { if (acikMi && bolum === 'Kol ve kontrol') ciz(); }, 1500); if (!t) not.textContent = 'Hareket izni verilmedi. Düğmeye ekrandan dokun, çıkan soruya izin ver.'; }, 0, 'Telefon kola tutucuyla takılıysa aç: ikisi birlikte oynadığı için kamış kolu izler. Telefon masada duruyorsa kapalı kalsın.'),
-        ...(ayar.telJiro ? [is('Duruşu ortala', () => 'Ortala', () => { const t = telKol.ortala(); setTimeout(() => { not.textContent = t ? 'Bu tutuş artık kamışın düz hali.' : 'Telefondan hareket gelmiyor. Bu telefonda jiroskop olmayabilir.'; }, 0); }, 'Kolu rahat ettiğin gibi tut, sonra bas.')] : []),
+      sec('Hareketle oynama', [['kol', telKol.var ? 'DualSense' : 'Açık'], ...(telKol.var ? [['tel', 'Telefon'], ['takili', 'Kola takılı telefon']] : []), ['yok', 'Kapalı']], () => ayar.jiro, async (v) => {
+        const t = await telKol.sec(v); ciz(); if (!t) { not.textContent = 'Hareket izni verilmedi. Düğmeye ekrandan dokun, çıkan soruya izin ver.'; return; }
+        if (v === 'tel' && kol.bagli) not.textContent = 'Kol bağlıyken kol geçerli. Kolu kapatınca telefon kamış olur.';
+        else if (v === 'tel' || v === 'takili') setTimeout(() => { if (acikMi && bolum === 'Kol ve kontrol') { ciz(); if (v === 'tel' && !telKol.egim) not.textContent = 'Telefondan hareket gelmiyor. Bu telefonda jiroskop olmayabilir.'; } }, 1500);
+      }, 'kol', HAREKET[ayar.jiro]),
+      ...(telKol.canli() || ((ayar.jiro === 'tel' || ayar.jiro === 'takili') && telKol.var) ? [
+        { ad: 'Dene', tur: 'hareket', not: 'Kaldırınca nokta yukarı, yana yatırınca yana gider. Sertçe kaldırınca “Tasma” yanar. Kaymışsa kalibre et.' },
+        is('Kalibrasyon', () => 'Kalibre et', async () => {
+          not.textContent = 'Rahat ettiğin gibi tut, iki saniye kıpırdatma…'; const s = await telKol.kalibre(); ciz(); if (s === 'tamam') titret([0.5, 0.5, 0.15]);
+          not.textContent = s === 'tamam' ? 'Tamam. Bu tutuş artık kamışın düz hali.' : s === 'kipir' ? 'Ölçerken kıpırdadı. Sabit tutup yeniden bas.' : 'Hareket verisi gelmiyor.';
+        }, 'Rahat tutuşunu ve jiroskopun kaymasını ölçer. Kamış yamuk duruyorsa ya da görüş kendi kendine dönüyorsa bas.'),
       ] : []),
-      ...(kol.bagli ? [{ ad: 'Hareket', tur: 'cubuk', al: () => Math.min(1, Math.hypot(kol.veri?.gx ?? 0, kol.veri?.gy ?? 0, kol.veri?.gz ?? 0) / 300), not: 'Kolu oynatınca dolmalı. Hep boşsa jiroskop gelmiyor.' }] : []),
+      ...(ayar.jiro === 'tel' && telKol.var ? [
+        kay('Telefonla bakış hızı', 'telDon', 0, 3, 0.1, 1.2, 'Telefonla dönünce görüş ne kadar dönsün. 0: yalnız parmakla bak.'),
+        kay('Tasmalama hassasiyeti', 'telTasma', 0.5, 2, 0.1, 1, 'Artırınca daha hafif bir kaldırış tasmalar.'),
+      ] : []),
+      ...(kol.yalin ? [sec('Sağ çubuk kamışta', [['suda', 'Olta sudayken'], ['cek', 'Balık çekerken'], ['yok', 'Hiç']], () => ayar.sagCubuk ?? 'suda', (v) => { ayar.sagCubuk = v; sakla(); }, 'suda', 'Çubuğu yukarı itince kamış kalkar, hızlı itince tasmalar. R1 de aynı işi yapar.')] : []),
+      ...(kol.duz ? [is('Tuşlar', () => 'Tuşları tanıt', () => { kolTanit.baslat((t) => { ciz(); not.textContent = t ? 'Tuşlar kaydedildi.' : 'Değişiklik yapılmadı.'; }); }, 'Bir tuş yanlış iş yapıyorsa ya da kolun tanınmadıysa: sırayla sorulan tuşlara bas, bu kol için saklanır.'),
+        ...(kolTanit.tanimli(kol.duz.id) ? [is('Tuş düzeni', () => 'Eskiye dön', () => kolTanit.sil(kol.duz.id), 'Senin tanıttığın düzeni siler.')] : [])] : []),
       ...(navigator.vibrate && navigator.maxTouchPoints > 0 && !kol.aygit?.opened ? [sec('Titreşim nerede', [['oto', 'Oto'], ['kol', 'Kol'], ['telefon', 'Telefon'], ['ikisi', 'İkisi']], () => ayar.titYer ?? 'oto', (v) => { ayar.titYer = v; sakla(); o.titret([0.7, 0.7, 0.4]); }, 'oto', 'Kol titremiyorsa Telefon seç. Seçince kısa bir deneme yapar.')] : []),
-      is('Kol ayarı', () => 'Başlat', o.kolAyari, 'Kolun yönlerini ve atış gücünü senin hareketinden ölçer.'),
+      ...(kol.bagli && !kol.yalin ? [is('Kol ayarı', () => 'Başlat', o.kolAyari, 'Kolun yönlerini ve atış gücünü senin hareketinden adım adım ölçer.')] : []),
       sec('Kalama adımı', [[1, '%1'], [5, '%5'], [10, '10 kademe']], () => ayar.kalAdim ?? 1, (v) => { ayar.kalAdim = v; sakla(); }, 1, 'Bir basışta kalama ne kadar değişsin. Basılı tutunca hızlanır.'),
-      kay('Tetik sertliği', 'tetik', 0, 1.4, 0.05, 1, 'Buradayken R2 ile deneyebilirsin.'),
+      kay('Tetik sertliği', 'tetik', 0, 1.4, 0.05, 1, 'DualSense’in tetik direnci. Buradayken R2 ile deneyebilirsin.'),
       kay('Titreşim gücü', 'titresim', 0, 1.8, 0.05, 1, '', { sonra: () => titret([0.7, 0.7, 0.2]) }),
       sec('Boşluk hassasiyeti', [[0, 'Az'], [1, 'Orta'], [2, 'Çok']], () => ayar.boslukHassas ?? 1, (v) => { ayar.boslukHassas = v; sakla(); }, 1, 'Misina boşluğunun vuruşu ne kadar zayıflattığı.'),
       kay('Kamış hassasiyeti', 'hassas', 0.5, 2, 0.05, 1, 'Kolu ne kadar oynatınca kamış ne kadar gitsin.'),
@@ -205,6 +226,9 @@ export function ayarlarKur(o) {
 #ayarlar .gunc ul{margin:6px 0 0;padding-left:18px;line-height:1.5}
 .rozet{display:inline-block;min-width:18px;box-sizing:border-box;padding:2px 5px;margin-left:6px;border-radius:99px;background:#e5533d;color:#fff;font:700 11px/14px system-ui;text-align:center}
 #ayarlar .cub{flex:1;height:14px;border-radius:7px;background:#ffffff1c;overflow:hidden}
+#ayarlar .hrk{position:relative;flex:1;height:64px;border-radius:9px;background:linear-gradient(#ffffff30,#ffffff30) 50% 50%/100% 1px no-repeat,linear-gradient(#ffffff30,#ffffff30) 50% 50%/1px 100% no-repeat,#ffffff12;overflow:hidden}
+#ayarlar .hrk i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#59d98e}
+#ayarlar .hrk b{position:absolute;right:8px;top:6px;font-size:12px;opacity:.25} #ayarlar .hrk b.on{opacity:1;color:#ffd166}
 #ayarlar .cub i{display:block;height:100%;width:0;background:#59d98e}
 #ayarlar .not{padding:9px 18px;min-height:38px;font-size:13px;line-height:1.4;color:#cfe6ee;background:#ffd16612}
 #ayarlar footer{display:flex;gap:8px;justify-content:flex-end;padding:11px 16px}
@@ -258,6 +282,7 @@ body.dokun #ayarlar .ipucu{display:none}
     if (s.tur === 'is') return [el('button', { textContent: s.yazi(), tabIndex: -1, onclick: () => { sira = i; s.yap(); if (acikMi) ciz(); } })];
     if (s.tur === 'bilgi') return [el('b', { textContent: s.al() })];
     if (s.tur === 'yazi') { const k = el('input', { type: 'text', maxLength: s.maks, inputMode: s.sayi ? 'numeric' : 'text', placeholder: s.sayi ? '••••' : '', value: s.al(), onchange: async () => { not.textContent = 'Kaydediliyor…'; const m = await s.bitti(k.value.trim()); k.value = s.al(); not.textContent = m || 'Kaydedildi ✓'; }, onkeydown: (e) => { if (['Enter', 'Escape'].includes(e.key)) k.blur(); } }); return [k]; }
+    if (s.tur === 'hareket') return [el('div', { className: 'hrk' }, el('i'), el('b', { textContent: 'Tasma' }))];
     return [el('div', { className: 'cub' }, el('i'))];
   }
   // bir güncellemenin notları; dokununca okundu sayılır
@@ -291,6 +316,8 @@ body.dokun #ayarlar .ipucu{display:none}
     if (document.activeElement?.type === 'text' && kok.contains(document.activeElement)) return;
     const s = satirlar[sira], c = liste.querySelector('.cub i');
     if (c) { const cu = satirlar.find((x) => x.tur === 'cubuk'), v = s && cu ? cu.al() : 0; c.style.width = v * 100 + '%'; c.style.background = v > 0.85 && cu.ad !== 'Hareket' ? '#e5533d' : '#59d98e'; }
+    const hk = liste.querySelector('.hrk');
+    if (hk) { const h = telKol.canli(); hk.firstChild.style.transform = h ? `translate(${kirp(h.yatis / 45, -1, 1) * (hk.clientWidth / 2 - 10)}px,${-kirp(h.egim / 45, -1, 1) * 24}px)` : ''; if (h && h.hiz > ayar.cekEsik * 0.7) hk.an = performance.now(); hk.lastChild.classList.toggle('on', performance.now() - (hk.an ?? -9999) < 500); }
     const kayma = (g.r1 || klavye.has('bas:KeyE') ? 1 : 0) - (g.l1 || klavye.has('bas:KeyQ') ? 1 : 0);
     if (kayma) { gec(ADLAR[(ADLAR.indexOf(bolum) + kayma + ADLAR.length) % ADLAR.length]); S.secim(); return; }
     if (!icte) { // bölümler: yukarı aşağı gezilir, ✕ ile içine girilir

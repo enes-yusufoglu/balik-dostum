@@ -230,7 +230,7 @@ function eskiyiAt() {
 }
 
 export const para = {
-  get tl() { return P.tl; }, get liste() { return P.liste; }, get livar() { return P.livar; }, get kutu() { return P.kutu; },
+  get tl() { return P.tl; }, get liste() { return P.liste; }, get livar() { return P.livar; }, get livarSuda() { return !!P.livar && !yurur; }, get kutu() { return P.kutu; },
   get buz() { return P.buz; }, get satis() { return P.satis; }, get x() { return P.x; }, get seviye() { return seviye(P.x); },
   // eski dönemden gelen oyuncu ilk kez açınca bir kez haber verilir
   eskidenMi() { const a = 'balik-donem2-' + kayit.id; try { if (localStorage.getItem(a)) return false; localStorage.setItem(a, '1'); } catch { return false; } return kayit.hepsi().length > 0; },

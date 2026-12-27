@@ -74,7 +74,7 @@ export function donatKur(tekne) {
     duz('masallah', [0.98, 2.33, -3.12], [0.2, 0, 0], [0, -0.2, 0]),
     yuzey('havlu', 1, 6, (u, v) => [-0.585 + Math.sin(v * 3) * 0.012, 0.93 - 0.34 * v, -4.15 + 0.24 * u]),
     // kıç aynasında oymalı ad levhası (bağlama limanı)
-    yuzey('oyma', 14, 4, (u, v) => { const x = -2.1 + 1.55 * u, w = genislik(KIC); return [x, 0.86 + 0.05 * Math.sin(u * Math.PI) - 0.42 * v, KIC + KIC_BOMBE * (1 - (x / w) ** 2) + 0.05]; }),
+    yuzey('oyma', 14, 4, (u, v) => { const x = -2.35 + 1.55 * u, w = genislik(KIC); return [x, 0.86 + 0.05 * Math.sin(u * Math.PI) - 0.42 * v, KIC + KIC_BOMBE * (1 - (x / w) ** 2) + 0.05]; }),
     yuzey('bas', 10, 6, (u, v) => { const x = 0.95 + 1.1 * u, w = genislik(KIC); return [x, 0.84 - 0.42 * v, KIC + KIC_BOMBE * (1 - (x / w) ** 2) + 0.02]; }),
   ];
   for (const k of [-1, 1]) {

@@ -1,7 +1,7 @@
 // Küpeşte mangalı: kasadaki balık ızgaraya konur, vaktinde çevrilir, teknedekilerle yenir. Herkes aynı ızgarayı görür.
 import * as THREE from 'three';
 import { usta } from './filo.js';
-import { kupeste, KIC } from './tekne.js';
+import { kupeste, genislik, KIC } from './tekne.js';
 import { TURLER } from './turler.js';
 import { balikModeli } from './balik.js';
 import { balikCiz } from './balikcizim.js';
@@ -11,7 +11,7 @@ import { yayinKis, cizz } from './ses.js';
 
 // saniye: ilk yüz ne zaman çevrilir, ikinci yüz ne zaman olur, ne zaman yanar
 export const PISME = { cevir: 14, gec: 26, ol: 13, yan: 40, unut: 90 };
-export const YER = { x: -1.02, z: KIC - 0.16 };
+export const YER = { x: 0.1 - genislik(KIC - 0.72), z: KIC - 0.72 }; // iskele kıç omuzluğunda, küpeştenin üstünde: kıçın ortası boş kalır
 const EN_BOY = 46, RAF = 30; // ızgaranın boyu ve eni, cm
 const sigar = (f) => boyCm(f.t, f.kg) <= EN_BOY, yer = (f) => Math.max(5, boyCm(f.t, f.kg) * 0.36);
 
@@ -26,7 +26,7 @@ document.head.append(stil);
 
 export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay, doyur }) {
   // ---------- eşya: borunun üstünde yarım fıçı, közler, ızgara teli ----------
-  const g = new THREE.Group(), KY = kupeste(YER.z); g.position.set(YER.x, KY, YER.z); tekne.add(g);
+  const g = new THREE.Group(), KY = kupeste(YER.z); g.position.set(YER.x, KY, YER.z); g.rotation.y = -Math.PI / 2; tekne.add(g);
   const u = usta(), demir = '#3b4146', parlak = '#a9afb4', U = 0.2;
   u.boru([0, -0.02, -0.02], [0, U, 0], 10, 0.02, parlak); u.kutu(0.13, 0.02, 0.1, parlak, 0, 0.005, 0); u.kutu(0.13, 0.1, 0.015, parlak, 0, -0.045, -0.06);
   u.koy(new THREE.CylinderGeometry(0.17, 0.17, 0.54, 18, 1, false, -Math.PI / 2, Math.PI), demir, 0, U + 0.17, 0, 0, 0, Math.PI / 2);

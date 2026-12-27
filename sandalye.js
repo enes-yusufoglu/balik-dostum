@@ -5,7 +5,7 @@ import { EN, KIC, sandalyeler, SANDALYE_YER, tutulan, oturusYeri, yerVar, ustund
 const AD = 'balik-sandalye', ACIK = 0.85; // ACIK: gövde dönmeden iki yana bakılabilen açı
 const sar = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const say = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : null);
-const yaz = (s, d) => { const x = say(d?.[0], -EN, EN), z = say(d?.[1], -8, KIC), y = say(d?.[2], -1000, 1000); if (s && x !== null && z !== null && y !== null && !merdivenOnu(x, z, 0.25)) Object.assign(s, { x, z, y }); };
+const yaz = (s, d) => { const x = say(d?.[0], -EN, EN), z = say(d?.[1], -8, KIC + 1), y = say(d?.[2], -1000, 1000); if (s && x !== null && z !== null && y !== null && !merdivenOnu(x, z, 0.25)) Object.assign(s, { x, z, y }); };
 
 export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova }) {
   let otur = -1, tut = -1, basAn = null, tuttuk = false, hedefY = 0, surt = 0, uyari = 0, boy = 0; // boy: 1 oturmuş göz, 0 ayakta
