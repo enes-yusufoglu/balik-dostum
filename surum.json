@@ -1,12 +1,10 @@
 {
-  "no": 170,
-  "surum": "3.36.0",
-  "ad": "27 Aralık · 3.36.0",
+  "no": 171,
+  "surum": "3.36.1",
+  "ad": "27 Aralık · 3.36.1",
   "notlar": [
-    "Kalama artık %1 %1 değişiyor; basılı tutunca hızlanıyor. Ayarlardan %5 ya da 10 kademe de seçilebilir.",
-    "Kalama sesi yalnız misina gerçekten uzarken geliyor. Kalama tutuyorsa balık dolanır, ses çıkmaz.",
-    "Gevşek kalamada balık misinayı alıp götürüyor, çok sıkıda iri balık koparıyor. Ağır kurşun da gevşek kalamadan misina çekiyor.",
-    "Sarma sesi yumuşadı; kolun her turunda kabarıp sönüyor.",
-    "Ekranda suya verdiğin misinanın boyu yazıyor."
+    "Yağmur başlayınca kaptan ve arkadaşların yağmurluk giyiyor, dinince çıkarıyor.",
+    "Oyun yavaşlarsa sebebini söylüyor: ekran kartı mı, işlemci mi.",
+    "Kilolu kadın karakterde kollar artık gövdeye girmiyor."
   ]
 }

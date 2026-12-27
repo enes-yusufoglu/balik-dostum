@@ -2,7 +2,7 @@
 // Kişi kayıtları ve oda ayarları aktarma sunucusunda durur (ag.js). Herkesin balığı kendi bilgisayarında hesaplanır.
 // Sürümler karışık olabilir: bilinmeyen alan ve mesaj yok sayılır, kimse sayfa yenilemeye zorlanmaz.
 import * as THREE from 'three';
-import { insanYap, oyuncuTipi } from './insan.js';
+import { insanYap, oyuncuTipi, havaTipi } from './insan.js';
 import { AVUC, cevrimBoyu } from './el.js';
 import { gorunum, gorunumTipi, gecerliKod } from './gorunum.js';
 import { sozCal } from './sozler.js';
@@ -442,12 +442,14 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kisi.add(don, yazi);
     // model yüklenince eklemli insan gelir, basit gövde kalkar
     const m = { insan: null };
-    insanYap(o.gr ? gorunumTipi(o.gr) : oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length])).then((i) => { if (!i) return; if (m.yok) { i.birak(); return; } m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); });
+    m.giy = () => { const ys = m.ys = yagmurda; insanYap(havaTipi(o.gr ? gorunumTipi(o.gr) : oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length]), ys, o.yer)).then((i) => { if (!i) return; if (m.yok || m.ys !== ys) { i.birak(); return; } m.insan?.birak(); m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); }); };
+    m.giy();
     g.add(kisi); (tekne ?? sahne).add(g);
     return Object.assign(m, { g, kisi, don, bacaklar, takim: uzakTakim(g, sahne), av: avHali(), adim: 0, yuru: 0, cevir: 0, hal: 0 });
   }
   // sandalyesi elinde ya da altında olan kişi (adı); iki kişi aynısını aldıysa tekneye önce binen kalır
   const sandalyede = (no) => { for (const [id, d] of durumlar) if (d.sn?.[0] === no && uyeler.has(id)) return uyeler.get(id).kayit.ad; return null; };
+  let yagmurda = false, giyAn = 0;
   const elYer = new THREE.Vector3(), solYer = new THREE.Vector3();
 
   // karşıdakinin makinesi ve oltası bulunduğu yerden duyulur
@@ -505,6 +507,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       if ((kareNo + sirada++) % aralik && m.elY) elYer.copy(m.elY);
       else {
         elYer.set(m.kisi.position.x - Math.sin(d.yaw) * 0.25, 1.05, m.kisi.position.z - Math.cos(d.yaw) * 0.25);
+        if (m.insan && m.ys !== yagmurda && performance.now() - giyAn > 2000) { giyAn = performance.now(); m.giy(); } // yağmurda sırayla yağmurluk giyerler
         if (m.insan) {
           const durus = kiyida || d.bo ? 'ayakta' : d.h === HAL.dumen ? 'dumen' : d.h === HAL.tuttun ? 'goster' : d.kp ? 'kepce' : d.h === HAL.cekim || d.h === HAL.kaldir ? 'cek' : 'olta';
           const av = m.av(d, m.kisi.position.x, m.kisi.position.z, d.yaw, m.avDt), ek = { av }; m.avDt = 0;
@@ -541,6 +544,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
 
   return {
     kare, yay, bin, in: in_, yenilemeyeHazirlan, konus,
+    yagmurda(v) { yagmurda = v; },
     yenile() { for (const id of [...govdeler.keys()]) govdeSil(id); }, // grafik seviyesi değişince gövdeler yeni modelle kurulur
     // yem atma, torba, demir, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
     olay: (y) => yolla('o', { y }), saatYolla: (sa) => yolla('o', { sa }), saatKayit: (v, no) => ag.kayit('saat', v, no), sandalyede, tus,

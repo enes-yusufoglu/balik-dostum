@@ -2111,16 +2111,19 @@ addEventListener('pagehide', () => kol.sustur());
 // ---------- döngü ----------
 meraKur();
 let once = performance.now(), zaman = 0, kare = 0, olcum = once;
+let isSure = 0, yavasNeden = ''; // kare başına işlemcide geçen süre: yavaşlığın sebebini ayırır
 let kisSay = 0, kisBek = 0, azKare = false, dusuk = 0, uyardi = false;
 function akicilik(simdi) {
-  if (simdi - olcum > 5000) { olcum = simdi; kare = 0; return; } // sekme arkadaydı
+  if (simdi - olcum > 5000) { olcum = simdi; kare = isSure = 0; return; } // sekme arkadaydı
   if (++kare < 2 || simdi - olcum < 2000) return;
   const fps = kare * 1000 / (simdi - olcum);
+  const isMs = isSure / kare, sinirK = Math.min(60, grafik.d.sinir || 60); isSure = 0;
+  yavasNeden = fps > sinirK * 0.8 ? '' : isMs > 600 / fps ? 'işlemci yetişmiyor' : 'ekran kartı yetişmiyor';
   kare = 0; olcum = simdi;
   azKare = fps < 50;
   cizici.domElement.dataset.fps = fps.toFixed(0) + ' @' + olcek.toFixed(2);
   $('kareSay').hidden = !grafik.kare;
-  if (grafik.kare) $('kareSay').textContent = `${fps.toFixed(0)} kare · ${grafik.ozelMi ? 'Özel' : grafik.d.ad} · ${cizici.domElement.width}×${cizici.domElement.height}`;
+  if (grafik.kare) $('kareSay').textContent = `${fps.toFixed(0)} kare · ${grafik.ozelMi ? 'Özel' : grafik.d.ad} · ${cizici.domElement.width}×${cizici.domElement.height}${yavasNeden && ` · ${yavasNeden}`}`;
   // oyuncu seçmediyse ve uzun süre çok takılırsa Çok düşük'e iner; seçtiyse yalnız bir kez haber verir. Balıkla uğraşırken dokunmaz
   // önce çözünürlük geçici olarak iner, rahatlayınca geri çıkar
   if (ayar.otoCoz !== 0 && !menuAcik) {
@@ -2134,7 +2137,7 @@ function akicilik(simdi) {
   dusuk = fps < (grafik.secili ? 25 : 30) ? dusuk + 1 : 0;
   if (dusuk < 4) return;
   dusuk = 0; uyardi = true;
-  if (grafik.secili) { bildir('Oyun takılıyor. Ayarlar > Görüntü\'den bir kademe düşürebilirsin.', 5); return; }
+  if (grafik.secili) { bildir(`Oyun takılıyor: ${yavasNeden || 'bilgisayar yoğun'}. ${yavasNeden.startsWith('ekran') ? 'Ayarlar > Görüntü\'den çözünürlüğü ya da kaliteyi düşürebilirsin.' : 'Açık başka programları kapat ya da Ayarlar > Görüntü\'den bir kademe düşür.'}`, 6); return; }
   uyardi = false; grafik.oto = grafik.seviye - 1; grafik.otoGpu = grafik.gpu; grafik.sakla();
   grafikUygula(grafik.oto); bildir(`Oyun takılıyordu, grafik kalitesi ${grafik.d.ad} yapıldı. Ayarlar > Görüntü'den değiştirebilirsin.`, 4);
 }
@@ -2352,6 +2355,7 @@ const yagis = havaKur({ sahne, cizici, ustler: [dunya.tekne, dunya.kiyi.kok], se
 function havaAdimi(dt) {
   const h = ayar.hava === 0 ? { bulut: 0, yagmur: 0 } : hava.dene ?? havaBak(oyunAn()), a = Math.min(1, dt * 0.35);
   hava.bulut += (h.bulut - hava.bulut) * a; hava.yagmur += (h.yagmur - hava.yagmur) * a; dunya.havaVer(hava);
+  const islak = hava.yagmur > (hava.islak ? 0.05 : 0.3); if (islak !== !!hava.islak) { hava.islak = islak; oda.yagmurda(islak); dunya.insanlar.yagmurda(islak); }
   const g = dunya.vakit() === 'gece' ? 0.4 : 1, ic = !dumen && Math.abs(konum.x) < 1.25 && konum.z < -3.2 && konum.z > -6.5;
   yagis.guncelle(dt, hava.yagmur, ruzgar.g, kamera.position, g); S.yagmur(hava.yagmur, ic || dumen);
   if (hava.once < 0.3 && hava.yagmur >= 0.3) kaptanDe2('lodos1', 0, { gec: 3, ara: 6 }); else if (hava.once < 0.3 && hava.bulut > 0.6 && hava.kapali < 0.6 && !hava.yagmur) kaptanDe2('bak3', 0, { gec: 4, ara: 20, olas: 0.6 });
@@ -2586,13 +2590,14 @@ let hataSay = 0;
 const koru = (is) => { try { is(); hataSay = 0; } catch (e) { if (hataSay++ < 3) console.error(e); if (hataSay === 90) window.oyunHata?.('Oyunda bir sorun oldu. Yenileyince kaldığın yerden devam edersin.'); } };
 const kareAdimi = (simdi) => koru(() => kare1(simdi));
 const kare1 = (simdi) => {
+  const isBas = performance.now();
   ilerlet(simdi);
   const sinir = grafik.d.sinir;
   if (sinir && simdi - sonCiz < 1000 / sinir - 5) return; // çizim sınırı: arada hesap sürer
   sonCiz = simdi;
   if (olcuyor) return;
   akicilik(simdi);
-  ciz(sinirla(zaman - sonCizZaman, 0, 0.1)); sonCizZaman = zaman;
+  ciz(sinirla(zaman - sonCizZaman, 0, 0.1)); sonCizZaman = zaman; isSure += performance.now() - isBas;
 };
 // çizim gecikince devreye girer; gizli sekmede ve çizim tümden durunca oyun bekler
 setInterval(() => {

@@ -39,6 +39,10 @@ const OYUNCU = [
   { tip: 'dede', giyim: ['gozluk', 'boyunluk'], bas: ['sapka', 'sac'], sapka: 0x6b7a4a, sac: 0x9a9690, sort: 0x4b5a66 },
   { tip: 'kaptan', giyim: ['yelek', 'pantolon', 'cizme'], yelek: 0xe2a51d, sapka: 0x27343f, sac: 0x201813, sort: 0x39424a, cizmeRenk: 0x2a2320, en: 1.06 },
 ];
+// yağmurda üstüne yağmurluk geçirir; tulum ve can yeleği zaten su geçirmez
+const YAGMURLUK = [0xe0b22c, 0x2f5d8a, 0x3f7a4c, 0xc4482f];
+export const havaTipi = (tip, yagmurda, no = 0) => (!yagmurda || tip.giyim?.some((x) => x === 'yagmurluk' || x === 'tulum' || x === 'canyelegi') ? tip
+  : { ...tip, yagmurluk: YAGMURLUK[no % YAGMURLUK.length], giyim: [...(tip.giyim ?? []).filter((x) => x !== 'yelek'), 'yagmurluk'] });
 export const oyuncuTipi = (yer, renk) => { const k = OYUNCU[yer % OYUNCU.length]; return { ...TIPLER[k.tip], ...k, tisort: renk }; };
 
 // kılıktaki istekleri modeldeki parçalara çevirir; hafif modelde olmayan parça yerine en yakını giyilir
@@ -80,7 +84,7 @@ export async function insanYap(tip, golge = true) {
   ag.castShadow = ag.receiveShadow = golge;
   if (tip.kupe || tip.kolye || tip.saat || tip.bilek || tip.gozluk || tip.giyim?.includes('gozluk')) tak(kisi, tip, capa, golge);
   g.scale.setScalar(tip.boy);
-  const acik = 0.15 + 0.12 * (tip.sisman ?? 0) + 0.05 * (tip.kasli ?? 0.35) + (tip.giyim?.some((x) => x === 'canyelegi' || x === 'yagmurluk') ? 0.05 : 0); // kolun gövdeden açıklığı
+  const acik = 0.15 + (tip.kadin ? 0.22 : 0.12) * (tip.sisman ?? 0) + 0.05 * (tip.kasli ?? 0.35) + (tip.giyim?.some((x) => x === 'canyelegi' || x === 'yagmurluk') ? 0.05 : 0); // kolun gövdeden açıklığı
   let elde = '';
   const TUT = { olta: ['kol', 'kamis'], cek: ['kol', 'kamis'], kepce: ['kamis', 'kamis'], goster: ['yumruk', 'kamis'], dumen: ['kamis', 'kamis'], otur: ['gevsek', 'bardak'], tasi: ['kamis', 'kamis'], tezgah: ['gevsek', 'gevsek'] }, SERBEST = ['gevsek', 'gevsek'];
   const elAl = (y) => { // parmaklar tutulan şeye göre kapanır
@@ -215,13 +219,14 @@ export function murettebat(tekne, engeller, golge) {
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), m1 = new THREE.Matrix4();
   const engelle = () => { engeller.length = 0; for (const k of hepsi) if (k.tip !== 'kaptan' && k.g.visible) engeller.push([k.g.position.x, k.g.position.z, k.r]); };
   let kurulu = null;
-  const kur = () => { const bu = kurulu = model(); return Promise.all(KISI.map((k) => insanYap(TIPLER[k.tip], golge).then((i) => {
+  let yagmurda = false, giyAn = 0;
+  const kurBir = (k, bu, ys = yagmurda) => insanYap(havaTipi(TIPLER[k.tip], ys, KISI.indexOf(k) + 1), golge).then((i) => {
     if (!i) return; if (bu !== kurulu) { i.birak(); return; }
     const eski = hepsi.findIndex((e) => e.tip === k.tip); // yeni model hazır olunca eskisinin yerini alır
     if (eski >= 0) { const e = hepsi.splice(eski, 1)[0]; e.birak(); e.kamis?.removeFromParent(); e.ip?.removeFromParent(); }
     if (k.koltuk) { const s = sandalyeler[k.koltuk]; k.yaw = s.y; k.x = s.x - Math.sin(s.y) * OTURUS; k.z = s.z - Math.cos(s.y) * OTURUS; }
     i.g.position.set(k.x, 0.2, k.z); i.g.rotation.y = k.yaw; i.g.visible = !(odada && k.misafir);
-    tekne.add(i.g); hepsi.push({ ...i, ...k });
+    tekne.add(i.g); hepsi.push({ ...i, ...k, ys });
     if (k.durus === 'otur' && k.tip === 'dede') { // ince belli çay bardağı
       const c = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.02, 0.08, 12), new THREE.MeshPhysicalMaterial({ color: 0x9a2f0c, roughness: 0.1, transparent: true, opacity: 0.85 }));
       c.position.set(-0.026, -0.088, -0.012); i.p.elD.add(c); hepsi.at(-1).cay = c;
@@ -233,14 +238,17 @@ export function murettebat(tekne, engeller, golge) {
       Object.assign(hepsi.at(-1), { kamis, ip, ek: { kamis: new THREE.Vector3(0, 0.26, -0.965) } });
     }
     engelle();
-  }))); };
+  });
+  const kur = () => { const bu = kurulu = model(); return Promise.all(KISI.map((k) => kurBir(k, bu))); };
   const hazir = kur();
   return {
     hazir, kaptan,
     yenile() { if (model() === kurulu) return false; kur(); return true; },
     izle(k, bak, alkis) { izlenen = bak || alkis ? k : null; alkisla = alkis; },
     odada(v) { if (v === odada) return; odada = v; for (const k of hepsi) if (k.misafir) { k.g.visible = !v; if (k.kamis) k.kamis.visible = k.ip.visible = !v; } engelle(); },
+    yagmurda(v) { yagmurda = v; },
     guncelle(t) {
+      if (t - giyAn > 2) { const k = hepsi.find((e) => e.ys !== yagmurda && e.g.visible); if (k) { giyAn = t; k.ys = yagmurda; kurBir(KISI.find((e) => e.tip === k.tip), kurulu); } } // sırayla giyinirler
       for (const k of hepsi) {
         if (!k.g.visible) continue;
         // mücadelede oyuncuya bakarlar; kaptan ve elinde olta olan alkışlamaz
