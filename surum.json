@@ -1,10 +1,11 @@
 {
-  "no": 173,
-  "surum": "3.38.0",
-  "ad": "27 Aralık · 3.38.0",
+  "no": 174,
+  "surum": "3.39.0",
+  "ad": "27 Aralık · 3.39.0",
   "notlar": [
-    "Odadaki herkes aynı balıkları aynı yerde görür; radar ve balık bulucu eşittir",
-    "Yemlenen yere toplanan sürü herkeste toplanır",
-    "Bir arkadaşın tuttuğu balık herkesin denizinden eksilir"
+    "Kovadaki her yem ayrı durur ve kiloyla satılır. Yengeç kepçeyle dökülür, hamur top olarak atılır, sardalya bordadan fileyle sarkıtılır, ekmek serpilir.",
+    "Atılan yem suda dağılır, parça parça yenir, kalanı dibe çöker. Parçaları suda görürsün.",
+    "Her balığın kendi karnı var: aç balık hemen atlar, yarı tok olan nazlanır, doyan yeme bakmaz. Bir avuç yem sürüyü doyurmaz.",
+    "Balık kendi derinliğinde kalır: birden dibe dalmaz, birden yukarı çıkmaz."
   ]
 }

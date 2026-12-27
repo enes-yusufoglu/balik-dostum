@@ -41,7 +41,7 @@ function sutunHesapla({ mera, balik, konum, tekne, yem, suda, yemDerin }) {
   for (const y of balik.yemler) {
     if (y.torba) { gor(y.x, y.z, y.derin, 0.6, 0.18); continue; }
     const kalan = y.kalan / y.miktar;
-    for (let i = 0; i < 9 * kalan; i++) gor(y.x + (Math.random() - 0.5) * 2, y.z + (Math.random() - 0.5) * 2, Math.min(dip - 0.05, y.derin * (0.93 + Math.random() * 0.09)), 0.34 * Math.random() + 0.12, 0.07);
+    for (let i = 0; i < 9 * kalan * Math.min(1, 0.25 + y.miktar); i++) { const a = Math.random() * 6.3, r = Math.sqrt(Math.random()) * y.yay; gor(y.x + Math.cos(a) * r, y.z + Math.sin(a) * r, Math.min(dip - 0.05, y.inis * (0.62 + Math.random() * 0.76)), 0.34 * Math.random() + 0.12, 0.07); }
   }
   if (suda && yemDerin != null) gor(yem.x, yem.z, yemDerin, 0.55, 0.1 + kademe * 0.002); // kurşunun izi
   // dip: sert zemin kalın ve kırmızı, ardından ikinci yankı; kum orta; erişte tüylü

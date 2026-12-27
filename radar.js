@@ -133,7 +133,7 @@ function cevreCiz({ konum, yaw, balik, yem, suda, resimli, fov, mera, tk, an }) 
   const goz = (x, z) => { const a = x - konum.x, b = z - konum.z; return [a * cy + b * sy, a * sy - b * cy]; }, nokta = ([s, i]) => [O + s * k, O - i * k];
   const hedefler = []; let yakin = null;
   for (const b of balik.liste) { const a = b.x - konum.x, d = b.z - konum.z, m = Math.hypot(a, d); if (m > MENZIL + 2) continue; hedefler.push([Math.atan2(a, -d), m, Math.min(1.02, 0.6 + b.olcek * 0.5), 0.55 + Math.min(1.2, b.uzunluk / 70)]); if (!b.mesgul && b.id && (!yakin || m < yakin.m) && m > 1.5) yakin = { m, b }; }
-  for (const y of balik.yemler) hedefler.push([Math.atan2(y.x - konum.x, konum.z - y.z), Math.hypot(y.x - konum.x, y.z - konum.z), 0.42, 0.9]);
+  for (const y of balik.yemler) hedefler.push([Math.atan2(y.x - konum.x, konum.z - y.z), Math.hypot(y.x - konum.x, y.z - konum.z), y.miktar < 0.2 ? 0.25 : 0.42, y.torba ? 0.9 : Math.min(1.6, 0.5 + y.yay * 0.4)]);
   const cizgi = sonarTara((an - sonCevre) / 1000, (s, i) => derinlikAl(mera, ...dunyaya(tk, konum.x + s, konum.z - i)), noktaBul(mera, tk.x, tk.z)?.dip === 'kaya' ? 0.62 : 0.42, hedefler); sonCevre = an;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#050d18'; c.fillRect(0, 0, E, E);
   c.save(); c.translate(O, O); c.rotate(yaw); c.imageSmoothingEnabled = true; c.drawImage(sonarResim, -RR, -RR, RR * 2, RR * 2);

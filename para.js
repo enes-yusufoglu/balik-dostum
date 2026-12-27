@@ -58,7 +58,7 @@ export function kiloFiyati(f, gun) {
 export const alisKilo = (f, gun) => kiloFiyati(f, gun) * saglikPayi(f.s);
 export const deger = (f, gun) => (kucuk(f) ? 0 : Math.max(1, Math.round(alisKilo(f, gun) * f.kg)));
 // doğranınca kaç avuç yem çıkar (0: yemlik değil). Ufak balık ya da bayatlamış olan yem olur
-export const yemAvuc = (f) => (f.kg <= 0.4 || f.s < 30 ? Math.min(6, Math.max(1, Math.round(f.kg / 0.07))) : 0);
+export const yemAvuc = (f) => (f.kg <= 0.4 || f.s < 30 ? Math.min(24, Math.max(1, Math.round(f.kg / 0.125))) : 0);
 export const saglikDuzey = (s) => (s >= 90 ? 4 : s >= 70 ? 3 : s >= 50 ? 2 : s >= 30 ? 1 : 0);
 export const SAGLIK_RENK = ['#7d8a92', '#e2574c', '#f0913a', '#f2cf4a', '#4cc777'];
 export const tl = (n) => Math.round(n).toLocaleString('tr-TR') + ' TL';
@@ -127,7 +127,10 @@ function esitle(p) {
 }
 const tzYaz = (z) => Object.entries(z).map(([k, t]) => k + ':' + t.map(([n, s]) => (n ? n.toString(36) + '.' + Math.round(s * 10).toString(36) : '')).join('/')).join(',');
 const tzAc = (m) => { const z = {}; for (const p of String(m ?? '').split(',')) { const [k, v] = p.split(':'); if (dogal(k) && v) z[k] = [0, 1, 2].map((i) => { const [n, s] = (v.split('/')[i] ?? '').split('.'); return [Math.round(sayi(parseInt(n, 36), 0, YEM_EN_COK)), sayi(parseInt(s, 36) / 10, 0, 100)]; }); } return z; };
-const bos = () => esitle({ n: TABAN, z: 0, tl: BASLANGIC, x: 0, yem: { ...YEM_BASLA }, livar: 0, kutu: 0, buz: 0, satis: 0, takim: [], liste: [] });
+// yemleme kovası da defterde durur (avuç): yengec:8,hamur:4… Alanı olmayan eski deftere dolu kova verilir
+export const KOVA_DOLU = 24, KOVA_BAS = { yengec: 8, hamur: 4, karides: 4, sardalya: 4, ekmek: 4 };
+const kovaAc = (m) => { if (m == null) return { ...KOVA_BAS }; const z = {}; let yer = KOVA_DOLU; const e = Object.fromEntries(String(m).split(',').map((p) => p.split(':'))); for (const k in KOVA_BAS) yer -= z[k] = Math.round(sayi(e[k], 0, yer)); return z; };
+const bos = () => esitle({ kova: { ...KOVA_BAS }, n: TABAN, z: 0, tl: BASLANGIC, x: 0, yem: { ...YEM_BASLA }, livar: 0, kutu: 0, buz: 0, satis: 0, takim: [], liste: [] });
 const yemAc = (m) => { const y = {}; for (const p of String(m ?? '').split(',')) { const [k, n] = p.split(':'); if (YEM_PAKET[k] && +n > 0) y[k] = Math.min(YEM_EN_COK, Math.round(+n)); } return y; };
 const sayi = (v, a, b) => (Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : a);
 let P = bos(), kisi, yurur = false, sayac = 0;
@@ -135,14 +138,14 @@ const dinleyen = new Set(), haber = () => dinleyen.forEach((f) => f());
 const ANAHTAR = () => 'balik-para2-' + kayit.id;
 
 // bulutta kişi kaydı en çok 5000 harf: her balık kısa bir satır (tür.köken.gram.binde sağlık.no)
-const paket = () => ({ d: DONEM, x: P.x, y: Object.entries(P.yem).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), t: tzYaz(P.tz), n: P.n, z: P.z, tl: P.tl, l: P.livar, k: P.kutu, b: Math.round(P.buz * 100) / 100, s: P.satis, m: P.takim.join(','), f: P.liste.map((f) => [TUR_AD.indexOf(f.t).toString(36) + f.c, Math.round(f.kg * 1000).toString(36), Math.round(f.s * 10).toString(36), f.no].join('.')).join(';') });
+const paket = () => ({ d: DONEM, x: P.x, y: Object.entries(P.yem).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), t: tzYaz(P.tz), v: Object.entries(P.kova).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), n: P.n, z: P.z, tl: P.tl, l: P.livar, k: P.kutu, b: Math.round(P.buz * 100) / 100, s: P.satis, m: P.takim.join(','), f: P.liste.map((f) => [TUR_AD.indexOf(f.t).toString(36) + f.c, Math.round(f.kg * 1000).toString(36), Math.round(f.s * 10).toString(36), f.no].join('.')).join(';') });
 function ac(v) {
   if (!v || typeof v !== 'object' || v.d !== DONEM) return null;
   const liste = String(v.f ?? '').split(';').filter(Boolean).slice(0, EN_COK).map((y) => {
     const [a, g, s, no] = y.split('.'), t = TUR_AD[parseInt(a?.[0], 36)], kg = parseInt(g, 36) / 1000;
     return t && kg > 0 ? { t, c: a[1] === '1' ? 1 : 0, kg: Math.min(kg, TURLER[t].kg[1] * 1.3), s: sayi(parseInt(s, 36) / 10, 0, 100), no: String(no) } : null;
   }).filter(Boolean);
-  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)), livar: v.l ? 1 : 0, kutu: v.k ? 1 : 0, buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter(parcaVar), liste });
+  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)), livar: v.l ? 1 : 0, kutu: v.k ? 1 : 0, buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter(parcaVar), liste });
 }
 const yerel = () => { try { return ac(JSON.parse(localStorage.getItem(ANAHTAR()))); } catch { return null; } };
 // alınan takım ayrıca cihazda da durur: eski sürümle açılan sekme defteri yazarken onu bilmez, silinmesin
@@ -186,6 +189,7 @@ export const para = {
   eskidenMi() { const a = 'balik-donem2-' + kayit.id; try { if (localStorage.getItem(a)) return false; localStorage.setItem(a, '1'); } catch { return false; } return kayit.hepsi().length > 0; },
   // ustalık: iri ve zor balık çok öğretir. Atlanan seviyeyi döndürür (yoksa 0), harçlığı kasaya ekler
   ogren(puan) { const o = seviye(P.x); P.x += Math.max(0, Math.round(puan)); const y = seviye(P.x); if (y > o) for (let s = o + 1; s <= y; s++) P.tl += odul(s); sakla(true); return y > o ? y : 0; },
+  get kova() { return P.kova; }, kovaDegis(k, n) { P.kova[k] = Math.max(0, P.kova[k] + n); sakla(); },
   // yem dolabı
   yem: (k) => P.yem[k] ?? 0,
   yemVar: () => Object.keys(P.yem).filter((k) => P.yem[k] > 0),

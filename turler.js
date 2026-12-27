@@ -120,12 +120,13 @@ const SEKIL = {
 // derin: sevdiği katman (0 yüzey, 1 dip) · guc: mücadele sertliği · yem: iştah · vurus: yeme vuruş biçimi
 // huy: mücadele karakteri · urkek: kalın takımdan çekinme
 // yemleme kovası: her malzeme ayrı balıkları toplar (0..1) ve ayrı derinliğe batar
+// yol: o yemin gerçekte atılış biçimleri, ilki en doğrusu · tl: kilosu
 export const KOVA = {
-  hamur: { ad: 'Hamur topu', batis: 'orta', ceker: { kefal: 1, kupes: 1, isparoz: 0.8, melanur: 0.7, sargoz: 0.5, cipura: 0.4, sarpa: 1, izmarit: 0.7 } },
-  yengec: { ad: 'Kırık yengeç ve midye', batis: 'dip', ceker: { cipura: 1, sargoz: 0.9, karagoz: 0.8, mirmir: 0.6, mercan: 0.5, sinarit: 0.4, minekop: 0.8, tranca: 0.4, iskorpit: 0.4 } },
-  karides: { ad: 'Karides kırığı', batis: 'dip', ceker: { mirmir: 1, barbun: 1, mercan: 0.8, levrek: 0.7, sargoz: 0.6, cipura: 0.5, karagoz: 0.5, isparoz: 0.5, kirma: 1, eskina: 0.9, hani: 0.8, iskorpit: 0.8, kirlangic: 0.8, minekop: 0.6 } },
-  sardalya: { ad: 'Doğranmış sardalya', batis: 'orta', ceker: { istavrit: 1, kolyoz: 1, lufer: 0.9, palamut: 0.8, migri: 0.8, akya: 0.6, sinarit: 0.6, levrek: 0.6, mercan: 0.4, tombik: 0.9, lambuka: 0.9, avci: 0.7, iskarmoz: 0.7, lahoz: 0.7, lipsoz: 0.6, tranca: 0.6 } },
-  ekmek: { ad: 'Ekmek ve balık unu', batis: 'ust', ceker: { kefal: 1, melanur: 1, zargana: 0.8, kupes: 0.6, istavrit: 0.4, sarpa: 0.9, izmarit: 0.4 } },
+  hamur: { ad: 'Hamur topu', batis: 'orta', yol: ['avuc', 'torba'], tl: 50, not: 'Sıkılmış top olarak atılır, hızla iner, dipte dağılır.', ceker: { kefal: 1, kupes: 1, isparoz: 0.8, melanur: 0.7, sargoz: 0.5, cipura: 0.4, sarpa: 1, izmarit: 0.7 } },
+  yengec: { ad: 'Kırık yengeç ve midye', batis: 'dip', yol: ['kepce', 'torba'], tl: 90, not: 'Kabuğuyla kırılır, kepçeyle dökülür. Dibi yemler, yavaş doyurur.', ceker: { cipura: 1, sargoz: 0.9, karagoz: 0.8, mirmir: 0.6, mercan: 0.5, sinarit: 0.4, minekop: 0.8, tranca: 0.4, iskorpit: 0.4 } },
+  karides: { ad: 'Karides kırığı', batis: 'dip', yol: ['avuc', 'torba'], tl: 140, not: 'Azar azar serpilir. Ağır iner, inerken de yenir.', ceker: { mirmir: 1, barbun: 1, mercan: 0.8, levrek: 0.7, sargoz: 0.6, cipura: 0.5, karagoz: 0.5, isparoz: 0.5, kirma: 1, eskina: 0.9, hani: 0.8, iskorpit: 0.8, kirlangic: 0.8, minekop: 0.6 } },
+  sardalya: { ad: 'Doğranmış sardalya', batis: 'orta', yol: ['file', 'avuc', 'torba'], tl: 100, not: 'Fileyle bordadan sarkıtılır, yağı akıntıyla iz bırakır. Yırtıcı çeker, çabuk doyurur.', ceker: { istavrit: 1, kolyoz: 1, lufer: 0.9, palamut: 0.8, migri: 0.8, akya: 0.6, sinarit: 0.6, levrek: 0.6, mercan: 0.4, tombik: 0.9, lambuka: 0.9, avci: 0.7, iskarmoz: 0.7, lahoz: 0.7, lipsoz: 0.6, tranca: 0.6 } },
+  ekmek: { ad: 'Ekmek ve balık unu', batis: 'ust', yol: ['avuc', 'file'], tl: 40, not: 'Islatılıp serpilir, bir dakika yüzer. Yüzey balığı için.', ceker: { kefal: 1, melanur: 1, zargana: 0.8, kupes: 0.6, istavrit: 0.4, sarpa: 0.9, izmarit: 0.4 } },
 };
 
 export const TURLER = {

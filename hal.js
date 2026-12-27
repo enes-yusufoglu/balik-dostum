@@ -4,7 +4,7 @@ import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDu
 import { TURLER, MERALAR } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { cizim, simge } from './simge.js';
-import { YEMLER, YEM_BOY } from './turler.js';
+import { YEMLER, YEM_BOY, KOVA } from './turler.js';
 import { YEM_PAKET, YEM_TAZE, yemFiyat, tazeAd, kilit, unvan, doluluk, esik } from './ilerleme.js';
 import { bulten } from './halfiyat.js';
 import { RAF, raf, parcaAdi, kunye, turu, parcaTuval } from './magaza.js';
@@ -62,7 +62,7 @@ export const saglikHTML = (s) => `<span class="saglik" style="--w:${Math.round(s
 const kgYaz = (kg) => kg.toFixed(kg < 10 ? 2 : 1).replace('.', ',') + '\u00a0kg';
 
 const CAY = '<svg class="cizim" viewBox="0 0 24 24"><path d="M8 4h8l-1.2 6 1.4 7H7.8l1.4-7zM5 20h14"/><path d="M8.6 8h6.8"/></svg>';
-export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, esnaf }) {
+export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, yemStok, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, esnaf }) {
   const pen = el('div', { id: 'halPen', hidden: true }), kutu = el('div', { className: 'pen' }); pen.append(kutu); document.body.append(pen);
   const serit = el('div', { id: 'kasa' }); document.getElementById('sol').prepend(serit);
   let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', seritSon = '', sure = 0, an = 0, genis = 0;
@@ -98,7 +98,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     S.para(); bildir(`${ALET[k].ad} artık senin. Misina suya inince ekranda açılır.`, 4); ciz();
   }
   function al(u) { if (!bagli()) return bildir('Dükkân iskelede: dönünce alırsın.', 2.5); const n = para.al(u); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); bildir(`${URUN[u].ad} artık senin.`, 2.5); ciz(); }
-  let yBoy = 1, yTaze = 0; // yemcide seçilen boy ve tazelik
+  let yBoy = 1, yTaze = 0, yKova = 0; // yemcide seçilen boy ve tazelik
   function yemAl(k) { if (!bagli()) return bildir('Yemci iskelede: dönünce alırsın.', 2.5); const n = para.yemAl(k, yBoy, yTaze); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); if (yakin() === 'yemci') lafDe('aldi'); bildir(`${YEM_PAKET[k].adet} ${YEMLER[k].replace(/ \(.*/, '')} kutunda.`, 2.5); ciz(); }
   // soru penceresi: hiçbir balık tek dokunuşla gitmez. İlk düğme her zaman zararsız olan
   function sor(asama, ust, dugmeler) { fis = { sor: asama, ust, dugmeler }; sorAn = performance.now(); S.secim(); ciz(); }
@@ -110,7 +110,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     const d = [['kalsin', 'kasa', 'Kovamda kalsın', '', kapat]];
     if (alinir.length) d.push(['sat', 'para', 'Sat', satabilir() ? tl(alinir.reduce((t, x) => t + deger(x), 0)) : 'tezgâhta', () => (satabilir() ? sat(no) : bildir('Satış iskeledeki balık tezgâhında.', 2.5)), satabilir() ? 'buyuk' : '']);
     if (tek && satabilir() && mezatlik(f)) d.push(['mezat', 'terazi', 'Mezata çıkar', 'esnaf artırır', () => mezatSor(f)]);
-    if (avuc) d.push(['yem', 'kova', 'Yem olarak doğra', yemYer() < 1 ? 'yem kovan dolu' : `${avuc} avuç`, () => { if (yemYer() < 1) return bildir('Yem kovan dolu.', 2.5); para.cikar(no); yemYap(avuc); bitti(`${ne} doğrandı: ${avuc} avuç yem.`); }]);
+    if (avuc) d.push(['yem', 'kova', 'Yem olarak doğra', yemYer() < 1 ? 'yem kovan dolu' : `${avuc * 125} gram`, () => { if (yemYer() < 1) return bildir('Yem kovan dolu.', 2.5); para.cikar(no); yemYap(avuc); bitti(`${ne} doğrandı, yem kovasına girdi.`); }]);
     if (kg <= 0.6) { const n = Math.max(1, Math.round(kg / 0.035)); d.push(['igne', 'igne', 'İğneye yem kes', `${n} parça`, () => { para.cikar(no); para.yemEkle('sardalya', n, 1, f.s); bitti(`${ne} ${n} parça iğne yemi oldu (sardalya yerine geçer).`); }]); }
     if (bagli()) for (const [k, ad] of [['kedi', 'Kediye'], ['kopek', 'Köpeğe']]) d.push([k, 'pati', ad + ' ver', '', () => { const v = para.cikar(no); if (v.length) besle(k, v); bitti(`${ne} ${k === 'kedi' ? 'kedinin' : 'köpeğin'} oldu. Afiyet olsun!`); }]);
     d.push(['birak', 'dalga', 'Denize bırak', '', () => sor('birak', [c, el('h3', { textContent: `${ne} denize bırakılsın mı?` }), el('p', { textContent: 'Geri alınamaz.' })], [['vazgec', 'kasa', 'Vazgeç', '', () => balikSor(l)], ['evet', 'dalga', 'Evet, bırak', '', () => { const v = para.cikar(no); if (v.length) birak(v); bitti(`${ne} denize bırakıldı.`); }, 'tehlike']])]);
@@ -155,11 +155,17 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
       if (rafi === 'giyim') (kabin ??= giyimKur({ el, ciz, sor, bitti: (m) => { lafDe('aldi'); bitti(m); }, bildir, bagli, S, kapat })).ciz(ic); else kabin?.kapat();
       if (rafi === 'yem') {
         const sec = el('div', { className: 'cip alt yemSec' }), grup = (l, on, k0, f) => { const g = el('div'); l.forEach((ad, i) => { const b = el('button', { className: i === on ? 'on' : '', textContent: ad, onclick: () => { f(i); S.secim(); ciz(); } }); b.dataset.k = k0 + i; g.append(b); }); sec.append(g); };
-        grup(YEM_BOY, yBoy, 'yb', (i) => (yBoy = i)); grup(YEM_TAZE.map((t) => t[0]), yTaze, 'yt', (i) => (yTaze = i)); ic.append(sec);
-        const eksik = Math.floor(yemYer()), f = eksik * 2, b = el('button', { className: 'urun yemr', innerHTML: `${cizim('kova')}<b>Yemleme kovan</b><span class="tl">${eksik ? tl(f) + `<small> · ${eksik} avuç</small>` : 'Dolu'}</span><small>Suya atıp balık toplamaya. Kovan boşaldıkça burada doldur.</small>`, onclick: () => { if (!bagli()) return bildir('Yemci iskelede: dönünce doldurursun.', 2.5); if (!eksik) return bildir('Kovan dolu.', 2); if (!para.harca(f)) { S.carpma(0.05); return bildir(`${tl(f - para.tl)} daha gerek.`, 2.5); } yemYap(eksik, true); S.para(); bildir('Yemleme kovan doldu.', 2.5); ciz(); } });
-        b.dataset.k = 'ykova'; b.setAttribute('aria-disabled', !eksik || para.tl < f); ic.append(b);
+        grup(['Olta yemi', 'Yemleme'], yKova, 'yk', (i) => (yKova = i)); if (!yKova) { grup(YEM_BOY, yBoy, 'yb', (i) => (yBoy = i)); grup(YEM_TAZE.map((t) => t[0]), yTaze, 'yt', (i) => (yTaze = i)); } ic.append(sec);
+        if (yKova) for (const [k, m] of Object.entries(KOVA)) { // yemleme yemi kiloyla satılır, en az yarım kilo
+          const n = Math.min(4, Math.floor(yemYer())), f = Math.round(n * 0.125 * m.tl), var_ = yemStok()[k], b = el('button', { className: 'urun yemr', innerHTML: `${cizim('kova')}<b>${m.ad}</b><span class="tl">${n ? tl(f) + `<small> · ${n * 125} gram</small>` : 'Kovan dolu'}</span><small>${m.not}</small><span class="rozet">Kilosu ${tl(m.tl)}</span>${var_ ? `<span class="rozet sv">Kovanda ${kgYaz(var_ * 0.125)}</span>` : ''}`, onclick: () => {
+            if (!bagli()) return bildir('Yemci iskelede: dönünce doldurursun.', 2.5); if (!n) return bildir('Kovan dolu.', 2);
+            if (!para.harca(f)) { S.carpma(0.05); return bildir(`${tl(f - para.tl)} daha gerek.`, 2.5); }
+            yemYap(n, k); S.para(); bildir(`${n * 125} gram ${m.ad.toLocaleLowerCase('tr')} kovana kondu.`, 2.5); ciz();
+          } });
+          b.dataset.k = 'yv' + k; b.setAttribute('aria-disabled', !n || para.tl < f); ic.append(b);
+        }
       }
-      if (rafi === 'yem') for (const [k, u] of Object.entries(YEM_PAKET)) {
+      if (rafi === 'yem' && !yKova) for (const [k, u] of Object.entries(YEM_PAKET)) {
         const fiyat = yemFiyat(k, yBoy, yTaze);
         const b = el('button', { className: 'urun yemr', innerHTML: `${simge(k)}<b>${YEMLER[k].replace(/ \(.*/, '')}</b><span class="tl">${tl(fiyat)}<small> · ${u.adet} adet</small></span><small>${u.not}</small>${para.yem(k) ? `<span class="rozet sv">Sende ${para.yem(k)}${u.sahte ? '' : ` · ${tazeAd(para.yemTaze(k))}`}</span>` : ''}`, onclick: () => yemAl(k) });
         b.dataset.k = 'y' + k; b.setAttribute('aria-disabled', para.tl < fiyat); ic.append(b);

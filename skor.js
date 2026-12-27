@@ -10,7 +10,7 @@ export const SATIRLAR = { // v(o, d): o kayıt özeti, d oyunun anlık değerler
   puan: { ad: 'Puan', s: 'makara', not: 'Kilo ve türün zorluğu; ilk kez tuttuğun tür +25. Zorluk ayarı arttıkça puan da artar.', v: (o) => `<b>${o.puan}</b><small>puan</small>` },
   toplam: { ad: 'Toplam', s: 'kitap', not: 'Başladığından beri tuttukların.', v: (o) => `<b>${o.adet}</b><small>balık · ${o.kg.toFixed(1)} kg toplam</small>` },
   sira: { ad: 'Teknedeki sıram', s: 'dumen', not: 'Bugünkü kiloya göre. Yalnızken görünmez.', v: (o, d) => { const s = d.siram(o.bugunKg); return s && `<b>${s.no}.</b><small>/ ${s.kisi} kişi</small>`; } },
-  kova: { ad: 'Yemleme kovası', s: 'kova', not: 'Kalan yemleme hakkın ve suya astığın torba.', v: (o, d) => `<b>${d.kova}</b><small>kova${d.torba ? ` · torba %${d.torba}` : ''}</small>` },
+  kova: { ad: 'Yemleme kovası', s: 'kova', not: 'Kalan yemleme hakkın ve suya astığın torba.', v: (o, d) => `<b>${(d.kova * 0.125).toFixed(1).replace('.', ',')}</b><small>kg yem${d.torba ? ` · torba %${d.torba}` : ''}</small>` },
 };
 export const GORUNUM = { Sade: ['adet', 'kilo'], Tam: Object.keys(SATIRLAR), Gizli: [] };
 

@@ -1,5 +1,16 @@
 [
  {
+  "no": 174,
+  "surum": "3.39.0",
+  "an": "2026-12-27T11:13:48.873Z",
+  "notlar": [
+   "Kovadaki her yem ayrı durur ve kiloyla satılır. Yengeç kepçeyle dökülür, hamur top olarak atılır, sardalya bordadan fileyle sarkıtılır, ekmek serpilir.",
+   "Atılan yem suda dağılır, parça parça yenir, kalanı dibe çöker. Parçaları suda görürsün.",
+   "Her balığın kendi karnı var: aç balık hemen atlar, yarı tok olan nazlanır, doyan yeme bakmaz. Bir avuç yem sürüyü doyurmaz.",
+   "Balık kendi derinliğinde kalır: birden dibe dalmaz, birden yukarı çıkmaz."
+  ]
+ },
+ {
   "no": 173,
   "surum": "3.38.0",
   "an": "2026-12-27T11:00:30.674Z",
