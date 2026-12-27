@@ -49,6 +49,16 @@ export const KAMISLAR = {
   jig: { ad: 'Jig 1.83 m · 100-250 g', tur: 'jig', kalite: 2, aksiyon: 'orta', boy: 1.83, agirlik: [100, 250], hassas: 0.8, guc: 1.6, atis: 0.8, blank: 0x14213d, sap: 0x222222, dipMm: 13, ucMm: 2.6, halka: 7, ilkMm: 30, yazi: 'JIG 183', yaziRenk: '#e2b84a' },
   jigyavas: { ad: 'Yavaş jig 1.98 m · 80-220 g', tur: 'jig', kalite: 3, aksiyon: 'yavas', boy: 1.98, agirlik: [80, 220], hassas: 1.05, guc: 1.5, atis: 0.85, blank: 0x1a1d22, sap: 0x222222, dipMm: 10.5, ucMm: 1.9, halka: 9, ilkMm: 22, yazi: 'SLOW 198', yaziRenk: '#64c8b0' },
   agir: { ad: 'Ağır tekne 1.65 m · 150-400 g', tur: 'jig', kalite: 2, aksiyon: 'orta', boy: 1.65, agirlik: [150, 400], hassas: 0.6, guc: 1.9, atis: 0.7, blank: 0x2b2b2e, sap: 0x3a2413, dipMm: 17, ucMm: 3.4, halka: 5, ilkMm: 35, yazi: 'HEAVY 165', yaziRenk: '#d8a040' },
+  // çarşıda satılan modeller: boy ve atar üretici ya da satıcı künyesinden; güç ve hassaslık bizim tahminimiz
+  alivio: { ad: 'Shimano Alivio Boat 1.50 m · 200 g', tur: 'dip', kalite: 1, aksiyon: 'orta', boy: 1.5, agirlik: [50, 200], hassas: 0.82, guc: 1.32, atis: 0.75, blank: 0x24507e, sap: 0x1a1a1c, dipMm: 12.5, ucMm: 2.4, halka: 5, ilkMm: 28, uc: 0xf2efe6, yazi: 'ALIVIO BOAT 150', yaziRenk: '#e6eef4' },
+  vengbot: { ad: 'Shimano Vengeance AX Boat Tele 2.40 m · 150 g', tur: 'dip', kalite: 2, aksiyon: 'orta', boy: 2.4, agirlik: [40, 150], hassas: 0.98, guc: 1.25, atis: 1.05, blank: 0x23262b, sap: 0x1a1a1c, dipMm: 14, ucMm: 2.1, halka: 7, ilkMm: 28, uc: 0xe03a2e, yazi: 'VENGEANCE BOAT 240', yaziRenk: '#e2574a' },
+  catbot: { ad: 'Shimano Catana CX Boat Quiver 2.40 m · 150 g', tur: 'dip', kalite: 2, aksiyon: 'hizli', boy: 2.4, agirlik: [30, 150], hassas: 1.16, guc: 1.18, atis: 1.08, blank: 0x5a1f22, sap: 0x1a1a1c, dipMm: 13.5, ucMm: 1.6, halka: 8, ilkMm: 26, uc: 0xffd23a, yazi: 'CATANA BOAT 240', yaziRenk: '#f0d8d0' },
+  matrix: { ad: 'Ryuji Matrix 2.28 m · 2-15 g', tur: 'lrf', kalite: 1, aksiyon: 'hizli', boy: 2.28, agirlik: [2, 15], hassas: 1.28, guc: 0.66, atis: 1.05, blank: 0x2b2f36, sap: 0x222222, dipMm: 8.2, ucMm: 1.2, halka: 8, ilkMm: 20, yazi: 'MATRIX 228', yaziRenk: '#8fe08a' },
+  rockfish: { ad: 'Kudos Rock Fish 2.30 m · 1-14 g', tur: 'lrf', kalite: 2, aksiyon: 'hizli', boy: 2.3, agirlik: [1, 14], hassas: 1.38, guc: 0.68, atis: 1.08, blank: 0x1c2f3f, sap: 0x222222, dipMm: 7.8, ucMm: 1.1, halka: 8, ilkMm: 18, uc: 0xff8a3a, yazi: 'ROCK FISH 230', yaziRenk: '#ffb27a' },
+  catspin: { ad: 'Shimano Catana GX Tele 2.40 m · 10-30 g', tur: 'spin', kalite: 1, aksiyon: 'orta', boy: 2.4, agirlik: [10, 30], hassas: 0.98, guc: 0.86, atis: 1.16, blank: 0x6b2026, sap: 0x1b1b1d, dipMm: 12, ucMm: 1.8, halka: 7, ilkMm: 25, yazi: 'CATANA GX 240', yaziRenk: '#f0d8d0' },
+  vengspin: { ad: 'Shimano Vengeance CX 2.40 m · 10-35 g', tur: 'spin', kalite: 2, aksiyon: 'orta', boy: 2.4, agirlik: [10, 35], hassas: 1.08, guc: 0.92, atis: 1.22, blank: 0x1d1f24, sap: 0xb58a58, sapTur: 'mantar', dipMm: 11, ucMm: 1.7, halka: 8, ilkMm: 25, yazi: 'VENGEANCE CX 240', yaziRenk: '#e2574a' },
+  strobe: { ad: 'Ryuji Strobe II 1.98 m · 40-110 g', tur: 'jig', kalite: 2, aksiyon: 'orta', boy: 1.98, agirlik: [40, 110], hassas: 0.95, guc: 1.32, atis: 0.95, blank: 0x1f2a5a, sap: 0x222222, dipMm: 12, ucMm: 2.1, halka: 7, ilkMm: 28, yazi: 'STROBE II 198', yaziRenk: '#7fd4e0' },
+  spectra: { ad: 'Ryuji Spectra 1.85 m · 50-300 g', tur: 'jig', kalite: 2, aksiyon: 'orta', boy: 1.85, agirlik: [50, 300], hassas: 0.86, guc: 1.65, atis: 0.82, blank: 0x4a2a6a, sap: 0x222222, dipMm: 14, ucMm: 2.7, halka: 7, ilkMm: 30, yazi: 'SPECTRA 185', yaziRenk: '#e6d0f4' },
 };
 // kamışın seçili takıma uyması: yanlış tür kamış hissi ve atışı biraz düşürür
 export const kamisUygun = (k, takim) => KAMIS_TUR[k.tur].takim.includes(takim);
@@ -59,6 +69,13 @@ export const MAKINELER = {
   buyuk: { ad: '6000 · orta-büyük', boy: 1.16, drag: 1.35, hiz: 1.12, oran: 5, hassas: 0.96, govde: 0x14202e, sus: 0xc23a2e, yazi: 'POWER 6000', yaziRenk: '#f0d8d0' },
   m8000: { ad: '8000 · büyük', boy: 1.28, drag: 1.7, hiz: 1.25, oran: 4.9, hassas: 0.92, govde: 0x18382e, sus: 0xd8b04a, yazi: 'DEEP 8000', yaziRenk: '#ecd48a' },
   m10000: { ad: '10000 · iri balık / jig', boy: 1.4, drag: 2.1, hiz: 1.38, oran: 4.6, hassas: 0.87, govde: 0xe2e6e8, sus: 0xe0a020, yazi: 'OCEAN 10000', yaziRenk: '#1c2a38' },
+  // fren, tur oranı, turda sarım ve ağırlık üreticinin künyesinden (fren kg = 7 × drag^1.8, sarım cm = 82 × hiz)
+  sienna25: { ad: 'Shimano Sienna FG 2500 · 250 g', boy: 0.82, drag: 0.733, hiz: 0.866, oran: 5, hassas: 1.04, govde: 0x2a2d31, sus: 0xc9a24a, yazi: 'SIENNA 2500', yaziRenk: '#e8d9a8' },
+  sienna40: { ad: 'Shimano Sienna FG 4000 · 320 g', boy: 0.98, drag: 1.114, hiz: 1, oran: 5.2, hassas: 1, govde: 0x2a2d31, sus: 0xc9a24a, yazi: 'SIENNA 4000', yaziRenk: '#e8d9a8' },
+  ninja25: { ad: 'Daiwa Ninja LT 2500 · 235 g', boy: 0.8, drag: 1.219, hiz: 0.915, oran: 5.3, hassas: 1.12, govde: 0x17191c, sus: 0xc23a2e, yazi: 'NINJA LT 2500', yaziRenk: '#f0d8d0' },
+  ninja40: { ad: 'Daiwa Ninja LT 4000-C · 270 g', boy: 0.95, drag: 1.349, hiz: 1, oran: 5.2, hassas: 1.08, govde: 0x17191c, sus: 0xc23a2e, yazi: 'NINJA LT 4000', yaziRenk: '#f0d8d0' },
+  battle60: { ad: 'Penn Battle III 6000 · hızlı sarar', boy: 1.18, drag: 1.305, hiz: 1.27, oran: 5.6, hassas: 0.96, govde: 0x1b1d20, sus: 0xc8a038, yazi: 'BATTLE III 6000', yaziRenk: '#e6c264' },
+  battle80: { ad: 'Penn Battle III 8000 · güçlü fren', boy: 1.3, drag: 1.446, hiz: 1.18, oran: 4.7, hassas: 0.92, govde: 0x1b1d20, sus: 0xc8a038, yazi: 'BATTLE III 8000', yaziRenk: '#e6c264' },
 };
 // kolun bir turunda makaraya sarılan misina (cm): büyük makara bir turda daha çok toplar
 export const turCm = (m) => Math.round(82 * m.hiz);
@@ -73,6 +90,10 @@ export const MISINALAR = {
   mono25: { ad: 'Misina · şeffaf 0.25 · 5 kg', tip: 'misina', mm: 0.25, kg: 5, cap: 1.15, hassas: 0.75, renk: 0xeaf3f5, say: 0.5, boy: 150, esnek: 1.45 },
   mono: { ad: 'Misina · şeffaf 0.30 · 6,5 kg', tip: 'misina', mm: 0.3, kg: 6.5, cap: 1.3, hassas: 0.7, renk: 0xe8f2f4, say: 0.52, boy: 150, esnek: 1.45 },
   mono45: { ad: 'Misina · mavi 0.45 · 13 kg', tip: 'misina', mm: 0.45, kg: 13, cap: 1.6, hassas: 0.6, renk: 0x9cc8ee, say: 0.6, boy: 200, esnek: 1.45 },
+  jb13: { ad: 'İp · Daiwa J-Braid Grand X8 0.13 · 8,5 kg', tip: 'ip', mm: 0.13, kg: 8.5, cap: 0.82, hassas: 1.32, renk: 0xb9c2c6, boy: 135, esnek: 0.95 },
+  jb18: { ad: 'İp · Daiwa J-Braid Grand X8 0.18 · 12,5 kg', tip: 'ip', mm: 0.18, kg: 12.5, cap: 0.9, hassas: 1.27, renk: 0xc9e23a, boy: 135, esnek: 1 },
+  jb24: { ad: 'İp · Daiwa J-Braid Grand X8 0.24 · 22 kg', tip: 'ip', mm: 0.24, kg: 22, cap: 1, hassas: 1.18, renk: 0x2f7fb8, boy: 135, esnek: 1 },
+  invizi: { ad: 'Misina · Ryuji Invizi florokarbon 0.20 · 2,95 kg', tip: 'misina', mm: 0.2, kg: 2.95, cap: 1, hassas: 0.84, renk: 0xeaf3f5, say: 0.32, boy: 150, esnek: 1.25 },
 };
 export const ipRengi = (m, metre) => (m.renkler ? m.renkler[Math.floor(Math.max(0, metre) / 10) % m.renkler.length] : m.renk);
 // urkme: temkinli balığın yemden kaçınma payı
@@ -94,6 +115,12 @@ export const IGNELER = {
   beak1: { k: 2, ad: 'Damaklı Beak · no 1', no: '1', tel: 1, kg: 16, az: 0.12, cok: 5, urk: 0.05, dayan: 1.25, damak: 1, boy: 1.1, agiz: 0.75, sap: 1, not: 'Sapındaki çentikler yemi bırakmaz. Levrek, mırmır, mercan.' },
   daire30: { k: 3, ad: 'Daire · 3/0', no: '3/0', tel: 1.25, kg: 26, az: 0.5, cok: 15, urk: 0.08, dayan: 1.1, kendi: 1, daire: 1, boy: 1.25, agiz: 0.95, sap: 0.7, not: 'Balık kendini takar, ağız kenarından tutar, kolay çıkmaz.' },
   oshau50: { k: 3, ad: "O'Shaughnessy · 5/0", no: '5/0', tel: 1.7, kg: 40, az: 1.5, cok: 99, urk: 0.15, dayan: 1.1, boy: 1.5, agiz: 1, sap: 1.05, not: 'Kalın dövme iğne. Akya, sinarit, mığrı. Ufak balık yalnız yemi yer.' },
+  maruto16: { k: 2, ad: 'Maruto 2498 nikel · no 16', no: '16', tel: 0.38, kg: 2.2, az: 0, cok: 0.4, urk: -0.06, dayan: 0.85, boy: 0.55, agiz: 0.5, sap: 0.9, not: 'En ufak iğne. İzmarit, kupes, gümüş gibi küçük ağızlılara.' },
+  mustad1: { k: 3, ad: 'Mustad 10829 siyah · no 1', no: '1', tel: 0.95, kg: 21, az: 0.1, cok: 6, urk: -0.01, dayan: 1.05, boy: 1.1, agiz: 0.75, sap: 0.8, not: 'Siyah nikel, kısa pala. İri çupra, sargoz, levrek.' },
+  owner10: { k: 3, ad: 'Owner 50343 Chinu · 1/0', no: '1/0', tel: 1.05, kg: 24, az: 0.2, cok: 9, urk: 0.02, dayan: 1.08, boy: 1.18, agiz: 0.78, sap: 0.8, not: 'Japon çeliği, çok sivri. İri mercan, sinarit yavrusu, levrek.' },
+  mustad30: { k: 2, ad: 'Mustad 530 bronz · 3/0', no: '3/0', tel: 1.2, kg: 24, az: 0.5, cok: 13, urk: 0.1, dayan: 1.05, boy: 1.28, agiz: 0.9, sap: 1.15, not: 'Sağlam, hesaplı. Mercan, karagöz ve daha irisi.' },
+  mutu10: { k: 3, ad: 'Owner Mutu Light daire · 1/0', no: '1/0', tel: 0.85, kg: 11, az: 0.15, cok: 5, urk: 0, dayan: 1.05, kendi: 1, daire: 1, boy: 1.1, agiz: 0.9, sap: 0.7, not: 'İnce telli daire iğne: balık kendini takar. İnce takıma göre.' },
+  beak20: { k: 2, ad: "Mustad 94140 Beak · 2/0", no: '2/0', tel: 1.35, kg: 30, az: 0.4, cok: 14, urk: 0.09, dayan: 1.2, damak: 1, boy: 1.25, agiz: 0.88, sap: 1.05, not: 'Kalın tel, eğik uç. Lahoz, sinarit, iri levrek.' },
 };
 export const KURSUNLAR = [20, 30, 40, 60, 80, 100, 125, 150, 200];
 

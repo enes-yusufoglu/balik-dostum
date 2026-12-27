@@ -3,6 +3,13 @@ import { turCm, KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, T
 import { MAGAZA } from './para.js';
 
 export const RAF = { kamis: ['Kamış', 'olta', KAMISLAR], makine: ['Makine', 'makara', MAKINELER], misina: ['İp', 'tel', MISINALAR], kostek: ['Köstek', 'igne', KOSTEKLER], igne: ['İğne', 'igne', IGNELER], takim: ['Takım', 'kursun', TAKIMLAR] };
+// raf içi bölmeler: [ad, süzgeç]
+export const BOLME = {
+  kamis: Object.entries({ dip: 'Dip', sam: 'Şamandıra', lrf: 'LRF', spin: 'Spin', jig: 'Jig ve tekne' }).map(([t, a]) => [a, (p) => p.tur === t]),
+  makine: [['Küçük', (p) => p.boy < 0.9], ['Orta', (p) => p.boy >= 0.9 && p.boy < 1.1], ['Büyük', (p) => p.boy >= 1.1]],
+  misina: [['Örgü ip', (p) => p.tip === 'ip'], ['Misina', (p) => p.tip !== 'ip']],
+  igne: [['Kısa pala', (p) => p.sap <= 0.9 && !p.daire], ['Uzun pala', (p) => p.sap > 0.9 && !p.daire], ['Daire', (p) => p.daire]],
+};
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const virgul = (n) => String(n).replace('.', ',');
 // ucuzdan pahalıya; herkeste olan (0 TL) en başta
@@ -33,15 +40,18 @@ function kamisCiz(c, k, w, h) {
   c.strokeStyle = '#d7e2e8'; c.lineWidth = 1.6; // halkalar
   for (let i = 0; i < k.halka; i++) { const s = 0.36 + 0.63 * (1 - (1 - i / (k.halka - 1)) ** 1.25), r = 6.5 * (1 - i / k.halka) + 1.6, [x, y] = n(s); c.beginPath(); c.arc(x + nx * r, y + ny * r + 1, r, 0, 7); c.stroke(); }
 }
+const acik = (n, k) => '#' + [16, 8, 0].map((b) => { const v = (n >> b) & 255; return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('');
 function makineCiz(c, m, w, h) {
   const r = h * 0.24 * (0.6 + m.boy * 0.4), x = w * 0.52, y = h * 0.6;
   c.lineCap = 'round'; c.strokeStyle = '#59656d'; c.lineWidth = 6; c.beginPath(); c.moveTo(x - r * 1.5, h * 0.13); c.lineTo(x + r * 0.7, h * 0.13); c.moveTo(x - r * 0.4, h * 0.13); c.lineTo(x - r * 0.3, y - r * 0.4); c.stroke();
-  const g = c.createLinearGradient(x - r, y - r, x, y + r); g.addColorStop(0, '#6d7a84'); g.addColorStop(1, '#262c31'); c.fillStyle = g; c.beginPath(); c.ellipse(x - r * 0.5, y, r * 1.05, r * 0.85, 0, 0, 7); c.fill();
-  c.fillStyle = '#1b2024'; c.fillRect(x + r * 0.2, y - r * 0.95, r * 0.42, r * 1.9); // kafa
-  c.fillStyle = '#d3a53c'; c.fillRect(x + r * 0.62, y - r * 0.78, r * 0.14, r * 1.56); c.fillStyle = '#3fb257'; c.fillRect(x + r * 0.76, y - r * 0.62, r * 0.7, r * 1.24); c.fillStyle = '#d3a53c'; c.fillRect(x + r * 1.46, y - r * 0.78, r * 0.14, r * 1.56);
+  const g = c.createLinearGradient(x - r, y - r, x, y + r); g.addColorStop(0, acik(m.govde ?? 0x262c31, 0.42)); g.addColorStop(0.45, acik(m.govde ?? 0x262c31, 0.12)); g.addColorStop(1, acik(m.govde ?? 0x262c31, 0)); c.fillStyle = g; c.beginPath(); c.ellipse(x - r * 0.5, y, r * 1.05, r * 0.85, 0, 0, 7); c.fill();
+  c.strokeStyle = '#ffffff30'; c.lineWidth = 1.2; c.stroke(); c.fillStyle = hex(m.sus ?? 0xd3a53c); c.beginPath(); c.arc(x - r * 0.62, y, r * 0.3, 0, 7); c.fill();
+  c.fillStyle = acik(m.govde ?? 0x262c31, 0.08); c.fillRect(x + r * 0.2, y - r * 0.95, r * 0.42, r * 1.9); // kafa
+  c.fillStyle = hex(m.sus ?? 0xd3a53c); c.fillRect(x + r * 0.62, y - r * 0.78, r * 0.14, r * 1.56); c.fillStyle = '#3fb257'; c.fillRect(x + r * 0.76, y - r * 0.62, r * 0.7, r * 1.24); c.fillStyle = hex(m.sus ?? 0xd3a53c); c.fillRect(x + r * 1.46, y - r * 0.78, r * 0.14, r * 1.56);
   c.fillStyle = '#39424a'; c.fillRect(x + r * 1.6, y - r * 0.34, r * 0.3, r * 0.68);
   c.strokeStyle = '#cfd9df'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x + r * 0.42, y - r * 0.95); c.quadraticCurveTo(x + r * 1.9, y - r * 1.5, x + r * 1.15, y - r * 0.1); c.stroke(); // tel
   c.lineWidth = 4; c.strokeStyle = '#8f9aa1'; c.beginPath(); c.moveTo(x - r * 0.6, y); c.lineTo(x - r * 1.5, y + r * 0.7); c.stroke(); c.fillStyle = '#14181b'; c.beginPath(); c.arc(x - r * 1.6, y + r * 0.78, r * 0.26, 0, 7); c.fill();
+  if (m.yazi) { c.fillStyle = m.yaziRenk ?? '#e8eef2'; c.font = '700 11px system-ui'; c.textAlign = 'left'; c.fillText(m.yazi.split(' ')[0], 8, h - 8); }
 }
 function ipCiz(c, m, w, h) {
   const x = w / 2, y = h * 0.5, W = h * 0.36, H = h * 0.36, renk = m.renkler ?? [m.renk];

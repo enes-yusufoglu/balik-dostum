@@ -9,7 +9,7 @@ import { cizim, simge } from './simge.js';
 import { YEMLER, YEM_BOY, KOVA, KURSUNLAR } from './turler.js';
 import { YEM_PAKET, YEM_TAZE, yemFiyat, tazeAd, kilit, unvan, doluluk, esik } from './ilerleme.js';
 import { bulten } from './halfiyat.js';
-import { RAF, raf, parcaAdi, kunye, turu, parcaTuval } from './magaza.js';
+import { RAF, BOLME, raf, parcaAdi, kunye, turu, parcaTuval } from './magaza.js';
 import { karada } from './tekne.js';
 import { tezgahta, buzda, dukkanda, patide } from './iskele.js';
 import { mezatAc, mezatlik } from './mezat.js';
@@ -67,7 +67,7 @@ const CAY = '<svg class="cizim" viewBox="0 0 24 24"><path d="M8 4h8l-1.2 6 1.4 7
 export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez, önce topla.', haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, yemStok, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, esnaf }) {
   const pen = el('div', { id: 'halPen', hidden: true }), kutu = el('div', { className: 'pen' }); pen.append(kutu); document.body.append(pen);
   const serit = el('div', { id: 'kasa' }); document.getElementById('sol').prepend(serit);
-  let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', seritSon = '', sure = 0, an = 0, genis = 0;
+  let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', bolme = {}, seritSon = '', sure = 0, an = 0, genis = 0;
   const yakin = () => (!bagli() || !karada(konum.x, konum.z) ? '' : tezgahta(konum.x, konum.z) ? 'sat' : buzda(konum.x, konum.z) ? 'al' : dukkanda(konum.x, konum.z) || (patide(konum.x, konum.z) ? 'kedi' : kahvede(konum.x, konum.z) ? 'kahve' : ''));
   // pencere açıkken oyunun bildirimi arkada kalır: aynı söz üstte de görünür
   const soz = el('div', { id: 'halSoz', hidden: true }); document.body.append(soz); let sozSaat = 0;
@@ -244,7 +244,11 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
         }
         if (is.length > 1) { const b = el('button', { className: 'urun', innerHTML: `${cizim('makara')}<b>Hepsini elden geçir</b><span class="tl">${tl(top)}</span><small>${is.length} iş: yıkama, yağlama, tamir</small>`, onclick: () => bakimYap(is) }); b.dataset.k = 'khepsi'; b.setAttribute('aria-disabled', para.tl < top); ic.append(b); }
       }
-      if (RAF[rafi]) for (const id of raf(rafi)) {
+      if (BOLME[rafi]) { // raf içi bölmeler
+        const sec = el('div', { className: 'cip alt' }), b0 = bolme[rafi] ?? -1;
+        [['Hepsi'], ...BOLME[rafi]].forEach(([ad], i) => { const b = el('button', { className: i - 1 === b0 ? 'on' : '', textContent: ad, onclick: () => { bolme[rafi] = i - 1; S.secim(); ciz(); } }); b.dataset.k = 'bl' + i; sec.append(b); }); ic.append(sec);
+      }
+      if (RAF[rafi]) for (const id of raf(rafi).filter((id) => BOLME[rafi]?.[bolme[rafi]]?.[1](RAF[rafi][2][id]) ?? true)) {
         const var_ = para.sahip(rafi, id), on = takili(rafi) === id, f = para.takimFiyat(rafi, id), b = el('button', { className: 'urun raf' + (on ? ' on' : '') + (var_ || para.seviye >= kilit(rafi, id) ? '' : ' kilitli'), onclick: () => parcaSor(rafi, id) });
         b.append(parcaTuval(rafi, id), el('small', { textContent: turu(rafi, id) }), el('b', { textContent: parcaAdi(rafi, id) }), el('span', { className: 'kn', innerHTML: kunye(rafi, id, var_ && rafi === 'misina' ? Math.min(para.ipM(id), kapasite(takili('makine'), RAF.misina[2][id])) : 0).map(([a, o, y]) => `<span>${a}</span><i style="--w:${Math.round(Math.max(0.06, Math.min(1, o)) * 100)}%"></i><span>${y}</span>`).join('') }), el('span', { className: var_ ? 'rozet sv' : 'tl', textContent: on ? (rafi === 'misina' ? 'Takılı · yeni ip sardır' : STOK_PAKET[rafi] ? `Takılı · ${para.stok(rafi, id)} tane` : 'Takılı') : var_ && STOK_PAKET[rafi] ? `Çantanda ${para.stok(rafi, id)} tane` : var_ ? 'Sende, takmak için seç' : para.seviye < kilit(rafi, id) ? `Seviye ${kilit(rafi, id)}` : rafi === 'misina' ? `100 m · ${tl(para.ipFiyat(id, 100))}` : STOK_PAKET[rafi] ? `${STOK_PAKET[rafi]} tane · ${tl(f)}` : tl(f) }));
         b.dataset.k = 'p' + id; b.setAttribute('aria-disabled', !var_ && para.tl < f); ic.append(b);

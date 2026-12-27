@@ -128,11 +128,11 @@ export const YEMEK = {
 export const TOK = { basla: 85, cokAc: 15, ac: 35, fazla: 110, en: 150, dk: 1.1 }, DOLAP_EN = 24;
 // Deniz mağazası (TL). Listede olmayan parça herkeste vardır: dededen kalma kamış, eski makine, 0.20 misina, ince köstek, dip takımları
 export const MAGAZA = {
-  kamis: { dipcam: 700, sparrow: 1500, sam27: 1100, spingiris: 1200, lrfgiris: 1300, dip: 1800, spin: 2900, lrf: 3400, jig: 4200, sam30: 4800, dipkarbon: 5200, agir: 5500, diputun: 6500, spinust: 7200, lrfust: 7800, jigyavas: 9500 },
-  makine: { kucuk: 800, ares: 1700, buyuk: 3200, m8000: 6800, m10000: 11500 },
-  misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, winx: 480, kalin: 750, jig: 1200 },
+  kamis: { dipcam: 700, sparrow: 1500, sam27: 1100, spingiris: 1200, lrfgiris: 1300, dip: 1800, spin: 2900, lrf: 3400, jig: 4200, sam30: 4800, dipkarbon: 5200, agir: 5500, diputun: 6500, spinust: 7200, lrfust: 7800, jigyavas: 9500, alivio: 1250, vengbot: 2600, catbot: 3300, matrix: 1900, rockfish: 3100, catspin: 1700, vengspin: 2700, strobe: 2400, spectra: 3900 },
+  makine: { kucuk: 800, ares: 1700, buyuk: 3200, m8000: 6800, m10000: 11500, sienna25: 1100, sienna40: 2100, ninja25: 2700, ninja40: 3600, battle60: 5200, battle80: 6000 },
+  misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, winx: 480, kalin: 750, jig: 1200, jb13: 700, jb18: 820, jb24: 1050, invizi: 190 },
   kostek: { orta: 90, kalin: 160, kalin60: 280, kalin80: 420 },
-  igne: { cinu4u: 15, sode10: 25, aber6: 30, beak1: 45, cinu4c: 60, daire30: 70, oshau50: 95 }, // paketi
+  igne: { cinu4u: 15, sode10: 25, aber6: 30, beak1: 45, cinu4c: 60, daire30: 70, oshau50: 95, maruto16: 40, mustad1: 65, owner10: 80, mustad30: 55, mutu10: 75, beak20: 60 }, // paketi
   alet: { sukam: 3800, poset: 40 },
   takim: { uclu: 90, capari: 90, surgulu: 120, samandira: 130, yayli: 140, spin: 260, atcek: 320 },
 };

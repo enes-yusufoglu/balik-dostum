@@ -2,13 +2,13 @@
 // Her parçanın iki sayısı var: d sağlamlık (0 kırık), b bakım (yalnız makine: yağ ve tuz).
 const kis = (v, a, b) => (v < a ? a : v > b ? b : v);
 export const DEDE = 'eski'; // dededen kalanlar kırılıp çöpe gitmez: kimse oltasız kalmaz
-export const MAKINE_KALITE = { eski: 1, kucuk: 1, ares: 2, buyuk: 2, m8000: 3, m10000: 3 };
+export const MAKINE_KALITE = { eski: 1, kucuk: 1, ares: 2, buyuk: 2, m8000: 3, m10000: 3, sienna25: 1, sienna40: 2, ninja25: 2, ninja40: 2, battle60: 3, battle80: 3 };
 export const kaliteOf = (tablo, id, p) => (tablo === 'makine' ? MAKINE_KALITE[id] ?? 2 : p?.kalite ?? 2);
 export const KALITE = ['Giriş', 'Orta', 'Üst'];
 // kaliteli parça daha çok yüklenir ve zarar görmez: rahat taşıdığı yükün kaçta kaçına kadar yıpranmaz
 export const RAHAT = [0.62, 0.85, 1.1];
 // makaranın aldığı ip (metre): küçük makineye kalın misina az sığar
-const HACIM = { eski: 6, kucuk: 10, ares: 18, buyuk: 32, m8000: 48, m10000: 72 };
+const HACIM = { eski: 6, kucuk: 10, ares: 18, buyuk: 32, m8000: 48, m10000: 72, sienna25: 10, sienna40: 18, ninja25: 10, ninja40: 17, battle60: 34, battle80: 50 };
 export const kapasite = (makineId, misina) => Math.min(600, Math.round((HACIM[makineId] ?? 18) / (misina.mm * misina.mm) / 10) * 10);
 // çantadaki yedekler: iğne ve köstek 10'lu, kurşun 5'li pakettir. Kaydı olmayan eski oyuncu dolu çantayla başlar
 export const STOK_BASLA = { igne: 20, kostek: 15, kursun: 6 }, STOK_PAKET = { igne: 10, kostek: 10, kursun: 5 }, STOK_EN = 99;
