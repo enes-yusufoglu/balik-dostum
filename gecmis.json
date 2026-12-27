@@ -1,5 +1,16 @@
 [
  {
+  "no": 189,
+  "surum": "3.54.0",
+  "an": "2026-12-27T14:40:22.657Z",
+  "notlar": [
+   "Menü sadeleşti: asıl bilgi kalın, ayrıntısı altında küçük; ipucu seçtiğin takıma göre değişiyor",
+   "Haritada yer adları birbirinin ve işaretlerin üstüne binmiyor",
+   "Telefonda mağaza rafları tek sıra, kaydırılıyor; ürünlere daha çok yer kaldı",
+   "Tuş listesi balık bulucunun üstünü kapatmıyor, ödül yazıları okunuyor"
+  ]
+ },
+ {
   "no": 188,
   "surum": "3.53.0",
   "an": "2026-12-27T14:30:15.024Z",

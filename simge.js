@@ -1,6 +1,6 @@
 // Arayüz simgeleri: simge.webp tablosundaki yer (sıra blender/simge.py'deki LISTE ile aynı)
 const LISTE = ['igne', 'makara', 'kaldir', 'kepce', 'balik', 'kova', 'dumen', 'capa', 'canta', 'tel', 'kursun', 'samandira', 'kupa', 'pusula', 'kitap', 'kurt', 'mamun', 'karides', 'midye', 'sulunez', 'yengec', 'hamur', 'sardalya', 'kalamar', 'kasik', 'rapala', 'silikon', 'jig', 'tuy', 'disli', 'simit', 'bayrak'];
-export const simge = (ad) => { const n = Math.max(0, LISTE.indexOf(ad)); return `<i class="sim" style="--x:${n % 8};--y:${n >> 3}"></i>`; };
+export const simge = (ad) => { if (!LISTE.includes(ad) && YOL[ad]) return cizim(ad); const n = Math.max(0, LISTE.indexOf(ad)); return `<i class="sim" style="--x:${n % 8};--y:${n >> 3}"></i>`; };
 // ince çizgili düğme simgeleri
 const YOL = {
   mik: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -18,6 +18,7 @@ const YOL = {
   sukam: '<rect x="3" y="8" width="12" height="9" rx="4"/><circle cx="9" cy="12.500" r="2.300"/><path d="M9 8V3M15 12l6-3.500v8L15 13"/>',
   buz: '<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"/>',
   livar: '<ellipse cx="12" cy="6" rx="7" ry="2.500"/><path d="M5 6l1.500 13c0 1.200 2.500 2 5.500 2s5.500-.8 5.500-2L19 6M6 12c3 2 9 2 12 0M9 8.300l1 12.500M15 8.300l-1 12.500"/>',
+  kupa: '<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 15v4M8 20h8"/>',
   kutu: '<path d="M3 9h18v11H3zM2 5h20v4H2zM9 13h6"/>',
   kova: '<path d="M5 8l2 12h10l2-12M4 8h16M6 8c0-6 12-6 12 0M7 13c3 1.500 7 1.500 10 0"/>',
   gunes: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/>',

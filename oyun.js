@@ -383,8 +383,8 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Su altı kamerası', () => (!para.sahip('alet', 'sukam') ? 'Mağazada, seviye 4' : ayar.sukam === 0 ? 'Kapalı' : 'Açık'), () => suKamDegis(), null, false, 'sukam'],
   ['Av yarışması', () => 'Yarım saatte bir, ilk üçe ödül', () => { menuAc(false); birakFare(); yarisma.ac(); }, null, true, 'kupa'],
   ['Çantam', () => `${para.liste.length} balık · ${para.tl.toLocaleString('tr-TR')} TL`, () => { menuAc(false); hal.ac(); }, null, true, 'balik'],
-  ['Sohbet', () => (oda.acik ? 'Teknedekiler, durumun, yazışma' : 'Önce tekneye bin'), () => { if (!oda.acik) return; menuAc(false); oda.sohbet.ac(true); }, null, true, 'simit'],
-  ['Oda', () => 'Birlikte oyna', () => { menuAc(false); [...$('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click(); }, null, true, 'dumen'],
+  ['Sohbet', () => (oda.acik ? 'Teknedekiler, durumun, yazışma' : 'Önce tekneye bin'), () => { if (!oda.acik) return; menuAc(false); oda.sohbet.ac(true); }, null, true, 'sohbet'],
+  ['Oda', () => 'Birlikte oyna', () => { menuAc(false); [...$('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click(); }, null, true, 'kisi'],
   ['Ayarlar', () => 'Görüntü, ses, kol', () => ayarlarAc(true), null, true, 'disli'],
 ];
 // menü kümeleri: soldaki düğmeler
@@ -456,14 +456,15 @@ function menuCiz() {
   $('menuGrup').innerHTML = KUME.map(([ad, s], i) => menuCanta && i !== 1 && i !== 2 ? '' : `<button data-k="${i}" class="${i === kn ? 'on' : ''}">${simge(s)}${ad}</button>`).join('');
   $('menuSatirlar').innerHTML = satirlar.map(([ad, deger, , , is, s], i) => {
     if (kumeNo(ad) !== kn) return '';
-    const orta = `${simge(typeof s === 'function' ? s() : s)}`, yazi = `<p><small>${ad}</small><b>${deger()}</b></p>`;
+    const orta = `${simge(typeof s === 'function' ? s() : s)}`, [asil, ...ek] = ad === 'Mera' || is ? [deger()] : deger().split(' · '), yazi = `<p><small>${ad}</small><b>${asil}</b>${ek.length ? `<i>${ek.join(' · ')}</i>` : ''}</p>`; // asıl değer büyük, eki altında küçük
     if (is) return `<div class="satir is${i === menuSira ? ' secili' : ''}" data-is="${i}">${orta}<p><b>${ad}</b><small>${deger()}</small></p></div>${ad === 'Önerilen takımı kur' ? oneriHtml() : ''}`;
     return `<div class="satir${i === menuSira ? ' secili' : ''}" data-s="${i}">${orta}<button data-i="${i}" data-y="-1" aria-label="önceki">‹</button>${yazi}<button data-i="${i}" data-y="1" aria-label="sonraki">›</button></div>`;
   }).join('') + (kn === 0 ? meraHtml() : KUME[kn][0] === 'Donanım' ? kamisHtml() : '');
   $('menuSatirlar').querySelector('.secili')?.scrollIntoView({ block: 'nearest' });
   const mb = MERALAR[kn === 0 ? bakilan : secim.mera];
   const sevenler = Object.keys(mb.balik).filter((k) => TURLER[k].yem[secim.yem] >= 0.5).sort((a, b) => TURLER[b].yem[secim.yem] - TURLER[a].yem[secim.yem]).slice(0, 5).map((k) => `${TURLER[k].ad} ~${Math.max(1, Math.round(TURLER[k].derin * mera().derin))} m`);
-  $('menuNot').textContent = `${ders(satirlar[menuSira][0]) ? ders(satirlar[menuSira][0]) + ' — ' : ''}${mb.not}. ${YEMLER[secim.yem]} ile şansın: ${sevenler.join(', ') || 'bu merada zayıf'}. Defter: ${Object.keys(kayit.ozet().turler).length}/${Object.keys(TURLER).length} tür.`;
+  const dersi = ders(satirlar[menuSira][0]), sans = `${YEMLER[secim.yem]} ile şansın: ${sevenler.join(', ') || 'bu merada zayıf'}.`; // aynı uzun yazı her sekmede tekrarlanmaz
+  $('menuNot').textContent = kn === 0 ? `${mb.not}. ${sans} Defter: ${Object.keys(kayit.ozet().turler).length}/${Object.keys(TURLER).length} tür.` : kn === 1 ? `${dersi ? dersi + ' ' : ''}${sans}` : dersi || `${mb.not}.`;
 }
 // seçili satırın ne işe yaradığı: balıkçılık bilmeyene kısa ders
 function ders(ad) {
@@ -479,7 +480,7 @@ function ders(ad) {
     'İğne': `${cengel().not} ${cengel().az >= 0.1 ? kgAd(cengel().az) + ' altındaki balığın ağzına sığmaz, yalnız yemi tırtıklar.' : 'Ufak balık da takılır.'} İnce iğneyi iri balık açar, büyük iğne ufak balığı tutmaz.`,
     'Köstek': 'Köstek, iğnenin bağlı olduğu uç misina. İnce köstek daha çok vuruş alır ama iri ya da dişli balık koparır.',
     'İp / misina': 'Örgü ip esnemez, vuruşu net iletir. Misina (monofil) esner: tıkırtı zayıf gelir ama kafa vuruşunu yutar.',
-    'Takım': 'Dip: kurşun dipte bekler (çupra, mırmır, mercan). Şamandıra: seçtiğin derinlikte asılı durur. Çapari: çok iğneli, sürü balığı. Spin ve at-çek: sahte yemle gezen yırtıcı.',
+    'Takım': ({ dip: 'Kurşun dipte bekler: çupra, mırmır, mercan.', daldirma: 'Teknenin altına, istediğin derinliğe iner.', samandira: 'Yem seçtiğin derinlikte asılı durur.', uclu: 'Üç iğne birden, şansı artırır.', yayli: 'Yaya hamur sıkılır, dağılıp balığı çağırır.', yaylitek: 'Yaya hamur sıkılır, dağılıp balığı çağırır.', surgulu: 'Balık çekerken kurşunu duymaz, ürkmez.', capari: 'Çok iğneli, sürü balığı için.', spin: 'Sahte yemi sabit sararsın, yırtıcı kovalar.', atcek: 'Sahte yemi zıplatırsın, yırtıcı saldırır.' })[secim.takim] ?? '',
   }[ad] ?? '') + sinir;
 }
 const TAKIM_SATIR = new Set(['Bu meraya git', ...KUME.filter((k) => ['Olta', 'Donanım'].includes(k[0])).flatMap((k) => k[2])].filter((a) => !['Hedef balık', 'Mağaza'].includes(a))); // olta sudayken değişmeyenler
@@ -658,7 +659,15 @@ const solSigdir = () => {
   if (Math.abs(z - solOran) > 0.012 || (z === 1 && solOran !== 1)) { solOran = z; s.style.transformOrigin = '0 0'; s.style.transform = z === 1 ? '' : `scale(${z.toFixed(3)})`; }
 };
 new ResizeObserver(() => requestAnimationFrame(solSigdir)).observe($('sol')); addEventListener('resize', solSigdir);
-const tuslarGoster = () => { tusYaz(); const yok = dokunda() || menuAcik || o.hal === 'cekim' || o.hal === 'tuttun'; tuslar.hidden = !tusAcik || yok; tusDugme.hidden = tusAcik || yok; };
+let tusYerS = 0;
+const tuslarYer = () => { // liste balık bulucunun üstünü kapatmaz: boşluk varsa üstüne, yoksa yanına açılır
+  const c = $('cihaz').getBoundingClientRect(), z = tuslar.currentCSSZoom ?? 1, st = tuslar.style, H = innerHeight;
+  if (!c.width) { st.left = st.bottom = st.maxHeight = ''; return; }
+  const ust = Math.max($('sol').getBoundingClientRect().bottom, 60) + 10, bos = c.top - ust - 8;
+  if (bos > 330) { st.left = ''; st.bottom = (H - c.top + 8) / z + 'px'; st.maxHeight = bos / z + 'px'; }
+  else { st.left = (c.right + 10) / z + 'px'; st.bottom = ''; st.maxHeight = (H - ust - 12) / z + 'px'; }
+};
+const tuslarGoster = () => { tusYaz(); const yok = dokunda() || menuAcik || o.hal === 'cekim' || o.hal === 'tuttun'; const once = tuslar.hidden; tuslar.hidden = !tusAcik || yok; if (!tuslar.hidden && (once || ++tusYerS % 40 === 0)) tuslarYer(); tusDugme.hidden = tusAcik || yok; };
 
 let egim = 0, yatis = 0, sonOrnek = 0;
 let basYaw = 0, demirli = true, kalamaAn = -1;
