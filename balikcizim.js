@@ -15,7 +15,7 @@ export const burun = (t) => t.profil.ust[t.profil.ust.length - 1][0];
 // sırt yüzgeci düzeni: [baş, son, yükseklik, dikenli]. Çipuragillerde tek uzun yüzgeç, ötekilerde iki ayrı.
 const TEK = [[0.73, 0.19, 1, true]];
 const SIRT = {
-  migri: [[0.76, 0.05, 0.7, false]], zargana: [[0.26, 0.1, 0.9, true]],
+  migri: [[0.72, 0, 0.7, false]], zargana: [[0.26, 0.1, 0.9, true]],
   levrek: [[0.68, 0.51, 1.45, true], [0.46, 0.24, 1.1, false]],
   kefal: [[0.62, 0.52, 1.15, true], [0.36, 0.23, 1, false]],
   barbun: [[0.68, 0.53, 1.35, true], [0.44, 0.28, 0.9, false]],
@@ -36,7 +36,7 @@ const SIRT = {
   tombik: [[0.68, 0.56, 1.1, true], [0.36, 0.27, 0.8, false]],
   kirlangic: [[0.7, 0.55, 1.45, true], [0.53, 0.14, 0.95, false]],
 };
-const ANAL = { migri: [0.58, 0.05], zargana: [0.26, 0.1], levrek: [0.34, 0.18], kefal: [0.32, 0.2], barbun: [0.34, 0.2], istavrit: [0.44, 0.12], kolyoz: [0.3, 0.2], palamut: [0.32, 0.2], lufer: [0.42, 0.18], akya: [0.42, 0.12], mirmir: [0.34, 0.18], lambuka: [0.46, 0.07], avci: [0.34, 0.12], iskarmoz: [0.3, 0.2], tombik: [0.32, 0.23], kirlangic: [0.5, 0.14], eskina: [0.3, 0.2], minekop: [0.3, 0.2], lahoz: [0.36, 0.2], hani: [0.38, 0.22] };
+const ANAL = { migri: [0.52, 0], zargana: [0.26, 0.1], levrek: [0.34, 0.18], kefal: [0.32, 0.2], barbun: [0.34, 0.2], istavrit: [0.44, 0.12], kolyoz: [0.3, 0.2], palamut: [0.32, 0.2], lufer: [0.42, 0.18], akya: [0.42, 0.12], mirmir: [0.34, 0.18], lambuka: [0.46, 0.07], avci: [0.34, 0.12], iskarmoz: [0.3, 0.2], tombik: [0.32, 0.23], kirlangic: [0.5, 0.14], eskina: [0.3, 0.2], minekop: [0.3, 0.2], lahoz: [0.36, 0.2], hani: [0.38, 0.22] };
 
 // yüzgeç çokgenleri, [s, y]; .isin: yüzgeç ışınları
 // kalamar: külah gövdenin arkasında baklava yüzgeç, önde sekiz kol ve ucu topuzlu iki uzun kol. n.don: boy ekseni çevresinde dönüş (3B)
@@ -58,12 +58,13 @@ function kafadanUzuv() {
 export function yuzgecler(t) {
   if (t.kafadan) return kafadanUzuv();
   const u = (s) => egri(t.profil.ust, s), a = (s) => egri(t.profil.alt, s);
+  const yilan = t.kuyruk === 'yilan'; // yılan balıkları: sırt ve karın yüzgeci sivri kuyrukta birleşir, karın yüzgeci çifti yoktur
   const h = u(0.5) - a(0.5), liste = [], isin = [];
   const kanat = (s0, s1, boy, sivri, kenar, yon) => {
     const adet = Math.max(5, Math.round((s0 - s1) * 30)), n = [[s0, kenar(s0) - yon * 0.01]];
     for (let i = 0; i <= adet; i++) {
       const p = i / adet, s = s0 + (s1 - s0) * p;
-      const yuk = boy * (sivri ? (i % 2 ? 0.6 : 1) * (p < 0.15 ? 0.6 + p * 2.7 : 1 - (p - 0.15) * 0.55) : p < 0.18 ? 0.5 + p * 2.8 : 1 - (p - 0.18) * 0.8);
+      const yuk = boy * (yilan ? Math.min(1, 0.3 + p * 6) * (1 - p * 0.25) : sivri ? (i % 2 ? 0.6 : 1) * (p < 0.15 ? 0.6 + p * 2.7 : 1 - (p - 0.15) * 0.55) : p < 0.18 ? 0.5 + p * 2.8 : 1 - (p - 0.18) * 0.8);
       const uc = [s - 0.028 - (sivri ? 0 : 0.012), kenar(s) + yon * yuk];
       n.push(uc);
       if (!sivri || !(i % 2)) isin.push([[s, kenar(s) - yon * 0.004], uc]);
@@ -74,12 +75,15 @@ export function yuzgecler(t) {
   for (const [s0, s1, k, sivri] of SIRT[t.kimlik] ?? TEK) kanat(s0, s1, (h * 0.2 + 0.018) * k, sivri, u, 1);
   const [as0, as1] = ANAL[t.kimlik] ?? [0.4, 0.18];
   kanat(as0, as1, h * 0.17 + 0.014, false, a, -1);
-  liste.push([[0.67, a(0.67) + 0.012], [0.56, a(0.56) - h * 0.21 - 0.012], [0.57, a(0.57) + 0.012]]); // karın yüzgeci
-  isin.push([[0.66, a(0.66)], [0.56, a(0.56) - h * 0.2]]);
+  if (!yilan) { // karın yüzgeci
+    liste.push([[0.67, a(0.67) + 0.012], [0.56, a(0.56) - h * 0.21 - 0.012], [0.57, a(0.57) + 0.012]]);
+    isin.push([[0.66, a(0.66)], [0.56, a(0.56) - h * 0.2]]);
+  }
   // kuyruk
   const y = Math.min(0.2, h * 0.55 + 0.04), p = u(0) * 0.9;
   let kuyruk;
-  if (t.kuyruk === 'hilal') kuyruk = [[0.03, p], [-0.08, y * 0.55], [-0.2, y * 1.15], [-0.12, y * 0.45], [-0.075, 0], [-0.12, -y * 0.45], [-0.2, -y * 1.15], [-0.08, -y * 0.55], [0.03, -p]];
+  if (yilan) { const g = u(0) + (h * 0.2 + 0.018) * 0.525; kuyruk = [[0.03, p], [0.03, g], [-0.04, g * 0.8], [-0.09, g * 0.42], [-0.115, 0], [-0.09, -g * 0.42], [-0.04, -g * 0.8], [0.03, -g], [0.03, -p]]; }
+  else if (t.kuyruk === 'hilal') kuyruk = [[0.03, p], [-0.08, y * 0.55], [-0.2, y * 1.15], [-0.12, y * 0.45], [-0.075, 0], [-0.12, -y * 0.45], [-0.2, -y * 1.15], [-0.08, -y * 0.55], [0.03, -p]];
   else if (t.kuyruk === 'duz') kuyruk = [[0.03, p], [-0.14, y * 0.8], [-0.17, y * 0.65], [-0.14, 0], [-0.17, -y * 0.65], [-0.14, -y * 0.8], [0.03, -p]];
   else kuyruk = [[0.03, p], [-0.1, y * 0.7], [-0.21, y], [-0.13, y * 0.35], [-0.1, 0], [-0.13, -y * 0.35], [-0.21, -y], [-0.1, -y * 0.7], [0.03, -p]];
   liste.push(kuyruk);
@@ -98,7 +102,7 @@ export function gozYeri(t) {
   if (t.kafadan) return { s: 0.688, k: 0, r: 30, y: 0, iris: '#c9d6c4' };
   const id = t.kimlik, s = burun(t) - 0.14, u = egri(t.profil.ust, s), a = egri(t.profil.alt, s);
   const k = ['cipura', 'mercan', 'sinarit', 'barbun', 'isparoz', 'mirmir', 'tranca', 'kirma', 'kirlangic', 'iskorpit', 'lipsoz', 'eskina', 'minekop'].includes(id) ? (id === 'iskorpit' || id === 'lipsoz' || id === 'kirlangic' ? 0.48 : 0.3) : id === 'lambuka' ? -0.1 : 0.18;
-  const r = ['iskarmoz', 'lambuka', 'avci'].includes(id) ? 20 : ['melanur', 'kupes', 'istavrit', 'kolyoz', 'izmarit', 'kirma'].includes(id) ? 34 : id === 'kefal' || id === 'akya' || id === 'palamut' ? 23 : 28;
+  const r = id === 'migri' ? 15 : ['iskarmoz', 'lambuka', 'avci'].includes(id) ? 20 : ['melanur', 'kupes', 'istavrit', 'kolyoz', 'izmarit', 'kirma'].includes(id) ? 34 : id === 'kefal' || id === 'akya' || id === 'palamut' ? 23 : 28;
   return { s, k, r, y: (u + a) / 2 + (u - a) / 2 * k, iris: id === 'karagoz' || id === 'sargoz' ? '#b8b29a' : '#e6d488' };
 }
 
@@ -134,7 +138,7 @@ export function deri(t) {
     return (onbellek[t.kimlik] = tuval);
   }
   // pullar
-  if (!['palamut', 'kolyoz', 'akya', 'tombik', 'avci', 'lambuka', 'iskorpit', 'lipsoz', 'kirlangic', 'iskarmoz'].includes(id)) {
+  if (!['palamut', 'kolyoz', 'akya', 'tombik', 'avci', 'lambuka', 'iskorpit', 'lipsoz', 'kirlangic', 'iskarmoz', 'migri'].includes(id)) {
     const r = id === 'kefal' || id === 'cipura' || id === 'mercan' ? 10 : 7;
     c.lineWidth = 1.6;
     for (let x = 30, n = 0; x < W * 0.76; x += r * 1.3, n++) for (let y = (n % 2) * r; y < H; y += r * 2) {
@@ -236,7 +240,7 @@ export function deri(t) {
     c.globalCompositeOperation = 'source-over';
   };
   boya('multiply', [[0, '#5d6670'], [0.3, '#ffffff'], [0.85, '#ffffff'], [1, '#b9bfc4']]);
-  boya('screen', [[0, '#000000'], [0.26, '#000000'], [0.45, '#48535a'], [0.6, '#10161a'], [0.8, '#2a2a2c'], [1, '#000000']]);
+  boya('screen', id === 'migri' ? [[0, '#000000'], [0.5, '#14171a'], [1, '#000000']] : [[0, '#000000'], [0.26, '#000000'], [0.45, '#48535a'], [0.6, '#10161a'], [0.8, '#2a2a2c'], [1, '#000000']]);
   boya('overlay', [[0.3, 'rgba(90,200,170,0)'], [0.42, 'rgba(90,200,170,.22)'], [0.55, 'rgba(160,120,220,.16)'], [0.68, 'rgba(160,120,220,0)']]);
   for (let i = 0; i < 4200; i++) {
     const s = 0.03 + Math.random() * 0.74, k = -0.9 + Math.random() * 1.85, acik = Math.random() < (k < 0.3 ? 0.65 : 0.25);
@@ -293,7 +297,7 @@ export function balikCiz(c, t, x, y, boy, { renk, sola = false } = {}) {
   if (t.kafadan) return;
   // göğüs yüzgeci
   const gx = burun(t) - 0.29, gy = -0.035;
-  yol(c, t.kanat ? [[gx, gy + 0.018], [gx - 0.16, gy + 0.03], [gx - 0.23, gy - 0.02], [gx - 0.2, gy - 0.075], [gx - 0.1, gy - 0.075], [gx - 0.012, gy - 0.016]] : [[gx, gy + 0.018], [gx - 0.13, gy + 0.012], [gx - 0.15, gy - 0.028], [gx - 0.012, gy - 0.016]], X, Y);
+  yol(c, t.kuyruk === 'yilan' ? [[gx, gy + 0.03], [gx - 0.05, gy + 0.034], [gx - 0.078, gy + 0.014], [gx - 0.055, gy - 0.002], [gx - 0.01, gy + 0.008]] : t.kanat ? [[gx, gy + 0.018], [gx - 0.16, gy + 0.03], [gx - 0.23, gy - 0.02], [gx - 0.2, gy - 0.075], [gx - 0.1, gy - 0.075], [gx - 0.012, gy - 0.016]] : [[gx, gy + 0.018], [gx - 0.13, gy + 0.012], [gx - 0.15, gy - 0.028], [gx - 0.012, gy - 0.016]], X, Y);
   c.fillStyle = t.kanat ?? t.yuzgec; c.globalAlpha = 0.72; c.fill(); c.globalAlpha = 1;
   c.strokeStyle = 'rgba(15,22,28,.4)'; c.lineWidth = Math.max(0.6, boy / 320); c.stroke();
 }

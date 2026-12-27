@@ -20,7 +20,7 @@ import * as EK from './ekipman.js';
 import { takimGucu, yukOrani, kopmaHizi, yorma, iriKilo, kaldirma, kepceKacis, kepcedenSicrama } from './takim.js';
 import { IGNE_YERI, igneTak, igneSok, kepceKur } from './inis.js';
 import { tahtaKur } from './tahta.js';
-import { bulten } from './halfiyat.js';
+import { bulten, canliFiyat } from './halfiyat.js';
 import { kasaKur } from './kasa3d.js';
 import { odaKur } from './oda.js';
 import { ayarlarKur } from './ayarlar.js';
@@ -2350,7 +2350,7 @@ function hud(dt) {
   $('kart').hidden = !kart;
   if (kart) {
     yazdir('kartAd', o.kasa ? tamAd(o.kasa) : o.balik.ad); {
-      const f = o.kasa, ufak = f && kucuk(f), en = ENAZ_CM[o.balik.id], sg = para.sigar(), kg = para.toplamKg(), bul = bulten();
+      const f = o.kasa, ufak = f && kucuk(f), en = ENAZ_CM[o.balik.id], sg = para.sigar(), kg = para.toplamKg(), bul = f && canliFiyat(f.t, f.kg, boyCm(f.t, f.kg), f.c, 0.5) ? bulten() : ''; // bültende olmayan türe "İzmir hali" denmez
       yazHtml('kartDeger', `${f ? ufak ? `<span class="rz kotu">Küçük, hal almaz<i>yasal boy ${en} cm · bırakırsan +6 puan</i></span>` : `<span class="rz iyi">Hal alır<i>${bul ? `İzmir hali, ${bul}` : 'bugünkü hal fiyatı'}</i></span>` : ''}<span class="kvd${kg > sg ? ' tas' : ''}"><i style="width:${Math.min(100, kg / sg * 100).toFixed(0)}%"></i></span>Elinde <b>${para.liste.length} balık · ${kesir(kg)} / ${sg} kg</b>${kg > sg ? '<br>Kovan doldu, artan balık güvertede çabuk bozulur. İskeleye dönüp sat.' : ''}`);
     }
     const tur = TURLER[o.balik.id];

@@ -197,7 +197,7 @@ export const TURLER = {
     yem: { rapala: 1, jig: 0.8, sardalya: 0.6, kalamar: 0.5 }, sirt: '#3a5862', yan: '#b7c4c2', karin: '#eef1ec', yuzgec: '#445c62', sekil: 'akya', en: 0.3, kuyruk: 'hilal',
     not: 'İri, yassı gövde, yan çizgisi S gibi kıvrımlı. Çok güçlü, uzun koşar.' },
   migri: { ad: 'Mığrı (yılan balığı gibi)', kg: [0.5, 9], cm: [55, 150], guc: 1.3, derin: 0.97, vurus: 'agir', huy: 'kayaci', urkek: 0.1,
-    yem: { sardalya: 1, kalamar: 0.9, karides: 0.4, yengec: 0.3 }, sirt: '#3b3a36', yan: '#77736a', karin: '#cfcbbe', yuzgec: '#2a2926', sekil: 'migri', en: 0.7, kuyruk: 'duz',
+    yem: { sardalya: 1, kalamar: 0.9, karides: 0.4, yengec: 0.3 }, sirt: '#3b3a36', yan: '#77736a', karin: '#cfcbbe', yuzgec: '#2a2926', sekil: 'migri', en: 0.92, kuyruk: 'yilan',
     not: 'Yılan gibi uzun gövde, sırttan kuyruğa kesintisiz yüzgeç. Kaya kovuğunda yaşar, gece beslenir; asılınca deliğine girer.' },
   zargana: { ad: 'Zargana', kg: [0.06, 0.8], cm: [30, 75], guc: 0.65, derin: 0.08, vurus: 'ince', huy: 'sicrayan', urkek: 0.1,
     yem: { sardalya: 0.9, hamur: 0.4, kurt: 0.4, silikon: 0.5, kasik: 0.45, karides: 0.3 }, sirt: '#1f6a66', yan: '#b9d3d6', karin: '#eef4f4', yuzgec: '#4d7a78', sekil: 'zargana', en: 0.6, kuyruk: 'catal',

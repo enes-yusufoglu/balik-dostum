@@ -62,7 +62,9 @@ export const basilir = (x, z) => {
 export const engeller = [];
 export const oyuncular = []; // odadaki öbür oyuncular; dar yan geçitte engel sayılmazlar ki iki kişi birbirini kilitlemesin
 // yerinden oynamayan eşya: [x, z, yarı en, yarı boy] kutu ya da [x, z, yarıçap] yuvarlak
-export const ESYA = [[0.8, 6.425, 0.37, 0.3], [-0.95, 6.5, 0.33, 0.23], BALIK_MASASI, [0, -7.12, 0.2], [0.92, -2.88, 0.22]];
+// iç içe geçmiş boş kovalar, kıç köşelerinde: [x, z, kaç tane]
+export const KOVA_DIZI = [[-1.96, 6.62, 4], [1.97, 6.63, 2]];
+export const ESYA = [[0.8, 6.425, 0.37, 0.3], [-0.95, 6.5, 0.33, 0.23], ...KOVA_DIZI.map(([x, z]) => [x, z, 0.15]), BALIK_MASASI, [0, -7.12, 0.2], [0.92, -2.88, 0.22]];
 // küpeşte dibindeki çantalar ve kovalar (malzeme.js doldurur): üstlerine sandalye konmaz, yürümeye engel olmazlar. [x, z, yarı en, yarı boy, bizim mi]
 export const kosede = [];
 const GOVDE = 0.2;

@@ -96,7 +96,7 @@ export function balikModeli(t) {
   if (!t.kafadan) for (const z of [-1, 1]) { // göğüs yüzgeci
     const f = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[0, 0.012], [-0.14, 0.02], [-0.16, -0.02], [-0.02, -0.014]].map(([x, y]) => new THREE.Vector2(x, y)))), mat);
     f.position.set(bas - 0.7, -0.03, z * egri(t.profil.ust, bas - 0.28) * t.en * 1.02);
-    f.rotation.set(0, z * 0.35, -0.25);
+    f.rotation.set(0, z * 0.35, -0.25); if (t.kuyruk === 'yilan') f.scale.set(0.5, 0.85, 1);
     g.add(f);
   }
   // yüzgeç ışınları gövdeyle birlikte kıvrılır
@@ -121,7 +121,7 @@ export function balikModeli(t) {
   // gövde dalgası: baş sabit, kuyruğa doğru artan kıvrılma
   g.userData.yuz = (faz, guc) => {
     if (t.kafadan) guc *= 0.2; // sırtı kıvrılmaz, su püskürterek gider
-    const bukum = (x) => Math.sin(faz + x * 6) * guc * Math.max(0, 0.45 - x) ** 2 * 0.15;
+    const bukum = t.kuyruk === 'yilan' ? (x) => Math.sin(faz + x * 9) * guc * Math.max(0, 0.48 - x) * 0.11 : (x) => Math.sin(faz + x * 6) * guc * Math.max(0, 0.45 - x) ** 2 * 0.15;
     const uygula = (geometri, ilk) => {
       const a = geometri.attributes.position;
       for (let i = 0; i < a.count; i++) a.setZ(i, ilk[i * 3 + 2] + bukum(ilk[i * 3]));

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { birlestir } from './birlestir.js';
 import { etiket, GOVDE } from './yemkutusu.js';
-import { CANTA_YERI, KOVA_YERI, BALIK_MASASI, kosede } from './tekne.js';
+import { CANTA_YERI, KOVA_YERI, BALIK_MASASI, KOVA_DIZI, kosede } from './tekne.js';
 
 const mat = (renk, ek) => new THREE.MeshLambertMaterial({ color: renk, ...ek });
 const koyu = mat(0x23292d), ic = mat(0xcfd4cf), metal = mat(0xa9b4ba), kurs = mat(0x5d666c), turuncu = mat(0xe0762f), beyaz = mat(0xe9ebe6), tahta = mat(0x9a6a3c), su = mat(0x4c8497);
@@ -53,6 +53,21 @@ function cantaYap(no) {
   };
 }
 
+// iç içe geçmiş boş kovalar: her biri alttakinin içine oturur, dışarıda ağız payı kalır; en üsttekinin içi boş görünür
+function diziYap(tekne) {
+  const g = new THREE.Group(), renkler = [0xd9d6cc, 0x2f6fb0, 0xd9d6cc, 0x3c4a50].map((r) => mat(r, { side: THREE.DoubleSide }));
+  KOVA_DIZI.forEach(([x, z, adet], d) => {
+    for (let i = 0; i < adet; i++) {
+      const k = new THREE.Group(), y = 0.205 + i * 0.062, kay = i * 0.0035 * (i % 2 ? 1 : -1);
+      k.position.set(x + kay, y, z - kay); k.rotation.set(i ? 0.012 * (i % 2 ? 1 : -1) : 0, i * 2.1 + d, 0);
+      k.add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0.004], [0.105, 0.004], [0.11, 0.012], [0.142, 0.27], [0.152, 0.272], [0.152, 0.284], [0.138, 0.284], [0.104, 0.014], [0, 0.012]].map(([a, b]) => new THREE.Vector2(a, b)), 22), renkler[(i + d) % 4]));
+      const sap = new THREE.Mesh(new THREE.TorusGeometry(0.153, 0.004, 5, 20, Math.PI), metal); sap.position.y = 0.268; sap.rotation.x = Math.PI / 2 - 0.12; k.add(sap);
+      g.add(k);
+    }
+  });
+  birlestir(g, { kaba: true }); tekne.add(g);
+}
+
 function masaYap(tekne) {
   const g = new THREE.Group(), [x, z, w, d] = BALIK_MASASI, y = 0.62; g.position.set(x, 0.205, z);
   kap(g, w * 2, 0.03, d * 2, beyaz, 0, y, 0); for (const s of [-1, 1]) { kap(g, w * 2, 0.03, 0.012, beyaz, 0, y + 0.02, s * d); kap(g, 0.012, 0.03, d * 2, beyaz, s * w, y + 0.02, 0); for (const t of [-1, 1]) sil(g, 0.014, y, metal, s * (w - 0.03), y / 2, t * (d - 0.03)); }
@@ -64,7 +79,7 @@ function masaYap(tekne) {
 }
 
 export function malzemeKur(tekne) {
-  masaYap(tekne); const l = new Map();
+  masaYap(tekne); diziYap(tekne); const l = new Map();
   return {
     // kisiler: [{ id, ad, yer, acik, sirtta, kv }]; kv: kovanın yeri [x, z, yön, elde mi], boşsa çantanın yanı; sirtta: iskeledeyken çanta sahibinin sırtındadır
     diz(kisiler) {
