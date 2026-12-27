@@ -5,6 +5,7 @@ import { usta } from './filo.js';
 import { genislikS, genislik, kupeste, BAS, KIC, ESYA, YUKSEK, kamaraKaldir } from './tekne.js';
 import { bordaKur } from './borda.js';
 import { grafik } from './grafik.js';
+import { namazTabela } from './namaz.js';
 
 const TAU = Math.PI * 2;
 // ---- tek doku: [x, y, en, boy] 1024'lük karede
@@ -105,14 +106,29 @@ export function donatKur(tekne) {
   // telli flama: direkten başa
   const F0 = [0, 3.45 + YUKSEK, -5.45], F1 = [0, 1.42, -8.62], ip = (t) => [0, F0[1] + (F1[1] - F0[1]) * t - Math.sin(t * Math.PI) * 0.16, F0[2] + (F1[2] - F0[2]) * t], renk = ['#e30a17', '#f7f3e6', '#1f6fa8', '#f2c230', '#2f8f5b'];
   for (let i = 0; i < 10; i++) u.boru(ip(i / 10), ip((i + 1) / 10), 3, 0.005, '#e8e0c8');
+  // kıç küpeştelerinin içine asılı ağlar: mantar yakalı, aralarında cam şamandıralar; üstüne basılmaz, küpeşteyi kapatmaz
+  const agP = [];
+  for (const k of [-1, 1]) {
+    const z0 = 4.75, z1 = 6.45, G = 34, H = 9, n = (i, j) => { const w = i / G, d = j / H, z = z0 + (z1 - z0) * w, yay = Math.abs(Math.sin(w * Math.PI * 2)); return [k * (genislik(z) - 0.15 - 0.03 * Math.sin(d * 2.6) - 0.012 * Math.sin(i * 1.9 + j)), kupeste(z) - 0.02 - yay * 0.09 - d * (0.27 + yay * 0.1 + 0.03 * Math.sin(i * 1.3)), z + 0.014 * Math.sin(j * 2 + i)]; };
+    for (let j = 0; j < H; j++) for (let i = j % 2; i <= G; i += 2) for (const d of [-1, 1]) if (i + d >= 0 && i + d <= G) agP.push(...n(i, j), ...n(i + d, j + 1));
+    for (let i = 0; i < G; i += 2) u.boru(n(i, 0), n(i + 2, 0), 4, 0.007, '#e7dcc0');
+    for (let i = 2; i < G; i += 4) { const [x, y, z] = n(i, 0); u.koy(new THREE.CylinderGeometry(0.023, 0.023, 0.05, 8), i % 8 === 2 ? '#e8862e' : '#d9b98a', x, y, z, Math.PI / 2); }
+    for (const [w, r, c] of [[0.27, 0.062, '#3f9d8a'], [0.35, 0.05, '#5fb6c4'], [0.77, 0.066, '#4c9a55']]) { const [x, y, z] = n(Math.round(w * G), 5); top(r, c, x - k * (r + 0.004), y, z, 14, 10); for (const [rx, ry] of [[0, 0], [0, Math.PI / 2], [Math.PI / 2, 0]]) hal(r + 0.003, 0.004, '#d9c79a', x - k * (r + 0.004), y, z, rx, ry, 16); }
+  }
   const ag = new THREE.Mesh(u.bitir(), boya); kamaraKaldir(ag.geometry.attributes.position, (x, y, z) => Math.abs(x) < 0.03 && z < -5.44); ag.castShadow = ag.receiveShadow = true; g.add(ag);
   // ---- sallananlar
   const sark = (x, y, z, kur, agir) => { const s = new THREE.Group(), w = usta(); s.position.set(x, y, z); kur(w); const m = new THREE.Mesh(w.bitir(), boya); m.castShadow = true; s.add(m); s.userData.agir = agir; g.add(s); return s; };
   const nazar = (w, y, r) => { w.koy(new THREE.CylinderGeometry(r, r, 0.012, 16), '#1746b8', 0, y, 0, Math.PI / 2); for (const [k, c, o] of [[0.64, '#f7f7f2', 0.0135], [0.42, '#4fb4e6', 0.015], [0.21, '#0b0d12', 0.0165]]) w.koy(new THREE.CylinderGeometry(r * k, r * k, o, 14), c, 0, y, 0, Math.PI / 2); };
   const boncuk = sark(0.32, 2.37 + YUKSEK, -3.42, (w) => { w.boru([0, 0, 0], [0, -0.09, 0], 4, 0.003, '#d9c79a'); nazar(w, -0.13, 0.036); nazar(w, -0.2, 0.027); nazar(w, -0.255, 0.02); w.koy(new THREE.ConeGeometry(0.014, 0.07, 7), '#d42a3a', 0, -0.31, 0); }, 1);
   const biber = sark(-1.16, 2.37 + YUKSEK, -2.95, (w) => { w.boru([0, 0, 0], [0, -0.36, 0], 4, 0.004, '#d9c79a'); for (let i = 0; i < 22; i++) { const a = i * 2.4; w.koy(new THREE.ConeGeometry(0.0135, 0.085, 6), ['#b3201c', '#d13a24', '#8f1a18'][i % 3], Math.cos(a) * 0.03, -0.1 - i * 0.012, Math.sin(a) * 0.03, Math.PI + Math.sin(a) * 0.55, 0, Math.cos(a) * -0.55); } }, 0.8);
+  // çiroz: ipe dizili kurutulmuş uskumru; sünger demeti; dümencinin tespihi
+  const ciroz = sark(-1.38, 2.3 + YUKSEK, -3.12, (w) => { w.boru([0, 0.05, -0.2], [0, 0.05, 0.2], 5, 0.008, '#8a5a33'); w.boru([0, 0.09, 0], [0, 0.05, 0], 4, 0.004, '#d9c79a'); for (let i = 0; i < 5; i++) { const z = -0.17 + i * 0.085, b = 0.2 + (i % 3) * 0.018; w.boru([0, 0.05, z], [0, -0.01, z], 3, 0.003, '#d9c79a'); const e = (r1, r2, h, y, c) => { const q = new THREE.CylinderGeometry(r1, r2, h, 7); q.scale(0.5, 1, 1); w.koy(q, c, 0, y, z); }; e(0.007, 0.019, b * 0.18, -0.01 - b * 0.09, '#a58a5c'); e(0.019, 0.021, b * 0.32, -0.01 - b * 0.34, i % 2 ? '#8f8a78' : '#7f8a8c'); e(0.021, 0.005, b * 0.42, -0.01 - b * 0.71, '#b39a68'); w.kutu(0.004, 0.035, 0.044, '#8c744a', 0, -0.03 - b * 0.96, z); } }, 0.9);
+  ciroz.rotation.y = 0.95;
+  const sunger = sark(1.3, 2.36 + YUKSEK, -3.45, (w) => { w.boru([0, 0, 0], [0, -0.34, 0], 4, 0.005, '#d9c79a'); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.055 + (i % 3) * 0.012, q = new THREE.IcosahedronGeometry(r, 1), p = q.attributes.position; for (let j = 0; j < p.count; j++) { const s = 0.88 + 0.2 * Math.abs(Math.sin(p.getX(j) * 210 + p.getY(j) * 170 + p.getZ(j) * 130)); p.setXYZ(j, p.getX(j) * s, p.getY(j) * s, p.getZ(j) * s); } w.koy(q, ['#d9b25e', '#c99a48', '#e3c47c'][i % 3], Math.cos(a) * 0.055, -0.08 - i * 0.032, Math.sin(a) * 0.055); } }, 0.9);
+  const tespih = sark(-0.3, 2.3 + YUKSEK, -5.02, (w) => { for (let i = 0; i < 25; i++) { const a = i / 25 * TAU; w.koy(new THREE.SphereGeometry(0.008, 6, 5), i % 8 ? '#8f2f1c' : '#d9a13a', Math.sin(a) * 0.045, -0.11 - Math.cos(a) * -0.1, 0); } w.boru([0, 0.05, 0], [0, -0.01, 0], 3, 0.002, '#7c241d'); w.koy(new THREE.CylinderGeometry(0.005, 0.005, 0.03, 6), '#d9a13a', 0, -0.23, 0); w.koy(new THREE.ConeGeometry(0.012, 0.05, 7), '#7c241d', 0, -0.265, 0); }, 0.6);
   const fenerS = sark(1.16, 2.37 + YUKSEK, -2.95, (w) => { w.boru([0, 0, 0], [0, -0.05, 0], 4, 0.004, '#444'); w.koy(new THREE.CylinderGeometry(0.03, 0.062, 0.04, 12), '#a8782c', 0, -0.07, 0); w.koy(new THREE.CylinderGeometry(0.065, 0.075, 0.045, 12), '#a8782c', 0, -0.255, 0); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; w.koy(new THREE.CylinderGeometry(0.004, 0.004, 0.15, 4), '#8a5f20', Math.cos(a) * 0.062, -0.16, Math.sin(a) * 0.062); } }, 1.2);
   const alev = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.052, 0.13, 12), new THREE.MeshBasicMaterial({ color: 0xffd38a, transparent: true, opacity: 0.35 })); alev.position.y = -0.16; fenerS.add(alev);
+  const agG = new THREE.BufferGeometry(); agG.setAttribute('position', new THREE.Float32BufferAttribute(agP, 3)); g.add(new THREE.LineSegments(agG, new THREE.LineBasicMaterial({ color: 0x2f8573 })));
   // flamalar rüzgârda kıpırdar
   const N = 14, fg = new THREE.BufferGeometry(), fp = new Float32Array(N * 9), fr = new Float32Array(N * 9), C = new THREE.Color(), fl = [];
   for (let i = 0; i < N; i++) { const a = ip((i + 0.6) / N), b = ip((i + 1.15) / N); fl.push([a, b]); C.set(renk[i % 5]); for (let j = 0; j < 3; j++) C.toArray(fr, i * 9 + j * 3); }
@@ -125,13 +141,14 @@ export function donatKur(tekne) {
   const amp = [], ip2 = []; for (let i = 0; i <= 8; i++) amp.push([-1.3 + i * 0.325, 2.33 + YUKSEK - Math.sin((i % 4) / 4 * Math.PI) * 0.035, -2.83]); for (let i = 1; i < 9; i++) { const q = ip(i / 9); amp.push([q[0], q[1] + 0.03, q[2]]); }
   const ampul = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 7, 5), new THREE.MeshBasicMaterial({ color: 0xfff2d8 }), amp.length), M = new THREE.Matrix4(); amp.forEach((q, i) => ampul.setMatrixAt(i, M.makeTranslation(...q))); ampul.frustumCulled = false; g.add(ampul);
   ESYA.push([AG[0], AG[1], 0.24], [PN[0], PN[1], 0.18], [-0.93, -2.93, 0.1]);
-  let onceki = -1;
+  const vakitT = namazTabela(tekne, [-0.92, 2.0, -3.09]); let onceki = -1, vakitS = -9;
   return {
     vakit(v) { const yan = v === 'gece' || v === 'batim'; ampul.material.color.set(yan ? 0xffc870 : 0xf6f0e2); alev.material.opacity = yan ? 1 : 0.35; alev.material.color.set(yan ? 0xffb552 : 0xf3ead6); },
     guncelle(t, ruzgar, sal) {
+      if (Math.abs(t - vakitS) > 1) { vakitS = t; vakitT.guncelle(); }
       const a = grafik.d.insanKare > 1 ? Math.floor(t * 15) : t; if (a === onceki) return; onceki = a;
       const [yat, bas] = sal, r = Math.min(1, ruzgar);
-      for (const [i, s] of [boncuk, biber, fenerS].entries()) { const k = s.userData.agir; s.rotation.z = -yat + Math.sin(t * 2.1 / k + i) * 0.035; s.rotation.x = -bas + Math.sin(t * 1.7 / k + i * 2) * (0.03 + (i ? r * 0.06 : 0)); }
+      for (const [i, s] of [boncuk, biber, fenerS, ciroz, sunger, tespih].entries()) { const k = s.userData.agir; s.rotation.z = -yat + Math.sin(t * 2.1 / k + i) * 0.035; s.rotation.x = -bas + Math.sin(t * 1.7 / k + i * 2) * (0.03 + (i ? r * 0.06 : 0)); }
       if (grafik.d.zerre) flamaCiz(t, r);
     },
   };

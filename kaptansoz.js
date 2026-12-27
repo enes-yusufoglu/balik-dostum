@@ -82,5 +82,13 @@ export const SOZ = {
   lak4: 'Küçük kız aradı sabah. Baba, levreksiz gelme diyo.', lak5: 'Motoru dinle bi. Sesi değişti mi derdi vardır, insan gibi.', lak6: 'Hüseyin dün eli boş dönmüş. Sakın yüzüne vurma, alınıyo.',
   lak7: 'Ben bu denize bi kere küstüm. Üç gün dayanabildim.', lak8: 'Tutmak kolay. Asıl iş beklemek, beklemek.', lak9: 'Şu havayı parayla satsalar, alırdım vallahi.', lak10: 'Bi sus hele. Bak, hiç ses yok. Ne güzel.',
   lak11: 'Ellerime bak. Kırk senenin tuzu var bunlarda.', lak12: 'Emekli ol diyolar. Olup da ne yapacam, televizyon mu seyredecem?',
+  //# laf1 | Shouting across the water to another skipper: friendly, teasing.
+  lb1: 'Aleykümselam! Sana da rastgele!', lb2: 'Sen önce kendi ağını ör, ağını!', lb3: 'Yavaş be! Dalgan bizi devirecek!', lb4: 'Ne tutuyonuz orda, ne?', lb5: 'Var da, sana yok!', lb6: 'Nasıl oralar kaptan, nasıl?', lb7: 'Rüzgârın bol olsun!', lb8: 'Selam olsun koca gemi!', lb9: 'Senin sesin daha kötü be!',
+  //# laf2 | Muttering to himself right after, about that skipper.
+  ls1: 'Borcunu da bi ödese.', ls2: 'Geçen yaz mazot istedi benden. Şimdi laf atıyo.', ls3: 'Acelesi var beyefendinin. Balık kaçıyo sanki.', ls4: 'Bol dediyse yoktur. Ben onu bilirim.', ls5: 'Şaka şaka. Yanaşsa veririm bi bardak.', ls6: 'Onun oralar dediği de şurası zaten.', ls7: 'Oh, mazot derdi yok tabii.', ls8: 'Duymaz ki. Kulesi yedi kat.', ls9: 'Motor saat gibi çalışıyo. Kulağı bozuk bunun.',
+  //# isler | Alone with his chores, grumbling under his breath.
+  yika3: 'Şuraya bak! Pul içinde kaldık.', yika4: 'Kim temizleyecek bunu? Ben temizleyecem tabii.', yika5: 'Balığı sen tut, pisliğini ben yıkıyım. Oh ne güzel!', cila1: 'Tuz yer bu küpeşteyi. Silmezsen çürür gider.', cila2: 'Otuz senedir siliyorum, gene parlamadı.', ag1: 'Kim düğümledi bunu? Ben düğümledim heralde.', ag2: 'Ağın yırtığı bitmez, balıkçının derdi bitmez.', halat2: 'Halatı toplamazsan, halat seni toplar.', pis1: 'Güverte leş gibi oldu, haberin olsun.', ezan1: 'Vakit girdi evlat. Bi nefeslenelim.', ezan2: 'Ezan vakti. Kısalım sesi.',
 };
+// öbür teknelerin kaptanları (ses/k)
+export const LAF = { lo1: 'Selamünaleyküm kaptan! Rastgele!', lo2: 'Kaptan! Boş dönüyosun gene, belli!', lo3: 'Deniz senin tapulu malın mı kaptan?', lo4: 'İstavrit bol! Gel, sana da yeter!', lo5: 'Çayın var mı kaptan, çayın?', lo6: 'Dışarısı sert kaptan! Geç kalma!', lo7: 'Sağ ol kaptan! Balığın bol olsun!', lo9: 'Motorun sesi kötü geliyor kaptan!' };
 export const metin = (a) => SOZ[a] ?? '';

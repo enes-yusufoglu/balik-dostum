@@ -1,5 +1,6 @@
 // Tüm sesler kodla üretilir: su, rüzgâr, kuş, sıçrama, makara, kalama.
 // Üç kanal: deniz (su, rüzgâr), oyun (makara, balık, martı, motor), konuşma. Hepsi tek çıkışta birleşir.
+import { dudukCal } from './korna.js';
 let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, disK, uzakK, cikis, gurultuTampon;
 const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false, kaptan: false, oyuncu: false };
 // biri konuşurken deniz iyice, oyun sesi biraz çekilir; susunca yavaşça döner
@@ -19,7 +20,7 @@ export const cizirti = (g) => patla({ frekans: 1800 + Math.random() * 2600, sure
 export const biriKonusuyor = (v) => { if (v !== duzey.biri) { duzey.biri = v; karistir(); } };
 export const konusmaKanali = () => { sesAc(); return konusma; };
 
-export const baglam = () => { sesAc(); return ses; };
+export const baglam = () => { sesAc(); return ses; }, uzakHat = () => uzakK;
 export function sesAc() {
   if (ses) return void ses.resume();
   ses = new AudioContext();
@@ -299,5 +300,5 @@ export function motor(guc) {
 }
 
 // geçen teknenin kornası ve pancar motorunun pat patı
-export function korna(m, pan = 0, kalin = false) { sesAc(); m = Math.max(0, m); const k = 0.5 / (1 + (m / 60) ** 1.3), f = kalin ? 98 : 233; for (const [g, s] of kalin ? [[0, 2.2]] : [[0, 0.45], [0.62, 0.8]]) for (const [o, w] of [[1, 0.3], [1.26, 0.24], [2, 0.1]]) nota(f * o, f * o * 0.985, s, w * k, 'sawtooth', g, pan, uzakK); }
+export function korna(m, pan = 0, tip = 'taka') { sesAc(); return ses?.state === 'running' ? dudukCal(ses, uzakK, tip, Math.max(0, m), pan) : 0; }
 export function pancar(m, pan = 0, tok = 1) { m = Math.max(0, m); const k = 0.55 / (1 + (m / 16) ** 1.5); patla({ frekans: 190 / tok, son: 85, sure: 0.075, guc: k, q: 1.4, atak: 0.004, pan, kanal: uzakK }); patla({ frekans: 900, son: 400, sure: 0.035, guc: k * 0.16, q: 1, pan, kanal: uzakK }); }
