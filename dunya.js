@@ -235,8 +235,11 @@ function tekneYap() {
   for (let i = 0; i < 3; i++) kutu(0.06, 0.42, 0.3, new THREE.MeshStandardMaterial({ color: 0xe8701a, roughness: 0.8 }), sx + 0.2, 1.95, -5 + i * 0.4);
 
   // ortada yem masası
-  kutu(MASA.en, 0.06, MASA.boy, tahta, 0, 0.82, MASA.z);
-  for (const x of [-0.28, 0.28]) for (const z of [-0.66, 0.66]) kutu(0.07, 0.6, 0.07, tahta, x, 0.5, MASA.z + z);
+  // beş kalas, altında kuşak; kenarında tekne masalarındaki gibi alçak çıta: dalgada kutu kaymaz
+  { const n = 5, w = MASA.en / n, x0 = MASA.en / 2, z0 = MASA.boy / 2;
+    for (let i = 0; i < n; i++) kutu(w - 0.005, 0.034, MASA.boy, tahta, -x0 + w * (i + 0.5), 0.833, MASA.z);
+    for (const s of [-1, 1]) { kutu(0.016, 0.05, MASA.boy + 0.03, tahta, s * (x0 + 0.008), 0.84, MASA.z); kutu(MASA.en, 0.05, 0.016, tahta, 0, 0.84, MASA.z + s * (z0 + 0.008)); kutu(0.03, 0.08, MASA.boy - 0.2, tahta, s * (x0 - 0.085), 0.777, MASA.z); kutu(MASA.en - 0.17, 0.08, 0.03, tahta, 0, 0.777, MASA.z + s * (z0 - 0.1)); kutu(0.05, 0.05, MASA.boy - 0.2, tahta, s * (x0 - 0.1), 0.36, MASA.z); }
+    for (const x of [-1, 1]) for (const z of [-1, 1]) kutu(0.075, 0.6, 0.075, tahta, x * (x0 - 0.1), 0.516, MASA.z + z * (z0 - 0.1)); }
 
   // beyaz plastik sandalyeler (hepsi tek çizimde)
   const plastik = new THREE.MeshStandardMaterial({ color: 0xf4f6f7, roughness: 0.45 });

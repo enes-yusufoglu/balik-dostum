@@ -167,7 +167,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
       }
       if (rafi === 'yem' && !yKova) for (const [k, u] of Object.entries(YEM_PAKET)) {
         const fiyat = yemFiyat(k, yBoy, yTaze);
-        const b = el('button', { className: 'urun yemr', innerHTML: `${simge(k)}<b>${YEMLER[k].replace(/ \(.*/, '')}</b><span class="tl">${tl(fiyat)}<small> · ${u.adet} adet</small></span><small>${u.not}</small>${para.yem(k) ? `<span class="rozet sv">Sende ${para.yem(k)}${u.sahte ? '' : ` · ${tazeAd(para.yemTaze(k))}`}</span>` : ''}`, onclick: () => yemAl(k) });
+        const b = el('button', { className: 'urun yemr', innerHTML: `${simge(k)}<b>${YEMLER[k].replace(/ \(.*/, '')}</b><span class="tl">${tl(fiyat)}<small> · ${u.adet} adet${u.gr ? ` (${Math.round(u.adet * u.gr * [0.7, 1, 1.5][yBoy])} g)` : ''}</small></span><small>${u.not}</small>${para.yem(k) ? `<span class="rozet sv">Sende ${para.yem(k)}${u.sahte ? '' : ` · ${tazeAd(para.yemTaze(k))}`}</span>` : ''}`, onclick: () => yemAl(k) });
         b.dataset.k = 'y' + k; b.setAttribute('aria-disabled', para.tl < fiyat); ic.append(b);
       }
       if (RAF[rafi]) for (const id of raf(rafi)) {

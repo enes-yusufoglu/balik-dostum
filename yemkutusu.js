@@ -7,7 +7,7 @@ import { KUTU_YERI } from './tekne.js';
 
 // Lambert: düşük grafikte malzeme değiştirilmesin (renk ve ad sonradan yazılıyor), her seviyede ucuz kalsın
 const mat = (renk) => new THREE.MeshLambertMaterial({ color: renk });
-const EN = 0.23, DERIN = 0.326, YUK = 0.07; // kutunun içi masaya on kişilik sığacak kadar
+const EN = 0.258, DERIN = 0.366, YUK = 0.08; // kutunun içi masaya on kişilik sığacak kadar
 const GOVDE = [0x2f6f9f, 0xc24a33, 0x3d8a55, 0xd29a28, 0x7a4fa0, 0x2a8f8f, 0xb04270, 0x67752e, 0x4756b8, 0x80563a];
 const kapakMat = new THREE.MeshLambertMaterial({ color: 0xdfeef5, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
 const ic = mat(0xe4e8e8), cita = mat(0x8fa0a8), koyu = mat(0x22282c), isik = new THREE.MeshBasicMaterial({ color: 0xffd166 });
@@ -22,7 +22,7 @@ function etiket(ad) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
-const etiketGeo = () => new THREE.PlaneGeometry(0.19, 0.0475);
+const etiketGeo = () => new THREE.PlaneGeometry(0.212, 0.053);
 // no verilirse gövde o kişinin renginde tek ağa birleşir (arkadaş kutuları: az çizim)
 function kutuYap(no = -1, dolgu = null) {
   const g = new THREE.Group(), govde = new THREE.Group(), kapak = new THREE.Group(), renk = mat(no < 0 ? 0xffffff : GOVDE[no % GOVDE.length]);
@@ -36,7 +36,7 @@ function kutuYap(no = -1, dolgu = null) {
   const kenar = new THREE.Group(); kapak.add(kenar);
   for (const s of [-1, 1]) kap(kenar, 0.008, 0.012, DERIN, koyu, s * (EN / 2 - 0.004), 0, DERIN / 2);
   kap(kenar, EN, 0.012, 0.008, koyu, 0, 0, 0.004); kap(kenar, EN, 0.012, 0.008, koyu, 0, 0, DERIN - 0.004);
-  for (const s of [-1, 1]) kap(kenar, 0.035, 0.022, 0.012, koyu, s * 0.07, -0.004, DERIN + 0.003); // mandallar
+  for (const s of [-1, 1]) { kap(kenar, 0.035, 0.024, 0.012, koyu, s * 0.112, -0.005, DERIN + 0.003); kap(kenar, 0.03, 0.014, 0.014, koyu, s * 0.08, -0.002, -0.004); } // mandallar ve menteşeler
   birlestir(kenar);
   const yaziMat = new THREE.MeshLambertMaterial(), ust = new THREE.Mesh(mergeGeometries([etiketGeo().rotateX(-Math.PI / 2).translate(0, 0.005, DERIN * 0.5), etiketGeo().rotateX(Math.PI / 2).translate(0, -0.005, DERIN * 0.8)]), yaziMat), on = new THREE.Mesh(etiketGeo().scale(0.9, 0.9, 1).translate(0, YUK / 2, DERIN / 2 + 0.002), yaziMat);
   kapak.add(ust); g.add(on);
@@ -70,15 +70,15 @@ function doldur(y, yem, boylar, w, d) {
 function bolmeler(n) { const sutun = Math.min(3, n), sira = Math.ceil(n / sutun), w = (EN - 0.014) / sutun, d = (DERIN - 0.014) / sira; return { sutun, sira, w, d, yer: (i) => [(i % sutun - (sutun - 1) / 2) * w, 0.013, (Math.floor(i / sutun) - (sira - 1) / 2) * d] }; }
 function citala(g, b) {
   g.traverse((n) => n.geometry?.dispose()); g.clear();
-  for (let i = 1; i < b.sutun; i++) kap(g, 0.004, 0.05, DERIN - 0.014, cita, (i - b.sutun / 2) * b.w, 0.036, 0);
-  for (let j = 1; j < b.sira; j++) kap(g, EN - 0.014, 0.05, 0.004, cita, 0, 0.036, (j - b.sira / 2) * b.d);
+  for (let i = 1; i < b.sutun; i++) kap(g, 0.004, 0.058, DERIN - 0.014, cita, (i - b.sutun / 2) * b.w, 0.04, 0);
+  for (let j = 1; j < b.sira; j++) kap(g, EN - 0.014, 0.058, 0.004, cita, 0, 0.04, (j - b.sira / 2) * b.d);
   birlestir(g);
 }
 
 export function yemKutusuKur(tekne) {
   const ben = kutuYap(), g = ben.g; tekne.add(g); ben.yerles(0);
   const citalar = new THREE.Group(), cerceve = new THREE.Group(); g.add(citalar, cerceve);
-  const kenarlar = [0, 1, 2, 3].map(() => kap(cerceve, 1, 0.006, 1, isik, 0, 0.066, 0));
+  const kenarlar = [0, 1, 2, 3].map(() => kap(cerceve, 1, 0.006, 1, isik, 0, 0.074, 0));
   // iğne boşken kutunun üstünde "YEM" yazısı: uzaktan bulunsun
   const tuval = Object.assign(document.createElement('canvas'), { width: 128, height: 64 }), k = tuval.getContext('2d');
   k.font = 'bold 40px system-ui'; k.textAlign = 'center'; k.lineWidth = 6; k.strokeStyle = '#08202e'; k.strokeText('YEM', 64, 45); k.fillStyle = '#ffd166'; k.fillText('YEM', 64, 45);
@@ -91,7 +91,7 @@ export function yemKutusuKur(tekne) {
     for (const y of yerler) { doldur(y, '', [], 1, 1); g.remove(y); }
     duzen = bolmeler(liste.length); citala(citalar, duzen);
     yerler = liste.map((_, i) => { const y = new THREE.Group(); y.position.set(...duzen.yer(i)); g.add(y); return y; });
-    const { w, d } = duzen; [[w, 0.005, 0, -d / 2], [w, 0.005, 0, d / 2], [0.005, d, -w / 2, 0], [0.005, d, w / 2, 0]].forEach(([a, b, x, z], i) => { kenarlar[i].scale.set(a, 1, b); kenarlar[i].position.set(x, 0.066, z); });
+    const { w, d } = duzen; [[w, 0.005, 0, -d / 2], [w, 0.005, 0, d / 2], [0.005, d, -w / 2, 0], [0.005, d, w / 2, 0]].forEach(([a, b, x, z], i) => { kenarlar[i].scale.set(a, 1, b); kenarlar[i].position.set(x, 0.074, z); });
   }
   function dolguYap() {
     // arkadaşın yemi kapak altından, uzaktan görünür: ayrıntılı yem yerine renkli birkaç lokma (kutu başına 30 kat az köşe)

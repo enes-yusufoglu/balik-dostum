@@ -20,6 +20,13 @@ function boru(noktalar, r, adim = 28, kenar = 8, basik = 1) {
   for (let i = 0; i < adim; i++) for (let j = 0; j < kenar; j++) { const k = i * (kenar + 1) + j, l = k + kenar + 1; id.push(k, l, k + 1, k + 1, l, l + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ko, 3)); g.setIndex(id); g.computeVertexNormals(); return g;
 }
+// köşelere renk yazar: tek parçada sırt-karın geçişi, pul, şerit (fazladan çizim olmaz)
+const R1 = new THREE.Color(), R2 = new THREE.Color();
+const kar = (a, b, k) => R1.setHex(a).lerp(R2.setHex(b), Math.min(1, Math.max(0, k)));
+function boya(geo, f) { const p = geo.attributes.position, l = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const c = f(p.getX(i), p.getY(i), p.getZ(i), i); l[i * 3] = c.r; l[i * 3 + 1] = c.g; l[i * 3 + 2] = c.b; } geo.setAttribute('color', new THREE.BufferAttribute(l, 3)); return geo; }
+const boyaM = (p, m) => { const n = mat(0xffffff, p, m); n.vertexColors = true; return n; };
+function goz(g, x, y, z, r, iris = 0xf2cf3a) { for (const s of [-1, 1]) { koy(g, kure(r, 10, 7), mat(iris, 0.15, 0.2), x, y, s * z, 0, 0, 0, [1, 1, 0.55]); koy(g, kure(r * 0.58, 8, 6), mat(0x060608, 0.08), x + r * 0.08, y, s * (z + r * 0.3), 0, 0, 0, [1, 1, 0.6]); } }
+const halka = (g, x, y, r, m, don = 0) => koy(g, new THREE.TorusGeometry(r, r * 0.2, 5, 12), m, x, y, 0, don);
 const tel = (noktalar, r) => boru(noktalar, (u) => r * (1 - u * 0.6), 6, 4);
 const celik = () => mat(0x9aa4aa, 0.3, 1);
 // üçlü çarpma iğnesi: aşağı (−y) sarkar
@@ -49,10 +56,13 @@ const SEKIL = {
     for (let i = 0; i < 5; i++) koy(g, new THREE.TorusGeometry(0.0072 - i * 0.0008, 0.0006, 4, 12), k, 0.018 - i * 0.009, 0.006, 0.013 + (i === 1 || i === 2 ? 0.003 : 0) - (i === 4 ? 0.008 : 0), 0, Math.PI / 2 + (i - 1.5) * 0.4, 0);
     yelpaze(g, m, -0.026, 0.005);
   },
-  karides(g) { // ayıklanmış karides: turuncu-pembe boğumlar, kuyruğu üstünde
-    karidesGovde(g, mat(0xf2a07a, 0.35), 0.0112, 5);
-    const b = mat(0xfbe3d3, 0.4); for (let i = 0; i < 5; i++) koy(g, new THREE.TorusGeometry(0.0102 - i * 0.0011, 0.0009, 4, 12), b, 0.02 - i * 0.0095, 0.006, [0.012, 0.016, 0.0145, 0.0095, 0.002][i], 0, Math.PI / 2 + (i - 1) * 0.42, 0);
-    yelpaze(g, mat(0xd8553a, 0.4), -0.026, 0.005);
+  karides(g) { // ayıklanmış karides: kuyruğu üstünde, boğumları kızıl çizgili
+    const y = [[0.03, 0.004, 0], [0.018, 0.013, 0], [0.002, 0.016, 0], [-0.014, 0.011, 0], [-0.024, 0, 0], [-0.026, -0.01, 0]].map(([a, b]) => [a, 0.006, b]);
+    const G = 14, K = 64, geo = boru(y, (u) => { const b = (u * 6) % 1; return 0.0116 * (1 - u * 0.6) * (0.88 + 0.16 * Math.pow(Math.sin(Math.min(1, b * 1.15) * Math.PI), 0.5)) * Math.min(1, 0.04 + Math.sqrt(u) * 3.6); }, K, G, 1.12);
+    boya(geo, (x, yy, z, i) => { const u = Math.floor(i / (G + 1)) / K, b = (u * 6) % 1; return kar(0xf9d9c2, 0xe2683f, (b < 0.2 ? 0.95 - b * 3 : 0.22) * (0.55 + (yy - 0.0) * 45) + u * 0.18); });
+    koy(g, geo, boyaM(0.3, 0));
+    const f = mat(0xc8402a, 0.35), v = mat(0x6a3a2a, 0.5); koy(g, boru([[0.026, 0.0152, 0.007], [0.012, 0.0175, 0.0135], [-0.006, 0.0165, 0.0125], [-0.017, 0.0135, 0.004]], () => 0.0007, 14, 4), v);
+    for (let i = -1; i <= 1; i++) koy(g, kure(0.007, 9, 6), f, -0.0275 - (i ? 0 : 0.002), 0.006 + (i ? 0 : 0.0015), -0.0165 + i * 0.001, 0, Math.PI / 2 + i * 0.5, 0, [1.45, 0.2, 0.55]);
   },
   midye(g) { // açılmış midye: iki siyah kabuk, sedefli iç, turuncu et
     const dis = mat(0x171c2b, 0.25, 0.2), sedef = mat(0xb9bfd2, 0.15, 0.4), et = mat(0xe58a2c, 0.35), k = mat(0x4a3020, 0.5);
@@ -77,10 +87,11 @@ const SEKIL = {
     }
   },
   hamur(g) { // ekmek hamuru: elde yuvarlanmış, parmak izli, peynir ve kırıntılı
-    const geo = new THREE.IcosahedronGeometry(0.019, 3), p = geo.attributes.position, a = V();
-    for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const n = 1 + 0.09 * Math.sin(a.x * 260 + 1) * Math.cos(a.z * 230) + 0.05 * Math.sin(a.y * 420); p.setXYZ(i, a.x * n * 1.12, a.y * n * 0.86, a.z * n); }
-    geo.computeVertexNormals(); koy(g, geo, mat(0xecdcb0, 0.9), 0, 0.012, 0);
-    const k = mat(0xb98a4a, 0.95); for (let i = 0; i < 9; i++) { const q = rnd() * 6.28, w = 0.3 + rnd() * 0.9; koy(g, new THREE.IcosahedronGeometry(0.0022, 0), k, Math.cos(q) * Math.cos(w) * 0.02, 0.012 + Math.sin(w) * 0.016, Math.sin(q) * Math.cos(w) * 0.018); }
+    const geo = kure(0.019, 30, 22), p = geo.attributes.position, a = V();
+    const el = (x, y, z) => 0.075 * Math.sin(x * 190 + 1) * Math.cos(z * 170) + 0.05 * Math.sin(y * 260 + x * 90) + 0.018 * Math.sin(x * 900) * Math.sin(y * 820) * Math.sin(z * 860);
+    for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const n = 1 + el(a.x, a.y, a.z); p.setXYZ(i, a.x * n * 1.12, a.y * n * 0.88, a.z * n); }
+    geo.computeVertexNormals(); boya(geo, (x, y, z) => kar(0xc9a869, 0xf6ead0, 0.62 + el(x / 1.12, y / 0.88, z) * 4.5)); koy(g, geo, boyaM(0.85, 0), 0, 0.012, 0);
+    const k = mat(0xb07f3e, 0.95), b = mat(0xfaf4e4, 0.8); for (let i = 0; i < 16; i++) { const q = i * 2.4, w = -0.9 + ((i * 0.618) % 1) * 2.1; koy(g, new THREE.IcosahedronGeometry(i % 3 ? 0.0014 : 0.0024, 0), i % 3 ? k : b, Math.cos(q) * Math.cos(w) * 0.0208, 0.012 + Math.sin(w) * 0.0163, Math.sin(q) * Math.cos(w) * 0.0186, i, i * 2, 0, [1, 0.7, 1]); }
   },
   sardalya(g) { // sardalya filetosu: gümüş deri altta, kızıl et ve kılçık izi üstte
     const sek = new THREE.Shape(); sek.moveTo(0.045, 0); sek.quadraticCurveTo(0.028, 0.017, 0, 0.016); sek.quadraticCurveTo(-0.028, 0.012, -0.045, 0.004); sek.lineTo(-0.045, -0.004); sek.quadraticCurveTo(-0.028, -0.011, 0, -0.014); sek.quadraticCurveTo(0.028, -0.014, 0.045, 0);
@@ -97,30 +108,46 @@ const SEKIL = {
     for (let i = 0; i < 9; i++) { const z = (i - 4) * 0.0013, u = i === 1 || i === 7 ? 0.05 : 0.034 + rnd() * 0.006; koy(g, tel([[0.016, 0.008, z], [0.016 + u * 0.5, 0.009 + rnd() * 0.003, z * 2.4], [0.014 + u, 0.002 + rnd() * 0.004, z * 3.6 + rnd() * 0.004]], 0.0019), i % 3 ? m : n); }
     for (let i = 0; i < 26; i++) { const u = rnd(), w = rnd() * Math.PI, r = 0.0014 + 0.0096 * Math.sqrt(u); koy(g, new THREE.CircleGeometry(0.0007 + rnd() * 0.0007, 5), n, -0.044 + u * 0.05, 0.008 + Math.sin(w) * r * 0.87, Math.cos(w) * r * 1.03, -Math.PI / 2 + Math.PI / 2 - w + 0, 0, 0); }
   },
-  kasik(g) { // Norveç tipi kaşık: dövme gümüş, kırmızı şerit, halka ve üçlü iğne
-    const geo = kure(0.017, 18, 12), p = geo.attributes.position, a = V(); for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const u = a.x / 0.017; p.setXYZ(i, a.x * 2.1, a.y * 0.09 + 0.006 * u * u - 0.0016 * Math.cos(a.z * 180) + 0.0005 * Math.sin(a.x * 1500) * Math.cos(a.z * 900), a.z * (0.62 - u * 0.2)); } geo.computeVertexNormals();
-    koy(g, geo, mat(0xe2e9ee, 0.16, 1), 0, 0.004, 0); koy(g, boru([[0.024, 0.0078, 0], [0, 0.005, 0.001], [-0.024, 0.0078, 0]], (u) => 0.0032 * Math.sin(u * Math.PI) + 0.0004, 18, 7, 0.3), mat(0xc8281e, 0.3));
-    const c = celik(); koy(g, new THREE.TorusGeometry(0.0035, 0.0007, 5, 12), c, 0.0385, 0.009, 0, Math.PI / 2); koy(g, new THREE.TorusGeometry(0.0035, 0.0007, 5, 12), c, -0.0385, 0.009, 0, Math.PI / 2); const k = new THREE.Group(); k.position.set(-0.041, 0.009, 0); k.rotation.z = -Math.PI / 2; uclu(k, 0, 0, c, 1.3); g.add(k);
+  kasik(g) { // Norveç tipi kaşık: dövme gümüş, mavi sırtlı, kırmızı şeritli; halka, fırdöndü ve kırmızı boncuklu üçlü iğne
+    const geo = kure(0.017, 34, 16), p = geo.attributes.position, a = V();
+    for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const u = a.x / 0.017; p.setXYZ(i, a.x * 2.1, a.y * 0.1 + 0.0075 * u * Math.abs(u) * (u > 0 ? 0.8 : 1) - 0.0022 * Math.cos(a.z * 150) + 0.0005 * Math.sin(a.x * 1500) * Math.cos(a.z * 900), a.z * (0.72 - u * 0.24)); }
+    geo.computeVertexNormals(); boya(geo, (x, y, z) => { const ust = Math.abs(z - 0.0012 - x * 0.05); return ust < 0.0022 && Math.abs(x) < 0.03 ? R1.setHex(0xd4241a) : z > 0.0034 ? kar(0xdfe8ee, 0x2673b8, (z - 0.0034) * 420) : kar(0xe9eff3, 0xaebbc4, Math.sin(x * 640) * Math.sin(z * 900) * 0.7); });
+    koy(g, geo, boyaM(0.14, 0.95), 0, 0.006, 0, 1.15);
+    const c = celik(), k = new THREE.Group(); halka(g, 0.0395, 0.012, 0.0033, c); halka(g, -0.0385, 0.0005, 0.0033, c); halka(g, 0.045, 0.012, 0.0026, c, Math.PI / 2);
+    k.position.set(-0.041, 0.0005, 0); k.rotation.z = -Math.PI / 2; uclu(k, 0, 0, c, 1.45); koy(k, kure(0.0022, 8, 6), mat(0xd8281e, 0.2), 0, -0.006, 0); g.add(k);
   },
-  rapala(g) { // sahte balık: mavi sırt, gümüş yan, turuncu karın, göz, dalma dudağı, iki üçlü iğne
-    const f = (k) => boru([[0.044, 0.012, 0], [0.02, 0.0125, 0], [-0.02, 0.012, 0], [-0.045, 0.0125, 0]], (u) => k * (0.0012 + 0.0088 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.72)), 0.8)), 26, 14, 1.18), gum = mat(0xdce6ec, 0.14, 0.9), sirt = mat(0x1d5f86, 0.22, 0.4), kar = mat(0xe8893a, 0.35);
-    koy(g, f(1), gum); koy(g, f(0.9), sirt, 0, 0.0019, 0); koy(g, f(0.86), kar, 0, -0.0009, 0);
-    for (const z of [-1, 1]) { koy(g, kure(0.0027, 9, 7), mat(0xf6d23a, 0.2), 0.03, 0.0135, z * 0.0066); koy(g, kure(0.0015, 7, 5), mat(0x08080a, 0.1), 0.0304, 0.0137, z * 0.0086); for (let i = 0; i < 6; i++) koy(g, new THREE.BoxGeometry(0.0012, 0.006, 0.0004), sirt, 0.014 - i * 0.0085, 0.0155, z * (0.0094 - Math.abs(i - 1) * 0.0007), 0, 0, 0.25); }
-    koy(g, new THREE.CylinderGeometry(0.007, 0.0055, 0.0009, 14), mat(0xd8ecf2, 0.08), 0.047, 0.0045, 0, 0, 0, -0.75, [1.5, 1, 1]); koy(g, new THREE.CircleGeometry(0.008, 10, -0.9, 1.8), mat(0xc9d6dc, 0.2, 0.6), -0.043, 0.0125, 0, 0, 0, Math.PI);
-    const c = celik(); uclu(g, 0.012, 0.0025, c, 1.15); uclu(g, -0.036, 0.007, c, 1); koy(g, new THREE.TorusGeometry(0.0022, 0.0006, 4, 8), c, 0.046, 0.012, 0);
+  rapala(g) { // sahte balık: pullu gümüş yan, lacivert sırt, kızıl karın, solungaç, saydam dalma dudağı, iki üçlü iğne
+    const G = 26, K = 84, geo = boru([[0.046, 0.0115, 0], [0.02, 0.0125, 0], [-0.02, 0.012, 0], [-0.046, 0.0128, 0]], (u) => 0.0014 + 0.0088 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.7)), 0.75), K, G, 1.28);
+    boya(geo, (x, y, z) => {
+      const h = (y - 0.0122) / 0.0112, serit = Math.max(0, Math.sin(x * 330 + 1)) > 0.55 && x < 0.022 && x > -0.036, pul = 0.5 + 0.5 * Math.sin(x * 1500 + Math.sin(y * 2600) * 1.4);
+      if (x > 0.0225 && x < 0.0245 && h > -0.6 && h < 0.75) return R1.setHex(0x7a1c16);
+      if (h > 0.42) return kar(0x2a86b8, 0x0d2c4a, (h - 0.42) * 2.4 + (serit ? 0.5 : 0)); if (h > -0.05 && serit) return R1.setHex(0x1b557c);
+      if (h > 0.3) return kar(0xdfeaf0, 0x2a86b8, (h - 0.3) * 8); if (h < -0.5) return kar(0xf0e6da, 0xe8702c, (-h - 0.5) * 3); return kar(0xf2f6f8, 0xa9b8c2, pul * 0.75);
+    });
+    koy(g, geo, boyaM(0.16, 0.35)); goz(g, 0.0325, 0.0142, 0.0074, 0.0032);
+    for (const z of [-1, 1]) koy(g, kure(0.005, 8, 5), mat(0xc9d8df, 0.25, 0.3), 0.015, 0.0095, z * 0.0089, 0, z * 0.25, -0.25, [1.2, 0.55, 0.12]);
+    koy(g, new THREE.CylinderGeometry(0.0078, 0.005, 0.0009, 18), mat(0xe2f4fa, 0.04), 0.0495, 0.0035, 0, 0, 0, -0.75, [1.55, 1, 1]);
+    for (const s of [-1, 1]) koy(g, kure(0.007, 8, 5), mat(0x3f86a8, 0.3, 0.2), -0.05, 0.0128 + s * 0.0045, 0, 0, 0, -s * 0.7, [1.1, 0.38, 0.12]);
+    const c = celik(); uclu(g, 0.012, 0.0015, c, 1.3); uclu(g, -0.034, 0.0065, c, 1.1); halka(g, 0.0475, 0.0125, 0.0022, c);
   },
-  silikon(g) { // silikon balıkçık: boğumlu gövde, titreyen topuk kuyruk, kurşun baş
-    const m = mat(0xb6ec5a, 0.28), b = mat(0x6f7a80, 0.4, 0.8), c = celik();
-    koy(g, boru([[0.026, 0.008, 0], [0, 0.008, 0], [-0.026, 0.008, 0]], (u) => 0.0074 * (1 - u * 0.72) * (0.92 + 0.1 * Math.sin(u * 70)), 60, 10, 1.1), m); koy(g, kure(0.0072, 10, 7), m, -0.0305, 0.0045, 0, 0, 0, 0.5, [0.35, 1, 0.8]);
-    koy(g, kure(0.0085, 12, 9), b, 0.03, 0.008, 0, 0, 0, 0, [1.15, 1, 0.95]); for (const z of [-1, 1]) { koy(g, kure(0.0026, 8, 6), mat(0xf3e24a, 0.2), 0.033, 0.0095, z * 0.0066); koy(g, kure(0.0014, 6, 5), mat(0x08080a, 0.1), 0.0335, 0.0097, z * 0.0085); }
-    koy(g, new THREE.TorusGeometry(0.0022, 0.0006, 4, 8), c, 0.0315, 0.0178, 0); koy(g, tel([[-0.002, 0.012, 0], [-0.006, 0.021, 0], [-0.001, 0.027, 0], [0.006, 0.0245, 0]], 0.0011), c);
+  silikon(g) { // silikon balıkçık: simli yarı saydam gövde, titreyen topuk kuyruk, gözlü kurşun baş
+    const G = 14, K = 72, c = celik(), geo = boru([[0.026, 0.008, 0], [0, 0.008, 0], [-0.022, 0.0082, 0], [-0.03, 0.0075, 0]], (u) => 0.0078 * (1 - Math.pow(u, 1.3) * 0.72) * (0.93 + 0.09 * Math.sin(u * 92) * (u < 0.8)), K, G, 1.18);
+    boya(geo, (x, y, z, i) => (i * 7919) % 23 === 0 ? R1.setHex(0xffffff) : y > 0.0105 ? kar(0x9cc83a, 0x3f6a1c, (y - 0.0105) * 260) : kar(0xeef7c4, 0xb4dc4a, (y - 0.001) * 110)); koy(g, geo, boyaM(0.22, 0.05));
+    koy(g, kure(0.0088, 12, 8), mat(0xc6e65c, 0.22), -0.0335, 0.0035, 0, 0, 0, 0.45, [0.3, 1, 0.85]);
+    const bas = kure(0.0088, 18, 12); boya(bas, (x, y) => y > 0.002 ? kar(0x8fb23a, 0x35521a, (y - 0.002) * 160) : kar(0xf1efe2, 0xc2d56a, (y + 0.006) * 120)); koy(g, bas, boyaM(0.18, 0.25), 0.03, 0.008, 0, 0, 0, 0, [1.25, 1.02, 0.95]);
+    goz(g, 0.0335, 0.0102, 0.0067, 0.0031); koy(g, kure(0.0044, 8, 5), mat(0xb52a1e, 0.35), 0.0235, 0.0045, 0, 0, 0, 0, [0.5, 0.9, 1.75]);
+    halka(g, 0.0325, 0.0186, 0.0024, c); koy(g, tel([[-0.004, 0.012, 0], [-0.007, 0.022, 0], [-0.0015, 0.029, 0], [0.0065, 0.0255, 0]], 0.0012), c);
   },
-  jig(g) { // metal jig: köşeli kurşun balık, mavi-pembe holografik sırt, ipli asist iğne
-    const geo = new THREE.CylinderGeometry(0.0085, 0.0085, 0.076, 6, 10), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getY(i) / 0.038, k = 0.18 + 0.86 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u + 0.18) / 1.2, 2.2)), 0.7); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k * 0.72); } geo.computeVertexNormals();
-    koy(g, geo, mat(0xd3dfe6, 0.12, 1), 0, 0.009, 0, 0, 0, -Math.PI / 2); koy(g, geo.clone(), mat(0x2f7fd0, 0.16, 0.7), 0, 0.0112, 0, 0, 0, -Math.PI / 2, [0.82, 0.93, 0.9]); koy(g, geo.clone(), mat(0xe25f9a, 0.2, 0.6), 0, 0.0068, 0, 0, 0, -Math.PI / 2, [0.8, 0.9, 0.86]);
-    for (const z of [-1, 1]) { koy(g, kure(0.0026, 8, 6), mat(0xf7f3d0, 0.2), 0.024, 0.01, z * 0.0046); koy(g, kure(0.0014, 6, 5), mat(0x08080a, 0.1), 0.0243, 0.01, z * 0.0067); }
-    const c = celik(); koy(g, new THREE.TorusGeometry(0.003, 0.0007, 5, 10), c, 0.0405, 0.009, 0); koy(g, new THREE.TorusGeometry(0.003, 0.0007, 5, 10), c, -0.0405, 0.009, 0);
-    koy(g, tel([[0.042, 0.009, 0], [0.036, 0.018, 0.006], [0.024, 0.017, 0.012]], 0.0013), mat(0xd8332a, 0.8)); koy(g, tel([[0.026, 0.017, 0.011], [0.01, 0.018, 0.014], [0.004, 0.012, 0.015], [0.01, 0.007, 0.015]], 0.0012), c);
+  jig(g) { // metal jig: köşeli kurşun balık, mavi sırt, pembe yan, hologram pul, ipli asist iğne, arkada üçlü
+    const geo = new THREE.CylinderGeometry(0.0092, 0.0092, 0.08, 10, 30), p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) { const u = p.getY(i) / 0.04, k = 0.2 + 0.86 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u + 0.18) / 1.2, 2.2)), 0.7); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k * 0.66); }
+    geo.rotateZ(-Math.PI / 2); geo.computeVertexNormals();
+    boya(geo, (x, y, z) => { const h = y / 0.0085, pul = 0.5 + 0.5 * Math.sin(x * 900 + y * 1500); return h > 0.45 ? kar(0x2f8fdc, 0x123a7c, (h - 0.45) * 1.7) : h > 0.12 ? kar(0xbfe6f4, 0x3f9be0, (h - 0.12) * 2.6) : h > -0.42 ? kar(0xf4f8fa, 0xa8bccb, pul) : kar(0xf3a6c8, 0xe0417f, (-h - 0.42) * 2); });
+    koy(g, geo, boyaM(0.12, 0.6), 0, 0.009, 0); goz(g, 0.026, 0.0105, 0.0042, 0.003, 0xf7f3d0);
+    const c = celik(), ip = mat(0xd8332a, 0.8); halka(g, 0.043, 0.009, 0.003, c, Math.PI / 2); halka(g, -0.043, 0.009, 0.003, c); halka(g, 0.0485, 0.009, 0.0032, c);
+    koy(g, tel([[0.0485, 0.0115, 0], [0.041, 0.0195, 0.006], [0.027, 0.018, 0.0125]], 0.0014), ip); koy(g, new THREE.CylinderGeometry(0.0017, 0.0015, 0.008, 7), ip, 0.024, 0.0178, 0.0128, 0, 0, Math.PI / 2);
+    koy(g, tel([[0.027, 0.0178, 0.0125], [0.008, 0.0185, 0.0145], [0.001, 0.0125, 0.0155], [0.0045, 0.0065, 0.0155], [0.0105, 0.0085, 0.0155]], 0.0013), c);
+    const k = new THREE.Group(); k.position.set(-0.0455, 0.009, 0); k.rotation.z = -Math.PI / 2; uclu(k, 0, 0, c, 1.1); g.add(k);
   },
   tuy(g) { // çapari: iğneye bağlanmış martı ve boyalı tavuk tüyleri
     const c = celik(), b = mat(0xb52a22, 0.7);
@@ -130,6 +157,15 @@ const SEKIL = {
     }
   },
 };
+
+// çaparinin tek kolu: iğne, kırmızı sargı, tüy demeti, bir tel sim. Ucu +x'te (göz)
+[[0xf6f3ea, 0xd9e4ea], [0xe9c43c, 0xf6f3ea], [0xd9563c, 0xf0d9c8]].forEach(([r1, r2], no) => { SEKIL['tuy' + no] = (g) => {
+  const c = celik(), m1 = mat(r1, 0.85), m2 = mat(r2, 0.85), sim = mat(0xe6f2f8, 0.1, 0.9);
+  koy(g, tel([[0.03, 0, 0], [-0.004, 0, 0], [-0.016, 0.0045, 0], [-0.0135, 0.0125, 0], [-0.004, 0.0135, 0]], 0.0013), c); halka(g, 0.0325, 0, 0.0024, c);
+  koy(g, new THREE.CylinderGeometry(0.0019, 0.0023, 0.009, 8), mat(0xb52a22, 0.5), 0.0225, 0, 0, 0, 0, Math.PI / 2); koy(g, kure(0.0024, 8, 6), mat(0x16181a, 0.2), 0.0275, 0, 0);
+  for (let k = 0; k < 14; k++) { const a = k * 2.4, w = 0.35 + (k % 4) * 0.22, y = Math.sin(a) * 0.0055 * w, z = Math.cos(a) * 0.0055 * w, son = -0.03 - (k * 0.618 % 1) * 0.012; koy(g, tel([[0.02, y * 0.2, z * 0.2], [-0.004, y * 1.2, z * 1.2], [son, y * 0.8 - 0.001, z * 0.9]], 0.0017), k % 3 ? m1 : m2); }
+  for (const s of [-1, 1]) koy(g, tel([[0.02, 0, s * 0.001], [-0.01, 0.003 * s, s * 0.004], [-0.036, 0.001, s * 0.003]], 0.0009), sim);
+}; });
 
 const kasa = {};
 export function yemSekli(ad) { // hazır model; ağ ortaktır, her çağrıda kopya kümesi döner

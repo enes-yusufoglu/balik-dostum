@@ -96,7 +96,7 @@ export function kaptanKur(tekne, golge) {
   function basla(ad, t) {
     const o = durum.oyuncu; if (ad === 'cay' && o && !durum.dumende && Math.hypot(o.x + 0.4, o.z + 4.8) < 1) ad = 'bak'; is = ad; isT = 0; vardi = false; doluluk = 0; gizle(); pot(false);
     if (ad === 'cay') { hedef = { x: -0.4, z: -4.8, yaw: Math.PI / 2 }; soyle('cay', t); }
-    else if (ad === 'servis' || ad === 'masa') { const [x, z] = bosYer(ad === 'masa' && masada.some((m) => m.visible && m.position.x > 0) ? [[-0.59, 0.1], [0.59, 0.1]] : [[0.59, 0.1], [-0.59, 0.1]]); hedef = { x, z, yaw: x > 0 ? Math.PI / 2 : -Math.PI / 2, yan: Math.sign(x) }; if (ad === 'masa') soyle('masa', t, 200); }
+    else if (ad === 'servis' || ad === 'masa') { const [x, z] = bosYer(ad === 'masa' && masada.some((m) => m.visible && m.position.x > 0) ? [[-0.64, 0.03], [0.64, 0.03]] : [[0.64, 0.03], [-0.64, 0.03]]); hedef = { x, z, yaw: x > 0 ? Math.PI / 2 : -Math.PI / 2, yan: Math.sign(x) }; if (ad === 'masa') soyle('masa', t, 200); }
     else if (ad === 'bak' || ad === 'halat') { const n = KENARLAR.length, b = (slot * 5 + (ad === 'halat' ? 3 : 0)) % n, [x, z, y] = bosYer(KENARLAR.map((_, i) => KENARLAR[(b + i + n) % n]), 1.6); hedef = { x, z, yaw: ad === 'bak' ? -y * Math.PI / 2 : y * 0.6 }; if (ad === 'bak') soyle('bak', t); else soyle('halat', t, 200); }
     else if (ad === 'dumen') hedef = { x: 0, z: -5.05, yaw: 0 };
     else if (ad === 'yika') { const k = durum.kirli, a = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [k.x + Math.sin(i * 0.785) * 0.7, k.z + Math.cos(i * 0.785) * 0.7]); const [x, z] = bosYer(a); hedef = { x, z, yaw: Math.atan2(x - k.x, z - k.z), kx: k.x, kz: k.z }; soyle('yika', t); }
@@ -188,7 +188,7 @@ export function kaptanKur(tekne, golge) {
     k.g.updateWorldMatrix(true, false); k.p.kalca.updateWorldMatrix(false, true);
     const elde = is === 'cay' ? w && isT > 0.9 : is === 'servis' ? !vardi || isT < 1.45 : false;
     if (elde) { avuc(k, 'D', v1); el.position.set(v1.x, v1.y - 0.045, v1.z); el.visible = true; el.userData.tabak.visible = false; const d = is === 'servis' ? 1 : doluluk; el.userData.cay.visible = d > 0.02; el.userData.cay.scale.set(1, Math.max(0.05, d), 1); }
-    if (is === 'servis' && vardi && isT > 1.45 && bardakta) { bardakta = false; const m = masada.shift(); masada.push(m); m.position.set(hedef.yan * 0.17, MASA_UST + 0.005, yer.z - 0.05 - 0.02 * hedef.yan); m.visible = true; m.userData.son = t + 200; }
+    if (is === 'servis' && vardi && isT > 1.45 && bardakta) { bardakta = false; const m = masada.shift(); masada.push(m); m.position.set(hedef.yan * 0.22, MASA_UST + 0.005, yer.z - 0.05 - 0.02 * hedef.yan); m.visible = true; m.userData.son = t + 200; }
     for (const m of masada) if (m.visible) { const q = sinirla((m.userData.son - t) / 200, 0.03, 1); m.userData.cay.scale.y = q; if (q < 0.04) m.visible = false; } // yavaş yavaş içilir
     pot(is === 'cay' && pt > 0.02);
     if (is === 'cay' && pt > 0.02) { avuc(k, 'S', v1); demlik.visible = true; demlik.rotation.set(0, yer.yaw - Math.PI / 2 * 0 - 1.15 * pt, 0, 'YXZ'); demlik.rotation.x = -dok * 0.62; v2.set(0, 0, 0.095).applyQuaternion(demlik.quaternion); demlik.position.copy(v1).sub(v2);

@@ -8,17 +8,18 @@ export const unvan = (s) => UNVAN[Math.min(UNVAN.length - 1, Math.floor((s - 1) 
 export const doluluk = (x) => { const s = seviye(x); return s >= EN_SEVIYE ? 1 : (x - esik(s)) / (esik(s + 1) - esik(s)); };
 export const odul = (s) => 100 + s * 50; // seviye atlayınca kaptanın verdiği harçlık
 
+// Aralık 2026 canlı yem dükkânları: boru kurdu 8'li 125, sülünez 10'lu 100-150, mamun 10'lu 100, karides küçük paket 100 TL · gr: bir parça (orta boy)
 // Yemci: bir pakette kaç adet, kaç TL · dayanım: harami ve balık karşısında iğnede kalışı (1 orta)
 export const YEM_PAKET = {
-  hamur: { adet: 20, tl: 20, dayan: 0.6, not: 'Ucuz. Kefal, kupes, sarpa sever; iğnede çabuk dağılır.' },
-  midye: { adet: 12, tl: 45, dayan: 0.7, not: 'Çupra ve sargozun sevdiği. Yumuşaktır, iple sarılır.' },
-  karides: { adet: 12, tl: 70, dayan: 0.9, not: 'Her balığa gider. Haramiler de sever.' },
-  sardalya: { adet: 10, tl: 60, dayan: 0.8, not: 'Yağlıdır, kokusu uzağa gider. Yırtıcı balığa.' },
-  kurt: { adet: 10, tl: 95, dayan: 1, not: 'Mırmır, karagöz, lidaki. Suda kıpırdar.' },
-  sulunez: { adet: 8, tl: 90, dayan: 1.2, not: 'Çupranın gözdesi, sert ve temiz yem.' },
-  yengec: { adet: 6, tl: 75, dayan: 2.4, not: 'Ufak balık yiyemez, iri çupra kırar. Uzun durur.' },
-  kalamar: { adet: 8, tl: 85, dayan: 2, not: 'Serttir, iğneden kolay çıkmaz. Derin su ve iri balık.' },
-  mamun: { adet: 10, tl: 130, dayan: 0.9, not: 'Canlıdır. Levrek, karagöz, çupra dayanamaz.' },
+  hamur: { adet: 20, tl: 20, gr: 5, dayan: 0.6, not: 'Ucuz. Kefal, kupes, sarpa sever; iğnede çabuk dağılır.' },
+  midye: { adet: 12, tl: 45, gr: 6, dayan: 0.7, not: 'Çupra ve sargozun sevdiği. Yumuşaktır, iple sarılır.' },
+  karides: { adet: 12, tl: 90, gr: 8, dayan: 0.9, not: 'Her balığa gider. Haramiler de sever.' },
+  sardalya: { adet: 10, tl: 40, gr: 12, dayan: 0.8, not: 'Yağlıdır, kokusu uzağa gider. Yırtıcı balığa.' },
+  kurt: { adet: 8, tl: 120, gr: 3, dayan: 1, not: 'Mırmır, karagöz, lidaki. Suda kıpırdar.' },
+  sulunez: { adet: 10, tl: 120, gr: 8, dayan: 1.2, not: 'Çupranın gözdesi, sert ve temiz yem.' },
+  yengec: { adet: 6, tl: 90, gr: 15, dayan: 2.4, not: 'Ufak balık yiyemez, iri çupra kırar. Uzun durur.' },
+  kalamar: { adet: 8, tl: 60, gr: 10, dayan: 2, not: 'Serttir, iğneden kolay çıkmaz. Derin su ve iri balık.' },
+  mamun: { adet: 10, tl: 100, gr: 5, dayan: 0.9, not: 'Canlıdır. Levrek, karagöz, çupra dayanamaz.' },
   tuy: { adet: 2, tl: 60, sahte: 1, not: 'Çapari takımı. Sürüye denk gelince üçer beşer.' },
   silikon: { adet: 4, tl: 110, sahte: 1, not: 'Hafif silikon: levrek, iskorpit, istavrit.' },
   kasik: { adet: 1, tl: 140, sahte: 1, not: 'Parlar, döner. Lüfer, palamut, levrek.' },
