@@ -8,7 +8,7 @@ import { cevrimBoyu, AVUC } from './el.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sinirla = (x, a, b) => Math.max(a, Math.min(b, x)), sar = (a) => Math.atan2(Math.sin(a), Math.cos(a)), yum = (x) => { x = sinirla(x, 0, 1); return x * x * (3 - 2 * x); };
 const ZEMIN = 0.2, KARE = 0.2, SLOT = 48000 * 6; // SLOT: bir işin payı, 48 gerçek saniye
 const SIRA = ['cay', 'kupeste', 'masa', 'ag', 'sohbet', 'halat', 'cay', 'ag', 'kupeste', 'sohbet'];
-const POT = V(-0.9, 1.24, -4.86), KENARLAR = [[2.6, 1], [3.4, -1], [-0.6, 1], [-0.9, -1], [4.1, 1], [2, -1]].map(([z, y]) => [y * (genislik(z) - 0.5), z, y]); // borda dibi: x, z, yan
+const POT = V(-0.9, 1.24, -4.86), KENARLAR = [[2.6, 1], [3.4, -1], [-0.6, 1], [-0.9, -1], [4.1, 1], [2, -1], [6.9, 1], [7.2, -1]].map(([z, y]) => [y * (genislik(z) - 0.5), z, y]); // borda dibi: x, z, yan
 const SOZ = { cay: 3, servis: 3, bak: 5, sohbet: 8, masa: 1, halat: 2, dumen: 2, birak: 2, yol: 2, yika: 5, kedi: 2, cila: 2, ag: 2 }; // söz sayısı; yazısı kaptansoz.js, sesi ses/
 
 const BITER = { servis: 5.5, masa: 14.5, halat: 22.5, kupeste: 16.5 }, kupesteY = (z) => kupeste(z) + 0.04;
@@ -58,7 +58,7 @@ export function kaptanKur(tekne, golge) {
   }
 
   // --- yol bulma: 20 cm'lik kareler
-  const N = 25, X0 = -2.4, Z0 = -5.4, M_ = 61, no = (i, j) => j * N + i;
+  const N = 29, X0 = -2.8, Z0 = -5.4, M_ = 70, no = (i, j) => j * N + i;
   const insanlar = () => { const l = [...oyuncular]; if (durum.oyuncu && !durum.dumende) l.push([durum.oyuncu.x, durum.oyuncu.z, 0.4]); return l; };
   const gecer = (x, z, kisi) => {
     if (z > KIC - 0.6 || Math.abs(x) > genislik(z) - 0.32 || (z < -3.2 && !kamarada(x, z)) || !basilir(x, z)) return false;
