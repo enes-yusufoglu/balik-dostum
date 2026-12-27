@@ -20,7 +20,7 @@ import { kayit } from './kayit.js';
 import { avKaydiAc } from './avkaydi.js';
 import { yonetimKur } from './yonetim.js';
 import { girisKur } from './giris.js';
-import { sohbetKur, durumTemiz, durumAdi, durumRengi, durumSimge, UZAK } from './sohbet.js';
+import { sohbetKur, durumTemiz, durumAdi, durumRengi, durumSimge, UZAK, DURUM_BOY } from './sohbet.js';
 
 const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk' };
 const SESSIZ = 20000, SESSIZ_GIZLI = 75000, SESSIZ_F5 = 15000; // bu kadar haber gelmezse kişi inmiş sayılır (arka plandaki sekme yavaş yazar)
@@ -45,7 +45,7 @@ const temizKayit = (id, v) => ({
   h: String(v.h ?? '01').replace(/[^01]/g, ''), dm: sayi(v.dm, 0, 1e15), gizli: !!v.gizli, yenile: v.yenile === 2 ? 2 : !!v.yenile, an: sayi(v.an, 0, 1e15),
   bk: v.bk ? 1 : 0, // ortak balık düzenini bilen sürüm
   gr: gecerliKod(v.gr), // görünüşü (boşsa yerine göre hazır kılık)
-  dr: durumTemiz(v.dr), pk: metin(v.pk, 100), // kişinin durumu ve özel yazı anahtarı (eski sürümler göndermez)
+  dr: durumTemiz(v.dr), dz: metin(v.dz, DURUM_BOY), pk: metin(v.pk, 100), // kişinin durumu ve özel yazı anahtarı (eski sürümler göndermez)
 });
 const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce gelir
 
@@ -77,6 +77,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   });
 
   let durumum = ''; try { durumum = durumTemiz(sessionStorage.getItem('balik-durum') ?? ''); } catch { /* gizli pencere */ }
+  let durumYazi = ''; try { durumYazi = metin(sessionStorage.getItem('balik-durum-yazi') ?? '', DURUM_BOY); } catch { /* gizli pencere */ } // kendi yazdığı durum
   let durumHal = 0; // durum seçildiğindeki av hali: "başında değilim" deyip olta atınca kendiliğinden kalkar
 
   // ---------- arayüz ----------
@@ -164,7 +165,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   }
   // kişinin ses düzeyi: bu bilgisayarda hatırlanır
   function kisiSatiri(k) {
-    const s = el('div', { className: 'sira oyuncu' }, el('span', {}, el('i', { style: 'background:' + renk(k.yer) }), k.ad + (k.id === kimlik ? ' (sen)' : ''), ...(k.id !== kimlik && k.dr ? [el('small', { textContent: ` · ${durumSimge(k.dr)} ${durumAdi(k.dr)}` })] : [])));
+    const s = el('div', { className: 'sira oyuncu' }, el('span', {}, el('i', { style: 'background:' + renk(k.yer) }), k.ad + (k.id === kimlik ? ' (sen)' : ''), ...(k.id !== kimlik && k.dr ? [el('small', { textContent: ` · ${durumSimge(k.dr)} ${durumAdi(k.dr, k.dz)}` })] : [])));
     if (k.id === kimlik) { s.append(sohbet.durumSecimi()); return s; }
     const deger = () => ayar.kisiSes?.[k.id] ?? 1, yaz = (v) => { ayar.kisiSes = { ...ayar.kisiSes, [k.id]: v }; sakla(); konus.kisiSes(sesKim(k), v); };
     const kaydir = el('input', { type: 'range', min: 0, max: 2, step: 0.1, value: deger(), title: 'Ses düzeyi', style: 'width:100px;accent-color:#ffd166', oninput: () => { yaz(+kaydir.value); sesCiz(); } });
@@ -208,7 +209,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     sozSoyle: (id) => sozSoyle?.(id),
     kimlik, konus, sesKim, renk, bildir, kisiler: hepsi, benim: () => ben, durumu: (id) => durumlar.get(id),
     odayaYolla: (v) => yolla('o', v), kisiyeYolla: (k, v) => yolla('m/' + k.id, v, [k]),
-    durumDegis(dr) { if (dr !== undefined) { durumum = durumTemiz(dr); durumHal = durumAl().h; try { sessionStorage.setItem('balik-durum', durumum); } catch { /* gizli pencere */ } } if (ben) { ben.dr = durumum; ben.pk = sohbet.anahtar; duyur(); } },
+    durumDegis(dr, dz = '') { if (dr !== undefined) { durumum = durumTemiz(dr); durumYazi = durumum === 'oz' ? metin(dz, DURUM_BOY) : ''; durumHal = durumAl().h; try { sessionStorage.setItem('balik-durum', durumum); sessionStorage.setItem('balik-durum-yazi', durumYazi); } catch { /* gizli pencere */ } } if (ben) { ben.dr = durumum; ben.dz = durumYazi; ben.pk = sohbet.anahtar; duyur(); } },
   });
   odaDugme.after(sohbet.dugme);
   addEventListener('keydown', (e) => { if (e.code === 'KeyO' && !e.repeat && !e.target.closest?.('input')) { if (perde.hidden) odaDugme.click(); else if (ben) perde.hidden = true; } });
@@ -246,7 +247,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     gorulen.add(anahtar); if (gorulen.size > 400) gorulen.delete(gorulen.values().next().value);
     if (konu === 'm/' + kimlik) { if (v.olanlar) for (const [kim, y] of v.olanlar.slice(0, 20)) olayGeldi(kim === 'k' ? v.id : kim, y); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); else if (v.oz) sohbet.ozelGeldi(u.kayit, v.oz); }
     else if (konu === 'o' && v.sa) saat()?.geldi(u.kayit, v.sa);
-    else if (konu === 'o' && typeof v.yz === 'string') { if (sohbet.odadan(u.kayit, v.yz) && typeof v.hs === 'string') sozGeldi(u.kayit, v.hs); }
+    else if (konu === 'o' && typeof v.yz === 'string') { if (sohbet.odadan(u.kayit, v.yz, typeof v.hs === 'string') && typeof v.hs === 'string') sozGeldi(u.kayit, v.hs); }
     else if (konu === 'o' && v.y) { if (v.y.ne === 'cik') cikar(v.id); else olayGeldi(v.id, v.y, u.kayit.ad); }
   }
 
@@ -342,7 +343,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (!girisi.gecer()) { perde.hidden = false; document.exitPointerLock?.(); return giris(); } // hesap yok, durdurulmuş ya da artık kullanıcı adı isteniyor
     if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
     const yer = bosYer();
-    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, bk: 1, dr: durumum, pk: sohbet.anahtar, gr: gorunum.kod };
+    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, bk: 1, dr: durumum, dz: durumYazi, pk: sohbet.anahtar, gr: gorunum.kod };
     if (odaAyari) odaAyariUygula(); else yay();
     if (!konumKoru) otur(YERLER[yer]);
     ag.abone(['u/+', 'ayar', 'saat', 'o', 'd', 'm/' + kimlik]);
@@ -408,13 +409,13 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const benim = durumAl(), dum = dumenci();
     if (UZAK.includes(durumum) && benim.h !== durumHal) { if (benim.h && benim.h !== 6) { sohbet.durumDegis(''); bildir('Olta attın, durumun Müsait oldu.', 2.5); } else durumHal = benim.h; }
     // yalnız görünen bir şey değişince yeniden kurulur
-    const oz = JSON.stringify([!!koptu, dum?.id, hepsi().map((k) => { const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k); return [k.id, k.ad, k.dr, !!k.yenile, !!k.gizli, !!(s && konus.ulasmiyor(s)), !!konus.konusuyor(s), d ? [d.elde, !!d.mik, +d.adet || 0, d.kg ? (+d.kg).toFixed(1) : 0] : 0]; })]);
+    const oz = JSON.stringify([!!koptu, dum?.id, hepsi().map((k) => { const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k); return [k.id, k.ad, k.dr, k.dz, !!k.yenile, !!k.gizli, !!(s && konus.ulasmiyor(s)), !!konus.konusuyor(s), d ? [d.elde, !!d.mik, +d.adet || 0, d.kg ? (+d.kg).toFixed(1) : 0] : 0]; })]);
     if (oz === listeOz) return; listeOz = oz;
     liste.replaceChildren(el('div', { className: 'odBas', innerHTML: `${cizim('tekne')}<b>Osman Kaptan</b><span>${cizim('kisi')}${hepsi().length}</span>${koptu ? '<em>bağlanıyor…</em>' : ''}` }), ...hepsi().map((k) => {
       const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k);
-      const not = k.yenile ? 'yenileniyor' : k.gizli ? 'başka pencerede' : s && konus.ulasmiyor(s) ? 'sesi ulaşmıyor' : '', alt = [k.dr ? durumAdi(k.dr) : '', d?.elde, not].filter(Boolean).join(' · ');
+      const not = k.yenile ? 'yenileniyor' : k.gizli ? 'başka pencerede' : s && konus.ulasmiyor(s) ? 'sesi ulaşmıyor' : '', alt = [k.dr ? durumAdi(k.dr, k.dz) : '', d?.elde, not].filter(Boolean).join(' · ');
       const yuz = el('span', { className: 'yuz', textContent: [...k.ad.trim()][0]?.toLocaleUpperCase('tr') ?? '?', style: `background:hsl(${[...k.ad].reduce((t, h) => (t * 31 + h.codePointAt(0)) % 360, 7)} 45% 38%);border-color:${durumRengi(k.dr)}` });
-      return el('div', { className: 'od' + (konus.konusuyor(s) ? ' konusan' : '') }, yuz, el('span', { className: 'ad' }, el('b', { textContent: k.ad }), ...(alt ? [el('small', { textContent: alt })] : [])), ...(k.dr ? [el('span', { className: 'dsim', title: durumAdi(k.dr), textContent: durumSimge(k.dr) })] : []),
+      return el('div', { className: 'od' + (konus.konusuyor(s) ? ' konusan' : '') }, yuz, el('span', { className: 'ad' }, el('b', { textContent: k.ad }), ...(alt ? [el('small', { textContent: alt })] : [])), ...(k.dr ? [el('span', { className: 'dsim', title: durumAdi(k.dr, k.dz), textContent: durumSimge(k.dr) })] : []),
         el('span', { className: 'im', innerHTML: (k.id === dum?.id ? cizim('dumen') : '') + (d && !d.mik ? `<i class="kapali">${cizim('mik')}</i>` : '') }), el('span', { className: 'av', innerHTML: `${cizim('balik')}<b>${+d?.adet || 0}</b>${d?.kg ? `<small>${(+d.kg).toFixed(1)} kg</small>` : ''}` }));
     }));
   }, 500);
@@ -545,6 +546,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
 
   return {
     kare, yay, bin, in: in_, yenilemeyeHazirlan, konus,
+    get uzakta() { return !!ben && UZAK.includes(durumum); },
+    indir(neden) { if (!ben) return; in_(); uyari = neden; giris(); document.exitPointerLock?.(); perde.hidden = false; }, // uzun süre dokunmayan iner; isteyince tek düğmeyle biner
     yagmurda(v) { yagmurda = v; },
     yenile() { for (const id of [...govdeler.keys()]) govdeSil(id); }, // grafik seviyesi değişince gövdeler yeni modelle kurulur
     // yem atma, torba, demir, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular

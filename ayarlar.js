@@ -65,7 +65,7 @@ export function ayarlarKur(o) {
       ses('Genel ses', 'sesGenel'),
       ses('Arkadaşların sesi', 'sesKonusma', 'Kişi kişi ayarı Oda bölümünde.'),
       ses('Hazır sözler', 'sesOyuncu', 'Oyuncuların sesli sözleri. Kendi sesini Karakterim, Ses bölümünden seçersin.', () => sozCal('rastgele', kilik.kod)),
-      acik('Balıkta kendiliğinden konuş', 'sesOto', 1, 'İri balık vurunca, kaçınca ve kepçe isteyince senin sesin de duyulur.'),
+      acik('Söz önerisi', 'sesOto', 1, 'İri balık vurunca, kaçınca ve kepçe gerekince bir söz önerir. Kabul edersen kendi sesinle söylenir, etmezsen kimse konuşmaz.'),
       ses('Kaptanın sesi', 'sesKaptan', 'Osman Kaptan’ın konuşması. 0 yaparsan yalnız yazısı kalır.'),
       ses('Radyo ve televizyon', 'sesYayin', 'Teyp, televizyon ve YouTube sesi; yalnız sende değişir. Kanal seçmek için 0.'),
       ses('Oyun sesleri', 'sesOyun', 'Olta, balık vuruşu, savurma, zil.', () => S.savurma(0.4)),

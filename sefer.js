@@ -3,10 +3,11 @@
 import { karada, adim } from './tekne.js';
 import { dunyaya, yerele } from './yon.js';
 import { SURUM } from './surum.js';
+import { tusCiz } from './tus.js';
 import { UZAK, SAHA, iskelePozu, donusYolu } from './iskele.js';
 import { cizim } from './simge.js';
 
-const ILK_SURUM = 125, SURE = 30, KALKIS = 20, HIZ = 11;
+const ILK_SURUM = 125, SURE = 40, KALKIS = 35, HIZ = 11;
 const aci = (a) => Math.atan2(Math.sin(a), Math.cos(a)), yum = (p) => p * p * (3 - 2 * p), sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
 export const KARA_YER = (no = 0) => [3.4 + (no % 5) * 0.75 - 1.4, 18.3 + Math.floor(no / 5) * 0.9];
 const GUVERTE_YER = [0.5, 2.5];
@@ -139,15 +140,15 @@ body.dokun #seferOy{bottom:auto;top:calc(var(--ust) + 52px)} #oylama:not([hidden
   const dg = (sinif, simge, yazi, f) => { const b = document.createElement('button'); b.className = sinif; b.innerHTML = cizim(simge) + (yazi ? `<span>${yazi}</span>` : ''); b.onclick = () => { b.blur(); f(); }; return b; };
   let kartNo = '';
   function kartCiz() {
-    const tus = kol() ? 'Create' : document.body.classList.contains('dokun') ? '' : 'K', kisiKalan = kalkis && !yalniz() ? Math.max(0, Math.ceil(kalkis.son - zaman)) : 0;
-    const no = oylama ? 'o' + oylama.id + oylama.verdim : kisiKalan ? 'k' + kalkis.bekledim : '';
+    const kb = kol(), tus = kb ? tusCiz('Create') : document.body.classList.contains('dokun') ? 'Evet' : tusCiz('K'), kisiKalan = kalkis && !yalniz() ? Math.max(0, Math.ceil(kalkis.son - zaman)) : 0;
+    const no = oylama ? 'o' + oylama.id + oylama.verdim + kb : kisiKalan ? 'k' + kalkis.bekledim + kb : '';
     kart.hidden = !no; if (!no) return void (kartNo = '');
     const y = document.createElement('div');
     if (oylama) { const d = durum(); y.append(oylama.benim ? 'İskeleye dönelim mi?' : `${oylama.ad}: iskeleye dönelim mi?`, Object.assign(document.createElement('small'), { textContent: `${d.e}/${d.gerek} evet · ${d.h} hayır · ${Math.max(0, Math.ceil((oylama.son - Date.now()) / 1000))} sn` })); }
     else y.append('Kalkıyoruz', Object.assign(document.createElement('small'), { textContent: `${kisiKalan} sn` }));
     if (no === kartNo) return void kart.children[1].replaceWith(y);
     kartNo = no; const s = document.createElement('span'); s.innerHTML = cizim('capa');
-    kart.replaceChildren(s, y, ...(oylama ? (oylama.verdim ? [] : [dg('evet', 'evet', tus, () => oyVer(true)), dg('', 'hayir', '', () => oyVer(false))]) : kalkis.bekledim || !karada(konum.x, konum.z) ? [] : [dg('', 'el', `+30 sn${tus ? ' · ' + tus : ''}`, bekle)]));
+    kart.replaceChildren(s, y, ...(oylama ? (oylama.verdim ? [] : [dg('evet', 'evet', tus, () => oyVer(true)), dg('', 'hayir', '', () => oyVer(false))]) : kalkis.bekledim || !karada(konum.x, konum.z) ? [] : [dg('', 'el', '+30 sn' + (tus === 'Evet' ? '' : ' ' + tus), bekle)]));
   }
   function bekle() { if (!kalkis || kalkis.bekledim) return false; kalkis.bekledim = true; kalkis.son = Math.max(kalkis.son, zaman) + 30; otoYol = null; gonder({ t: 'bekle' }); kartCiz(); return true; }
   addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.repeat && !e.target.closest?.('input')) evet(); });

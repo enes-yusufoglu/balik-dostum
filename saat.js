@@ -2,6 +2,7 @@
 // Saati değiştirmek oylamayla olur: görenlerin yarısından fazlası "Evet" derse gün o saate geçer. Teknede tek kişi varsa hemen geçer.
 import { SURUM } from './surum.js';
 import { yoneticiMi } from './yonetim.js';
+import { tusCiz } from './tus.js';
 
 const HIZ = 6, GUN = 86400000, SURE = 30, ILK_SURUM = 122; // ILK_SURUM: oylamayı bilen en eski sürüm
 export const DOGUS = 5.7, BATIS = 20.5; // yaz başı, Ege
@@ -38,7 +39,7 @@ export function saatKur({ oda, bildir, degisti, kol }) {
 #oylama{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:28;box-sizing:border-box;width:max-content;max-width:min(430px,94vw);padding:9px 12px;border-radius:14px;background:#0d2635ee;border:1px solid #ffd16699;box-shadow:0 6px 20px #0008;display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.3}
 #oylama small{display:block;color:var(--soluk)} #oylama button{min-height:40px;font-weight:700;white-space:nowrap} #oylama .evet{background:var(--altin)} #oylama .hayir{background:#2a4a5e;color:#eef6fa}
 body.dokun #oylama{bottom:auto;top:calc(var(--ust) + 52px)}
-body.dokun:has(#oylama:not([hidden])) #bildirim{margin-top:62px}
+body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
 #saatAc{font-variant-numeric:tabular-nums} body.dokun #ust #saatAc{display:flex!important;width:auto;padding:0 9px;font-size:13px}`;
   document.head.append(stil);
   const el = (ad, ozellik = {}, ...c) => { const n = Object.assign(document.createElement(ad), ozellik); n.append(...c); return n; };
@@ -115,9 +116,10 @@ body.dokun:has(#oylama:not([hidden])) #bildirim{margin-top:62px}
     if (!oylama) return void (kart.hidden = true);
     const d = durum(), kalan = Math.max(0, Math.ceil((oylama.son - Date.now()) / 1000)), k = kol();
     const yazi = el('div', {}, `${oylama.benim ? 'Oyuna sundun' : oylama.ad + ' istiyor'}: saat ${saatYaz(oylama.saat)}`, el('small', { textContent: `Evet ${d.e} / ${d.gerek} · ${kalan} sn` }));
-    if (kart.dataset.no === oylama.id + oylama.verdim && !kart.hidden) return void kart.firstChild.replaceWith(yazi); // düğmeler yerinde kalır, basış kaçmaz
-    kart.dataset.no = oylama.id + oylama.verdim;
-    kart.replaceChildren(yazi, ...(oylama.verdim ? [] : [el('button', { className: 'evet', textContent: k ? 'Evet (Create)' : document.body.classList.contains('dokun') ? 'Evet' : 'Evet (K)', onclick: () => oyVer(true) }), el('button', { className: 'hayir', textContent: 'Hayır', onclick: () => oyVer(false) })]));
+    const evetB = el('button', { className: 'evet', onclick: () => oyVer(true) }); evetB.innerHTML = 'Evet ' + (k ? tusCiz('Create') : document.body.classList.contains('dokun') ? '' : tusCiz('K'));
+    if (kart.dataset.no === oylama.id + oylama.verdim + k && !kart.hidden) return void kart.firstChild.replaceWith(yazi); // düğmeler yerinde kalır, basış kaçmaz
+    kart.dataset.no = oylama.id + oylama.verdim + k;
+    kart.replaceChildren(yazi, ...(oylama.verdim ? [] : [evetB, el('button', { className: 'hayir', textContent: 'Hayır', onclick: () => oyVer(false) })]));
     kart.hidden = false;
   }
 

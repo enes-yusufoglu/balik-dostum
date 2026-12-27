@@ -1,5 +1,18 @@
 [
  {
+  "no": 177,
+  "surum": "3.42.0",
+  "an": "2026-12-27T11:57:56.709Z",
+  "notlar": [
+   "Sohbet yazıları sağda 10 dakika durur; yeni yazı gelince yanıp söner",
+   "Oyun artık senin yerine konuşmaz: söz önerir, kabul edersen kendi sesinle söyler",
+   "Namaza gidiyorum, yemek yiyorum gibi yeni durumlar; istersen kendi durumunu yaz",
+   "5 dakika hiç dokunmayan kıyıya bırakılır; durum seçtiyse 20 dakika. Balıkları durur",
+   "Yeni sürüm haberi hep üstte durur, notlar geniş kutuda açılır",
+   "Teklif kartlarında elindeki cihazın tuşu yazar; kalkış 35, oylama 40 saniye bekler"
+  ]
+ },
+ {
   "no": 176,
   "surum": "3.41.0",
   "an": "2026-12-27T11:42:13.815Z",
