@@ -859,6 +859,11 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     if (d.golge && isik.shadow.mapSize.x !== d.golge) { isik.shadow.mapSize.setScalar(d.golge); isik.shadow.map?.dispose(); isik.shadow.map = null; }
     cizici.shadowMap.needsUpdate = true;
     sadelestir(tekne); sadelestir(kiyi.kok); vakitBoya();
+    kiyi.tepe.traverse((n) => { // limanın toprağı ve tepeleri de ada dokusunu alır; düşük seviyede düz kalır
+      if (!n.isMesh || n.isInstancedMesh || !n.material.isMeshLambertMaterial || !!n.material.userData.yamac === d.ada > 0.4) return;
+      if (d.ada > 0.4) yamacDokusu(n.material); else { delete n.material.onBeforeCompile; delete n.material.customProgramCacheKey; }
+      n.material.userData.yamac = d.ada > 0.4; n.material.needsUpdate = true;
+    });
     if (cevre) { if (cevreAda !== d.ada) cevreKur(cevreId); else sadelestir(cevre); }
     su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.seviye > 5 ? 512 : 256);
     martilar.forEach((k, i) => { if (i >= d.marti) k.kus.visible = false; }); martiSayi = Math.min(martiSayi, d.marti); martiBak = 0;

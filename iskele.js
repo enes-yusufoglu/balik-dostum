@@ -143,6 +143,25 @@ function yemciCiz() {
 }
 const TEZGAH_BALIK = ['cipura', 'levrek', 'barbun', 'sinarit', 'kupes', 'mercan', 'istavrit'];
 
+// Rıhtımın iki yanındaki taş dolgu: suya doğru inen iri kireç taşları, tek çizim. Yerleri sabittir, herkes aynısını görür.
+function tasDolgu(x0, x1) {
+  let t = Math.round(Math.abs(x0 * 97)) + 5; const z01 = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }, ar = (a, b) => a + z01() * (b - a);
+  const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 0.86 + 0.17 * Math.sin(v.x * 4.1 + v.y * 3.3) * Math.cos(v.z * 3.7 - v.y * 2.1) + (Math.abs(v.y) > 0.7 ? -0.12 : 0.04); p.setXYZ(i, v.x * k * 1.15, v.y * k * 0.8, v.z * k); }
+  g.computeVertexNormals();
+  const yer = [], yon = Math.sign(x1 - x0);
+  for (let x = x0; (x1 - x) * yon > 0; x += yon * ar(1, 1.35)) for (let s = 0; s < 4; s++) yer.push([x + ar(-0.5, 0.5), -0.45 + s * 0.52 + ar(-0.12, 0.15), 17.3 + s * 1.05 + ar(-0.35, 0.35), ar(0.62, 1.08)]);
+  const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ map: kum(256, (k, b) => {
+    k.fillStyle = '#e9e6df'; k.fillRect(0, 0, b, b);
+    for (let i = 0; i < 2600; i++) { k.fillStyle = Math.random() < 0.55 ? `rgba(70,62,50,${0.05 + Math.random() * 0.17})` : `rgba(255,253,245,${0.1 + Math.random() * 0.3})`; k.beginPath(); k.arc(Math.random() * b, Math.random() * b, 0.5 + Math.random() ** 3 * 3, 0, 7); k.fill(); }
+    for (let i = 0; i < 16; i++) { let x = Math.random() * b, y = Math.random() * b; k.strokeStyle = 'rgba(60,52,42,.3)'; k.lineWidth = 0.8; k.beginPath(); k.moveTo(x, y); for (let j = 0; j < 6; j++) k.lineTo(x += (Math.random() - 0.5) * 34, y += Math.random() * 16); k.stroke(); }
+  }) }), yer.length), o = new THREE.Object3D(), c = new THREE.Color();
+  yer.forEach(([x, y, z, b], i) => {
+    o.position.set(x, y, z); o.rotation.set(ar(-0.5, 0.5), ar(0, 6.3), ar(-0.5, 0.5)); o.scale.set(b * ar(0.85, 1.2), b, b * ar(0.85, 1.15)); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+    m.setColorAt(i, c.set(z01() < 0.3 ? 0xb5a68a : z01() < 0.5 ? 0x9f998c : 0xc4bba6).multiplyScalar((y < 0.1 ? 0.45 : y < 0.6 ? 0.8 : 1) * ar(0.85, 1.08)));
+  });
+  m.name = 'tasDolgu'; m.receiveShadow = true; m.computeBoundingSphere(); return m;
+}
 // ada: kıyının arkasındaki tepeler için, isikNoktalari: gece lambaları (dunya.js verir)
 export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   const kok = new THREE.Group(); kok.name = 'kiyi'; sahne.add(kok);
@@ -152,7 +171,8 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   for (const [x, w] of [[-43, 42], [49, 38]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, 26), toprak.material); m.position.set(x, DY - 1.5, 33); tepe.add(m); }
   for (const [x, z, y, h] of [[-75, 170, 90, 46], [62, 205, 112, 64], [165, 150, 78, 34], [-190, 150, 85, 30], [-2, 135, 60, 22]]) tepe.add(ada(x, z, y, h, 0.9));
   // kıyı kayaları: rıhtımın iki yanı düz bitmesin
-  for (const [x, z, y, h] of [[-26, 21, 4.4, 2.6], [-33, 19, 5.5, 2.2], [-44, 21, 7, 3.4], [-58, 24, 9, 3], [34.5, 21, 4.6, 2.4], [42, 19, 6, 2.8], [54, 22, 8, 3.2], [67, 26, 9, 3]]) tepe.add(ada(x, z, y, h, 0.5));
+  for (const [x, z, y, h] of [[-30, 27, 6, 1.7], [-44, 27, 8, 2.4], [-60, 28, 10, 2.4], [38, 27, 6, 1.7], [52, 27, 8, 2.4], [67, 29, 10, 2.4]]) tepe.add(ada(x, z, y, h, 0.8));
+  tepe.add(tasDolgu(-23.2, -72), tasDolgu(31.2, 76));
 
   new GLTFLoader().loadAsync('./model/iskele.glb').then(({ scene }) => {
     const tahta = kum(512, (c, b) => { c.fillStyle = '#d9c4a4'; c.fillRect(0, 0, b, b); for (let i = 0; i < 420; i++) { const y = r(0, b); c.strokeStyle = `rgba(${Math.random() < 0.6 ? '74,56,38' : '250,240,220'},${r(0.05, 0.2)})`; c.lineWidth = r(0.6, 2); c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(b * 0.3, y + r(-5, 5), b * 0.7, y + r(-5, 5), b, y); c.stroke(); } });
@@ -222,6 +242,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;
   }
   return {
+    tepe,
     kok, kaydir, vakit,
     get uzaklik() { return uzaklik; }, get poz() { return poz; },
     mera(id) { mera = id; poz = iskelePozu(id); },
