@@ -1,5 +1,15 @@
 [
  {
+  "no": 191,
+  "surum": "3.55.1",
+  "an": "2026-12-27T14:51:08.676Z",
+  "notlar": [
+   "Kolla çantada bir ürünü kapatınca seçim kaldığı yerde duruyor",
+   "Yatay telefonda giriş ekranı kaydırmadan sığıyor",
+   "Okunmamış mesaj sayısı 9+ olarak görünüyor"
+  ]
+ },
+ {
   "no": 190,
   "surum": "3.55.0",
   "an": "2026-12-27T14:46:18.100Z",

@@ -3,7 +3,7 @@
 const HARF = [...'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'];
 const RAKAM = [...'1234567890'];
 import { pencereGeri, kapatDugmesi } from './pencere.js';
-let sira = 0, tus = null, hedef = null, bekle = 0, sonPencere = null, odakli = null, donus = null; // donus: klavye kapanınca seçim yazılan kutuda kalır
+let sira = 0, tus = null, hedef = null, bekle = 0, sonPencere = null, odakli = null, donus = null, listeYeri = 0; // donus: klavye kapanınca seçim yazılan kutuda kalır
 
 const stil = document.createElement('style');
 stil.textContent = `.kolodak{outline:3px solid #fff !important;outline-offset:2px;box-shadow:0 0 14px #ffd166}
@@ -90,8 +90,12 @@ export function kolArayuz(g, dt, bagli) {
   const p = pencere();
   const son = document.getElementById('ayarSon');
   const anahtar = p && p.id + (p.id === 'ayar' ? son.hidden : p.id === 'halPen' ? (p.querySelector('.fis')?.dataset.a ?? !!p.querySelector('.fis')) : '');
-  let ilk = false;
-  if (anahtar !== sonPencere) { sira = 0; sonPencere = anahtar; ilk = true; }
+  let ilk = false, kaldigi = -1;
+  if (anahtar !== sonPencere) {
+    // çantada bir ürünün kartı açılıp kapanınca seçim listede kaldığı yerde durur
+    if (sonPencere === 'halPenfalse' && anahtar?.startsWith('halPen')) listeYeri = sira; else if (anahtar === 'halPenfalse' && sonPencere?.startsWith('halPen')) kaldigi = listeYeri;
+    sira = 0; sonPencere = anahtar; ilk = true;
+  }
   if (odakli) { odakli.classList.remove('kolodak'); odakli = null; }
   if (!p || !bagli) return false;
   // kol ayarının ölçüm adımlarında ✕ ölçüme aittir; yalnız ○ ile çıkılır
@@ -110,7 +114,7 @@ export function kolArayuz(g, dt, bagli) {
   const ogeler = [...p.querySelectorAll('button,input,select')].filter((e) => !e.disabled && e.offsetParent !== null && !kapatDugmesi(e));
   if (ogeler.length) {
     if (donus && !tus) { sira = Math.max(0, ogeler.indexOf(donus)); donus = null; }
-    if (ilk && p.id === 'halPen') sira = Math.max(0, ogeler.findIndex((e) => e.closest('.ic'))); // ilk balıkta başlar
+    if (ilk && p.id === 'halPen') sira = kaldigi > 0 ? Math.min(kaldigi, ogeler.length - 1) : Math.max(0, ogeler.findIndex((e) => e.closest('.ic'))); // ilk balıkta başlar
     if (ilk && p.id === 'ayar') sira = Math.max(0, ogeler.findIndex((e) => e.id === 'ayarKaydet'));
     if (p.odak) { sira = Math.max(0, ogeler.indexOf(p.odak)); p.odak = null; }
     let el = ogeler[Math.min(sira, ogeler.length - 1)];

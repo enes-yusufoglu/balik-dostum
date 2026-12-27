@@ -110,7 +110,7 @@ export function halKur({ nedenTakilmaz = () => 'Olta sudayken değişmez, önce 
     if (!l.length) return; const f = l[0], tek = l.length === 1, kg = l.reduce((t, x) => t + x.kg, 0), alinir = l.filter((x) => !kucuk(x)), avuc = l.reduce((t, x) => t + yemAvuc(x), 0), no = l.map((x) => x.no), ne = tek ? tamAd(f) : `${l.length} balık`;
     const c = el('canvas', { width: 300, height: 125 }); balikCiz(c.getContext('2d'), TURLER[f.t], 162, 60, 215, {});
     const ust = [c, el('h3', { textContent: tek ? ne : `Boyu küçük ${l.length} balık` }), el('p', { innerHTML: `<span>${kgYaz(kg)}</span>${tek ? saglikHTML(f.s) : ''}${alinir.length ? `<b>${tl(alinir.reduce((t, x) => t + deger(x), 0))}</b>` : '<span class="rozet kk">Hal almaz: boyu küçük</span>'}` })];
-    const d = [['kalsin', 'kasa', 'Kovamda kalsın', '', kapat]];
+    const d = [['kalsin', 'kasa', 'Kalsın', '', kapat]];
     if (alinir.length) d.push(['sat', 'para', 'Sat', satabilir() ? tl(alinir.reduce((t, x) => t + deger(x), 0)) : 'tezgâhta', () => (satabilir() ? sat(no) : bildir('Satış iskeledeki balık tezgâhında.', 2.5)), satabilir() ? 'buyuk' : '']);
     if (tek && satabilir() && mezatlik(f)) d.push(['mezat', 'terazi', 'Mezata çıkar', 'esnaf artırır', () => mezatSor(f)]);
     if (avuc) d.push(['yem', 'kova', 'Yem olarak doğra', yemYer() < 1 ? 'yem kovan dolu' : `${avuc * 125} gram`, () => { if (yemYer() < 1) return bildir('Yem kovan dolu.', 2.5); para.cikar(no); yemYap(avuc); bitti(`${ne} doğrandı, yem kovasına girdi.`); }]);

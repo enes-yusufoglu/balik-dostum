@@ -154,7 +154,7 @@ export function ayarlarKur(o) {
   yukleme.dinle(() => { if (acikMi) ciz(); });
   const ADLAR = Object.keys(BOLUM);
   let tanitti = false; // okunmamış varsa Ayarlar ilk açılışta o sayfadan başlar
-  okunmaDinle(() => { for (const d of document.querySelectorAll('.guncRozet')) { d.textContent = okunmayan(); d.hidden = !okunmayan(); } });
+  okunmaDinle(() => { for (const d of document.querySelectorAll('.guncRozet')) { d.textContent = okunmayan() > 9 ? '9+' : okunmayan(); d.hidden = !okunmayan(); } });
   let bolum = 'Görüntü', sira = 0, satirlar = [], acikMi = false, tutma = 0, sonTut = 0, bakti = '';
 
   // --- pencere ---

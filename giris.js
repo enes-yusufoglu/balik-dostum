@@ -107,7 +107,7 @@ export function girisKur({ el, dugme, ciz, kapat, bildir }) {
     }
     if (kayit.uye?.gecmez && t.u === undefined) t.u = kayit.kisa;
     const neden = kayit.uye?.gecmez === 'cikis' ? 'Şifren değişmiş. Yeni şifrenle yeniden gir, balıkların yerinde.' : kayit.uye?.gecmez === 'kapali' ? 'Hesabın durdurulmuş. Yöneticiye sor.' : kayit.var && !kayit.uye && zorunlu ? 'Artık herkes kullanıcı adıyla giriyor. Bu cihazdaki balıkların durur, girince hesabına eklenir.' : '';
-    return [...enter([kutu('u', 'girAd', 'Kullanıcı adın', { maxLength: 30, autocomplete: 'username', autocapitalize: 'none', spellcheck: false }), sifreKutu('s', 'girSifre', '6 haneli şifren', 'current-password')], () => girisi.iste(ayardan ? bitince : sonra ?? girisi.bin)),
+    return [el('div', { className: 'girIki' }, ...enter([kutu('u', 'girAd', 'Kullanıcı adın', { maxLength: 30, autocomplete: 'username', autocapitalize: 'none', spellcheck: false }), sifreKutu('s', 'girSifre', '6 haneli şifren', 'current-password')], () => girisi.iste(ayardan ? bitince : sonra ?? girisi.bin))),
       el('div', { className: 'uyari', textContent: hata || neden, hidden: !(hata || neden) }),
       not('Kullanıcı adını ve ilk şifreni teknenin yöneticisi verir. İlk girişte kendi şifreni seçersin, bu cihazda bir daha sorulmaz.'),
       ...(form === 'giris' && kayit.var && gecer() ? [dugme('Vazgeç', () => git(''), 'ikinci', mesgul)] : [])];
