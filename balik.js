@@ -236,8 +236,16 @@ export function balikDunyasi(sahne, dunya) {
       kx: 0, kz: 0, ky: rastgele(-0.5, 0.5), bekle: rastgele(0, 3), dur: 0,
     };
   }
+  // ada karasına düşen yer kıyının önüne itilir; yalnız her ekranda aynı olan büyük adalar sayılır
+  let kara = [];
+  const karaVer = (l) => { kara = l.filter((e) => e[2] >= 40); };
+  function kiyiya(X, Z) {
+    for (let t = 0; t < 4; t++) { let itti = false; for (const [x, z, r] of kara) { const a = X - x, b = Z - z, d = Math.hypot(a, b), R = r + 9; if (d < R - 0.01) { X = x + (d ? a / d : 1) * R; Z = z + (d ? b / d : 0) * R; itti = true; } } if (!itti) break; }
+    return [X, Z];
+  }
   // dünya koordinatında bir öbek; `aralik` verilirse yalnız o aşamadaki türlerden seçer
   function obekKur(X, Z, asama) {
+    [X, Z] = kiyiya(X, Z);
     const n = noktaBul(mera, X, Z), w = (k) => mera.balik[k] * goc(k) * (n?.carpan[k] ?? 1) * (asama === 2 && k === 'cipura' ? 0.4 : 1) / (1 + 0.5 * obekler.filter((o) => o.id === k).length); // aynı türden öbek çoğaldıkça sıra öbürlerine gelir
     let adaylar = Object.keys(mera.balik), ufak = false;
     if (asama === 1) { adaylar = adaylar.filter((k) => ASAMA[k] === 1 || k === 'kupes' || k === 'istavrit'); ufak = true; }
@@ -571,7 +579,7 @@ export function balikDunyasi(sahne, dunya) {
       o.hiz += (hedefHiz - o.hiz) * Math.min(1, dt * 0.8);
       const h = Math.atan2(-(hz - o.Z), hx - o.X), f = Math.atan2(Math.sin(h - o.yon), Math.cos(h - o.yon));
       o.yon += sinirla(f, -0.6, 0.6) * dt * (d < 0.6 ? 0.2 : 1.4);
-      o.X += Math.cos(o.yon) * o.hiz * dt; o.Z -= Math.sin(o.yon) * o.hiz * dt; o.hizli = hizli;
+      o.X += Math.cos(o.yon) * o.hiz * dt; o.Z -= Math.sin(o.yon) * o.hiz * dt; o.hizli = hizli; [o.X, o.Z] = kiyiya(o.X, o.Z);
       if (p) { o.evX += (o.X - o.evX) * dt / 200; o.evZ += (o.Z - o.evZ) * dt / 200; } // alıştığı yeri evi beller
     }
   }
@@ -793,7 +801,7 @@ export function balikDunyasi(sahne, dunya) {
   });
 
   return {
-    tekne, ortak,
+    tekne, ortak, karaVer,
     // yeme yanaşan, bırakan, tutulan balık odaya da bildirilir
     // oltadaki yemi yiyen balığın da karnı doyar
     yedi(b, gram) { const q = gram / mide(b); b.tok = Math.min(1, (b.tok ?? 0) + q); if (b.obek) ortak.gonder({ t: 'yedi', f: kim(b), q: y4(Math.min(1, q)) }); },

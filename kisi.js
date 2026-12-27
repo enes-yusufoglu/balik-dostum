@@ -99,18 +99,18 @@ function derindenKil(P) {
     P['biyik_' + t].kutu = s;
   }
 }
-function killa(m) {
+function killa(m, kivir) { // kivir: kıvırcık saçta tel düz inmez, bukle bukle kıvrılır
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float ken; varying float vKen; varying vec3 vDur;\nvoid main() { vKen = ken; vDur = position;');
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vKen; varying vec3 vDur;\nfloat tel(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }\nvoid main() {').replace('#include <color_fragment>', `#include <color_fragment>
- { float aci = atan(vDur.x, -vDur.z) * 85., kay = aci + sin(vDur.y * 90.) * .5, uz = smoothstep(.35, 1.1, fwidth(aci));
+ { float aci = atan(vDur.x, -vDur.z) * 85., kay = aci + ${kivir ? 'sin(vDur.y * 420. + sin(aci * .31) * 3.) * 2.1 + sin(vDur.y * 170. + aci * .2) * 1.6' : 'sin(vDur.y * 90.) * .5'}, uz = smoothstep(.35, 1.1, fwidth(aci));
    float t1 = tel(vec2(kay, vDur.y * 45. + tel(vec2(kay, 3.)) * 9.)), t2 = tel(vec2(kay * 1.9, vDur.y * 30.));
    float acik = mix((vKen - .06 - t1 * .9) / max(fwidth(vKen) * 1.5, .05) + .5, (vKen - .1) * 1.7, uz); // yakında tek tek tel, uzakta seyrelen gölge
    if (acik < .06 + .5 * fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584))))) discard; diffuseColor.a = clamp(acik, 0., 1.);
    float tut = sin(aci * .43 + sin(vDur.y * 38. + aci * .11) * 1.3) * .5 + sin(aci * .97 - vDur.y * 60.) * .3; // uzaktan da tutam tutam görünür
    diffuseColor.rgb *= mix(.72 + .4 * t2 + .16 * t1, 1., uz) * (1. + .3 * tut); diffuseColor.rgb += vec3(.02, .017, .014) * max(tut, 0.); diffuseColor.rgb += vec3(.034, .028, .022) * mix(t2 * t2 * 1.6, .5, uz); }`);
   };
-  m.customProgramCacheKey = () => 'insan-kil'; m.alphaToCoverage = true; m.userData.killi = true;
+  m.customProgramCacheKey = () => (kivir ? 'insan-kivir' : 'insan-kil'); m.alphaToCoverage = true; m.userData.killi = true;
 }
 // çene: konuşurken açılır. Alt dudak keskin ayrılır, yanağa doğru yumuşar; boyuna inmez
 const CENE = [1.606, -.03], yumu = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -156,14 +156,14 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
       for (let t = 0, q = 0; t < p.ix.length; t += 3, q++) if (!(kapali && Math.min(p.pos[p.ix[t] * 3 + 1], p.pos[p.ix[t + 1] * 3 + 1], p.pos[p.ix[t + 2] * 3 + 1]) < .08) && !giz.some((g) => g[q >> 3] >> (q & 7) & 1)) ix.push(p.ix[t] + o, p.ix[t + 1] + o, p.ix[t + 2] + o);
       o += p.n;
     }
-    const duz = mad !== 'ten' && mad !== 'goz' && !(mad === 'kumas' && desen), km = P[liste[0]], m = duz ? (km.ortak ??= Object.assign(km.malz.clone(), { userData: { ortak: true } })) : km.malz.clone(); // düz kumaş, parlak ve saç herkeste ortak m.vertexColors = true; m.color.set(0xffffff);
+    const kivir = mad === 'sac' && parcalar.includes('sac_kivircik'), duz = mad !== 'ten' && mad !== 'goz' && !(mad === 'kumas' && desen), km = P[liste[0]], m = duz ? (km[kivir ? 'ortakK' : 'ortak'] ??= Object.assign(km.malz.clone(), { userData: { ortak: true } })) : km.malz.clone(); // düz kumaş, parlak ve saç herkeste ortak m.vertexColors = true; m.color.set(0xffffff);
     if (mad === 'ten') { // kıl maskesi: R kaş, G kirli sakal, B kazınmış saç
       const maske = m.emissiveMap, u = { sacR: { value: new THREE.Color(sac) }, kil: { value: new THREE.Vector3(.95 * kas, kirli, kazinmis) }, maske: { value: maske } }; m.emissiveMap = null;
       m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 sacR, kil; uniform sampler2D maske;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n vec3 mk = texture2D(maske, vMapUv).rgb * kil; diffuseColor.rgb = mix(diffuseColor.rgb, sacR, clamp(mk.r + mk.g + mk.b, 0., 1.));'); }; m.customProgramCacheKey = () => 'insan-ten';
     }
     if (mad === 'goz') { m.onBeforeCompile = (s) => { s.uniforms.irisR = { value: new THREE.Color(goz) }; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 irisR;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n float ir = length(vMapUv * 2. - 1.); if (ir < .5) diffuseColor.rgb = mix(diffuseColor.rgb, irisR * (.35 + dot(diffuseColor.rgb, vec3(3.2))), (1. - smoothstep(.43, .5, ir)) * smoothstep(.17, .22, ir));'); }; m.customProgramCacheKey = () => 'insan-goz'; }
     if (mad === 'kumas' && desen) desenle(m, desen, desenRenk);
-    if (mad === 'sac' && !m.userData.killi) killa(m);
+    if (mad === 'sac' && !m.userData.killi) killa(m, kivir);
     if (!m.userData.dolgulu) dolgula(m);
     geo.addGroup(bas, ix.length - bas, malz.length); malz.push(m);
   }

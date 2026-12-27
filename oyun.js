@@ -289,7 +289,7 @@ let yemleme = null; // yem kovası (yemleme.js)
 let sefer = null, hal = null, kira = null; // iskele yolculuğu ve balık hali
 function meraKur() {
   dunya.meraSec(secim.mera);
-  balik.meraSec(secim.mera);
+  balik.karaVer(dunya.engel); balik.meraSec(secim.mera);
   yemleme?.mera();
   sefer?.yerles();
 }
