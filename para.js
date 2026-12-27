@@ -202,9 +202,9 @@ export const para = {
     P.liste.push(f); sakla(true); return f;
   },
   // satılanların fişi: [{ ad, kg, s, tl }], toplam
-  sat(nolar) {
+  sat(nolar, ucret) { // ucret: mezatta anlaşılan para
     const fis = [], gun = oyunGunu(); // boyu küçüğü hal almaz, kasada kalır
-    P.liste = P.liste.filter((f) => { if (!nolar.includes(f.no) || kucuk(f)) return true; fis.push({ ad: tamAd(f), kg: f.kg, s: f.s, tl: deger(f, gun) }); return false; });
+    P.liste = P.liste.filter((f) => { if (!nolar.includes(f.no) || kucuk(f)) return true; fis.push({ ad: tamAd(f), kg: f.kg, s: f.s, tl: ucret ?? deger(f, gun) }); return false; });
     const toplam = fis.reduce((t, f) => t + f.tl, 0);
     if (fis.length) { P.tl += toplam; P.satis += toplam; sakla(true); }
     return { fis, toplam };

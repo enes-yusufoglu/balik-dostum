@@ -10,6 +10,7 @@ import { bulten } from './halfiyat.js';
 import { RAF, raf, parcaAdi, kunye, turu, parcaTuval } from './magaza.js';
 import { karada } from './tekne.js';
 import { tezgahta, buzda, dukkanda, patide } from './iskele.js';
+import { mezatAc, mezatlik } from './mezat.js';
 import { kahvede } from './liman.js';
 import { giyimKur } from './giyim.js';
 import { DEFTER, isYazi, isBalik } from './gorev.js';
@@ -67,11 +68,23 @@ export function halKur({ baba, esya, takimAc, konum, bakis, bildir: bildirDis, S
   const satabilir = () => yakin() === 'sat';
 
   let kabin = null;
-  function kapat() { if (fis) { fis = null; return ciz(); } kabin?.kapat(); pen.hidden = true; soz.hidden = true; }
+  function kapat() { if (fis?.mezat) { fis.mezat.dur(); fis = null; ciz(); return bildir('Balığını geri aldın. Bugün bir daha mezata çıkmaz.', 3); } if (fis) { fis = null; return ciz(); } kabin?.kapat(); pen.hidden = true; soz.hidden = true; }
   function ac(m = satabilir() ? 'sat' : 'kasa') { if (!pen.hidden) return; document.activeElement?.blur?.(); mod = m; fis = null; if (m === 'al') rafi = yakin() === 'al' ? 'saklama' : yakin() === 'yemci' ? 'yem' : yakin() === 'giyim' ? 'giyim' : ['saklama', 'yem', 'giyim'].includes(rafi) ? 'kamis' : rafi; pen.hidden = false; S.secim(); ciz(); }
   function sat(nolar) {
     const r = para.sat(nolar); if (r.toplam) gorev.olay('sat', { n: r.toplam }); if (!r.fis.length) { fis = null; ciz(); return bildir('Hal bunu almıyor.', 2.5); }
     fis = r; S.para(); ciz(); kaptan('sat', 2, { gec: 1.5, ara: 4 });
+  }
+  // mezat: tek balık, tezgâhta, balık başına günde bir kez
+  function mezatSor(f) {
+    const c = el('canvas', { width: 300, height: 125 }); balikCiz(c.getContext('2d'), TURLER[f.t], 162, 60, 215, {});
+    sor('mezat', [c, el('h3', { textContent: tamAd(f) + ' mezata çıksın mı?' }), el('p', { textContent: 'Esnaf artırır, sen verirsin. Hal fiyatını geçebilir de, altında da kalabilir.' })], [['vazgec', 'kasa', 'Vazgeç', '', kapat], ['evet', 'terazi', 'Mezata çıkar', `hal: ${tl(deger(f))}`, () => mezatBasla(f), 'buyuk']]);
+  }
+  function mezatBasla(f) {
+    const m = mezatAc(f, { el, S, baba: Object.values(BABALAR).find((b) => b.tur === f.t && Math.abs(b.kilo - f.kg) < 0.02)?.ad, cekildi: kapat, bitti: ({ tl: ucret, kim }) => {
+      const r = para.sat([f.no], ucret); if (!r.fis.length) { fis = null; ciz(); return bildir('Balık kasanda yok.', 2.5); }
+      gorev.olay('sat', { n: r.toplam }); fis = { ...r, kim }; S.para(); ciz(); kaptan('sat', 2, { gec: 1.5, ara: 4 });
+    } });
+    fis = { mezat: m }; S.secim(); ciz();
   }
   function aletAl(k) {
     if (para.sahip('alet', k)) return bildir('Sende var. Misina suya inince ekranda açılır.', 3);
@@ -90,6 +103,7 @@ export function halKur({ baba, esya, takimAc, konum, bakis, bildir: bildirDis, S
     const ust = [c, el('h3', { textContent: tek ? ne : `Boyu küçük ${l.length} balık` }), el('p', { innerHTML: `<span>${kgYaz(kg)}</span>${tek ? saglikHTML(f.s) : ''}${alinir.length ? `<b>${tl(alinir.reduce((t, x) => t + deger(x), 0))}</b>` : '<span class="rozet kk">Hal almaz: boyu küçük</span>'}` })];
     const d = [['kalsin', 'kasa', 'Kovamda kalsın', '', kapat]];
     if (alinir.length) d.push(['sat', 'para', 'Sat', satabilir() ? tl(alinir.reduce((t, x) => t + deger(x), 0)) : 'tezgâhta', () => (satabilir() ? sat(no) : bildir('Satış iskeledeki balık tezgâhında.', 2.5)), satabilir() ? 'buyuk' : '']);
+    if (tek && satabilir() && mezatlik(f)) d.push(['mezat', 'terazi', 'Mezata çıkar', 'esnaf artırır', () => mezatSor(f)]);
     if (avuc) d.push(['yem', 'kova', 'Yem olarak doğra', yemYer() < 1 ? 'yem kovan dolu' : `${avuc} avuç`, () => { if (yemYer() < 1) return bildir('Yem kovan dolu.', 2.5); para.cikar(no); yemYap(avuc); bitti(`${ne} doğrandı: ${avuc} avuç yem.`); }]);
     if (kg <= 0.6) { const n = Math.max(1, Math.round(kg / 0.035)); d.push(['igne', 'igne', 'İğneye yem kes', `${n} parça`, () => { para.cikar(no); para.yemEkle('sardalya', n); bitti(`${ne} ${n} parça iğne yemi oldu (sardalya yerine geçer).`); }]); }
     if (bagli()) for (const [k, ad] of [['kedi', 'Kediye'], ['kopek', 'Köpeğe']]) d.push([k, 'pati', ad + ' ver', '', () => { const v = para.cikar(no); if (v.length) besle(k, v); bitti(`${ne} ${k === 'kedi' ? 'kedinin' : 'köpeğin'} oldu. Afiyet olsun!`); }]);
@@ -217,10 +231,12 @@ export function halKur({ baba, esya, takimAc, konum, bakis, bildir: bildirDis, S
       if (!sirali.length) ic.append(el('div', { className: 'bos', innerHTML: cizim('kasa') + (tez ? 'Satacak balığın yok' : 'Henüz balık yok') }));
       const l = para.liste, ufak = l.filter(kucuk);
       if (ufak.length && mod !== 'al') { const b = el('button', { innerHTML: cizim('pati') + `Boyu küçük ${ufak.length} balık`, onclick: () => balikSor(ufak) }); b.dataset.k = 'ufak'; b.style.marginRight = 'auto'; alt.append(b); }
+      const mz = tez && l.filter(mezatlik).sort((a, b) => deger(b) - deger(a))[0]; if (mz) { const b = el('button', { innerHTML: cizim('terazi') + 'Mezat', onclick: () => mezatSor(mz) }); b.dataset.k = 'mezat'; alt.append(b); }
       if (l.length > ufak.length && tez) { const b = el('button', { className: 'buyuk', innerHTML: cizim('para') + `Hepsini sat · ${tl(para.toplamTl())}`, onclick: hepsiSor }); b.dataset.k = 'hepsi'; alt.append(b); }
       else if (l.length) alt.append(el('small', { textContent: bagli() ? 'Satmak için rıhtımdaki balık tezgâhına git.' : 'Satmak için iskeleye dön, balık tezgâhına git.' }), el('b', { textContent: `${l.length} balık · ${kgYaz(para.toplamKg())} · ${tl(para.toplamTl())}` }));
     }
     kutu.replaceChildren(bas, ic, alt);
+    if (fis?.mezat) { for (const b of kutu.querySelectorAll('button')) b.disabled = true; const f = el('div', { className: 'fis' }, fis.mezat.kok); f.dataset.a = 'mezat'; kutu.append(f); return kutu.querySelector('[data-k=mov]').focus(); }
     if (fis?.sor) {
       const k = el('div', { className: 'sor' }), dug = el('div', { className: 'dug' }); k.append(...fis.ust, dug);
       for (const [a, s, y, sag, is, cls] of fis.dugmeler) { const b = el('button', { className: cls ?? '', innerHTML: cizim(s) + `<span>${y}</span>${sag ? `<small>${sag}</small>` : ''}`, onclick: () => { if (performance.now() - sorAn > 280) is(); } }); b.dataset.k = 'q' + a; dug.append(b); }
@@ -228,7 +244,7 @@ export function halKur({ baba, esya, takimAc, konum, bakis, bildir: bildirDis, S
       const f = el('div', { className: 'fis' }, k); f.dataset.a = fis.sor; kutu.append(f); return dug.firstChild.focus();
     }
     if (fis) {
-      const k = el('div', { className: 'kagit', innerHTML: `<h3>BALIK HALİ</h3><p>Satış fişi</p><ul>${fis.fis.map((f) => `<li><span>${f.ad}<br><small>${kgYaz(f.kg)} · %${Math.round(f.s)}</small></span><b>${tl(f.tl)}</b></li>`).join('')}</ul><div class="top"><span>TOPLAM</span><span>${tl(fis.toplam)}</span></div>` });
+      const k = el('div', { className: 'kagit', innerHTML: `<h3>BALIK HALİ</h3><p>${fis.kim ? 'Mezat fişi · ' + fis.kim : 'Satış fişi'}</p><ul>${fis.fis.map((f) => `<li><span>${f.ad}<br><small>${kgYaz(f.kg)} · %${Math.round(f.s)}</small></span><b>${tl(f.tl)}</b></li>`).join('')}</ul><div class="top"><span>TOPLAM</span><span>${tl(fis.toplam)}</span></div>` });
       const t = el('button', { textContent: 'Tamam', onclick: kapat }); t.dataset.k = 'tamam'; k.append(t);
       for (const b of kutu.querySelectorAll('button')) b.disabled = true;
       kutu.append(el('div', { className: 'fis' }, k)); return t.focus();
