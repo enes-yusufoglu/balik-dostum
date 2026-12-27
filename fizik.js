@@ -2,11 +2,12 @@
 // Hiçbir düğümün yeri elle yazılmaz; yalnız kamışın sapı (0 ve 1. düğüm) ele bağlıdır.
 // Yöntem: örtük Euler, her adımda Newton + bant Cholesky. Kütle farkı (gram altı ip, kiloluk balık) sorun olmaz.
 // Birimler: metre, kilogram, saniye, newton. y = 0 su yüzü. Çizim kitaplığı kullanılmaz, node ile ölçülebilir.
-import { BAS, KIC, EN, genislik } from './tekne.js';
+import { BAS, KIC, EN, KIC_BOMBE, genislik, kupeste as tepe } from './tekne.js';
 
 export const G = 9.81, SU = 1025, HAVA = 1.2;
-export const GUVERTE = 0.22, KUPESTE = 1.4, OMURGA = -0.7, KALIN = 0.05; // KUPESTE: en yüksek yeri (baş)
-export const kupeste = (z) => 0.85 + Math.max(0, 0.3 - (z - BAS) / (KIC - BAS)) ** 2 * 6;
+export const GUVERTE = 0.22, KUPESTE = 1.6, OMURGA = -1.9, KALIN = 0.05; // KUPESTE: en yüksek yeri (baş)
+export const kupeste = (z) => tepe(z) + 0.05; // kapağın üstü
+const KW = genislik(KIC), kicZ = (x) => KIC + KIC_BOMBE * Math.max(0, 1 - (x / KW) ** 2); // bombeli ayna
 
 export const IPLER = {
   orgu: { ad: 'Örgü 0,20 mm', cap: 0.0002, EA: 3000, yogunluk: 975, B: 1e-6, kopma: 130 },
@@ -26,7 +27,7 @@ const egimZ = (z) => Math.max(-3, Math.min(3, (genislik(Math.min(KIC, z + 0.05))
 const kis = (v, a, b) => (v < a ? a : v > b ? b : v);
 function kutu(x, y, z) { // güverte altı dolu gövde
   const zk = kis(z, BAS + 1e-4, KIC), dx = (Math.abs(x) - genislik(zk)) / Math.sqrt(1 + egimZ(zk) ** 2);
-  const dy = Math.max(OMURGA - y, y - GUVERTE), dz = Math.max(BAS - z, z - KIC);
+  const dy = Math.max(OMURGA - y, y - GUVERTE), dz = Math.max(BAS - z, z - kicZ(x));
   return Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0);
 }
 function duvar(x, y, z, yon) { // küpeşte: üstü yuvarlak dik levha
@@ -36,7 +37,7 @@ function duvar(x, y, z, yon) { // küpeşte: üstü yuvarlak dik levha
 }
 function kicDuvar(x, y, z) {
   const w = genislik(KIC) - KALIN;
-  return Math.hypot(x - kis(x, -w, w), y - kis(y, GUVERTE, kupeste(KIC) - KALIN), z - KIC + KALIN) - KALIN;
+  return Math.hypot(x - kis(x, -w, w), y - kis(y, GUVERTE, kupeste(KIC) - KALIN), z - kicZ(x) + KALIN) - KALIN;
 }
 const SEKILLER = [kutu, (x, y, z) => duvar(x, y, z, 1), (x, y, z) => duvar(x, y, z, -1), kicDuvar];
 export const tekneUzaklik = (x, y, z) => Math.min(...SEKILLER.map((f) => f(x, y, z)));
@@ -253,7 +254,7 @@ export class Olta {
       if (i === IGNE && !this.bagli) continue;
       const lx = xh[c] - xh[a], ly = xh[c + 1] - xh[a + 1], lz = xh[c + 2] - xh[a + 2], yb = Math.hypot(lx, ly, lz) / 2 + 0.15;
       const mx = xh[a] + lx / 2, my = xh[a + 1] + ly / 2 - ty, mz = xh[a + 2] + lz / 2;
-      if (Math.abs(mx) > EN - 0.1 + yb || my > KUPESTE + yb || my < OMURGA - yb || mz < BAS - yb || mz > KIC + yb) continue;
+      if (Math.abs(mx) > EN - 0.1 + yb || my > KUPESTE + yb || my < OMURGA - yb || mz < BAS - yb || mz > KIC + KIC_BOMBE + yb) continue;
       const ra = i === R ? 0.003 : yaricap(i), rc = yaricap(i + 1);
       for (let q = 0; q < 4; q++) {
         const F = SEKILLER[q], sd = (t) => F(xh[a] + lx * t, xh[a + 1] + ly * t - ty, xh[a + 2] + lz * t) - ra - (rc - ra) * t;

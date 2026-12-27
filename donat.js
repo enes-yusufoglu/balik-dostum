@@ -2,14 +2,14 @@
 // Hepsi iki ağda toplanır (biri köşe renkli, biri tek dokulu); sallananlar ayrı küçük gruplardır.
 import * as THREE from 'three';
 import { usta } from './filo.js';
-import { genislikS, genislik, kupeste, BAS, KIC, ESYA, YUKSEK, kamaraKaldir } from './tekne.js';
+import { genislik, kupeste, kupesteS, kesitS, kesitZ, BAS, KIC, KIC_BOMBE, ESYA, YUKSEK, kamaraKaldir } from './tekne.js';
 import { bordaKur } from './borda.js';
 import { grafik } from './grafik.js';
 import { namazTabela } from './namaz.js';
 
 const TAU = Math.PI * 2;
 // ---- tek doku: [x, y, en, boy] 1024'lük karede
-const YER = { kilim: [0, 0, 384, 768], minder: [384, 0, 192, 192], minder2: [576, 0, 192, 192], goz: [768, 0, 256, 256], tabela: [384, 192, 384, 96], liman: [384, 288, 384, 96], serit: [0, 768, 1024, 64], dantel: [0, 832, 512, 128], takvim: [768, 256, 128, 192], havlu: [896, 256, 128, 192], masallah: [384, 384, 192, 192], agac: [576, 384, 192, 192] };
+const YER = { kilim: [0, 0, 384, 768], minder: [384, 0, 192, 192], minder2: [576, 0, 192, 192], goz: [768, 0, 256, 256], tabela: [384, 192, 384, 96], serit: [0, 768, 1024, 64], dantel: [0, 832, 512, 128], takvim: [768, 256, 128, 192], havlu: [896, 256, 128, 192], masallah: [384, 384, 192, 192], agac: [576, 384, 192, 192], bas: [768, 448, 256, 256], oyma: [384, 576, 384, 128] };
 function doku() {
   const t = document.createElement('canvas'); t.width = t.height = 1024; const c = t.getContext('2d');
   const ic = (ad, f) => { const [x, y, w, h] = YER[ad]; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); f(w, h); c.restore(); };
@@ -29,8 +29,18 @@ function doku() {
   ic('minder2', (w, h) => kilim(w, h, '#b8432c', '#23365f', '#f3e6c2', '#2f7f78'));
   ic('goz', (w) => { const o = w / 2; for (const [r, k] of [[0.49, '#0c2f86'], [0.47, '#1746b8'], [0.31, '#f7f7f2'], [0.2, '#4fb4e6'], [0.105, '#0b0d12']]) { c.fillStyle = k; c.beginPath(); c.arc(o, o, r * w, 0, 7); c.fill(); } c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(o - w * 0.2, o - w * 0.3, w * 0.12, w * 0.05, -0.7, 0, 7); c.fill(); });
   ic('tabela', (w, h) => { c.fillStyle = '#7a4a26'; c.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { c.strokeStyle = `rgba(40,18,6,${0.1 + i % 4 * 0.05})`; c.beginPath(); c.moveTo(0, i * 4); c.bezierCurveTo(w / 3, i * 4 + 5, w * 0.7, i * 4 - 5, w, i * 4 + 2); c.stroke(); } c.strokeStyle = '#e8c878'; c.lineWidth = 4; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = '#f7e7b8'; c.font = 'italic bold 54px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Rastgele', w / 2, h / 2 + 2); });
-  ic('liman', (w, h) => { c.fillStyle = '#14294a'; c.font = 'bold 58px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('İZMİR', w / 2, h / 2 + 3); });
-  ic('serit', (w, h) => { c.lineWidth = 7; c.strokeStyle = '#f3ead0'; c.beginPath(); for (let i = 0; i <= w; i += 4) { const y = h / 2 + Math.sin(i / w * TAU * 8) * 15; c[i ? 'lineTo' : 'moveTo'](i, y); } c.stroke(); for (let i = 0; i < 16; i++) { const x = (i + 0.5) * w / 16; elmas(x, h / 2 + (i % 2 ? -14 : 14), 9, 11, i % 2 ? '#e2b33c' : '#d8492f'); } });
+  const lale = (x, y, b, r, ic2) => { c.fillStyle = r; c.beginPath(); c.moveTo(x, y + b * 0.5); c.bezierCurveTo(x - b * 0.62, y + b * 0.35, x - b * 0.42, y - b * 0.2, x - b * 0.4, y - b * 0.62); c.quadraticCurveTo(x - b * 0.16, y - b * 0.34, x, y - b * 0.78); c.quadraticCurveTo(x + b * 0.16, y - b * 0.34, x + b * 0.4, y - b * 0.62); c.bezierCurveTo(x + b * 0.42, y - b * 0.2, x + b * 0.62, y + b * 0.35, x, y + b * 0.5); c.fill(); c.fillStyle = ic2; c.beginPath(); c.ellipse(x, y + b * 0.02, b * 0.12, b * 0.32, 0, 0, 7); c.fill(); };
+  const yaprak = (x, y, b, a, r) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = r; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(b * 0.5, -b * 0.34, b, 0); c.quadraticCurveTo(b * 0.5, b * 0.16, 0, 0); c.fill(); c.restore(); };
+  // borda kuşağı: kıvrık dal üstünde lale ve yaprak, altlı üstlü sarı çizgi
+  ic('serit', (w, h) => { c.fillStyle = '#e2b33c'; c.fillRect(0, 1, w, 3); c.fillRect(0, h - 4, w, 3); c.lineWidth = 3.4; c.strokeStyle = '#f3ead0'; c.beginPath(); for (let i = 0; i <= w; i += 4) { const y = h / 2 + Math.sin(i / w * TAU * 8) * 13; c[i ? 'lineTo' : 'moveTo'](i, y); } c.stroke(); for (let i = 0; i < 16; i++) { const x = (i + 0.5) * w / 16, u = i % 2 ? 1 : -1; c.save(); c.translate(x, h / 2 - u * 7); if (u > 0) c.rotate(Math.PI); lale(0, -1, 21, i % 4 < 2 ? '#d8492f' : '#e2b33c', '#fff4d6'); c.restore(); for (const q of [-1, 1]) yaprak(x + q * 13, h / 2 + u * 8, 15, q > 0 ? -0.5 * u : Math.PI + 0.5 * u, '#5fb39a'); } });
+  // baş ve kıç motifi: ortada çarkıfelek, çevresinde kıvrık dallar
+  ic('bas', (w) => { const o = w / 2; c.lineCap = 'round'; for (const k of [-1, 1]) for (const q of [-1, 1]) { c.save(); c.translate(o, o); c.scale(k, q); c.strokeStyle = '#f3ead0'; c.lineWidth = 7; c.beginPath(); c.moveTo(34, 26); c.bezierCurveTo(62, 74, 112, 66, 106, 34); c.bezierCurveTo(100, 12, 74, 22, 82, 40); c.stroke(); lale(98, 88, 30, '#d8492f', '#fff4d6'); yaprak(52, 58, 34, 1.1, '#5fb39a'); yaprak(104, 30, 24, -1.1, '#e2b33c'); c.restore(); }
+    c.fillStyle = '#e2b33c'; c.beginPath(); c.arc(o, o, 44, 0, 7); c.fill(); c.fillStyle = '#14294a'; c.beginPath(); c.arc(o, o, 39, 0, 7); c.fill(); for (let i = 0; i < 8; i++) { c.save(); c.translate(o, o); c.rotate(i * TAU / 8); c.fillStyle = i % 2 ? '#d8492f' : '#f3ead0'; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(10, -30, 32, -20); c.quadraticCurveTo(22, -6, 0, 0); c.fill(); c.restore(); } c.fillStyle = '#e2b33c'; c.beginPath(); c.arc(o, o, 7, 0, 7); c.fill(); });
+  // oymalı levha: köşeleri kavisli ceviz, altın kenar, iki yanda lale
+  ic('oyma', (w, h) => { const yol = (p) => { c.beginPath(); c.moveTo(p + 24, p); c.lineTo(w - p - 24, p); c.quadraticCurveTo(w - p - 22, p + 22, w - p, p + 24); c.lineTo(w - p, h - p - 24); c.quadraticCurveTo(w - p - 22, h - p - 22, w - p - 24, h - p); c.lineTo(p + 24, h - p); c.quadraticCurveTo(p + 22, h - p - 22, p, h - p - 24); c.lineTo(p, p + 24); c.quadraticCurveTo(p + 22, p + 22, p + 24, p); c.closePath(); };
+    yol(2); c.fillStyle = '#6b3d1e'; c.fill(); c.save(); c.clip(); for (let i = 0; i < 30; i++) { c.strokeStyle = `rgba(35,14,4,${0.12 + i % 4 * 0.05})`; c.beginPath(); c.moveTo(0, i * 5); c.bezierCurveTo(w / 3, i * 5 + 7, w * 0.7, i * 5 - 7, w, i * 5 + 2); c.stroke(); } c.restore(); c.strokeStyle = '#e8c878'; c.lineWidth = 4; yol(9); c.stroke(); c.lineWidth = 1.6; yol(17); c.stroke();
+    for (const k of [-1, 1]) { const x = w / 2 + k * 146; lale(x, h / 2 - 2, 44, '#d8492f', '#f7e7b8'); yaprak(x, h / 2 + 20, 26, -0.4, '#7fae74'); yaprak(x, h / 2 + 20, 26, Math.PI + 0.4, '#7fae74'); }
+    c.font = 'bold 60px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#3a1c0a'; c.fillText('İZMİR', w / 2 + 2, h / 2 + 7); c.fillStyle = '#f7e0a0'; c.fillText('İZMİR', w / 2, h / 2 + 4); });
   ic('dantel', (w, h) => { c.fillStyle = 'rgba(250,248,240,.94)'; c.fillRect(0, 0, w, h * 0.55); for (let i = 0; i < 16; i++) { c.beginPath(); c.arc((i + 0.5) * w / 16, h * 0.55, w / 32, 0, Math.PI); c.fill(); } c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 16; i++) { const x = (i + 0.5) * w / 16; for (const [dx, y, r] of [[0, 0.62, 5], [-8, 0.42, 3.5], [8, 0.42, 3.5], [0, 0.3, 4], [0, 0.46, 3]]) { c.beginPath(); c.arc(x + dx, h * y, r, 0, 7); c.fill(); } } c.globalCompositeOperation = 'source-over'; });
   ic('takvim', (w, h) => { const d = new Date(); c.fillStyle = '#f5f1e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#b3261e'; c.fillRect(0, 0, w, 34); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = 'bold 22px system-ui'; c.fillText(d.toLocaleDateString('tr-TR', { month: 'long' }).toLocaleUpperCase('tr-TR'), w / 2, 25); c.fillStyle = '#1b1b1b'; c.font = 'bold 92px Georgia, serif'; c.fillText(d.getDate(), w / 2, 122); c.fillStyle = '#b3261e'; c.font = 'bold 20px system-ui'; c.fillText(d.toLocaleDateString('tr-TR', { weekday: 'long' }), w / 2, 158); c.fillStyle = '#666'; c.font = '15px system-ui'; c.fillText(d.getFullYear(), w / 2, 180); });
   ic('havlu', (w, h) => { c.fillStyle = '#f2ead6'; c.fillRect(0, 0, w, h); for (const [y, b, r] of [[0.1, 0.05, '#1f6f8f'], [0.17, 0.02, '#1f6f8f'], [0.72, 0.09, '#1f6f8f'], [0.83, 0.03, '#c8452f'], [0.88, 0.02, '#1f6f8f']]) { c.fillStyle = r; c.fillRect(0, h * y, w, h * b); } });
@@ -49,9 +59,8 @@ function topla(l) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
 const duz = (ad, o, a, b) => yuzey(ad, 1, 1, (u, v) => o.map((q, i) => q + a[i] * u + b[i] * v)); // köşe, sağa giden kenar, aşağı giden kenar
-const zS = (s) => BAS + s * (KIC - BAS), burun = (s) => Math.max(0, 0.3 - s) ** 2 * 6;
-const BURUN_X = [[-8.5,0.5],[-8,1.032],[-7.5,1.45],[-6.5,2.102]]; // baştaki gövde yarı eni (ışın ölçümü, y 0,9)
-const burunX = (z) => { for (let i = 1; i < BURUN_X.length; i++) if (z <= BURUN_X[i][0]) { const [a, x] = BURUN_X[i - 1], [b, y] = BURUN_X[i]; return x + (y - x) * (z - a) / (b - a); } return 1.6; };
+// gövde yüzüne yapışan süs: s boydan, y kot; dışa pay kadar taşar
+const govdede = (k, s, y, pay = 0.012) => [k * (kesitS(s, y) + pay), y, kesitZ(s, y)];
 
 export function donatKur(tekne) {
   const g = new THREE.Group(); g.name = 'donanim'; tekne.add(g);
@@ -63,11 +72,14 @@ export function donatKur(tekne) {
     duz('takvim', [-0.86, 1.7, -3.235], [-0.19, 0, 0], [0, -0.28, 0]),
     duz('masallah', [0.98, 2.33, -3.12], [0.2, 0, 0], [0, -0.2, 0]),
     yuzey('havlu', 1, 6, (u, v) => [-0.585 + Math.sin(v * 3) * 0.012, 0.93 - 0.34 * v, -4.15 + 0.24 * u]),
-    duz('liman', [-1.62, 0.6, KIC + 0.03], [0.8, 0, 0], [0, -0.2, 0]),
+    // kıç aynasında oymalı ad levhası (bağlama limanı)
+    yuzey('oyma', 14, 4, (u, v) => { const x = -2.1 + 1.55 * u, w = genislik(KIC); return [x, 0.86 + 0.05 * Math.sin(u * Math.PI) - 0.42 * v, KIC + KIC_BOMBE * (1 - (x / w) ** 2) + 0.05]; }),
+    yuzey('bas', 10, 6, (u, v) => { const x = 0.95 + 1.1 * u, w = genislik(KIC); return [x, 0.84 - 0.42 * v, KIC + KIC_BOMBE * (1 - (x / w) ** 2) + 0.02]; }),
   ];
   for (const k of [-1, 1]) {
-    Y.push(yuzey('goz', 6, 4, (u, v) => { const z = -7.9 + 0.42 * (k > 0 ? 1 - u : u), y = 1.02 - 0.34 * v; return [k * (burunX(z) + 0.014 - (0.9 - y) * 0.05), y, z]; }));
-    for (let i = 0; i < 3; i++) Y.push(yuzey('serit', 40, 1, (u, v) => { const s = 0.135 + (i + (k < 0 ? u : 1 - u)) * 0.285, z = zS(s); return [k * (genislikS(s) + 0.012), 0.75 + burun(s) - 0.18 * v, z]; }));
+    Y.push(yuzey('goz', 8, 6, (u, v) => { const s = 0.05 + 0.021 * (k > 0 ? 1 - u : u); return govdede(k, s, kupesteS(s) - 0.17 - 0.36 * v, 0.016); }));
+    Y.push(yuzey('bas', 12, 8, (u, v) => { const s = 0.082 + 0.042 * u; return govdede(k, s, kupesteS(s) - 0.12 - 0.44 * v, 0.014); }));
+    for (let i = 0; i < 4; i++) Y.push(yuzey('serit', 40, 3, (u, v) => { const s = 0.13 + (i + (k < 0 ? u : 1 - u)) * 0.215, t = kupesteS(s); return govdede(k, s, 0.3 + (0.77 - 0.26 * v - 0.3) * (t - 0.3) / 0.5); }));
     // camların üstünde dantel perde
     Y.push(yuzey('dantel', 12, 1, (u, v) => { const z = -5.1 + 1.75 * u; return [k * (1.075 + (z + 5.1) * 0.03 - 0.02 * v), 2.36 - 0.17 * v, z]; }));
   }
@@ -104,7 +116,7 @@ export function donatKur(tekne) {
   // roda edilmiş halatlar
   for (const [x, z] of [[-0.62, -7.35], [0.6, -7.42]]) for (let i = 0; i < 6; i++) hal(0.075 + (i % 3) * 0.028, 0.013, i % 2 ? '#d9c79a' : '#cdb988', x, 0.215 + (i / 3 | 0) * 0.024, z, Math.PI / 2, i, 18);
   // telli flama: direkten başa
-  const F0 = [0, 3.45 + YUKSEK, -5.45], F1 = [0, 1.42, -8.62], ip = (t) => [0, F0[1] + (F1[1] - F0[1]) * t - Math.sin(t * Math.PI) * 0.16, F0[2] + (F1[2] - F0[2]) * t], renk = ['#e30a17', '#f7f3e6', '#1f6fa8', '#f2c230', '#2f8f5b'];
+  const F0 = [0, 3.45 + YUKSEK, -5.45], F1 = [0, 1.72, -8.82], ip = (t) => [0, F0[1] + (F1[1] - F0[1]) * t - Math.sin(t * Math.PI) * 0.16, F0[2] + (F1[2] - F0[2]) * t], renk = ['#e30a17', '#f7f3e6', '#1f6fa8', '#f2c230', '#2f8f5b'];
   for (let i = 0; i < 10; i++) u.boru(ip(i / 10), ip((i + 1) / 10), 3, 0.005, '#e8e0c8');
   // kıç küpeştelerinin içine asılı ağlar: mantar yakalı, aralarında cam şamandıralar; üstüne basılmaz, küpeşteyi kapatmaz
   const agP = [];

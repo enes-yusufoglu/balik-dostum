@@ -216,7 +216,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   });
   { // bağlama halatları
     const mat = new THREE.MeshStandardMaterial({ color: 0xcfc3a2, roughness: 0.9 });
-    for (const [a, b] of [[[3.59, DY + 0.28, -7.3], [2, 0.95, -6.9]], [[3.59, DY + 0.28, 7.4], [2.99, 0.86, KIC - 0.7]], [[3.59, DY + 0.28, -3.2], [2.02, 0.95, -6.8]]]) {
+    for (const [a, b] of [[[3.59, DY + 0.28, -7.3], [2, 1.13, -6.9]], [[3.59, DY + 0.28, 7.4], [2.98, 0.98, KIC - 0.7]], [[3.59, DY + 0.28, -3.2], [2.02, 1.13, -6.8]]]) {
       const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), o = p.clone().lerp(q, 0.5); o.y -= 0.22;
       const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p, o, q), 14, 0.016, 6), mat); m.castShadow = true; ipler.add(m);
     }

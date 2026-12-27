@@ -2,13 +2,20 @@
 export const BAS = -9, KIC = 9, EN = 3.2; // 18 × 6,4 m (204'e kadar 16 × 5,2)
 export const YAN = 2.9, KAPI = 2.3; // YAN: bundan ötesi iskele; KAPI: geçit basamağının başladığı yer
 
-export const genislikS = (s) => (s < 0.35 ? EN * Math.sin((s / 0.35) * Math.PI / 2) ** 0.8 + 0.02 : EN + 0.02 - (s - 0.35) * 0.35);
+const kicYuv = (s) => { const r = Math.min(1, Math.max(0, (s - 0.93) / 0.07)); return 0.38 * (1 - Math.sqrt(1 - r * r)); }; // kıç köşeleri yuvarlak
+export const genislikS = (s) => (s < 0.35 ? EN * Math.sin((s / 0.35) * Math.PI / 2) ** 0.8 + 0.02 : EN + 0.02 - (s - 0.35) * 0.35 - kicYuv(s));
+export const KIC_BOMBE = 0.16; // ayna ortada bu kadar dışa taşar
+// su altındaki derinlik (artı sayı) ve y kotundaki dış yarı genişlik: blender/tekne.py dip() ve kesit() ile aynı
+export const dipS = (s) => { const t = Math.min(1, s / 0.4), k = Math.max(0, (s - 0.6) / 0.4); return 0.68 + 1.25 * t * t * (3 - 2 * t) - 0.35 * k * k; };
+export const kupesteS = (s) => 0.8 + Math.max(0, 0.3 - s) ** 2 * 8 + Math.max(0, s - 0.8) ** 2 * 4;
+export const kesitS = (s, y) => { const t = kupesteS(s), dolu = Math.min(1, s / 0.1), u = t * (1 - dolu) + 0.14 * dolu, d = dipS(s), k = Math.max(0, Math.min(1, (y + d) / (u + d))); return genislikS(s) * k ** (1 / (1.7 + Math.min(1, s / 0.4) * 2.3)); };
+export const kesitZ = (s, y) => BAS + s * (KIC - BAS) + Math.max(0, 0.1 - s) / 0.1 * (kupesteS(s) - y) * 0.45;
 export const genislik = (z) => genislikS((z - BAS) / (KIC - BAS));
 export const tekneIci = (x, z) => z >= BAS && z <= KIC && Math.abs(x) < genislik(z);
 
 // yem masası: güvertenin ortasında, herkes buradan yem alır
 // küpeşte üst kotu: burna doğru yükselir (blender/tekne.py ust() ile aynı)
-export const kupeste = (z) => 0.8 + Math.max(0, 0.3 - (z - BAS) / (KIC - BAS)) ** 2 * 6;
+export const kupeste = (z) => kupesteS((z - BAS) / (KIC - BAS));
 export const MASA = { z: 0.6, en: 1, boy: 2.3 };
 // kişinin yem kutusu: masada iki sıra beşer yer; masanın baş ucu kaptanın çay bardaklarına kalır. yon: kutunun önü hangi yana bakar
 export const KUTU_YERI = (no) => { const yon = no % 2 ? 1 : -1; return { x: yon * 0.25, z: MASA.z - 0.3 + (Math.floor(no / 2) % 5) * 0.32, yon }; };

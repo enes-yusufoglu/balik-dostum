@@ -1,7 +1,7 @@
 // Bordanın iç yüzü: vernikli postalar (kaburgalar), boydan kuşak ve güverte dibi tahtası. Tek ağ, tek çizim. Eğri blender/tekne.py kesit() ile aynıdır.
 import * as THREE from 'three';
-import { genislikS, kupeste, BAS, KIC } from './tekne.js';
-const ic = (z, y) => { const s = (z - BAS) / (KIC - BAS), t = kupeste(z), dolu = Math.min(1, s / 0.1), u = t * (1 - dolu) + 0.14 * dolu, k = Math.max(0, Math.min(1, (y + 0.68) / (u + 0.68))); return genislikS(s) * k ** (1 / (1.7 + Math.min(1, s / 0.4) * 2.3)) - 0.112; };
+import { kesitS, kupeste, BAS, KIC } from './tekne.js';
+const ic = (z, y) => kesitS((z - BAS) / (KIC - BAS), y) - 0.112;
 export function bordaKur() {
   const p = [], r = [], ix = [], C = new THREE.Color(); let t = 17; const zar = () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
   // kapalı kesitli çıta: her durakta dört köşe

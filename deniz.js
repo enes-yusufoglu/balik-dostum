@@ -101,7 +101,7 @@ export function suBagla(mat, izDoku) {
       uniform sampler2D gurD;
       float gn(vec2 p){ vec2 i=floor(p),k=fract(p); k=k*k*(3.-2.*k); return texture2D(gurD,(i+k+.5)/256.).r; }
       // su kesimindeki gövde yarı genişliği (baş sivri)
-      float gvd(float z){ float s=clamp((z-${f(BAS + 0.5)})/${f(KIC - BAS - 0.45)},0.,1.); float w=s<.35?${f(EN)}*pow(max(0.,sin(s/.35*1.5708)),.8)+.02:${f(EN + 0.02)}-(s-.35)*.35; return w*pow(.4595,1./(1.7+min(1.,s/.4)*2.3)); }
+      float gvd(float z){ float s=clamp((z-${f(BAS + 0.5)})/${f(KIC - BAS - 0.45)},0.,1.); float w=s<.35?${f(EN)}*pow(max(0.,sin(s/.35*1.5708)),.8)+.02:${f(EN + 0.02)}-(s-.35)*.35; float r=clamp((s-.93)/.07,0.,1.); w-=.38*(1.-sqrt(1.-r*r)); float t=min(1.,s/.4), k=max(0.,(s-.6)/.4), d=.68+1.25*t*t*(3.-2.*t)-.35*k*k; return w*pow(d/(d+mix(.9,.14,min(1.,s/.1))),1./(1.7+t*2.3)); }
       void main() {
       vec2 lp = worldPosition.xz; float r = length(lp), gw = gvd(lp.y); bool boyda = lp.y>${f(BAS + 0.5)} && lp.y<${f(KIC - 0.05)};
       if (boyda && abs(lp.x) < gw-.12) discard; // teknenin içinde su olmaz

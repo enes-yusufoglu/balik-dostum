@@ -11,7 +11,7 @@ import { yemKutusuKur } from './yemkutusu.js';
 import { malzemeKur } from './malzeme.js';
 import { donatKur } from './donat.js';
 import { filoKur } from './filo.js';
-import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
+import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, kesitS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
 import { kiyiKur, iskeleEngeli, karaYuksek } from './iskele.js';
@@ -507,10 +507,9 @@ async function tekneModeli(tekne) {
   const c = yazi.getContext('2d'); c.fillStyle = '#14294a'; c.font = 'bold 76px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   const doku = new THREE.CanvasTexture(yazi); scene.userData.adYaz = (ad) => { c.clearRect(0, 0, 1024, 96); c.fillText(ad, 512, 52, 990); doku.needsUpdate = true; }; scene.userData.adYaz('OSMAN KAPTAN'); doku.colorSpace = THREE.SRGBColorSpace; doku.anisotropy = 8;
   const adMat = new THREE.MeshStandardMaterial({ map: doku, transparent: true, roughness: 0.5, side: THREE.DoubleSide });
-  const kesit = (s) => EN + 0.02 - (s - 0.35) * 0.35 + 0.006; // model gövdesiyle aynı eğri
   for (const yon of [-1, 1]) {
     const g = new THREE.PlaneGeometry(1, 1, 24, 6), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) { const z = 3.4 + (yon < 0 ? p.getX(i) : -p.getX(i)) * 2.9, y = 0.28 + p.getY(i) * 0.27; p.setXYZ(i, yon * kesit((z - BAS) / (KIC - BAS)), y, z); }
+    for (let i = 0; i < p.count; i++) { const z = 3.4 + (yon < 0 ? p.getX(i) : -p.getX(i)) * 2.9, y = 0.28 + p.getY(i) * 0.27; p.setXYZ(i, yon * (kesitS((z - BAS) / (KIC - BAS), y) + 0.007), y, z); }
     g.computeVertexNormals(); scene.add(new THREE.Mesh(g, adMat));
   }
   // kıçta dalgalanan bayrak
