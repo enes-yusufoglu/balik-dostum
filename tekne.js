@@ -15,6 +15,10 @@ export const DUMEN = { z: -5.75, goz: -5.05 };
 // kapalı kamara: önde dümen, iskelede mutfak, sancakta oturma; kapısı kıça bakar
 export const GOZ = 1.88; // güverte 0,22 + göz 1,66 m
 // dar ve önü kavisli: iki yanında 0,75-1 m yürüyüş yolu kalır (model: blender/tekne.py)
+// kamara tavanı 14 cm yukarı alındı: cam hizasından başlayarak esner, gövde ve yürünen yer aynı kalır (eski sürümle ortak)
+export const YUKSEK = 0.14;
+export const yukari = (y) => YUKSEK * Math.max(0, Math.min(1, (y - 1.42) / 0.72));
+export function kamaraKaldir(p, atla) { for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y > 1.42 && z > -6.96 && z < -2.4 && Math.abs(x) < 1.6 && !atla?.(x, y, z)) p.setY(i, y + yukari(y)); } p.needsUpdate = true; }
 export const KAMARA = { on: -6.5, arka: -3.2, en: 1.25, burun: 1, kapi: 0.5 };
 export const kamaraYari = (z) => KAMARA.en * Math.max(0, 1 - (1 - Math.max(0, Math.min(1, (z - KAMARA.on) / KAMARA.burun))) ** 2.4) ** (1 / 2.4);
 export const kamarada = (x, z) => z > KAMARA.on && z < KAMARA.arka && Math.abs(x) < kamaraYari(z);

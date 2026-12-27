@@ -2,7 +2,7 @@
 // Hepsi iki ağda toplanır (biri köşe renkli, biri tek dokulu); sallananlar ayrı küçük gruplardır.
 import * as THREE from 'three';
 import { usta } from './filo.js';
-import { genislikS, genislik, kupeste, BAS, KIC, ESYA } from './tekne.js';
+import { genislikS, genislik, kupeste, BAS, KIC, ESYA, YUKSEK, kamaraKaldir } from './tekne.js';
 import { bordaKur } from './borda.js';
 import { grafik } from './grafik.js';
 
@@ -75,7 +75,7 @@ export function donatKur(tekne) {
     const kab = 0.075 * (1 - (2 * u - 1) ** 4) * (1 - (2 * v - 1) ** 4), x = yuz * kab, y = 0.19 - 0.38 * v, q = 0.38 * (yuz > 0 ? 1 - u : u) - 0.19, e = 0.32; // sırta yaslı
     const xx = x * Math.cos(e) + y * Math.sin(e), yy = -x * Math.sin(e) + y * Math.cos(e); return [0.93 + xx * Math.cos(a) + q * Math.sin(a) * 0.4, 0.955 + yy, z + q * Math.cos(a) + xx * Math.sin(a)];
   }));
-  const kg = new THREE.Mesh(topla(Y), kumas); kg.receiveShadow = true; g.add(kg);
+  const kg = new THREE.Mesh(topla(Y), kumas); kamaraKaldir(kg.geometry.attributes.position); kg.receiveShadow = true; g.add(kg);
   // ---- köşe renkli parçalar
   const u = usta(), kut = (w, h, d, r, x, y, z, ry = 0, rx = 0) => u.kutu(w, h, d, r, x, y, z, ry, rx), sil = (r1, r2, h, r, x, y, z, n = 12, rx = 0, rz = 0) => u.koy(new THREE.CylinderGeometry(r1, r2, h, n), r, x, y, z, rx, 0, rz), top = (r, k, x, y, z, a = 9, b = 7) => u.koy(new THREE.SphereGeometry(r, a, b), k, x, y, z), hal = (r, k, m, x, y, z, rx = 0, ry = 0, a = 14) => u.koy(new THREE.TorusGeometry(r, k, 5, a), m, x, y, z, rx, ry);
   const rnd = ((t) => () => ((t = (t * 16807) % 2147483647) / 2147483647))(4711);
@@ -103,15 +103,15 @@ export function donatKur(tekne) {
   // roda edilmiş halatlar
   for (const [x, z] of [[-0.62, -7.35], [0.6, -7.42]]) for (let i = 0; i < 6; i++) hal(0.075 + (i % 3) * 0.028, 0.013, i % 2 ? '#d9c79a' : '#cdb988', x, 0.215 + (i / 3 | 0) * 0.024, z, Math.PI / 2, i, 18);
   // telli flama: direkten başa
-  const F0 = [0, 3.45, -5.45], F1 = [0, 1.42, -8.62], ip = (t) => [0, F0[1] + (F1[1] - F0[1]) * t - Math.sin(t * Math.PI) * 0.16, F0[2] + (F1[2] - F0[2]) * t], renk = ['#e30a17', '#f7f3e6', '#1f6fa8', '#f2c230', '#2f8f5b'];
+  const F0 = [0, 3.45 + YUKSEK, -5.45], F1 = [0, 1.42, -8.62], ip = (t) => [0, F0[1] + (F1[1] - F0[1]) * t - Math.sin(t * Math.PI) * 0.16, F0[2] + (F1[2] - F0[2]) * t], renk = ['#e30a17', '#f7f3e6', '#1f6fa8', '#f2c230', '#2f8f5b'];
   for (let i = 0; i < 10; i++) u.boru(ip(i / 10), ip((i + 1) / 10), 3, 0.005, '#e8e0c8');
-  const ag = new THREE.Mesh(u.bitir(), boya); ag.castShadow = ag.receiveShadow = true; g.add(ag);
+  const ag = new THREE.Mesh(u.bitir(), boya); kamaraKaldir(ag.geometry.attributes.position, (x, y, z) => Math.abs(x) < 0.03 && z < -5.44); ag.castShadow = ag.receiveShadow = true; g.add(ag);
   // ---- sallananlar
   const sark = (x, y, z, kur, agir) => { const s = new THREE.Group(), w = usta(); s.position.set(x, y, z); kur(w); const m = new THREE.Mesh(w.bitir(), boya); m.castShadow = true; s.add(m); s.userData.agir = agir; g.add(s); return s; };
   const nazar = (w, y, r) => { w.koy(new THREE.CylinderGeometry(r, r, 0.012, 16), '#1746b8', 0, y, 0, Math.PI / 2); for (const [k, c, o] of [[0.64, '#f7f7f2', 0.0135], [0.42, '#4fb4e6', 0.015], [0.21, '#0b0d12', 0.0165]]) w.koy(new THREE.CylinderGeometry(r * k, r * k, o, 14), c, 0, y, 0, Math.PI / 2); };
-  const boncuk = sark(0.32, 2.37, -3.42, (w) => { w.boru([0, 0, 0], [0, -0.09, 0], 4, 0.003, '#d9c79a'); nazar(w, -0.13, 0.036); nazar(w, -0.2, 0.027); nazar(w, -0.255, 0.02); w.koy(new THREE.ConeGeometry(0.014, 0.07, 7), '#d42a3a', 0, -0.31, 0); }, 1);
-  const biber = sark(-1.16, 2.37, -2.95, (w) => { w.boru([0, 0, 0], [0, -0.36, 0], 4, 0.004, '#d9c79a'); for (let i = 0; i < 22; i++) { const a = i * 2.4; w.koy(new THREE.ConeGeometry(0.0135, 0.085, 6), ['#b3201c', '#d13a24', '#8f1a18'][i % 3], Math.cos(a) * 0.03, -0.1 - i * 0.012, Math.sin(a) * 0.03, Math.PI + Math.sin(a) * 0.55, 0, Math.cos(a) * -0.55); } }, 0.8);
-  const fenerS = sark(1.16, 2.37, -2.95, (w) => { w.boru([0, 0, 0], [0, -0.05, 0], 4, 0.004, '#444'); w.koy(new THREE.CylinderGeometry(0.03, 0.062, 0.04, 12), '#a8782c', 0, -0.07, 0); w.koy(new THREE.CylinderGeometry(0.065, 0.075, 0.045, 12), '#a8782c', 0, -0.255, 0); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; w.koy(new THREE.CylinderGeometry(0.004, 0.004, 0.15, 4), '#8a5f20', Math.cos(a) * 0.062, -0.16, Math.sin(a) * 0.062); } }, 1.2);
+  const boncuk = sark(0.32, 2.37 + YUKSEK, -3.42, (w) => { w.boru([0, 0, 0], [0, -0.09, 0], 4, 0.003, '#d9c79a'); nazar(w, -0.13, 0.036); nazar(w, -0.2, 0.027); nazar(w, -0.255, 0.02); w.koy(new THREE.ConeGeometry(0.014, 0.07, 7), '#d42a3a', 0, -0.31, 0); }, 1);
+  const biber = sark(-1.16, 2.37 + YUKSEK, -2.95, (w) => { w.boru([0, 0, 0], [0, -0.36, 0], 4, 0.004, '#d9c79a'); for (let i = 0; i < 22; i++) { const a = i * 2.4; w.koy(new THREE.ConeGeometry(0.0135, 0.085, 6), ['#b3201c', '#d13a24', '#8f1a18'][i % 3], Math.cos(a) * 0.03, -0.1 - i * 0.012, Math.sin(a) * 0.03, Math.PI + Math.sin(a) * 0.55, 0, Math.cos(a) * -0.55); } }, 0.8);
+  const fenerS = sark(1.16, 2.37 + YUKSEK, -2.95, (w) => { w.boru([0, 0, 0], [0, -0.05, 0], 4, 0.004, '#444'); w.koy(new THREE.CylinderGeometry(0.03, 0.062, 0.04, 12), '#a8782c', 0, -0.07, 0); w.koy(new THREE.CylinderGeometry(0.065, 0.075, 0.045, 12), '#a8782c', 0, -0.255, 0); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; w.koy(new THREE.CylinderGeometry(0.004, 0.004, 0.15, 4), '#8a5f20', Math.cos(a) * 0.062, -0.16, Math.sin(a) * 0.062); } }, 1.2);
   const alev = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.052, 0.13, 12), new THREE.MeshBasicMaterial({ color: 0xffd38a, transparent: true, opacity: 0.35 })); alev.position.y = -0.16; fenerS.add(alev);
   // flamalar rüzgârda kıpırdar
   const N = 14, fg = new THREE.BufferGeometry(), fp = new Float32Array(N * 9), fr = new Float32Array(N * 9), C = new THREE.Color(), fl = [];
@@ -122,7 +122,7 @@ export function donatKur(tekne) {
   const flamaCiz = (t, r) => { fl.forEach(([a, b], i) => { const s = Math.sin(t * (3.4 + r * 4) + i * 1.7) * (0.05 + r * 0.09) + r * 0.09; fp.set([...a, ...b, s, (a[1] + b[1]) / 2 - 0.2 + Math.abs(s) * 0.35, (a[2] + b[2]) / 2 + 0.03 + s * 0.4], i * 9); }); fg.attributes.position.needsUpdate = true; };
   flamaCiz(0, 0.3); fg.computeVertexNormals(); fg.computeBoundingSphere();
   // gece ampulleri: çatı saçağında ve telde
-  const amp = [], ip2 = []; for (let i = 0; i <= 8; i++) amp.push([-1.3 + i * 0.325, 2.33 - Math.sin((i % 4) / 4 * Math.PI) * 0.035, -2.83]); for (let i = 1; i < 9; i++) { const q = ip(i / 9); amp.push([q[0], q[1] + 0.03, q[2]]); }
+  const amp = [], ip2 = []; for (let i = 0; i <= 8; i++) amp.push([-1.3 + i * 0.325, 2.33 + YUKSEK - Math.sin((i % 4) / 4 * Math.PI) * 0.035, -2.83]); for (let i = 1; i < 9; i++) { const q = ip(i / 9); amp.push([q[0], q[1] + 0.03, q[2]]); }
   const ampul = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 7, 5), new THREE.MeshBasicMaterial({ color: 0xfff2d8 }), amp.length), M = new THREE.Matrix4(); amp.forEach((q, i) => ampul.setMatrixAt(i, M.makeTranslation(...q))); ampul.frustumCulled = false; g.add(ampul);
   ESYA.push([AG[0], AG[1], 0.24], [PN[0], PN[1], 0.18], [-0.93, -2.93, 0.1]);
   let onceki = -1;

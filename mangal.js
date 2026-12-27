@@ -5,7 +5,7 @@ import { kupeste } from './tekne.js';
 import { TURLER } from './turler.js';
 import { balikModeli } from './balik.js';
 import { balikCiz } from './balikcizim.js';
-import { boyCm, tamAd } from './para.js';
+import { boyCm, tamAd, kucuk } from './para.js';
 import { cizim } from './simge.js';
 import { yayinKis, cizz } from './ses.js';
 
@@ -24,7 +24,7 @@ stil.textContent = `#mangalPen{position:fixed;left:50%;bottom:max(14px,env(safe-
 @media (max-height:520px){#mangalPen{padding:9px} #mangalPen .l{grid-template-columns:repeat(6,1fr)} #mangalPen .bas{margin-bottom:6px;font-size:16px} #mangalPen .yak{margin-top:7px;min-height:40px}}`;
 document.head.append(stil);
 
-export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay }) {
+export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay, doyur }) {
   // ---------- eşya: borunun üstünde yarım fıçı, közler, ızgara teli ----------
   const g = new THREE.Group(), KY = kupeste(YER.z); g.position.set(YER.x, KY, YER.z); tekne.add(g);
   const u = usta(), demir = '#3b4146', parlak = '#a9afb4', U = 0.2;
@@ -62,15 +62,15 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
   }
   const yolla = (ne) => { an = Math.max(simdi(), an + 1); gonder({ ...haber(), i: ne }); };
   const haber = () => ({ ne: 'sefer', t: 'mangal', l: l.map((f) => [f.t, f.kg]), g: l.length ? Math.round((simdi() - b) / 100) / 10 : 0, h: c ? Math.round((simdi() - c) / 100) / 10 : -1, an });
-  function ye(kim) { const p = puan(), kg = l.reduce((t, f) => t + f.kg, 0), ad = l.length === 1 ? tamAd({ ...l[0], c: 0 }) : `${l.length} balık`; l = []; b = c = 0; sokum(); if (p) { tok = Math.max(tok, (p === 2 ? 5 : 3) + Math.min(3, Math.floor(kg / 0.3))); S.para?.(); } bildir(p === 2 ? `${kim}${ad} tam kıvamında. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : p ? `${kim}${ad} yenir. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : `${kim}${ad} kömür oldu, martılara gitti.`, 5); olay(p ? 'yendi' : 'yandi', !kim); }
+  function ye(kim) { const p = puan(), kg = l.reduce((t, f) => t + f.kg, 0), ad = l.length === 1 ? tamAd({ ...l[0], c: 0 }) : `${l.length} balık`; l = []; b = c = 0; sokum(); if (p) { tok = Math.max(tok, (p === 2 ? 5 : 3) + Math.min(3, Math.floor(kg / 0.3))); S.para?.(); doyur?.(kg, p === 2); } bildir(p === 2 ? `${kim}${ad} tam kıvamında. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : p ? `${kim}${ad} yenir. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : `${kim}${ad} kömür oldu, martılara gitti.`, 5); olay(p ? 'yendi' : 'yandi', !kim); }
 
   // ---------- pencere: ızgaraya ne konacak ----------
   const pen = Object.assign(document.createElement('div'), { id: 'mangalPen', hidden: true }); document.body.append(pen); let secili = [];
   const kapat = () => { pen.hidden = true; };
   function ciz(odak) {
-    const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; }, hepsi = liste().filter(sigar).slice(0, 12), dolu = secili.reduce((t, f) => t + yer(f), 0);
+    const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; }, hepsi = liste().filter(sigar).sort((a, b) => kucuk(b) - kucuk(a) || a.kg - b.kg).slice(0, 12), dolu = secili.reduce((t, f) => t + yer(f), 0);
     const kap = el('button', { innerHTML: cizim('carpi') ?? '×', title: 'Kapat', onclick: kapat }); kap.dataset.k = 'tamam'; const yak = el('button', { className: 'yak', textContent: secili.length ? `Pişir (${secili.length})` : 'Balık seç', disabled: !secili.length, onclick: koy });
-    const ic = el('div', { className: 'l' }, ...hepsi.map((f) => { const on = secili.includes(f), c2 = el('canvas', { width: 160, height: 72 }); balikCiz(c2.getContext('2d'), TURLER[f.t], 85, 35, 118, {}); const d = el('button', { className: on ? 'on' : '', disabled: !on && secili.length > 0 && dolu + yer(f) > RAF, onclick: () => { S.secim(); secili = on ? secili.filter((x) => x !== f) : [...secili, f]; ciz(f.no); } }, c2, el('span', { textContent: tamAd(f) }), el('small', { textContent: `${Math.round(boyCm(f.t, f.kg))} cm` })); d.dataset.no = f.no; return d; }));
+    const ic = el('div', { className: 'l' }, ...hepsi.map((f) => { const on = secili.includes(f), c2 = el('canvas', { width: 160, height: 72 }); balikCiz(c2.getContext('2d'), TURLER[f.t], 85, 35, 118, {}); const d = el('button', { className: on ? 'on' : '', disabled: !on && secili.length > 0 && dolu + yer(f) > RAF, onclick: () => { S.secim(); secili = on ? secili.filter((x) => x !== f) : [...secili, f]; ciz(f.no); } }, c2, el('span', { textContent: tamAd(f) }), el('small', { textContent: `${Math.round(boyCm(f.t, f.kg))} cm${kucuk(f) ? ' · hal almaz' : ''}` })); d.dataset.no = f.no; return d; }));
     pen.replaceChildren(el('div', { className: 'bas' }, el('b', { innerHTML: 'Mangal<small>Vakti gelince çevir, yanmadan al</small>' }), kap), hepsi.length ? ic : el('p', { textContent: liste().length ? 'Kasandaki balıklar ızgaraya sığmaz.' : 'Kasanda balık yok. Önce tut, sonra ye.' }), yak);
     pen.odak = pen.querySelector(`[data-no="${odak}"]`) ?? pen.querySelector('.l button') ?? kap; if (odak) pen.odak.focus({ preventScroll: true });
   }

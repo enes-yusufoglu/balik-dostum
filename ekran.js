@@ -29,7 +29,7 @@ body[data-hal=dumen]:not(.dokun){--c:clamp(120px,25vh,240px)}
 body:is([data-hal=dumen],[data-hal=yem],[data-hal=nisan],[data-hal=vurdu],[data-hal=cekim],[data-hal=kaldir],[data-hal=guverte],[data-hal=tuttun]) :is(#kovaHap,#ayrintiIp){display:none}
 body:is([data-hal=cekim],[data-hal=kaldir],[data-hal=guverte],[data-hal=tuttun]) #havaSerit{display:none}
 body:not(.dokun)[data-hal=yem] #cihaz{display:none} body.kiyi :is(#cihaz,#kadranlar,#ayrintiIp){display:none!important} body.kiyi #kovaHap{bottom:12px} body:not(.kiyi) #kasa{display:none!important}
-body.perde :is(#cihaz,#kovaHap,#ayrintiIp,#kadranlar){visibility:hidden} body:has(:is(#yayinPen,#mangalPen,#yemPen):not([hidden])) :is(#cihaz,#kovaHap,#ayrintiIp){visibility:hidden}
+body.perde :is(#cihaz,#kovaHap,#ayrintiIp,#kadranlar){visibility:hidden} body:has(:is(#yayinPen,#mangalPen,#yemPen,#dolapPen):not([hidden])) :is(#cihaz,#kovaHap,#ayrintiIp){visibility:hidden}
 #takim,#durum{display:none!important} body.skorsuz #skor{display:none} body.yarissiz #yarisPul{display:none!important} #kasa>button:nth-child(3){display:none}
 /* sağ üst: yalnız simge */
 body:not(.dokun) #ust{gap:7px;font-size:0} body:not(.dokun) #ust>button{position:relative;width:38px;height:38px;min-height:0;padding:0;justify-content:center;font-size:0;gap:0;border-radius:9px;border-color:#ffffff24;background:var(--hap)} body:not(.dokun) #ust .cizim{width:20px;height:20px} body:not(.dokun) #ust .sim{font-size:19px;margin:0}

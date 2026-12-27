@@ -10,7 +10,7 @@ import { geceDolgu } from './kisi.js';
 import { yemKutusuKur } from './yemkutusu.js';
 import { donatKur } from './donat.js';
 import { filoKur } from './filo.js';
-import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
+import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
 import { kiyiKur, iskeleEngeli, karaYuksek } from './iskele.js';
@@ -206,6 +206,7 @@ function tekneYap() {
   kutu(0.03, 1, 0.03, celik, -1.3, 2.95, ARKA);
   kutu(0.02, 0.34, 0.52, kirmizi, -1.3, 3.26, ARKA + 0.27);
   for (const [dz, mat] of [[0, beyaz], [0.035, kirmizi]]) { const m = silindir(0.085 - dz, 0.085 - dz, 0.03 + dz / 3, mat, -1.3, 3.26, ARKA + 0.22 + dz * 1.4); m.rotation.z = Math.PI / 2; }
+  for (const m of tekne.children) if (m.position.y > 1.42 && m.position.z < -2.4) m.position.y += yukari(m.position.y);
   // dümen konsolu, pusula, telsiz, balık bulucu
   kutu(1.3, 0.8, 0.42, beyaz, 0, 0.6, DUMEN.z);
   kutu(1.36, 0.05, 0.48, koyu, 0, 1.02, DUMEN.z);
@@ -482,11 +483,12 @@ async function tekneModeli(tekne) {
     }
   };
   const guverte = dokulu(1024, damar(['#c9a47a', '#c29a6d', '#cfab82', '#bd9467', '#c7a075', '#d0ad86', '#c09769', '#caa57c'], 8, true), 1), cila = dokulu(512, damar(['#a9683a', '#a05f33'], 2, false), 2);
-  const koltuk = scene.getObjectByName('sandalye');
+  const koltuk = scene.getObjectByName('sandalye'), kalkan = new Set();
   scene.traverse((m) => {
     if (!m.isMesh) return;
     const a = m.material.name, k = m.material;
     m.receiveShadow = true; m.castShadow = a !== 'cam' && a !== 'ekran';
+    { const p = m.geometry.attributes.position; if (m !== koltuk && !kalkan.has(p)) { kalkan.add(p); kamaraKaldir(p); m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); } }
     if (a !== 'ahsap') { // masadaki kesme tahtası ve bıçak yem kutularının yerindeydi: köşeleri masanın altında tek noktaya toplanır, çizilmez
       const p = m.geometry.attributes.position; let say = 0;
       for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.8495 && p.getY(i) < 0.9 && Math.abs(p.getX(i)) < 0.33 && p.getZ(i) > 1.06 && p.getZ(i) < 1.34) { p.setXYZ(i, 0, 0.82, 1.2); say++; }
@@ -517,7 +519,7 @@ async function tekneModeli(tekne) {
   for (let i = 0; i < 10; i++) { const r2 = i % 2 ? 12.2 : 32, a = Math.PI + i * Math.PI / 5; b.lineTo(213 + Math.cos(a) * r2, 128 + Math.sin(a) * r2); } b.fill();
   const bd = new THREE.CanvasTexture(bt); bd.colorSpace = THREE.SRGBColorSpace;
   const bg = new THREE.PlaneGeometry(0.72, 0.48, 14, 4).translate(0.36, 0, 0), bayrak = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ map: bd, side: THREE.DoubleSide, roughness: 0.8 }));
-  bayrak.position.set(-1.05, 3.22, -2.95); bayrak.rotation.y = -Math.PI / 2; bayrak.castShadow = true; tekne.userData.bayrakRenk = bayrak.material.color;
+  bayrak.position.set(-1.05, 3.22 + YUKSEK, -2.95); bayrak.rotation.y = -Math.PI / 2; bayrak.castShadow = true; tekne.userData.bayrakRenk = bayrak.material.color;
   const ilk = Float32Array.from(bg.attributes.position.array);
   tekne.userData.bayrak = (t) => { const a = bg.attributes.position, g = 0.35 + ruzgar.g; for (let i = 0; i < a.count; i++) { const x = ilk[i * 3]; a.setXYZ(i, x * (0.97 - 0.05 * g), ilk[i * 3 + 1] - x * x * 0.12 / (0.4 + g), Math.sin(x * 9 - t * (5 + g * 5)) * 0.07 * x / 0.72); } a.needsUpdate = true; bg.computeVertexNormals(); };
   scene.add(bayrak);
@@ -556,7 +558,7 @@ export function dunyaKur(sahne, cizici, kamera) {
     Object.assign(isik.shadow.camera, { left: -10.5, right: 10.5, top: 7, bottom: -7, near: 70, far: 130 });
   }
   const gokIsik = new THREE.HemisphereLight(V.gokR, V.yerR, 1);
-  const fener = new THREE.PointLight(0xffd9a0, 0, 16, 1.6); fener.position.set(0, 2.25, -1.9); fener.visible = V.g > 0.3; // gece kamaranın arkasında güverte lambası
+  const fener = new THREE.PointLight(0xffd9a0, 0, 16, 1.6); fener.position.set(0, 2.25 + YUKSEK, -1.9); fener.visible = V.g > 0.3; // gece kamaranın arkasında güverte lambası
   sahne.add(isik, gokIsik);
 
   const su = new Water(suAgi(), {
@@ -776,7 +778,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   }
   tekne.add(fener);
   // seyir ışıkları: iskele kırmızı, sancak yeşil, direk tepesi beyaz (dünya koordinatı değil, tekneye bağlı)
-  const seyir = isikNoktalari([[-0.33, 3.5, -4.95, 0xff2a1c], [0.33, 3.5, -4.95, 0x1cff7a], [0, 3.9, -4.95, 0xfff4dc]], 0.9); tekne.add(seyir);
+  const seyir = isikNoktalari([[-0.33, 3.5 + YUKSEK, -4.95, 0xff2a1c], [0.33, 3.5 + YUKSEK, -4.95, 0x1cff7a], [0, 3.9 + YUKSEK, -4.95, 0xfff4dc]], 0.9); tekne.add(seyir);
   // saatin ışığını sahneye uygular: her değer sürekli akar, lambalar alacada yanar
   let lambaAcik = null, feneriHazirla = false;
   // lambalı ve lambasız gölgeleyiciler önceden, birkaç malzemelik parçalarla derlenir: akşam lambalar yanarken oyun takılmaz
