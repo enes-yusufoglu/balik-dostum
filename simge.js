@@ -3,6 +3,8 @@ const LISTE = ['igne', 'makara', 'kaldir', 'kepce', 'balik', 'kova', 'dumen', 'c
 export const simge = (ad) => { if (!LISTE.includes(ad) && YOL[ad]) return cizim(ad); const n = Math.max(0, LISTE.indexOf(ad)); return `<i class="sim" style="--x:${n % 8};--y:${n >> 3}"></i>`; };
 // ince çizgili düğme simgeleri
 const YOL = {
+  mikDolu: '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  mikSes: '<rect x="9" y="4" width="6" height="10" rx="3" fill="currentColor"/><path d="M7 12a5 5 0 0 0 10 0M12 17v3"/><path class="dalga" d="M4.5 6.5a7 7 0 0 0 0 8M19.5 6.5a7 7 0 0 1 0 8"/><path class="dalga d2" d="M1.8 4.5a11 11 0 0 0 0 12M22.2 4.5a11 11 0 0 1 0 12"/>',
   mik: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   tv: '<path d="M3 7h18v12H3zM8 3l4 4 4-4M7 22h10"/>',
   oynat: '<path d="M7 4.500v15l12-7.500z"/>',

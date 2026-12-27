@@ -20,7 +20,13 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   #ust .sesDugme .im{position:relative;display:flex}
   #ust .sesDugme.kapali{background:rgba(110,36,48,.88);color:#ffdfe0}
   .sesDugme.kapali .im::after{content:'';position:absolute;left:-1px;right:-1px;top:50%;height:2.5px;border-radius:2px;background:#ff5a5f;transform:rotate(-45deg)}
-  #ust .sesDugme.gidiyor{background:#1f8f57;color:#fff}
+  /* mikrofonun dört hâli: kapalı (kırmızı, çizgili) · bas konuşta bekliyor (soluk, BAS etiketi) · konuşuyor (yeşil, dalgalı) · sürekli açık (yeşil dolu simge, nokta) */
+  .sesDugme.gidiyor,#ust .sesDugme.gidiyor{background:#1f8f57;color:#fff}
+  .sesDugme.bekle .im .cizim{opacity:.6;transform:translateY(-4px) scale(.86)}
+  .sesDugme.bekle .im::after{content:'BAS';position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:1px 4px;border-radius:4px;background:#ffd166;color:#1c2530;font:800 8.5px/1.25 system-ui,sans-serif;letter-spacing:.3px}
+  .sesDugme.surekli .im{color:#7dedaa}
+  .sesDugme.surekli .im::after{content:'';position:absolute;right:-4px;top:-3px;width:7px;height:7px;border-radius:50%;background:#59d98e;box-shadow:0 0 0 2px #14202b}
+  .cizim .dalga{animation:mikDalga .9s ease-in-out infinite}.cizim .dalga.d2{animation-delay:.22s}@keyframes mikDalga{0%,100%{opacity:.25}50%{opacity:1}}
   .sesDugme.konusuyor{box-shadow:0 0 0 3px #59d98e}
   #oda .mikIzin{display:flex;align-items:center;gap:10px;background:rgba(255,209,102,.1);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.35}#oda .mikIzin span{flex:1}#oda .mikIzin button{flex:none;padding:8px 11px;font-size:13px}`;
   document.head.append(stil);
@@ -47,13 +53,16 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   izinSatiri.append(izinYazi, izinDugme);
 
   let mik = null;
+  const MIK_SIMGE = { kapali: 'mik', bekle: 'mik', gidiyor: 'mikSes', surekli: 'mikDolu' };
+  const MIK_AD = { kapali: 'Mikrofon kapalı, açmak için bas (M)', bekle: 'Bas konuş: basılı tutunca konuşursun (C)', gidiyor: 'Konuşuyorsun, teknedekiler duyuyor', surekli: 'Mikrofon sürekli açık, kapatmak için bas (M)' };
+  const mikHal = () => (!mik?.istek || mik.izin === 'denied' || mik.izin === 'yok' ? 'kapali' : !ayar.basKonus ? 'surekli' : mik.gidiyor ? 'gidiyor' : 'bekle');
   const yaz = () => {
     if (!mik) return;
     const engel = mik.istek && (mik.izin === 'denied' || mik.izin === 'yok'), acik = mik.istek && !engel;
-    mikDugme.className = 'sesDugme' + (acik ? '' : ' kapali') + (mik.gidiyor ? ' gidiyor' : '');
+    const hal = mikHal(); mikDugme.className = 'sesDugme ' + hal; mikDugme.dataset.hal = hal;
     document.body.classList.toggle('basKonus', !!ayar.basKonus && odada); document.body.classList.toggle('sesGidiyor', mik.gidiyor);
-    mikDugme.innerHTML = `<span class="im">${cizim('mik')}</span><span class="mikYazi"> ${engel ? 'İzin yok' : acik && mik.izin !== 'granted' ? 'Mikrofona izin ver' : acik ? (odada && !mik.acik ? 'Açılıyor' : mik.gidiyor ? 'Sesin gidiyor' : ayar.basKonus ? 'Bas konuş' : 'Mikrofon açık') : 'Mikrofon kapalı'}</span>`;
-    mikDugme.title = 'Mikrofonu aç ya da kapat (M)';
+    mikDugme.innerHTML = `<span class="im">${cizim(MIK_SIMGE[hal])}</span><span class="mikYazi"> ${engel ? 'İzin yok' : acik && mik.izin !== 'granted' ? 'Mikrofona izin ver' : acik ? (odada && !mik.acik ? 'Açılıyor' : mik.gidiyor ? 'Sesin gidiyor' : ayar.basKonus ? 'Bas konuş' : 'Mikrofon açık') : 'Mikrofon kapalı'}</span>`;
+    mikDugme.title = MIK_AD[hal]; mikDugme.setAttribute('aria-label', MIK_AD[hal]);
     const s = ayar.sesAcik !== 0;
     sesDugme.className = 'sesDugme' + (s ? '' : ' kapali');
     sesDugme.innerHTML = `<span class="im">${cizim('ses')}</span><span class="mikYazi"> ${s ? 'Ses açık' : 'Ses kapalı'}</span>`;
@@ -142,7 +151,7 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
 
   const veri = new Float32Array(512);
   return {
-    mikDegistir, sesDegistir, mik, basTut, yaz, duzeyler, izinSatiri,
+    mikDegistir, sesDegistir, mik, basTut, mikHal, mikSimge: () => MIK_SIMGE[mikHal()], mikAd: () => MIK_AD[mikHal()], yaz, duzeyler, izinSatiri,
     konusuyor: (id) => (id == null ? mik.seviye > 0 : !!uyeler.get(id)?.konusuyor),
     kisiSes(id, v) { const u = uyeler.get(id); if (u) u.ag.kat = v * 1.15; },
     // cihazdan cihaza açık yollardan gönderir, ulaştığı kişileri döndürür

@@ -139,8 +139,9 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
     durumlar.add(s); s.ciz(); return s;
   }
   function sesCiz() {
-    const m = konus.mik.acik, s = ayar.sesAcik !== 0;
-    mikB.className = 'sesDugme' + (m ? '' : ' kapali'); mikB.innerHTML = `<span class="im">${cizim('mik')}</span>`; mikB.title = m ? 'Mikrofonun açık' : 'Mikrofonun kapalı'; mikB.setAttribute('aria-label', mikB.title);
+    const s = ayar.sesAcik !== 0;
+    const h = konus.mikHal(); // yalnız hâl değişince çizilir, yoksa dalga hep baştan başlar
+    if (mikB.dataset.hal !== h) { mikB.dataset.hal = h; mikB.className = 'sesDugme ' + h; mikB.innerHTML = `<span class="im">${cizim(konus.mikSimge())}</span>`; mikB.title = konus.mikAd(); mikB.setAttribute('aria-label', mikB.title); }
     sesB.className = 'sesDugme' + (s ? '' : ' kapali'); sesB.innerHTML = `<span class="im">${cizim('ses')}</span>`; sesB.title = s ? 'Ses açık' : 'Ses kapalı'; sesB.setAttribute('aria-label', sesB.title);
   }
   const satirlar = new Map();
