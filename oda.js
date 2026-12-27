@@ -59,7 +59,7 @@ const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce
 
 // kepçe sapını tutan sol el (kendi ekranımda gövdem olmadığı için hesaplanır)
 export const kepceSap = (x, z, yaw, h) => h.set(x - Math.cos(yaw) * 0.4 - Math.sin(yaw) * 0.25, 1.1, z + Math.sin(yaw) * 0.4 - Math.cos(yaw) * 0.25);
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi, internet, bekleyenBalik = () => 0 }) {
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi, internet, bekleyenBalik = () => 0, mesgul = () => false }) {
   let oturum = rastgele(), koptuAn = 0; // her sayfa açılışında ve uzun kopukluktan sonra ayrı
   let ben = null;            // teknedeysem kaydım
   let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
@@ -139,7 +139,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function canliYaz() {
     const l = hepsi(), var_ = hazir();
     const govde = el('div', {}, el('b', { textContent: 'Osman Kaptan’ın teknesi' }),
-      el('span', {}, el('i', { className: 'nokta' + (var_ ? '' : ' yok') }), var_ ? `${l.length} / ${YERLER.length} kişi` : koptu ? 'Bağlantı yok, yeniden deneniyor…' : 'Bağlanılıyor…'),
+      el('span', {}, el('i', { className: 'nokta' + (var_ ? '' : ' yok') }), var_ ? `${l.length} / ${YERLER.length} kişi` : navigator.onLine === false ? 'İnternet yok, tek başına açılır' : koptu ? 'Bağlantı yok, yeniden deneniyor…' : 'Bağlanılıyor…'),
       el('small', { textContent: l.length ? l.map((k) => k.ad).join(', ') : var_ ? 'Şu an kimse yok, ilk sen bin.' : '' }));
     canli.innerHTML = simge('dumen'); canli.append(govde);
     ekle.textContent = uyari; ekle.hidden = !uyari;
@@ -339,15 +339,18 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
 
   // ---------- binmek, inmek ----------
   let binT = 0, binBas = 0, tekneT = 0, olanT = 0; // teknenin yeri ve olanlar bu binişte geldi mi
+  for (const a of ['online', 'offline']) addEventListener(a, () => { if (!perde.hidden && !ben) canliYaz(); });
   function bin({ sessiz, konumKoru } = {}) {
     if (ben) return;
     const cevrimdisi = navigator.onLine === false;
     clearTimeout(binT);
-    if (!hazir()) {
+    // internet yokken beklenmez: oyun tek başına açılır, bağlantı gelince (balıkla uğraşmıyorken) kendiliğinden tekneye binilir
+    if (cevrimdisi && !perde.hidden && girisi.gecer()) { sessiz = konumKoru = tek = true; perde.hidden = true; }
+    if (!hazir() || (sessiz && perde.hidden && mesgul())) {
       const ilk = !bekleyen; if (ilk) { binBas = Date.now(); uyari = ''; }
       bekleyen = true;
       // kutular yalnız ilk seferde yeniden çizilir: yoksa düğmeler basılamadan değişir
-      if (Date.now() - binBas > (cevrimdisi ? 900 : 12000) && !uyari) { uyari = cevrimdisi ? 'İnternet yok. Tek başına oynayabilirsin: tuttukların cihazda saklanır, internet gelince eşitlenir.' : 'Tekneye bağlanılamadı, denemeye devam ediyorum. Bu ağ engelliyor olabilir: telefonunun internetiyle dene ya da tek başına oyna.'; if (perde.hidden) bildir('Tekneye bağlanılamadı, denemeye devam ediyorum.', 5); else giris(); }
+      if (Date.now() - binBas > (cevrimdisi ? 900 : 12000) && !uyari) { uyari = cevrimdisi ? 'İnternet yok. Tek başına oynayabilirsin: tuttukların cihazda saklanır, internet gelince eşitlenir.' : 'Tekneye bağlanılamadı, denemeye devam ediyorum. Bu ağ engelliyor olabilir: telefonunun internetiyle dene ya da tek başına oyna.'; if (perde.hidden) bildir(cevrimdisi ? 'İnternet yok: tek başına açıldı. Tuttukların saklanır, bağlantı gelince kendiliğinden tekneye binersin.' : 'Tekneye bağlanılamadı, denemeye devam ediyorum.', 6); else giris(); }
       if (ilk && !perde.hidden) giris();
       binT = setTimeout(() => { if (bekleyen) bin({ sessiz, konumKoru }); }, 300); return;
     }

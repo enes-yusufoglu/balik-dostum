@@ -2601,7 +2601,7 @@ const guncel = guncelleKur({ mesgul: () => balikta() || olcuyor || o.hal === 'uc
 // ---------- çok oyunculu oda ----------
 let saat = null;
 const oda = odaKur({
-  sozSoyle: (id) => sozSoyle(id), bindi: (sessiz) => acilis?.biniyor(sessiz), internet: (v) => baglanti.haber(v), bekleyenBalik: () => bulut.sirada,
+  sozSoyle: (id) => sozSoyle(id), bindi: (sessiz) => acilis?.biniyor(sessiz), internet: (v) => baglanti.haber(v), bekleyenBalik: () => bulut.sirada, mesgul: () => balikta() || o.hal === 'ucus',
   saat: () => saat,
   sesDegisti: () => ayarPen?.ciz(), ayarlarAc: () => ayarlarAc(true), yeniSurum: () => guncel.haber(),
   sahne, bildir, tekne: dunya.tekne,
