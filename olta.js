@@ -3,7 +3,7 @@ import { hatKur, kupeste } from './hat.js';
 import { BAS, KIC, genislik } from './tekne.js';
 import { ipRengi } from './turler.js';
 import * as THREE from 'three';
-import { birlestir } from './birlestir.js';
+import { birlestir, tekAg } from './birlestir.js';
 import { karabinaYap, takimYap } from './takimuc.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
@@ -13,6 +13,7 @@ const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const DILIM = 40, KENAR = 10, NOKTA = 60, ARA = 28, ALTN = 8, HALKA = 9;
 
+const COS = Array.from({ length: KENAR + 1 }, (_, j) => Math.cos(j / KENAR * Math.PI * 2)), SIN = Array.from({ length: KENAR + 1 }, (_, j) => Math.sin(j / KENAR * Math.PI * 2));
 const mat = (color, roughness = 0.4, metalness = 0.4) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
 const sil = (r1, r2, boy, m, dilim = 24) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, boy, dilim), m);
 const halka = (r, k, m) => new THREE.Mesh(new THREE.TorusGeometry(r, k, 8, 28), m);
@@ -86,8 +87,14 @@ function makineYap() {
   const topuz = ekle(new THREE.Mesh(new THREE.SphereGeometry(0.018, 24, 16), altin), -0.048, 0.06, 0, 0, 0, 0, kol);
   topuz.scale.set(0.82, 1, 1);
   ekle(halka(0.0176, 0.0013, siyah), -0.048, 0.06, 0, 0, Math.PI / 2, 0, kol);
-  for (const x of [g, rotor, tel, kafa, kol]) birlestir(x, { ayri: true });
+  birlestir(kafa, { ayri: true });
   const sarili = kafa.children.find((x) => x.material === ip);
+  // her kıpırdayan bölüm tek çizim: renkler köşelerde durur, makine değişince yenilenir
+  const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.8 }), taze = [];
+  for (const [x, haric] of [[g, [rotor, kafa, kol]], [rotor, [tel]], [tel, []], [kafa, [sarili]], [kol, []]]) {
+    const t = tekAg(x, metal, haric); for (const n of t.liste) { n.removeFromParent(); n.geometry.dispose(); }
+    x.add(t.m); taze.push(t.tazele);
+  }
   const izM = new THREE.MeshBasicMaterial({ color: 0xdfe6ea, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), iz = new THREE.Mesh(new THREE.RingGeometry(0.0385, 0.0445, 40), izM);
   iz.position.z = 0.066; iz.visible = false; g.add(iz);
   const dolu = (d, hiz) => { const k = 0.8 + 0.2 * d; sarili?.scale.set(k, k, 1); izM.opacity = Math.min(0.34, Math.max(0, hiz - 9) * 0.012); iz.visible = izM.opacity > 0.01; };
@@ -95,7 +102,7 @@ function makineYap() {
   const giy = (m) => {
     if (once === m) return; once = m;
     govde.color.setHex(m.govde ?? 0x2a2d33); altin.color.setHex(m.sus ?? 0xd9a93a); govde.roughness = m.puruz ?? 0.28; altin.roughness = m.puruz ? 0.6 : 0.2;
-    const y = yazi(m.yazi ?? 'ARES X', m.yaziRenk ?? '#e8c068'); isim.map.dispose(); isim.map = y.map; isim.needsUpdate = true; y.dispose();
+    const y = yazi(m.yazi ?? 'ARES X', m.yaziRenk ?? '#e8c068'); isim.map.dispose(); isim.map = y.map; isim.needsUpdate = true; y.dispose(); metal.roughness = m.puruz ?? 0.28; for (const f of taze) f();
   };
   return { g, kol, rotor, kafa, tel, ip, giy, dolu };
 }
@@ -117,7 +124,7 @@ export function oltaKur(sahne) {
 
   const kamisGeo = new THREE.BufferGeometry();
   const nk = (DILIM + 1) * (KENAR + 1);
-  kamisGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nk * 3), 3));
+  kamisGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nk * 3), 3)); kamisGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nk * 3), 3));
   const renk = new Float32Array(nk * 3);
   kamisGeo.setAttribute('color', new THREE.BufferAttribute(renk, 3));
   const idx = [];
@@ -145,9 +152,11 @@ export function oltaKur(sahne) {
     kafes.add(new THREE.Mesh(hCember, cerceve), new THREE.Mesh(hIc, seramik));
     const ayaklar = [-1, 1].flatMap((yon) => [-1, 1].map((x) => { const a = new THREE.Mesh(hAyak, cerceve); a.userData = { yon, x }; g.add(a); return a; }));
     const sar1 = new THREE.Mesh(hSar, sargi), sar2 = new THREE.Mesh(hSar, sargi), sus = new THREE.Mesh(hSar, susleme);
-    g.add(kafes, sar1, sar2, sus);
-    return { s: 1, r: 0.01, g, kafes, ayaklar, sar1, sar2, sus };
+    const kur = new THREE.Group(); kur.add(...g.children, kafes, sar1, sar2, sus); // parçalar ekranda değil: ölçü verilince tek ağa dönüşür
+    return { s: 1, r: 0.01, g, kur, tek: null, kafes, ayaklar, sar1, sar2, sus };
   });
+  const halkaMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.6 }), tutMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.35 });
+  const sapKur = new THREE.Group(), sapG = new THREE.Group(); let tutamak = null;
   let kurulan = null, dipR = 0.006, ucR = 0.001, adet = 0;
   const cap = (s) => ucR + (dipR - ucR) * (1 - s) ** 0.85; // çubuğun yarıçapı
   const ilkS = () => Math.min(0.42, 0.72 / boy); // ilk halka makineden ~45 cm ileride
@@ -178,7 +187,12 @@ export function oltaKur(sahne) {
       h.sar1.position.set(0, 0, son ? -su / 2 : -uzun); h.sar1.scale.set(sr, sr, su);
       h.sar2.visible = !son && h.r > 0.0055; h.sar2.position.set(0, 0, uzun); h.sar2.scale.set(sr, sr, su);
       h.sus.position.set(0, 0, h.sar1.position.z - su / 2 - 0.0015); h.sus.scale.set(sr * 1.03, sr * 1.03, 0.0025);
+      if (h.tek) { h.tek.removeFromParent(); h.tek.geometry.dispose(); }
+      h.g.add(h.tek = tekAg(h.kur, halkaMat).m);
     });
+    if (tutamak) { tutamak.removeFromParent(); tutamak.geometry.dispose(); }
+    for (const x of sap) { x.m.position.set(0, x.s * 1.7, 0); sapKur.add(x.m); }
+    tutamak = tekAg(sapKur, tutMat).m; tutamak.castShadow = true; sapG.add(tutamak);
     yazilar.material.map?.dispose(); yazilar.material.dispose();
     yazilar.material = yazi(K.yazi ?? '', K.yaziRenk ?? '#ffffff', 384);
   }
@@ -186,7 +200,7 @@ export function oltaKur(sahne) {
   const makine = makineYap();
 
   const takimUcu = takimYap(), karabina = karabinaYap();
-  sahne.add(kamis, yazilar, makine.g, takimUcu, karabina, ...sap.map((p) => p.m), ...halkalar.map((h) => h.g));
+  sahne.add(kamis, yazilar, makine.g, takimUcu, karabina, sapG, ...halkalar.map((h) => h.g));
 
   const hatMat = (kalin) => new LineMaterial({ color: 0x3fd257, linewidth: kalin, transparent: true, opacity: 0.8 });
   const hatYap = (n, m) => {
@@ -275,25 +289,25 @@ export function oltaKur(sahne) {
     const d = sonD, t = sonT;
     if (!d) return;
     if (kurulan !== d.kamisSecimi) kamisKur(d.kamisSecimi);
-    const p = kamisGeo.attributes.position;
+    const p = kamisGeo.attributes.position, nr = kamisGeo.attributes.normal;
     for (let i = 0; i <= DILIM; i++) {
       const s = i / DILIM;
       egri(s, nokta); egri(s + 0.01, teget).sub(nokta).normalize();
       n1.crossVectors(teget, yukari).normalize(); n2.crossVectors(teget, n1);
       const r = cap(s);
       for (let j = 0; j <= KENAR; j++) {
-        const a = (j / KENAR) * Math.PI * 2, c = Math.cos(a) * r, sn = Math.sin(a) * r;
-        p.setXYZ(i * (KENAR + 1) + j, nokta.x + n1.x * c + n2.x * sn, nokta.y + n1.y * c + n2.y * sn, nokta.z + n1.z * c + n2.z * sn);
+        const c = COS[j], sn = SIN[j], nx = n1.x * c + n2.x * sn, ny = n1.y * c + n2.y * sn, nz = n1.z * c + n2.z * sn, q = i * (KENAR + 1) + j;
+        p.setXYZ(q, nokta.x + nx * r, nokta.y + ny * r, nokta.z + nz * r); nr.setXYZ(q, nx, ny, nz);
       }
     }
     p.needsUpdate = true;
-    kamisGeo.computeVertexNormals();
+    nr.needsUpdate = true;
     for (const h of halkalar) {
       if (!h.acik) continue;
       egri(h.s, h.g.position);
       yonelt(h.g.quaternion, egri(h.s + 0.01, teget).sub(h.g.position));
     }
-    for (const x of sap) { x.m.castShadow = true; egri(x.s * 1.7 / boy, x.m.position); dikYonelt(x.m.quaternion, yon); }
+    egri(0, sapG.position); dikYonelt(sapG.quaternion, egri(0.4 / boy, gecici).sub(sapG.position));
     egri(0.47 / boy, yazilar.position);
     yazilar.position.y += cap(0.47 / boy) + 0.0015;
     ex.copy(yon); ey.crossVectors(yukari, ex).normalize(); ez.crossVectors(ex, ey); // düzlem yukarı bakar, yazı kamış boyunca

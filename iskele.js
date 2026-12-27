@@ -1,5 +1,6 @@
 // Ege balıkçı iskelesi: rıhtım, hal tezgâhı, buz makinesi, kapalı dükkânlar, kayıklar.
 // İskelenin ekseni, bağlı duran teknenin eksenidir: tekne bağlıyken güverte ve rıhtım tek yürüme alanı olur.
+import { duzBirles } from './birlestir.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { dunyaya, yerele } from './yon.js';
@@ -192,9 +193,11 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     const agaclar = []; for (const g of [yakin, uzak]) g?.traverse((m) => { if (m.isMesh && m.material.name === 'yaprak') agaclar.push(m); }); agaclar.forEach((m) => yaprakla(m, grafik.d.sadeMalzeme ? 2000 : 3000));
     // mağaza açık: kepengi yukarı sarılı dursun 
     yakin.traverse((m) => { if (m.material?.name !== 'kepenk') return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 2.94 - (2.94 - p.getY(i)) * 0.1); p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
-    kok.add(uzak); ayrinti.add(yakin); ipler.add(gecit); sadelestir(kok); vakit(gece);
+    kok.add(uzak); ayrinti.add(yakin); ipler.add(gecit); sadelestir(kok); birles(); vakit(gece);
   }).catch((e) => console.warn('iskele yüklenemedi', e));
 
+  const DOKULU = ['tahta', 'kazik', 'tas', 'beton', 'asfalt', 'siva', 'sivab', 'lamba', 'buzz'];
+  function birles() { for (const g of [yakin, uzak]) duzBirles(g, grafik.d.sadeMalzeme, DOKULU); }
   const koy = (m, x, y, z, rx = 0) => { m.position.set(x, y, z); if (rx) m.rotation.x = rx; ayrinti.add(m); return m; };
   koy(tabela('BALIK HALİ', 5.2, 0.62, '#12385a', '#fff7e2'), 4, DY + 3.32, 20.42);
   const pati = patiKur(DY); ayrinti.add(pati.kok);
@@ -249,7 +252,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   }
   return {
     tepe,
-    kok, kaydir, vakit, isik,
+    kok, kaydir, vakit, isik, birles,
     get uzaklik() { return uzaklik; }, get poz() { return poz; },
     mera(id) { mera = id; poz = iskelePozu(id); },
     bagla(v) { bagli = v; kara.acik = v; ipler.visible = v; },

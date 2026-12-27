@@ -20,6 +20,34 @@ export function boyali(n, matris) {
   return g;
 }
 
+// kok altındaki dokusuz parçaları tek ağa indirir; asıl malzemelerin rengi sonradan değişirse tazele() yeni rengi yazar
+export function tekAg(kok, malz, haric = [], secili = null) {
+  kok.updateMatrixWorld(true);
+  const ters = kok.matrixWorld.clone().invert(), liste = [];
+  const gez = (n) => { for (const c of n.children) { if (haric.includes(c) || !c.visible) continue; if (c.isMesh && !c.material.map && c.geometry.attributes.normal) liste.push(c); gez(c); } };
+  if (secili) liste.push(...secili); else gez(kok);
+  const parca = liste.map((n) => boyali(n, ters.clone().multiply(n.matrixWorld))), g = mergeGeometries(parca), m = new THREE.Mesh(g, malz);
+  const boy = parca.map((p) => p.attributes.position.count), renk = liste.map((n) => n.material);
+  for (const p of parca) p.dispose();
+  const kose = liste.map((n) => (n.material.vertexColors ? n.geometry.attributes.color : null));
+  const tazele = () => { const a = g.attributes.color; let i = 0; boy.forEach((b, k) => { const { r, g: y, b: v } = renk[k].color, e = kose[k]; for (let j = 0; j < b; j++, i++) a.setXYZ(i, r * (e ? e.getX(j) : 1), y * (e ? e.getY(j) : 1), v * (e ? e.getZ(j) : 1)); }); a.needsUpdate = true; };
+  return { m, liste, tazele };
+}
+
+// hafif seviyelerde kökün düz renkli çocukları tek ağda çizilir; seviye yükselince asılları geri gelir. haric: ayrı kalacak malzeme adları
+export function duzBirles(kok, sade, haric = []) {
+  if (!kok) return null;
+  let b = kok.userData.duzTek;
+  if (!b) {
+    if (!sade) return null;
+    const l = kok.children.filter((n) => { const m = n.userData.asil ?? n.material; return n.isMesh && !n.isInstancedMesh && !n.isSkinnedMesh && n.visible && n.geometry.attributes.normal && !haric.includes(m.name) && !m.transparent; });
+    if (l.length < 2) return null;
+    b = tekAg(kok, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), [], l); b.m.castShadow = l.some((n) => n.castShadow); b.m.receiveShadow = true; kok.add(b.m); kok.userData.duzTek = b;
+  }
+  b.m.visible = sade; for (const n of b.liste) n.visible = !sade;
+  return b;
+}
+
 // kok altındaki sabit parçaları birleştirir. ayri: yalnız doğrudan çocuklar, malzeme nesnesi korunur (rengi sonradan değişen parçalar için)
 export function birlestir(kok, { kaba = false, ayri = false, bolge = 0 } = {}) {
   kok.updateMatrixWorld(true);

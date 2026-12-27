@@ -1,7 +1,7 @@
 // Ege açık deniz dünyası: gökyüzü, deniz, adalar, kıyı köyü, balık çiftliği, tekne, martılar.
 import * as THREE from 'three';
 import { grafik } from './grafik.js';
-import { birlestir } from './birlestir.js';
+import { birlestir, duzBirles } from './birlestir.js';
 import { uzakAyrinti } from './lod.js';
 import { Water } from 'three/addons/objects/Water.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -611,7 +611,7 @@ export function dunyaKur(sahne, cizici, kamera) {
       sahne.remove(cevre);
       cevre.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); });
     }
-    cevre = cevreYap(id); birlestir(cevre, { bolge: 90 }); cevre.add(cevre.userData.yapilar.canli);
+    cevre = cevreYap(id); birlestir(cevre, { bolge: grafik.d.ada > 0.5 ? 90 : 240 }); cevre.add(cevre.userData.yapilar.canli);
     if (grafik.d.ada > 0.4) cevre.traverse((n) => { if (n.isMesh && n.material.isMeshLambertMaterial) yamacDokusu(n.material); });
     cevre.userData.engel.push(...iskeleEngeli(id)); kiyi.mera(id); filo.kur(id, MERALAR[id], cevre.userData.engel);
     sahne.add(cevre); if (cevre.userData.lamba) cevre.userData.lamba.visible = V.g > 0.3;
@@ -635,6 +635,8 @@ export function dunyaKur(sahne, cizici, kamera) {
       n.userData.asil = asil; n.material = asil.userData.sade;
     });
   }
+  // hafif seviyelerde teknenin düz renkli parçaları tek ağda çizilir; güverte, ahşap, cam ve ekran ayrı kalır
+  const tekneBirles = () => duzBirles(tekne.getObjectByName('tekne'), grafik.d.sadeMalzeme, ['cam', 'ekran', 'guverte', 'ahsap']);
   // gölge alanı dardır: karada yürüyenin çevresine taşınır
   const golgeM = { x: 0, z: 0 }, isikYon = new THREE.Vector3(0, 100, 0); sahne.add(isik.target);
   function golgeYer(x, z, zorla) {
@@ -692,7 +694,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   let golgeNo = 0;
   const model = tekneModeli(tekne).catch((h) => console.warn('tekne modeli yüklenemedi, eski tekne kullanılıyor', h)); // konsol ekranı modelden sonra: model eski parçaları söker
   let donat = null, alt = null;
-  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); try { alt = altKat(tekne); donat = donatKur(tekne); donat.vakit(lambaAcik ? 'gece' : 'gunduz'); if (grafik.d.sadeMalzeme) sadelestir(tekne); } catch (h) { console.warn('donanım kurulamadı', h); } });
+  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); try { alt = altKat(tekne); donat = donatKur(tekne); donat.vakit(lambaAcik ? 'gece' : 'gunduz'); if (grafik.d.sadeMalzeme) sadelestir(tekne); tekneBirles(); } catch (h) { console.warn('donanım kurulamadı', h); } });
   const yemKutusu = yemKutusuKur(tekne), malzeme = malzemeKur(tekne);
   const insanlar = murettebat(tekne, engeller, true);
   sahne.add(tekne);
@@ -859,7 +861,7 @@ export function dunyaKur(sahne, cizici, kamera) {
     isik.castShadow = d.golge > 0;
     if (d.golge && isik.shadow.mapSize.x !== d.golge) { isik.shadow.mapSize.setScalar(d.golge); isik.shadow.map?.dispose(); isik.shadow.map = null; }
     cizici.shadowMap.needsUpdate = true;
-    sadelestir(tekne); sadelestir(kiyi.kok); lambaAcik = null; vakitBoya(); isit(1500);
+    sadelestir(tekne); tekneBirles(); sadelestir(kiyi.kok); kiyi.birles(); lambaAcik = null; vakitBoya(); isit(1500);
     kiyi.tepe.traverse((n) => { // limanın toprağı ve tepeleri de ada dokusunu alır; düşük seviyede düz kalır
       if (!n.isMesh || n.isInstancedMesh || !n.material.isMeshLambertMaterial || !!n.material.userData.yamac === d.ada > 0.4) return;
       if (d.ada > 0.4) yamacDokusu(n.material); else { delete n.material.onBeforeCompile; delete n.material.customProgramCacheKey; }
@@ -874,6 +876,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   // kiralanan teknenin boyası ve bordadaki adı
   function tekneBoya({ renk, yazi }) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
+    tekne.getObjectByName('tekne')?.userData.duzTek?.tazele();
   }
   return { malzeme, altGoster: (k) => alt?.goster(k.x, k.z, k.kat), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }
