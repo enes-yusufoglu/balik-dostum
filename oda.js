@@ -29,9 +29,11 @@ const sayi = (v, enAz = -200, enCok = 200) => (Number.isFinite(v) ? Math.min(enC
 const dizi = (a) => [0, 1, 2].map((i) => sayi(a?.[i]));
 const metin = (s, n = 12) => String(s ?? '').slice(0, n);
 const rastgele = () => Math.random().toString(36).slice(2, 10);
+// satılan sayılmaz: yalnız elde duran balık. Eski sürüm bunu göndermez, o zaman bugün tuttuğu yazar
+const eldeki = (d) => { const a = d?.ea ?? (+d?.adet || 0), k = d?.ea == null ? +d?.kg || 0 : d.ek; return `<b>${a}</b>${k ? `<small>${k.toFixed(1).replace('.', ',')} kg</small>` : ''}`; };
 const temizDurum = (d) => ({
   x: sayi(d?.x, -30, 30), z: sayi(d?.z, -12, 45), yaw: sayi(d?.yaw, -1000, 1000),
-  uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2), mik: sayi(d?.mik, 0, 1),
+  uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), ea: d?.ea == null ? null : sayi(d.ea, 0, 999), ek: sayi(d?.ek, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2), mik: sayi(d?.mik, 0, 1),
   // eski sürümler bunları göndermez: o zaman kamış ve düz misina çizilir
   h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0, bo: d?.bo ? 1 : 0,
   kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx',
@@ -409,14 +411,14 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const benim = durumAl(), dum = dumenci();
     if (UZAK.includes(durumum) && benim.h !== durumHal) { if (benim.h && benim.h !== 6) { sohbet.durumDegis(''); bildir('Olta attın, durumun Müsait oldu.', 2.5); } else durumHal = benim.h; }
     // yalnız görünen bir şey değişince yeniden kurulur
-    const oz = JSON.stringify([!!koptu, dum?.id, hepsi().map((k) => { const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k); return [k.id, k.ad, k.dr, k.dz, !!k.yenile, !!k.gizli, !!(s && konus.ulasmiyor(s)), !!konus.konusuyor(s), d ? [d.elde, !!d.mik, +d.adet || 0, d.kg ? (+d.kg).toFixed(1) : 0] : 0]; })]);
+    const oz = JSON.stringify([!!koptu, dum?.id, hepsi().map((k) => { const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k); return [k.id, k.ad, k.dr, k.dz, !!k.yenile, !!k.gizli, !!(s && konus.ulasmiyor(s)), !!konus.konusuyor(s), d ? [d.elde, !!d.mik, eldeki(d)] : 0]; })]);
     if (oz === listeOz) return; listeOz = oz;
     liste.replaceChildren(el('div', { className: 'odBas', innerHTML: `${cizim('tekne')}<b>Osman Kaptan</b><span>${cizim('kisi')}${hepsi().length}</span>${koptu ? '<em>bağlanıyor…</em>' : ''}` }), ...hepsi().map((k) => {
       const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k);
       const not = k.yenile ? 'yenileniyor' : k.gizli ? 'başka pencerede' : s && konus.ulasmiyor(s) ? 'sesi ulaşmıyor' : '', alt = [k.dr ? durumAdi(k.dr, k.dz) : '', d?.elde, not].filter(Boolean).join(' · ');
       const yuz = el('span', { className: 'yuz', textContent: [...k.ad.trim()][0]?.toLocaleUpperCase('tr') ?? '?', style: `background:hsl(${[...k.ad].reduce((t, h) => (t * 31 + h.codePointAt(0)) % 360, 7)} 45% 38%);border-color:${durumRengi(k.dr)}` });
       return el('div', { className: 'od' + (konus.konusuyor(s) ? ' konusan' : '') }, yuz, el('span', { className: 'ad' }, el('b', { textContent: k.ad }), ...(alt ? [el('small', { textContent: alt })] : [])), ...(k.dr ? [el('span', { className: 'dsim', title: durumAdi(k.dr, k.dz), textContent: durumSimge(k.dr) })] : []),
-        el('span', { className: 'im', innerHTML: (k.id === dum?.id ? cizim('dumen') : '') + (d && !d.mik ? `<i class="kapali">${cizim('mik')}</i>` : '') }), el('span', { className: 'av', innerHTML: `${cizim('balik')}<b>${+d?.adet || 0}</b>${d?.kg ? `<small>${(+d.kg).toFixed(1)} kg</small>` : ''}` }));
+        el('span', { className: 'im', innerHTML: (k.id === dum?.id ? cizim('dumen') : '') + (d && !d.mik ? `<i class="kapali">${cizim('mik')}</i>` : '') }), el('span', { className: 'av', innerHTML: `${cizim('balik')}${eldeki(d)}` }));
     }));
   }, 500);
 

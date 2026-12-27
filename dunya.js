@@ -264,9 +264,13 @@ function tekneYap() {
   kutu(0.04, 0.04, 0.45, demir, -0.2, 0.23, -8.1);
   const kol = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.02, 6, 16, Math.PI), demir);
   kol.position.set(-0.2, 0.23, -8.33); kol.rotation.x = Math.PI / 2; tekne.add(kol);
-  const kova = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.3, 20, 1, true), metal);
-  kova.position.set(-0.25, 0.36, 6.5); tekne.add(kova);
-  const kovaSu = new THREE.Mesh(new THREE.CircleGeometry(0.158, 20), new THREE.MeshStandardMaterial({ color: 0x2f6f86, roughness: 0.12, metalness: 0.1 })); kovaSu.rotation.x = -Math.PI / 2; kovaSu.position.set(-0.25, 0.44, 6.5); tekne.add(kovaSu);
+  // balıkçı kovası: 12 litrelik, kalın ağızlı, kulpu yana yatık. Tabanı ve içi de görünür
+  { const m = new THREE.MeshStandardMaterial({ color: 0x2b6cb0, roughness: 0.5, side: THREE.DoubleSide }), K = new THREE.Group(); K.position.set(-0.25, 0.21, 6.5); tekne.add(K);
+    const ek = (g, mat, y, rx = 0) => { const o = new THREE.Mesh(g, mat); o.position.y = y; o.rotation.x = rx; K.add(o); return o; };
+    ek(new THREE.LatheGeometry([[0, 0.004], [0.108, 0.004], [0.112, 0.012], [0.148, 0.27], [0.158, 0.272], [0.158, 0.284], [0.144, 0.284], [0.107, 0.014]].map(([x, y]) => new THREE.Vector2(x, y)), 28), m, 0);
+    ek(new THREE.CircleGeometry(0.13, 24), new THREE.MeshStandardMaterial({ color: 0x3f7d92, roughness: 0.15, metalness: 0.1 }), 0.15, -Math.PI / 2);
+    const kulp = ek(new THREE.TorusGeometry(0.155, 0.004, 6, 28, Math.PI), metal, 0.268); kulp.rotation.set(1.35, 0, 0);
+  }
   kutu(0.32, 0.4, 0.38, siyah, 0, 0.62, KIC + 0.22);
   kutu(0.11, 0.85, 0.11, metal, 0, 0.1, KIC + 0.2);
   // kıç platformu ve borda lastikleri

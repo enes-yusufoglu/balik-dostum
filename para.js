@@ -87,9 +87,9 @@ export function ciftlikMi(t, mera, X, Z) {
 
 // saklama: kayıp yüzde / oyun saati (10 gerçek dakika), sığa kg
 export const YER = {
-  livar: { ad: 'File livar', simge: 'livar', kayip: 1, kg: 25 },
-  buz: { ad: 'Buzlu kutu', simge: 'buz', kayip: 1.5, kg: 20 },
-  kova: { ad: 'Su kovası', simge: 'kova', kayip: 5, kg: 15 },
+  livar: { ad: 'File livar', simge: 'livar', kayip: 1, kg: 15 },
+  buz: { ad: 'Buzlu kutu', simge: 'buz', kayip: 1.5, kg: 12 },
+  kova: { ad: 'Su kovası', simge: 'kova', kayip: 5, kg: 8 },
   guverte: { ad: 'Güverte', simge: 'gunes', kayip: 12, kg: Infinity },
 };
 export const URUN = {
@@ -229,6 +229,8 @@ export const para = {
   dinle(f) { dinleyen.add(f); },
   baslat() { fiyatDinle(haber); setTimeout(fiyatGetir, 6000); setInterval(fiyatGetir, 1800e3); yukle(); kayit.dinle(yukle); addEventListener('pagehide', () => sakla()); addEventListener('storage', (e) => { if (e.key === ANAHTAR()) yukle(); }); },
   toplamKg: () => P.liste.reduce((t, f) => t + f.kg, 0),
+  // güverteye taşmadan sığan toplam kilo
+  sigar: () => (P.livar && !yurur ? YER.livar.kg : 0) + (P.kutu && P.buz > 0 ? YER.buz.kg : 0) + YER.kova.kg,
   toplamTl: () => P.liste.reduce((t, f) => t + deger(f), 0),
   // balıklar sırayla en iyi yere konur; sığmayan bir sonrakine, en sonda güverteye
   yerler() {

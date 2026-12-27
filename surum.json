@@ -1,11 +1,12 @@
 {
-  "no": 180,
-  "surum": "3.45.0",
-  "ad": "27 Aralık · 3.45.0",
+  "no": 181,
+  "surum": "3.46.0",
+  "ad": "27 Aralık · 3.46.0",
   "notlar": [
-    "Altı çeşit iğne geldi: ince iğne küçük balığa, kalın iğne büyük balığa. İnce iğne büyük balıkta açılır, kocaman iğneye ufak balık sığmaz",
-    "Yemin dayanıklılığı var: suda bekledikçe ve tırtıklandıkça azalır; balıktan sonra bazen iğnede işe yarar yem kalır",
-    "Arkadaşınla yem paylaş: Menü, Teknede, Yem paylaş",
-    "Yemin biterse kaptan çuvaldan dünkü yem verir; paran yetmezse borca yazar, ilk satışta keser"
+    "Tuttuğun balık artık 150 cm'lik gerçek metreye yatıyor: istavrit küçük, akya kocaman görünüyor. Kırmızı çizgi yasal boy",
+    "Balık kartı yenilendi: kilo fiyatı, tutarı ve hal alır mı almaz mı tek bakışta",
+    "Kova 8, livar 25, buzlu kutu 12 kg alıyor. Dolunca iskeleye dönüp sat; elindeki balık kaybolmaz, artan güvertede durur ve çabuk bozulur",
+    "Kovada, kutuda ve güvertede elindeki balıklar gerçekten görünüyor",
+    "Listede satılanlar değil, elinde kalan balık yazıyor"
   ]
 }

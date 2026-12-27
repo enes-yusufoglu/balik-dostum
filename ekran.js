@@ -1,6 +1,6 @@
 // Oyun ekranının sade düzeni: üstte hava şeridi, solda tek cihaz, sağda takım ve kova. Ayrıntısı Ayrıntılar penceresinde (ayrinti.js).
 import { ayar } from './ayar.js';
-import { para, tamAd, saglikDuzey, SAGLIK_RENK } from './para.js';
+import { para, tl, tamAd, saglikDuzey, SAGLIK_RENK } from './para.js';
 import { kayit } from './kayit.js';
 import { simge, cizim } from './simge.js';
 import { tusCiz } from './tus.js';
@@ -42,7 +42,8 @@ body:not(.dokun) #ust>#baglan:not([hidden]){width:auto;padding:0 12px;font-size:
 #mucadele #gerilimCubuk{height:11px;border-radius:6px;background:linear-gradient(90deg,#3a6ea8 0 19%,#3c9b52 19% 67%,#d99a2b 67% 86%,#c93a33 86%);box-shadow:0 0 0 1px #0009,0 2px 6px #0008} #gerilimCubuk::before{display:none} #ibre{top:-5px;width:4px;height:21px;margin-left:-2px;border-radius:2px;box-shadow:0 0 0 1.5px #000c}
 #mucadele .cubuk{height:7px;background:#0009} #dinc{background:#e8eef0}
 /* yakalanan balık */
-#kart{width:min(350px,40vw);padding:16px;border-radius:14px;gap:12px 16px;grid-template:"ozet" auto "dugme" auto/minmax(0,1fr)!important} #kartResim,#kartBilgi{display:none} #kartAd{font-size:26px} #kartOlcu{display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:12px;margin-top:10px;color:#fff;font-size:20px;font-weight:700} #kartOlcu small{display:block;font:500 12px system-ui;color:#a9c6d3} #kart #kartDeger{display:block;margin-top:10px;font-size:13px;color:#c9dbe4} #kart #kartDeger:empty{display:none} #kart #kartDeger b{display:inline;margin:0;font-size:14px;color:#fff}
+#kart{width:min(350px,40vw);padding:16px;border-radius:14px;gap:12px 16px;grid-template:"ozet" auto "dugme" auto/minmax(0,1fr)!important} #kartResim,#kartBilgi{display:none} #kartAd{font-size:26px} #kartOlcu{display:grid;grid-auto-flow:column;justify-content:space-between;gap:10px;margin-top:10px;color:#fff;font-size:18px;white-space:nowrap;font-weight:700} #kartOlcu small{display:block;font:500 12px system-ui;color:#a9c6d3} #kart #kartDeger{display:block;margin-top:10px;font-size:13px;color:#c9dbe4} #kart #kartDeger:empty{display:none} #kart #kartDeger b{display:inline;margin:0;font-size:14px;color:#fff}
+#kart .rz{display:block;margin:0 0 10px;padding:8px 10px;border-radius:9px;font-size:14px;font-weight:700} #kart .rz i{display:block;font:500 12px system-ui;opacity:.85} #kart .rz.kotu{background:#5a1f1d;color:#ffd9d2} #kart .rz.iyi{background:#123f35;color:#b9f2d2} #kart .kvd{display:block;height:5px;margin:0 0 6px;border-radius:3px;background:#ffffff1f;overflow:hidden} #kart .kvd i{display:block;height:100%;background:#7fd8a6} #kart .kvd.tas i{background:#ff7a5c}
 #kart #kartFoto{flex:0 0 auto}
 /* telefon */
 body.dokun{--c:clamp(84px,24vmin,104px)} body.dokun #cihaz{position:static;order:-1} body.dokun #cihazIc{padding:5px;border-radius:9px} body.dokun #cihazIc::after{inset:5px} body.dokun #dVeri>span{min-width:0;padding:3px 8px 4px} body.dokun #dVeri b{font-size:15px} body.dokun #dVeri>.gen{display:none}
@@ -91,9 +92,9 @@ export function ekranKur({ ayrinti }) {
       koy(veri, v('Hız', kesir(d.hiz) + ' kn') + v('Rota', String(y).padStart(3, '0') + '°') + v('Derinlik', Math.round(d.derin) + ' m') + v('Su', kesir(dh.su) + '°', 'gen') + (d.hedef != null ? v('Hedefe', d.hedef < 1000 ? Math.round(d.hedef / 5) * 5 + ' m' : kesir(d.hedef / 1000) + ' km') : ''));
       if (!tel) { K.pusula.cevir({ gul: -y }); K.ruzgar.cevir({ ruzgar: goreli(dh.ruzgarYon, d.h), akinti: goreli(dh.akintiYon, d.h) }); K.baro.cevir({ simdi: baroAci(dh.basinc), eski: baroAci(dh.basinc - dh.egim * 3) }); }
     }
-    const kv = kovaOzet(), oz = kayit.ozet(), ort = '<hr>', yemK = d.bos ? `${simge('igne')}<span class="az">İğne boş</span>` : `${simge(d.yem)}<span class="ad">${d.yemAd}</span>${d.yemSay ? `<em>${d.yemSay}</em>` : ''}`;
-    koy(hap, `<div class="s1">${d.kiyi || ayar.gTakim === 0 ? '' : `<span>${yemK}</span>${ort}${d.kursun ? `<span>${simge('kursun')}${d.kursun} g <b class="${d.uygun ? 'iyi' : 'az'}">${d.uygun ? '✓' : '!'}</b></span>${ort}` : ''}`}<span>${simge('kova')}${kv.l.length ? `${kv.l.length} balık · ${kgy(kv.kg)}` : 'boş'}</span></div>`
-      + (ayar.gKova === 0 ? '' : `<div class="s2">${kv.l.length ? `<span><i style="background:${kv.renk}"></i>taze <b>%${Math.round(kv.taze)}</b></span><span class="gen">en büyük <b>${tamAd(kv.buyuk)} ${kgy(kv.buyuk.kg)}</b></span>` : ''}<span>bugün <b>${oz.bugunAdet}</b><span class="gen"> balık · <b>${kgy(oz.bugunKg)}</b></span></span></div>`));
+    const kv = kovaOzet(), ort = '<hr>', yemK = d.bos ? `${simge('igne')}<span class="az">İğne boş</span>` : `${simge(d.yem)}<span class="ad">${d.yemAd}</span>${d.yemSay ? `<em>${d.yemSay}</em>` : ''}`;
+    koy(hap, `<div class="s1">${d.kiyi || ayar.gTakim === 0 ? '' : `<span>${yemK}</span>${ort}${d.kursun ? `<span>${simge('kursun')}${d.kursun} g <b class="${d.uygun ? 'iyi' : 'az'}">${d.uygun ? '✓' : '!'}</b></span>${ort}` : ''}`}<span>${simge('kova')}${kv.l.length ? `${kv.l.length} balık · ${kesir(kv.kg)} / ${para.sigar()} kg${kv.kg > para.sigar() ? ' <b class="az">dolu, sat</b>' : ''}` : 'boş'}</span></div>`
+      + (ayar.gKova === 0 ? '' : `<div class="s2">${kv.l.length ? `<span><i style="background:${kv.renk}"></i>taze <b>%${Math.round(kv.taze)}</b></span><span class="gen">en büyük <b>${tamAd(kv.buyuk)} ${kgy(kv.buyuk.kg)}</b></span>` : ''}${kv.l.length ? `<span>hal <b>${tl(para.toplamTl())}</b></span>` : ''}</div>`));
     if (kolSon !== d.kol) { kolSon = d.kol; ip.innerHTML = tusCiz(d.kol ? 'Pad' : '1') + 'Ayrıntılar'; }
   } };
 }

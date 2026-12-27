@@ -86,7 +86,7 @@ if (dokunmatik) {
   body.dokun #kilavuz{inset:8px 2vw}
   body.dokun #kart{padding:12px 14px;border-radius:18px;gap:8px 16px}
   body.dokun #kartAd{font-size:22px} body.dokun #kartOlcu{font-size:15px}
-  body.dokun #kartBilgi{font-size:12px}
+  body.dokun #kartBilgi{font-size:12px} body.dokun #kart #kartDugme{gap:7px} body.dokun #kart #kartDugme button{font-size:14px;padding:11px 7px;min-width:0}
 
   @media (orientation:portrait){
     @media (max-width:430px){body.dokun #skor{grid-template-columns:auto!important}}
@@ -96,7 +96,7 @@ if (dokunmatik) {
     body.dokun #menuGrup{grid-row:2;flex-direction:row;gap:4px;padding:7px} body.dokun #menuGrup button{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:12px}
     body.dokun #menuSatirlar{padding:10px;grid-template-columns:minmax(0,1fr)}
     body.dokun #menuAlt button{flex:1;padding:11px}
-    body.dokun #kart{grid-template:"resim" auto "ozet" auto "bilgi" minmax(0,1fr) "dugme" auto/minmax(0,1fr);width:auto;left:4vw;right:4vw;top:auto;bottom:calc(var(--alt,0px) + 12px);transform:none;max-height:62dvh} body.dokun #kartResim{max-height:17vh;object-fit:contain} body.dokun #kartDevam{width:100%}
+    body.dokun #kart{grid-template:"resim" auto "ozet" auto "bilgi" minmax(0,1fr) "dugme" auto/minmax(0,1fr);width:auto;left:4vw;right:4vw;top:auto;bottom:calc(var(--alt,0px) + 12px);transform:none;max-height:66dvh} body.dokun #kartResim{max-height:17vh;object-fit:contain} body.dokun #kartDevam{width:100%}
   }
   @media (orientation:landscape){
     body.dokun{--alt:calc(14px + env(safe-area-inset-bottom));--cubuk:clamp(100px,31vmin,140px)}

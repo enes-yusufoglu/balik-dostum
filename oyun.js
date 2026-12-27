@@ -16,6 +16,9 @@ import { ayrintiKur } from './ayrinti.js';
 import * as S from './ses.js';
 import { takimGucu, yukOrani, kopmaHizi, yorma, iriKilo, kaldirma, kepceKacis, kepcedenSicrama } from './takim.js';
 import { IGNE_YERI, igneTak, igneSok, kepceKur } from './inis.js';
+import { tahtaKur } from './tahta.js';
+import { bulten } from './halfiyat.js';
+import { kasaKur } from './kasa3d.js';
 import { odaKur } from './oda.js';
 import { ayarlarKur } from './ayarlar.js';
 import { guncelleKur, devamSakla, devamAl } from './guncelle.js';
@@ -41,7 +44,7 @@ import { halKur } from './hal.js';
 import { giyimBaslat, giysiEtki } from './giyim.js';
 import { mevsimEtki, bolOlan, buAy, AYLAR, ayIsigi } from './mevsim.js';
 import { gunlukYaz } from './avgunlugu.js';
-import { para, ciftlikMi, tamAd, deger, kucuk, CESITLER, kiloFiyati, tl, ENAZ_CM, yemAvuc, CUVAL } from './para.js';
+import { para, ciftlikMi, tamAd, deger, kucuk, CESITLER, kiloFiyati, alisKilo, tl, ENAZ_CM, yemAvuc, CUVAL } from './para.js';
 import { YEM_PAKET, YEM_KAYIP, tazeEtki, tazeAd, unvan, odul } from './ilerleme.js';
 import { gorevKur } from './gorev.js';
 import { geziKur } from './gezi.js';
@@ -460,7 +463,9 @@ function fotoAl() {
   fotoIste = false;
   const b = o.balik; if (o.hal !== 'tuttun' || !b?.model) return;
   const dik = kamera.aspect < 1, eskiOran = cizici.getPixelRatio();
-  cizici.setPixelRatio(sinirla(1350 / (innerHeight * (dik ? 0.42 : 1)), 1, 3)); cizici.render(sahne, kamera);
+  // fotoğrafta balık misinaya asılı durur, metre görünmez
+  tahta.kaldir(); b.model.position.set(b.x, b.y, b.z); b.model.rotation.set(0, b.aci, Math.PI / 2); b.model.scale.setScalar(b.olcek); asiIp.visible = true;
+  cizici.setPixelRatio(sinirla(1350 / (innerHeight * (dik ? 0.42 : 1)), 1, 3)); cizici.render(sahne, kamera); asiIp.visible = false; tahtaKoy();
   const W = cizici.domElement.width, H = cizici.domElement.height;
   const tuval = fotoDuzenle(cizici.domElement, dik ? { x: 0, y: 0, w: W, h: H * 0.42 } : { x: 0, y: 0, w: W * 0.58, h: H }, {
     ad: b.ad, olcu: `${b.kilo.toFixed(2)} kg · ${b.uzunluk} cm`, rozet: o.yeniRekor ? 'Yeni rekor' : o.ilkKez ? 'İlk kez' : '',
@@ -2064,7 +2069,7 @@ function guncelle(dt, g) {
       if (b.model) { // ağzından misinaya asılı durur: baş yukarıda, gerçek ağırlığıyla
         const a = b.model.userData.agiz ?? { x: 0.55, y: 0 };
         b.model.rotation.order = 'YXZ'; b.model.rotation.set(0, b.aci, Math.PI / 2 + Math.sin(o.t * 5) * 0.05 * b.cirpinma);
-        asiIp.position.set(b.x - a.y * b.olcek * Math.cos(b.aci), b.y + a.x * b.olcek, b.z + a.y * b.olcek * Math.sin(b.aci)); asiIp.visible = true;
+        igneSok(b.model); asiIp.position.set(b.x - a.y * b.olcek * Math.cos(b.aci), b.y + a.x * b.olcek, b.z + a.y * b.olcek * Math.sin(b.aci));
       }
       if (b.cirpinma > 0.9) titret([0.3, 0, 0.05]);
       govdeDon(o.denizYaw, dt);
@@ -2095,11 +2100,13 @@ const yazdir = (id, ham) => { const m = telefonca(ham); if ($(id).textContent !=
 const izdusum = V(), hazirHtml = {};
 // elde tutulan balığı taşıyan kısa ip
 const asiIp = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, 3, 5).translate(0, 1.5, 0), new THREE.MeshBasicMaterial({ color: 0xe6f2f4 })); asiIp.visible = false; sahne.add(asiIp);
-// kartta gerçek ölçekte 30 cm cetvel: balığın iriliği gözle anlaşılır
-function cetvel(c, x, y, px) {
-  c.fillStyle = '#ffd166'; c.fillRect(x, y, 30 * px, 24); c.strokeStyle = c.fillStyle = '#10222c'; c.lineWidth = 1; c.beginPath();
-  for (let i = 0; i <= 30; i++) { if (px < 5 && i % 5) continue; const X = x + i * px; c.moveTo(X, y); c.lineTo(X, y + (i % 5 ? 5 : i % 10 ? 8 : 11)); }
-  c.stroke(); c.font = '700 12px system-ui'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.fillText('30 cm', x + 30 * px - 3, y + 24);
+// tutulan balık herkesle aynı 150 cm'lik metreye yatar; tahta kartın boş bıraktığı yeri doldurur
+const tahta = tahtaKur(sahne);
+let tahtaAlan = null, tahtaOlc = 0;
+function tahtaKoy() {
+  const b = o.balik; if (o.hal !== 'tuttun' || !b?.model || $('kart').hidden) { tahta.kaldir(); tahtaAlan = null; return; }
+  if (!tahtaAlan || zaman > tahtaOlc) { tahtaOlc = zaman + 0.4; const k = $('kart').getBoundingClientRect(), dik = innerWidth < innerHeight; tahtaAlan = dik ? [0.02, 0.98, 1 - Math.max(0.12, k.top / innerHeight)] : [0.02, k.left / innerWidth - 0.015, 0]; }
+  tahta.koy(b, kamera, tahtaAlan, ENAZ_CM[b.id] ?? 0, zaman);
 }
 const yazHtml = (id, h) => { if (hazirHtml[id] !== h) $(id).innerHTML = hazirHtml[id] = h; };
 const acikMi = (id) => { const n = $(id); return !!n && !n.hidden; };
@@ -2210,12 +2217,15 @@ function hud(dt) {
   }
   if ((bildirimSure -= dt) < 0) yazdir('bildirim', '');
 
-  const kart = o.hal === 'tuttun'; if (!kart) asiIp.visible = false;
+  const kart = o.hal === 'tuttun';
   $('kart').hidden = !kart;
   if (kart) {
-    yazdir('kartAd', o.kasa ? tamAd(o.kasa) : o.balik.ad); yazHtml('kartDeger', `${o.kasa && kucuk(o.kasa) ? 'Boyu küçük, hal almaz. Bırakırsan +6 puan.<br>' : ''}${boyCetveli(o.balik)}Kovada <b>${para.liste.length} balık · ${kesir(para.toplamKg())} kg</b>`);
+    yazdir('kartAd', o.kasa ? tamAd(o.kasa) : o.balik.ad); {
+      const f = o.kasa, ufak = f && kucuk(f), en = ENAZ_CM[o.balik.id], sg = para.sigar(), kg = para.toplamKg(), bul = bulten();
+      yazHtml('kartDeger', `${f ? ufak ? `<span class="rz kotu">Küçük, hal almaz<i>yasal boy ${en} cm · bırakırsan +6 puan</i></span>` : `<span class="rz iyi">Hal alır<i>${bul ? `İzmir hali, ${bul}` : 'bugünkü hal fiyatı'}</i></span>` : ''}<span class="kvd${kg > sg ? ' tas' : ''}"><i style="width:${Math.min(100, kg / sg * 100).toFixed(0)}%"></i></span>Elinde <b>${para.liste.length} balık · ${kesir(kg)} / ${sg} kg</b>${kg > sg ? '<br>Kovan doldu, artan balık güvertede çabuk bozulur. İskeleye dönüp sat.' : ''}`);
+    }
     const tur = TURLER[o.balik.id];
-    yazHtml('kartOlcu', [['Ağırlık', kesir(o.balik.kilo, 2) + ' kg'], ['Boy', o.balik.uzunluk + ' cm'], ...(o.kasa ? [['Hal değeri', kucuk(o.kasa) ? '–' : tl(deger(o.kasa))]] : [['Tür', tur.ad]])].map(([a, b]) => `<span><small>${a}</small>${b}</span>`).join(''));
+    yazHtml('kartOlcu', [['Ağırlık', kesir(o.balik.kilo, 2) + ' kg'], ['Boy', o.balik.uzunluk + ' cm'], ...(o.kasa ? kucuk(o.kasa) ? [] : [['Kilosu', tl(alisKilo(o.kasa))], ['Tutar', tl(deger(o.kasa))]] : [['Tür', tur.ad]])].map(([a, b]) => `<span><small>${a}</small>${b}</span>`).join(''));
     yazdir('kartNot', [o.balik.baba && 'Meranın babası!', o.ilkKez && 'Deftere yeni tür!', o.yeniRekor && 'Yeni rekor!', `+${o.puan} puan`].filter(Boolean).join(' · '));
     $('kartNot').hidden = false;
     const dg = (ad, k, v) => ad + (dokunda() ? '' : ' ' + tusCiz(kl ? k : v));
@@ -2404,7 +2414,7 @@ const oda = odaKur({
     const u = olta.uc, suda = ['suzul', 'bekle', 'vurdu', 'cekim'].includes(o.hal);
     return {
       x: dumen ? 0 : konum.x, z: dumen ? DUMEN.goz : konum.z, yaw: bakis.yaw, uc: [u.x, u.y, u.z], yem: suda && D.su ? D.giris : [yem.x, Math.min(0, yem.y), yem.z], suda,
-      kg: kayit.ozet().bugunKg, adet: kayit.ozet().bugunAdet, elde: o.hal === 'tuttun' && o.balik ? `${o.balik.ad} ${o.balik.kilo.toFixed(2)} kg!` : '',
+      kg: kayit.ozet().bugunKg, adet: kayit.ozet().bugunAdet, ea: para.liste.length, ek: Math.round(para.toplamKg() * 10) / 10, elde: o.hal === 'tuttun' && o.balik ? `${o.balik.ad} ${o.balik.kilo.toFixed(2)} kg!` : '',
       mk: zaman - kalamaAn < 0.25 ? 2 : o.sariyor ? 1 : 0, ...gorunen(suda),
     };
   },
@@ -2432,7 +2442,7 @@ function gorunen(suda) {
   const gorunur = f && (h >= 3 && h < 6 || (h === 2 && b.y > -2.2)), n = h === 2 || h === 3 ? [yem.x, yem.y, yem.z] : suda && D.su ? D.giris : [D.x, D.y, D.z];
   return {
     h, ge: Math.round(sinirla(o.gerilim || 0, 0, 1) * 20) / 20, mr: ipRengi(misina(), olta.hat.f?.L ?? 0), kr: kamis().blank, kk: secim.kamis, mi: secim.misina, sm: secim.takim === 'samandira' ? 1 : 0, ye: n.map(y),
-    bo: elBos && h === 0 ? 1 : 0, b: gorunur ? [b.id, y(b.olcek), y(b.x), y(b.y), y(b.z), y(b.aci), y(r.x), y(r.z)] : 0, kp: kn ? [y(kn.x), y(kn.y), y(kn.z)] : 0, sn: sandalye.durum(),
+    bo: elBos && h === 0 ? 1 : 0, b: gorunur ? [b.id, y(b.olcek), y(b.x), y(b.y), y(b.z), y(b.aci), y(h === 5 ? 0 : r.x), y(h === 5 ? Math.PI / 2 : r.z)] : 0, kp: kn ? [y(kn.x), y(kn.y), y(kn.z)] : 0, sn: sandalye.durum(),
   };
 }
 balik.ortak.bagla({ kimlik: oda.kimlik, uyeler: () => oda.balikcilar, yolla: (y) => oda.olay(y), durum: (id) => oda.durumu(id) }, Object.keys(TURLER));
@@ -2533,6 +2543,7 @@ function havaAdimi(dt) {
   gokDeniz.guncelle(dt, zaman, { gece: dunya.vakit() === 'gece', bulut: hava.bulut, yagmur: hava.yagmur, hiz: gemiHiz, kamera, bakis: bakis.yaw, noktalar: ['bekle', 'vurdu', 'cekim'].includes(o.hal) ? [yem] : [] });
 }
 const yemPay = yemPaylasKur({ para, oda: () => oda, bildir, S, bagliMi: () => oda.acik, kolVar: () => kol.bagli });
+kasaKur(dunya.tekne);
 const mangal = mangalKur({ tekne: dunya.tekne, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, liste: () => para.liste, cikar: (no) => para.cikar(no), seviye: () => grafik.seviye,
   olay: (n, ben) => { if (n === 'kondu') kaptanDe2('m_yemek', ['m_yemek', 'm_yemek2'], { ara: 5 }); } });
 const yarisma = yarismaKur({ gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, hazir: () => !sefer.bagli && !menuAcik, digerleri: () => (oda.acik ? oda.kisiler.map((k) => k.id) : []) });
@@ -2752,6 +2763,7 @@ const ciz = (dt) => {
   { const [ax, az] = akisYonu();
     suKam.guncelle({ acik: suda && ayar.sukam !== 0 && para.sahip('alet', 'sukam') && !menuAcik && !arayuzAcik() && !fotoIste && !document.body.classList.contains('perde') && !document.body.classList.contains('kiyi') && !!o.balik + yemDerinligi() > 0.3,
       dt, t: zaman, tekne: balik.tekne, yem, derin: o.hal === 'cekim' ? Math.max(0.1, o.derin) : yemDerinligi(), dipDerin: dipDerin(yem.x, yem.z), dipTur: nokta(yem.x, yem.z)?.dip ?? 'kum', batik: /batık/i.test(nokta(yem.x, yem.z)?.ad ?? ''), dipte: !!o.dipte && dipli(), balik: o.balik, liste: balik.liste, yemAd: igneK(), yemVar: yemHazir(), hal: o.hal, tik: o.tik > 0, vakit: vakitAdi(), akis: [ax, az] }); }
+  tahtaKoy();
   cizici.render(sahne, kamera); suKam.ciz(sahne.environment);
   if (fotoIste) fotoAl();
 };
