@@ -1,5 +1,17 @@
 [
  {
+  "no": 170,
+  "surum": "3.36.0",
+  "an": "2026-12-27T09:58:48.465Z",
+  "notlar": [
+   "Kalama artık %1 %1 değişiyor; basılı tutunca hızlanıyor. Ayarlardan %5 ya da 10 kademe de seçilebilir.",
+   "Kalama sesi yalnız misina gerçekten uzarken geliyor. Kalama tutuyorsa balık dolanır, ses çıkmaz.",
+   "Gevşek kalamada balık misinayı alıp götürüyor, çok sıkıda iri balık koparıyor. Ağır kurşun da gevşek kalamadan misina çekiyor.",
+   "Sarma sesi yumuşadı; kolun her turunda kabarıp sönüyor.",
+   "Ekranda suya verdiğin misinanın boyu yazıyor."
+  ]
+ },
+ {
   "no": 169,
   "surum": "3.35.0",
   "an": "2026-12-27T09:43:18.761Z",

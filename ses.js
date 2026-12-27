@@ -167,8 +167,8 @@ function donguYap() {
   // dairesel süzgeç: iki tur atılır, döngünün eki duyulmaz
   const suz = (d, f, q) => { const c = new Float32Array(n), w = 2 * Math.PI * f / H, a = Math.sin(w) / (2 * q), k = 1 / (1 + a); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < n * 2; i++) { const x = d[i % n], y = k * (a * (x - x2) + 2 * Math.cos(w) * y1 - (1 - a) * y2); x2 = x1; x1 = x; y2 = y1; y1 = y; c[i % n] = y; } return c; };
   const esitle = (d) => { let t = 0; for (const x of d) t += x * x; const k = 1 / Math.sqrt(t / n); const b = ses.createBuffer(1, n, H), c = b.getChannelData(0); for (let i = 0; i < n; i++) c[i] = d[i] * k; return b; };
-  const g = new Float32Array(n).map(() => Math.random() * 2 - 1), a1 = suz(g, 1500, 0.8), a2 = suz(g, 3400, 1.1), sar = new Float32Array(n), TAU = Math.PI * 2;
-  for (let i = 0; i < n; i++) { const t = i / H; sar[i] = (a1[i] + a2[i] * 0.45) * (1 + 0.28 * Math.sin(TAU * 31 * t) + 0.12 * Math.sin(TAU * 62 * t + 1)) * (1 + 0.22 * Math.sin(TAU * 2 * t)) + 0.012 * Math.sin(TAU * 410 * t); }
+  const g = new Float32Array(n).map(() => Math.random() * 2 - 1), a1 = suz(g, 1150, 0.8), a2 = suz(g, 2700, 1.1), sar = new Float32Array(n), TAU = Math.PI * 2;
+  for (let i = 0; i < n; i++) { const t = i / H; sar[i] = (a1[i] + a2[i] * 0.28) * (1 + 0.28 * Math.sin(TAU * 31 * t) + 0.12 * Math.sin(TAU * 62 * t + 1)) + 0.012 * Math.sin(TAU * 410 * t); }
   // mandal: saniyede 74 kısa diş; aralık ve sertlik biraz oynar, makara turuyla hafif dalgalanır
   const vur = new Float32Array(n), D = 148;
   for (let j = 0; j < D; j++) { const b = Math.floor((j + r(-0.07, 0.07) + 1) / D * n), s = r(0.75, 1.15) * (1 + 0.18 * Math.sin(TAU * j / 37)); for (let i = 0; i < H * 0.007; i++) vur[(b + i) % n] += (Math.random() * 2 - 1) * s * Math.exp(-i / (H * 0.0016)); }
@@ -180,7 +180,7 @@ function donguYap() {
 }
 // ver({ sar, kos: m/s, guc: 0..1, m: metre, pan, arka: 0..1, perde: arada kamara duvarı }) her karede çağrılır; çağrılmazsa ses kendiliğinden susar
 export function makineSesi(uzakta) {
-  let d = null, sus = 0;
+  let d = null, sus = 0, tur = 0, tOnce = 0;
   const kur = () => {
     donguler ??= donguYap();
     const kat = (b) => { const k = ses.createBufferSource(), g = ses.createGain(); k.buffer = b; k.loop = true; g.gain.value = 0; k.connect(g); k.start(0, Math.random() * 2); return { k, g }; };
@@ -196,10 +196,13 @@ export function makineSesi(uzakta) {
       if (ses?.state !== 'running') return;
       const t = ses.currentTime;
       if (sar <= 0 && kos <= 0) { if (d && t - sus > 1.5) sil(); if (!d) return; } else { sus = t; if (!d) kur(); }
-      const sg = sar > 0 ? 0.0045 * Math.min(1.25, 0.55 + sar * 0.4) / (1 + (m / 1.6) ** 1.6) : 0;
+      // kol her turda bir kez aşağı itilir: ses o itişte kabarır, dönüşte söner
+      tur = sar > 0 ? (tur + Math.min(0.1, Math.max(0, t - tOnce)) * Math.min(2.6, 0.9 + sar * 0.75)) % 1 : 0; tOnce = t;
+      const itis = Math.sin(Math.PI * Math.min(1, tur / 0.62)) ** 1.4;
+      const sg = sar > 0 ? 0.0052 * (0.1 + 0.9 * itis) * Math.min(1.25, 0.55 + sar * 0.4) / (1 + (m / 1.6) ** 1.6) : 0;
       const kg = kos > 0 ? (uzakta ? 0.011 : 0.014) * Math.min(1, 0.45 + kos * 0.4) * (0.6 + 0.4 * Math.min(1, guc)) / (1 + (m / 3.5) ** 1.5) : 0;
-      duzeyle(d.s.g.gain, sg, t, sg ? 0.07 : 0.11); duzeyle(d.l.g.gain, kg, t, kg ? 0.03 : 0.07);
-      if (sar > 0) d.s.k.playbackRate.setTargetAtTime(Math.min(1.35, 0.75 + sar * 0.25), t, 0.12);
+      duzeyle(d.s.g.gain, sg, t, sg ? 0.035 : 0.11); duzeyle(d.l.g.gain, kg, t, kg ? 0.03 : 0.07);
+      if (sar > 0) d.s.k.playbackRate.setTargetAtTime(Math.min(1.35, 0.75 + sar * 0.25) * (0.94 + 0.1 * itis), t, 0.05);
       d.l.k.playbackRate.setTargetAtTime(kos > 0 ? Math.min(1.6, 0.62 + kos * 0.36) : 0.5, t, kos > 0 ? 0.06 : 0.12); // durunca devir düşerek susar
       d.f.frequency.setTargetAtTime(perde ? 900 : 7500 / (1 + m / 7) * (1 - 0.35 * arka), t, 0.08); d.p.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, pan)), t, 0.06);
     },

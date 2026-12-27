@@ -92,6 +92,7 @@ export function ayarlarKur(o) {
     ],
     'Kol ve kontrol': () => [
       is('Kol ayarı', () => 'Başlat', o.kolAyari, 'Kolun yönlerini ve atış gücünü senin hareketinden ölçer.'),
+      sec('Kalama adımı', [[1, '%1'], [5, '%5'], [10, '10 kademe']], () => ayar.kalAdim ?? 1, (v) => { ayar.kalAdim = v; sakla(); }, 1, 'Bir basışta kalama ne kadar değişsin. Basılı tutunca hızlanır.'),
       kay('Tetik sertliği', 'tetik', 0, 1.4, 0.05, 1, 'Buradayken R2 ile deneyebilirsin.'),
       kay('Titreşim gücü', 'titresim', 0, 1.8, 0.05, 1, '', { sonra: () => titret([0.7, 0.7, 0.2]) }),
       sec('Boşluk hassasiyeti', [[0, 'Az'], [1, 'Orta'], [2, 'Çok']], () => ayar.boslukHassas ?? 1, (v) => { ayar.boslukHassas = v; sakla(); }, 1, 'Misina boşluğunun vuruşu ne kadar zayıflattığı.'),
