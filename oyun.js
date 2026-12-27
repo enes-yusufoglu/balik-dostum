@@ -589,7 +589,7 @@ function fotoAl() {
   const dik = kamera.aspect < 1, eskiOran = cizici.getPixelRatio();
   // fotoğrafta balık misinaya asılı durur, metre görünmez
   tahta.kaldir(); b.model.position.set(b.x, b.y, b.z); b.model.rotation.set(0, b.aci, Math.PI / 2); b.model.scale.setScalar(b.olcek); asiIp.visible = true;
-  cizici.setPixelRatio(sinirla(1350 / (innerHeight * (dik ? 0.42 : 1)), 1, 3)); cizici.render(sahne, kamera); asiIp.visible = false; tahtaKoy();
+  cizici.setPixelRatio(sinirla(1350 / (innerHeight * (dik ? 0.42 : 1)), 1, 3)); cizici.render(sahne, kamera); tahtaKoy();
   const W = cizici.domElement.width, H = cizici.domElement.height;
   const tuval = fotoDuzenle(cizici.domElement, dik ? { x: 0, y: 0, w: W, h: H * 0.42 } : { x: 0, y: 0, w: W * 0.58, h: H }, {
     ad: b.ad, olcu: `${b.kilo.toFixed(2)} kg · ${b.uzunluk} cm`, rozet: o.yeniRekor ? 'Yeni rekor' : o.ilkKez ? 'İlk kez' : '',
@@ -2361,6 +2361,7 @@ function guncelle(dt, g) {
       govdeDon(o.denizYaw, dt);
       yem.set(olta.uc.x, olta.uc.y - 0.55, olta.uc.z);
       if (o.t > 0.6 && g.yemle) fotoIste = true;
+      if (o.t > 0.3 && (g.yan || klavye.has('bas:ArrowRight') || klavye.has('bas:ArrowLeft'))) { klavye.delete('bas:ArrowRight'); klavye.delete('bas:ArrowLeft'); olcDegis(); g.yan = g.kalama = 0; }
       if (o.t > 1 && (g.menu || birakIste) && o.kasa) { // iki kez sorulur, yanlışlıkla gitmez
         birakIste = false; g.menu = false;
         if (birakSor <= zaman) { birakSor = zaman + 3; S.secim(); }
@@ -2386,11 +2387,15 @@ const yazdir = (id, ham) => { const m = telefonca(ham); if ($(id).textContent !=
 const izdusum = V(), hazirHtml = {};
 // elde tutulan balığı taşıyan kısa ip
 const asiIp = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, 3, 5).translate(0, 1.5, 0), new THREE.MeshBasicMaterial({ color: 0xe6f2f4 })); asiIp.visible = false; sahne.add(asiIp);
-// tutulan balık herkesle aynı 150 cm'lik metreye yatar; tahta kartın boş bıraktığı yeri doldurur
+// "Metrede ölç" denince balık herkesle aynı 150 cm'lik metreye yatar; tahta kartın boş bıraktığı yeri doldurur
 const tahta = tahtaKur(sahne);
-let tahtaAlan = null, tahtaOlc = 0;
+let tahtaAlan = null, tahtaOlc = 0, olculuyor = false; // olculuyor: balık metrede; değilse misinaya asılı, elde sergilenir
+const olcDegis = () => { olculuyor = !olculuyor; S.secim(); };
+$('kartOlc').onclick = () => { $('kartOlc').blur(); olcDegis(); };
 function tahtaKoy() {
-  const b = o.balik; if (o.hal !== 'tuttun' || !b?.model || $('kart').hidden) { tahta.kaldir(); tahtaAlan = null; return; }
+  const b = o.balik; if (o.hal !== 'tuttun') olculuyor = false;
+  asiIp.visible = o.hal === 'tuttun' && !!b?.model && !olculuyor;
+  if (o.hal !== 'tuttun' || !b?.model || $('kart').hidden || !olculuyor) { tahta.kaldir(); tahtaAlan = null; return; }
   if (!tahtaAlan || zaman > tahtaOlc) { tahtaOlc = zaman + 0.4; const k = $('kart').getBoundingClientRect(), dik = innerWidth < innerHeight; tahtaAlan = dik ? [0.02, 0.98, 1 - Math.max(0.12, k.top / innerHeight)] : [0.02, k.left / innerWidth - 0.015, 0]; }
   tahta.koy(b, kamera, tahtaAlan, ENAZ_CM[b.id] ?? 0, zaman);
 }
@@ -2525,7 +2530,7 @@ function hud(dt) {
     yazdir('kartNot', [o.balik.baba && 'Meranın babası!', o.ilkKez && 'Deftere yeni tür!', o.yeniRekor && 'Yeni rekor!', o.puan ? `+${o.puan} puan` : ''].filter(Boolean).join(' · '));
     $('kartNot').hidden = !$('kartNot').textContent;
     const dg = (ad, k, v) => ad + (dokunda() ? '' : ' ' + tusCiz(kl ? k : v));
-    yazHtml('kartFoto', dg('Fotoğraf', 'F', '▢')); yazHtml('kartBirak', dg(birakSor > zaman ? 'Emin misin?' : 'Denize bırak', 'Tab', '△')); yazHtml('kartDevam', dg('Kovaya koy', 'Enter', '✕'));
+    yazHtml('kartFoto', dg(dokunda() ? 'Foto' : 'Fotoğraf', 'F', '▢')); yazHtml('kartOlc', dg(dokunda() ? (olculuyor ? 'Elde' : 'Ölç') : olculuyor ? 'Elde göster' : 'Metrede ölç', '→', '→')); yazHtml('kartBirak', dg(birakSor > zaman ? 'Emin misin?' : dokunda() ? 'Bırak' : 'Denize bırak', 'Tab', '△')); yazHtml('kartDevam', dg('Kovaya koy', 'Enter', '✕'));
     $('kartBirak').hidden = !o.kasa; $('kartBirak').classList.toggle('sor', birakSor > zaman);
   }
 

@@ -62,7 +62,7 @@ const zarDoku = () => {
   if (yuzgecZari) return yuzgecZari;
   const k = document.createElement('canvas'); k.width = 64; k.height = 8;
   const c = k.getContext('2d'), g = c.createLinearGradient(0, 0, 64, 0);
-  g.addColorStop(0, '#6d6d6d'); g.addColorStop(0.16, '#ffffff'); g.addColorStop(0.3, '#7c7c7c'); g.addColorStop(0.65, '#636363'); g.addColorStop(1, '#6d6d6d');
+  g.addColorStop(0, '#b4b4b4'); g.addColorStop(0.16, '#ffffff'); g.addColorStop(0.3, '#c2c2c2'); g.addColorStop(0.65, '#aaaaaa'); g.addColorStop(1, '#b4b4b4');
   c.fillStyle = g; c.fillRect(0, 0, 64, 8);
   yuzgecZari = new THREE.CanvasTexture(k); yuzgecZari.wrapS = yuzgecZari.wrapT = THREE.RepeatWrapping; yuzgecZari.repeat.set(42, 1); return yuzgecZari;
 };
