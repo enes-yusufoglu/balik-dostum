@@ -9,6 +9,8 @@ export const tekneIci = (x, z) => z >= BAS && z <= KIC && Math.abs(x) < genislik
 // küpeşte üst kotu: burna doğru yükselir (blender/tekne.py ust() ile aynı)
 export const kupeste = (z) => 0.8 + Math.max(0, 0.3 - (z - BAS) / (KIC - BAS)) ** 2 * 6;
 export const MASA = { z: 0.6, en: 0.7, boy: 1.5 };
+// kişinin yem kutusu: masada iki sıra beşer yer; masanın baş ucu kaptanın çay bardaklarına kalır. yon: kutunun önü hangi yana bakar
+export const KUTU_YERI = (no) => { const yon = no % 2 ? 1 : -1; return { x: yon * 0.172, z: MASA.z - 0.31 + (Math.floor(no / 2) % 5) * 0.237, yon }; };
 export const DUMEN = { z: -5.75, goz: -5.05 };
 // kapalı kamara: önde dümen, iskelede mutfak, sancakta oturma; kapısı kıça bakar
 export const GOZ = 1.88; // güverte 0,22 + göz 1,66 m

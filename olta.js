@@ -4,7 +4,7 @@ import { BAS, KIC, genislik } from './tekne.js';
 import { ipRengi } from './turler.js';
 import * as THREE from 'three';
 import { birlestir } from './birlestir.js';
-import { yemSekli } from './yemsekil.js';
+import { karabinaYap, takimYap } from './takimuc.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
@@ -71,7 +71,7 @@ function makineYap() {
   g.add(kafa);
   ekle(torna([[0.02, 0], [0.03, 0.002], [0.0305, 0.008], [0.019, 0.011], [0.019, 0.039], [0.031, 0.043], [0.0325, 0.047], [0.028, 0.049], [0.012, 0.05]], govde), 0, 0, 0.033, Math.PI / 2, 0, 0, kafa);
   ekle(torna([[0.019, 0.011], [0.0255, 0.013], [0.0265, 0.025], [0.0255, 0.037], [0.019, 0.039]], ip), 0, 0, 0.033, Math.PI / 2, 0, 0, kafa);
-  for (let i = 0; i < 9; i++) ekle(halka(0.0262, 0.0005, ip), 0, 0, 0.047 + i * 0.0026, 0, 0, 0, kafa); // sarım izleri
+  for (let i = 0; i < 9; i++) ekle(halka(0.0262, 0.0005, ip), 0, 0, 0.047 + i * 0.0026, 0, 0, i % 2 ? 0.05 : -0.05, kafa); // sarım izleri
   ekle(halka(0.0318, 0.0017, altin), 0, 0, 0.079, 0, 0, 0, kafa);
   ekle(torna([[0.012, 0], [0.0135, 0.004], [0.011, 0.011], [0.004, 0.013], [0, 0.013]], altin, 20), 0, 0, 0.082, Math.PI / 2, 0, 0, kafa);
   for (let i = 0; i < 6; i++) ekle(new THREE.Mesh(new THREE.CircleGeometry(0.0042, 12), siyah), Math.cos(i * 1.047) * 0.0215, Math.sin(i * 1.047) * 0.0215, 0.0831, 0, 0, 0, kafa);
@@ -87,47 +87,17 @@ function makineYap() {
   topuz.scale.set(0.82, 1, 1);
   ekle(halka(0.0176, 0.0013, siyah), -0.048, 0.06, 0, 0, Math.PI / 2, 0, kol);
   for (const x of [g, rotor, tel, kafa, kol]) birlestir(x, { ayri: true });
+  const sarili = kafa.children.find((x) => x.material === ip);
+  const izM = new THREE.MeshBasicMaterial({ color: 0xdfe6ea, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), iz = new THREE.Mesh(new THREE.RingGeometry(0.0385, 0.0445, 40), izM);
+  iz.position.z = 0.066; iz.visible = false; g.add(iz);
+  const dolu = (d, hiz) => { const k = 0.8 + 0.2 * d; sarili?.scale.set(k, k, 1); izM.opacity = Math.min(0.34, Math.max(0, hiz - 9) * 0.012); iz.visible = izM.opacity > 0.01; };
   let once = null; // makine değişince gövde rengi, süsü ve adı da değişir
   const giy = (m) => {
     if (once === m) return; once = m;
     govde.color.setHex(m.govde ?? 0x2a2d33); altin.color.setHex(m.sus ?? 0xd9a93a); govde.roughness = m.puruz ?? 0.28; altin.roughness = m.puruz ? 0.6 : 0.2;
     const y = yazi(m.yazi ?? 'ARES X', m.yaziRenk ?? '#e8c068'); isim.map.dispose(); isim.map = y.map; isim.needsUpdate = true; y.dispose();
   };
-  return { g, kol, rotor, kafa, tel, ip, giy };
-}
-
-function takimYap() { // misinanın ucunda havadayken görünen: kurşun, iğne+yem ya da sahte
-  const g = new THREE.Group(), ust = new THREE.Group(), altG = new THREE.Group(); // ust: kurşun düğümünde, altG: iğne düğümünde
-  g.add(ust, altG);
-  const kursun = mat(0x6b7176, 0.45, 0.8), celik = mat(0x8d969c, 0.3, 1), yemM = mat(0xd9825f, 0.7, 0), pul = mat(0xdfe8ee, 0.15, 1), sirt = mat(0x2a6f8f, 0.3, 0.6);
-  const parca = {};
-  const grup = (ad) => { const x = new THREE.Group(); parca[ad] = x; (ad === 'kursun' || ad === 'uclu' || ad === 'yay' || ad === 'tuy' ? ust : altG).add(x); return x; };
-  const igne = (ust, y) => { const m = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0022, 6, 14, Math.PI * 1.35), celik); m.position.y = y; m.rotation.z = Math.PI * 0.85; ust.add(m); };
-  const dogal = grup('dogal'); igne(dogal, -0.02);
-  const et = new THREE.Group(); et.position.y = -0.03; dogal.add(et); // içine seçili yemin modeli konur
-  const k = grup('kursun'); const d = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 10), kursun); d.scale.y = 1.7; k.add(d);
-  for (const [ad, y, b] of [['rapala', -0.066, 1.35], ['kasik', -0.055, 1.3], ['jig', -0.055, 1.3], ['silikon', -0.045, 1.3]]) { const x = yemSekli(ad); x.rotation.z = Math.PI / 2; x.scale.setScalar(b); x.position.y = y; grup(ad).add(x); }
-  // üçlü köstek: yanlara iki iğne daha; yaylı kurşun: kurşunun üstüne tel yay
-  const uc = grup('uclu'); uc.position.y = 0.04; const etler = [et];
-  for (const [x, y] of [[-0.05, 0.03], [0.05, 0.16]]) {
-    const kol = new THREE.Group(); kol.position.set(x, y, 0); igne(kol, -0.02);
-    const e2 = new THREE.Group(); e2.position.y = -0.03; kol.add(e2); etler.push(e2); uc.add(kol);
-    const ip = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0012, Math.abs(x), 4), celik); ip.position.set(x / 2, y, 0); ip.rotation.z = Math.PI / 2; uc.add(ip);
-  }
-  const yay = grup('yay'); yay.position.y = -0.09;
-  for (let i = 0; i < 7; i++) { const h = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.003, 6, 16), celik); h.rotation.x = Math.PI / 2 + 0.18; h.position.y = 0.055 + i * 0.012; yay.add(h); }
-  const tuy = grup('tuy'); tuy.position.y = 0.12;
-  for (let i = 0; i < 3; i++) { const x = yemSekli('tuy'); x.scale.setScalar(0.8); x.rotation.set(0, i * 2, Math.PI / 2); x.position.set(i % 2 ? 0.02 : -0.02, i * 0.075 - 0.06, 0); tuy.add(x); }
-  let yemOnce = '';
-  g.userData.ust = ust; g.userData.alt = altG;
-  g.userData.sec = (takim, yem, yemli, boy, kalan = 1) => {
-    const sahte = parca[yem] ? yem : null, cok = takim === 'uclu' || takim === 'yayli';
-    if (yemOnce !== yem && !sahte) { yemOnce = yem; for (const e of etler) { e.clear(); const x = yemSekli(yem); x.rotation.z = Math.PI / 2; x.scale.setScalar(0.85); x.position.x = 0.006; e.add(x); } }
-    for (const e of etler) { e.visible = yemli; e.scale.setScalar(([0.7, 1, 1.45][boy] ?? 1) * (0.5 + 0.5 * kalan)); }
-    for (const [ad, x] of Object.entries(parca)) x.visible = ad === sahte || (ad === 'kursun' && takim !== 'samandira' && (!sahte || takim === 'capari'))
-      || (!sahte && (ad === 'dogal' || (ad === 'uclu' && cok) || (ad === 'yay' && takim.startsWith('yayli'))));
-  };
-  return g;
+  return { g, kol, rotor, kafa, tel, ip, giy, dolu };
 }
 
 const tekneUstu = (x, z) => z > BAS - 0.05 && z < KIC + 0.05 && Math.abs(x) < genislik(z) + 0.05;
@@ -164,6 +134,8 @@ export function oltaKur(sahne) {
     parca(0.0, sil(0.0185, 0.0165, 0.03, siyah)), parca(0.05, sil(0.0165, 0.018, 0.15, sapMat)), parca(0.14, sil(0.0145, 0.0145, 0.13, siyah)),
     parca(0.105, sil(0.0165, 0.0165, 0.006, altin)), parca(0.178, sil(0.0165, 0.0165, 0.006, altin)), parca(0.215, sil(0.0125, 0.016, 0.07, sapMat)),
   ];
+  const ek = [parca(-0.022, sil(0.0205, 0.0195, 0.022, mat(0x1c1c1e, 0.9, 0))), parca(0.198, sil(0.0152, 0.0152, 0.014, mat(0x8f979d, 0.25, 1), 6)), parca(0.262, sil(0.0085, 0.0118, 0.02, altin)), parca(0.292, halka(0.0052, 0.0009, celik))];
+  sap.push(...ek); // dip tapası, yuva somunu, bilezik, iğne takma halkası
   const yazilar = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.016), yazi('', '#111111', 384));
   // halkalar: çelik çerçeve, içinde koyu seramik; ince tel ayaklar çubuğa iplikle sarılır. Bir kez kurulur, kamışa göre ölçeklenir
   const cerceve = mat(0x9aa2a8, 0.28, 1), seramik = mat(0x1c1e22, 0.12, 0.2), sargi = mat(0x101214, 0.35, 0.1), susleme = mat(0xd9a93a, 0.3, 0.8);
@@ -213,8 +185,8 @@ export function oltaKur(sahne) {
 
   const makine = makineYap();
 
-  const takimUcu = takimYap();
-  sahne.add(kamis, yazilar, makine.g, takimUcu, ...sap.map((p) => p.m), ...halkalar.map((h) => h.g));
+  const takimUcu = takimYap(), karabina = karabinaYap();
+  sahne.add(kamis, yazilar, makine.g, takimUcu, karabina, ...sap.map((p) => p.m), ...halkalar.map((h) => h.g));
 
   const hatMat = (kalin) => new LineMaterial({ color: 0x3fd257, linewidth: kalin, transparent: true, opacity: 0.8 });
   const hatYap = (n, m) => {
@@ -246,7 +218,7 @@ export function oltaKur(sahne) {
 
   const uc = V(0, 2, -1), kok = V(), yon = V(), nokta = V(), teget = V(), n1 = V(), n2 = V(), yukari = V(0, 1, 0);
   const tambur = V(), gecici = V(), ex = V(), ey = V(), ez = V(), taban = new THREE.Matrix4();
-  let yukseklik = 0.5, sapma = 0, donus = 0, boy = 1.7, telAci = 0.5;
+  let yukseklik = 0.5, sapma = 0, donus = 0, donBek = 0, donHiz = 0, cozul = 0, dayan = 0, boy = 1.7, telAci = 0.5;
   const yesil = new THREE.Color(), sari = new THREE.Color(0xffc53d), kirmizi = new THREE.Color(0xff3b30);
 
   // yuvarlanmasız yönelim: parça yönüne döner ama kendi ekseninde dönmez
@@ -261,7 +233,7 @@ export function oltaKur(sahne) {
 
   // d: { kamera, yaw, egim, yan, hal, gerilim, savurma, hedefBukum, yem, yemSuda, altta, bosluk, acik, sariyor, takim, yemTur, kamisSecimi, makineSecimi, misina }
   // guncelle: kamış ve misina hesabı (saniyede en az 50). ciz: görüntü (yalnız ekrana çizilirken)
-  let sonD = null, sonT = 0;
+  let sonD = null, sonT = 0, sonL = null;
   const egri = (s, v) => hat.nokta(s * hat.UC, 0, hat.UC, v);
   let el = 0;
   // kamışın inebileceği en alçak açı
@@ -294,7 +266,10 @@ export function oltaKur(sahne) {
     yon.set(Math.sin(sapma) * Math.cos(yukseklik), Math.sin(yukseklik), -Math.cos(sapma) * Math.cos(yukseklik)).applyAxisAngle(yukari, d.yaw);
     hat.guncelle(d, kok, yon, dt);
     egri(1, uc);
-    if (d.sariyor) donus += dt * 3;
+    if (d.sariyor && donBek < 0.05) donBek += dt * 3;
+    { const adim = Math.min(donBek * Math.min(1, dt * 16), 13 * dt); donus += adim; donBek = Math.min(donBek - adim, 1.2); donHiz += (adim / Math.max(dt, 1e-4) * 5.2 - donHiz) * Math.min(1, dt * 10); } // kol yumuşak kalkar, yumuşak durur
+    dayan = Math.max(0, dayan - dt * 7);
+    if (d.acik) cozul -= (hat.f.L - (sonL ?? hat.f.L)) * 26; sonL = hat.f.L; // açık telde ip makaradan halka halka boşalır
     telAci += ((d.acik ? -1.9 : 0.5) - telAci) * Math.min(1, dt * 16); // tel aç / kapat
   }
   function ciz(kalin = 1, oran = 1) {
@@ -333,13 +308,15 @@ export function oltaKur(sahne) {
     gecici.set(0, -1, 0).applyQuaternion(makine.g.quaternion);
     makine.g.position.addScaledVector(gecici, 0.092 * olcu);
     makine.g.scale.setScalar(olcu);
-    makine.kol.rotation.x = donus;
+    makine.kol.rotation.x = donus + Math.sin(dayan * Math.PI) * 0.09; // karabina uca dayanınca kol azıcık esner, dönmez
     makine.rotor.rotation.z = donus * 5.2;
     makine.kafa.position.z = Math.sin(donus * 0.55) * 0.007;
     makine.tel.rotation.x = telAci;
     makine.giy(d.makineSecimi);
     makine.ip.color.setHex(ipRengi(d.misina, hat.f.L));
-    tambur.set(0, 0.024, 0.062).multiplyScalar(olcu).applyQuaternion(makine.g.quaternion).add(makine.g.position);
+    makine.dolu(1 - Math.min(1, hat.f.L / Math.max(40, d.misina.boy ?? 150)), donHiz);
+    { const a = d.acik ? cozul : makine.rotor.rotation.z + 0.14, r = d.acik ? 0.031 : 0.0425; tambur.set(Math.cos(a) * r, Math.sin(a) * r, d.acik ? 0.081 : 0.064).multiplyScalar(olcu); } // ip tel makarasından çıkar, rotorla birlikte döner
+    tambur.applyQuaternion(makine.g.quaternion).add(makine.g.position);
 
     // makineden halkaların içinden uca giden misina
     // halkadan halkaya düz gider, her halkada kırılır
@@ -381,9 +358,16 @@ export function oltaKur(sahne) {
     cizgi(araMat, en * 0.95, say); cizgi(altMat, en * 0.7, 0.34 * say); cizgi(misinaMat, en * (1 + g1 * 0.25), say + g1 * (1 - say) * 0.9); // gergin misina ışığı yakalar
     for (const m of [misinaMat, araMat, altMat]) m.resolution.set(innerWidth, innerHeight);
 
+    { // karabina: takımın bir karış üstünde; sonuna kadar sarınca tam kamış ucuna gelir
+      let kalan = Math.max(0.1, d.fiz.aski - 0.045), i = hat.KUR; const x = hat.f.x;
+      for (; i > hat.UC + 1; i--) { const q = 3 * i, u = Math.hypot(x[q] - x[q - 3], x[q + 1] - x[q - 2], x[q + 2] - x[q - 1]); if (u >= kalan) { i -= kalan / u; break; } kalan -= u; }
+      hat.nokta(Math.max(hat.UC, i), hat.UC, hat.IGNE, karabina.position); hat.nokta(Math.max(hat.UC, i - 0.6), hat.UC, hat.IGNE, gecici).sub(karabina.position);
+      karabina.visible = karabina.position.y > d.suY - 0.1 && d.fiz.hal !== 'yok';
+      if (gecici.lengthSq() > 1e-8) karabina.quaternion.setFromUnitVectors(yukari, gecici.normalize());
+    }
     takimUcu.visible = d.havada || d.kursunGor;
     if (takimUcu.visible) {
-      takimUcu.userData.sec(d.takim, d.yemTur, d.yemli, d.yemBoy, d.yemKalan);
+      takimUcu.userData.sec(d.takim, d.yemTur, d.yemli, d.yemBoy, d.yemKalan, d.kursunG, !d.havada);
       for (const [grup, i] of [[takimUcu.userData.ust, hat.KUR], [takimUcu.userData.alt, hat.IGNE]]) {
         hat.nokta(i, hat.UC, hat.IGNE, grup.position);
         hat.nokta(i - 1, hat.UC, hat.IGNE, gecici).sub(grup.position).normalize();
@@ -413,7 +397,8 @@ export function oltaKur(sahne) {
 
   return {
     uc, hat, makineYer: makine.g.position, guncelle, ciz, samandiraKoy, goster,
-    sar: (m) => { donus += m * 8; },
+    sar: (m) => { donBek += m * 8; },
+    sonaDayan: () => { dayan = 1; },
     bosalt: (m) => { makine.kafa.rotation.z += m * 14; },
   };
 }

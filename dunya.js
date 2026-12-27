@@ -237,7 +237,6 @@ function tekneYap() {
   // ortada yem masası
   kutu(MASA.en, 0.06, MASA.boy, tahta, 0, 0.82, MASA.z);
   for (const x of [-0.28, 0.28]) for (const z of [-0.66, 0.66]) kutu(0.07, 0.6, 0.07, tahta, x, 0.5, MASA.z + z);
-  kutu(0.2, 0.12, 0.2, beyaz, 0.15, 0.91, MASA.z + 0.55);
 
   // beyaz plastik sandalyeler (hepsi tek çizimde)
   const plastik = new THREE.MeshStandardMaterial({ color: 0xf4f6f7, roughness: 0.45 });
@@ -480,6 +479,11 @@ async function tekneModeli(tekne) {
     if (!m.isMesh) return;
     const a = m.material.name, k = m.material;
     m.receiveShadow = true; m.castShadow = a !== 'cam' && a !== 'ekran';
+    if (a !== 'ahsap') { // masadaki kesme tahtası ve bıçak yem kutularının yerindeydi: köşeleri masanın altında tek noktaya toplanır, çizilmez
+      const p = m.geometry.attributes.position; let say = 0;
+      for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.8495 && p.getY(i) < 0.9 && Math.abs(p.getX(i)) < 0.33 && p.getZ(i) > 1.06 && p.getZ(i) < 1.34) { p.setXYZ(i, 0, 0.82, 1.2); say++; }
+      if (say) p.needsUpdate = true;
+    }
     if (a === 'guverte') { k.map = guverte; k.color.setHex(0xffffff); k.roughness = 0.72; }
     if (a === 'ahsap') { k.map = cila; k.color.setHex(0xffffff); k.roughness = 0.38; }
     if (a === 'beyaz' || a === 'lacivert' || a === 'zehir') k.map = puruz;

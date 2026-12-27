@@ -1,0 +1,98 @@
+// Misinanın ucundaki takım: gerçek kurşun biçimleri, yaylı kurşun, damaklı iğne, köstek kolları, karabina.
+// Ölçüler gözle seçilsin diye gerçeğinden bir miktar iridir; her şey −y yönünde sarkar.
+import * as THREE from 'three';
+import { birlestir } from './birlestir.js';
+import { yemSekli } from './yemsekil.js';
+
+const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
+const mat = (color, roughness = 0.4, metalness = 0.4, ek) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...ek });
+const koy = (g, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const n = new THREE.Mesh(geo, m); n.position.set(x, y, z); n.rotation.set(rx, ry, rz); g.add(n); return n; };
+const boru = (noktalar, r, adim = 24, kenar = 6) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(noktalar), adim, r, kenar);
+const torna = (nokt, dilim = 16) => new THREE.LatheGeometry(nokt.map(([r, y]) => new THREE.Vector2(r, y)), dilim);
+
+const celik = mat(0xa4adb3, 0.24, 1), paslanmaz = mat(0xd4dadd, 0.18, 1), pirinc = mat(0xb98d3e, 0.28, 0.95), kursunM = mat(0x767c81, 0.52, 0.72), naylon = mat(0xdfe9ea, 0.2, 0, { transparent: true, opacity: 0.55 });
+const kirmizi = mat(0xd8382c, 0.35, 0), fosfor = mat(0xc9f26a, 0.4, 0, { emissive: 0x3c5a10 });
+
+// iğne: göz, sap, dönüş, damak. Gözü (0,0)'da
+function igne(g, b = 1) {
+  const x = new THREE.Group();
+  koy(x, new THREE.TorusGeometry(0.0034, 0.0009, 6, 12), celik, 0, -0.002);
+  koy(x, boru([V(0, -0.005), V(0, -0.02), V(0.0004, -0.034), V(0.005, -0.045), V(0.0135, -0.046), V(0.0185, -0.038), V(0.0182, -0.027)], 0.00125, 26, 6), celik);
+  koy(x, new THREE.ConeGeometry(0.0014, 0.007, 6), celik, 0.0181, -0.0236);
+  koy(x, new THREE.ConeGeometry(0.0009, 0.0055, 5), celik, 0.0163, -0.0285, 0, 0, 0, 2.75); // damak
+  x.scale.setScalar(b); birlestir(x, { ayri: true }); g.add(x);
+  return x;
+}
+const kostekIp = (g, a, b) => { const d = b.clone().sub(a), n = koy(g, new THREE.CylinderGeometry(0.0009, 0.0009, d.length(), 4), naylon); n.position.copy(a).addScaledVector(d, 0.5); n.quaternion.setFromUnitVectors(V(0, 1), d.normalize()); return n; };
+
+// fırdöndü + karabina: ana ip ile takımın birleştiği yer. Kamış ucundan geçemez, sarma burada biter
+export function karabinaYap() {
+  const g = new THREE.Group();
+  koy(g, new THREE.TorusGeometry(0.0042, 0.0011, 6, 14), paslanmaz, 0, 0.0165);
+  koy(g, torna([[0, 0.011], [0.0024, 0.0105], [0.0046, 0.007], [0.0046, 0.0015], [0.0024, -0.002], [0, -0.0025]], 14), pirinc);
+  koy(g, new THREE.TorusGeometry(0.0042, 0.0011, 6, 14), paslanmaz, 0, -0.0066, 0, 0, Math.PI / 2);
+  const y = -0.01; // telden bükülmüş, yandan açılan klips
+  koy(g, boru([V(0, y), V(0.0052, y - 0.005), V(0.0062, y - 0.014), V(0.0046, y - 0.024), V(0, y - 0.028), V(-0.0046, y - 0.024), V(-0.0056, y - 0.014), V(-0.0036, y - 0.004), V(0.0012, y - 0.0015)], 0.00095, 34, 6), paslanmaz);
+  koy(g, new THREE.CapsuleGeometry(0.0019, 0.0095, 4, 8), paslanmaz, -0.0052, y - 0.012);
+  birlestir(g, { ayri: true });
+  return g;
+}
+
+export function takimYap() {
+  const g = new THREE.Group(), ust = new THREE.Group(), altG = new THREE.Group(); // ust: kurşun düğümünde, altG: iğne düğümünde
+  g.add(ust, altG);
+  const parca = {}, etler = [];
+  const grup = (ad, alt) => { const x = new THREE.Group(); parca[ad] = x; (alt ? altG : ust).add(x); return x; };
+  const yemYeri = (kok) => { const e = new THREE.Group(); e.position.set(0.004, -0.034, 0); kok.add(e); etler.push(e); };
+  const kol = (kok, bas, son, b = 1) => { kostekIp(kok, bas, son); const k = new THREE.Group(); k.position.copy(son); igne(k, b); yemYeri(k); kok.add(k); };
+
+  const dogal = grup('dogal', true); igne(dogal); yemYeri(dogal);
+  // armut kurşun: üstünde pirinç göz, altı dolgun, döküm izi
+  const armut = (k) => {
+    koy(k, new THREE.TorusGeometry(0.0055, 0.0013, 6, 14), pirinc, 0, 0.0055);
+    koy(k, torna([[0, 0.001], [0.0036, 0], [0.0056, -0.006], [0.0092, -0.018], [0.0152, -0.034], [0.018, -0.046], [0.0152, -0.057], [0.0075, -0.063], [0, -0.064]], 20), kursunM);
+    koy(k, new THREE.TorusGeometry(0.0181, 0.0006, 4, 20), kursunM, 0, -0.046, 0, Math.PI / 2);
+    birlestir(k, { ayri: true });
+  };
+  armut(grup('armut')); armut(grup('altArmut', true));
+  // dibe bırakma: uzun, altı köşeli kurşun
+  { const k = grup('uzun'), s = torna([[0, 0.001], [0.004, 0], [0.0095, -0.012], [0.0122, -0.034], [0.0122, -0.058], [0.0085, -0.07], [0, -0.0725]], 6); koy(k, new THREE.TorusGeometry(0.0055, 0.0013, 6, 14), pirinc, 0, 0.0055); koy(k, s.toNonIndexed(), kursunM); k.children[1].geometry.computeVertexNormals(); }
+  // sürgülü: ortası delik zeytin kurşun, altında boncuk ve fırdöndü
+  { const k = grup('zeytin'); koy(k, torna([[0.003, 0.021], [0.0085, 0.017], [0.0142, 0.006], [0.0142, -0.006], [0.0085, -0.017], [0.003, -0.021]], 18), kursunM, 0, 0.018); koy(k, new THREE.SphereGeometry(0.0052, 12, 8), kirmizi, 0, -0.008); const f = karabinaYap(); f.position.y = -0.03; k.add(f); }
+  // samandıra: iki kıstırma kurşunu
+  { const k = grup('kistirma'); for (const y of [0, 0.02]) koy(k, new THREE.SphereGeometry(0.0062, 12, 8), kursunM, 0, y); birlestir(k, { ayri: true }); }
+  // yaylı kurşun: ortada kurşun çekirdek, çevresinde uçlara doğru daralan sarmal tel; araya yem hamuru basılır
+  { const k = grup('yay'), n = [], TUR = 8.5; for (let i = 0; i <= 150; i++) { const u = i / 150, r = 0.0055 + 0.0165 * Math.sin(Math.PI * u) ** 0.55, a = u * TUR * Math.PI * 2; n.push(V(Math.cos(a) * r, 0.004 - u * 0.082, Math.sin(a) * r)); }
+    koy(k, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(n), 230, 0.00135, 5), paslanmaz);
+    koy(k, new THREE.TorusGeometry(0.0055, 0.0013, 6, 14), paslanmaz, 0, 0.012); koy(k, new THREE.TorusGeometry(0.0042, 0.0011, 6, 12), paslanmaz, 0, -0.084);
+    koy(k, new THREE.CylinderGeometry(0.0011, 0.0011, 0.09, 6), paslanmaz, 0, -0.037);
+    koy(k, torna([[0, -0.018], [0.0058, -0.022], [0.0082, -0.036], [0.0082, -0.052], [0.0058, -0.064], [0, -0.068]], 14), kursunM); birlestir(k, { ayri: true });
+    const h = grup('hamur0'), geo = new THREE.SphereGeometry(0.0165, 18, 14), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = 1 + 0.09 * Math.sin(y * 480 + x * 190) * Math.cos(z * 260); p.setXYZ(i, x * q, y * 1.95, z * q); } geo.computeVertexNormals(); koy(h, geo, mat(0xd9c48c, 0.95, 0), 0, -0.038); }
+  // yaylının altından çıkan iki kısa köstek (üçüncü iğne ana kösteğin ucunda)
+  { const k = grup('yayKol'); kol(k, V(0, -0.086), V(-0.042, -0.165), 0.95); kol(k, V(0, -0.086), V(0.045, -0.2), 0.95); }
+  // üçlü: kurşun en altta, iğneler ana ipten yana açılan kollarda
+  { const k = grup('uclu'); for (const [y, s] of [[0.03, -1], [0.2, 1], [0.37, -1]]) { koy(k, new THREE.SphereGeometry(0.0035, 8, 6), fosfor, 0, y); kol(k, V(0, y), V(s * 0.055, y - 0.035)); } }
+  // çapari: her kolda iğneye bağlı tüy
+  { const k = grup('tuyler'); for (let i = 0; i < 5; i++) { const y = 0.02 + i * 0.095, s = i % 2 ? 1 : -1, son = V(s * 0.03, y - 0.03); koy(k, new THREE.SphereGeometry(0.0025, 6, 5), fosfor, 0, y); kostekIp(k, V(0, y), son); const t = yemSekli('tuy'); t.scale.setScalar(0.62); t.rotation.z = Math.PI / 2; t.position.set(son.x, son.y - 0.03, 0); k.add(t); } }
+  // sahteler karabinaya takılır
+  for (const [ad, y, b] of [['rapala', -0.066, 1.35], ['kasik', -0.055, 1.3], ['jig', -0.055, 1.3], ['silikon', -0.045, 1.3]]) { const x = yemSekli(ad); x.rotation.z = Math.PI / 2; x.scale.setScalar(b); x.position.y = y; grup(ad, true).add(x); }
+
+  const LISTE = { samandira: ['kistirma', 'dogal'], dip: ['armut', 'dogal'], daldirma: ['uzun', 'dogal'], surgulu: ['zeytin', 'dogal'], uclu: ['uclu', 'altArmut'], capari: ['tuyler', 'altArmut'], yayli: ['yay', 'yayKol', 'dogal'], yaylitek: ['yay', 'dogal'] };
+  let yemOnce = '';
+  g.userData = {
+    ust, alt: altG,
+    // kursun: gram · yalnizUst: iğne balığın ağzında, yalnız kurşun tarafı görünür
+    sec(takim, yem, yemli, boy, kalan = 1, kursun = 40, yalnizUst = false) {
+      const sahte = ['rapala', 'kasik', 'jig', 'silikon'].includes(yem) ? yem : null, l = sahte ? [sahte] : [...LISTE[takim] ?? LISTE.dip];
+      if (yemli && takim.startsWith('yayli')) l.push('hamur0');
+      if (yalnizUst && (takim === 'uclu' || takim === 'capari')) l.push('armut');
+      if (yemOnce !== yem && !sahte && yem !== 'tuy') { yemOnce = yem; for (const e of etler) { e.clear(); const x = yemSekli(yem); x.rotation.z = Math.PI / 2; x.scale.setScalar(0.85); e.add(x); } }
+      for (const e of etler) { e.visible = yemli; e.scale.setScalar(([0.7, 1, 1.45][boy] ?? 1) * (0.5 + 0.5 * kalan)); }
+      for (const [ad, x] of Object.entries(parca)) x.visible = l.includes(ad);
+      const k = Math.cbrt(Math.max(8, kursun) / 45); // ağır kurşun gerçekten iri
+      for (const ad of ['armut', 'altArmut', 'uzun', 'zeytin']) parca[ad].scale.setScalar(k);
+      for (const ad of ['yay', 'hamur0']) parca[ad].scale.setScalar(0.75 + 0.25 * k);
+    },
+  };
+  return g;
+}

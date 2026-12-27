@@ -5,7 +5,7 @@ export const YEMLER = {
   yengec: 'Yengeç', hamur: 'Ekmek hamuru', sardalya: 'Sardalya fileto', kalamar: 'Kalamar',
   kasik: 'Parlak kaşık', rapala: 'Sahte balık (rapala)', silikon: 'Silikon (LRF)', jig: 'Metal jig', tuy: 'Tüylü çapari',
 };
-export const YEM_BOY = ['Küçük parça', 'Orta', 'İri parça'];
+export const YEM_BOY = ['Küçük', 'Orta', 'İri'];
 const DOGAL = ['kurt', 'mamun', 'karides', 'midye', 'sulunez', 'yengec', 'sardalya', 'kalamar'];
 export const TAKIMLAR = {
   samandira: { ad: 'Şamandıralı (boy ayarlı)', yem: ['mamun', 'kurt', 'karides', 'midye', 'hamur', 'sardalya'] },

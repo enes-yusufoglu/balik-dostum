@@ -136,7 +136,7 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
         if (t < 0.25) { acik = true; sure = 12; imlec = secenekler().findIndex(([, k]) => k === tur); S.secim(); }
         else if (yol !== 'torba' && hak) firlat(menzil(t));
       } else if ((basim += dt) >= 0.25) {
-        if (!hak || kamarada(konum.x, konum.z)) { bildir(hak ? 'Kamaradan yem atılmaz, güverteye çık.' : 'Kova boş: iskelede dolar ya da ufak balık doğra.', 4); basim = null; }
+        if (!hak || kamarada(konum.x, konum.z)) { bildir(hak ? 'Kamaradan yem atılmaz, güverteye çık.' : 'Kovan boş: iskelede yemciden doldur ya da ufak balık doğra.', 4); basim = null; }
         else {
           const m = menzil(basim), f = bakisYonu(), hx = konum.x + f.x * m, hz = konum.z + f.z * m, ic = tekneIci(hx, hz), r = 0.3 + m * 0.075;
           halka.visible = true; halka.position.set(hx, ic ? 0.3 : dalga(hx, hz) + 0.05, hz); halka.scale.setScalar(r);
@@ -155,7 +155,7 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
     guncelle, ciz, disaridan, torbalar, kapat() { acik = false; ciz(); },
     get acik() { return acik; }, get hak() { return hak; }, geriYukle(h) { hak = Math.max(0, Math.min(DOLU, Math.round(h) || 0)); }, dograndi, get yer() { return DOLU - hak; }, get nisan() { return basim != null && basim > 0.25; }, get torba() { return torba; }, 
     ozet: () => `Kova ${hak}/${DOLU}${torba ? ` · torba dipte %${Math.round(torba.kalan / torba.miktar * 100)}` : ''}`,
-    doldur() { hak = DOLU; torbaKaldir(); sonYer = null; gorulen = 0; },
+    ekle(n) { hak = Math.min(DOLU, hak + n); }, doldur() { hak = DOLU; torbaKaldir(); sonYer = null; gorulen = 0; },
     mera() { torbaKaldir(); digerTorba.clear(); sonYer = null; gorulen = 0; bosSure = 0; basim = null; acik = false; },
   };
 }

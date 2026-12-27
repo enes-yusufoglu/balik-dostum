@@ -16,7 +16,7 @@ export function hatKur() {
     // uçtan bükülen kamışın dibi sert, ucu yumuşaktır; yavaş kamış boydan boya yay olur. İyi karbon salınımı çabuk söndürür
     const [sapK, ucK] = { hizli: [1.2, 0.75], yavas: [0.72, 1.35] }[K.aksiyon] ?? [1, 1], tur = IPLER[d.ipMi ? 'orgu' : 'misina'];
     const ipVeri = d.misina?.mm ? { ...tur, cap: Math.max(0.16, d.misina.mm) / 1000 } : tur;
-    const L = sifir || !f ? d.fiz.aski : f.L;
+    const L = sifir || !f || d.hal === 'hazir' ? d.fiz.aski : f.L; // eldeyken takım değişirse yeni takım uca toplu gelir
     f = new Olta({ kamisBoy: K.boy, EIsap: 60 * g * b * sapK, EIuc: 1.5 * g * b * ucK, ip: d.ipMi ? 'orgu' : 'misina', ipVeri, ipParca: PARCA, sondur: [2.7, 3.2, 3.9][(K.kalite ?? 2) - 1], kostek: d.fiz.kostek, kursun: d.fiz.kursun, igneKg: d.fiz.igneKg, L,
       el: { x: kok.x, y: kok.y, z: kok.z, yon: [yon.x, yon.y, yon.z] } });
     Object.assign(son, { x: kok.x, y: kok.y, z: kok.z, yon: [yon.x, yon.y, yon.z] });
@@ -31,7 +31,7 @@ export function hatKur() {
     f._boylar();
   }
 
-  // d.fiz: { kursun, igneKg, kostek, aski, pim: Vector3|null, ucta: pim iğnede mi, hizli, acik, topla, verme, gergin, ucYuk, enUzun, akis:[x,z], ruzgar:[x,z], dip:{x,z,y,ex,ez}, dipTur, boyHedef }
+  // d.fiz: { kursun, igneKg, kostek, aski, pim: Vector3|null, ucta: pim iğnede mi, hizli, acik, topla, verme, gergin, ucYuk, enUzun, akis:[x,z], ruzgar:[x,z], dip:{x,z,y,ex,ez}, dipTur, boy: bu boyun altına inmez ve pim izin verdikçe hep bu boyda kalır, enKisa }
   function guncelle(d, kok, yon, dt) {
     const z = d.fiz, im = d.kamisSecimi.ad + '|' + d.misina?.mm + '|' + d.ipMi + '|' + z.kostek;
     if (sifir || im !== imza || Math.hypot(kok.x - son.x, kok.y - son.y, kok.z - son.z) > 3) { sifir ||= !z.pim && im === imza; yeni(d, kok, yon); imza = im; if (z.pim) ser(z.pim); }
@@ -56,8 +56,11 @@ export function hatKur() {
         const p = f.pim, dx = z.pim.x - p.x, dy = z.pim.y - p.y, dz = z.pim.z - p.z, u = Math.hypot(dx, dy, dz), k = u > hizPim ? hizPim / u : 1;
         p.x += dx * k; p.y += dy * k; p.z += dz * k;
       }
-      f.topla = z.topla ?? 0;
-      if (z.boyHedef != null) { f.topla = f.L > z.boyHedef + 0.004 ? Math.min(1.5, 0.12 + (f.L - z.boyHedef) * 2.2) : 0; f.verme = f.L < z.boyHedef - 0.02 ? 0.4 : 0; }
+      f.topla = z.topla ? Math.min(z.topla, Math.max(0, f.L - (z.enKisa ?? 0.3)) / h) : 0;
+      if (z.boy != null) { // boyu oyun bilir: fizik ne kısaltır ne uzatır
+        const fark = f.L - Math.max(0.3, z.boy), enCok = 0.2 * f.L / PARCA / h;
+        f.topla = fark > 0 ? Math.min(4, fark / h, enCok) : 0; f.verme = fark < 0 ? Math.min(6, -fark / h) : 0;
+      }
       f.adim(h);
       for (const c of f.temaslar) if (c.N > 0.05 && c.c !== c.a && c.c >= f.KUR) temas = true;
     }

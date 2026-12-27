@@ -25,6 +25,15 @@ export const YEM_PAKET = {
   jig: { adet: 1, tl: 190, sahte: 1, not: 'Metal balık. Derinde akya, avcı, sinarit.' },
   rapala: { adet: 1, tl: 260, sahte: 1, not: 'Sahte balık. Levrek ve lüferin peşine düştüğü.' },
 };
+// boy: küçük, orta, iri · tazelik: yemcinin tezgâhı. Fiyat ikisine göre değişir (sahte yemde ikisi de yok)
+export const YEM_BOY_TL = [0.7, 1, 1.5];
+export const YEM_TAZE = [['Bu sabahki', 100, 1], ['Dünkü', 70, 0.65], ['Bayat', 45, 0.4]];
+export const yemFiyat = (k, boy = 1, taze = 0) => { const p = YEM_PAKET[k]; return p.sahte ? p.tl : Math.max(5, Math.round(p.tl * YEM_BOY_TL[boy] * YEM_TAZE[taze][2] / 5) * 5); };
+// tazelik kaybı: yüzde / oyun saati (10 gerçek dakika). Canlı kurt ve yengeç ağır, sardalya çabuk bozulur; buzlu kutuda üçte bire iner
+export const YEM_KAYIP = { kurt: 3, mamun: 4, karides: 6, midye: 4, sulunez: 4, yengec: 3, hamur: 2, sardalya: 8, kalamar: 5 };
+// tazelik → balığın iştahı
+export const tazeEtki = (s) => (s >= 80 ? 1 : s >= 50 ? 0.75 + (s - 50) / 30 * 0.25 : s >= 20 ? 0.45 + (s - 20) / 30 * 0.3 : 0.3 + s / 20 * 0.15);
+export const tazeAd = (s) => (s >= 80 ? 'taze' : s >= 50 ? 'dünkü' : s >= 25 ? 'bayat' : 'kokmuş');
 export const YEM_BASLA = { karides: 12, hamur: 20 };
 export const YEM_EN_COK = 200;
 // mağazada seviye ister: az bulunan, güçlü ürünler

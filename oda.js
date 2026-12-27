@@ -9,7 +9,7 @@ import { sozCal } from './sozler.js';
 import { avHali, uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
 import { agKur } from './ag.js';
-import { YERLER, kamarada, karada, oyuncular, sandalyeler } from './tekne.js';
+import { KUTU_YERI, YERLER, kamarada, karada, oyuncular, sandalyeler } from './tekne.js';
 import { karaYuksek } from './iskele.js';
 import { konusKur } from './konus.js';
 import { makineSesi, uzakOlay } from './ses.js';
@@ -559,6 +559,9 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     get kisiler() { return hepsi(); },
     get kimlik() { return kimlik; },
     get ad() { return adim(); },
+    get adim() { return ben?.ad ?? ''; },
+    // öbür oyuncuların yem kutuları; sahibi başındayken kapağı açık durur
+    kutular() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = KUTU_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 1.1 }; }) : []; },
     get yerim() { return ben?.yer ?? 0; },
     get surucu() { const d = dumenci(); return d && d.id !== kimlik ? d.ad : ''; },
     dumenAl() { if (!ben) return true; const d = dumenci(); if (d && d.id !== kimlik) return false; ben.dm = Date.now(); duyur(); return true; },

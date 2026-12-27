@@ -106,7 +106,7 @@
   #yemListe { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
   .yemKart { width: 70px; padding: 4px 2px 6px; box-sizing: border-box; border-radius: 12px; background: rgba(255,255,255,.07); border: 2px solid transparent; font-size: 11px; line-height: 1.15; cursor: pointer; } .yemKart .sim { display: block; margin: 0 auto; font-size: 24px; }
   .yemKart.secili { background: rgba(255,209,102,.18); border-color: var(--altin); color: #ffe8ae; font-weight: 700; }
-  #yemAlt { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 8px; } #yemBoy { padding: 7px 12px; background: #24465a; color: #eef6fa; font-size: 13px; font-weight: 600; white-space: nowrap; } #yemNot { font-size: 12.5px; color: #dcebf2; text-align: left; line-height: 1.35; }
+  #yemAlt { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 8px; } #yemBoy { display: flex; gap: 5px; } #yemBoy[hidden] { display: none; } #yemBoy button { padding: 5px 10px; background: #24465a; color: #eef6fa; font-size: 12.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; border: 2px solid transparent; } #yemBoy button small { display: block; font-size: 11px; font-weight: 500; opacity: .85; } #yemBoy button.on { border-color: var(--altin); color: #ffe8ae; } #yemBoy button.yok { opacity: .45; } #yemNot { font-size: 12.5px; color: #dcebf2; text-align: left; line-height: 1.35; }
 
   #kova { position: fixed; inset: 0; margin: auto; z-index: 30; width: min(560px, 94vw); height: fit-content; max-height: 94vh; max-height: 94dvh; overflow: auto; box-sizing: border-box; padding: 12px; border-radius: 20px; background: var(--panel); border: 1px solid var(--cizgi); box-shadow: 0 20px 60px rgba(0,0,0,.55); display: grid; grid-template-columns: repeat(30, 1fr); gap: 7px; pointer-events: auto; touch-action: pan-y; }
   #kova div, #kova h4 { text-shadow: none; }
@@ -193,7 +193,7 @@
 <div id="mucadele" hidden><div class="gBas"><b id="mesafe"></b><span id="gerilimYazi"></span></div><div class="gSat"><i class="sim" style="--x:1;--y:1"></i><div id="gerilimCubuk"><div id="ibre"></div></div></div><div class="gSat"><i class="sim" style="--x:4;--y:0"></i><div class="cubuk"><div id="dinc"></div></div></div></div>
 <div id="kart" hidden><canvas id="kartResim" width="480" height="240"></canvas><div id="kartOzet"><div id="kartAd"></div><div id="kartOlcu"></div><div id="kartDeger"></div><div id="kartNot"></div></div><div id="kartBilgi" class="bilgi"></div><div id="kartDugme"><button id="kartFoto">Fotoğraf</button><button id="kartBirak">Denize bırak</button><button id="kartDevam">Devam</button></div></div>
 <div id="kova" hidden></div>
-<div id="yemPanel" hidden><div id="yemListe"></div><div id="yemAlt"><button id="yemBoy"></button><div id="yemNot"></div></div></div>
+<div id="yemPanel" hidden><div id="yemListe"></div><div id="yemAlt"><div id="yemBoy"></div><div id="yemNot"></div></div></div>
 <div id="ham"></div>
 <div id="cihaz"><div id="cihazIc"><canvas id="bulucu" width="320" height="240"></canvas></div></div>
 <div id="menu" hidden><div id="menuBaslik">Mera ve takım</div><div id="menuGrup"></div><div id="menuSatirlar"></div><div id="menuNot"></div><div id="menuAlt"><button id="kilavuzAc">Balık kılavuzu</button><button id="menuKapat">Ava dön</button></div></div>
