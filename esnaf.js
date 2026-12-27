@@ -2,7 +2,7 @@
 // Söz duruma göre seçilir (ilk geliş, boş kasa, hava, para...), söylenen söz o gün geri dönmez; söyleyecek yoksa susar.
 const KISILER = {
   sat: { ad: 'Balıkçı Rıfat', renk: '#f2f0e8', harf: 'R' }, yemci: { ad: 'Yemci Cevdet', renk: '#5fae8b', harf: 'C' }, magaza: { ad: 'Nermin Abla', renk: '#6f9fd8', harf: 'N' }, giyim: { ad: 'Gülay Abla', renk: '#e0897c', harf: 'G' }, kahve: { ad: 'Kahveci Yaşar', renk: '#e8d9a8', harf: 'Y' },
-  agci: { ad: 'Ağcı Recep Dede', renk: '#d98a63', harf: 'R', x: -8.05, z: 19.35 }, dede: { ad: 'Salih Dede', renk: '#d9d2c0', harf: 'S', x: -20.2, z: 22.4 }, tavla: { ad: 'Tavlacılar', renk: '#9db27f', harf: 'T', x: -15, z: 24.1 },
+  market: { ad: 'Bakkal Hüseyin', renk: '#6fb59f', harf: 'H' }, agci: { ad: 'Ağcı Recep Dede', renk: '#d98a63', harf: 'R', x: -8.05, z: 19.35 }, dede: { ad: 'Salih Dede', renk: '#d9d2c0', harf: 'S', x: -20.2, z: 22.4 }, tavla: { ad: 'Tavlacılar', renk: '#9db27f', harf: 'T', x: -15, z: 24.1 },
 };
 
 // [koşul, sözler]: ilk uyan satırdan taze bir söz seçilir
@@ -55,6 +55,16 @@ const SOZ = {
       [() => true, ['Aynanın karşısına geç, öyle karar ver.', 'Bu renk sana gider bak, demedi deme.', 'Yeni mal geldi, daha kutusundan çıkarmadım hepsini.', 'Kaptan bile benden giyiniyor, bakma öyle durduğuna.']],
     ],
     aldi: [[() => true, ['Ay çok yakıştı! Çıkarma üstünden.', 'Güle güle giy. Sıcak suda yıkama, çeker.', 'Bir de gözlükle dene onu, bambaşka olursun.']]],
+  },
+  market: {
+    gel: [
+      [(d) => d.ilk, ['Hoş geldin. Hüseyin ben. Denize aç çıkılmaz, al bir şeyler.']],
+      [(d) => d.tok < 30, ['Rengin solmuş senin. Önce bir şey ye, sonra denize çık.', 'Açlıktan elin titrer, oltayı tutamazsın.']],
+      [(d) => d.vakit === 'gunduz', ['Su almadan çıkma, güneş çarpar.', 'Dolap yeni doldu, hepsi buz gibi.']],
+      [(d) => d.vakit === 'gece', ['Gece uzun olur. Yanına yiyecek al.']],
+      [() => true, ['Domates bizim bahçeden, ilaç yüzü görmedi.', 'Bakınca para almıyorum, buyur bak.', 'Tekneye mi? Dayanan bir şey vereyim.']],
+    ],
+    aldi: [[() => true, ['Afiyet olsun.', 'Poşet ister misin? Elinde taşı, daha iyi.', 'Güle güle ye, gene bekleriz.']]],
   },
   kahve: {
     gel: [

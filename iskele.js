@@ -9,6 +9,7 @@ import { guverteY } from './deniz.js';
 import { balikCiz } from './balikcizim.js';
 import { TURLER } from './turler.js';
 import { insanYap, TIPLER } from './insan.js';
+import { MARKET } from './carsi.js';
 import { fiyatSurum } from './halfiyat.js';
 import { gunlukOran, kiloFiyati, CESITLER } from './para.js';
 import { oyunGunu } from './saat.js';
@@ -46,7 +47,7 @@ export const TEZGAH = [4, 21.1], BUZ_YERI = [-5, 21.9], BAS_YER = [3.3, 18.2];
 export const tezgahta = (x, z) => Math.abs(x - 4) < 4.2 && z > 19.4 && z < 21.9;
 export const buzda = (x, z) => Math.abs(x + 5) < 1.7 && z > 20.6 && z < 22.6;
 export const patide = (x, z) => HAYVAN.some(([a, b]) => Math.hypot(x - a, z - b) < 1.45);
-export const dukkanda = (x, z) => (z > 20.3 && z < 23.4 ? (Math.abs(x - 13) < 2.4 ? 'yemci' : Math.abs(x - 20.5) < 3.4 ? 'magaza' : Math.abs(x - 27.1) < 2.3 ? 'giyim' : '') : '');
+export const dukkanda = (x, z) => (z > 20.3 && z < 23.4 ? (Math.abs(x - 13) < 2.4 ? 'yemci' : Math.abs(x - 20.5) < 3.4 ? 'magaza' : Math.abs(x - 27.1) < 2.3 ? 'giyim' : Math.abs(x - MARKET.x) < 2 && z > 20.7 ? 'market' : '') : '');
 // tekneye dönüş yolu: rıhtım → iskele → geçit → güverte
 export function donusYolu(x, z) { const y = []; if (z > 15.6) { if (Math.abs(x - 4.5) > 1.4) y.push([x, x > 0 ? 19.4 : 20.1], [4.5 + Math.sign(x - 4.5) * 0.6, 19.4]); y.push([4.45, 15.4]); } if (z > 2.9 || z < 2.1 || x > 3.8) y.push([4.45, 2.5]); y.push([0.55, 2.5]); return y; }
 

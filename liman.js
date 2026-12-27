@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { usta, YAP } from './filo.js';
 import { insanYap, TIPLER } from './insan.js';
 import { grafik } from './grafik.js';
+import { carsiKur, MARKET } from './carsi.js';
 
 const DY = 0.8, KX = -16, KZ = 28; // kahvenin ortası
 const MASA = [[-15, 24.1], [-19.3, 22.4], [-12.9, 23.1]];
@@ -18,6 +19,7 @@ const KISI = [
   { t: { ...TIPLER.dede, tisort: 0xa8533a, sort: 0x43505a, bas: ['sapka', 'sac'], sapka: 0x23303c, yuz: 0 }, x: -8.05, z: 19.35, y: 2.2, d: 'otur', r: '#a8533a' }, // ağ ören
   { t: { ...TIPLER.dede, tisort: 0xd9d2c0, sort: 0x55606a, yuz: 3, boy: 0.93 }, x: -20.2, z: 22.4, y: -Math.PI / 2, d: 'otur', r: '#d9d2c0' },
   { t: { ...TIPLER.abla, tisort: 0xa8453a, sort: 0x39424e, yuz: 3 }, x: 27.5, z: 23.3, y: 0.1, d: 'ayakta', r: '#a8453a' }, // giyimci
+  { t: { ...TIPLER.tayfa, tisort: 0xe9e2cc, sort: 0x4b4438, onluk: 0x2f7d6b, bas: ['sac'], biyik: true, sakal: false, sisman: 0.55, yuz: 4 }, x: MARKET.x + 0.45, z: MARKET.on + 1.35, y: 0.1, d: 'ayakta', r: '#e9e2cc' }, // bakkal
 ];
 // bağlı tekneler: [tip, renk, x, z, dönüş]
 const TEKNE = [['girgir', '#2d6a8c', -24.5, 12.6, Math.PI / 2], ['taka', '#1f7a6c', 16.5, 14.1, -Math.PI / 2], ['kayik', '#c9572f', 24.4, 14.9, Math.PI / 2 + 0.06], ['gulet', '#7b4a27', 42, 12.2, -Math.PI / 2], ['yelken', '#2a4f86', 60, 13.6, Math.PI / 2]];
@@ -63,9 +65,9 @@ function kahveAgi() {
   // ağ öreni saran ağ ve mantarlar
   for (let i = 0; i < 9; i++) u.koy(new THREE.SphereGeometry(0.045, 6, 5), '#e0a03a', -8.8 + Math.cos(i) * 0.5, 0.1 + (i % 3) * 0.05, 18.9 + Math.sin(i * 2) * 0.25);
   sandalye(u, KISI[5].x, KISI[5].z, KISI[5].y);
-  giyimTezgahi(u);
+  giyimTezgahi(u); carsiKur(u);
   // rıhtımda kasalar, halat kangalı, can simidi
-  for (const [x, z, n, r] of [[-7.9, 23.9, 3, '#3a7fb4'], [-8.5, 23.2, 2, '#e8e4d6'], [24.7, 23.6, 3, '#d9772b'], [25.3, 23, 2, '#3a7fb4']]) for (let i = 0; i < n; i++) { u.kutu(0.6, 0.2, 0.4, r, x, 0.11 + i * 0.22, z, i * 0.12); u.kutu(0.54, 0.02, 0.34, '#23303a', x, 0.215 + i * 0.22, z, i * 0.12); }
+  for (const [x, z, n, r] of [[24.7, 23.6, 3, '#d9772b'], [25.3, 23, 2, '#3a7fb4']]) for (let i = 0; i < n; i++) { u.kutu(0.6, 0.2, 0.4, r, x, 0.11 + i * 0.22, z, i * 0.12); u.kutu(0.54, 0.02, 0.34, '#23303a', x, 0.215 + i * 0.22, z, i * 0.12); }
   for (const [x, z] of [[-3.2, 17.1], [21, 17.2]]) for (let i = 0; i < 4; i++) u.koy(new THREE.TorusGeometry(0.26 - i * 0.02, 0.03, 5, 16), '#cdbb8c', x, 0.03 + i * 0.05, z, Math.PI / 2);
   return u.bitir();
 }
@@ -97,7 +99,7 @@ function giyimTezgahi(u) {
   u.kutu(0.56, 1.6, 0.05, '#7b4a27', 29.15, 0.86, 22.6, -0.55, -0.08); u.kutu(0.46, 1.48, 0.056, '#a9cbd8', 29.147, 0.86, 22.597, -0.55, -0.08);
 }
 LIMAN_ENGEL.push([26.9, 22.5, 1.28, 0.42], [27.1, 23.8, 1.75, 0.22], [25.35, 22, 0.1], [28.85, 22, 0.1], [25.2, 22.15, 0.24], [29.15, 22.6, 0.3]);
-const EK_ENGEL = [[-7.9, 23.9, 0.4], [-8.5, 23.2, 0.4], [24.7, 23.6, 0.4], [25.3, 23, 0.4]]; LIMAN_ENGEL.push(...EK_ENGEL);
+const EK_ENGEL = [[MARKET.x, 25.5, 2, 1.7], [MARKET.x - 1.75, 23.6, 0.75, 0.45], [MARKET.x + 1.75, 23.6, 0.75, 0.45], [24.7, 23.6, 0.4], [25.3, 23, 0.4]]; LIMAN_ENGEL.push(...EK_ENGEL);
 
 export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), kok = new THREE.Group(), insanlar = [];
@@ -119,6 +121,7 @@ export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
     const g = new THREE.Mesh(kahveAgi(), mat); g.position.y = DY; g.castShadow = g.receiveShadow = true; kok.add(g);
     const t = tabela('ÇINARALTI KAHVESİ', 3.6, 0.5, '#7a2f22', '#fff3cf'); t.position.set(KX, DY + 2.92, 24.28); kok.add(t);
     const m = tabela('ÇAY 5 TL', 0.8, 0.42, '#22302a', '#f4efdc', 'oralet · tost'); m.position.set(-12.75, DY + 1.5, KZ - 1.84); kok.add(m);
+    const b2 = tabela('ÇARŞI MARKET', 2.7, 0.46, '#2f5d50', '#fff3cf', 'bakkal · manav · soğuk içecek'); b2.position.set(MARKET.x, DY + 2.86, MARKET.on - 0.42); kok.add(b2);
     for (const [tip, renk, x, z, h] of TEKNE) { const b = new THREE.Mesh(YAP[tip](renk)[0], mat); b.position.set(x, 0, z); b.rotation.y = h; b.castShadow = tip !== 'gulet'; kok.add(b); tekneler.push(b); }
     const c = document.createElement('canvas'); c.width = 192; c.height = 108; const d = new THREE.CanvasTexture(c); d.colorSpace = THREE.SRGBColorSpace;
     tv = { x: c.getContext('2d'), d, an: -9 }; const e = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.53), new THREE.MeshBasicMaterial({ map: d, toneMapped: false })); e.rotation.y = Math.PI; e.position.set(KX - 0.68, DY + 2.05, KZ - 1.97); kok.add(e);
