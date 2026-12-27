@@ -85,7 +85,7 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
   // mezat: tek balık, tezgâhta, balık başına günde bir kez
   function mezatSor(f) {
     const c = el('canvas', { width: 300, height: 125 }); balikCiz(c.getContext('2d'), TURLER[f.t], 162, 60, 215, {});
-    sor('mezat', [c, el('h3', { textContent: tamAd(f) + ' mezata çıksın mı?' }), el('p', { textContent: 'Esnaf artırır, sen verirsin. Hal fiyatını geçebilir de, altında da kalabilir.' })], [['vazgec', 'kasa', 'Vazgeç', '', kapat], ['evet', 'terazi', 'Mezata çıkar', `hal: ${tl(deger(f))}`, () => mezatBasla(f), 'buyuk']]);
+    sor('mezat', [c, el('h3', { textContent: tamAd(f) + ' mezata çıksın mı?' }), el('p', { textContent: 'Esnaf artırır, sen verirsin. Tezgâh fiyatını geçebilir de, altında da kalabilir.' })], [['vazgec', 'kasa', 'Vazgeç', '', kapat], ['evet', 'terazi', 'Mezata çıkar', `hal: ${tl(deger(f))}`, () => mezatBasla(f), 'buyuk']]);
   }
   function mezatBasla(f) {
     const m = mezatAc(f, { el, S, baba: Object.values(BABALAR).find((b) => b.tur === f.t && Math.abs(b.kilo - f.kg) < 0.02)?.ad, cekildi: kapat, bitti: ({ tl: ucret, kim }) => {
@@ -258,7 +258,7 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
       const b = el('button', { className: 'urun' + (acik ? '' : ' kilitli'), innerHTML: `${cizim(u.simge)}<b>${u.ad}</b><span class="tl">${var_ ? 'Sende var' : acik ? tl(f) : `Seviye ${kl}`}</span><small>${u.not}</small>`, onclick: () => aletAl(k) });
       b.setAttribute('aria-disabled', var_ || !acik || para.tl < f); b.dataset.k = k; ic.append(b);
     } } else if (mod === 'fiyat') {
-      ic.append(el('h4', { textContent: (bulten() ? `İzmir Balık Hali, ${bulten()} bülteni` : 'Bugünkü alış fiyatı') + ' · taze, orta boy, kilosu. İri balık daha çok eder, bayatı düşer.' }));
+      ic.append(el('h4', { textContent: 'Bugünkü tezgâh fiyatı · taze, orta boy, kilosu. İri balık daha çok eder, bayatı düşer.' + (bulten() ? ` Günlük oynama İzmir halinin ${bulten()} bülteninden.` : '') }));
       for (const f of [...CESITLER].sort((a, b) => kiloFiyati(b) - kiloFiyati(a))) {
         const c = el('canvas', { width: 220, height: 92 }), o = gunlukOran(f.t); balikCiz(c.getContext('2d'), TURLER[f.t], 118, 44, 158, {});
         const b = el('button', { className: 'bal', onclick: () => bildir(kucuk(f) ? `${f.ad}: boyu küçük, hal almaz.` : `${f.ad}: kilosu ${tl(kiloFiyati(f))}.`, 2.5) }, c, el('b', { textContent: f.ad }), el('div', { className: 'sat', innerHTML: kucuk(f) ? '<span class="rozet kk">Alınmaz: boyu küçük</span>' : `<b class="tl">${tl(kiloFiyati(f))}<small>/kg</small></b><span class="rozet${f.c ? ' kk' : ''}">${f.c ? 'Kültür' : 'Deniz'}</span><small>${o > 1.03 ? '▲' : o < 0.97 ? '▼' : ''}</small>` }));

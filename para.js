@@ -11,18 +11,19 @@ import { yeni as yeniParca, STOK_BASLA, STOK_PAKET, STOK_EN, yaz as ekipYaz, oku
 export const BASLANGIC = 250;
 // Yeni dönem (Enes, 27 Ara 2026): para, takım, kasa ve yem herkeste sıfırdan. Av kaydı durur. Eski dönemin defteri okunmaz.
 const DONEM = 2, TABAN = 1e6; // işlem sayısı tabandan başlar: açık kalmış eski sekmenin defteri yenisini geçemez
-// Halin bizden ALIŞ fiyatı, TL/kg (İzmir balık hali, Aralık 2026 listesi; T: listede yok, benzerinden tahmin).
+// Pazar tezgâhında deniz balığının kilosu, TL (Aralık 2026). Halin toptan fiyatı değil: Enes, 27 Ara, "pazarda satılan fiyatlar".
+// Levrek, çupra ve istavrit tezgâh haberlerinden; ötekiler hal fiyatının üstüne perakende payı konarak tahmin.
 // Aynı türün boyları ve kökeni ayrı satılır: çiftlik/deniz, lidaki/çupra, çinekop/sarıkanat/lüfer, kraça/istavrit…
 const FIYAT = {
-  loligo: (kg) => (kg < 0.15 ? 420 : kg < 0.5 ? 620 : 540),
-  cipura: (kg, cm, c) => (c ? (kg < 0.25 ? 230 : 400) : kg < 0.25 ? 300 : kg < 0.5 ? 480 : 750),
-  levrek: (kg, cm, c) => (cm < 40 ? (c ? 260 : 350) : c ? 400 : 800),
-  mercan: (kg) => (kg < 0.5 ? 140 : 1150), barbun: (kg) => (kg < 0.12 ? 800 : 1900),
-  lufer: (kg, cm) => (cm < 13 ? 180 : cm < 16 ? 260 : cm < 20 ? 525 : cm < 35 ? 1600 : 1200),
-  palamut: (kg, cm) => (cm < 30 ? 270 : cm < 50 ? 200 : 150), istavrit: (kg, cm) => (cm < 14 ? 75 : cm < 22 ? 110 : 275),
-  karagoz: (kg, cm) => (cm < 18 ? 120 : 265), kirlangic: (kg) => (kg < 0.4 ? 250 : 560),
-  sinarit: 1400, lahoz: 1000, iskorpit: 850, lipsoz: 900 /* T */, tranca: 1100 /* T */, sargoz: 400 /* T */, kirma: 450 /* T */, eskina: 350, minekop: 300, mirmir: 300,
-  akya: 350, avci: 380 /* T */, lambuka: 300 /* T */, melanur: 210, zargana: 240, iskarmoz: 150 /* T */, sarpa: 120, izmarit: 120, migri: 110 /* T */, kolyoz: 108, kupes: 110, kefal: 105, isparoz: 80, hani: 80, tombik: 75,
+  loligo: (kg) => (kg < 0.15 ? 700 : kg < 0.5 ? 950 : 900),
+  cipura: (kg, cm, c) => (c ? (kg < 0.25 ? 380 : 500) : kg < 0.25 ? 500 : kg < 0.5 ? 850 : 1150),
+  levrek: (kg, cm, c) => (cm < 40 ? (c ? 420 : 650) : c ? 550 : kg < 2.5 ? 1050 : 1400),
+  mercan: (kg) => (kg < 0.5 ? 500 : kg < 1.2 ? 1150 : 1400), barbun: (kg) => (kg < 0.12 ? 950 : 1900),
+  lufer: (kg, cm) => (cm < 13 ? 250 : cm < 16 ? 400 : cm < 20 ? 600 : cm < 35 ? 1500 : 1350),
+  palamut: (kg, cm) => (cm < 30 ? 400 : cm < 50 ? 480 : 600), istavrit: (kg, cm) => (cm < 14 ? 160 : cm < 22 ? 220 : 380),
+  karagoz: (kg, cm) => (cm < 18 ? 300 : 480), kirlangic: (kg) => (kg < 0.4 ? 400 : 750),
+  sinarit: 1700, lahoz: 1600, tranca: 1500, iskorpit: 950, lipsoz: 1100, sargoz: 700, kirma: 700, eskina: 650, minekop: 600, mirmir: 450,
+  akya: 600, avci: 600, lambuka: 500, melanur: 350, zargana: 420, iskarmoz: 300, sarpa: 220, izmarit: 200, migri: 260, kolyoz: 230, kupes: 190, kefal: 260, isparoz: 200, hani: 190, tombik: 200,
 };
 const temel = (f) => { const v = FIYAT[f.t]; return typeof v === 'function' ? v(f.kg, boyCm(f.t, f.kg), f.c) : v ?? 150; };
 // Asgari av boyu (cm), amatör av tablosu; tabloda olmayanlar 0. Hal bundan küçüğünü almaz: bırakılır, yem olur ya da iskeledeki kediye gider.
@@ -50,11 +51,12 @@ export function saglikPayi(s) {
 }
 export const kucuk = (f) => kucukMu(f.t, boyCm(f.t, f.kg));
 // tür, köken, boy ve güne göre taze balığın kilosu
-// İzmir halinin bülteninde varsa o fiyat (oyun günü içinde az oynar), yoksa yukarıdaki sabit liste
+// İzmir halinin son bülteni tezgâhı en çok yüzde 15 yukarı ya da aşağı oynatır (tezgâh, halin 1,5 katı sayılır)
 export function kiloFiyati(f, gun) {
   if (kucuk(f)) return 0;
   const [a, b] = TURLER[f.t].kg, c = canliFiyat(f.t, f.kg, boyCm(f.t, f.kg), f.c, Math.max(0, Math.min(1, (f.kg - a) / (b - a))) ** 0.6);
-  return c ? c * (1 + (gunlukOran(f.t, gun) - 1) * 0.5) : temel(f) * boyCarpani(f.t, f.kg) * gunlukOran(f.t, gun);
+  const v = temel(f) * boyCarpani(f.t, f.kg);
+  return c ? v * Math.max(0.85, Math.min(1.15, c * 1.5 / v)) * (1 + (gunlukOran(f.t, gun) - 1) * 0.5) : v * gunlukOran(f.t, gun);
 }
 // bu balığa bugün verilen kilo fiyatı: tazelik de içinde
 export const alisKilo = (f, gun) => kiloFiyati(f, gun) * saglikPayi(f.s);

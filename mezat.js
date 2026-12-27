@@ -49,7 +49,7 @@ export function mezatAc(f, { el, S, bitti, cekildi, baba, hiz = 1 }) {
   const kok = el('div', { className: 'mezat' }, el('div', { className: 'tabla' }, c, el('div', {}, el('b', { textContent: tamAd(f) }), el('br'), el('small', { textContent: `${f.kg.toFixed(2).replace('.', ',')} kg · %${Math.round(f.s)} taze` }))), fy, yaz, es, el('div', { className: 'dug' }, ovD, satD, cekD));
   const soyle = (m, n = 0) => { yaz.textContent = m; yaz.dataset.n = n; };
   function tazele() {
-    fy.innerHTML = `${tl(fiyat)}<small>hal fiyatı ${tl(taban)}</small>`; fy.classList.remove('at'); void fy.offsetWidth; fy.classList.add('at');
+    fy.innerHTML = `${tl(fiyat)}<small>tezgâh fiyatı ${tl(taban)}</small>`; fy.classList.remove('at'); void fy.offsetWidth; fy.classList.add('at');
     for (const e of liste) { e.el.className = e === lider ? 'on' : e.var_ ? '' : 'yok'; e.f.textContent = e.son ? tl(e.son) : ''; }
     satD.setAttribute('aria-disabled', !lider); satD.yaz(lider ? `Sat · ${tl(fiyat)}` : 'Teklif bekleniyor'); ovD.setAttribute('aria-disabled', !ov); ovD.yaz(ov ? `Balığı öv (${ov})` : 'Övdün');
   }

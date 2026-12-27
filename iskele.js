@@ -9,7 +9,7 @@ import { guverteY } from './deniz.js';
 import { balikCiz } from './balikcizim.js';
 import { TURLER } from './turler.js';
 import { insanYap, TIPLER } from './insan.js';
-import { fiyatSurum, bulten } from './halfiyat.js';
+import { fiyatSurum } from './halfiyat.js';
 import { gunlukOran, kiloFiyati, CESITLER } from './para.js';
 import { oyunGunu } from './saat.js';
 import { grafik } from './grafik.js';
@@ -235,7 +235,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     tabloGun = gun + fiyatSurum() * 1e6;
     const c = document.createElement('canvas'); c.width = 1536; c.height = 768; const x = c.getContext('2d');
     x.fillStyle = '#1c2b26'; x.fillRect(0, 0, 1536, 768); x.strokeStyle = '#a5794a'; x.lineWidth = 26; x.strokeRect(13, 13, 1510, 742);
-    x.fillStyle = '#f4efdc'; x.font = 'bold 40px Georgia, serif'; x.textBaseline = 'middle'; x.fillText((bulten() ? `İZMİR HALİ · ${bulten()}` : 'BUGÜNKÜ ALIŞ FİYATI') + ' · TL/kg', 52, 60, 1430);
+    x.fillStyle = '#f4efdc'; x.font = 'bold 40px Georgia, serif'; x.textBaseline = 'middle'; x.fillText('BUGÜNKÜ TEZGÂH FİYATI · TL/kg', 52, 60, 1430);
     const satir = Math.ceil(CESITLER.length / 3), ara = 625 / satir, L = [...CESITLER].sort((a, b) => kiloFiyati(b, gun) - kiloFiyati(a, gun));
     L.forEach((v, i) => { const sx = 52 + Math.floor(i / satir) * 488, y = 118 + (i % satir) * ara, f = gunlukOran(v.t, gun) - gunlukOran(v.t, gun - 1);
       x.fillStyle = '#e9e2c9'; x.font = '29px Georgia, serif'; x.textAlign = 'left'; x.fillText(v.ad, sx, y, 280); x.textAlign = 'right'; x.font = 'bold 30px Georgia, serif'; x.fillText(Math.round(kiloFiyati(v, gun)).toLocaleString('tr-TR'), sx + 392, y);
