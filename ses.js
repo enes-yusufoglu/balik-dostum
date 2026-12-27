@@ -4,6 +4,7 @@ import { dudukCal } from './korna.js';
 let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, disK, uzakK, cikis, gurultuTampon;
 const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false, kaptan: false, oyuncu: false };
 // biri konuşurken deniz iyice, oyun sesi biraz çekilir; susunca yavaşça döner
+let disari = [], altta = false;
 function karistir() {
   if (!ses) return;
   const t = ses.currentTime, s = duzey.biri || duzey.kaptan || duzey.oyuncu ? 0.06 : 0.6;
@@ -28,12 +29,13 @@ export function sesAc() {
   const oyunSik = ses.createDynamicsCompressor(), konusSik = ses.createDynamicsCompressor();
   ana = ses.createGain(); deniz = ses.createGain(); konusma = ses.createGain();
   su = ses.createGain(); marti = ses.createGain(); motorK = ses.createGain(); ruzgarK = ses.createGain();
-  ana.connect(oyunSik).connect(cikis); for (const k of [su, marti, motorK]) k.connect(oyunSik);
+  ana.connect(oyunSik).connect(cikis); const disDeniz = ses.createBiquadFilter(), disSu = ses.createBiquadFilter(); disari = [disDeniz, disSu]; for (const f of disari) { f.type = 'lowpass'; f.frequency.value = altta ? 520 : 20000; f.Q.value = 0.2; } // alt kata inince deniz, martı ve rüzgâr gövdenin ardından gelir
+  motorK.connect(oyunSik); for (const k of [su, marti]) k.connect(disSu); disSu.connect(oyunSik);
   // kendi makinem ile başkalarınınki ayrı kanalda; tek tek diş sesleri boğuk süzgeçten geçer
   makaraK = ses.createGain(); uzakK = ses.createGain();
   const bogan = ses.createBiquadFilter(); bogan.type = 'lowpass'; bogan.frequency.value = 1900; bogan.Q.value = 0.3;
   disK = bogan; bogan.connect(makaraK); makaraK.connect(ana); uzakK.connect(ana);
-  deniz.connect(cikis); ruzgarK.connect(cikis);
+  deniz.connect(disDeniz); ruzgarK.connect(disDeniz); disDeniz.connect(cikis);
   // kısık konuşanla bağıran arasındaki farkı azaltır
   konusSik.threshold.value = -26; konusSik.ratio.value = 4; konusSik.attack.value = 0.004; konusSik.release.value = 0.2;
   konusma.connect(konusSik).connect(cikis);
@@ -70,6 +72,7 @@ export function gokGurle(guc, pan = 0, gecik = 1) {
   setTimeout(() => p.disconnect(), (gecik + sur + 1) * 1000);
 }
 let ruzgarSes = null, yagmurSes = null;
+export const altKatta = (v) => { if (v === altta) return; altta = v; if (ses) for (const f of disari) f.frequency.setTargetAtTime(v ? 520 : 20000, ses.currentTime, v ? 0.12 : 0.3); };
 export function yagmur(g, ic) { // ic: kamaranın içinde boğuk
   if (!ses || (!yagmurSes && g < 0.02)) return;
   if (!yagmurSes) { yagmurSes = surekli('highpass', 1900, 0, 0.31, 0, ruzgarK); yagmurSes.ince = surekli('bandpass', 620, 0, 0.2, 0, ruzgarK); }

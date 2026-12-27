@@ -22,7 +22,7 @@ function yankiEkle(menzil, siddet, kalin) {
   for (let y = a; y <= b; y++) guc[y] = Math.max(guc[y], siddet * Math.exp(-(((y / m - menzil) / kalin) ** 2) * 1.4));
 }
 function sutunHesapla({ mera, balik, konum, tekne, yem, suda, yemDerin }) {
-  const sx = (Math.sign(konum.x) || 1) * 2.4, sz = Math.max(-5, Math.min(6, konum.z)); // dönüştürücü oyuncunun bordasında
+  const sx = (Math.sign(konum.x) || 1) * 2.9, sz = Math.max(-6, Math.min(7.5, konum.z)); // dönüştürücü oyuncunun bordasında
   const [WX, WZ] = dunyaya(tekne, sx, sz), dip = derinlikAl(mera, WX, WZ), tur = noktaBul(mera, WX, WZ)?.dip ?? 'kum';
   dipAd = { kaya: 'kayalık', ot: 'erişte', kum: 'kum' }[tur] ?? tur; hedef = null;
   dipYazi += (dip - dipYazi) * (ilk ? 1 : 0.3); ilk = false;

@@ -46,11 +46,13 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
   }
   function coz(benden) {
     if (benden) gonder({ t: 'coz' });
-    kalkis = null; bagla(false); demir(false); if (karada(konum.x, konum.z) || konum.x > KAPI) otur(GUVERTE_YER);
+    kalkis = null; bagla(false); demir(false); if (karada(konum.x, konum.z)) otur(GUVERTE_YER);
     if (dumende() || oda().surucu || !oda().yonetir) S.motor?.(0.4); if (!dumende() && !oda().surucu) rotaYaz('mera');
     bildir(dumende() ? 'Halat çözüldü, yol senin.' : 'Halat çözüldü, meraya gidiyoruz.', 3);
   }
-  const binen = (x, z) => !karada(x, z) && x <= KAPI - 0.28;
+  // geçit yalnız z 2,5'te: küpeşte dibinde duran da teknededir, kalkışta yerinden oynatılmaz
+  const gecitte = (x, z, pay = 0) => x > KAPI + pay && Math.abs(z - 2.5) < 0.5;
+  const binen = (x, z) => !karada(x, z) && !gecitte(x, z, -0.28);
   function kalkisIzle() {
     if (!kalkis || !oda().yonetir) return;
     const herkes = binen(konum.x, konum.z) && (!oda().acik || oyVeren().every((k) => { if (k.id === oda().kimlik) return true; const d = oda()._.durumlar.get(k.id); return !d || binen(d.x, d.z); }));
@@ -158,7 +160,7 @@ body.dokun #seferOy{bottom:auto;top:calc(var(--ust) + 52px)} #oylama:not([hidden
 
   // kalkışta karada kalan, gemiye kendi yürür
   function otoYuru(dt) {
-    if (!kalkis || !(karada(konum.x, konum.z) || konum.x > KAPI + 0.02)) { otoYol = null; return false; }
+    if (!kalkis || !(karada(konum.x, konum.z) || gecitte(konum.x, konum.z, -0.3))) { otoYol = null; return false; }
     if (!otoYol) {
       const y = donusYolu(konum.x, konum.z); let m = 0, [a, b] = [konum.x, konum.z]; for (const [x, z] of y) { m += Math.hypot(x - a, z - b); [a, b] = [x, z]; }
       if (kalkis.son - zaman > m / 2.4 + 1) return false;
@@ -181,7 +183,7 @@ body.dokun #seferOy{bottom:auto;top:calc(var(--ust) + 52px)} #oylama:not([hidden
     // dümene geçen kaptanı durdurur
     iptal() { if (rota) rotaVer(''); topla = null; },
     baslat(b) { if (bagli !== b) bagla(b); else dunya.kiyi.bagla(b); },
-    tekneHaberi(b) { if (zaman - sonBag < 1.5 || b === bagli) return; bagla(b); if (!b && (karada(konum.x, konum.z) || konum.x > KAPI + 0.02)) otur(null); },
+    tekneHaberi(b) { if (zaman - sonBag < 1.5 || b === bagli) return; bagla(b); if (!b && karada(konum.x, konum.z)) otur(null); },
     haber: () => ({ ne: 'sefer', t: 'hal', r: rota, k: kalkis ? Math.max(0, kalkis.son - zaman) : null, ...(yer ? { x: yer[0], z: yer[1] } : {}) }),
     geldi(kim, y, ad) {
       if (y.t === 'kalk') { if (!bagli) return; kalkis = { son: zaman + KALKIS, bekledim: false }; S.secim(); if (karada(konum.x, konum.z)) bildir('⚓ Tekne kalkıyor, bin!', 4); }
