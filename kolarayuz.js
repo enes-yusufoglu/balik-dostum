@@ -32,7 +32,19 @@ function pencere() {
   return gorunur(sohbet) ? sohbet : null;
 }
 // ızgarada yön tuşu: o yöndeki en yakın öge, yoksa yerinde kalır
+const kutusu = (e) => { for (let k = e.parentElement; k && k !== document.body; k = k.parentElement) if (k.scrollHeight > k.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(k).overflowY)) return k; return null; };
+// kayan listede önce listenin kendi ögeleri gezilir (kayıp gizlenen sıra atlanmaz); dışarıdan gelince yalnız görünen öge seçilir
 export function komsu(ogeler, el, dx, dy) {
+  if (!dy) return enYakin(ogeler, el, dx, dy);
+  const kutu = kutusu(el);
+  if (kutu) { const n = enYakin(ogeler.filter((e) => kutu.contains(e)), el, dx, dy); if (n !== el) return n; }
+  return enYakin(ogeler.filter((e) => {
+    const k = kutusu(e); if (!k || k === kutu) return true;
+    const a = k.getBoundingClientRect(), b = e.getBoundingClientRect(), o = b.top + b.height / 2;
+    return o > a.top && o < a.bottom;
+  }), el, dx, dy);
+}
+function enYakin(ogeler, el, dx, dy) {
   const r = el.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height / 2;
   let en = el, puan = Infinity;
   for (const n of ogeler) {
