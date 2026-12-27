@@ -22,9 +22,20 @@ export function usta() {
     boru: (a, b, y, r, renk = '#ddd') => { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), d = q.clone().sub(p), g = new THREE.CylinderGeometry(r * 0.8, r, d.length(), y); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); koy(g, renk, ...p.lerp(q, 0.5).toArray()); },
     ucgen: (n, renk) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...n, ...n.slice(0, 3), ...n.slice(6, 9), ...n.slice(3, 6)], 3)); g.computeVertexNormals(); koy(g, renk); },
     // denizci: kasketli, uzaktan insan
-    kisi: (x, y, z, ry = 0, renk = '#35506b', otur = false) => { const b = otur ? 0.42 : 0.85, c = Math.cos(ry), s = Math.sin(ry); if (!otur) for (const k of [-0.1, 0.1]) koy(new THREE.CylinderGeometry(0.085, 0.07, 0.85, 6), '#2c3138', x + k * c, y + 0.42, z - k * s); else koy(new THREE.BoxGeometry(0.34, 0.16, 0.5), '#2c3138', x - s * 0.2, y + 0.42, z - c * 0.2, 0, ry);
-      koy(new THREE.CapsuleGeometry(0.19, 0.36, 3, 8), renk, x, y + b + 0.3, z); koy(new THREE.SphereGeometry(0.115, 8, 6), '#b98362', x, y + b + 0.76, z); koy(new THREE.CylinderGeometry(0.12, 0.125, 0.08, 8), '#22303c', x, y + b + 0.86, z);
-      for (const k of [-0.24, 0.24]) koy(new THREE.CapsuleGeometry(0.055, 0.42, 2, 6), renk, x + k * c - s * 0.16, y + b + 0.32, z - k * s - c * 0.16, 0.9, ry); },
+    kisi: (x, y, z, ry = 0, renk = '#35506b', otur = false) => {
+      const ten = '#b98362', pan = '#2c3138', h = otur ? 0.44 : 0.84; // önce kendi ekseninde kurulur (yüzü -z), sonra döndürülür
+      const p = (g, r, px, py, pz, rx = 0, rz = 0) => { if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); g.translate(px, py, pz); g.rotateY(ry); koy(g, r, x, y, z); };
+      for (const k of [-1, 1]) {
+        if (otur) { p(new THREE.CylinderGeometry(0.075, 0.085, 0.42, 6), pan, k * 0.1, h, -0.2, Math.PI / 2); p(new THREE.CylinderGeometry(0.07, 0.055, 0.42, 6), pan, k * 0.1, 0.22, -0.42); } else p(new THREE.CylinderGeometry(0.095, 0.065, 0.8, 7), pan, k * 0.095, 0.45, 0, 0, k * 0.03);
+        p(new THREE.BoxGeometry(0.095, 0.08, 0.25), '#1c1a18', k * 0.105, 0.04, otur ? -0.46 : -0.04);
+        const one = otur ? 0.75 : 0.22; // üst kol gövdeye yakın, ön kol öne kırık
+        p(new THREE.CapsuleGeometry(0.052, 0.2, 2, 6), renk, k * 0.235, h + 0.42, -0.02, one * 0.4, k * 0.14);
+        p(new THREE.CapsuleGeometry(0.042, 0.2, 2, 6), ten, k * 0.262, h + 0.2, -0.05 - one * 0.12, one * 1.3); p(new THREE.SphereGeometry(0.05, 6, 5), ten, k * 0.262, h + 0.07, -0.08 - one * 0.28);
+      }
+      p(new THREE.CylinderGeometry(0.2, 0.165, 0.52, 10).scale(1, 1, 0.68), renk, 0, h + 0.3, 0); p(new THREE.SphereGeometry(0.2, 10, 5, 0, 6.3, 0, 1.57).scale(1.02, 0.38, 0.68), renk, 0, h + 0.555, 0);
+      p(new THREE.CylinderGeometry(0.055, 0.065, 0.12, 7), ten, 0, h + 0.65, 0); p(new THREE.SphereGeometry(0.108, 10, 8).scale(0.88, 1.12, 1), ten, 0, h + 0.79, -0.01); p(new THREE.BoxGeometry(0.028, 0.04, 0.04), ten, 0, h + 0.78, -0.118);
+      p(new THREE.SphereGeometry(0.112, 10, 5, 0, 6.3, 0, 1.75).scale(0.94, 0.95, 1.03), '#2a2420', 0, h + 0.815, 0.014); p(new THREE.CylinderGeometry(0.11, 0.115, 0.075, 10), '#22303c', 0, h + 0.885, 0); p(new THREE.BoxGeometry(0.16, 0.015, 0.09), '#22303c', 0, h + 0.86, -0.13);
+    },
     // gövde: baş -z. [boy, yarı en, borda, su çekimi, baş yükselmesi], renkler: karina, borda, şerit, küpeşte, güverte
     govde: (L, B, H, D, yuk, [karina, borda, serit, kupes, guv], kare = 0) => {
       const N = 18, en = (t) => B * Math.max(0.02, Math.sin(Math.min(1, t / 0.42) * Math.PI / 2) ** 0.85) * (1 - (kare ? 0.06 : 0.3) * Math.max(0, (t - 0.55) / 0.45) ** 2), ust = (t) => H + yuk * (1 - t) ** 2.6 + yuk * 0.22 * t ** 4, egik = (t) => -L / 2 + t * L;

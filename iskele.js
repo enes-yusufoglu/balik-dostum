@@ -11,6 +11,7 @@ import { insanYap, TIPLER } from './insan.js';
 import { fiyatSurum, bulten } from './halfiyat.js';
 import { gunlukOran, kiloFiyati, CESITLER } from './para.js';
 import { oyunGunu } from './saat.js';
+import { grafik } from './grafik.js';
 import { patiKur, HAYVAN } from './pati.js';
 import { limanKur, LIMAN_ENGEL, LIMAN_TEKNE } from './liman.js';
 
@@ -72,7 +73,42 @@ function resim(c, en, boy, ek = {}) {
 }
 const kum = (boy, ciz) => { const c = document.createElement('canvas'); c.width = c.height = boy; ciz(c.getContext('2d'), boy); const d = new THREE.CanvasTexture(c); d.wrapS = d.wrapT = THREE.RepeatWrapping; d.colorSpace = THREE.SRGBColorSpace; d.anisotropy = 4; return d; };
 const r = (a, b) => a + Math.random() * (b - a);
-const benek = (n, koyu) => (c, b) => { c.fillStyle = '#fff'; c.fillRect(0, 0, b, b); for (let i = 0; i < n; i++) { c.fillStyle = `rgba(${koyu},${r(0.02, 0.09)})`; c.beginPath(); c.arc(r(0, b), r(0, b), r(1, 16), 0, 7); c.fill(); } };
+// kenarları tutan doku: her leke komşu karolara da çizilir, dikiş görünmez
+const sarmal = (b, x, y, f) => { for (const i of [-b, 0, b]) for (const j of [-b, 0, b]) f(x + i, y + j); };
+const leke = (c, b, x, y, R, renk, a) => sarmal(b, x, y, (u, v) => { if (u < -R || v < -R || u > b + R || v > b + R) return; const g = c.createRadialGradient(u, v, 0, u, v, R); g.addColorStop(0, `rgba(${renk},${a})`); g.addColorStop(1, `rgba(${renk},0)`); c.fillStyle = g; c.fillRect(u - R, v - R, R * 2, R * 2); });
+// badana: geniş yumuşak ton farkı, çapraz fırça izi, seyrek kıl çatlak
+const badanaCiz = (c, b) => {
+  c.fillStyle = '#fbf8f1'; c.fillRect(0, 0, b, b);
+  for (let i = 0; i < 40; i++) leke(c, b, r(0, b), r(0, b), r(b * 0.15, b * 0.4), i % 2 ? '222,212,192' : '255,255,255', r(0.05, 0.13));
+  c.lineCap = 'round';
+  for (let i = 0; i < 340; i++) { const x = r(0, b), y = r(0, b), l = r(18, 60), e = r(-0.5, 0.5), k = Math.random() < 0.5; c.strokeStyle = `rgba(${k ? '176,164,142' : '255,255,255'},${r(0.05, k ? 0.13 : 0.3)})`; c.lineWidth = r(0.8, 2.6); sarmal(b, x, y, (u, v) => { c.beginPath(); c.moveTo(u, v); c.quadraticCurveTo(u + l * 0.5, v + l * e * 0.3, u + l, v + l * e); c.stroke(); }); }
+  for (let i = 0; i < 3; i++) { let x = r(0, b), y = r(0, b); c.strokeStyle = 'rgba(120,108,90,.22)'; c.lineWidth = 0.9; const n = []; for (let j = 0; j < 9; j++) n.push([x += r(-9, 9), y += r(3, 12)]); sarmal(b, 0, 0, (u, v) => { c.beginPath(); n.forEach(([p, q], j) => c[j ? 'lineTo' : 'moveTo'](p + u, q + v)); c.stroke(); }); }
+};
+// rıhtım betonu: ince mıcır, yumuşak nem lekesi
+const betonCiz = (c, b) => {
+  c.fillStyle = '#f4f1ea'; c.fillRect(0, 0, b, b);
+  for (let i = 0; i < 44; i++) leke(c, b, r(0, b), r(0, b), r(b * 0.1, b * 0.34), i % 2 ? '110,105,94' : '255,255,255', r(0.03, 0.08));
+  for (let i = 0; i < 5200; i++) { c.fillStyle = `rgba(${Math.random() < 0.6 ? '70,66,58' : '255,255,250'},${r(0.08, 0.3)})`; const q = r(0.6, 2.2); c.fillRect(r(0, b), r(0, b), q, q * r(0.6, 1.3)); }
+};
+// ağaç: gövde kürelerinin yüzüne yaprak kümeleri dizilir (tek çizim)
+const yaprakla = (m, adet) => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  for (let i = 0; i < 46; i++) { const a = r(0, 6.3), q = Math.sqrt(Math.random()) * 46; x.save(); x.translate(64 + Math.cos(a) * q, 64 + Math.sin(a) * q); x.rotate(a + r(-0.7, 0.7)); const t = r(0.55, 1); x.fillStyle = `rgb(${190 * t | 0},${215 * t | 0},${140 * t | 0})`; x.beginPath(); x.ellipse(0, 0, 12, 5, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(235,245,190,.5)'; x.lineWidth = 1; x.beginPath(); x.moveTo(-10, 0); x.lineTo(10, 0); x.stroke(); x.restore(); }
+  const d = new THREE.CanvasTexture(c); d.colorSpace = THREE.SRGBColorSpace;
+  const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: d, alphaTest: 0.45, side: THREE.DoubleSide }), adet);
+  const p = m.geometry.attributes.position, n = m.geometry.attributes.normal, o = new THREE.Object3D(), v = new THREE.Vector3(), w = new THREE.Vector3(), renk = new THREE.Color(), ix = m.geometry.index, no = (k) => ix ? ix.getX(k) : k, A = new THREE.Vector3(), D = new THREE.Vector3(), E = new THREE.Vector3(), top = [];
+  let tum = 0; for (let k = 0; k < (ix ? ix.count : p.count); k += 3) { A.fromBufferAttribute(p, no(k)); D.fromBufferAttribute(p, no(k + 1)).sub(A); E.fromBufferAttribute(p, no(k + 2)).sub(A); top.push(tum += D.cross(E).length()); }
+  for (let i = 0; i < adet; i++) { // büyük üçgene çok yaprak düşsün
+    const h = Math.random() * tum; let a = 0, b = top.length - 1; while (a < b) { const o2 = (a + b) >> 1; if (top[o2] < h) a = o2 + 1; else b = o2; }
+    let s = Math.random(), t = Math.random(); if (s + t > 1) { s = 1 - s; t = 1 - t; }
+    v.set(0, 0, 0); w.set(0, 0, 0); [1 - s - t, s, t].forEach((q, j) => { v.addScaledVector(A.fromBufferAttribute(p, no(a * 3 + j)), q); w.addScaledVector(A.fromBufferAttribute(n, no(a * 3 + j)), q); });
+    o.position.copy(v).addScaledVector(w, r(0.04, 0.24)); o.position.x += r(-0.12, 0.12); o.position.y += r(-0.12, 0.12); o.position.z += r(-0.12, 0.12);
+    w.x += r(-0.7, 0.7); w.y += r(-0.5, 0.7); w.z += r(-0.7, 0.7); o.lookAt(w.add(o.position)); o.rotateZ(r(0, 6.3)); o.scale.setScalar(r(0.5, 0.9)); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+    im.setColorAt(i, renk.setHSL(r(0.2, 0.27), r(0.32, 0.5), r(0.3, 0.5)));
+  }
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) - n.getX(i) * 0.2, p.getY(i) - n.getY(i) * 0.16, p.getZ(i) - n.getZ(i) * 0.2); // iç kütle yaprakların arkasında kalır
+  p.needsUpdate = true; m.material.color.multiplyScalar(0.6); im.computeBoundingSphere(); m.add(im);
+};
 // mağazanın içi: arka duvarda kamışlar, rafta makineler ve misinalar, önde tezgâh
 function vitrinCiz() {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 364; const x = c.getContext('2d'), kutu = (r2, a, b, e, y) => { x.fillStyle = r2; x.fillRect(a, b, e, y); };
@@ -110,7 +146,7 @@ const TEZGAH_BALIK = ['cipura', 'levrek', 'barbun', 'sinarit', 'kupes', 'mercan'
 // ada: kıyının arkasındaki tepeler için, isikNoktalari: gece lambaları (dunya.js verir)
 export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   const kok = new THREE.Group(); kok.name = 'kiyi'; sahne.add(kok);
-  let yakin = null, uzak = null, gecit = null, satici = null, saticiIstendi = false, mera = null, poz = iskelePozu(null), bagli = false, gece = false, uzaklik = 1e9, tablo = null, tabloGun = -1, lamba = null;
+  let yakin = null, uzak = null, gecit = null, satici = null, saticiIstendi = false, mera = null, poz = iskelePozu(null), bagli = false, gece = false, uzaklik = 1e9, tablo = null, tabloGun = -1, lamba = null, duvarlar = null;
   const ayrinti = new THREE.Group(), ipler = new THREE.Group(), tepe = new THREE.Group(); kok.add(ayrinti, ipler, tepe); ipler.visible = false;
   const toprak = new THREE.Mesh(new THREE.BoxGeometry(136, 2.6, 60), new THREE.MeshLambertMaterial({ color: 0xa89c78 })); toprak.position.set(4, DY - 1.36, 68); tepe.add(toprak);
   for (const [x, w] of [[-43, 42], [49, 38]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, 26), toprak.material); m.position.set(x, DY - 1.5, 33); tepe.add(m); }
@@ -120,15 +156,16 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
 
   new GLTFLoader().loadAsync('./model/iskele.glb').then(({ scene }) => {
     const tahta = kum(512, (c, b) => { c.fillStyle = '#d9c4a4'; c.fillRect(0, 0, b, b); for (let i = 0; i < 420; i++) { const y = r(0, b); c.strokeStyle = `rgba(${Math.random() < 0.6 ? '74,56,38' : '250,240,220'},${r(0.05, 0.2)})`; c.lineWidth = r(0.6, 2); c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(b * 0.3, y + r(-5, 5), b * 0.7, y + r(-5, 5), b, y); c.stroke(); } });
-    const beton = kum(512, benek(900, '60,58,50')), siva = kum(256, benek(260, '90,70,50'));
+    const beton = kum(512, betonCiz), siva = kum(512, badanaCiz);
     scene.updateMatrixWorld(true);
     const al = (ad) => { const g = scene.getObjectByName(ad); g?.traverse((m) => {
       if (!m.isMesh) return; const k = m.material, a = k.name; m.receiveShadow = true; m.castShadow = ad !== 'uzak' && !['cam', 'buzz', 'asfalt'].includes(a);
-      if (a === 'tahta' || a === 'kazik') k.map = tahta; if (a === 'beton' || a === 'tas' || a === 'asfalt') k.map = beton; if (a.startsWith('siva')) k.map = siva;
+      if (a === 'tahta' || a === 'kazik') k.map = tahta; if (a === 'beton' || a === 'tas' || a === 'asfalt') k.map = beton; if (a.startsWith('siva')) { k.map = siva; if (!k.userData.yansi) { k.userData.yansi = 1; k.color.lerp(new THREE.Color(0xfffaf0), 0.55); k.emissive = k.color.clone(); k.emissiveMap = siva; (duvarlar ??= []).push(k); } }
       if (a === 'lamba') { lamba ??= []; k.emissive = new THREE.Color(0xffd08a); k.emissiveIntensity = 0; lamba.push(k); }
       if (a === 'buzz') { k.roughness = 0.35; k.emissive = new THREE.Color(0x9fc4d6); k.emissiveIntensity = 0.12; }
     }); return g; };
     yakin = al('yakin'); uzak = al('uzak'); gecit = al('gecit');
+    const agaclar = []; for (const g of [yakin, uzak]) g?.traverse((m) => { if (m.isMesh && m.material.name === 'yaprak') agaclar.push(m); }); agaclar.forEach((m) => yaprakla(m, grafik.d.sadeMalzeme ? 2000 : 3000));
     // mağaza açık: kepengi yukarı sarılı dursun 
     yakin.traverse((m) => { if (m.material?.name !== 'kepenk') return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 2.94 - (2.94 - p.getY(i)) * 0.1); p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
     kok.add(uzak); ayrinti.add(yakin); ipler.add(gecit); sadelestir(kok); vakit(gece);
@@ -178,7 +215,8 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     if (tablo) { tablo.removeFromParent(); tablo.material.map.dispose(); tablo.geometry.dispose(); }
     tablo = koy(resim(c, 3.9, 1.95), 1.9, DY + 1.84, 25.1);
   }
-  function vakit(g) { gece = g; liman.vakit(g); vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); yemVitrin.material.color.copy(vitrin.material.color); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; } }
+  function vakit(g) { gece = g; liman.vakit(g); vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); yemVitrin.material.color.copy(vitrin.material.color); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; }
+    for (const k of duvarlar ?? []) for (const m of [k, k.userData.sade]) if (m) m.emissiveIntensity = g ? 0.015 : 0.2; } // gündüz yerden ve denizden yansıyan ışık
   function kaydir(t) {
     const [x, z] = yerele(t, poz.x, poz.z); kok.position.set(x, 0, z); kok.rotation.y = poz.h - t.h;
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;
