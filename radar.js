@@ -128,14 +128,16 @@ export function radarCiz({ acik, konum, yaw, balik, yem, suda, yanki, fov = 1, k
   const yaz = (m, x, y, b, r = '#fff') => { c.font = `800 ${yz(b)}px system-ui`; c.lineWidth = yz(3); c.strokeStyle = '#04202f'; c.strokeText(m, x, y); c.fillStyle = r; c.fillText(m, x, y); };
   const kenar = (p, pay) => { const m = Math.hypot(...p), u = m * k; return u < R - 14 ? [...nokta(p), false, m] : [O + p[0] / m * (R - pay), O - p[1] / m * (R - pay), true, m]; };
   for (const b of filo ?? []) { const [x, y, dis] = kenar(dun(b.x, b.z), yz(13)); if (dis || !b.g.visible) continue; c.save(); c.translate(x, y); c.rotate(w - b.h); c.fillStyle = '#ffe9b0'; c.beginPath(); c.moveTo(0, -yz(6)); c.lineTo(yz(3), yz(4)); c.lineTo(-yz(3), yz(4)); c.fill(); c.restore(); }
-  mera.noktalar.forEach((q, i) => { const [x, y, dis, m] = kenar(dun(q.x, q.z), yz(13)); if (q.uzak && m > 140) return; c.globalAlpha = dis ? 0.85 : 1; kaptanIsareti(c, x, y, yz(dis ? 5 : genis ? 7 : 9), i); yaz(dis ? Math.round(m) + ' m' : gizli(meraId, q) ? '?' : q.derin + ' m', x, y + yz(dis ? 10 : 14), dis ? 9 : 10.5, dis ? '#ffd9c9' : '#fff'); });
+  const dt = document.body.classList.contains('dokun'), dolu = [[O - R, O], [O + R, O], [O, O - R], [O, O + R]]; // üst üste binen uzaklık yazılmaz
+  const bos = (x, y) => !dolu.some(([a, b]) => Math.abs(a - x) < yz(30) && Math.abs(b - y) < yz(12)) && dolu.push([x, y]);
+  mera.noktalar.forEach((q, i) => { const [x, y, dis, m] = kenar(dun(q.x, q.z), yz(13)); if (q.uzak && m > 140) return; c.globalAlpha = dis ? 0.85 : 1; kaptanIsareti(c, x, y, yz(dis ? 5 : genis ? 7 : 9), i); if (!dis || bos(x, y + yz(10))) yaz(dis ? Math.round(m) + ' m' : gizli(meraId, q) ? '?' : q.derin + ' m', x, y + yz(dis ? 10 : 14), dis ? 9 : 10.5, dis ? '#ffd9c9' : '#fff'); });
   c.globalAlpha = 1;
   if (iskele && genis) { const [x, y, , m] = kenar(dun(iskele.x, iskele.z), yz(14)); yaz('⚓', x, y - yz(3), 14, '#9ddcff'); yaz(Math.round(m) + ' m', x, y + yz(9), 9, '#9ddcff'); }
   if (hedef) { const [x, y] = kenar(dun(hedef[0], hedef[1]), yz(16)); c.strokeStyle = '#ffd166'; c.lineWidth = yz(1.5); c.setLineDash([9, 8]); c.beginPath(); c.moveTo(O, O); c.lineTo(x, y); c.stroke(); c.setLineDash([]); hedefBayragi(c, x, y, yz(7), an); }
   c.fillStyle = '#ffd166'; c.strokeStyle = '#10222c'; c.lineWidth = 3; c.beginPath(); c.moveTo(O, O - yz(9)); c.lineTo(O + yz(6), O + yz(6)); c.lineTo(O, O + yz(3)); c.lineTo(O - yz(6), O + yz(6)); c.closePath(); c.fill(); c.stroke();
   c.restore();
   c.strokeStyle = '#6fe8c8aa'; c.lineWidth = 5; c.beginPath(); c.arc(O, O, R + 18, 0, 7); c.stroke();
-  for (const [m, x, y] of [['ÖN', O, O - R + yz(2)], ['ARKA', O, O + R - yz(1)], ['SOL', O - R + yz(document.body.classList.contains('dokun') ? 5 : 9), O], ['SAĞ', O + R - yz(document.body.classList.contains('dokun') ? 5 : 9), O]]) yaz(m, x, y, 10, '#d7fff3');
+  const yb = dt ? 9 : 10; for (const [m, x, y, h] of [['ÖN', O, O - R + yz(dt ? 5 : 2), 'center'], ['ARKA', O, O + R - yz(dt ? 5 : 1), 'center'], ['SOL', O - R - 8 + yz(3), O, 'left'], ['SAĞ', O + R + 8 - yz(3), O, 'right']]) { c.textAlign = h; yaz(m, x, y, yb, '#d7fff3'); }
   const dk = document.body.classList.contains('dokun'), m = genis ? `${Math.round(derinlikAl(mera, tk.x, tk.z))} m derin` : yakin ? `${yakin.ad} · ${Math.round(yakin.m)} m${dk ? '' : ` · ${Math.round(yakin.derin)} m derinde`}` : n ? '' : 'Yakında balık yok';
   if (yazi.textContent !== m) yazi.textContent = m;
 }

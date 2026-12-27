@@ -132,7 +132,8 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
   const stil = document.createElement('style');
   stil.textContent = `#seferOy{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:28;box-sizing:border-box;padding:9px 12px;border-radius:14px;background:#0d2635ee;border:1px solid #ffd16699;box-shadow:0 6px 20px #0008;display:flex;gap:10px;align-items:center;font-size:15px;font-weight:700;white-space:nowrap}
 #seferOy[hidden]{display:none} #seferOy svg{width:26px;height:26px;color:var(--altin)} #seferOy small{display:block;color:var(--soluk);font-weight:500} #seferOy button{min-height:44px;min-width:58px;font-size:15px;font-weight:700;background:#2a4a5e;color:#eef6fa;display:flex;gap:6px;align-items:center;justify-content:center} #seferOy button svg{width:22px;height:22px;color:inherit} #seferOy .evet{background:var(--altin);color:var(--koyu)}
-body.dokun #seferOy{bottom:auto;top:calc(var(--ust) + 52px)} #oylama:not([hidden])~#seferOy{bottom:190px}`;
+body.dokun #seferOy{bottom:auto;top:calc(var(--ust) + 52px)} #oylama:not([hidden])~#seferOy{bottom:190px}
+@media (max-height:480px){body.dokun #seferOy{max-width:calc(100vw - 410px);padding:6px 10px;font-size:13px}}`;
   document.head.append(stil);
   const kart = Object.assign(document.createElement('div'), { id: 'seferOy', hidden: true }); document.body.append(kart);
   const dg = (sinif, simge, yazi, f) => { const b = document.createElement('button'); b.className = sinif; b.innerHTML = cizim(simge) + (yazi ? `<span>${yazi}</span>` : ''); b.onclick = () => { b.blur(); f(); }; return b; };
