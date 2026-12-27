@@ -3,6 +3,8 @@
 import { VARSAYILAN } from './grafik.js';
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
+import { kol } from './dualsense.js';
+import { telKol } from './telkol.js';
 import { yoneticiMi } from './yonetim.js';
 import { saatYaz } from './saat.js';
 import { GECMIS } from './gecmis.js';
@@ -93,6 +95,18 @@ export function ayarlarKur(o) {
       acik('Otomatik ses seviyesi', 'mikOto', 1, 'Alçak ve yüksek konuşmayı dengeler.', () => mik().yenidenAl()),
     ],
     'Kol ve kontrol': () => [
+      { ad: 'Kol', tur: 'bilgi', al: () => telKol.durum(), not: 'Telefonda önce kolu telefonun Bluetooth ayarından eşleştir: Create ile PS tuşunu birlikte basılı tut. Sonra bir tuşa bas.' },
+      ...(kol.aygit?.opened ? [] : [is('Tam bağlantı', () => (navigator.hid ? 'DualSense’i bağla' : 'Neden yok?'), async () => {
+        if (!navigator.hid) { not.textContent = telKol.engel(); return; }
+        not.textContent = 'Bağlanıyor…'; const s = await o.kolBagla(); for (let i = 0; s === true && !kol._geldi && i < 45; i++) await new Promise((t) => setTimeout(t, 100)); ciz();
+        not.textContent = s === true && !kol._geldi ? 'Kol açıldı ama jiroskop verisi göndermedi, temel bağlantıya dönüldü: bir tuşa bas. Olmazsa kolu kapatıp aç, yeniden dene.' : s === true ? 'Bağlandı. Jiroskopu ölçmek için Kol ayarını başlat.' : s?.name === 'SecurityError' ? 'Bu düğmeye ekrandan dokunarak bas.' : s?.message ? 'Bağlanamadı: ' + s.message : 'Kol seçilmedi. Listede yoksa önce Bluetooth’tan eşleştir.';
+      }, telKol.engel() || (kol.sessiz ? 'Kol açıldı ama jiroskop verisi göndermedi. Kolu kapatıp aç, yeniden dene.' : 'Jiroskop, tetik direnci, titreşim ve ışık bununla açılır. Çıkan listeden DualSense’i seç.'))]),
+      ...(telKol.var && !kol.aygit?.opened ? [
+        sec('Telefonun jiroskopu', [[1, 'Açık'], [0, 'Kapalı']], () => (ayar.telJiro ? 1 : 0), async (v) => { const t = await telKol.ac(v); ciz(); if (t && v) setTimeout(() => { if (acikMi && bolum === 'Kol ve kontrol') ciz(); }, 1500); if (!t) not.textContent = 'Hareket izni verilmedi. Düğmeye ekrandan dokun, çıkan soruya izin ver.'; }, 0, 'Telefon kola tutucuyla takılıysa aç: ikisi birlikte oynadığı için kamış kolu izler. Telefon masada duruyorsa kapalı kalsın.'),
+        ...(ayar.telJiro ? [is('Duruşu ortala', () => 'Ortala', () => { const t = telKol.ortala(); setTimeout(() => { not.textContent = t ? 'Bu tutuş artık kamışın düz hali.' : 'Telefondan hareket gelmiyor. Bu telefonda jiroskop olmayabilir.'; }, 0); }, 'Kolu rahat ettiğin gibi tut, sonra bas.')] : []),
+      ] : []),
+      ...(kol.bagli ? [{ ad: 'Hareket', tur: 'cubuk', al: () => Math.min(1, Math.hypot(kol.veri?.gx ?? 0, kol.veri?.gy ?? 0, kol.veri?.gz ?? 0) / 300), not: 'Kolu oynatınca dolmalı. Hep boşsa jiroskop gelmiyor.' }] : []),
+      ...(navigator.vibrate && navigator.maxTouchPoints > 0 && !kol.aygit?.opened ? [sec('Titreşim nerede', [['oto', 'Oto'], ['kol', 'Kol'], ['telefon', 'Telefon'], ['ikisi', 'İkisi']], () => ayar.titYer ?? 'oto', (v) => { ayar.titYer = v; sakla(); o.titret([0.7, 0.7, 0.4]); }, 'oto', 'Kol titremiyorsa Telefon seç. Seçince kısa bir deneme yapar.')] : []),
       is('Kol ayarı', () => 'Başlat', o.kolAyari, 'Kolun yönlerini ve atış gücünü senin hareketinden ölçer.'),
       sec('Kalama adımı', [[1, '%1'], [5, '%5'], [10, '10 kademe']], () => ayar.kalAdim ?? 1, (v) => { ayar.kalAdim = v; sakla(); }, 1, 'Bir basışta kalama ne kadar değişsin. Basılı tutunca hızlanır.'),
       kay('Tetik sertliği', 'tetik', 0, 1.4, 0.05, 1, 'Buradayken R2 ile deneyebilirsin.'),
@@ -276,7 +290,7 @@ body.dokun #ayarlar .ipucu{display:none}
   function gir(g, dt, klavye, yatayTut) {
     if (document.activeElement?.type === 'text' && kok.contains(document.activeElement)) return;
     const s = satirlar[sira], c = liste.querySelector('.cub i');
-    if (c) { const v = s ? mik().ham : 0; c.style.width = v * 100 + '%'; c.style.background = v > 0.85 ? '#e5533d' : '#59d98e'; }
+    if (c) { const cu = satirlar.find((x) => x.tur === 'cubuk'), v = s && cu ? cu.al() : 0; c.style.width = v * 100 + '%'; c.style.background = v > 0.85 && cu.ad !== 'Hareket' ? '#e5533d' : '#59d98e'; }
     const kayma = (g.r1 || klavye.has('bas:KeyE') ? 1 : 0) - (g.l1 || klavye.has('bas:KeyQ') ? 1 : 0);
     if (kayma) { gec(ADLAR[(ADLAR.indexOf(bolum) + kayma + ADLAR.length) % ADLAR.length]); S.secim(); return; }
     if (!icte) { // bölümler: yukarı aşağı gezilir, ✕ ile içine girilir

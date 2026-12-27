@@ -23,7 +23,10 @@ export const kol = {
   _duzZaman: 0, _duzImza: '',
   // her karede bir: DualSense bağlı değilse öbür kolu okur
   tara() {
-    if (this.aygit?.opened) { this.duz = null; return; }
+    if (this.aygit?.opened) {
+      if (this._geldi || performance.now() - this._acildi < 4000) { this.duz = null; return; }
+      const a = this.aygit; this.aygit = null; this.sessiz = true; a.oninputreport = null; a.close?.().catch?.(() => {}); // açıldı ama veri gelmedi: temel bağlantıyla sürer
+    }
     let p = null;
     try { const l = [...(navigator.getGamepads?.() ?? [])].filter((x) => x?.connected && x.mapping === 'standard'); p = l.find((x) => x.index === this.duz?.no) ?? l.find(uyanik); } catch { /* izin yok */ }
     if (!p) { if (this.duz) { this.duz = null; this.veri = null; } return; }
@@ -35,9 +38,14 @@ export const kol = {
       yukariTus: b(12), asagiTus: b(13), solTus: b(14), sagTus: b(15), pad: b(17), mik: false,
       gx: 0, gy: 0, gz: 0, ax: 0, ay: 1, az: 0, zaman: performance.now(),
     };
+    this.duz.jiro = !!this.hareket?.(this.veri);
   },
+  // hareket algılayıcısı olmayan kol: kamış R1 ve sağ çubukla
+  get yalin() { return !!this.duz && !this.duz.jiro; },
+  _geldi: false, _acildi: 0, sessiz: false,
   _duzTitret() {
     const m = navigator.getGamepads?.()[this.duz.no]?.vibrationActuator, c = this.cikis, an = performance.now();
+    if (this.telTitret && !this.telTitret(c.solMotor, c.sagMotor, !!m?.playEffect)) return;
     if (!m?.playEffect) return;
     const s = Math.round(c.solMotor * 20) / 20, w = Math.round(c.sagMotor * 20) / 20, imza = s + '/' + w;
     if (imza === this._duzImza && (imza === '0/0' || an - this._duzZaman < 120)) return;
@@ -74,7 +82,7 @@ export const kol = {
     }
     if (!aygit) return false;
     if (!aygit.opened) await aygit.open();
-    this.aygit = aygit;
+    this.aygit = aygit; this._geldi = this.sessiz = false; this._acildi = performance.now();
     this.bluetooth = !aygit.collections.some((c) => c.outputReports?.some((r) => r.reportId === 0x02));
     this._ilk = true;
     this._sonGonderilen = '';
@@ -89,6 +97,7 @@ export const kol = {
     if (reportId === 0x01 && data.byteLength >= 60) k = 0;
     else if (reportId === 0x31) k = 1;
     else return;
+    this._geldi = true;
     const b = (i) => data.getUint8(k + i);
     const s = (i) => data.getInt16(k + i, true);
     this.veri = {

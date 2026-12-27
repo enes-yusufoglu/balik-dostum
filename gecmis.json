@@ -1,5 +1,15 @@
 [
  {
+  "no": 240,
+  "surum": "240",
+  "an": "2026-12-27T22:17:27.971Z",
+  "notlar": [
+   "Telefonda kol ayarları açıldı: Ayarlar, Kol ve kontrol. Tam bağlantı desteklenen telefonda jiroskop ve titreşimi açar.",
+   "Telefon kola takılıysa telefonun jiroskopu kamışı oynatır, savurunca olta atılır.",
+   "Titreşim koldan, telefondan ya da ikisinden birden verilebilir."
+  ]
+ },
+ {
   "no": 239,
   "surum": "239",
   "an": "2026-12-27T22:05:41.938Z",
