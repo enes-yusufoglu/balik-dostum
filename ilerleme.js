@@ -29,4 +29,5 @@ export const YEM_BASLA = { karides: 12, hamur: 20 };
 export const YEM_EN_COK = 200;
 // mağazada seviye ister: az bulunan, güçlü ürünler
 export const KILIT = { 'kamis.jig': 4, 'kamis.sam30': 5, 'kamis.dipkarbon': 5, 'kamis.agir': 5, 'kamis.diputun': 6, 'kamis.spinust': 7, 'kamis.lrfust': 7, 'kamis.jigyavas': 8, 'makine.buyuk': 3, 'makine.m8000': 6, 'makine.m10000': 8, 'misina.kalin': 3, 'misina.jig': 5, 'takim.atcek': 3, 'kostek.kalin60': 4, 'kostek.kalin80': 6, 'giysi.dis2': 3, 'giysi.ayak5': 3, 'giysi.gozluk4': 3, 'giysi.saat1': 2, 'giysi.saat2': 4, 'giysi.saat3': 6 };
+KILIT['alet.sukam'] = 4;
 export const kilit = (tablo, id) => KILIT[tablo + '.' + id] ?? 1;

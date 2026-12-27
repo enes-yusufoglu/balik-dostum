@@ -97,6 +97,8 @@ export const URUN = {
   kutu: { ad: 'Strafor kutu', tl: 250, simge: 'kutu', not: 'İçine buz koy: yavaş bozulur' },
   buz: { ad: 'Torba buz', tl: 60, simge: 'buz', not: '8 oyun saati dayanır (80 dakika)' },
 };
+// tek seferlik aletler: takım gibi saklanır, eski sürüm silmesin
+export const ALET = { sukam: { ad: 'Su altı kamerası', simge: 'sukam', not: 'Misinaya takılır: yemi ve balığı canlı izlersin' } };
 const BUZ_SAAT = 8, EN_COK = 250;
 // Deniz mağazası (TL). Listede olmayan parça herkeste vardır: dededen kalma kamış, eski makine, 0.20 misina, ince köstek, dip takımları
 export const MAGAZA = {
@@ -104,10 +106,11 @@ export const MAGAZA = {
   makine: { kucuk: 800, ares: 1700, buyuk: 3200, m8000: 6800, m10000: 11500 },
   misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, winx: 480, kalin: 750, jig: 1200 },
   kostek: { orta: 90, kalin: 160, kalin60: 280, kalin80: 420 },
+  alet: { sukam: 3800 },
   takim: { uclu: 90, capari: 90, surgulu: 120, samandira: 130, yayli: 140, spin: 260, atcek: 320 },
 };
 MAGAZA.giysi = Object.fromEntries(Object.entries(GIYIM).flatMap(([k, o]) => Object.entries(o).map(([v, f]) => [k + v, f])));
-const PARCALAR = { giysi: MAGAZA.giysi, kamis: KAMISLAR, makine: MAKINELER, misina: MISINALAR, kostek: KOSTEKLER, takim: TAKIMLAR }, parcaVar = (x) => { const [k, id] = String(x).split('.'); return MAGAZA[k]?.[id] > 0; };
+const PARCALAR = { alet: ALET, giysi: MAGAZA.giysi, kamis: KAMISLAR, makine: MAKINELER, misina: MISINALAR, kostek: KOSTEKLER, takim: TAKIMLAR }, parcaVar = (x) => { const [k, id] = String(x).split('.'); return MAGAZA[k]?.[id] > 0; };
 
 const bos = () => ({ n: TABAN, z: 0, tl: BASLANGIC, x: 0, yem: { ...YEM_BASLA }, livar: 0, kutu: 0, buz: 0, satis: 0, takim: [], liste: [] });
 const yemAc = (m) => { const y = {}; for (const p of String(m ?? '').split(',')) { const [k, n] = p.split(':'); if (YEM_PAKET[k] && +n > 0) y[k] = Math.min(YEM_EN_COK, Math.round(+n)); } return y; };

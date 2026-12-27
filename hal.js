@@ -1,6 +1,6 @@
 // Balık hali: tartıda satış, ilk saklama ekipmanı, kasa ve ekrandaki cüzdan şeridi
 import { TEKNELER } from './kiralik.js';
-import { para, URUN, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER } from './para.js';
+import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER } from './para.js';
 import { TURLER } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { cizim, simge } from './simge.js';
@@ -72,6 +72,12 @@ export function halKur({ esya, takimAc, konum, bakis, bildir: bildirDis, S, kol,
     const r = para.sat(nolar); if (r.toplam) gorev.olay('sat', { n: r.toplam }); if (!r.fis.length) { fis = null; ciz(); return bildir('Hal bunu almıyor.', 2.5); }
     fis = r; S.para(); ciz(); kaptan('sat', 2, { gec: 1.5, ara: 4 });
   }
+  function aletAl(k) {
+    if (para.sahip('alet', k)) return bildir('Sende var. Misina suya inince ekranda açılır.', 3);
+    if (!bagli()) return bildir('Dükkân iskelede: dönünce alırsın.', 2.5);
+    const n = para.takimAl('alet', k); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); }
+    S.para(); bildir(`${ALET[k].ad} artık senin. Misina suya inince ekranda açılır.`, 4); ciz();
+  }
   function al(u) { if (!bagli()) return bildir('Dükkân iskelede: dönünce alırsın.', 2.5); const n = para.al(u); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); bildir(`${URUN[u].ad} artık senin.`, 2.5); ciz(); }
   function yemAl(k) { if (!bagli()) return bildir('Yemci iskelede: dönünce alırsın.', 2.5); const n = para.yemAl(k); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); bildir(`${YEM_PAKET[k].adet} ${YEMLER[k].replace(/ \(.*/, '')} dolabında.`, 2.5); ciz(); }
   // soru penceresi: hiçbir balık tek dokunuşla gitmez. İlk düğme her zaman zararsız olan
@@ -140,6 +146,10 @@ export function halKur({ esya, takimAc, konum, bakis, bildir: bildirDis, S, kol,
     if (mod === 'al') { if (rafi === 'saklama') for (const [k, u] of Object.entries(URUN)) {
       const var_ = k !== 'buz' && para[k], b = el('button', { className: 'urun', innerHTML: `${cizim(u.simge)}<b>${u.ad}</b><span class="tl">${var_ ? 'Sende var' : tl(u.tl)}</span><small>${u.not}</small>${k === 'buz' && para.kutu ? `<small>Kalan: ${Math.round(para.buz * 10)} dk</small>` : ''}`, onclick: () => al(k) });
       b.setAttribute('aria-disabled', !!var_ || para.tl < u.tl); b.dataset.k = k; ic.append(b);
+    } if (rafi === 'saklama') for (const [k, u] of Object.entries(ALET)) {
+      const var_ = para.sahip('alet', k), kl = kilit('alet', k), acik = var_ || para.seviye >= kl, f = para.takimFiyat('alet', k);
+      const b = el('button', { className: 'urun' + (acik ? '' : ' kilitli'), innerHTML: `${cizim(u.simge)}<b>${u.ad}</b><span class="tl">${var_ ? 'Sende var' : acik ? tl(f) : `Seviye ${kl}`}</span><small>${u.not}</small>`, onclick: () => aletAl(k) });
+      b.setAttribute('aria-disabled', var_ || !acik || para.tl < f); b.dataset.k = k; ic.append(b);
     } } else if (mod === 'fiyat') {
       ic.append(el('h4', { textContent: (bulten() ? `İzmir Balık Hali, ${bulten()} bülteni` : 'Bugünkü alış fiyatı') + ' · taze, orta boy, kilosu. İri balık daha çok eder, bayatı düşer.' }));
       for (const f of [...CESITLER].sort((a, b) => kiloFiyati(b) - kiloFiyati(a))) {
