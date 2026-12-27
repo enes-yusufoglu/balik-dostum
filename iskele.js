@@ -14,6 +14,7 @@ import { oyunGunu } from './saat.js';
 import { grafik } from './grafik.js';
 import { patiKur, HAYVAN } from './pati.js';
 import { limanKur, LIMAN_ENGEL, LIMAN_TEKNE } from './liman.js';
+import { susKur } from './sus.js';
 
 export const SAHA = 270; // av sahasının yarıçapı, metre
 export const UZAK = 320; // meradan iskeleye yol, metre
@@ -195,6 +196,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   koy(tabela('BALIK HALİ', 5.2, 0.62, '#12385a', '#fff7e2'), 4, DY + 3.32, 20.42);
   const pati = patiKur(DY); ayrinti.add(pati.kok);
   const liman = limanKur({ ayrinti, isikNoktalari, tabela, sadelestir });
+  const sus = susKur({ kok: ayrinti, isikNoktalari, DY, sade: grafik.d.sadeMalzeme });
   koy(tabela('BUZ', 1.5, 0.42, '#1f6fa8', '#ffffff'), -5, DY + 2.1, 22.77);
   koy(tabela('YEMCİ', 3.6, 0.7, '#2d5b3a', '#fff3cf', 'canlı yem · sahte balık'), 13, DY + 3.5, 23.12);
   koy(tabela('DENİZ MAĞAZASI', 5.4, 0.8, '#1d3f66', '#fff3cf'), 20.5, DY + 3.55, 23.12);
@@ -235,7 +237,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     if (tablo) { tablo.removeFromParent(); tablo.material.map.dispose(); tablo.geometry.dispose(); }
     tablo = koy(resim(c, 3.9, 1.95), 1.9, DY + 1.84, 25.1);
   }
-  function vakit(g) { gece = g; liman.vakit(g); vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); yemVitrin.material.color.copy(vitrin.material.color); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; }
+  function vakit(g) { gece = g; liman.vakit(g); sus.vakit(g); vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); yemVitrin.material.color.copy(vitrin.material.color); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; }
     for (const k of duvarlar ?? []) for (const m of [k, k.userData.sade]) if (m) m.emissiveIntensity = g ? 0.015 : 0.2; } // gündüz yerden ve denizden yansıyan ışık
   function kaydir(t) {
     const [x, z] = yerele(t, poz.x, poz.z); kok.position.set(x, 0, z); kok.rotation.y = poz.h - t.h;
