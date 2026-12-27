@@ -14,6 +14,8 @@ function karistir() {
   konusma.gain.setTargetAtTime(duzey.konusma * 1.5, t, 0.05);
 }
 export const duzeyVer = (d) => { Object.assign(duzey, d); karistir(); };
+export const yayinKis = () => (duzey.acik ? duzey.genel * (duzey.biri ? 0.22 : duzey.kaptan || duzey.oyuncu ? 0.4 : 1) : 0); // teyp ve televizyon: konuşma varken kısılır
+export const cizirti = (g) => patla({ frekans: 1800 + Math.random() * 2600, sure: 0.3, guc: g * 0.3, q: 0.8 }); // kanal ararken
 export const biriKonusuyor = (v) => { if (v !== duzey.biri) { duzey.biri = v; karistir(); } };
 export const konusmaKanali = () => { sesAc(); return konusma; };
 

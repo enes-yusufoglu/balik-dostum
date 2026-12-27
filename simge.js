@@ -4,6 +4,8 @@ export const simge = (ad) => { const n = Math.max(0, LISTE.indexOf(ad)); return 
 // ince çizgili düğme simgeleri
 const YOL = {
   mik: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  tv: '<path d="M3 7h18v12H3zM8 3l4 4 4-4M7 22h10"/>',
+  oynat: '<path d="M7 4.500v15l12-7.500z"/>',
   ses: '<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
   sohbet: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
