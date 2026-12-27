@@ -30,6 +30,13 @@ export function makineYipranma(y, kalite, b, kayarkenSar, dt) {
 // birden binen iri yük: tek seferlik hasar
 export const darbeHasari = (y, kalite) => kis((y - RAHAT[kalite - 1] * 1.15) * [2.5, 1.8, 1.2][kalite - 1], 0, 5);
 export const bakimDus = (metre, kalite) => metre * [0.05, 0.038, 0.028][kalite - 1]; // yağ ve tuz: sarılan metre başına
+// ip: yükte yorulur, kayaya ve halata sürtününce çabuk incelir (örgü ip sürtünmeye daha dayanıksız). y: çekişin ipin taşıdığına oranı
+export const ipYipranma = (y, orgu, dt) => dt * 0.1 * kis(y, 0.1, 1.6) * (orgu ? 0.85 : 1);
+export const ipSurtme = (orgu, dt) => dt * (orgu ? 1.6 : 1.1);
+// iğnenin ucu: her tutuşta biraz körelir, sert damakta ve kayada çok. Kör iğne zor oturur
+export const sivriKayip = (k, damak, kilo) => [0, 2.2, 1.5, 1][k ?? 2] * (damak ? 1.7 : 1) * kis(0.8 + kilo / 6, 0.8, 1.8);
+export const KOR = 35, sivriEtki = (s) => 1 - 0.25 * kis((55 - s) / 55, 0, 1);
+export const sivriAdi = (s) => (s < 15 ? 'küt' : s < KOR ? 'kör' : s < 60 ? 'azalmış' : 'sivri'), ipAdi = (b) => (b < 12 ? 'kopmak üzere' : b < 30 ? 'incelmiş' : b < 60 ? 'yıpranmış' : 'sağlam');
 // saniyede tutukluk olasılığı: 35'in altında başlar
 export const tutukluk = (b, d) => (b < 35 ? 0.03 + 0.2 * (35 - b) / 35 : 0) + (d < 15 ? 0.08 : 0);
 
@@ -39,6 +46,7 @@ const kutu = new Map();
 export function asinmis(tablo, id, p, h) {
   if (!h) return p;
   const d = Math.ceil(h.d / 5) * 5, b = tablo === 'makine' ? Math.ceil(h.b / 5) * 5 : 100;
+  if (tablo === 'misina') { const c = Math.ceil(h.b / 5) * 5, a = id + c; if (c >= 60) return p; if (!kutu.has(a)) kutu.set(a, { ...p, kg: p.kg * guc(c) }); return kutu.get(a); }
   if (d >= 60 && b >= 40) return p;
   const a = tablo + id + d + '/' + b; let y = kutu.get(a);
   if (!y) {

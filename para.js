@@ -342,10 +342,15 @@ export const para = {
     P.tl -= f; if (MAGAZA[t]?.[id]) takimBirlestir([t + '.' + id]); para.stokYaz(t, id, n + STOK_PAKET[t]); return '';
   },
   // takımda eksik pala sayısı (takım başına)
-  eksik: (takim) => Math.round(E()['pala.' + takim]?.d ?? 0), eksikYaz(takim, n) { const k = 'pala.' + takim; if (n > 0) E()[k] = { d: n, b: 100 }; else delete E()[k]; sakla(true); },
+  eksik: (takim) => Math.round(E()['pala.' + takim]?.d ?? 0), eksikYaz(takim, n) { para.palaYaz(takim, n, para.sivri(takim)); },
+  palaYaz(takim, n, b) { const k = 'pala.' + takim; if (n > 0 || b < 100) E()[k] = { d: n, b }; else delete E()[k]; sakla(true); },
+  sivri: (takim) => E()['pala.' + takim]?.b ?? 100, // iğnelerin ucu: 100 yeni, 0 küt
+  sivriDus(takim, n) { const v = Math.max(0, para.sivri(takim) - n); para.palaYaz(takim, para.eksik(takim), v); return v; },
   // makarada sarılı ip: kopunca kısalır, yeni bobin alınca tazelenir. Kayıtta onda biri durur (0-100)
   ipM: (id) => { const h = E()['misina.' + id]; return h ? Math.round(h.d * 10) : MISINALAR[id]?.boy ?? 150; },
-  ipKes(id, m) { const y = Math.max(id === 'mono20' ? 50 : 5, Math.round(para.ipM(id) - m)); E()['misina.' + id] = { d: y / 10, b: 100 }; sakla(true); return y; }, // dededen kalma misina 50 metrenin altına inmez: parasız kalan da avlanır
+  ipKes(id, m) { const y = Math.max(id === 'mono20' ? 50 : 5, Math.round(para.ipM(id) - m)); E()['misina.' + id] = { d: y / 10, b: Math.min(100, para.ipHal(id) + 12) }; /* yıpranan uç gitti */ sakla(true); return y; }, // dededen kalma misina 50 metrenin altına inmez: parasız kalan da avlanır
+  ipHal: (id) => E()['misina.' + id]?.b ?? 100,
+  ipYor(id, n) { const v = Math.max(id === 'mono20' ? 30 : 0, para.ipHal(id) - n); E()['misina.' + id] = { d: Math.min(100, para.ipM(id) / 10), b: v }; if (performance.now() - ekipAn > 1e4) { ekipAn = performance.now(); sakla(); } return v; },
   ipFiyat: (id, m) => Math.max(20, Math.round((MAGAZA.misina[id] ?? 70) * (m / MISINALAR[id].boy) ** 0.9 / 5) * 5),
   ipAl(id, m) {
     const f = para.ipFiyat(id, m); if (!MISINALAR[id]) return 'Yok';

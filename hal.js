@@ -1,6 +1,6 @@
 // Balık hali: tartıda satış, ilk saklama ekipmanı, kasa ve ekrandaki cüzdan şeridi
 import { TEKNELER } from './kiralik.js';
-import { halAdi, bakimAdi, halRenk, kapasite, IP_BOY, STOK_PAKET } from './ekipman.js';
+import { ipAdi, halAdi, bakimAdi, halRenk, kapasite, IP_BOY, STOK_PAKET } from './ekipman.js';
 import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER, YEMEK, TOK, DOLAP_EN, SU_SAAT } from './para.js';
 import { paketCiz, tokAd, tokRenk, tamAdi } from './yemek.js';
 import { TURLER, MERALAR } from './turler.js';
@@ -129,7 +129,7 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
     const ad = parcaAdi('misina', id), sende = para.sahip('misina', id), m = para.ipM(id), al = kapasite(takili('makine'), RAF.misina[2][id]), kl = kilit('misina', id);
     if (!sende && para.seviye < kl) return bildir(`${ad}: seviye ${kl} olunca satarlar.`, 3);
     const d = [['vazgec', 'kasa', 'Vazgeç', '', kapat]];
-    if (sende && takili('misina') !== id) d.push(['tak', 'makara', 'Bunu tak', `${m} m sarılı`, () => { if (!tak('misina', id)) return bildir(nedenTakilmaz(), 3); bitti(ad + ' takıldı.'); }, 'buyuk']);
+    if (sende && takili('misina') !== id) d.push(['tak', 'makara', 'Bunu tak', `${m} m sarılı, ${ipAdi(para.ipHal(id))}`, () => { if (!tak('misina', id)) return bildir(nedenTakilmaz(), 3); bitti(ad + ' takıldı.'); }, 'buyuk']);
     for (const b of IP_BOY) { const f = para.ipFiyat(id, b), yeter = para.tl >= f; d.push(['b' + b, 'para', `${b} metre`, yeter ? tl(f) : `${tl(f - para.tl)} daha gerek`, () => {
       if (!bagli()) return bildir('Mağaza iskelede: dönünce alırsın.', 3);
       if (sende && takili('misina') === id && !tak('misina', id)) return bildir(nedenTakilmaz(), 3);

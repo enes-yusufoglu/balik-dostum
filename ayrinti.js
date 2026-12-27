@@ -69,7 +69,7 @@ export function ayrintiKur(g) {
     },
     Harita() { const o = g.oyun(); return [el('div', { className: 'iki' }, el('div', { innerHTML: '<h4>Bulunduğun yer</h4>' + o.yer.map((x) => st(...x)).join('') }), el('div', { innerHTML: '<h4>Merada ne var</h4>' + o.meraBalik.map((x) => st(...x)).join('') }))]; },
     Ekran() {
-      const T = [['gHava', 'Hava şeridi'], ['gCihaz', 'Balık bulucu'], ['radar', 'Çevre sonarı'], ['gTakim', 'Yem ve kurşun'], ['gKova', 'Kova ayrıntısı'], ['gSkor', 'Skor kutusu', 1], ['gYaris', 'Av yarışması', 1]], A = g.ac, k = (t) => (g.kol() ? '' : t);
+      const T = [['gHava', 'Hava şeridi'], ['gCihaz', 'Balık bulucu'], ['radar', 'Çevre sonarı'], ['gTakim', 'Yem ve kurşun'], ['gKova', 'Kova ayrıntısı'], ['gHal', 'Açlık ve takım durumu'], ['gSkor', 'Skor kutusu', 1], ['gYaris', 'Av yarışması', 1]], A = g.ac, k = (t) => (g.kol() ? '' : t);
       const L = [[simge('canta'), 'Mera ve takım', A.menu, k('Tab')], [cizim('capa'), 'Harita', A.harita, k('P')], [cizim('kasa'), 'Envanter', A.envanter, k('I')], [simge('kitap'), 'Balıklarım', A.balik, ''], [simge('simit'), 'Oda', A.oda, k('O')], [cizim('tv'), 'Radyo, televizyon', A.yayin, k('0')], [cizim('gunes'), 'Saati değiştir', A.saat, k('Z')], [simge('kitap'), 'Tuşlar', A.tuslar, k('H')], [simge('disli'), 'Ayarlar', A.ayarlar, '']];
       const s1 = el('div', { className: 'ln' }), s2 = el('div', { className: 'ln' });
       for (const [i, a, f, t] of L) { const b = el('button', { innerHTML: `${i}${a}<span>${t}</span>`, onclick: git(f) }); if (a === 'Ayarlar' && g.rozet()) b.lastChild.textContent = 'Yenilik var'; s1.append(b); }
