@@ -182,7 +182,7 @@ export const batis = (tur, d) => ({ hiz: BATIS[tur][0], sure: tur === 'ekmek' ? 
 const EKMEK_YUZER = 60; // sn: ekmek ıslanana kadar yüzeyde
 // yemleme gerçek ölçüyle yürür: bir avuç 125 gram. Doyuruculuk gram başına: kabuklu yem az, yağlı balık çok doyurur
 const AVUC = 125, DOYUM = { hamur: 1.1, yengec: 0.6, karides: 1, sardalya: 1.3, ekmek: 0.9 }, SINDIRIM = 1100;
-const mide = (b) => 85 * Math.max(0.02, b.kilo) ** 0.8; // gram: 150 gramlık ufaklık 19, bir kiloluk balık 85 gram yer
+const mide = (b) => 190 * Math.max(0.02, b.kilo) ** 0.8; // gram: 150 gramlık ufaklık 42, bir kiloluk balık 190 gramda doyar; kalabalık sürüyü doyurmak kovalarca yem ister
 // balık kendi katından ne kadar ayrılır (m): dip balığı dipte, orta su balığı kendi derinliğinde beslenir
 const bant = (b, dip) => (b.dipPay != null ? 1.2 + dip * 0.03 : b.derin <= 0.15 ? 2.5 + dip * 0.06 : 2 + dip * 0.13);
 const hs = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -497,7 +497,7 @@ export function balikDunyasi(sahne, dunya) {
       const kat = f.dipPay != null ? dip - f.dipPay : f.derinlik, sp = bant(f, dip), kim = y.derin + (y.dipte ? 0 : boy);
       if (kat + sp < y.derin - boy || kat - sp > kim) continue; // yem balığın katında değil
       f.lokma = y; f.lokmaT = 1.4;
-      if (h < yay + 0.8 && -f.y > y.derin - boy - 1 && -f.y < kim + 1) { const g = mide(f) * 0.03 * c * (1.05 - f.tok); istenen += g; ye.push([f, g]); }
+      if (h < yay + 0.8 && -f.y > y.derin - boy - 1 && -f.y < kim + 1) { const g = mide(f) * 0.018 * c * (1.05 - f.tok); istenen += g; ye.push([f, g]); }
     }
     const var_ = (y.torba ? y.dokulen : y.kalan) * AVUC, pay = Math.min(1, var_ * 0.1 / (istenen || 1)); y.yiyen = ye.length;
     if (!istenen) return;

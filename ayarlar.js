@@ -143,7 +143,7 @@ export function ayarlarKur(o) {
       kay('Telefon tuşlarının boyu', 'tusBoy', 0.7, 1.4, 0.05, 1, '', { sonra: gorunum }),
     ],
     Oyun: () => [
-      sec('Balık bulucu', [[1, 'Balık işaretli'], [3, 'Radarda da resimli'], [4, 'Yalnız yankı']], () => (ayar.bulucu === 3 || ayar.bulucu === 4 ? ayar.bulucu : 1), (v) => { ayar.bulucu = v; sakla(); }, 1, 'Balık işaretli: altından geçen balık boyuna göre çizilir, santimi ve sayısı yazar. Yalnız yankı: işaretsiz, gemi cihazı gibi.'),
+      sec('Balık bulucu', [[1, 'Gerçek yankı'], [3, 'Kolay, balık resimli']], () => (ayar.bulucu === 3 ? 3 : 1), (v) => { ayar.bulucu = v; sakla(); }, 1, 'Gerçek yankı: ince yeşil iz ufak balık, kalın kırmızı yay iri balık; izler sıklaşınca altında sürü var. Kolay: balıklar resimle çizilir.'),
       acik('Yön göstergesi', 'radar', 1, 'Balıklar hangi yanda: ön, arka, sağ, sol. Yukarısı baktığın yerdir.'),
       kay('Bulucu boyu', 'bulucuBoy', 0.6, 1.5, 0.05, 1, '', { sonra: gorunum }),
       kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
