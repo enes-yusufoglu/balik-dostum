@@ -517,7 +517,7 @@ function ders(ad) {
     'İğne': `${cengel().not} ${cengel().az >= 0.1 ? kgAd(cengel().az) + ' altındaki balığın ağzına sığmaz, yalnız yemi tırtıklar.' : 'Ufak balık da takılır.'} İnce iğneyi iri balık açar, büyük iğne ufak balığı tutmaz.`,
     'Köstek': 'Köstek, iğnenin bağlı olduğu uç misina. İnce köstek daha çok vuruş alır ama iri ya da dişli balık koparır.',
     'İp / misina': 'Örgü ip esnemez, vuruşu net iletir. Misina (monofil) esner: tıkırtı zayıf gelir ama kafa vuruşunu yutar.',
-    'Takım': ({ dip: 'Kurşun dipte bekler: çupra, mırmır, mercan.', daldirma: 'Teknenin altına, istediğin derinliğe iner.', samandira: 'Yem seçtiğin derinlikte asılı durur.', uclu: 'Üç iğne birden, şansı artırır.', yayli: 'Yaya hamur sıkılır, dağılıp balığı çağırır.', yaylitek: 'Yaya hamur sıkılır, dağılıp balığı çağırır.', surgulu: 'Balık çekerken kurşunu duymaz, ürkmez.', capari: 'Çok iğneli, sürü balığı için.', spin: 'Sahte yemi sabit sararsın, yırtıcı kovalar.', atcek: 'Sahte yemi zıplatırsın, yırtıcı saldırır.' })[secim.takim] ?? '',
+    'Takım': ({ dip: 'Kurşun dipte bekler: çupra, mırmır, mercan.', daldirma: 'Teknenin altına, istediğin derinliğe iner.', samandira: 'Yem seçtiğin derinlikte asılı durur.', uclu: 'Üç iğne birden, şansı artırır; taşlıkta daha çok takılır.', yayli: 'Yaya hamur sıkılır, dağılıp balığı çağırır.', yaylitek: 'Yaya hamur sıkılır, dağılıp balığı çağırır.', surgulu: 'Balık çekerken kurşunu duymaz, ürkmez.', capari: 'Çok iğneli, sürü balığı için.', spin: 'Sahte yemi sabit sararsın, yırtıcı kovalar.', atcek: 'Sahte yemi zıplatırsın, yırtıcı saldırır.' })[secim.takim] ?? '',
   }[ad] ?? '') + sinir;
 }
 const TAKIM_SATIR = new Set(['Bu meraya git', ...KUME.filter((k) => ['Olta', 'Donanım'].includes(k[0])).flatMap((k) => k[2])].filter((a) => !['Hedef balık', 'Mağaza'].includes(a))); // olta sudayken değişmeyenler
@@ -2217,7 +2217,7 @@ function guncelle(dt, g) {
         else if (tur2 === 'ot') { titret([0.07 * hizK, 0, 0.2]); o.dipSes = rastgele(0.4, 0.9); }
         else { titret([0, rastgele(0.03, 0.06) * hizK, 0.06]); o.dipSes = rastgele(0.4, 0.8); }
       }
-      if (surtme && tur === 'kaya' && !sade() && Math.random() < dt * 0.06) { o.takili = true; o.asil = 0; igneKorelt(4); ipYiprat(1.5); titret([1, 1, 0.3]); bildir('Takıldın! Kamışı sertçe silkele; R2 ile asılırsan koparsın.', 4); }
+      if (surtme && tur === 'kaya' && !sade() && Math.random() < dt * 0.06 * (kanca() > 1 ? 1.6 : 1)) { o.takili = true; o.asil = 0; igneKorelt(4); ipYiprat(1.5); titret([1, 1, 0.3]); bildir('Takıldın! Kamışı sertçe silkele; R2 ile asılırsan koparsın.', 4); }
 
       izSayac -= dt;
       if ((cek || yan) && izSayac < 0 && o.derin < 1.5) { dunya.halkaEkle(yem.x, yem.z, 0.5, 1.2); izSayac = 0.25; }

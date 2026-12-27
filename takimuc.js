@@ -59,7 +59,7 @@ export function takimYap() {
   };
   armut(grup('armut')); armut(grup('altArmut', true));
   // dibe bırakma: uzun, altı köşeli kurşun
-  { const k = grup('uzun'), s = torna([[0, 0.001], [0.004, 0], [0.0095, -0.012], [0.0122, -0.034], [0.0122, -0.058], [0.0085, -0.07], [0, -0.0725]], 6); koy(k, new THREE.TorusGeometry(0.0055, 0.0013, 6, 14), pirinc, 0, 0.0055); koy(k, s.toNonIndexed(), kursunM); k.children[1].geometry.computeVertexNormals(); }
+  for (const alt of [false, true]) { const k = grup(alt ? 'altUzun' : 'uzun', alt), s = torna([[0, 0.001], [0.004, 0], [0.0095, -0.012], [0.0122, -0.034], [0.0122, -0.058], [0.0085, -0.07], [0, -0.0725]], 6); koy(k, new THREE.TorusGeometry(0.0055, 0.0013, 6, 14), pirinc, 0, 0.0055); koy(k, s.toNonIndexed(), kursunM); k.children[1].geometry.computeVertexNormals(); }
   // sürgülü: ortası delik zeytin kurşun, altında boncuk ve fırdöndü
   { const k = grup('zeytin'); koy(k, torna([[0.003, 0.021], [0.0085, 0.017], [0.0142, 0.006], [0.0142, -0.006], [0.0085, -0.017], [0.003, -0.021]], 18), kursunM, 0, 0.018); koy(k, new THREE.SphereGeometry(0.0052, 12, 8), kirmizi, 0, -0.008); const f = karabinaYap(); f.position.y = -0.03; k.add(f); }
   // samandıra: iki kıstırma kurşunu
@@ -75,27 +75,29 @@ export function takimYap() {
   for (const [i, [y, s, d]] of [[0.022, -1, 0.05], [0.19, 1, 0.035], [0.35, -1, 0.035]].entries()) { const k = grup('yk' + i); dugum(k, y, s, 0.9); kol(k, V(0, y), V(s * 0.05, y - d), 0.95); }
   // üçlü: kurşun en altta, iğneler ana ipten yana açılan kollarda
   for (const [i, [y, s]] of [[0.03, -1], [0.2, 1], [0.37, -1]].entries()) { const k = grup('uclu' + i); { dugum(k, y, s, 1); kol(k, V(0, y), V(s * 0.055, y - 0.035)); } }
+  // tek iğneli dip takımları: kurşun en altta, iğne yanından ayrılan köstekte. Atıp beklemede dibe yakın, tekne altında daha yukarıda
+  for (const [ad, y, s, x, d] of [['dk0', -0.13, 1, 0.075, 0.075], ['tk0', -0.02, -1, 0.085, 0.06]]) { const k = grup(ad); dugum(k, y, s, 1); kol(k, V(0, y), V(s * x, y - d)); }
   // çapari: her kolda iğneye bağlı tüy
   { const k = grup('tuyler'); for (let i = 0; i < 5; i++) { const y = 0.02 + i * 0.095, s = i % 2 ? 1 : -1, son = V(s * 0.03, y - 0.03); dugum(k, y, s, 0.72); kostekIp(k, V(0, y), son); const t = yemSekli('tuy' + i % 3); t.scale.setScalar(0.85); t.rotation.z = Math.PI / 2; t.position.set(son.x, son.y - 0.03, 0); k.add(t); } }
   // sahteler karabinaya takılır
   for (const [ad, y, b] of [['rapala', -0.066, 1.35], ['kasik', -0.055, 1.3], ['jig', -0.055, 1.3], ['zoka', -0.05, 1.3], ['silikon', -0.045, 1.3]]) { const x = yemSekli(ad); x.rotation.z = Math.PI / 2; x.scale.setScalar(b); x.position.y = y; grup(ad, true).add(x); }
 
-  const LISTE = { samandira: ['kistirma', 'dogal'], dip: ['armut', 'dogal'], daldirma: ['uzun', 'dogal'], surgulu: ['zeytin', 'dogal'], uclu: ['uclu0', 'uclu1', 'uclu2', 'altArmut'], capari: ['tuyler', 'altArmut'], yayli: ['yk0', 'yk1', 'yk2'], yaylitek: ['yk0'] };
+  const LISTE = { samandira: ['kistirma', 'dogal'], dip: ['dk0', 'altArmut'], daldirma: ['tk0', 'altUzun'], surgulu: ['zeytin', 'dogal'], uclu: ['uclu0', 'uclu1', 'uclu2', 'altArmut'], capari: ['tuyler', 'altArmut'], yayli: ['yk0', 'yk1', 'yk2'], yaylitek: ['yk0'] };
   let yemOnce = '';
   g.userData = {
     ust, alt: altG,
     // kursun: gram · yalnizUst: iğne balığın ağzında, yalnız kurşun tarafı görünür
     sec(takim, yem, yemli, boy, kalan = [1], kursun = 40, yalnizUst = false, hamur = 1, igneB = 1) {
       if (igneB !== this.igneB) { this.igneB = igneB; g.traverse((x) => { if (x.userData.cengel) x.scale.setScalar(x.userData.cengel * igneB); }); }
-      const sahte = ['rapala', 'kasik', 'jig', 'silikon', 'zoka'].includes(yem) ? yem : null, l = sahte ? [sahte] : [...LISTE[takim] ?? LISTE.dip];
+      const sahte = ['rapala', 'kasik', 'jig', 'silikon', 'zoka'].includes(yem) ? yem : null, tekDip = !sahte && (takim === 'dip' || takim === 'daldirma'), l = sahte ? [sahte] : tekDip && yalnizUst ? [takim === 'dip' ? 'armut' : 'uzun'] : [...LISTE[takim] ?? LISTE.dip];
       if (takim.startsWith('yayli')) { l.push(yalnizUst ? 'yay' : 'altYay'); if (hamur > 0.02) l.push(yalnizUst ? 'hamur0' : 'altHamur'); }
       if (yalnizUst && (takim === 'uclu' || takim === 'capari')) l.push('armut');
       if (yemOnce !== yem && !sahte && yem !== 'tuy') { yemOnce = yem; for (const e of etler) { e.clear(); const x = yemSekli(yem); x.rotation.z = Math.PI / 2; x.scale.setScalar(0.85); e.add(x); } }
-      const b0 = [0.7, 1, 1.45][boy] ?? 1, bas = takim === 'uclu' ? 4 : takim.startsWith('yayli') ? 1 : 0; // 0: tek, 1-3: yaylının kolları, 4-6: üçlü
+      const b0 = [0.7, 1, 1.45][boy] ?? 1, bas = takim === 'uclu' ? 4 : takim.startsWith('yayli') ? 1 : takim === 'dip' ? 7 : takim === 'daldirma' ? 8 : 0; // 0: tek, 1-3: yaylının kolları, 4-6: üçlü, 7: dip, 8: dibe bırakma
       etler.forEach((e, i) => { const x = sahte ? 1 : kalan[i - bas] ?? 0; e.visible = yemli && x > 0; e.scale.set(b0 * (0.5 + 0.5 * x), b0 * (0.25 + 0.75 * x), b0 * (0.5 + 0.5 * x)); }); // didiklenen yem ucundan kısalır
-      for (const [ad, x] of Object.entries(parca)) x.visible = l.includes(ad) && !(/^(uclu|yk)\d$/.test(ad) && kalan[+ad.at(-1)] < 0) && !(ad === 'dogal' && kalan[0] < 0); // kopan pala görünmez
+      for (const [ad, x] of Object.entries(parca)) x.visible = l.includes(ad) && !(/^(uclu|yk|dk|tk)\d$/.test(ad) && kalan[+ad.at(-1)] < 0) && !(ad === 'dogal' && kalan[0] < 0); // kopan pala görünmez
       const k = Math.cbrt(Math.max(8, kursun) / 45); // ağır kurşun gerçekten iri
-      for (const ad of ['armut', 'altArmut', 'uzun', 'zeytin']) parca[ad].scale.setScalar(k);
+      for (const ad of ['armut', 'altArmut', 'uzun', 'altUzun', 'zeytin']) parca[ad].scale.setScalar(k);
       for (const ad of ['yay', 'altYay', 'hamur0', 'altHamur']) parca[ad].scale.setScalar((0.75 + 0.25 * k) * (/ay$/i.test(ad) ? 1 : 0.55 + 0.45 * Math.max(0, hamur)));
     },
   };
