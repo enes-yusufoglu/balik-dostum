@@ -32,8 +32,8 @@ export function acilisKur({ modeller, oda, girecek, olcum, olcuyor, kareler, isi
     } catch (h) { console.error(h); } finally { kapat(); }
   }
   // tekneye binince oda ayarları (mera, teknenin yeri) değişebilir: kısa perde
-  async function biniyor() {
-    if (acik) return;
+  async function biniyor(sessiz) {
+    if (acik || sessiz) return; // internet sonradan geldiyse oyun kesilmez
     acik = true; sakin(true); window.oyunKapat?.('Tekneye biniliyor…'); yaz(0.3);
     try { await dur(120); yaz(0.6); await haberBekle(); yaz(0.9); await oturt(3000); yaz(1); await dur(180); } finally { kapat(); }
   }

@@ -67,6 +67,17 @@ const belge = ([, t, k, z, m, y, r]) => ({ t: metin(t), k: sayi(k), z: sayi(z), 
 const satir = (d) => { const f = d.fields ?? {}; return [d.name.split('/').pop(), oku(f.t), oku(f.k), oku(f.z), oku(f.m), oku(f.y), oku(f.r)]; };
 const gecerli = (b) => TURLER[b[1]] && b[2] > 0 && b[2] < 100 && b[3] > 0;
 
+// para ve envanter kaydı buluttaki 5000 harf sınırını aşarsa sıkıştırılır, kesik gitmez
+const akit = async (b, a) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(a)).arrayBuffer());
+async function eskiPaket(s) {
+  if (s.length <= 5000) return s;
+  const z = 'z:' + btoa(String.fromCharCode(...await akit(yazi(s), new CompressionStream('deflate-raw'))));
+  if (z.length > 5000) throw new Error('kayıt sığmıyor');
+  return z;
+}
+async function eskiAc(s) {
+  try { return JSON.parse(s.startsWith('z:') ? new TextDecoder().decode(await akit(Uint8Array.from(atob(s.slice(2)), (c) => c.charCodeAt(0)), new DecompressionStream('deflate-raw'))) : s); } catch { return null; } // eskiden kesik gitmiş kayıt eşitlemeyi durdurmaz
+}
 const IZ = (id) => 'balik-bulut-' + id;
 const izOku = (id) => { try { const v = JSON.parse(localStorage.getItem(IZ(id))); if (v && Array.isArray(v.g)) return v; } catch { /* baştan */ } return { g: [], son: '', eski: '', uid: '' }; };
 const izYaz = (id, v) => { if (kayit.tasan) return; try { // cihaza sığmayan balık varken iz ilerlemez: açılınca buluttan yeniden alınır
@@ -117,7 +128,7 @@ async function esitle() {
   // 1) buluttakini al. Bu sürümün tanımadığı tür atlandıysa sürüm değişince hepsi yeniden alınır
   if (iz.atla && iz.atla !== SURUM.no) { iz.son = ''; iz.atla = 0; }
   if (!iz.eskiAlindi || !buAcilis.has(id)) { // her açılışta bir kez: görünüş başka cihazda değişmiş olabilir
-    try { const d = await iste(VERI + kisi, null, o.jeton); ayni(); if (d.fields?.eski) kayit.eskiBirlestir(JSON.parse(oku(d.fields.eski))); } catch (e) { if (e.kod !== 404) throw e; }
+    try { const d = await iste(VERI + kisi, null, o.jeton); const g = d.fields?.eski && await eskiAc(oku(d.fields.eski)); ayni(); if (g) kayit.eskiBirlestir(g); } catch (e) { if (e.kod !== 404) throw e; }
     iz.eskiAlindi = 1; buAcilis.add(id);
   }
   for (;;) {
@@ -136,7 +147,8 @@ async function esitle() {
   // 2) cihazdakini gönder
   const eski = JSON.stringify(kayit.eski);
   if (iz.eski !== eski || iz.kisa !== kayit.kisa) {
-    await iste(`${VERI}:commit`, { writes: [{ update: { name: BELGE + kisi, fields: { ad: metin(kayit.kisa), eski: { stringValue: eski.slice(0, 5000) } } } }] }, o.jeton);
+    let paket = null; try { paket = await eskiPaket(eski); } catch { /* balıklar yine gitsin */ }
+    if (paket) await iste(`${VERI}:commit`, { writes: [{ update: { name: BELGE + kisi, fields: { ad: metin(kayit.kisa), eski: { stringValue: paket } } } }] }, o.jeton);
     iz.eski = eski; iz.kisa = kayit.kisa; izYaz(id, iz);
   }
   for (;;) {
@@ -154,7 +166,7 @@ function calis() {
   calisiyor = esitle().then(() => { bekle = 0; halYaz('tamam'); }, (e) => {
     if (e.kod === 401 || e.kod === 403) oturum = null; // 403: hesap durdurulmuş ya da sıfırlanmış olabilir, yeniden bakılır
     halYaz({ PIN: 'pin', CIKIS: 'cikis', KAPALI: 'kapali' }[e.message] ?? 'sirada');
-    bekle = Math.min(600, bekle ? bekle * 2 : 10); zaman = setTimeout(calis, bekle * 1000);
+    bekle = Math.min(e.kod ? 600 : 60, bekle ? bekle * 2 : 5); zaman = setTimeout(calis, bekle * 1000); // internet yoksa sık, sunucu geri çeviriyorsa seyrek
     if (YEREL) console.info('bulut:', e.message);
   }).finally(() => { calisiyor = null; dinleyen.forEach((f) => f()); if (yeniden) { yeniden = false; yakinda(); } });
 }
@@ -173,6 +185,7 @@ if (acik) {
 navigator.storage?.persist?.().catch(() => {});
 
 export const bulut = {
+  hemen() { bekle = 0; calis(); }, get sirada() { return kayit.var && acik ? sirada() : 0; }, get tamam() { return hal === 'tamam'; },
   acik, calis, dinle: (f) => dinleyen.add(f),
   // kullanıcı adıyla giriş: { hata } ya da { k, u, ad, e, uid, rt, ilk } (ilk: kendi şifresini seçmesi gerekiyor)
   async gir(u, sifre) {
@@ -219,7 +232,7 @@ export const bulut = {
         if (l.length < SAYFA) break;
         son = l.at(-1).name;
       }
-      try { const d = await iste(kisi, null, y.idToken); if (d.fields?.eski) kayit.eskiBirlestir(JSON.parse(oku(d.fields.eski))); } catch (e) { if (e.kod !== 404) throw e; }
+      try { const d = await iste(kisi, null, y.idToken); const g = d.fields?.eski && await eskiAc(oku(d.fields.eski)); if (g) kayit.eskiBirlestir(g); } catch (e) { if (e.kod !== 404) throw e; }
       calis();
       return { adet: kayit.hepsi().length - once };
     } catch (e) { return { hata: /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT/.test(e.message) ? 'Bu ad ve PIN’le bulutta kayıt yok.' : acikla(e) }; }

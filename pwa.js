@@ -1,5 +1,13 @@
 // Uygulama olarak yükleme: servis çalışanı, giriş ekranındaki düğme ve Ayarlar > Oyun satırı.
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const ilk = !navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // ilk açılışta dosyalar servis çalışanından önce iner: internetsiz de açılsın diye bir kez onun üstünden geçirilir
+  if (ilk) navigator.serviceWorker.addEventListener('controllerchange', () => setTimeout(async () => {
+    const l = [location.pathname, ...new Set(performance.getEntriesByType('resource').map((k) => k.name).filter((u) => /^https?:/.test(u) && (u.startsWith(location.origin) || /jsdelivr|unpkg|esm\.sh/.test(u)) && !u.includes('surum.json')))];
+    await Promise.all([0, 1, 2].map(async () => { while (l.length) await fetch(l.shift()).then((y) => y.blob()).catch(() => {}); }));
+  }, 20000), { once: true });
+}
 
 const ua = navigator.userAgent;
 const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), telefon = ios || /Android/.test(ua);

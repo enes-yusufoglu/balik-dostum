@@ -62,8 +62,8 @@ const KOK = yerel ? `egebalik7/deneme${(new URLSearchParams(location.search).get
 
 // kepçe sapını tutan sol el (kendi ekranımda gövdem olmadığı için hesaplanır)
 export const kepceSap = (x, z, yaw, h) => h.set(x - Math.cos(yaw) * 0.4 - Math.sin(yaw) * 0.25, 1.1, z + Math.sin(yaw) * 0.4 - Math.cos(yaw) * 0.25);
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi }) {
-  const oturum = rastgele(); // her sayfa açılışında ayrı
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi, internet, bekleyenBalik = () => 0 }) {
+  let oturum = rastgele(), koptuAn = 0; // her sayfa açılışında ve uzun kopukluktan sonra ayrı
   let ben = null;            // teknedeysem kaydım
   let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
   const uyeler = new Map();   // id -> { kayit, son: [sunucu başına son haber], sil }
@@ -74,7 +74,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const dumenci = () => hepsi().filter((k) => k.dm > 0).sort((a, b) => a.dm - b.dm)[0];
   // teknenin yerini tek kişi hesaplar: dümendeki, yoksa en eski kişi (kimse fark etmez, inince sıradakine geçer)
   const yoneten = () => { const u = hepsi().filter((k) => !k.yenile), y = u.filter((k) => k.s >= Math.min(125, SURUM.no)), l = y.length ? y : u, d = dumenci(); return (d && !d.yenile ? d : null) ?? l.find((k) => !k.gizli) ?? l[0] ?? hepsi()[0]; };
-  const yonetir = () => !ben || yoneten()?.id === kimlik;
+  const yonetir = () => !ben || koptu || yoneten()?.id === kimlik; // kopukken kendi teknemi ben yürütürüm
 
   const ag = agKur({ kok: KOK, id: kimlik, geldi, durum: agDurum });
   const sesKim = (k) => k.id + '.' + k.n; // sayfasını yenileyenle ses yeniden kurulsun
@@ -232,12 +232,17 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       okundu ||= Date.now();
       const simdi = Date.now();
       for (const u of uyeler.values()) if (koptu || u.son[no]) u.son[no] = simdi; // kopukken geçen süre kimseye yazılmaz
-      if (koptu && ben) bildir('Odaya yeniden bağlandın.', 2.5);
+      if (koptu) {
+        // uzun kopukluktan dönen yeni binmiş sayılır: tekne arkadaşların olduğu yerde sürer, kaçırdığı olaylar yeniden gelir
+        if (ben && Date.now() - koptuAn > 8000 && digerleri().length) { oturum = rastgele(); sira = 0; Object.assign(ben, { n: oturum, g: Date.now(), dm: 0 }); }
+        if (ben) bildir('Odaya yeniden bağlandın.', 2.5);
+        internet?.(true);
+      }
       koptu = false;
       // önce sunucudaki kayıtlar okunsun, sonra benimki yazılsın
       setTimeout(() => { duyur(); }, 150);
       setTimeout(() => { if (ben && ayarNo && (ayarGorulen[no] ?? 0) < ayarNo) ayarYolla(no); if (ben) saat()?.baglandi(no); }, 2500);
-    } else if (!ag.bagliHatlar && okundu && !koptu) { koptu = true; if (ben) bildir('Bağlantı koptu, yeniden bağlanıyor… Oyuna devam et.', 4); }
+    } else if (!ag.bagliHatlar && okundu && !koptu) { koptu = true; koptuAn = Date.now(); if (ben) bildir('İnternet koptu. Oyuna devam et: tuttukların cihazda saklanır, bağlantı gelince eşitlenir.', 5); internet?.(false); }
     else if (ben) duyur();
     degisti();
   }
@@ -339,19 +344,20 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   let binT = 0, binBas = 0, tekneT = 0, olanT = 0; // teknenin yeri ve olanlar bu binişte geldi mi
   function bin({ sessiz, konumKoru } = {}) {
     if (ben) return;
+    const cevrimdisi = navigator.onLine === false;
     clearTimeout(binT);
     if (!hazir()) {
       const ilk = !bekleyen; if (ilk) { binBas = Date.now(); uyari = ''; }
       bekleyen = true;
       // kutular yalnız ilk seferde yeniden çizilir: yoksa düğmeler basılamadan değişir
-      if (Date.now() - binBas > 12000 && !uyari) { uyari = 'Tekneye bağlanılamadı, denemeye devam ediyorum. Bu ağ engelliyor olabilir: telefonunun internetiyle dene ya da tek başına oyna.'; if (perde.hidden) bildir('Tekneye bağlanılamadı, denemeye devam ediyorum.', 5); else giris(); }
+      if (Date.now() - binBas > (cevrimdisi ? 900 : 12000) && !uyari) { uyari = cevrimdisi ? 'İnternet yok. Tek başına oynayabilirsin: tuttukların cihazda saklanır, internet gelince eşitlenir.' : 'Tekneye bağlanılamadı, denemeye devam ediyorum. Bu ağ engelliyor olabilir: telefonunun internetiyle dene ya da tek başına oyna.'; if (perde.hidden) bildir('Tekneye bağlanılamadı, denemeye devam ediyorum.', 5); else giris(); }
       if (ilk && !perde.hidden) giris();
       binT = setTimeout(() => { if (bekleyen) bin({ sessiz, konumKoru }); }, 300); return;
     }
     bekleyen = false; uyari = '';
     if (!girisi.gecer()) { perde.hidden = false; document.exitPointerLock?.(); return giris(); } // hesap yok, durdurulmuş ya da artık kullanıcı adı isteniyor
     if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
-    tekneT = olanT = 0; bindi?.();
+    tekneT = olanT = 0; bindi?.(sessiz);
     const yer = bosYer();
     ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, bk: 1, dr: durumum, dz: durumYazi, pk: sohbet.anahtar, gr: gorunum.kod };
     if (odaAyari) odaAyariUygula(); else yay();
@@ -419,9 +425,9 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const benim = durumAl(), dum = dumenci();
     if (UZAK.includes(durumum) && benim.h !== durumHal) { if (benim.h && benim.h !== 6) { sohbet.durumDegis(''); bildir('Olta attın, durumun Müsait oldu.', 2.5); } else durumHal = benim.h; }
     // yalnız görünen bir şey değişince yeniden kurulur
-    const oz = JSON.stringify([!!koptu, dum?.id, hepsi().map((k) => { const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k); return [k.id, k.ad, k.dr, k.dz, !!k.yenile, !!k.gizli, !!(s && konus.ulasmiyor(s)), !!konus.konusuyor(s), d ? [d.elde, !!d.mik, eldeki(d)] : 0]; })]);
+    const oz = JSON.stringify([!!koptu && bekleyenBalik(), dum?.id, hepsi().map((k) => { const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k); return [k.id, k.ad, k.dr, k.dz, !!k.yenile, !!k.gizli, !!(s && konus.ulasmiyor(s)), !!konus.konusuyor(s), d ? [d.elde, !!d.mik, eldeki(d)] : 0]; })]);
     if (oz === listeOz) return; listeOz = oz;
-    liste.replaceChildren(el('div', { className: 'odBas', innerHTML: `${cizim('tekne')}<b>Osman Kaptan</b><span>${cizim('kisi')}${hepsi().length}</span>${koptu ? '<em>bağlanıyor…</em>' : ''}` }), ...hepsi().map((k) => {
+    liste.replaceChildren(el('div', { className: 'odBas', innerHTML: `${cizim('tekne')}<b>Osman Kaptan</b><span>${cizim('kisi')}${hepsi().length}</span>${koptu ? `<em>internet yok${bekleyenBalik() ? ` · ${bekleyenBalik()} balık cihazda` : ''}</em>` : ''}` }), ...hepsi().map((k) => {
       const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k);
       const not = k.yenile ? 'yenileniyor' : k.gizli ? 'başka pencerede' : s && konus.ulasmiyor(s) ? 'sesi ulaşmıyor' : '', alt = [k.dr ? durumAdi(k.dr, k.dz) : '', d?.elde, not].filter(Boolean).join(' · ');
       const yuz = el('span', { className: 'yuz', textContent: [...k.ad.trim()][0]?.toLocaleUpperCase('tr') ?? '?', style: `background:hsl(${[...k.ad].reduce((t, h) => (t * 31 + h.codePointAt(0)) % 360, 7)} 45% 38%);border-color:${durumRengi(k.dr)}` });
@@ -574,7 +580,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     get yonetir() { return yonetir(); },
     get kisiler() { return hepsi(); },
     get kimlik() { return kimlik; },
-    get balikcilar() { return ben ? hepsi().filter((k) => k.bk && !k.yenile) : []; }, durumu: (id) => durumlar.get(id),
+    get balikcilar() { return ben && koptu ? hepsi().filter((k) => k.id === kimlik && k.bk) : ben ? hepsi().filter((k) => k.bk && !k.yenile) : []; }, durumu: (id) => durumlar.get(id),
     get ad() { return adim(); },
     get adim() { return ben?.ad ?? ''; },
     // öbür oyuncuların yem kutuları; sahibi başındayken kapağı açık durur
@@ -584,7 +590,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kutular() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = KUTU_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 1.1 }; }) : []; },
     get yerim() { return ben?.yer ?? 0; },
     get surucu() { const d = dumenci(); return d && d.id !== kimlik ? d.ad : ''; },
-    dumenAl() { if (!ben) return true; const d = dumenci(); if (d && d.id !== kimlik) return false; ben.dm = Date.now(); duyur(); return true; },
+    dumenAl() { if (!ben) return true; const d = koptu ? null : dumenci(); if (d && d.id !== kimlik) return false; ben.dm = Date.now(); duyur(); return true; },
     dumenBirak() { if (ben?.dm) { ben.dm = 0; duyur(); } },
     get dumendeyim() { return !ben || ben.dm > 0; },
     _: { uyeler, durumlar, ag, siralar },

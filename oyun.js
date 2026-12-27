@@ -24,6 +24,8 @@ import { kasaKur } from './kasa3d.js';
 import { odaKur, kepceSap } from './oda.js';
 import { ayarlarKur } from './ayarlar.js';
 import { acilisKur } from './acilis.js';
+import { bulut } from './bulut.js';
+import { baglantiKur } from './baglanti.js';
 import { guncelleKur, devamSakla, devamAl } from './guncelle.js';
 import { fotoDuzenle, fotoVer } from './foto.js';
 import { saatKur, vakitAdi, saatIstahi, oyunGunu, oyunAn, oyunSaati } from './saat.js';
@@ -2579,6 +2581,7 @@ async function ilkOlcum() {
   if (grafik.otoGerek && !document.hidden) await otoDene(); else otoDene();
 }
 let acilis = null;
+const baglanti = baglantiKur({ bulut, bildir: (m, s) => bildir(m, s), odada: () => oda?.acik });
 async function otoDene() {
   if (!grafik.otoGerek) return;
   if (document.hidden || olcuyor || o.hal !== 'hazir') { setTimeout(otoDene, 3000); return; }
@@ -2597,7 +2600,7 @@ const guncel = guncelleKur({ mesgul: () => balikta() || olcuyor || o.hal === 'uc
 // ---------- çok oyunculu oda ----------
 let saat = null;
 const oda = odaKur({
-  sozSoyle: (id) => sozSoyle(id), bindi: () => acilis?.biniyor(),
+  sozSoyle: (id) => sozSoyle(id), bindi: (sessiz) => acilis?.biniyor(sessiz), internet: (v) => baglanti.haber(v), bekleyenBalik: () => bulut.sirada,
   saat: () => saat,
   sesDegisti: () => ayarPen?.ciz(), ayarlarAc: () => ayarlarAc(true), yeniSurum: () => guncel.haber(),
   sahne, bildir, tekne: dunya.tekne,
