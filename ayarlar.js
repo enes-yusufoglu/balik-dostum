@@ -174,7 +174,7 @@ export function ayarlarKur(o) {
 #ayarlar nav button.on{background:#ffd166;color:#10222c}
 #ayarlar .liste{overflow:auto;padding:10px 14px}
 #ayarlar .sat{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;min-height:44px;padding:5px 10px;border-radius:10px;border:2px solid transparent}
-#ayarlar .sat.on{background:#ffffff12;border-color:#ffd166}
+#ayarlar .sat.on{background:#ffffff12;border-color:#ffd166}#ayarlar.ust .sat.on{background:none;border-color:transparent}#ayarlar.ust .liste{opacity:.6}#ayarlar.ust nav button.on{box-shadow:0 0 0 3px #fff}
 #ayarlar .deg{display:flex;align-items:center;gap:10px;justify-content:flex-end;min-width:0}
 #ayarlar input[type=range]{flex:1;min-width:0;accent-color:#ffd166;height:26px}
 #ayarlar input[type=text]{flex:1;min-width:0;font:inherit;padding:8px 10px;border:0;border-radius:8px}
@@ -213,7 +213,7 @@ body.dokun #ayarlar .ipucu{display:none}
   kilik.dinle(() => { if (acikMi && bolum === 'Karakterim') { onizle.goster(); if (!liste.querySelector('input[type=range]:active')) ciz(); } }); // sürgü tutulurken satırlar yeniden kurulmaz
   const kapat = el('button', { className: 'kapat', textContent: document.body.classList.contains('dokun') || matchMedia('(pointer: coarse)').matches ? 'Kapat' : 'Kapat (○ / Esc)', onclick: () => ac(false) });
   const sifir = el('button', { textContent: 'Varsayılana dön', onclick: () => { for (const s of BOLUM[bolum]()) if (s.vars !== undefined && s.al() !== s.vars) s.ver(s.vars); if (bolum === 'Görüntü') o.kaliteSec(2); ciz(); } });
-  kok.append(el('div', { className: 'pen' }, el('header', {}, el('b', { textContent: 'Ayarlar' })), nav, liste, oniz, not, el('footer', {}, el('span', { className: 'ipucu', textContent: 'L1 R1 / Q E: bölüm · yön tuşları: gez, değiştir' }), sifir, kapat)));
+  kok.append(el('div', { className: 'pen' }, el('header', {}, el('b', { textContent: 'Ayarlar' })), nav, liste, oniz, not, el('footer', {}, el('span', { className: 'ipucu', textContent: '✕ / Enter: gir, seç · ○ / Esc: geri · sağ sol: değiştir' }), sifir, kapat)));
   document.body.append(kok);
   for (const olay of ['keydown', 'keyup']) kok.addEventListener(olay, (e) => { if (e.target.type === 'text') e.stopPropagation(); });
 
@@ -263,11 +263,13 @@ body.dokun #ayarlar .ipucu{display:none}
   }
   const olcMu = () => (acikMi && bolum === 'Mikrofon' && mik().istek && mik().izin === 'granted' ? 'ses' : false);
   function karakterMi() { const k = acikMi && bolum === 'Karakterim'; kok.firstChild.classList.toggle('krk', k); sifir.hidden = k; if (k) onizle.goster(); else onizle.kapat(); }
+  let icte = false; const icteVer = (v) => { icte = v; kok.classList.toggle('ust', !v); };
+  liste.addEventListener('pointerdown', () => icteVer(true), true); nav.addEventListener('click', () => icteVer(true));
   function gec(a) { bolum = a; karakterMi(); sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
   function ac(v, yer) {
     if (v === acikMi) return;
     acikMi = v; kok.hidden = !v;
-    if (v) { document.exitPointerLock?.(); if (yer) bolum = yer; else if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } gec(bolum); } else { document.activeElement?.blur(); mik().sina(false); karakterMi(); o.kapandi(); }
+    if (v) { icteVer(!!yer); document.exitPointerLock?.(); if (yer) bolum = yer; else if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } gec(bolum); } else { document.activeElement?.blur(); mik().sina(false); karakterMi(); o.kapandi(); }
   }
   // kol ve klavye; g: oyun.js girdisi
   function gir(g, dt, klavye, yatayTut) {
@@ -276,6 +278,11 @@ body.dokun #ayarlar .ipucu{display:none}
     if (c) { const v = s ? mik().ham : 0; c.style.width = v * 100 + '%'; c.style.background = v > 0.85 ? '#e5533d' : '#59d98e'; }
     const kayma = (g.r1 || klavye.has('bas:KeyE') ? 1 : 0) - (g.demir || klavye.has('bas:KeyQ') ? 1 : 0);
     if (kayma) { gec(ADLAR[(ADLAR.indexOf(bolum) + kayma + ADLAR.length) % ADLAR.length]); S.secim(); return; }
+    if (!icte) { // bölümler: yukarı aşağı gezilir, ✕ ile içine girilir
+      if (g.ust) { gec(ADLAR[(ADLAR.indexOf(bolum) - Math.sign(g.ust) + ADLAR.length) % ADLAR.length]); S.secim(); }
+      if (g.onay) { icteVer(true); S.secim(); } else if (g.dumen || g.menu || klavye.has('bas:Escape')) ac(false);
+      return;
+    }
     if (g.ust) isaret((sira - Math.sign(g.ust) + satirlar.length) % satirlar.length, true);
     if (g.yan) degistir(sira, Math.sign(g.yan));
     // basılı tutunca kaydırma hızlanır
@@ -286,7 +293,7 @@ body.dokun #ayarlar .ipucu{display:none}
       else if (s.tur === 'yazi') { const k = liste.children[sira].querySelector('input'); if (klavye.has('bas:Enter')) k.focus(); else o.klavyeAc(k); }
       else if (s.tur === 'sec' && s.liste) { const n = s.liste.findIndex(([v]) => v === s.al()); s.ver(s.liste[(n + 1) % s.liste.length][0]); S.secim(); ciz(); }
       else if (s.tur === 'kay') { if (s.vars !== undefined) { ver(s, s.vars); tazele(sira); } }
-    } else if (g.dumen || g.menu || klavye.has('bas:Escape')) ac(false);
+    } else if (g.menu) ac(false); else if (g.dumen || klavye.has('bas:Escape')) { icteVer(false); S.secim(); }
   }
   return { ac, gir, ciz, get acik() { return acikMi; }, get bolum() { return bolum; }, gec };
 }

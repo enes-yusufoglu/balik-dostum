@@ -1,10 +1,10 @@
 {
-  "no": 212,
-  "surum": "212",
-  "ad": "27 Aralık · 212",
+  "no": 213,
+  "surum": "213",
+  "ad": "27 Aralık · 213",
   "notlar": [
-    "Sürüler gerçek kalabalığında: istavrit, kolyoz, kupes 20-30 balık birden gezer; taş balığı üç beş, orfoz tek",
-    "Çiftlik kafeslerinin çevresi balık dolu: kaçkın çupra, levrek, kefal ve yem artığına gelen sürüler",
-    "Tekne nereye gitse çevresinden sürü geçer; ısırık daha sık, ufak balık yemi daha geç bitirir, tasma için biraz daha süre var"
+    "Menüde sağa basınca artık alt menüye girmiyor: ✕ ya da Enter ile girilir, yuvarlak ya da Esc ile bir üste dönülür. Kaldığın yer hatırlanır.",
+    "Yemlemede önce yemi, sonra usulü ve miktarı seçersin. Seçimlerin kayıtlı kalır.",
+    "Olta bölümüne yem boyu eklendi."
   ]
 }

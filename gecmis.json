@@ -1,5 +1,15 @@
 [
  {
+  "no": 213,
+  "surum": "213",
+  "an": "2026-12-27T18:29:18.522Z",
+  "notlar": [
+   "Menüde sağa basınca artık alt menüye girmiyor: ✕ ya da Enter ile girilir, yuvarlak ya da Esc ile bir üste dönülür. Kaldığın yer hatırlanır.",
+   "Yemlemede önce yemi, sonra usulü ve miktarı seçersin. Seçimlerin kayıtlı kalır.",
+   "Olta bölümüne yem boyu eklendi."
+  ]
+ },
+ {
   "no": 212,
   "surum": "212",
   "an": "2026-12-27T18:22:38.764Z",

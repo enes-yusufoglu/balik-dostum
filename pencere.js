@@ -27,7 +27,9 @@ export const tuslarPencerede = () => sira.length > 0 && !KENDI.includes(ust());
 export const kapatDugmesi = (e) => e.matches(EKLI);
 export function pencereKapat(id = ust()) { if (!id || !kapanir(id)) return false; kapatici[id](); bak(id); return true; }
 // bir adım geri: ayrıntıdan listeye, listeden oyuna
+export const geriAn = { t: -1e9 }; // son geri isteğinin anı
 export function pencereGeri() {
+  geriAn.t = performance.now();
   const id = ust(); if (!id) return false;
   const g = id === 'avKaydi' && $(id).querySelector('.geri');
   if (g && g.offsetParent) { g.click(); return true; }
@@ -69,6 +71,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (e.code !== 'Escape' && id === 'kova') return; // F kovada seçimi atar
+  if (e.code === 'Escape' && !yaziyor && ['menu', 'ayarlar', 'kova'].includes(id)) return; // adımlı pencere: bir geriyi oyun döngüsü verir
   if (!kapanir(id)) return;
   e.preventDefault(); e.stopImmediatePropagation();
   if (!e.repeat) e.code === 'Escape' ? pencereGeri() : pencereKapat(id);
