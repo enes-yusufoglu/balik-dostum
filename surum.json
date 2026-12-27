@@ -1,10 +1,12 @@
 {
-  "no": 144,
-  "surum": "3.15.0",
-  "ad": "27 Aralık · 3.15.0",
+  "no": 145,
+  "surum": "3.16.0",
+  "ad": "27 Aralık · 3.16.0",
   "notlar": [
-    "Kıç küpeştesinde mangal var: kasandaki balığı koy, vaktinde çevir, yanmadan al",
-    "Yenen balık teknedeki herkesi doyurur: sıradaki birkaç balık %25 fazla ustalık verir",
-    "Telefonda sarı düğmenin simgesi artık yaptığı işe göre değişir"
+    "Gece suya düşen her şey yakamozla parlar, teknenin izi de ışıldar",
+    "Sağanakta şimşek çakar; gök gürültüsü uzaklığa göre geç gelir",
+    "Açık gecede yıldız kayar, yağmur dinince gökkuşağı çıkar",
+    "Bazen bir caretta nefes almaya teknenin yanına gelir",
+    "Dikey telefonda kilo yazısı artık sohbet düğmesinin altında kalmıyor"
   ]
 }

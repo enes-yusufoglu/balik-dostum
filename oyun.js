@@ -27,6 +27,7 @@ import { kiraKur } from './kiralik.js';
 import { yayinKur } from './yayin.js';
 import { mangalKur } from './mangal.js';
 import { yunusKur } from './yunus.js';
+import { gokDenizKur } from './gokdeniz.js';
 import { kesfet } from './kesif.js';
 import { seferKur, KARA_YER } from './sefer.js';
 import { halKur } from './hal.js';
@@ -2234,6 +2235,8 @@ const yayin = yayinKur({ tekne: dunya.tekne, gonder: (y) => { if (oda.acik) oda.
   olay: (n, k) => { if (n === 'r') kaptanDe2('radyo1', 0, { gec: 4, ara: 20, olas: 0.55 }); else if (n === 't') kaptanDe2(k.startsWith('spor') ? 'mac1' : 'tv1', 0, { gec: 5, ara: 20, olas: k.startsWith('spor') || k === 'haber' ? 0.9 : 0.2 }); } });
 const yunus = yunusKur({ sahne, dalgaY: dunya.dalgaY ?? dalgaY, sicrat: dunya.sicrat, sesi: (g, x, z) => S.sicrama(g / (1 + Math.hypot(x - konum.x, z - konum.z) / 9), sinirla(Math.sin(Math.atan2(x - konum.x, -(z - konum.z)) + bakis.yaw), -0.85, 0.85)),
   uygun: () => !sefer.bagli && sefer.uzak > 130 && dipDerin() > 14 && dipDerin(12, 0) > 6 && dipDerin(-12, 0) > 6, geldi: () => { if (!kaptanDe2('yunus1', 0, { gec: 3, ara: 6 })) bildir('Yunuslar!', 3); } });
+const gokDeniz = gokDenizKur({ sahne, gok: dunya.gok, gunes: dunya.gunes, dalgaY, genislik, cak: dunya.cak, sicrat: dunya.sicrat, ses: (g, p, s) => S.gokGurle(g, p, s), seviye: () => grafik.seviye, bildir, sakin: () => !sefer.bagli && sefer.uzak > 60 && Math.abs(gemiHiz) < 1.2 && dipDerin() > 4 });
+dunya.isilBagla(gokDeniz.isilti);
 // bulut ve yağmur
 const hava = deneme ? (deneme.hava = {}) : {}; Object.assign(hava, { bulut: 0, yagmur: 0, once: 0, dene: null, kapali: 0 });
 const yagis = havaKur({ sahne, cizici, ustler: [dunya.tekne, dunya.kiyi.kok], seviye: () => grafik.seviye, damla: (x, z) => { if (!yakin({ x, z })) dunya.halkaEkle(x, z, 0.16, 0.5); } });
@@ -2244,6 +2247,7 @@ function havaAdimi(dt) {
   yagis.guncelle(dt, hava.yagmur, ruzgar.g, kamera.position, g); S.yagmur(hava.yagmur, ic || dumen);
   if (hava.once < 0.3 && hava.yagmur >= 0.3) kaptanDe2('lodos1', 0, { gec: 3, ara: 6 }); else if (hava.once < 0.3 && hava.bulut > 0.6 && hava.kapali < 0.6 && !hava.yagmur) kaptanDe2('bak3', 0, { gec: 4, ara: 20, olas: 0.6 });
   hava.once = hava.yagmur; hava.kapali = hava.bulut;
+  gokDeniz.guncelle(dt, zaman, { gece: dunya.vakit() === 'gece', bulut: hava.bulut, yagmur: hava.yagmur, hiz: gemiHiz, kamera, bakis: bakis.yaw, noktalar: ['bekle', 'vurdu', 'cekim'].includes(o.hal) ? [yem] : [] });
 }
 const mangal = mangalKur({ tekne: dunya.tekne, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, liste: () => para.liste, cikar: (no) => para.cikar(no), seviye: () => grafik.seviye,
   olay: (n, ben) => { if (n === 'kondu') kaptanDe(Math.random() < 0.5 ? 'm_yemek' : 'm_yemek2'); } });
@@ -2464,4 +2468,4 @@ cizici.domElement.addEventListener('webglcontextlost', () => { clearTimeout(kayi
 cizici.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(kayip); window.oyunAcildi?.(); });
 window.oyunAcildi?.();
 // yalnız yerel denemede: dışarıdan bakış ve durum okuma
-if (deneme) Object.assign(deneme, { kira, mangal, yayin, yunus, denizIzle, diyalog, harita, kaptanSes, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });
+if (deneme) Object.assign(deneme, { kira, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, harita, kaptanSes, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });

@@ -89,6 +89,7 @@ if (dokunmatik) {
   body.dokun #kartBilgi{font-size:12px}
 
   @media (orientation:portrait){
+    @media (max-width:430px){body.dokun #skor{grid-template-columns:auto!important}}
     body.dokun #kova .tur{grid-column:span 10} body.dokun #kova .tur:nth-of-type(n+4):nth-of-type(-n+5){grid-column:span 15}
     body.dokun #menu{grid-template:auto auto 1fr auto auto/1fr}
     body.dokun #menuBaslik{padding:11px 16px;font-size:17px}

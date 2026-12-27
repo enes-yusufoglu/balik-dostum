@@ -60,6 +60,14 @@ function surekli(tip, frekans, guc, lfoHizi, lfoGuc, kanal = deniz) {
   k.start(); lfo.start();
   return g;
 }
+// gök gürültüsü: önce çatırtı, sonra yuvarlanan kalın uğultu; uzaktaki geç ve boğuk gelir
+export function gokGurle(guc, pan = 0, gecik = 1) {
+  if (!ses) return; const t0 = ses.currentTime + gecik, sur = 3.4 + (1 - guc) * 2, p = ses.createStereoPanner(); p.pan.value = pan * 0.6; p.connect(ruzgarK);
+  const kat = (tip, f0, f1, g0, bas, son) => { const k = ses.createBufferSource(), s = ses.createBiquadFilter(), g = ses.createGain(); k.buffer = gurultuTampon; k.loop = true; s.type = tip; s.frequency.setValueAtTime(f0, t0 + bas); s.frequency.exponentialRampToValueAtTime(f1, t0 + son); g.gain.setValueAtTime(0.0001, t0 + bas); g.gain.exponentialRampToValueAtTime(g0, t0 + bas + 0.07); g.gain.exponentialRampToValueAtTime(0.0001, t0 + son); k.connect(s); s.connect(g); g.connect(p); k.start(t0 + bas, Math.random() * 2); k.stop(t0 + son + 0.05); k.onended = () => g.disconnect(); };
+  if (guc > 0.7) kat('bandpass', 1800, 300, guc * 0.16, 0, 0.5);
+  for (const [a, b, c] of [[0, 1.5, 0.5], [0.45, 2.3, 0.4], [1.1, sur, 0.3]]) kat('lowpass', 190, 55, guc * c, a, b);
+  setTimeout(() => p.disconnect(), (gecik + sur + 1) * 1000);
+}
 let ruzgarSes = null, yagmurSes = null;
 export function yagmur(g, ic) { // ic: kamaranın içinde boğuk
   if (!ses || (!yagmurSes && g < 0.02)) return;
