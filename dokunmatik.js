@@ -3,6 +3,7 @@
 import { simge, cizim } from './simge.js';
 import { avKaydiAc } from './avkaydi.js';
 import { okunmaYaz } from './okunan.js';
+import { yatayKur } from './yatay.js';
 const dokunmatik = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('dokun');
 
 if (dokunmatik) {
@@ -12,6 +13,7 @@ if (dokunmatik) {
   const bas = (kod) => dispatchEvent(new KeyboardEvent('keydown', { code: kod }));
   const birak = (kod) => dispatchEvent(new KeyboardEvent('keyup', { code: kod }));
   document.body.classList.add('dokun');
+  yatayKur(matchMedia('(pointer: coarse)').matches);
 
   const stil = document.createElement('style');
   stil.textContent = `
@@ -28,6 +30,7 @@ if (dokunmatik) {
   #dokun .ana .kaldir{grid-column:1;grid-row:2;background:rgba(40,134,20,.85)}
   #dokun .ana .sar{grid-column:2;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:rgba(31,110,172,.88)}
   #dokun .ana .at{grid-column:2;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:#ffd166;color:#10222c;border-color:#fff;font-size:12px;font-weight:800}
+  #dokun .ana .at{padding:0 9px;text-align:center;line-height:1.02}
   #dokun .ana button.basili{background:#fff;color:#10222c}
   #dokun .ana .at.parla,body.dokun[data-hal=vurdu] #dokun .ana .kaldir{animation:parla .5s ease-in-out infinite alternate}
   @keyframes parla{to{background:#fff;color:#10222c;box-shadow:0 0 0 7px rgba(255,209,102,.5)}}
@@ -59,7 +62,7 @@ if (dokunmatik) {
   #cekmece button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:74px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08);color:#eef6fa;font:700 12px/1.15 system-ui} #cekmece .sim{font-size:20px} #cekmece .cizim{width:28px;height:28px;margin:3px}
 
   body.dokun :is(#tusDugme,#baglan,#durum,#menuAc,#takim,#ham,#tuslar,#ust .mikYazi,#ayarlarAc){display:none!important}
-  body.dokun #ust>button:not(.sesDugme):not(#cekmeceAc){display:none}
+  body.dokun #ust>button:not(.sesDugme):not(#cekmeceAc),body.dokun #ust #sesAcKapa:not(.kapali){display:none}
   body.dokun #ust{top:var(--ust);right:var(--sag);gap:6px}
   body.dokun #ust button{width:42px;height:42px;min-height:0;padding:0;justify-content:center}
   body.dokun #ust #cekmeceAc{position:relative} body.dokun #cekmeceAc .rozet{position:absolute;top:-5px;right:-5px;margin:0}
@@ -105,6 +108,8 @@ if (dokunmatik) {
     #dokun .yan{left:calc(var(--sol) + var(--cubuk) + 12px);bottom:var(--alt)}
     body.dokun #orta{top:var(--ust);width:auto;left:calc(var(--sol) + 190px);right:calc(var(--sag) + 180px)}
     body.dokun #etiket{margin-top:0}
+    #cekmece div{grid-template-columns:repeat(5,minmax(0,92px));gap:6px;max-height:calc(100dvh - var(--ust) - 66px);overflow-y:auto} #cekmece button{height:66px;font-size:11.5px}
+    body.dokun #odaListe{min-width:0;padding:4px 9px} body.dokun #odaListe .odBas:not(:has(em)){display:none} body.dokun #odaListe:not(:has(.od:nth-of-type(3),em)){display:none}
     body.dokun :is(#mucadele,#guc){transform:none;width:auto;left:calc(var(--sol) + var(--cubuk) + 16px);right:calc(var(--sag) + 176px);max-width:380px;margin:0 auto;bottom:var(--alt)}
     body.dokun:not(.sade) #mucadele{right:calc(var(--sag) + 372px)}
     body.dokun #yemPanel{transform:none;width:auto;left:calc(var(--sol) + var(--cubuk) + 12px);right:calc(var(--sag) + 112px);bottom:8px}
@@ -171,6 +176,7 @@ if (dokunmatik) {
   satir(cizim('kasa'), 'Envanter', () => kisa('KeyI'));
   satir(simge('canta'), 'Oltayı koy, al', () => kisa(document.body.classList.contains('elbos') ? 'KeyR' : 'KeyV'));
   satir(simge('kitap'), 'Balıklarım', () => avKaydiAc());
+  satir(cizim('ses'), 'Teknenin sesi', () => document.getElementById('sesAcKapa')?.click());
   satir(cizim('sohbet'), 'Sohbet', () => document.getElementById('sohbetAc').click());
   satir(simge('simit'), 'Oda', () => [...document.getElementById('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click());
   satir(simge('disli'), 'Ayarlar', () => document.getElementById('ayarlarAc').click());

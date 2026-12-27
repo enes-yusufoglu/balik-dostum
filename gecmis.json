@@ -1,5 +1,15 @@
 [
  {
+  "no": 202,
+  "surum": "3.62.0",
+  "an": "2026-12-27T16:13:14.971Z",
+  "notlar": [
+   "Telefonda oyun artık yalnız yatay: ilk dokunuşta tam ekran yatay açılır, dik tutunca yan çevir der",
+   "Telefon ekranı sadeleşti: küçük radar, tek satır bilgi, daha az düğme",
+   "Menü çekmecesi yatay ekrana sığıyor"
+  ]
+ },
+ {
   "no": 201,
   "surum": "3.61.2",
   "an": "2026-12-27T16:07:47.222Z",
