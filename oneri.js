@@ -19,7 +19,7 @@ function takimlar(id, yem) {
   const t = TURLER[id], dipte = t.derin >= 0.6;
   if (yem === 'tuy') return ['capari'];
   if (yem === 'rapala' || yem === 'kasik') return ['spin'];
-  if (yem === 'silikon' || yem === 'jig') return ['atcek'];
+  if (yem === 'silikon' || yem === 'jig' || yem === 'zoka') return ['atcek'];
   if (!dipte) return ['samandira', 'daldirma'];
   if (yem === 'hamur') return ['yaylitek'];
   return hedefKilo(id) >= 4 ? ['daldirma'] : t.urkek >= 0.6 ? ['surgulu', 'dip'] : hedefKilo(id) < 0.3 ? ['uclu'] : ['dip', 'daldirma'];

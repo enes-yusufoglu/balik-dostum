@@ -78,7 +78,7 @@ export function takimYap() {
   // çapari: her kolda iğneye bağlı tüy
   { const k = grup('tuyler'); for (let i = 0; i < 5; i++) { const y = 0.02 + i * 0.095, s = i % 2 ? 1 : -1, son = V(s * 0.03, y - 0.03); dugum(k, y, s, 0.72); kostekIp(k, V(0, y), son); const t = yemSekli('tuy' + i % 3); t.scale.setScalar(0.85); t.rotation.z = Math.PI / 2; t.position.set(son.x, son.y - 0.03, 0); k.add(t); } }
   // sahteler karabinaya takılır
-  for (const [ad, y, b] of [['rapala', -0.066, 1.35], ['kasik', -0.055, 1.3], ['jig', -0.055, 1.3], ['silikon', -0.045, 1.3]]) { const x = yemSekli(ad); x.rotation.z = Math.PI / 2; x.scale.setScalar(b); x.position.y = y; grup(ad, true).add(x); }
+  for (const [ad, y, b] of [['rapala', -0.066, 1.35], ['kasik', -0.055, 1.3], ['jig', -0.055, 1.3], ['zoka', -0.05, 1.3], ['silikon', -0.045, 1.3]]) { const x = yemSekli(ad); x.rotation.z = Math.PI / 2; x.scale.setScalar(b); x.position.y = y; grup(ad, true).add(x); }
 
   const LISTE = { samandira: ['kistirma', 'dogal'], dip: ['armut', 'dogal'], daldirma: ['uzun', 'dogal'], surgulu: ['zeytin', 'dogal'], uclu: ['uclu0', 'uclu1', 'uclu2', 'altArmut'], capari: ['tuyler', 'altArmut'], yayli: ['yay', 'kol1', 'kol2', 'dogal'], yaylitek: ['yay', 'dogal'] };
   let yemOnce = '';
@@ -87,7 +87,7 @@ export function takimYap() {
     // kursun: gram · yalnizUst: iğne balığın ağzında, yalnız kurşun tarafı görünür
     sec(takim, yem, yemli, boy, kalan = [1], kursun = 40, yalnizUst = false, hamur = 1, igneB = 1) {
       if (igneB !== this.igneB) { this.igneB = igneB; g.traverse((x) => { if (x.userData.cengel) x.scale.setScalar(x.userData.cengel * igneB); }); }
-      const sahte = ['rapala', 'kasik', 'jig', 'silikon'].includes(yem) ? yem : null, l = sahte ? [sahte] : [...LISTE[takim] ?? LISTE.dip];
+      const sahte = ['rapala', 'kasik', 'jig', 'silikon', 'zoka'].includes(yem) ? yem : null, l = sahte ? [sahte] : [...LISTE[takim] ?? LISTE.dip];
       if (yemli && takim.startsWith('yayli')) l.push('hamur0');
       if (yalnizUst && (takim === 'uclu' || takim === 'capari')) l.push('armut');
       if (yemOnce !== yem && !sahte && yem !== 'tuy') { yemOnce = yem; for (const e of etler) { e.clear(); const x = yemSekli(yem); x.rotation.z = Math.PI / 2; x.scale.setScalar(0.85); e.add(x); } }

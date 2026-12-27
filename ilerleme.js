@@ -23,6 +23,7 @@ export const YEM_PAKET = {
   tuy: { adet: 2, tl: 60, sahte: 1, not: 'Çapari takımı. Sürüye denk gelince üçer beşer.' },
   silikon: { adet: 4, tl: 110, sahte: 1, not: 'Hafif silikon: levrek, iskorpit, istavrit.' },
   kasik: { adet: 1, tl: 140, sahte: 1, not: 'Parlar, döner. Lüfer, palamut, levrek.' },
+  zoka: { adet: 1, tl: 170, sahte: 1, not: 'Karanlıkta ışıldayan sahte karides, ucu taç iğneli. Gece kalamarı için at-çek takımına.' },
   jig: { adet: 1, tl: 190, sahte: 1, not: 'Metal balık. Derinde akya, avcı, sinarit.' },
   rapala: { adet: 1, tl: 260, sahte: 1, not: 'Sahte balık. Levrek ve lüferin peşine düştüğü.' },
 };

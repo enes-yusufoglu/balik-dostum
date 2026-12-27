@@ -46,6 +46,7 @@ export function kirKur(tekne, martiYap) {
   const kirinti = (x, z, yem) => ekle('kirinti', x, z, rastgele(0.009, 0.02), { renk: RENK[yem] ?? 0xcfa56a });
   const pul = (x, z, n, r = 0.35) => { for (let i = 0; i < n; i++) { const a = rastgele(0, 7), m = Math.random() * r; ekle('pul', x + Math.cos(a) * m, z + Math.sin(a) * m, rastgele(0.004, 0.009)); } };
   const kan = (x, z, r = 0.12) => ekle('kan', x + rastgele(-0.12, 0.12), z + rastgele(-0.12, 0.12), r * rastgele(0.7, 1.5));
+  const murek = (x, z, r = 0.12) => ekle('kan', x, z, r, { renk: 0x120a10 });
   const su = (x, z, r = 0.4) => ekle('su', x, z, r, { omur: 90 });
   const say = (ad) => { let n = 0; for (const k of T[ad].dizi) if (k.git == null) n++; return n; }, kirlilik = () => say('kirinti') * 0.4 + say('pul') * 0.25 + say('kan') * 1.5;
 
@@ -129,5 +130,5 @@ export function kirKur(tekne, martiYap) {
   const zemin = (x, z) => (!tekneIci(x, z) ? 0 : kamarada(x, z) ? 2.54 : Math.abs(x) > genislik(z) - 0.12 ? KUPESTE : GUV);
   // x, z: fırçanın yeri; yoksa kaptan gelemedi demektir, su dökülür
   function firca(x, z) { if (x === undefined) { const k = kirliYer(); if (k) yika(k.x, k.z, 1.6); } else yika(x, z, 0.62, 2); mico = kirlilik() > 5 ? 30 : 0; }
-  return { kopuk, zemin, kirinti, pul, kan, su, yika, kirlilik, guncelle, T, firca, get kirli() { return mico ? kirliYer() ?? null : null; } };
+  return { kopuk, zemin, kirinti, pul, kan, murek, su, yika, kirlilik, guncelle, T, firca, get kirli() { return mico ? kirliYer() ?? null : null; } };
 }

@@ -78,7 +78,7 @@ vec2 yrl(vec2 v){ float c=cos(tkn.z), s=sin(tkn.z); return vec2(v.x*c-v.y*s, v.x
 `;
 // Water gölgelendiricisine dünya dalgası, köpük, akıntı izi ve dümen suyu ekler
 export function suBagla(mat, izDoku) {
-  Object.assign(mat.uniforms, { tkn: { value: new THREE.Vector3() }, dz: { value: 0 }, kabar: { value: 0.3 }, tekHiz: { value: 0 }, iz: { value: izDoku }, izGuc: { value: 0 }, kopukIsi: { value: 1 }, akT: { value: 0 }, akG: { value: 0 }, ayr: { value: 1 }, ruz: { value: 0.3 }, gurD: { value: gurDoku } });
+  Object.assign(mat.uniforms, { tkn: { value: new THREE.Vector3() }, dz: { value: 0 }, kabar: { value: 0.3 }, tekHiz: { value: 0 }, iz: { value: izDoku }, izGuc: { value: 0 }, kopukIsi: { value: 1 }, lamba: { value: 0 }, akT: { value: 0 }, akG: { value: 0 }, ayr: { value: 1 }, ruz: { value: 0.3 }, gurD: { value: gurDoku } });
   const dalgalar = DALGA.map((d) => `{ float a=(${f(d.g0)}+${f(d.g1)}*kabar)*(1.-smoothstep(${f(d.boy * 2.5)},${f(d.boy * 7)},r)); float q=${f(d.kx)}*W.x+${f(d.kz)}*W.y-${f(d.w)}*dz+${f(d.faz)}; h+=a*sin(q); e+=a*cos(q)*vec2(${f(d.kx)},${f(d.kz)}); }`).join('\n');
   const v0 = mat.vertexShader, f0 = mat.fragmentShader;
   mat.vertexShader = v0
@@ -95,7 +95,7 @@ export function suBagla(mat, izDoku) {
     .replace('worldPosition = mirrorCoord.xyzw;', 'worldPosition = modelMatrix * vec4( yp, 1.0 );')
     .replace('vec4 mvPosition =  modelViewMatrix * vec4( position, 1.0 );', 'vec4 mvPosition = modelViewMatrix * vec4( yp, 1.0 );');
   mat.fragmentShader = f0
-    .replace('void main() {', `${ORTAK} varying vec3 dlg; uniform sampler2D iz; uniform float izGuc, akT, akG, ayr, ruz, kopukIsi;
+    .replace('void main() {', `${ORTAK} varying vec3 dlg; uniform sampler2D iz; uniform float izGuc, akT, akG, ayr, ruz, kopukIsi, lamba;
       uniform sampler2D gurD;
       float gn(vec2 p){ vec2 i=floor(p),k=fract(p); k=k*k*(3.-2.*k); return texture2D(gurD,(i+k+.5)/256.).r; }
       // su kesimindeki gövde yarı genişliği (baş sivri)
@@ -127,6 +127,7 @@ export function suBagla(mat, izDoku) {
         kp = max(kp, akG*.07*smoothstep(.42,.52,serit)*(1.-smoothstep(.52,.64,serit))*(1.-smoothstep(20.,70.,r))); // akıntı izi: kesintisiz, yumuşak
       }
       albedo += vec3(.0,.05,.05)*kopukIsi*clamp(dlg.z*2.2,0.,1.)*(1.-smoothstep(40.,160.,r)); // ışık dalga tepesinden süzülür
+      if (lamba > .01 && r < 26.) { vec2 lq = vec2(max(0.,abs(lp.x)-1.4), max(0.,abs(lp.y+1.)-4.)); albedo += vec3(.075,.17,.12)*lamba*exp(-dot(lq,lq)/22.)*(.75+dlg.z*.8+.35*gn(W*1.3+vec2(dz*.1,0.))); } // güverte lambası suyu içinden aydınlatır
       // dalganın güneşe bakan yüzü aydınlık, arkası koyu: kabartı uzaktan da okunur
       albedo *= 1.+clamp(dot(-dlg.xy*1.3+(izr.rg-.5)*2.6*izs, normalize(sunDirection.xz)),-.45,.7)*(1.-smoothstep(120.,500.,r));
       vec3 outgoingLight = mix(albedo, vec3(.8,.86,.88)*kopukIsi, clamp(kp,0.,1.));`);

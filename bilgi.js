@@ -4,7 +4,7 @@ const AILE = {
   sparidae: 'Çipuragiller (Sparidae)', moronidae: 'Levrekgiller (Moronidae)', mugilidae: 'Kefalgiller (Mugilidae)',
   mullidae: 'Barbungiller (Mullidae)', carangidae: 'İstavritgiller (Carangidae)', scombridae: 'Uskumrugiller (Scombridae)',
   pomatomidae: 'Lüfergiller (Pomatomidae)',
-  congridae: 'Mığrıgiller (Congridae)', belonidae: 'Zarganagiller (Belonidae)',
+  loliginidae: 'Kalamargiller, kafadanbacaklı (Loliginidae)', congridae: 'Mığrıgiller (Congridae)', belonidae: 'Zarganagiller (Belonidae)',
   epinephelidae: 'Orfozgiller (Epinephelidae)', serranidae: 'Hanigiller (Serranidae)', scorpaenidae: 'İskorpitgiller (Scorpaenidae)', sciaenidae: 'Gölge balığıgiller (Sciaenidae)',
   coryphaenidae: 'Lambukagiller (Coryphaenidae)', sphyraenidae: 'İskarmozgiller (Sphyraenidae)', triglidae: 'Kırlangıçgiller (Triglidae)',
 };
@@ -97,6 +97,8 @@ export const BILGI = {
     yer: 'Erişte ve taş üstü.', teknik: 'Küçük iğne; kurt, hamur, çapari.', vurus: 'Pıt pıt, yemi soyar.', saat: 'Gündüz.' },
   sarpa: { latin: 'Sarpa salpa', aile: 'sparidae', olcu: 'cm', boylar: [],
     yer: 'Sığ eriştelik ve yosunlu taş.', teknik: 'Hamurla şamandıra ya da yaylı kurşun.', vurus: 'Yumuşak emer, sonra hızla koşar.', saat: 'Gündüz.' },
+  loligo: { latin: 'Loligo vulgaris', aile: 'loliginidae', olcu: 'kg', boylar: [],
+    yer: 'Gece bütün meralarda, teknenin lambası altında orta suda.', teknik: 'At-çek takımıyla zoka: indir, zıplat, bekle.', vurus: 'Birden ağırlaşır, kafa sallamaz.', saat: 'Yalnız gece; aysız gecede ışığa daha çok toplanır.' },
   kirlangic: { latin: 'Chelidonichthys lucerna', aile: 'triglidae', olcu: 'kg', boylar: [],
     yer: 'Kum ve çamur dip.', teknik: 'Dip takımı; karides, balık eti.', vurus: 'Ağır ağır çeker.', saat: 'Gündüz.' },
 };
@@ -127,5 +129,5 @@ export function bilgiHTML(id, turler, meralar, balik) {
     + (akraba.length ? satir('Aynı familya', akraba.join(', ')) : satir('Akraba', 'oyunda aynı familyadan başka tür yok'))
     + (boylar.length ? satir('Boy adları', boylar.join(' · ')) : '')
     + satir('Yer', b.yer) + satir('Teknik', b.teknik) + satir('Vuruş', b.vurus) + satir('Saat', b.saat)
-    + satir('Meralar', mera.join(', '));
+    + satir('Meralar', turler[id].kafadan ? 'Hepsi, geceleyin' : mera.join(', '));
 }

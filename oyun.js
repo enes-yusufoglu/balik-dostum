@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { kol, tetik } from './dualsense.js';
 import { dunyaKur, dalgaY, ruzgar, martiYap } from './dunya.js';
 import { kirKur } from './kir.js';
+import { murekkepKur } from './murekkep.js';
+import { suY } from './deniz.js';
 import { yemlemeKur, kovaKg } from './yemleme.js';
 import { balikDunyasi, agirlikliSec } from './balik.js';
 import { oltaKur } from './olta.js';
@@ -44,7 +46,7 @@ import { kesfet } from './kesif.js';
 import { seferKur, KARA_YER } from './sefer.js';
 import { halKur } from './hal.js';
 import { giyimBaslat, giysiEtki } from './giyim.js';
-import { mevsimEtki, bolOlan, buAy, AYLAR, ayIsigi } from './mevsim.js';
+import { mevsimEtki, bolOlan, cekilen, buAy, AYLAR, ayIsigi } from './mevsim.js';
 import { gunlukYaz } from './avgunlugu.js';
 import { para, ciftlikMi, tamAd, deger, kucuk, CESITLER, kiloFiyati, alisKilo, tl, ENAZ_CM, yemAvuc, CUVAL } from './para.js';
 import { YEM_PAKET, YEM_KAYIP, tazeEtki, tazeAd, unvan, odul } from './ilerleme.js';
@@ -89,7 +91,7 @@ cizici.toneMapping = THREE.ACESFilmicToneMapping;
 const isikVer = () => { cizici.toneMappingExposure = 0.55 * (ayar.parlaklik ?? 1); };
 isikVer();
 document.body.prepend(cizici.domElement);
-const sahne = new THREE.Scene();
+const sahne = new THREE.Scene(), murekkep = murekkepKur(sahne);
 const kamera = new THREE.PerspectiveCamera(68, 1, 0.05, 6000);
 kamera.rotation.order = 'YXZ';
 function boyutla() {
@@ -359,7 +361,7 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Yem', () => `${YEMLER[secim.yem]} · ${para.yem(secim.yem)} adet`, (y) => { secim.yem = dondur(TAKIMLAR[secim.takim].yem, secim.yem, y); }, null, false, () => secim.yem],
   ['Şamandıra boyu', () => secim.derinlik + ' m', (y) => { secim.derinlik = sinirla(secim.derinlik + y, 1, 40); }, () => secim.takim === 'samandira', false, 'samandira'],
   ['Kurşun', () => `${secim.kursun} g · ideal ~${idealKursun(dipDerin())} g · çantanda ${para.stok('kursun', secim.kursun)}`, (y) => { secim.kursun = dondur(KURSUNLAR.filter((k) => k === secim.kursun || para.stok('kursun', k) > 0), secim.kursun, y); }, kursunlu, false, 'kursun'],
-  ['Hedef balık', () => `${kisaAd(secim.hedef)}${mera().balik[secim.hedef] ? '' : ' · bu merada yok'}`, (y) => { secim.hedef = dondur(Object.keys(TURLER), secim.hedef, y); }, null, false, 'balik'],
+  ['Hedef balık', () => `${kisaAd(secim.hedef)}${TURLER[secim.hedef].kafadan ? ' · gece, lamba ışığında' : mera().balik[secim.hedef] ? '' : ' · bu merada yok'}`, (y) => { secim.hedef = dondur(Object.keys(TURLER), secim.hedef, y); }, null, false, 'balik'],
   ['Önerilen takımı kur', () => (oneriKurulu() ? 'Kurulu: takımın bu balığa hazır' : 'Kamış, makine, ip, köstek ve yem tek dokunuşta'), () => oneriKur(), null, true, 'canta'],
   ['Mağaza', () => `Kamış, makine, ip, yem al · ${tl(para.tl)}`, () => { menuAc(false); hal.ac('al'); }, null, true, 'canta'],
   ['Kamış türü', () => KAMIS_TUR[kamis().tur].ad, (y) => { const l = benim('kamis', KAMISLAR), tr = [...new Set(l.map((k) => KAMISLAR[k].tur))]; if (tr.length < 2) return rafSoyle(); const t = dondur(tr, kamis().tur, y); secim.kamis = l.filter((k) => KAMISLAR[k].tur === t).at(-1); }, null, false, 'kaldir'],
@@ -420,7 +422,7 @@ function oneriHtml() {
   const id = secim.hedef, r = takimOner(id), [az, cok] = TURLER[id].kg, rahat = rahatKilo(id, kamis(), makine(), misina(), kostek(), sahte() ? null : cengel()), yer = Object.values(MERALAR).filter((m) => m.balik[id]).map((m) => m.ad.split(' ·')[0]);
   return `<div class="kamisKart oneri"><img src="${turResmi(id)}" alt=""><div><p class="etk"><span>${kgAd(az)} – ${kgAd(cok)}</span><span class="${rahat >= r.kilo ? 'd1' : 'd2'}">${rahat >= cok ? 'Takımın en irisini bile taşır' : rahat <= az ? 'Takımın bu balığa zayıf' : `Takımın ~${kgAd(rahat)} olanını rahat taşır`}</span></p>
     <ul>${PARCA.map(([k, ad, tablo]) => `<li class="${secim[k] === r[k] ? 'tam' : ''}"><em>${ad}</em>${parcaAd(k, tablo, r[k])}${k === 'yem' ? (yemVarMi(r.yem) ? ` <small>${para.yem(r.yem)} adet</small>` : ` <span class="fy">${tl(YEM_PAKET[r.yem].tl)}</span>`) : para.sahip(k, r[k]) ? '' : ` <span class="fy">${tl(para.takimFiyat(k, r[k]))}</span>`}</li>`).join('')}</ul>
-    <small>Bulunduğu yer: ${yer.join(', ')}. Bu takım ~${kgAd(r.kilo)} balığa göre seçildi.${PARCA.every(([k]) => para.sahip(k, r[k])) ? '' : ' Fiyatı yazanlar mağazada; düğme şimdilik elindekilerin en uygununu kurar.'}</small></div></div>`;
+    <small>Bulunduğu yer: ${TURLER[id].kafadan ? 'gece her merada, teknenin lamba ışığında' : yer.join(', ')}. Bu takım ~${kgAd(r.kilo)} balığa göre seçildi.${PARCA.every(([k]) => para.sahip(k, r[k])) ? '' : ' Fiyatı yazanlar mağazada; düğme şimdilik elindekilerin en uygununu kurar.'}</small></div></div>`;
 }
 // Donanım sayfasındaki kamış künyesi
 function kamisHtml() {
@@ -1219,6 +1221,7 @@ const NE = {
 };
 // her türün dövüşü: [yüklenme-hafifleme süresi (sn), farkı, kafa vuruşu aralığı (sn), sertliği]
 const DOVUS = {
+  loligo: [2.2, 0.3, 4, 0.12], // kafa sallamaz: su püskürtüp ağır ağır asılır
   cipura: [3.2, 0.35, 0.9, 1], mercan: [3, 0.3, 0.8, 0.9], sinarit: [4, 0.45, 1.4, 1.2], levrek: [2.6, 0.4, 0.7, 0.9],
   lufer: [1.8, 0.55, 0.5, 0.85], palamut: [1.5, 0.3, 0.25, 0.6], kolyoz: [1.3, 0.3, 0.22, 0.45], akya: [5, 0.6, 1.6, 1.2],
   migri: [4, 0.5, 0.9, 1.1], zargana: [1, 0.3, 0.3, 0.35],
@@ -1234,7 +1237,7 @@ function fazSec(zorla) {
   if (!faz) {
     if (o.faz !== 'yorgun' && (Math.random() > o.dinc + 0.05 || o.dinc < 0.12)) faz = 'yorgun';
     else {
-      const liste = b.kilo < 0.45 ? ['kos'] : ['kos', 'kos', 'salla', o.dik > 4 ? 'dal' : 'salla'];
+      const liste = b.kilo < 0.45 || TURLER[b.id].kafadan ? ['kos'] : ['kos', 'kos', 'salla', o.dik > 4 ? 'dal' : 'salla'];
       if (b.huy === 'sicrayan' && o.dik < 1.4 && b.y > -1.6) liste.push('zipla', 'zipla'); // derindeki balık önce yüzeye çıkmalı
       if (b.huy === 'kosucu') liste.push('kos', 'kos');
       if (b.huy === 'kafaci') liste.push('salla', 'salla', 'dal');
@@ -1381,6 +1384,9 @@ function elTasi(dt, g) {
   } else if (cek) sonTik(dt);
   if (!cek && (g.l2 > 0.45 || klavye.has('KeyB'))) o.ipBoy = Math.min(o.ipBoy + 1.1 * dt, 6); // misina yalnız tel açılınca uzar; kamışı indirmek boyu değiştirmez
   if (sade() && cek && !o.oto && o.ipBoy <= IP_ENAZ + 0.02 && !sudaMi && (o.sarT = (o.sarT ?? 0) + dt) > 1.2) { o.oto = true; o.sarT = 0; } // kolay oyunda sarmayı sürdürmek balığı içeri alır
+  if (TURLER[b.id].kafadan && !b.murek && !sudaMi && p.y > 0.25) { // sudan çıkınca mürekkebini püskürtür
+    b.murek = true; dunya.sicrat(p.x, p.z, 0.45); murekkep.sik(p.x, p.z); S.sicrama(0.5, pan()); titret([0.5, 0.3, 0.12]); if (tekneIci(p.x, p.z)) kir.murek(p.x, p.z, 0.2); bildir('Mürekkep püskürttü!', 2);
+  }
   // diri balık havada arada silkinir
   if ((o.sarsak -= dt) < 0) {
     o.sarsak = rastgele(0.35, 1.1); const k = (0.2 + o.dinc * 0.8) * sinirla(0.5 + b.kilo * 0.3, 0.5, 1.6);
@@ -2010,7 +2016,12 @@ function guncelle(dt, g) {
           const k = Math.max(0.5, Math.sqrt(Math.max(0, o.hatBoy ** 2 - dus ** 2))) / yatay;
           yem.x = u.x + dx * k; yem.z = u.z + dz * k; cepheKisit(yem, cepheSec(u.x, u.z), 0.35);
         }
-      } else o.hatBoy = null;
+        o.ipSon = false;
+        if (t === 'atcek' || t === 'spin') { // ucun altına salınıp gelen takım ipin boyundan derine inemez
+          const enDerin = Math.max(0.3, Math.sqrt(Math.max(0, o.hatBoy ** 2 - Math.hypot(yem.x - u.x, yem.z - u.z) ** 2)) - u.y);
+          if (o.derin > enDerin) { o.derin += Math.max(enDerin - o.derin, -3 * dt); o.ip = o.derin; o.ipSon = true; }
+        }
+      } else { o.hatBoy = null; o.ipSon = false; }
       const dipte = t !== 'samandira' && o.derin >= dip - (o.dipte ? 0.3 : fz ? 0.13 : 0.06), tur = dipTuru();
       if (dipte && !o.dipte) {
         const ara = o.t - (o.dipT ?? -9), yeni = ara > 4; // kurşunu hafif kaldırıp koyunca yazı yinelenmez
@@ -2194,7 +2205,7 @@ function guncelle(dt, g) {
           { const kc = kucuk(o.kasa) ? 6 : 0, sv = kc && para.ogren(kc); bildir(kc ? `${tamAd(o.kasa)} denize bırakıldı. Boyu küçüktü, doğru yaptın: +${kc} puan.${sv ? ` Seviye ${sv}: ${unvan(sv)}!` : ''}` : `${tamAd(o.kasa)} denize bırakıldı.`, 4); } kaptanDe2('sal', 1, { gec: 1.2, ara: 5, olas: 0.7 }); if (b.baba) baba.birakildi(secim.mera, b); balik.yenile(b); o.balik = null; gec('hazir', { tepe: 0, dolum: 0 }); break; }
       }
       birakIste = false;
-      if (o.t > 1 && g.onay) { birakSor = 0; igneSok(b.model); kir.kan(konum.x - Math.sign(konum.x || 1) * 0.35, konum.z - 0.3, 0.09); kir.pul(konum.x - Math.sign(konum.x || 1) * 0.35, konum.z - 0.3, 3 + b.kilo * 6 | 0); balik.yenile(b); o.balik = null; gec('hazir', { tepe: 0, dolum: 0 }); }
+      if (o.t > 1 && g.onay) { birakSor = 0; igneSok(b.model); const kf = TURLER[b.id].kafadan; (kf ? kir.murek : kir.kan)(konum.x - Math.sign(konum.x || 1) * 0.35, konum.z - 0.3, 0.09); if (!kf) kir.pul(konum.x - Math.sign(konum.x || 1) * 0.35, konum.z - 0.3, 3 + b.kilo * 6 | 0); balik.yenile(b); o.balik = null; gec('hazir', { tepe: 0, dolum: 0 }); }
       break;
     }
   }
@@ -2259,7 +2270,7 @@ function hud(dt) {
         yaylitek: kl ? 'B: tel · vurunca ↑' : 'L2: tel · vurunca kaldır',
         surgulu: kl ? 'B: tel · vurunca ↑' : 'L2: tel · vurunca kaldır',
         capari: kl ? '↑: kaldır indir' : 'Kamışı kaldır indir',
-        atcek: kl ? '↑: zıplat, bekle' : 'Kolu kaldır, zıplat',
+        atcek: (kl ? '↑: zıplat, bekle' : 'Kolu kaldır, zıplat') + (o.ipSon && !o.dipte ? kl ? ' · B: daha derine' : ' · L2: daha derine' : ''),
       };
       alt = ipucu[secim.takim];
       const dd = dipDerin(yem.x, yem.z);
@@ -2320,7 +2331,7 @@ function hud(dt) {
   if (!$('yemPanel').hidden) {
     const h = yemDizi().map((k) => `<div class="yemKart${k === secim.yem ? ' secili' : ''}" data-yem="${k}"${para.yem(k) ? '' : ' style="opacity:.45"'}>${simge(k)}${yemAdi(k)}<b> ${para.yem(k)}</b></div>`).join('');
     if (h !== yemHtml) { $('yemListe').innerHTML = yemHtml = h; $('yemListe').querySelector('.secili')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-    const sevenler = Object.keys(mera().balik).filter((k) => TURLER[k].yem[secim.yem] >= 0.5).map((k) => TURLER[k].ad).join(', ');
+    const sevenler = [...Object.keys(mera().balik), 'loligo'].filter((k) => TURLER[k].yem[secim.yem] >= 0.5).map((k) => TURLER[k].ad).join(', ');
     $('yemBoy').hidden = sahte(); if (!sahte()) yazHtml('yemBoy', para.yemBoy(secim.yem).map(([n, s], i) => `<button data-boy="${i}" class="${i === secim.yemBoy ? 'on' : ''}${n ? '' : ' yok'}">${YEM_BOY[i]}<small>${n ? `${n} · %${Math.round(s)}` : 'yok'}</small></button>`).join(''));
     yazdir('yemNot', (sevenler ? 'Seveni: ' + sevenler : 'Bu merada seveni az') + (dokunda() ? '' : ` · ←→ yem, ${kl ? 'R V' : '↑↓'} boy, ${kl ? 'Enter' : '✕'} tak`));
   }
@@ -2656,6 +2667,7 @@ function havaAdimi(dt) {
   yagis.guncelle(dt, hava.yagmur, ruzgar.g, kamera.position, g); S.yagmur(hava.yagmur, ic || dumen);
   if (hava.once < 0.3 && hava.yagmur >= 0.3) kaptanDe2('lodos1', 0, { gec: 3, ara: 6 }); else if (hava.once < 0.3 && hava.bulut > 0.6 && hava.kapali < 0.6 && !hava.yagmur) kaptanDe2('bak3', 0, { gec: 4, ara: 20, olas: 0.6 });
   hava.once = hava.yagmur; hava.kapali = hava.bulut;
+  murekkep.guncelle(dt, suY);
   gokDeniz.guncelle(dt, zaman, { gece: dunya.vakit() === 'gece', bulut: hava.bulut, yagmur: hava.yagmur, hiz: gemiHiz, kamera, bakis: bakis.yaw, noktalar: ['bekle', 'vurdu', 'cekim'].includes(o.hal) ? [yem] : [] });
 }
 const yemPay = yemPaylasKur({ para, oda: () => oda, bildir, S, bagliMi: () => oda.acik, kolVar: () => kol.bagli });
@@ -2940,8 +2952,8 @@ cizici.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(
 window.oyunAcildi?.();
 // yalnız yerel denemede: dışarıdan bakış ve durum okuma
 const ayrinti = ayrintiKur({ dh: denizAn, kol: () => kol.bagli, rozet: () => { const r = document.querySelector('#ayarlarAc .guncRozet'); return !!r && !r.hidden; }, mevsim() {
-  const l = bolOlan(Object.entries(mera().balik).sort((a, b) => b[1] - a[1]).map(([k]) => k)), gece = vakitAdi() === 'gece';
-  return [[l.length ? 'iyi' : 'orta', `${AYLAR[buAy() - 1]}: ${l.length ? l.join(', ') + ' zamanı' : 'bu merada mevsim durgun'}`, 'Mevsimindeki balık daha hevesli vurur.'],
+  const idler = Object.entries(mera().balik).sort((a, b) => b[1] - a[1]).map(([k]) => k), l = bolOlan(idler), giden = cekilen(idler), gece = vakitAdi() === 'gece';
+  return [[l.length ? 'iyi' : 'orta', `${AYLAR[buAy() - 1]}: ${l.length ? l.join(', ') + ' zamanı' : 'bu merada mevsim durgun'}`, `Mevsimindeki balık çoğalır, daha hevesli vurur.${giden.length ? ` ${giden.join(', ').replace(/^./, (h) => h.toLocaleUpperCase('tr'))} bu sularda seyrek.` : ''}`],
     ...(gece ? [['iyi', ayIsigi() > 0.6 ? 'Gece: ay parlak' : 'Gece: ay karanlık', 'Gececi balıklar yer, gündüzcüler az vurur. Karanlıkta levrek, karagöz, lüfer cesurdur.']] : []), ...(hava.sis > 0.4 ? [['orta', 'Sis var', 'Kıyı görünmez, radara bakarak git.']] : [])];
 }, oyun() {
   const d = dipDerin(), ideal = kursunlu() ? idealKursun(d) : 0, oran = secim.kursun / (ideal || 1), m = mera(), n = nokta(), top = Object.values(m.balik).reduce((a, b) => a + b, 0) || 1;

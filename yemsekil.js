@@ -149,6 +149,16 @@ const SEKIL = {
     koy(g, tel([[0.027, 0.0178, 0.0125], [0.008, 0.0185, 0.0145], [0.001, 0.0125, 0.0155], [0.0045, 0.0065, 0.0155], [0.0105, 0.0085, 0.0155]], 0.0013), c);
     const k = new THREE.Group(); k.position.set(-0.0455, 0.009, 0); k.rotation.z = -Math.PI / 2; uclu(k, 0, 0, c, 1.1); g.add(k);
   },
+  zoka(g) { // kalamar zokası: kumaş gövdeli sahte karides, tüy kanat, karnında kurşun, kuyrukta iki sıra taç iğne
+    const geo = boru([[0.036, 0.012, 0], [0.022, 0.014, 0], [0, 0.011, 0], [-0.022, 0.0075, 0], [-0.034, 0.008, 0]], (u) => 0.0016 + 0.0068 * Math.sin(Math.min(1, u * 1.25 + 0.12) * Math.PI) ** 0.8 * (1 - u * 0.35), 26, 10, 1.1);
+    boya(geo, (x, y, z) => { const c = 0.5 + 0.5 * Math.sin(x * 620); return y > 0.0135 ? kar(0xf08a2c, 0xb8341c, c) : y > 0.0095 ? kar(0xf7c06a, 0xe8792e, c) : kar(0xe9f7dc, 0xbfe8b0, c); });
+    koy(g, geo, boyaM(0.42, 0.1)); goz(g, 0.028, 0.0145, 0.0062, 0.0028, 0xf7f3d0);
+    koy(g, new THREE.CylinderGeometry(0.0034, 0.0044, 0.012, 8), mat(0x6d747a, 0.4), 0.014, 0.0035, 0, 0, 0, 0.25, [1.3, 1, 0.6]);
+    const c = celik(), t = mat(0xf4efe2, 0.8); halka(g, 0.0385, 0.0125, 0.0028, c);
+    for (const z of [-1, 1]) for (let i = 0; i < 3; i++) koy(g, tel([[0.012, 0.011, z * 0.0055], [0.002, 0.012 + i * 0.002, z * 0.011], [-0.009, 0.0095 + i * 0.003, z * 0.0135]], 0.0008), t);
+    for (const [x, r] of [[-0.036, 0.0062], [-0.041, 0.005]]) for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, y = Math.cos(a), z = Math.sin(a); koy(g, tel([[x, 0.008, 0], [x - 0.003, 0.008 + y * r * 0.7, z * r * 0.7], [x + 0.0035, 0.008 + y * r, z * r]], 0.0005), c); }
+    koy(g, new THREE.CylinderGeometry(0.0013, 0.0013, 0.012, 6), c, -0.038, 0.008, 0, 0, 0, Math.PI / 2);
+  },
   tuy(g) { // çapari: iğneye bağlanmış martı ve boyalı tavuk tüyleri
     const c = celik(), b = mat(0xb52a22, 0.7);
     for (const [i, r] of [0xf6f3ea, 0xe9c43c, 0xd9563c].entries()) {

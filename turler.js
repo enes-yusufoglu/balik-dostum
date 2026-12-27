@@ -3,7 +3,7 @@
 export const YEMLER = {
   kurt: 'Boru kurdu', mamun: 'Teke (canlı karides)', karides: 'Ayıklanmış karides', midye: 'Midye içi', sulunez: 'Sülünez',
   yengec: 'Yengeç', hamur: 'Ekmek hamuru', sardalya: 'Sardalya fileto', kalamar: 'Kalamar',
-  kasik: 'Parlak kaşık', rapala: 'Sahte balık (rapala)', silikon: 'Silikon (LRF)', jig: 'Metal jig', tuy: 'Tüylü çapari',
+  kasik: 'Parlak kaşık', rapala: 'Sahte balık (rapala)', silikon: 'Silikon (LRF)', jig: 'Metal jig', zoka: 'Kalamar zokası', tuy: 'Tüylü çapari',
 };
 export const YEM_BOY = ['Küçük', 'Orta', 'İri'];
 const DOGAL = ['kurt', 'mamun', 'karides', 'midye', 'sulunez', 'yengec', 'sardalya', 'kalamar'];
@@ -17,7 +17,7 @@ export const TAKIMLAR = {
   surgulu: { ad: 'Sürgülü kurşun (ürkek balık)', yem: DOGAL },
   capari: { ad: 'Çapari (tüylü, sürü avı)', yem: ['tuy'] },
   spin: { ad: 'Spin (sahte, sabit sarım)', yem: ['rapala', 'kasik'] },
-  atcek: { ad: 'At-çek (jig / silikon, zıplatma)', yem: ['silikon', 'jig'] },
+  atcek: { ad: 'At-çek (jig, silikon, zoka; zıplatma)', yem: ['silikon', 'jig', 'zoka'] },
 };
 
 // hassas: tıkırtıyı ele iletme · guc: balığa karşı koyma · atis: menzil · agirlik: atar (g), aralık dışı kurşun kamışı köreltir ya da yorar
@@ -128,6 +128,7 @@ const SEKIL = {
   lambuka: { ust: ust([0, .018], [.2, .052], [.5, .1], [.75, .134], [.88, .134], [.96, .088], [1, .005]), alt: ust([0, -.018], [.2, -.046], [.5, -.085], [.75, -.1], [.9, -.078], [1, -.034]) },
   avci: { ust: ust([0, .022], [.18, .064], [.45, .134], [.68, .138], [.84, .1], [.94, .055], [1, .005]), alt: ust([0, -.022], [.18, -.06], [.45, -.12], [.68, -.12], [.84, -.085], [.95, -.045], [1, -.016]) },
   iskarmoz: { ust: ust([0, .026], [.2, .05], [.45, .062], [.7, .056], [.86, .036], [1, .002]), alt: ust([0, -.026], [.2, -.048], [.45, -.06], [.7, -.055], [.86, -.036], [1.02, -.008]) },
+  loligo: { ust: ust([0, .004], [.05, .026], [.18, .056], [.38, .07], [.54, .068], [.605, .062], [.625, .046], [.69, .054], [.73, .044], [.76, .03]), alt: ust([0, -.004], [.05, -.026], [.18, -.056], [.38, -.07], [.54, -.068], [.605, -.062], [.625, -.046], [.69, -.054], [.73, -.044], [.76, -.03]) },
   kirlangic: { ust: ust([0, .022], [.25, .055], [.55, .1], [.75, .125], [.87, .108], [.95, .058], [1, -.008]), alt: ust([0, -.022], [.25, -.05], [.55, -.08], [.8, -.086], [.93, -.07], [1, -.044]) },
 };
 
@@ -248,6 +249,9 @@ export const TURLER = {
   kirlangic: { ad: 'Kırlangıç', kg: [0.15, 2.5], cm: [25, 62], guc: 0.8, derin: 1, vurus: 'agir', huy: 'duz', urkek: 0.1, sever: 'kum',
     yem: { karides: 1, kurt: 0.8, sardalya: 0.8, kalamar: 0.6, sulunez: 0.6, silikon: 0.5 }, sirt: '#b04a34', yan: '#dd8f6c', karin: '#f4dcc6', yuzgec: '#b9583c', sekil: 'kirlangic', en: 0.6, kuyruk: 'catal', kanat: '#2f5f9e',
     not: 'Zırhlı baş, kelebek gibi açılan mavi kenarlı göğüs yüzgeci. Kumda yürür, sudan çıkınca gurlar.' },
+  loligo: { ad: 'Kalamar', kg: [0.06, 1.5], cm: [18, 60], guc: 0.55, derin: 0.35, vurus: 'agir', huy: 'duz', urkek: 0.15, kafadan: true,
+    yem: { zoka: 1, silikon: 0.12, sardalya: 0.1 }, sirt: '#b9786c', yan: '#e6c6bd', karin: '#f4e6e0', yuzgec: '#dcb3a8', sekil: 'loligo', en: 1, kuyruk: 'duz',
+    not: 'Balık değil, kafadanbacaklı. Gece teknenin ışığına toplanan ufak balığın peşinden gelir. Zokaya kollarıyla sarılır; ağırlaşınca yavaş ve gergin sar, sudan çıkarken mürekkep püskürtür.' },
 };
 for (const t of Object.values(TURLER)) t.profil = SEKIL[t.sekil];
 

@@ -807,7 +807,7 @@ export function dunyaKur(sahne, cizici, kamera) {
     yerles(disk, gunesYon, 3200); yerles(ay, ayYon, 3190);
     tekne.userData.bayrakRenk?.setScalar(1 - 0.78 * g); // bayrak çatının üstünde: güverte lambası ona vurmaz
     sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
-    fener.intensity = 9 * Math.max(0, (g - 0.3) / 0.7); kiyi.isik(g);
+    fener.intensity = 9 * Math.max(0, (g - 0.3) / 0.7); suU.lamba.value = Math.max(0, (g - 0.3) / 0.7); kiyi.isik(g);
     if (acik !== lambaAcik) {
       lambaAcik = acik; donat?.vakit(acik ? 'gece' : 'gunduz'); filo.gece(acik); seyir.visible = acik; kiyi.vakit(acik); if (cevre?.userData.lamba) cevre.userData.lamba.visible = acik;
       // lambanın yanması bütün malzemeleri yeniden derletir: önce arkada derlenir, oyun takılmaz

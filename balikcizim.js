@@ -39,7 +39,24 @@ const SIRT = {
 const ANAL = { migri: [0.58, 0.05], zargana: [0.26, 0.1], levrek: [0.34, 0.18], kefal: [0.32, 0.2], barbun: [0.34, 0.2], istavrit: [0.44, 0.12], kolyoz: [0.3, 0.2], palamut: [0.32, 0.2], lufer: [0.42, 0.18], akya: [0.42, 0.12], mirmir: [0.34, 0.18], lambuka: [0.46, 0.07], avci: [0.34, 0.12], iskarmoz: [0.3, 0.2], tombik: [0.32, 0.23], kirlangic: [0.5, 0.14], eskina: [0.3, 0.2], minekop: [0.3, 0.2], lahoz: [0.36, 0.2], hani: [0.38, 0.22] };
 
 // yüzgeç çokgenleri, [s, y]; .isin: yüzgeç ışınları
+// kalamar: külah gövdenin arkasında baklava yüzgeç, önde sekiz kol ve ucu topuzlu iki uzun kol. n.don: boy ekseni çevresinde dönüş (3B)
+function kafadanUzuv() {
+  const liste = [], isin = [], kol = (y0, y1, uc, boy, en, don) => {
+    const a = [], b = [];
+    for (let i = 0; i <= 7; i++) { const p = i / 7, s = 0.735 + (boy - 0.735) * p, y = y0 + (y1 - y0) * Math.sin(p * 1.57) + (uc - y1) * p * p, w = en * (1 - p * 0.86); a.push([s, y + w]); b.unshift([s, y - w]); }
+    const n = [...a, ...b]; n.don = don; liste.push(n);
+  };
+  for (const y of [1, -1]) {
+    const n = [[0.012, 0], [0.05, 0.03 * y], [0.13, 0.115 * y], [0.19, 0.142 * y], [0.235, 0.132 * y], [0.33, 0.062 * y], [0.36, 0.045 * y], [0.2, 0.02 * y]]; n.don = Math.PI / 2; liste.push(n);
+    isin.push([[0.06, 0.02 * y], [0.19, 0.142 * y]]);
+    kol(0.004 * y, 0.012 * y, 0.01 * y, 0.95, 0.0085, 1.5); kol(0.011 * y, 0.024 * y, 0.034 * y, 0.94, 0.0085, 0.75);
+    kol(0.018 * y, 0.036 * y, 0.052 * y, 0.92, 0.0085, -0.75); kol(0.024 * y, 0.046 * y, 0.07 * y, 0.89, 0.008, 0);
+    const u = [[0.735, 0.012 * y], [0.88, 0.02 * y], [1.0, 0.017 * y], [1.04, 0.026 * y], [1.085, 0.014 * y], [1.04, 0.006 * y], [1.0, 0.011 * y], [0.88, 0.015 * y], [0.735, 0.006 * y]]; u.don = 0.35; liste.push(u);
+  }
+  liste.isin = isin; return liste;
+}
 export function yuzgecler(t) {
+  if (t.kafadan) return kafadanUzuv();
   const u = (s) => egri(t.profil.ust, s), a = (s) => egri(t.profil.alt, s);
   const h = u(0.5) - a(0.5), liste = [], isin = [];
   const kanat = (s0, s1, boy, sivri, kenar, yon) => {
@@ -78,6 +95,7 @@ export function yuzgecler(t) {
 
 const onbellek = {};
 export function gozYeri(t) {
+  if (t.kafadan) return { s: 0.688, k: 0, r: 30, y: 0, iris: '#c9d6c4' };
   const id = t.kimlik, s = burun(t) - 0.14, u = egri(t.profil.ust, s), a = egri(t.profil.alt, s);
   const k = ['cipura', 'mercan', 'sinarit', 'barbun', 'isparoz', 'mirmir', 'tranca', 'kirma', 'kirlangic', 'iskorpit', 'lipsoz', 'eskina', 'minekop'].includes(id) ? (id === 'iskorpit' || id === 'lipsoz' || id === 'kirlangic' ? 0.48 : 0.3) : id === 'lambuka' ? -0.1 : 0.18;
   const r = ['iskarmoz', 'lambuka', 'avci'].includes(id) ? 20 : ['melanur', 'kupes', 'istavrit', 'kolyoz', 'izmarit', 'kirma'].includes(id) ? 34 : id === 'kefal' || id === 'akya' || id === 'palamut' ? 23 : 28;
@@ -105,6 +123,16 @@ export function deri(t) {
     c.strokeStyle = renk; c.lineWidth = kalin; c.lineCap = 'round'; c.beginPath();
     nokta.forEach(([s, k], i) => (i ? c.lineTo(X(s), Y(K(s, k))) : c.moveTo(X(s), Y(K(s, k))))); c.stroke();
   };
+  if (t.kafadan) { // saydam pembe et, sırtta sık karında seyrek renk benekleri, manto ağzı, baş üstünde yeşil parıltı
+    for (let i = 0; i < 1500; i++) { const s = 0.01 + Math.random() * 0.74, k = 1 - Math.random() ** 1.5 * 1.9, r = 1.6 + Math.random() * 3.6; leke(s, k, r * 1.25, r, Math.random() < 0.7 ? `rgba(120,38,34,${0.22 + Math.random() * 0.4})` : 'rgba(196,120,60,.4)'); }
+    cizgi([[0.01, 0.55], [0.3, 0.75], [0.6, 0.8]], 'rgba(110,40,40,.25)', 16);
+    cizgi([[0.615, 0.98], [0.622, 0], [0.615, -0.98]], 'rgba(96,40,40,.55)', 9); cizgi([[0.632, 0.9], [0.638, 0], [0.632, -0.9]], 'rgba(255,240,232,.6)', 6);
+    cizgi([[0.05, 0.25], [0.3, 0.35], [0.58, 0.35]], 'rgba(255,255,255,.35)', 14);
+    leke(0.688, 0.55, 34, 12, 'rgba(110,200,170,.4)');
+    leke(0.688, 0, 37, 35, 'rgba(110,60,60,.5)'); leke(0.688, 0, 30, 30, '#d5dfd0'); leke(0.69, -0.04, 20, 20, '#050506');
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(X(0.698), Y(K(0.698, 0)) - 9, 5, 0, 7); c.fill();
+    return (onbellek[t.kimlik] = tuval);
+  }
   // pullar
   if (!['palamut', 'kolyoz', 'akya', 'tombik', 'avci', 'lambuka', 'iskorpit', 'lipsoz', 'kirlangic', 'iskarmoz'].includes(id)) {
     const r = id === 'kefal' || id === 'cipura' || id === 'mercan' ? 10 : 7;
@@ -262,6 +290,7 @@ export function balikCiz(c, t, x, y, boy, { renk, sola = false } = {}) {
   c.translate(X(0), Y(0.3)); c.scale((sola ? -1 : 1) * boy / W, boy / W);
   c.drawImage(deri(t), 0, 0);
   c.restore();
+  if (t.kafadan) return;
   // göğüs yüzgeci
   const gx = burun(t) - 0.29, gy = -0.035;
   yol(c, t.kanat ? [[gx, gy + 0.018], [gx - 0.16, gy + 0.03], [gx - 0.23, gy - 0.02], [gx - 0.2, gy - 0.075], [gx - 0.1, gy - 0.075], [gx - 0.012, gy - 0.016]] : [[gx, gy + 0.018], [gx - 0.13, gy + 0.012], [gx - 0.15, gy - 0.028], [gx - 0.012, gy - 0.016]], X, Y);

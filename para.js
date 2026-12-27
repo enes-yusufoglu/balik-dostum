@@ -14,6 +14,7 @@ const DONEM = 2, TABAN = 1e6; // işlem sayısı tabandan başlar: açık kalmı
 // Halin bizden ALIŞ fiyatı, TL/kg (İzmir balık hali, Aralık 2026 listesi; T: listede yok, benzerinden tahmin).
 // Aynı türün boyları ve kökeni ayrı satılır: çiftlik/deniz, lidaki/çupra, çinekop/sarıkanat/lüfer, kraça/istavrit…
 const FIYAT = {
+  loligo: (kg) => (kg < 0.15 ? 420 : kg < 0.5 ? 620 : 540),
   cipura: (kg, cm, c) => (c ? (kg < 0.25 ? 230 : 400) : kg < 0.25 ? 300 : kg < 0.5 ? 480 : 750),
   levrek: (kg, cm, c) => (cm < 40 ? (c ? 260 : 350) : c ? 400 : 800),
   mercan: (kg) => (kg < 0.5 ? 140 : 1150), barbun: (kg) => (kg < 0.12 ? 800 : 1900),

@@ -4,6 +4,8 @@ import { ruzgar, suY } from './deniz.js';
 import { TURLER, MERALAR, KOVA, noktaBul, derinlikAl } from './turler.js';
 import { don, dunyaya, yerele, tasiyici } from './yon.js';
 import { ortakKur } from './ortak.js';
+import { oyunAn, vakitAdi } from './saat.js';
+import { mevsimde, ayIsigi, goc } from './mevsim.js';
 
 const ceker = (id, tur) => KOVA[tur]?.ceker[id] ?? 0;
 import { deri, egri, burun, yuzgecler, gozYeri } from './balikcizim.js';
@@ -37,7 +39,7 @@ function doku(t) {
 }
 
 // pul kabartması: her pul arkadakinin üstüne biner; sürü balıklarında çok ince, müren ve palamutta deri pürüzsüz
-const PUL = { migri: 0, palamut: 0, kolyoz: 0.007, istavrit: 0.009, sardalya: 0.014, lufer: 0.012, zargana: 0.008, akya: 0.008, levrek: 0.015, kefal: 0.024, barbun: 0.026, lahoz: 0.01, iskorpit: 0.008, lipsoz: 0.009, hani: 0.013, eskina: 0.022, minekop: 0.02, lambuka: 0.005, avci: 0.007, iskarmoz: 0.007, tombik: 0, izmarit: 0.017, sarpa: 0.018, kirlangic: 0.007 };
+const PUL = { loligo: 0, migri: 0, palamut: 0, kolyoz: 0.007, istavrit: 0.009, sardalya: 0.014, lufer: 0.012, zargana: 0.008, akya: 0.008, levrek: 0.015, kefal: 0.024, barbun: 0.026, lahoz: 0.01, iskorpit: 0.008, lipsoz: 0.009, hani: 0.013, eskina: 0.022, minekop: 0.02, lambuka: 0.005, avci: 0.007, iskarmoz: 0.007, tombik: 0, izmarit: 0.017, sarpa: 0.018, kirlangic: 0.007 };
 const pullar = {};
 function pulDoku(b) {
   if (pullar[b]) return pullar[b];
@@ -70,7 +72,7 @@ export function balikModeli(t) {
   for (let i = 0; i <= N; i++) {
     const s = bas * i / N, ust = egri(t.profil.ust, s), alt = egri(t.profil.alt, s);
     const orta = (ust + alt) / 2, h = Math.max(0.002, (ust - alt) / 2);
-    const w = h * t.en * (s > bas - 0.14 ? 0.55 + 0.45 * Math.sqrt(Math.max(0, (bas - s) / 0.14)) : s < 0.2 ? 0.45 + s * 2.75 : 1);
+    const w = h * t.en * (t.kafadan ? 1 : s > bas - 0.14 ? 0.55 + 0.45 * Math.sqrt(Math.max(0, (bas - s) / 0.14)) : s < 0.2 ? 0.45 + s * 2.75 : 1);
     for (let j = 0; j <= M; j++) {
       const a = (j / M) * Math.PI * 2, y = orta + h * Math.cos(a), z = w * Math.sin(a);
       p.push(s - 0.42, y, z);
@@ -82,16 +84,16 @@ export function balikModeli(t) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx); geo.computeVertexNormals();
-  const govde = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ map: doku(t), bumpMap: pulDoku(PUL[t.kimlik] ?? 0.021), bumpScale: 1.6, roughness: 0.36, metalness: 0.42, clearcoat: 0.8, clearcoatRoughness: 0.16, iridescence: 0.4, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 420], emissive: 0x141819 }));
+  const govde = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ map: doku(t), bumpMap: pulDoku(PUL[t.kimlik] ?? 0.021), bumpScale: 1.6, roughness: t.kafadan ? 0.24 : 0.36, metalness: t.kafadan ? 0.04 : 0.42, clearcoat: 0.8, clearcoatRoughness: 0.16, iridescence: 0.4, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 420], emissive: 0x141819 }));
   g.add(govde);
-  const mat = new THREE.MeshPhysicalMaterial({ color: t.yuzgec, side: THREE.DoubleSide, roughness: 0.3, clearcoat: 0.6, transparent: true, opacity: 0.95, alphaMap: zarDoku(), emissive: t.yuzgec, emissiveIntensity: 0.12 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: t.yuzgec, side: THREE.DoubleSide, roughness: 0.3, clearcoat: 0.6, transparent: true, opacity: 0.95, alphaMap: t.kafadan ? null : zarDoku(), emissive: t.yuzgec, emissiveIntensity: 0.12 });
   const yapraklar = yuzgecler(t).map((n) => {
-    const geoY = new THREE.ShapeGeometry(new THREE.Shape(n.map(([s, y]) => new THREE.Vector2(s - 0.42, y))));
+    const geoY = new THREE.ShapeGeometry(new THREE.Shape(n.map(([s, y]) => new THREE.Vector2(s - 0.42, y)))); if (n.don) geoY.rotateX(n.don);
     const m = new THREE.Mesh(geoY, mat);
     g.add(m);
     return { geo: geoY, temel: Float32Array.from(geoY.attributes.position.array) };
   });
-  for (const z of [-1, 1]) { // göğüs yüzgeci
+  if (!t.kafadan) for (const z of [-1, 1]) { // göğüs yüzgeci
     const f = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[0, 0.012], [-0.14, 0.02], [-0.16, -0.02], [-0.02, -0.014]].map(([x, y]) => new THREE.Vector2(x, y)))), mat);
     f.position.set(bas - 0.7, -0.03, z * egri(t.profil.ust, bas - 0.28) * t.en * 1.02);
     f.rotation.set(0, z * 0.35, -0.25);
@@ -99,12 +101,13 @@ export function balikModeli(t) {
   }
   // yüzgeç ışınları gövdeyle birlikte kıvrılır
   const isinGeo = new THREE.BufferGeometry().setFromPoints(yuzgecler(t).isin.flatMap((c) => c.map(([s, y]) => new THREE.Vector3(s - 0.42, y, 0))));
+  if (t.kafadan) isinGeo.rotateX(Math.PI / 2);
   g.add(new THREE.LineSegments(isinGeo, new THREE.LineBasicMaterial({ color: 0x1a2228, transparent: true, opacity: 0.5 })));
   yapraklar.push({ geo: isinGeo, temel: Float32Array.from(isinGeo.attributes.position.array) });
   const temel = Float32Array.from(geo.attributes.position.array);
   // kabarık ıslak gözler
   const goz = gozYeri(t), ust = egri(t.profil.ust, goz.s), alt = egri(t.profil.alt, goz.s);
-  const yari = (ust - alt) / 2 * t.en * (goz.s > bas - 0.14 ? 0.55 + 0.45 * Math.sqrt(Math.max(0, (bas - goz.s) / 0.14)) : 1);
+  const yari = (ust - alt) / 2 * t.en * (t.kafadan ? 1 : goz.s > bas - 0.14 ? 0.55 + 0.45 * Math.sqrt(Math.max(0, (bas - goz.s) / 0.14)) : 1);
   const gz = yari * Math.sqrt(Math.max(0.1, 1 - goz.k * goz.k)), gr = goz.r / 1024;
   for (const yon of [-1, 1]) {
     for (const [r, renk, cikinti] of [[gr, goz.iris, 0], [gr * 0.62, 0x040506, 0.45], [gr * 0.16, 0xffffff, 0.9]]) {
@@ -114,9 +117,10 @@ export function balikModeli(t) {
       g.add(m);
     }
   }
-  g.userData.agiz = { x: bas - 0.42, y: (egri(t.profil.ust, bas - 0.02) + egri(t.profil.alt, bas - 0.02)) / 2 };
+  g.userData.agiz = t.kafadan ? { x: 0.5, y: 0 } : { x: bas - 0.42, y: (egri(t.profil.ust, bas - 0.02) + egri(t.profil.alt, bas - 0.02)) / 2 };
   // gövde dalgası: baş sabit, kuyruğa doğru artan kıvrılma
   g.userData.yuz = (faz, guc) => {
+    if (t.kafadan) guc *= 0.2; // sırtı kıvrılmaz, su püskürterek gider
     const bukum = (x) => Math.sin(faz + x * 6) * guc * Math.max(0, 0.45 - x) ** 2 * 0.15;
     const uygula = (geometri, ilk) => {
       const a = geometri.attributes.position;
@@ -167,7 +171,7 @@ function suGorunumu(b, gorus, dt) {
 }
 
 // türün geldiği aşama: 1 ufaklar, 2 sürü balığı, 3 seçici dip balığı, 4 iri ve tek gezen
-const ASAMA = { isparoz: 1, kupes: 2, melanur: 2, istavrit: 2, kefal: 2, zargana: 2, kolyoz: 2, barbun: 2, mirmir: 3, karagoz: 3, sargoz: 3, cipura: 3, levrek: 3, mercan: 3, lufer: 3, palamut: 3, sinarit: 4, akya: 4, migri: 4, lahoz: 4, iskorpit: 2, lipsoz: 4, hani: 1, eskina: 3, minekop: 3, tranca: 4, kirma: 3, lambuka: 4, avci: 4, iskarmoz: 3, tombik: 2, izmarit: 1, sarpa: 2, kirlangic: 3 };
+const ASAMA = { loligo: 2, isparoz: 1, kupes: 2, melanur: 2, istavrit: 2, kefal: 2, zargana: 2, kolyoz: 2, barbun: 2, mirmir: 3, karagoz: 3, sargoz: 3, cipura: 3, levrek: 3, mercan: 3, lufer: 3, palamut: 3, sinarit: 4, akya: 4, migri: 4, lahoz: 4, iskorpit: 2, lipsoz: 4, hani: 1, eskina: 3, minekop: 3, tranca: 4, kirma: 3, lambuka: 4, avci: 4, iskarmoz: 3, tombik: 2, izmarit: 1, sarpa: 2, kirlangic: 3 };
 const YIRTICI = { lufer: 1, palamut: 1, akya: 1, kolyoz: 1, lambuka: 1, avci: 1, iskarmoz: 1, tombik: 1 }, KOVALAR = { sinarit: 1, akya: 1, lufer: 1, palamut: 1, avci: 1, lambuka: 1, iskarmoz: 1 };
 // yemin batışı (m/sn) ve inerken suda çözünen payı; balığın yediği ayrıca eksilir (yemYurut)
 const BATIS = { hamur: [0.45, 0.12], yengec: [0.25, 0.1], karides: [0.12, 0.18], sardalya: [0.1, 0.2], ekmek: [0.06, 0.35] };
@@ -187,6 +191,7 @@ export function balikDunyasi(sahne, dunya) {
   let mera = MERALAR.kazikli, liste = [], yemler = [], yerler = [], obekler = [], kaynama = null, surOb = null, surBak = 3, zipSayac = 6, kaynamaSayac = 90, saniye = 0, gocSayac = 300, urkSayac = 0;
   let akis = 0, kolay = 1, ilkObek = 0, sonGelen = '', vakit = (Date.now() / 1000) % 1e6, sonNo = 0, yerNo = 0, meraId = 'kazikli', cakisma = null;
   const tekne = { x: 0, z: 0, h: 0 };
+  let geceAnah = '', geceEski = [0, 0], geceHiz = 9; // gece sürüleri: bkz. geceYurut
   const taneGeo = [new THREE.DodecahedronGeometry(0.018, 0), new THREE.DodecahedronGeometry(0.03, 0), new THREE.BoxGeometry(0.03, 0.012, 0.045)];
   const taneMat = Object.fromEntries(Object.entries(YEMRENK).map(([k, color]) => [k, new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: k === 'sardalya' ? 0.4 : 0 })]));
   const bulutGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), bulutHarita = bulutDokusu();
@@ -213,7 +218,7 @@ export function balikDunyasi(sahne, dunya) {
 
   const dipte = (x, z) => derinlikAl(mera, ...dunyaya(tekne, x, z));
   // balık her yerde değil: belli yerlerde sürü, küçük grup ya da tek başına durur
-  const BICIM = { kupes: [8, 14], istavrit: [7, 13], kolyoz: [6, 11], kefal: [4, 8], isparoz: [5, 9], melanur: [5, 9], palamut: [3, 6], lufer: [3, 6], sargoz: [2, 5], karagoz: [2, 5], mirmir: [2, 4], barbun: [3, 6], mercan: [1, 3], levrek: [1, 3], cipura: [1, 3], sinarit: [1, 1], akya: [1, 2], migri: [1, 1], zargana: [4, 8], lidaki: [4, 8], lahoz: [1, 1], iskorpit: [1, 2], lipsoz: [1, 1], hani: [2, 5], eskina: [2, 4], minekop: [1, 3], tranca: [1, 2], kirma: [3, 7], lambuka: [2, 5], avci: [1, 3], iskarmoz: [3, 7], tombik: [6, 12], izmarit: [6, 11], sarpa: [5, 10], kirlangic: [1, 2] };
+  const BICIM = { loligo: [4, 8], kupes: [8, 14], istavrit: [7, 13], kolyoz: [6, 11], kefal: [4, 8], isparoz: [5, 9], melanur: [5, 9], palamut: [3, 6], lufer: [3, 6], sargoz: [2, 5], karagoz: [2, 5], mirmir: [2, 4], barbun: [3, 6], mercan: [1, 3], levrek: [1, 3], cipura: [1, 3], sinarit: [1, 1], akya: [1, 2], migri: [1, 1], zargana: [4, 8], lidaki: [4, 8], lahoz: [1, 1], iskorpit: [1, 2], lipsoz: [1, 1], hani: [2, 5], eskina: [2, 4], minekop: [1, 3], tranca: [1, 2], kirma: [3, 7], lambuka: [2, 5], avci: [1, 3], iskarmoz: [3, 7], tombik: [6, 12], izmarit: [6, 11], sarpa: [5, 10], kirlangic: [1, 2] };
   function olustur(x, z, id, oran = boyOrani(), sapma = 0) {
     const tur = TURLER[id], dip = dipte(x, z);
     const uzunluk = Math.round(tur.cm[0] + oran * (tur.cm[1] - tur.cm[0]));
@@ -233,7 +238,7 @@ export function balikDunyasi(sahne, dunya) {
   }
   // dünya koordinatında bir öbek; `aralik` verilirse yalnız o aşamadaki türlerden seçer
   function obekKur(X, Z, asama) {
-    const n = noktaBul(mera, X, Z), w = (k) => mera.balik[k] * (n?.carpan[k] ?? 1) * (asama === 2 && k === 'cipura' ? 0.4 : 1) / (1 + 0.5 * obekler.filter((o) => o.id === k).length); // aynı türden öbek çoğaldıkça sıra öbürlerine gelir
+    const n = noktaBul(mera, X, Z), w = (k) => mera.balik[k] * goc(k) * (n?.carpan[k] ?? 1) * (asama === 2 && k === 'cipura' ? 0.4 : 1) / (1 + 0.5 * obekler.filter((o) => o.id === k).length); // aynı türden öbek çoğaldıkça sıra öbürlerine gelir
     let adaylar = Object.keys(mera.balik), ufak = false;
     if (asama === 1) { adaylar = adaylar.filter((k) => ASAMA[k] === 1 || k === 'kupes' || k === 'istavrit'); ufak = true; }
     else if (asama) adaylar = adaylar.filter((k) => ASAMA[k] === asama || (asama === 2 && k === 'cipura'));
@@ -289,7 +294,7 @@ export function balikDunyasi(sahne, dunya) {
   }
   function obekleriKur() { zarla(tohumlu(meraId, Math.floor(Date.now() / 216e5)), obekleriDiz); yakinlari(); }
   function obekleriDiz() {
-    obekler = []; sonNo = yerNo = 0;
+    obekler = []; sonNo = yerNo = 0; geceAnah = '';
     // yapıların çevresi: kayalık, erişte, kafes açığı. Her birinde ufaklar ve sürü balığı kesin vardır
     for (const n of mera.noktalar) for (const asama of n.ciftlik ? [1, 2, 2, 2, 2, 3, 3, 3, 4] : [1, 2, 2, 3, 3, zar() < 0.5 ? 4 : 3]) {
       const a = rastgele(0, 7), m = Math.sqrt(zar()) * n.r;
@@ -409,7 +414,7 @@ export function balikDunyasi(sahne, dunya) {
   const yerCekim = (p, id) => { let en = 0, ust = Math.max(0.05, ...Object.values(p.tur)); for (const k in p.tur) en = Math.max(en, ceker(id, k) * Math.min(1, p.tur[k] / ust * 1.5)); return en; };
   const YER_KAP = [0, 2, 3, 3, 1]; // bir meraya aşama başına sığan sürü
   function yerSec(o) {
-    if (o.tok > 0.92) return null; // sürünün karnı doydu, yemin başından çekilir
+    if (o.gece || o.tok > 0.92) return null; // sürünün karnı doydu, yemin başından çekilir
     let en = null, enP = 0;
     for (const p of yerler) {
       if (p.puan < o.asama - (o.yer === p ? 1.3 : 0.7) || (o.asama === 4 && (p.sans + o.sans) % 1 > 0.55 && o.yer !== p)) continue;
@@ -509,17 +514,47 @@ export function balikDunyasi(sahne, dunya) {
   const sizdir = (x, z, derin, tur, miktar) => { if (ortak.izliyor()) return ortak.birik(...dunyaya(tekne, x, z), derin, tur, miktar); kokuSal({ x, z, derin, tur }, miktar, dipte(x, z)); };
 
   // öbek bir bütün olarak döner ve ilerler; balıklar ona uyar
+  // gece sürüleri: teknenin lambası ufak balığı, o da kalamarı toplar. Yerleri ortak saatten ve tekneden hesaplanır, herkes aynısını
+  // görür; odaya gönderilmez (2e5 üstü numara), çünkü eski sürümler bu türü bilmez. Mehtapta lambanın ışığı zayıf kalır, uzakta dolanırlar
+  const ISIGA = { istavrit: 1, lufer: 1, kolyoz: 1, kupes: 1 };
+  function geceYurut(dt) {
+    const gece = vakitAdi() === 'gece', an = meraId + ':' + Math.floor((oyunAn() / 3600e3 + 15) / 24);
+    geceHiz += (Math.min(9, Math.hypot(tekne.x - geceEski[0], tekne.z - geceEski[1]) / Math.max(dt, 0.001)) - geceHiz) * Math.min(1, dt); geceEski = [tekne.x, tekne.z];
+    const bos = (o) => !o.canli.some((f) => f.mesgul);
+    for (const o of obekler.filter((n) => n.gece && (!gece || n.gece.an !== an) && bos(n))) babaAl(o);
+    if (!gece) return;
+    if (an !== geceAnah) {
+      geceAnah = an; const s = sonNo, kok = 2e5 + (karma(an) % 9000) * 10, acik = 3.5 + ayIsigi() * 5;
+      zarla(tohumlu(an, 'gece'), () => { for (let i = 0; i < (mevsimde('loligo') ? 5 : 3); i++) {
+        const a = rastgele(0, 7), o = obekEkle({ no: kok + i, id: 'loligo', X: tekne.x + Math.cos(a) * 42, Z: tekne.z + Math.sin(a) * 42, n0: Math.round(rastgele(4, 8)), oran: boyOrani(2), sapma: 0, asama: 2, yon: a, sans: zar() });
+        o.gece = { an, a, r: acik + rastgele(0, 5), w: (zar() < 0.5 ? -1 : 1) * rastgele(0.01, 0.03) };
+      } }); sonNo = s;
+    }
+    const t = Date.now() / 1000 % 1e5;
+    for (const o of obekler) {
+      if (!o.gece) continue; const g = o.gece, a = g.a + t * g.w;
+      o.kork = Math.max(0, o.kork - dt); o.yuksel = 0; if (!o.canli.length) o.tok += sinirla(o.dogal - o.tok, -dt / SINDIRIM, dt / SINDIRIM);
+      if (Math.hypot(tekne.x - o.X, tekne.z - o.Z) > 85 && bos(o)) { uyut(o); o.X = tekne.x + Math.cos(g.a) * 44; o.Z = tekne.z + Math.sin(g.a) * 44; } // tekne yer değiştirdi: ışığın yeni yerine
+      const X = tekne.x + Math.cos(a) * g.r - o.X, Z = tekne.z + Math.sin(a) * g.r - o.Z, d = Math.hypot(X, Z), hiz = geceHiz > 0.8 ? 0.05 : Math.min(0.65, d * 0.25);
+      o.hiz = hiz; o.hizli = d > 8; if (d > 0.05) { o.yon = Math.atan2(-Z, X); const k = Math.min(1, hiz * dt / d); o.X += X * k; o.Z += Z * k; }
+    }
+  }
   function obekYuru(dt) {
+    geceYurut(dt);
     if (ortak.izliyor()) { // yürüten bilgisayarın bildirdiği yöne süzülür, fark yavaşça kapanır
       const k = Math.min(1, dt * 1.2);
       for (const o of obekler) {
+        if (o.gece) continue;
         o.kork = Math.max(0, o.kork - dt); o.yuksel = Math.max(0, o.yuksel - dt);
         const X = Math.cos(o.yon) * o.hiz * dt, Z = -Math.sin(o.yon) * o.hiz * dt, a = (o.fX ?? 0) * k, b = (o.fZ ?? 0) * k;
         o.X += X + a; o.Z += Z + b; o.fX = (o.fX ?? 0) - a; o.fZ = (o.fZ ?? 0) - b;
       }
       return;
     }
+    const isik = vakitAdi() === 'gece' && geceHiz < 0.8;
     for (const o of obekler) {
+      if (o.gece) continue;
+      if (isik && ISIGA[o.id] && !o.yer) { const d = Math.hypot(tekne.x - o.evX, tekne.z - o.evZ); if (d < 60 && d > 9) { o.evX += (tekne.x - o.evX) / d * dt * 0.25; o.evZ += (tekne.z - o.evZ) / d * dt * 0.25; } }
       o.kork = Math.max(0, o.kork - dt); if (!o.canli.length) o.tok += sinirla(o.dogal - o.tok, -dt / SINDIRIM, dt / SINDIRIM); o.yuksel = Math.max(0, o.yuksel - dt);
       if (o.yer && !yerler.includes(o.yer)) o.yer = null;
       const p = o.yer; let hx, hz, hizli = false;
@@ -547,7 +582,7 @@ export function balikDunyasi(sahne, dunya) {
     // hep en uygun tür değil, uygun olanlardan biri gelir; aynı tür üst üste daha az
     const aday = [];
     for (const o of obekler) {
-      if (o.kork > 0 || o.tok > 0.7 || o.yer || o.kacis) continue;
+      if (o.gece || o.kork > 0 || o.tok > 0.7 || o.yer || o.kacis) continue;
       const d = Math.hypot(o.X - X, o.Z - Z), p = d < 70 ? istek(o.id) * (1.2 - o.tok) / (15 + d) : 0;
       if (p > 0.002) aday.push([o, p * (o.id === sonGelen ? 0.3 : 1)]);
     }
@@ -649,7 +684,7 @@ export function balikDunyasi(sahne, dunya) {
       for (const f of liste) f.tok += sinirla((f.obek?.dogal ?? 0.2) - f.tok, -1 / SINDIRIM, 1 / SINDIRIM);
     }
     // avlanan sürünün yerini uzaktan gelen başka bir sürü doldurur
-    if ((gocSayac -= dt) < 0 && !ortak.izliyor()) { gocSayac = 240; if (obekler.length < ilkObek) { const a = rastgele(0, 7); obekKur(tekne.x + Math.cos(a) * 80, tekne.z + Math.sin(a) * 80, Math.random() < 0.6 ? 2 : 3); } }
+    if ((gocSayac -= dt) < 0 && !ortak.izliyor()) { gocSayac = 240; if (obekler.filter((o) => !o.gece).length < ilkObek) { const a = rastgele(0, 7); obekKur(tekne.x + Math.cos(a) * 80, tekne.z + Math.sin(a) * 80, Math.random() < 0.6 ? 2 : 3); } }
     const gorus = 3.8 - rz * 1.6; // çırpıntıda görüş azalır
     for (const b of liste) {
       if (!b.mesgul) birBalik(b, dt); else if (b.kimde) arkadasta(b, dt);

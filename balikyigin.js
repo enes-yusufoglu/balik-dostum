@@ -31,7 +31,7 @@ function sekil(t) { // 1 birim boy, burun +x; balik.js'teki modelin hafifi
   const G = SUTUN * EN, H = SATIR * BOY;
   for (let i = 0; i <= N; i++) {
     const s = bas * i / N, ust = egri(T.profil.ust, s), alt = egri(T.profil.alt, s), orta = (ust + alt) / 2, h = Math.max(0.002, (ust - alt) / 2);
-    const w = h * T.en * (s > bas - 0.14 ? 0.55 + 0.45 * Math.sqrt(Math.max(0, (bas - s) / 0.14)) : s < 0.2 ? 0.45 + s * 2.75 : 1);
+    const w = h * T.en * (T.kafadan ? 1 : s > bas - 0.14 ? 0.55 + 0.45 * Math.sqrt(Math.max(0, (bas - s) / 0.14)) : s < 0.2 ? 0.45 + s * 2.75 : 1);
     for (let j = 0; j <= M; j++) {
       const a = (j / M) * Math.PI * 2, y = orta + h * Math.cos(a) * 0.985;
       p.push(s - 0.42, y, w * Math.sin(a)); renk.push(1, 1, 1);
@@ -41,8 +41,8 @@ function sekil(t) { // 1 birim boy, burun +x; balik.js'teki modelin hafifi
   }
   const y = new THREE.Color(T.yuzgec);
   for (const n of yuzgecler(T)) {
-    const g = new THREE.ShapeGeometry(new THREE.Shape(n.map(([s, h]) => new THREE.Vector2(s - 0.42, h)))), a = g.attributes.position, ilk = p.length / 3;
-    for (let i = 0; i < a.count; i++) { p.push(a.getX(i), a.getY(i), 0); uv.push((bx + EN / 2) / G, 1 - (by + BOY / 2) / H); renk.push(y.r, y.g, y.b); }
+    const g = new THREE.ShapeGeometry(new THREE.Shape(n.map(([s, h]) => new THREE.Vector2(s - 0.42, h)))).rotateX(n.don ?? 0), a = g.attributes.position, ilk = p.length / 3;
+    for (let i = 0; i < a.count; i++) { p.push(a.getX(i), a.getY(i), a.getZ(i)); uv.push((bx + EN / 2) / G, 1 - (by + BOY / 2) / H); renk.push(y.r, y.g, y.b); }
     for (const i of g.index.array) idx.push(ilk + i); g.dispose();
   }
   const g = new THREE.BufferGeometry();
