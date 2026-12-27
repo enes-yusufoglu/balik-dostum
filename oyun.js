@@ -36,6 +36,7 @@ import { giyimBaslat } from './giyim.js';
 import { para, ciftlikMi, tamAd, CESITLER, kiloFiyati, tl, ENAZ_CM, yemAvuc } from './para.js';
 import { YEM_PAKET, unvan, odul } from './ilerleme.js';
 import { gorevKur } from './gorev.js';
+import { geziKur } from './gezi.js';
 import { takimOner, hedefKilo, rahatKilo } from './oneri.js';
 import { don, dunyaya, yerele } from './yon.js';
 import { grafik, SEVIYELER, EN_COK, COZUNURLUK } from './grafik.js';
@@ -2194,9 +2195,9 @@ sefer = seferKur({
   ayaga: () => { sandalye.kalk(); sandalye.birak(); },
   degisti: () => { if (sefer?.bagli) { yemleme.doldur(); if (['suzul', 'bekle', 'vurdu', 'ucus'].includes(o.hal)) oltaTopla(); if (dumen) { dumen = false; oda.dumenBirak(); } } else if (oda.acik && oda.yonetir) oda.olay(meraHaber()); if (menuAcik && menuTur === 'av') menuCiz(); },
 });
-const gorev = gorevKur({ bildir: (m, s) => bildir(m, s), S });
-if (deneme) deneme.gorev = gorev;
-hal = halKur({ kaptan: (...a) => kaptanDe2(...a), takimAc: () => menuAc(true), esya: () => [
+const gorev = gorevKur({ bildir: (m, s) => bildir(m, s), S }), gezi = geziKur({ bildir: (m, s) => bildir(m, s), S, seviye: (s) => bildir(`Seviye ${s}: ${unvan(s)}!`, 5) });
+if (deneme) { deneme.gorev = gorev; deneme.gezi = gezi; }
+hal = halKur({ gezi, kaptan: (...a) => kaptanDe2(...a), takimAc: () => menuAc(true), esya: () => [
   { k: 'kova', s: 'kova', ad: 'Yemleme kovası', deger: `${yemleme.hak} avuç`, not: 'İskelede bedava dolar', oran: yemleme.hak / 16 },
   { k: 'kamis', s: 'olta', ad: 'Kamış', deger: kamis().ad, not: 'Değiştirmek için seç', takim: true },
   { k: 'makine', s: 'olta', ad: 'Makine', deger: makine().ad, not: 'Değiştirmek için seç', takim: true },
@@ -2380,6 +2381,7 @@ function denizIzle(dt) {
     const [lx, lz] = yerele(balik.tekne, b.x, b.z); pan = sinirla(Math.sin(Math.atan2(lx - konum.x, -(lz - konum.z)) + bakis.yaw), -0.85, 0.85);
     if (b.tip !== 'yelken' && (pat -= dt) < 0) { const hizli = b.v > 0.6; pat = (b.boy > 15 ? 0.13 : 0.19) * (hizli ? 1 : 2.1) * (0.94 + Math.random() * 0.12); if (hizli || b.boy < 12) S.pancar(m, pan, b.boy > 15 ? 1.5 : 1); }
   }
+  gezi.guncelle(dt, { mera: secim.mera, x: balik.tekne.x, z: balik.tekne.z, mesgul: balikta() || menuAcik || arayuzAcik() || diyalog.acik || harita.acik || sefer.bagli, gorulen: () => ({ flamingo: !!dunya.flamingo, caretta: !!gokDeniz.kaplumba?.visible, yunus: !!yunus.suru?.some((y) => y.visible), kusak: gokDeniz.kusakVar }) });
   if ((izSaat -= dt) > 0) return; izSaat = 0.5;
   const n = kesfet(secim.mera, mera(), balik.tekne.x, balik.tekne.z);
   if (n) { gorev.olay('kesif'); S.para(); bildir(`Yeni mera keşfettin: ${n.ad} · ${n.derin} m`, 5); const s = para.ogren(60); if (s) setTimeout(() => bildir(`Seviye ${s}: ${unvan(s)}!`, 5), 5200); }

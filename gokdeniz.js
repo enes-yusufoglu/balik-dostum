@@ -107,7 +107,7 @@ export function gokDenizKur({ sahne, gok, gunes, dalgaY, genislik, cak, sicrat, 
     if (kaldir > 0.97 && t > nefes && !dal_) { nefes = t + 6; sicrat(x, z - 0.5, 0.12); }
   }
   return {
-    dene, isilti, get yakamoz() { return canli; }, get kaplumba() { return kap; }, isik: dal,
+    dene, isilti, get yakamoz() { return canli; }, get kaplumba() { return kap; }, get kusakVar() { return kusak.visible && kusak.material.opacity > 0.2; }, isik: dal,
     guncelle(dt, t, { gece, bulut, yagmur, hiz, kamera, bakis, noktalar = [] }) { const simdi = Date.now(); geceMi = gece; simsek(simdi, yagmur, bakis); yildiz(simdi, gece, bulut, kamera); gokKusagi(dt, gece, yagmur, bulut); yakamoz(dt, t, hiz, noktalar); caretta(simdi, t); },
   };
 }
