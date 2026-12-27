@@ -91,7 +91,7 @@ function boyutla() {
 addEventListener('resize', boyutla);
 boyutla();
 const deneme = location.port === '8084' ? (window.__b = {}) : null;
-const dunya = dunyaKur(sahne, cizici, vakitAdi());
+const dunya = dunyaKur(sahne, cizici, kamera);
 const olta = oltaKur(sahne);
 const kepce = kepceKur(sahne);
 const balik = balikDunyasi(sahne, dunya);
@@ -609,7 +609,7 @@ function girdiOku(dt) {
   if (bas('ArrowUp')) g.yukari = 500;
   if (klavye.has('ArrowUp')) g.egim = 40;
   if (bas('Enter')) g.onay = true;
-  if (klavye.has('ArrowDown') && !menuAcik) g.egim = -20;
+  if (klavye.has('ArrowDown') && !menuAcik) g.egim = -40;
   if (bas('KeyB') && !dumen) g.tel = o.acik && o.hal !== 'hazir' ? -1 : 1;
   if (!menuAcik && !arayuzAcik() || sandalye.tasiyor) sandalye.guncelle(dt, !!v?.r3 || klavye.has('KeyG'));
   if (bas('KeyF')) g.yemle = true;
@@ -665,7 +665,7 @@ const dipTuru = () => nokta(yem.x, yem.z)?.dip ?? 'kum';
 const DIP_AD = { kum: 'kum', kaya: 'kaya', ot: 'erişte' };
 // kurşunun dibe değişi: kumda tok, kayada sert çift, eriştede yumuşak
 // kurşunun dibe değişi: tek, ufak "tık"; ağır kurşun biraz daha belli, aynı yere yeniden konunca daha hafif
-const dipVur = (tur, k = 1) => { k *= sinirla(Math.sqrt(secim.kursun / 80), 0.7, 1.25); titret(tur === 'kaya' ? [0.28 * k, 0.5 * k, 0.04] : tur === 'ot' ? [0.24 * k, 0, 0.1] : [0.4 * k, 0.1 * k, 0.05]); };
+const dipVur = (tur, k = 1) => { k *= sinirla(Math.sqrt(secim.kursun / 80), 0.7, 1.25); titret(tur === 'kaya' ? [0.06 * k, 0.2 * k, 0.05] : tur === 'ot' ? [0.07 * k, 0, 0.12] : [0.1 * k, 0.06 * k, 0.09]); };
 // saniyede metre: 80 g kurşunla 45 m yaklaşık 18 sn (gerçeğin yarısı)
 const batmaHizi = () => (secim.takim === 'samandira' ? 1 : secim.takim === 'spin' ? 0.9 : secim.takim === 'atcek' ? 1.5 : 2.5 * Math.sqrt(secim.kursun / 80));
 function akintiHizi() {
@@ -818,7 +818,7 @@ function suzul(hiz, dt) { // serbest iniş: makaradan akan misina
 
 function at(guc) {
   const m = (7 + guc * 30) * kamis().atis * kamisUyumu() * (0.85 + 0.15 * makine().boy) * (dipli() ? 0.85 + secim.kursun / 500 : 1);
-  gec('ucus', { bas: yem.clone(), son: bakisYonu().multiplyScalar(m), sure: 0.7 + guc * 0.8, tepe: 0, dolum: 0 });
+  gec('ucus', { bas: yem.clone(), son: bakisYonu().multiplyScalar(m), sure: 0.7 + guc * 0.8, tepe: 0, dolum: 0, dipT: null });
   titret([0.3, 0.9, 0.12], [0.1, 0.35, 0.5, 0.12]); S.savurma(guc);
 }
 
@@ -1062,7 +1062,7 @@ function tasmala(sertlik) {
   }
   const z = igne + rastgele(-0.18, 0.14), yer = z > 0.84 ? 'damak' : z > 0.56 ? 'kose' : 'dudak';
   b.x = yem.x; b.z = yem.z;
-  gec('cekim', { ucOnce: null, cekBirik: 0, tx: 0, tz: 0, cephe: cepheSec(yem.x, yem.z), sinir: Math.max(6, Math.hypot(yem.x, yem.z)) + 6, yer, kepceT: null, kepceKac: 0, igne: yer === 'damak' ? Math.max(0.85, igne) : yer === 'dudak' ? Math.min(0.55, igne) : igne, gerilim: 0.75, asiri: 0, gevsek: 0, dinc: b.kilo < 0.45 ? 0.5 : 1, dik: Math.max(0.5, o.derin), faz: 'tasma', fazSure: 0.8, gic: 0, zip: -1, tasma: 1, yon: 1, tehlike: 0, vurusSayac: 1.2, kepce: false, nefes: 1, nefesSayac: 1.5, yuklu: false, alis: false, bos: 0, pompa: 0, egimY: null, bosUyari: 0, yukUyari: false, yukT: 0, kalUyari: false });
+  gec('cekim', { ucOnce: null, ipUz: null, cikT: 0, agirDe: false, cekBirik: 0, tx: 0, tz: 0, cephe: cepheSec(yem.x, yem.z), sinir: Math.max(6, Math.hypot(yem.x, yem.z)) + 6, yer, kepceT: null, kepceKac: 0, igne: yer === 'damak' ? Math.max(0.85, igne) : yer === 'dudak' ? Math.min(0.55, igne) : igne, gerilim: 0.75, asiri: 0, gevsek: 0, dinc: b.kilo < 0.45 ? 0.5 : 1, dik: Math.max(0.5, o.derin), faz: 'tasma', fazSure: 0.8, gic: 0, zip: -1, tasma: 1, yon: 1, tehlike: 0, vurusSayac: 1.2, kepce: false, nefes: 1, nefesSayac: 1.5, yuklu: false, alis: false, bos: 0, pompa: 0, egimY: null, bosUyari: 0, yukUyari: false, yukT: 0, kalUyari: false });
   b.y = -o.dik;
   TIT.tasma(sinirla(b.kilo / 4, 0.35, 1)); S.tasma(guc); su(0.5 + Math.min(0.5, b.kilo / 6));
   bildir(igne > 0.85 ? 'TAM İSABET! İğne sağlam oturdu.' : erken ? 'Biraz erken: iğne ucundan tuttu.' : zamanlama < 1 ? 'Geç kaldın: iğne zayıf tuttu.' : 'Hafif kaldı: iğne zayıf tuttu.', 2.2);
@@ -1134,7 +1134,7 @@ function elTasi(dt, g) {
   // ağır balık kamışın ani hareketini yumuşatır
   o.ucY ??= tepe.clone();
   const ucFark = tepe.distanceTo(o.ucY);
-  if (ucFark > 0.001) o.ucY.lerp(tepe, Math.min(1, dt * 7, dt * 2.2 / (1 + b.kilo * 0.2) / ucFark));
+  if (ucFark > 0.001) o.ucY.lerp(tepe, Math.min(1, dt * 14, dt * 5 / (1 + b.kilo * 0.2) / ucFark));
   if (g.onay && !o.oto && o.t > 0.4) { o.oto = true; bildir('Balığı tekneye alıyorsun…', 1.5); }
   if (o.oto) {
     g.egim = o.iceride ? 20 : 35; // kamış yukarıda kalır, balık misina verilerek iner
@@ -1147,7 +1147,8 @@ function elTasi(dt, g) {
     const v = cek * makine().hiz * (sudaMi ? 1 : 0.65 / (1 + b.kilo * 0.3)) * dt;
     o.ipBoy = Math.max(IP_ENAZ, o.ipBoy - v); o.sariyor = true; sar(sudaMi ? 1 : 0.5, dt);
   }
-  if (g.egim < -5 && !cek) o.ipBoy = Math.min(o.ipBoy + (o.iceride ? 1.4 : 0.9) * dt, 6); // indirirken misina verilir
+  if (!cek && (g.l2 > 0.45 || klavye.has('KeyB'))) o.ipBoy = Math.min(o.ipBoy + 1.1 * dt, 6); // misina yalnız tel açılınca uzar; kamışı indirmek boyu değiştirmez
+  if (sade() && cek && !o.oto && o.ipBoy <= IP_ENAZ + 0.02 && !sudaMi && (o.sarT = (o.sarT ?? 0) + dt) > 1.2) { o.oto = true; o.sarT = 0; } // kolay oyunda sarmayı sürdürmek balığı içeri alır
   // diri balık havada arada silkinir
   if ((o.sarsak -= dt) < 0) {
     o.sarsak = rastgele(0.35, 1.1); const k = (0.2 + o.dinc * 0.8) * sinirla(0.5 + b.kilo * 0.3, 0.5, 1.6);
@@ -1162,7 +1163,7 @@ function elTasi(dt, g) {
     o.pEski.set(x, y, z);
     const u = p.distanceTo(o.ucY); // ip yalnız çeker, itmez
     if (u > o.ipBoy) p.lerp(o.ucY, (u - o.ipBoy) / u); // misina suda da uzamaz
-    const hiz = Math.hypot(p.x - x, p.y - y, p.z - z), enHiz = 2.6 * h;
+    const hiz = Math.hypot(p.x - x, p.y - y, p.z - z), enHiz = 5 * h;
     if (hiz > enHiz) { const k = enHiz / hiz; p.set(x + (p.x - x) * k, y + (p.y - y) * k, z + (p.z - z) * k); }
     const yanB = Math.sign(o.bas.x), sinir = genislik(sinirZ(p.z)) - 0.35;
     if (yanB && !basUstu(konum.z) && p.x * yanB < -sinir) { p.x = -yanB * sinir; o.pEski.x = p.x; }
@@ -1201,9 +1202,9 @@ function elTasi(dt, g) {
     if (o.sonuc === 'kop') { S.kopma(); TIT.kopma(); return kacti(`${b.kilo.toFixed(1)} kg balık havada ipi kopardı! İrisini kepçeyle al.`); }
     S.uyari(); return kacti(o.yer === 'dudak' ? 'Havada iğne dudağı yırttı, suya düştü!' : 'Havada silkindi, iğneden kurtuldu! Kaldırınca oyalanmadan içeri al.');
   }
-  if (sudaMi && !o.iceride && g.egim < -5 && o.t > 0.8) { // indirdi: balık suya döner
+  if (sudaMi && !o.iceride && !cek && !o.oto && g.egim < -5 && o.t > 0.8) { // indirdi: balık suya döner
     model.rotation.set(0, 0, 0); b.mesgul = o.onceki; o.p = null; su(0.8);
-    return gec('cekim', { dik: 0.3, kepce: false, dinc: Math.min(1, o.dinc + 0.1) });
+    return gec('cekim', { dik: 0.3, ipUz: null, secT: 0, cikT: 0, kepce: false, dinc: Math.min(1, o.dinc + 0.1) });
   }
   if (o.iceride && p.y < taban + 0.12) { model.rotation.z = 0; o.p = null; o.donSon = bakis.yaw; yakala(); }
 }
@@ -1280,6 +1281,26 @@ function yakala() {
   gec('guverte', { gerilim: 0, cirp: 0.3, zip: -1 });
 }
 
+// Misina boyu sabittir: kamış ucuyla balığın arası yalnız sarınca kısalır, kalama boşalınca uzar.
+// Uç uzaklaşırsa balık peşinden gelir; çekilemeyen fark kamışı büker, fazlası kalamadan boşalır.
+const ipYer = V();
+const ucYuk = (e) => Math.sin(0.52 + (e < 0 ? e * 0.029 : e * 0.014)); // kamış açısına göre ucun yüksekliği (boyun katı)
+const agirMi = (b) => b.kilo > Math.min(misina().kg, kostek().kg) * 0.25;
+function ipSabit(dt, cek, verir) {
+  const b = o.balik, tepe = olta.uc;
+  if (o.faz === 'tasma' || o.zip >= 0) { o.ipUz = null; o.ipFark = 0; return; }
+  const u = ipYer.set(b.x, -o.dik, b.z).distanceTo(tepe);
+  o.ipUz ??= u;
+  if (verir > 0 && u > o.ipUz) o.ipUz = Math.min(u, o.ipUz + verir * dt);
+  let fark = u - o.ipUz;
+  if (fark > 0) {
+    const k = Math.min(fark, 6 / (1 + b.kilo * 0.12) * dt) / u;
+    b.x += (tepe.x - b.x) * k; b.z += (tepe.z - b.z) * k; o.dik = Math.max(0, o.dik - (tepe.y + o.dik) * k);
+    if (fark > 0.6) { o.ipUz += (fark - 0.6) * Math.min(1, dt * 6); if (o.dik > 0.3) bosalt(0.5, dt); }
+  } else if (cek) o.ipUz = Math.max(u, o.ipUz - 2.6 * makine().hiz * dt);
+  else if (o.bos <= 0.05 && !(o.cekBirik > 0)) o.dik = Math.min(o.dik + Math.min(-fark, 1.4 * dt), Math.max(o.dik, dipDerin(b.x, b.z) - 0.2)); // sarmadan boy kısalmaz: balık boşluğu kendi alır
+  o.ipFark = Math.max(0, fark); o.ipAra = fark;
+}
 function mucadele(dt, g) {
   const b = o.balik, m = Math.hypot(b.x, b.z) || 1, ux = b.x / m, uz = b.z / m, z = zorluk();
   const dayanim = Math.sqrt(Math.min(misina().kg, kostek().kg) / 6.5) * Math.sqrt(kamis().guc), yuk = yukO(b);
@@ -1306,12 +1327,13 @@ function mucadele(dt, g) {
   const karsi = sinirla(g.kamisYan / 40, -1, 1) * -o.yon;
   const dik = g.egim > 15;
   // pompalama: kamışı kaldırınca balık gelir; indirirken çıkan boşluğu sararak almak gerekir
-  const egimHedef = sinirla(g.egim, -20, 60);
+  const egimHedef = sinirla(g.egim, -40, 60);
   o.egimY ??= egimHedef;
   const dE = sinirla(egimHedef - o.egimY, -110 * dt, 110 * dt);
+  const yuk0 = ucYuk(o.egimY);
   o.egimY += dE;
   const kamisHiz = dE / Math.max(dt, 0.001); // derece/sn
-  let h = dE * 0.032 * kamis().boy / 1.7; // metre
+  let h = (ucYuk(o.egimY) - yuk0) * kamis().boy; // metre: ucun gerçekten aldığı yol
   let cekilen = 0;
   if (h > 0 && f !== 'zipla' && f !== 'tasma') {
     const al = Math.min(o.bos, h); o.bos -= al;
@@ -1375,6 +1397,7 @@ function mucadele(dt, g) {
   b.x += vx * dt; b.z += vz * dt;
   o.dik = Math.min(o.dik + disari * 0.7 * dt, Math.max(o.dik, dipDerin(b.x, b.z) - 0.2));
   if (o.cekBirik > 0) { cekilen = Math.min(o.cekBirik, (0.9 + o.cekBirik * 1.5) * dt); o.cekBirik -= cekilen; } // uzun kamış sert kalksa da balık suda en çok birkaç m/sn gelir
+  if (cekilen > 0 && !cek && o.ipUz != null) cekilen = Math.min(cekilen, Math.max(0, ipYer.set(b.x, -o.dik, b.z).distanceTo(olta.uc) - o.ipUz)); // balık ancak ucun kalktığı kadar gelir
   if (cekilen > 0) { // kaldırışla gelen yol
     const uzaklik = Math.hypot(b.x - hx, b.z - hz, o.dik) || 1, oran = Math.max(0, 1 - cekilen / uzaklik);
     b.x = hx + (b.x - hx) * oran; b.z = hz + (b.z - hz) * oran; o.dik *= oran;
@@ -1394,6 +1417,7 @@ function mucadele(dt, g) {
   const akis = Math.min(1, dt * 2.5);
   b.x += o.tx * akis; b.z += o.tz * akis; o.tx -= o.tx * akis; o.tz -= o.tz * akis;
   if (yatay < 1.6 && o.dik < 1) { const y = Math.min(1, dt * 1.2 * (1 - 0.6 * o.dinc)); b.x += (hx - b.x) * y; b.z += (hz - b.z) * y; } // yüzeydeki balık kamışın açısına göre açılır
+  ipSabit(dt, cek, radyal > 0.3 ? radyal : 0);
   cepheKisit(b, o.cephe);
   b.aci = f === 'yorgun' && cek ? Math.atan2(uz, -ux) : Math.atan2(-vz, vx || ux);
   b.hiz = f === 'kos' ? 3 : 1;
@@ -1463,6 +1487,9 @@ function mucadele(dt, g) {
   if (o.kepceT != null) return kepceTut(dt);
   if (o.kepce && o.dinc > 0.4) { fazSec('kos'); bildir('Tekneyi gördü, yeniden kaçıyor!', 2); }
   else if (o.kepce && o.kaldirHazir && o.secT > 0.5 && elEgim > 30) return kaldir('el');
+  // yüzeye gelmiş balığı sarmayı sürdürmek ya da kısa misinayla kamışı kaldırmak sudan çıkarır
+  else if (o.kepce && o.secT > 0.8 && o.dik < 0.35 && !agirMi(b) && (cek || o.ipFark > 0.12) && (o.cikT = (o.cikT ?? 0) + dt) > 0.35) { o.cikT = 0; return kaldir('el'); }
+  else if (o.kepce && cek && o.secT > 1.5 && agirMi(b) && !o.agirDe) { o.agirDe = true; bildir('Ağır balık sarmakla sudan çıkmaz: kepçeyi al ya da kamışla kaldırmayı dene.', 3); }
   else if (o.kepce && (g.onay || (sade() && cek && o.secT > 3))) { // kolay oyunda sarmayı sürdürürsen kepçe kendiliğinden gelir
     o.kepceT = 0; o.kepceKac = 0; S.savurma(0.2); titret([0.2, 0.3, 0.08]); bildir('Kepçe suda: misinayı gergin tut, balık ağza giriyor.', 1.8); }
 
@@ -1683,8 +1710,8 @@ function guncelle(dt, g) {
       } else o.hatBoy = null;
       const dipte = t !== 'samandira' && o.derin >= dip - (o.dipte ? 0.3 : fz ? 0.13 : 0.06), tur = dipTuru();
       if (dipte && !o.dipte) {
-        const yeni = o.t - (o.dipT ?? -9) > 4; // kurşunu hafif kaldırıp koyunca yazı yinelenmez
-        dipVur(tur, yeni ? 1 : 0.6); S.dip(tur, yeni ? 1 : 0.5);
+        const ara = o.t - (o.dipT ?? -9), yeni = ara > 4; // kurşunu hafif kaldırıp koyunca yazı yinelenmez
+        if (ara > 0.9) { dipVur(tur, yeni ? 1 : 0.5); S.dip(tur, yeni ? 0.7 : 0.25); } // dalga oynattıkça yeniden vurmaz
         if (yeni) bildir(`Dibe değdi: ${DIP_AD[tur] ?? tur}, ${dip.toFixed(0)} m`, 2);
       }
       if (dipte) o.dipT = o.t;
@@ -1736,7 +1763,7 @@ function guncelle(dt, g) {
       if (dipTakimi && dipte && oran > 3 && !o.uyarildi) { o.uyarildi = true; bildir(`Kurşun fazla ağır: ufak vuruşları hissetmezsin. ~${idealKursun(dip)} g yeter.`, 4); }
       // ideal kurşun akıntıda dipte hafifçe yürür: elde seyrek, ufak "tık tık"
       if (dipTakimi && dipte && !o.takili && !o.acik && !o.balik && akintiGucu() > 0.1 && oran >= 0.85 && oran <= 1.6 && (o.yuru = (o.yuru ?? 3) - dt) < 0) {
-        o.yuru = rastgele(2.5, 5.5); titret([0, 0.2, 0.03], [0, 0.15, 0.03, 0.16]); S.tik();
+        o.yuru = rastgele(2.5, 5.5); titret([0, 0.09, 0.04], [0, 0.07, 0.04, 0.16]); S.tik();
       }
 
       // dipte sürünen kurşun: zemine göre tıkırtı; kayada takılabilir
@@ -1746,10 +1773,11 @@ function guncelle(dt, g) {
       const surtme = dipte && !o.takili && ((yan && !fz) || suruk > 0.03 || cek || yurur > 0.04);
       if (surtme && (o.dipSes -= dt) < 0) {
         const tur2 = dipTuru();
-        o.ucTik = tur2 === 'kaya' ? 0.07 : tur2 === 'ot' ? 0.045 : 0.025; S.tik();
-        if (tur2 === 'kaya') { titret([rastgele(0.4, 0.9), rastgele(0.3, 0.8), 0.035]); o.dipSes = rastgele(0.08, 0.35); }
-        else if (tur2 === 'ot') { titret([0.3, 0, 0.14]); o.dipSes = rastgele(0.4, 0.9); }
-        else { titret([0.08, 0.28, 0.06]); o.dipSes = 0.14; }
+        o.ucTik = tur2 === 'kaya' ? 0.07 : tur2 === 'ot' ? 0.03 : 0.012; S.tik(tur2 === 'kaya' ? 0.6 : 0.3);
+        const hizK = sinirla(yurur * 1.2, 0.35, 1); // hızlı sürüklenen biraz daha belirgin
+        if (tur2 === 'kaya') { titret([0, rastgele(0.08, 0.22) * hizK, 0.05]); o.dipSes = rastgele(0.12, 0.4); }
+        else if (tur2 === 'ot') { titret([0.07 * hizK, 0, 0.2]); o.dipSes = rastgele(0.4, 0.9); }
+        else { titret([0, rastgele(0.05, 0.1) * hizK, 0.12]); o.dipSes = rastgele(0.1, 0.16); }
       }
       if (surtme && tur === 'kaya' && !sade() && Math.random() < dt * 0.06) { o.takili = true; o.asil = 0; titret([1, 1, 0.3]); bildir('Takıldın! Kamışı sertçe silkele; R2 ile asılırsan koparsın.', 4); }
 
@@ -1936,7 +1964,7 @@ function hud(dt) {
     else if (o.kepce && o.dinc <= 0.4) {
       baslik = 'Balık yanında: kepçe mi, kaldırmak mı?';
       const agir = o.balik.kilo > Math.min(misina().kg, kostek().kg) * 0.25, zayif = o.yer === 'dudak';
-      alt = dokunda() ? 'KEPÇE: kepçeyle al · Kaldır: kamışla kaldır' : `${kl ? 'Sol tık / Enter' : '✕'}: KEPÇE · ${kl ? 'Sağ tık / ↑' : o.kaldirHazir ? 'kamışı yukarı çek' : 'kamışı indir, sonra yukarı çek'}: KALDIR`;
+      alt = dokunda() ? 'KEPÇE: kepçeyle al · Kaldır: kamışla kaldır' : `${kl ? 'Sol tık / Enter' : '✕'}: KEPÇE · ${kl ? 'Sağ tık / ↑' : o.kaldirHazir ? 'kamışı yukarı çek' : 'kamışı indir, sonra yukarı çek'}: KALDIR${agir ? '' : ' · SAR: sudan çıkar'}`;
       if (agir || zayif) alt += agir ? ' · ağır balık, kepçe güvenli' : ' · iğne dudakta, kepçe güvenli';
     }
     else {
@@ -2267,7 +2295,7 @@ const SOZ_CEVAP = { rastgele: ['eyv1'], kolay: ['eyv3', 'eyv4'], selam: ['selam2
 let sozAn = -9;
 async function sozSoyle(id, { sessizKaptan = false } = {}) {
   const yazi = sozYazi(id); if (!yazi || zaman - sozAn < 1) return; sozAn = zaman;
-  oda.sohbet.soyle(yazi, id); bildir('Sen: ' + yazi, 2.5); const sure = await sozCal(id, kilik.kod);
+  if (!oda.acik || !oda.sohbet.soyle(yazi, id)) bildir('Sen: ' + yazi, 2.5); const sure = await sozCal(id, kilik.kod);
   const l = SOZ_CEVAP[id]; if (!l || sessizKaptan || ayar.kaptan === 0 || !kaptanDuyulur(2)) return;
   setTimeout(() => { if (kaptanSes.konusuyor || diyalog.acik || !kaptanDuyulur(2)) return; const s = l.filter(kural.taze); if (id === 'cay') dunya.insanlar.kaptan.dene('cay', zaman); if (s.length || id === 'yok') kaptanDe((s.length ? s : l)[Math.floor(Math.random() * (s.length || l.length))]); }, sure * 1000 + 350);
 }
@@ -2354,6 +2382,7 @@ let capa = null;
 // Ekran yetişiyorsa her çizimde bir hesap adımı atılır; çizim gecikirse araya hesap adımları girer.
 let ekBalik = null, samGorunur = false, samYatma = 0, sonG = null;
 let yatis_ = 0.3; // iskelede bağlı tekne az sallanır
+let basEgik = 0, oltaGor = true;
 const hesapAdimi = (dt) => {
   zaman += dt;
   const g = sonG = girdiOku(dt);
@@ -2366,7 +2395,10 @@ const hesapAdimi = (dt) => {
   const [ek, sal] = zemin(goz.x, goz.z);
   kamera.position.set(goz.x - gozY * sl.rz * 0.5 * sal, gozY + ek + dunya.guverteY(goz.x, goz.z) * sal, goz.z + gozY * sl.rx * 0.5 * sal);
   dunya.golgeYer(...(sefer.bagli && karada(goz.x, goz.z) ? [goz.x, goz.z] : [0, 0]));
-  { const c = Math.cos(bakis.yaw), s = Math.sin(bakis.yaw); kamera.rotation.set(bakis.pitch + (sl.rx * c + sl.rz * -s) * 0.4 * sal, bakis.yaw, (sl.rz * c + sl.rx * s) * 0.4 * sal); }
+  // kamış aşağı indikçe baş da hafifçe eğilir: ucun suya değdiği görülür. Kamış düzelince bakış eski yerine döner
+  const egik = !oltaGor ? 0 : sinirla((-g.egim - 10) / 25, 0, 1);
+  basEgik += (egik * Math.max(0, bakis.pitch + 0.62) - basEgik) * Math.min(1, dt * 5);
+  { const c = Math.cos(bakis.yaw), s = Math.sin(bakis.yaw); kamera.rotation.set(bakis.pitch - basEgik + (sl.rx * c + sl.rz * -s) * 0.4 * sal, bakis.yaw, (sl.rz * c + sl.rx * s) * 0.4 * sal); }
   if (ayarAcik()) ayarGuncelle(dt);
   else if (menuAcik) {
     if (menuTur === 'ayar') { if (!arayuzAcik()) ayarPen.gir(g, dt, klavye, g.yanTut); g.ust = g.yan = 0; g.onay = false; }
@@ -2399,7 +2431,7 @@ const hesapAdimi = (dt) => {
   if (o.hal === 'vurdu' && !fz) { samandiraYer.y = -0.14 + Math.sin(zaman * 22) * 0.06; yatma = Math.sin(zaman * 17) * 0.7; }
   const cizimHal = o.hal === 'kaldir' ? 'cekim' : o.hal === 'guverte' ? 'tuttun' : o.hal;
   makineSes();
-  olta.guncelle({
+  olta.guncelle({ kalkHiz: o.hal === 'cekim' && o.ipUz != null ? 4.2 / (1 + o.balik.kilo * 0.12) * sinirla(1 - (o.ipAra ?? 0) * 3, 0, 1) + Math.max(0, -(o.ipAra ?? 0)) * 12 : null,
     acik: o.acik, ipMi: ipMi(), fiz: fizikIste(g), yuzer: yuzer && suda1, suY: dalgaY(yem.x, yem.z, zaman),
     havada: ['hazir', 'ucus', 'suzul'].includes(o.hal), kursunGor: o.hal === 'kaldir' && dipli() && D.y > 0,
     kamera, yaw: bakis.yaw, egim: g.egim, yan: g.kamisYan, hal: cizimHal, gerilim: o.gerilim, sariyor: o.sariyor, tasma: o.tasma,
@@ -2484,7 +2516,7 @@ const ciz = (dt) => {
   olta.goster(true);
   olta.ciz(grafik.d.ipKalin, cizici.getPixelRatio());
   olta.samandiraKoy(samandiraYer, samGorunur, samYatma);
-  olta.goster(!(o.hal === 'hazir' && (dumen || kamarada(konum.x, konum.z) || (sefer.bagli && konum.x > 1.4) || karada(konum.x, konum.z) || elBos)));
+  olta.goster(oltaGor = !(o.hal === 'hazir' && (dumen || kamarada(konum.x, konum.z) || (sefer.bagli && konum.x > 1.4) || karada(konum.x, konum.z) || elBos)));
 
   nisan.visible = !menuAcik && !dumen && !dikeyAt() && o.hal === 'hazir' && (g.r2 > 0.6 || (klavye.has('Enter') && o.dolum > 0));
   if (nisan.visible) { nisan.position.copy(bakisYonu()).multiplyScalar(18).setY(0.08); nisan.scale.setScalar(1.4 + Math.sin(zaman * 6) * 0.15); }

@@ -238,14 +238,15 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     tablo = koy(resim(c, 3.9, 1.95), 1.9, DY + 1.84, 25.1);
   }
   function vakit(g) { gece = g; liman.vakit(g); sus.vakit(g); vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); yemVitrin.material.color.copy(vitrin.material.color); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; }
-    for (const k of duvarlar ?? []) for (const m of [k, k.userData.sade]) if (m) m.emissiveIntensity = g ? 0.015 : 0.2; } // gündüz yerden ve denizden yansıyan ışık
+    for (const k of duvarlar ?? []) for (const m of [k, k.userData.sade]) if (m) m.emissiveIntensity = isikG; } // gündüz yerden ve denizden yansıyan ışık
+  let isikG = 0.2; function isik(g) { isikG = 0.2 - 0.185 * g; for (const k of duvarlar ?? []) for (const m of [k, k.userData.sade]) if (m) m.emissiveIntensity = isikG; }
   function kaydir(t) {
     const [x, z] = yerele(t, poz.x, poz.z); kok.position.set(x, 0, z); kok.rotation.y = poz.h - t.h;
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;
   }
   return {
     tepe,
-    kok, kaydir, vakit,
+    kok, kaydir, vakit, isik,
     get uzaklik() { return uzaklik; }, get poz() { return poz; },
     mera(id) { mera = id; poz = iskelePozu(id); },
     bagla(v) { bagli = v; kara.acik = v; ipler.visible = v; },

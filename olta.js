@@ -263,15 +263,34 @@ export function oltaKur(sahne) {
   // guncelle: kamış ve misina hesabı (saniyede en az 50). ciz: görüntü (yalnız ekrana çizilirken)
   let sonD = null, sonT = 0;
   const egri = (s, v) => hat.nokta(s * hat.UC, 0, hat.UC, v);
+  let el = 0;
+  // kamışın inebileceği en alçak açı
+  function enAlt(d) {
+    const s = Math.sin(d.yaw - sapma), c = Math.cos(d.yaw - sapma), K = kok, Y = K.y || 1.5;
+    let r = -Math.asin(Math.min(0.95, (Y + 0.1) / boy)); // uç suyun bir karış altına kadar
+    let ic = tekneUstu(K.x, K.z);
+    if (!ic) return r;
+    for (let u = 0.08; u <= boy; u += 0.08) {
+      const z = K.z - c * u;
+      if (tekneUstu(K.x - s * u, z)) continue;
+      ic = false; r = Math.max(r, -Math.atan2(Math.max(0.02, Y - kupeste(z) - 0.05), u)); break;
+    }
+    return ic ? Math.max(r, -Math.asin(sinirla((Y - 0.5) / boy, 0, 0.95))) : r;
+  }
   function guncelle(d, dt, t) {
     sonD = d; sonT = t;
     boy = d.kamisSecimi.boy;
-    const hedefEl = 0.52 + d.tasma * 0.65 + sinirla(d.egim, -40, 70) * 0.014 + (d.savurma ? 0.55 : 0) - (d.hal === 'ucus' ? 0.3 : 0);
+    // aşağı eğince kamış ucu suya değecek kadar iner; el de alçalır. Küpeşteye ya da güverteye girmez
+    const alt = enAlt(d), asagi = sinirla(-d.egim / 40, 0, 1);
+    // gergin misinada kamış balıktan hızlı kalkamaz: misina esnemez, yük kamışa biner
+    const enKalk = d.kalkHiz == null ? 9 : d.kalkHiz / boy * dt;
+    el += asagi < el && d.kalkHiz != null ? Math.max(asagi - el, -enKalk) : (asagi - el) * Math.min(1, dt * 12);
+    const hedefEl = 0.52 + d.tasma * 0.65 + (d.egim < 0 ? (alt - 0.52) * asagi : Math.min(70, d.egim) * 0.014) + (d.savurma ? 0.55 : 0) - (d.hal === 'ucus' ? 0.3 : 0);
     const k = Math.min(1, dt * (d.tasma > 0.3 ? 30 : 18));
-    yukseklik += (sinirla(hedefEl, -0.25, 1.5) - yukseklik) * k;
+    yukseklik += Math.min((sinirla(hedefEl, alt, 1.5) - yukseklik) * k, enKalk);
     sapma += (sinirla(d.yan, -70, 70) * 0.0165 - sapma) * k;
 
-    kok.set(0.17 + sapma * 0.13, -0.3 + (yukseklik - 0.52) * 0.08, -0.5).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
+    kok.set(0.17 + el * 0.34 + sapma * 0.13, -0.3 + Math.max(-0.05, (yukseklik - 0.52) * 0.08) - el * 0.3, -0.5 - el * 0.2).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
     yon.set(Math.sin(sapma) * Math.cos(yukseklik), Math.sin(yukseklik), -Math.cos(sapma) * Math.cos(yukseklik)).applyAxisAngle(yukari, d.yaw);
     hat.guncelle(d, kok, yon, dt);
     egri(1, uc);

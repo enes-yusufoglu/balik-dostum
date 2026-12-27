@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { grafik } from './grafik.js';
 import { birlestir } from './birlestir.js';
+import { uzakAyrinti } from './lod.js';
 import { Water } from 'three/addons/objects/Water.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { murettebat } from './insan.js';
@@ -13,7 +14,8 @@ import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, kamaraYari, genislik, g
 import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
 import { kiyiKur, iskeleEngeli, karaYuksek } from './iskele.js';
-import { oyunSaati, oyunGunu } from './saat.js';
+import { oyunSaati, oyunGunu, vakitAdi } from './saat.js';
+import { gunHesapla, gokYap, palet as V, durum as gunD, gunesYon, ayYon, isikYonu as gunes } from './gun.js';
 import { MERALAR } from './turler.js';
 import { yapilarKur } from './yapilar.js';
 import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur, sicramaKur } from './deniz.js';
@@ -450,56 +452,6 @@ export function martiYap() {
 }
 
 const ZAYIF = matchMedia('(pointer: coarse)').matches; // telefonda gölge ve ağır dokular kapalı
-// Ege göğü: yükseldikçe koyulaşan mavi, güneş halesi, ufukta kümülüs, tepede ince sirüs. Bir kez hesaplanır.
-// Günün vakitleri: güneşin (gecede ayın) yönü, göğün, ışığın ve suyun rengi. Yalnız görüntüdür, balığı etkilemez.
-export const VAKITLER = {
-  sabah: { yon: [81, 112], ufuk: [246, 214, 184], orta: [150, 188, 218], tepe: [58, 112, 178], ates: [255, 176, 108], hale: 0.9, haleRenk: [1, 0.86, 0.62], bulut: [255, 226, 200], golge: 0.72, sis: 0xc9c4bb, isik: 0xffd2a0, guc: 2.6, gokR: 0xdce4f2, yerR: 0x5a625c, gokG: 0.95, cevre: 0.85, gunesSu: 0xffcf9a, su: 0x14566f, kopuk: 0.92, disk: 0xfff0c8, duzA: 0xbfc4c6, duzB: 0x34608f },
-  gunduz: { yon: [66, 238], ufuk: [200, 223, 238], orta: [112, 176, 226], tepe: [36, 98, 176], ates: null, hale: 1, haleRenk: [1, 0.93, 0.78], bulut: [252, 250, 246], golge: 0.76, sis: 0x9fbdd6, isik: 0xfff0d8, guc: 3, gokR: 0xcfe6ff, yerR: 0x4a6a70, gokG: 1, cevre: 0.9, gunesSu: 0xfff2d8, su: 0x0a5a86, kopuk: 1, disk: 0, duzA: 0x9ebddb, duzB: 0x29549e },
-  batim: { yon: [84, 250], ufuk: [240, 170, 122], orta: [150, 130, 168], tepe: [44, 62, 120], ates: [255, 116, 44], hale: 0.95, haleRenk: [1, 0.72, 0.38], bulut: [255, 168, 118], golge: 0.55, sis: 0xb58f86, isik: 0xffa460, guc: 2.5, gokR: 0xc8b4cc, yerR: 0x56525a, gokG: 1, cevre: 0.85, gunesSu: 0xff9a4c, su: 0x123c58, kopuk: 0.78, disk: 0xffd08a, duzA: 0xc08a74, duzB: 0x3a4a7c },
-  gece: { yon: [58, 222], ufuk: [44, 62, 92], orta: [20, 34, 64], tepe: [8, 14, 34], ates: null, hale: 0.5, haleRenk: [0.72, 0.8, 0.95], bulut: [70, 84, 112], golge: 0.55, sis: 0x24344e, isik: 0xa9c2f2, guc: 1.15, gokR: 0x7f9bd0, yerR: 0x28364c, gokG: 0.95, cevre: 1, gunesSu: 0x9fb4dc, su: 0x06283e, kopuk: 0.42, disk: 0xf4f6ff, duzA: 0x26384f, duzB: 0x0c1730 },
-};
-let gurultu = null; // bulutlar her vakitte aynı yerde kalsın
-function* gokDokusu(gunes, v) {
-  const W = ZAYIF ? 768 : 1280, H = W / 4, veri = new Uint8Array(W * H * 4), N = 64, r = (gurultu ??= Float32Array.from({ length: N * N * N }, Math.random));
-  const g3 = (x, y, z) => {
-    const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let a = x - X, b = y - Y, c = z - Z;
-    a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b); c = c * c * (3 - 2 * c);
-    const o = (i, j, k) => r[((X + i) & 63) + ((Y + j) & 63) * N + ((Z + k) & 63) * N * N];
-    const l = (p, q, t) => p + (q - p) * t;
-    return l(l(l(o(0, 0, 0), o(1, 0, 0), a), l(o(0, 1, 0), o(1, 1, 0), a), b), l(l(o(0, 0, 1), o(1, 0, 1), a), l(o(0, 1, 1), o(1, 1, 1), a), b), c);
-  };
-  const fbm = (x, y, z, n) => { let t = 0, a = 0.5; for (let i = 0; i < n; i++) { t += a * g3(x, y, z); x *= 2.03; y *= 2.03; z *= 2.03; a *= 0.5; } return t / (1 - 2 * a + a) ; };
-  const kar = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-  const { ufuk, orta, tepe, ates } = v, gn = Math.hypot(gunes.x, gunes.z) || 1;
-  for (let j = 0; j < H; j++) {
-    const el = (j / (H - 1)) * Math.PI / 2, y = Math.sin(el), c = Math.cos(el);
-    for (let i = 0; i < W; i++) {
-      const a = (i / W) * Math.PI * 2, x = -Math.cos(a) * c, z = Math.sin(a) * c, u1 = kar(0, 0.22, y), u2 = kar(0.15, 0.9, y);
-      const kizil = ates ? kar(-0.35, 1, (x * gunes.x + z * gunes.z) / (gn * Math.max(c, 0.001))) * (1 - kar(0, 0.34, y)) * 0.85 : 0; // güneşin olduğu ufuk kızarır
-      const nur = Math.max(0, x * gunes.x + y * gunes.y + z * gunes.z), hale = nur ** 8 * 0.22 + nur ** 60 * 0.35 + nur ** 900 * 0.9;
-      const zk = 1 / (y + 0.12), px = x * zk, pz = z * zk;
-      // kümülüs: ufka yakın, altı düz ve gri, üstü güneşli
-      const kum = fbm(px * 1.15 + 9, y * 5, pz * 1.15, 5), ust = fbm(px * 1.15 + 9 + gunes.x * 0.25, y * 5 + 0.35, pz * 1.15 + gunes.z * 0.25, 4);
-      const kd = kar(0.55, 0.7, kum) * kar(0.02, 0.09, y) * (1 - kar(0.3, 0.55, y));
-      const isik = v.golge + (1 - v.golge) * kar(-0.08, 0.12, kum - ust);
-      const sir = kar(0.5, 0.85, fbm(px * 0.6, 3, pz * 2.4, 4)) * 0.42 * kar(0.12, 0.35, y);
-      for (let k = 0; k < 3; k++) {
-        let r1 = ufuk[k] + (orta[k] - ufuk[k]) * u1; r1 += (tepe[k] - r1) * u2;
-        if (kizil) r1 += (ates[k] - r1) * kizil;
-        r1 += (255 * v.haleRenk[k] - r1) * Math.min(1, hale * v.hale);
-        r1 += (v.bulut[k] - r1) * sir;
-        r1 += (v.bulut[k] * isik - r1) * kd * (v.disk && !ates ? 0.6 : 0.92);
-        veri[(j * W + i) * 4 + k] = Math.max(0, Math.min(255, r1));
-      }
-      veri[(j * W + i) * 4 + 3] = 255;
-    }
-    yield;
-  }
-  const d = new THREE.DataTexture(veri, W, H);
-  d.colorSpace = THREE.SRGBColorSpace; d.wrapS = THREE.RepeatWrapping; d.magFilter = d.minFilter = THREE.LinearFilter; d.needsUpdate = true;
-  return d;
-}
-
 // sandalyeler ortak dizideki yerlerinde çizilir; dizi değişmediyse iş yapılmaz
 const KM = new THREE.Matrix4();
 let koltukSon = '';
@@ -562,12 +514,11 @@ async function tekneModeli(tekne) {
   tekne.add(scene);
 }
 
-export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
-  let vakit = VAKITLER[ilkVakit] ? ilkVakit : 'gunduz', V = VAKITLER[vakit];
-  const yonu = (v) => new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(v.yon[0]), THREE.MathUtils.degToRad(v.yon[1]));
-  const gunes = yonu(V);
-  const gokDoku = (() => { const g = gokDokusu(gunes, V); let a; do a = g.next(); while (!a.done); return a.value; })();
-  const gok = new THREE.Mesh(new THREE.SphereGeometry(3500, 48, 32), new THREE.MeshBasicMaterial({ map: gokDoku, side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false }));
+export function dunyaKur(sahne, cizici, kamera) {
+  let vakit = vakitAdi(), gunSaat = oyunSaati(); gunHesapla(gunSaat);
+  const havaU = { kap: { value: 0 }, orta: { value: 0.5 } }; let hava = { bulut: 0, yagmur: 0 }; // bulut arttıkça gök kendi parlaklığında griye döner
+  const gokB = gokYap(ZAYIF ? 768 : 1280, havaU); gokB.ver();
+  const gok = new THREE.Mesh(new THREE.SphereGeometry(3500, 48, 32), gokB.malzeme);
   { const u = gok.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, Math.max(0.002, (u.getY(i) - 0.5) * 2)); } // doku yalnız üst yarıküre
   const gokSahne = new THREE.Scene();
   gokSahne.add(gok);
@@ -576,17 +527,15 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   sahne.environment = cevreIsik.texture;
   sahne.environmentIntensity = V.cevre;
   sahne.add(gok);
-  // bulut arttıkça gök kendi parlaklığında griye döner
-  const havaU = { kap: { value: 0 }, orta: { value: 0.5 } }; let hava = { bulut: 0, yagmur: 0 };
-  gok.material.onBeforeCompile = (s) => { Object.assign(s.uniforms, havaU); s.fragmentShader = 'uniform float kap, orta;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float gri = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(orta), vec3(gri), 0.45) * vec3(0.9, 0.96, 1.03), kap * 0.93);'); };
   // güneş ya da ay yuvarlağı ve yıldızlar: gökle birlikte döner
   const disk = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ transparent: true, fog: false, toneMapped: false, depthWrite: false }));
+  const ay = new THREE.Mesh(disk.geometry, disk.material.clone()); disk.material.color.setHex(0xffe2a8); ay.material.color.setHex(0xf4f6ff); disk.scale.setScalar(88); ay.scale.setScalar(62);
   const yg = new THREE.BufferGeometry(), yk = [], yr = [];
   for (let i = 0; i < 900; i++) { const a = Math.random() * 6.283, y = 0.05 + Math.random() * 0.95, c = Math.sqrt(1 - y * y), p = 0.25 + Math.random() ** 3 * 0.75; yk.push(Math.cos(a) * c * 3300, y * 3300, Math.sin(a) * c * 3300); yr.push(p, p, p * 1.05); }
   yg.setAttribute('position', new THREE.Float32BufferAttribute(yk, 3)); yg.setAttribute('color', new THREE.Float32BufferAttribute(yr, 3));
   const yildiz = new THREE.Points(yg, new THREE.PointsMaterial({ map: yuvarlak(), size: 2.6, sizeAttenuation: false, vertexColors: true, fog: false, toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
-  gok.add(disk, yildiz); gok.renderOrder = -3; yildiz.renderOrder = -2; disk.renderOrder = -1;
-  sahne.fog = new THREE.Fog(V.sis, 220, 1600);
+  gok.add(disk, ay, yildiz); ay.renderOrder = -1; gok.renderOrder = 6; /* en son: önünde bir şey olan yer hiç boyanmaz */ yildiz.renderOrder = -2; disk.renderOrder = -1;
+  sahne.fog = new THREE.Fog(V.sis.clone(), 220, 1600);
   const isik = new THREE.DirectionalLight(V.isik, V.guc);
   isik.position.copy(gunes).multiplyScalar(100);
   { // tekne üstünde gerçek gölge; açık olup olmadığı ve boyu grafik seviyesinden
@@ -595,7 +544,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     Object.assign(isik.shadow.camera, { left: -10.5, right: 10.5, top: 7, bottom: -7, near: 70, far: 130 });
   }
   const gokIsik = new THREE.HemisphereLight(V.gokR, V.yerR, 1);
-  const fener = new THREE.PointLight(0xffd9a0, 0, 16, 1.6); fener.position.set(0, 2.25, -1.9); fener.visible = false; // gece kamaranın arkasında güverte lambası
+  const fener = new THREE.PointLight(0xffd9a0, 0, 16, 1.6); fener.position.set(0, 2.25, -1.9); fener.visible = V.g > 0.3; // gece kamaranın arkasında güverte lambası
   sahne.add(isik, gokIsik);
 
   const su = new Water(suAgi(), {
@@ -615,7 +564,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   Object.assign(su.material.uniforms, { duz: { value: 0 }, duzA: { value: new THREE.Color() }, duzB: { value: new THREE.Color() }, aynaG: { value: 0.75 }, aynaR: { value: new THREE.Color(0.66, 0.86, 1) } });
   if (!su.material.fragmentShader.includes('* aynaR') || !su.material.fragmentShader.includes('aynaG - rf0')) console.warn('su: ayna ayarı eşleşmedi');
   const iz = izKur(cizici), serpinti = serpintiKur(sahne), suU = su.material.uniforms;
-  suBagla(su.material, iz.doku); su.frustumCulled = false;
+  suBagla(su.material, iz.doku); su.frustumCulled = false; su.renderOrder = 5; // tekneden sonra: arkada kalan su hesaplanmaz
   sahne.add(su);
   const yansit = su.onBeforeRender, sonBak = [0, 0, 0];
   let kareNo = 0, ayna = null;
@@ -647,10 +596,10 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
       sahne.remove(cevre);
       cevre.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); });
     }
-    cevre = cevreYap(id); birlestir(cevre); cevre.add(cevre.userData.yapilar.canli);
+    cevre = cevreYap(id); birlestir(cevre, { bolge: 90 }); cevre.add(cevre.userData.yapilar.canli);
     if (grafik.d.ada > 0.4) cevre.traverse((n) => { if (n.isMesh && n.material.isMeshLambertMaterial) yamacDokusu(n.material); });
     cevre.userData.engel.push(...iskeleEngeli(id)); kiyi.mera(id); filo.kur(id, MERALAR[id], cevre.userData.engel);
-    sahne.add(cevre); if (cevre.userData.lamba) cevre.userData.lamba.visible = vakit === 'gece';
+    sahne.add(cevre); if (cevre.userData.lamba) cevre.userData.lamba.visible = V.g > 0.3;
     sadelestir(cevre);
     kaydir(sonYer);
   }
@@ -728,7 +677,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   let golgeNo = 0;
   const model = tekneModeli(tekne).catch((h) => console.warn('tekne modeli yüklenemedi, eski tekne kullanılıyor', h)); // konsol ekranı modelden sonra: model eski parçaları söker
   let donat = null;
-  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); try { donat = donatKur(tekne); donat.vakit(vakit); if (grafik.d.sadeMalzeme) sadelestir(tekne); } catch (h) { console.warn('donanım kurulamadı', h); } });
+  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); try { donat = donatKur(tekne); donat.vakit(lambaAcik ? 'gece' : 'gunduz'); if (grafik.d.sadeMalzeme) sadelestir(tekne); } catch (h) { console.warn('donanım kurulamadı', h); } });
   const yemKutusu = yemKutusuKur(tekne);
   const insanlar = murettebat(tekne, engeller, true);
   sahne.add(tekne);
@@ -741,7 +690,9 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   zerreler.material.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = min(gl_PointSize, 6.0);\n#include <logdepthbuf_vertex>'); }; // dibine gelen tane büyüyüp leke olmasın
   zerreler.frustumCulled = false; sahne.add(zerreler);
 
+  const ayrintiBak = uzakAyrinti(kamera);
   function guncelle(dt, t, akinti = 0) {
+    gunAkisi(dt); ayrintiBak([cevre, kiyi.kok]);
     cevre?.userData.yapilar?.guncelle(t, { gunduz: vakit !== 'gece', yagmur: hava.yagmur, ruzgar: ruzgar.g, kacin: [sonYer, ...filo.liste] });
     { const f = cevre?.userData.fener; // deniz feneri: 8 saniyede iki kez çakar
       if (f && (f.visible = seyir.visible)) { const s = t % 8, c = (a) => Math.max(0, 1 - Math.abs(s - a) / 0.35); f.material.opacity = 0.12 + 0.88 * Math.max(c(1), c(2.4)); } }
@@ -813,61 +764,86 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   tekne.add(fener);
   // seyir ışıkları: iskele kırmızı, sancak yeşil, direk tepesi beyaz (dünya koordinatı değil, tekneye bağlı)
   const seyir = isikNoktalari([[-0.33, 3.5, -4.95, 0xff2a1c], [0.33, 3.5, -4.95, 0x1cff7a], [0, 3.9, -4.95, 0xfff4dc]], 0.9); tekne.add(seyir);
-  // vaktin ışığını sahneye uygular (gök dokusu hazır olunca)
-  function vakitBoya() {
-    const g = vakit === 'gece', sade = grafik.d.sadeMalzeme;
-    sahne.fog.color.setHex(V.sis); isik.color.setHex(V.isik); isik.intensity = V.guc;
-    gokIsik.color.setHex(V.gokR); gokIsik.groundColor.setHex(V.yerR); gokIsik.intensity = V.gokG * (sade ? 1.9 : 1);
-    sahne.environmentIntensity = V.cevre;
-    suU.sunColor.value.setHex(V.gunesSu); suU.waterColor.value.setHex(V.su); suU.kopukIsi.value = V.kopuk;
-    suU.duzA.value.setHex(V.duzA, THREE.LinearSRGBColorSpace); suU.duzB.value.setHex(V.duzB, THREE.LinearSRGBColorSpace);
-    geceDolgu.value = g ? 0.32 : vakit === 'batim' ? 0.05 : 0; donat?.vakit(vakit); filo.gece(g || vakit === 'batim'); yildiz.visible = g; disk.visible = !!V.disk; fener.visible = g; fener.intensity = 9; seyir.visible = g || vakit === 'batim'; tekne.userData.bayrakRenk?.setScalar(g ? 0.22 : 1); // bayrak çatının üstünde: güverte lambası ona vurmaz
-    if (V.disk) { disk.material.color.setHex(V.disk); disk.position.copy(gunes).multiplyScalar(3200); disk.scale.setScalar(g ? 62 : 88); disk.lookAt(0, 0, 0); disk.rotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), gunes.clone().negate())); }
-    sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk); zerreler.material.opacity = 0.5 * V.kopuk;
-    if (cevre) cevre.userData.lamba && (cevre.userData.lamba.visible = g);
-    kiyi.vakit(g); havaBoya();
-    cizici.shadowMap.needsUpdate = true;
+  // saatin ışığını sahneye uygular: her değer sürekli akar, lambalar alacada yanar
+  let lambaAcik = null, feneriHazirla = false;
+  // lambalı ve lambasız gölgeleyiciler önceden, birkaç malzemelik parçalarla derlenir: akşam lambalar yanarken oyun takılmaz
+  let isitNo = 0;
+  function isit(bekle) {
+    const no = ++isitNo;
+    setTimeout(() => {
+      if (no !== isitNo || !kamera) return;
+      const l = [], g = new Set();
+      sahne.traverse((n) => { if (!n.material || !(n.isMesh || n.isPoints || n.isLine || n.isSprite)) return; const k = [].concat(n.material); if (k.every((m) => g.has(m) && !n.isInstancedMesh && !n.isSkinnedMesh)) return; k.forEach((m) => g.add(m)); l.push(n); });
+      const adim = () => {
+        if (no !== isitNo || !l.length) return;
+        const p = l.splice(0, 5), eski = fener.visible;
+        if (!feneriHazirla) { fener.visible = !lambaAcik; try { cizici.compile({ traverse: (f) => p.forEach(f), traverseVisible: () => {} }, kamera, sahne); } catch { l.length = 0; } fener.visible = eski; }
+        setTimeout(adim, 50);
+      };
+      adim();
+    }, bekle);
   }
-  const AYNA = { sabah: [0.7, 0.6, 0.77, 0.95], gunduz: [0.8, 0.34, 0.68, 1], batim: [0.9, 1, 0.62, 0.4], gece: [0.9, 0.75, 0.88, 1] }, bulutlu = new THREE.Color(0.66, 0.74, 0.8);
-  // bulut ve yağmur: vaktin renklerinin üstüne biner
+  isit(5000); setTimeout(() => isit(0), 25000);
+  const Z1 = new THREE.Vector3(0, 0, 1), ters = new THREE.Vector3(), yerles = (m, y, r) => { m.position.copy(y).multiplyScalar(r); m.quaternion.setFromUnitVectors(Z1, ters.copy(y).negate()); };
+  function vakitBoya() {
+    const g = V.g, acik = g > 0.3;
+    gokB.ver(); suU.kopukIsi.value = V.kopuk; geceDolgu.value = 0.32 * g;
+    yerles(disk, gunesYon, 3200); yerles(ay, ayYon, 3190);
+    tekne.userData.bayrakRenk?.setScalar(1 - 0.78 * g); // bayrak çatının üstünde: güverte lambası ona vurmaz
+    sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
+    fener.intensity = 9 * Math.max(0, (g - 0.3) / 0.7); kiyi.isik(g);
+    if (acik !== lambaAcik) {
+      lambaAcik = acik; donat?.vakit(acik ? 'gece' : 'gunduz'); filo.gece(acik); seyir.visible = acik; kiyi.vakit(acik); if (cevre?.userData.lamba) cevre.userData.lamba.visible = acik;
+      // lambanın yanması bütün malzemeleri yeniden derletir: önce arkada derlenir, oyun takılmaz
+      if (!feneriHazirla && kamera) { feneriHazirla = true; const eski = fener.visible; fener.visible = acik; const m = cizici.compile(sahne, kamera), son = performance.now() + 4000, bak = () => { for (const x of m) if (cizici.properties.get(x).currentProgram?.isReady() !== false) m.delete(x); if (m.size && performance.now() < son) return setTimeout(bak, 30); feneriHazirla = false; fener.visible = lambaAcik; }; setTimeout(bak, 30); fener.visible = eski; } else if (!feneriHazirla) fener.visible = acik;
+    }
+    havaBoya();
+  }
+  const bulutlu = new THREE.Color(0.66, 0.74, 0.8);
+  // bulut ve yağmur: saatin renklerinin üstüne biner
   const hr = new THREE.Color(), gr = new THREE.Color();
   function havaBoya() {
-    const k = hava.bulut, y = hava.yagmur, sade = grafik.d.sadeMalzeme, grile = (c, hex, uz, m) => { c.setHex(hex, uz); const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.lerp(gr.setRGB(l * 0.9, l * 0.96, l * 1.03).multiplyScalar(m), k * 0.9); };
-    grile(hr, V.sis, undefined, 0.82 - y * 0.12); havaU.kap.value = k; havaU.orta.value = (hr.r + hr.g + hr.b) / 3; sahne.fog.color.copy(hr);
+    const k = hava.bulut, y = hava.yagmur, sade = grafik.d.sadeMalzeme, grile = (c, renk, m) => { c.copy(renk); const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.lerp(gr.setRGB(l * 0.9, l * 0.96, l * 1.03).multiplyScalar(m), k * 0.9); };
+    grile(hr, V.sis, 0.82 - y * 0.12); havaU.kap.value = k; havaU.orta.value = (hr.r + hr.g + hr.b) / 3; sahne.fog.color.copy(hr);
     sahne.fog.near = 220 - y * 190; sahne.fog.far = 1600 - k * 300 - y * 650;
-    grile(isik.color, V.isik, undefined, 1); isik.intensity = V.guc * (1 - k * 0.74); gokIsik.intensity = V.gokG * (sade ? 1.9 : 1) * (1 + k * (sade ? 0.12 : 0.75) - y * 0.15); sahne.environmentIntensity = V.cevre * (1 - k * 0.55);
-    const [ag, ...ar] = AYNA[vakit] ?? AYNA.gunduz; suU.aynaG.value = ag; suU.aynaR.value.setRGB(...ar).lerp(bulutlu, k * 0.85);
-    grile(gokIsik.color, V.gokR, undefined, 1.05); grile(gokIsik.groundColor, V.yerR, undefined, 1.1);
-    grile(suU.sunColor.value, V.gunesSu, undefined, 1).multiplyScalar(1 - k * 0.9); grile(suU.waterColor.value, V.su, undefined, 1.05); grile(suU.duzA.value, V.duzA, THREE.LinearSRGBColorSpace, 0.85); grile(suU.duzB.value, V.duzB, THREE.LinearSRGBColorSpace, 0.95);
-    cakma = 0; disk.material.opacity = Math.max(0, 1 - k * 1.3); yildiz.material.opacity = Math.max(0, 1 - k * 1.15);
+    grile(isik.color, V.isik, 1); isik.intensity = V.guc * (1 - k * 0.74); gokIsik.intensity = V.gokG * (sade ? 1.9 : 1) * (1 + k * (sade ? 0.12 : 0.75) - y * 0.15); sahne.environmentIntensity = V.cevre * (1 - k * 0.55);
+    suU.aynaG.value = V.aynaG; suU.aynaR.value.copy(V.ayna).lerp(bulutlu, k * 0.85);
+    grile(gokIsik.color, V.gokR, 1.05); grile(gokIsik.groundColor, V.yerR, 1.1);
+    grile(suU.sunColor.value, V.gunesSu, 1).multiplyScalar((1 - k * 0.9) * Math.min(1, V.guc)); grile(suU.waterColor.value, V.su, 1.05); grile(suU.duzA.value, V.duzA, 0.85); grile(suU.duzB.value, V.duzB, 0.95);
+    cakma = 0; const a = Math.max(0, 1 - k * 1.3); disk.material.opacity = a * gunD.gunes; disk.visible = disk.material.opacity > 0.01; ay.material.opacity = a * gunD.ay; ay.visible = ay.material.opacity > 0.01;
+    yildiz.material.opacity = Math.max(0, 1 - k * 1.15) * V.y; yildiz.visible = yildiz.material.opacity > 0.01;
+    zerreler.material.opacity = 0.5 * V.kopuk;
+  }
+  // çevre ışığı (parlak yüzeylerin yansıttığı gök) pahalıdır: ancak gök belirgin değişince yenilenir
+  let cevreSaat = gunSaat, cevreAn = 0;
+  function cevreYenile() {
+    cevreSaat = gunSaat; cevreAn = performance.now();
+    const don0 = gok.rotation.y, kap0 = havaU.kap.value, o0 = [disk.visible, ay.visible, yildiz.visible], ustu = gok.parent; gok.rotation.y = 0; havaU.kap.value = 0; ay.visible = yildiz.visible = false;
+    gokSahne.add(gok); const eski = cevreIsik; cevreIsik = pmrem.fromScene(gokSahne, 0, 1, 5000); sahne.environment = cevreIsik.texture; eski.dispose();
+    ustu.add(gok); gok.rotation.y = don0; havaU.kap.value = kap0; [disk.visible, ay.visible, yildiz.visible] = o0;
+  }
+  // gök saati izler; saat oylamayla değişirse gün birkaç saniyede oraya akar
+  const HIZLI = 9; let gunBak = 0, akis = null;
+  let sabit = null; // yalnız sınama: gök verilen saatte durur
+  function gunAkisi(dt, zorla) {
+    const h = sabit ?? oyunSaati(), fark = ((h - gunSaat) % 24 + 36) % 24 - 12;
+    if (!akis && Math.abs(fark) > 0.2 && !zorla) akis = { bas: gunSaat, yol: ((h - gunSaat) % 24 + 24) % 24, f: 0 };
+    if (akis) { akis.f = Math.min(1, akis.f + Math.min(dt, 0.1) / (2.5 + HIZLI * akis.yol / 24)); const f = akis.f * akis.f * (3 - 2 * akis.f); gunSaat = (akis.bas + akis.yol * f) % 24; if (akis.f >= 1) akis = null; }
+    else { if ((gunBak -= dt) > 0 && !zorla) return; gunBak = 0.5; gunSaat = h; }
+    gokB.kay.value = (performance.now() / 1000 * 0.00012) % 1; // bulutlar ağır ağır kayar
+    gunHesapla(gunSaat); vakit = vakitAdi(gunSaat); vakitBoya(); kaydir(sonYer);
+    const cf = Math.abs(((gunSaat - cevreSaat) % 24 + 36) % 24 - 12); if (zorla || cf > (akis ? 1.2 : gunSaat > 7.5 && gunSaat < 17.5 ? 1 : 0.12) || (!akis && cf > 0.02 && performance.now() - cevreAn > 90000)) cevreYenile();
   }
   // şimşek: ortalık bir an aydınlanır
   let isil = null, cakma = 0; function cak(v) { gokIsik.intensity += (v - cakma) * 2.4; cakma = v; gok.material.color.setScalar(1 + v * 0.8); }
   function havaVer(h) { if (Math.abs(h.bulut - hava.bulut) + Math.abs(h.yagmur - hava.yagmur) < 0.008) return; hava = { bulut: h.bulut, yagmur: h.yagmur }; havaBoya(); }
-  let vakitNo = 0;
-  // yeni göğü küçük parçalarla hesaplar: oyun takılmaz
-  function vakitSec(ad) {
-    if (!VAKITLER[ad] || ad === vakit) return;
-    const no = ++vakitNo, v = VAKITLER[ad], yeni = yonu(v), g = gokDokusu(yeni, v);
-    vakit = ad;
-    const adim = () => {
-      if (no !== vakitNo) return;
-      const son = performance.now() + 6; let a;
-      do a = g.next(); while (!a.done && performance.now() < son);
-      if (!a.done) { setTimeout(adim, 12); return; }
-      gok.material.map.dispose(); gok.material.map = a.value; gunes.copy(yeni); V = v;
-      const don0 = gok.rotation.y; gok.rotation.y = 0; vakitBoya(); havaU.kap.value = 0; disk.material.opacity = 1;
-      const ustu = gok.parent; gokSahne.add(gok); const eskiIsik = cevreIsik; cevreIsik = pmrem.fromScene(gokSahne, 0, 1, 5000); sahne.environment = cevreIsik.texture; eskiIsik.dispose();
-      ustu.add(gok); gok.rotation.y = don0; havaBoya(); kaydir(sonYer);
-    };
-    adim();
-  }
+  function vakitSec() { gunBak = 0; }
   function grafikUygula() {
     const d = grafik.d;
     isik.castShadow = d.golge > 0;
     if (d.golge && isik.shadow.mapSize.x !== d.golge) { isik.shadow.mapSize.setScalar(d.golge); isik.shadow.map?.dispose(); isik.shadow.map = null; }
     cizici.shadowMap.needsUpdate = true;
-    sadelestir(tekne); sadelestir(kiyi.kok); vakitBoya();
+    sadelestir(tekne); sadelestir(kiyi.kok); lambaAcik = null; vakitBoya(); isit(1500);
     kiyi.tepe.traverse((n) => { // limanın toprağı ve tepeleri de ada dokusunu alır; düşük seviyede düz kalır
       if (!n.isMesh || n.isInstancedMesh || !n.material.isMeshLambertMaterial || !!n.material.userData.yamac === d.ada > 0.4) return;
       if (d.ada > 0.4) yamacDokusu(n.material); else { delete n.material.onBeforeCompile; delete n.material.customProgramCacheKey; }
@@ -876,12 +852,12 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     if (cevre) { if (cevreAda !== d.ada) cevreKur(cevreId); else sadelestir(cevre); }
     su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.seviye > 5 ? 512 : 256);
     martilar.forEach((k, i) => { if (i >= d.marti) k.kus.visible = false; }); martiSayi = Math.min(martiSayi, d.marti); martiBak = 0;
-    zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = d.zerre > 0;
+    zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = false; // su üstünde yüzen taneler nokta nokta yansıma gibi duruyordu
   }
-  grafikUygula();
+  grafikUygula(); cevreYenile();
   // kiralanan teknenin boyası ve bordadaki adı
   function tekneBoya({ renk, yazi }) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
   }
-  return { filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }

@@ -20,7 +20,7 @@ import { kayit } from './kayit.js';
 import { avKaydiAc } from './avkaydi.js';
 import { yonetimKur } from './yonetim.js';
 import { girisKur } from './giris.js';
-import { sohbetKur, durumTemiz, durumAdi, durumRengi } from './sohbet.js';
+import { sohbetKur, durumTemiz, durumAdi, durumRengi, durumSimge, UZAK } from './sohbet.js';
 
 const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk' };
 const SESSIZ = 20000, SESSIZ_GIZLI = 75000, SESSIZ_F5 = 15000; // bu kadar haber gelmezse kişi inmiş sayılır (arka plandaki sekme yavaş yazar)
@@ -111,7 +111,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   @media (max-aspect-ratio:1/1){#oda{grid-template-columns:minmax(0,1fr);align-content:space-between;background-position:24% 0;background-size:auto 62%} #oda .ad{padding-top:7vh} #oda.icerde{align-content:center} #oda.icerde .kutu{grid-template-columns:1fr}}
   @media (max-height:480px){#oda .kutu{padding:12px;gap:8px} #oda.icerde{padding-block:8px} #oda.icerde .kutu{max-height:calc(100vh - 16px)} #oda button.buyuk{padding:11px} #oda .oyuncu{min-height:36px}}
   #odaListe{background:linear-gradient(160deg,rgba(16,58,82,.86),rgba(8,28,41,.86));border:1px solid rgba(150,205,228,.25);border-radius:14px;padding:7px 10px 8px;font:12.5px/1.25 system-ui;color:#dcebf2;min-width:210px} #odaListe .cizim{width:1.35em;height:1.35em;flex:none} #odaListe .odBas{display:flex;align-items:center;gap:7px;font-size:13.5px;padding-bottom:5px;margin-bottom:3px;border-bottom:1px solid #96cde433;color:#fff} #odaListe .odBas>.cizim{color:#ffd166;font-size:15px} #odaListe .odBas span{margin-left:auto;display:flex;gap:4px;align-items:center;font-weight:700;color:#bfe3f2} #odaListe .odBas em{font-size:11px;color:#ffc46b}
-  #odaListe .od{display:flex;align-items:center;gap:7px;padding:3px 0;border-radius:9px} #odaListe .od.konusan{background:#8df0ab2e;box-shadow:0 0 0 3px #8df0ab2e} #odaListe .yuz{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid;box-sizing:border-box;display:grid;place-items:center;font:800 11.5px system-ui;color:#fff} #odaListe .ad{display:grid;min-width:0;max-width:130px} #odaListe .ad>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #odaListe .ad small{font-size:10.5px;color:#a9c6d3} #odaListe .im{display:flex;gap:3px;color:#ffd166} #odaListe .im .kapali{all:unset;color:#ff9a90;position:relative;display:flex} #odaListe .im .kapali::after{content:'';position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;background:#ff9a90;transform:rotate(45deg)} #odaListe .av{margin-left:auto;display:flex;align-items:center;gap:3px;white-space:nowrap} #odaListe .av .cizim{color:#8fd0ff} #odaListe .av b{color:#fff;font-size:13.5px} #odaListe .av small{color:#a9c6d3;font-size:11px} #odaListe{pointer-events:auto;cursor:pointer} #odaListe i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px} #oda .oyuncu small{color:#a9c6d3;font-size:12px} #oda .oyuncu>span:first-child{min-width:0}`;
+  #odaListe .od{display:flex;align-items:center;gap:7px;padding:3px 0;border-radius:9px} #odaListe .od.konusan{background:#8df0ab2e;box-shadow:0 0 0 3px #8df0ab2e} #odaListe .yuz{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid;box-sizing:border-box;display:grid;place-items:center;font:800 11.5px system-ui;color:#fff} #odaListe .dsim{flex:none;font:17px/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif} #odaListe .ad{display:grid;min-width:0;max-width:130px} #odaListe .ad>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #odaListe .ad small{font-size:10.5px;color:#a9c6d3} #odaListe .im{display:flex;gap:3px;color:#ffd166} #odaListe .im .kapali{all:unset;color:#ff9a90;position:relative;display:flex} #odaListe .im .kapali::after{content:'';position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;background:#ff9a90;transform:rotate(45deg)} #odaListe .av{margin-left:auto;display:flex;align-items:center;gap:3px;white-space:nowrap} #odaListe .av .cizim{color:#8fd0ff} #odaListe .av b{color:#fff;font-size:13.5px} #odaListe .av small{color:#a9c6d3;font-size:11px} #odaListe{pointer-events:auto;cursor:pointer} #odaListe i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px} #oda .oyuncu small{color:#a9c6d3;font-size:12px} #oda .oyuncu>span:first-child{min-width:0}`;
   document.head.append(stil);
   const perde = document.createElement('div'); perde.id = 'oda';
   const tanitim = document.createElement('div'); tanitim.className = 'ad'; tanitim.innerHTML = '<h1>Balık Dostum</h1><p>Ege açıklarında arkadaşlarla tekne avı</p>';
@@ -161,7 +161,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   }
   // kişinin ses düzeyi: bu bilgisayarda hatırlanır
   function kisiSatiri(k) {
-    const s = el('div', { className: 'sira oyuncu' }, el('span', {}, el('i', { style: 'background:' + renk(k.yer) }), k.ad + (k.id === kimlik ? ' (sen)' : ''), ...(k.id !== kimlik && k.dr ? [el('small', { textContent: ' · ' + durumAdi(k.dr) })] : [])));
+    const s = el('div', { className: 'sira oyuncu' }, el('span', {}, el('i', { style: 'background:' + renk(k.yer) }), k.ad + (k.id === kimlik ? ' (sen)' : ''), ...(k.id !== kimlik && k.dr ? [el('small', { textContent: ` · ${durumSimge(k.dr)} ${durumAdi(k.dr)}` })] : [])));
     if (k.id === kimlik) { s.append(sohbet.durumSecimi()); return s; }
     const deger = () => ayar.kisiSes?.[k.id] ?? 1, yaz = (v) => { ayar.kisiSes = { ...ayar.kisiSes, [k.id]: v }; sakla(); konus.kisiSes(sesKim(k), v); };
     const kaydir = el('input', { type: 'range', min: 0, max: 2, step: 0.1, value: deger(), title: 'Ses düzeyi', style: 'width:100px;accent-color:#ffd166', oninput: () => { yaz(+kaydir.value); sesCiz(); } });
@@ -194,12 +194,12 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   }
   const ciz = () => (ben ? teknede() : giris());
   let cizT = 0, tek = false; // tek: teknesiz de oynuyor, giriş penceresi kapanabilir
-  function degisti() { if (!perde.hidden && ben && !girisi.formda) { clearTimeout(cizT); cizT = setTimeout(() => { if (ben && !perde.hidden && !girisi.formda && !['range', 'select-one'].includes(document.activeElement?.type)) teknede(); else canliYaz(); }, 60); } else canliYaz(); }
+  function degisti() { if (!perde.hidden && ben && !girisi.formda) { clearTimeout(cizT); cizT = setTimeout(() => { if (ben && !perde.hidden && !girisi.formda && !['range', 'select-one'].includes(document.activeElement?.type) && !document.activeElement?.closest?.('.durumlar')) teknede(); else canliYaz(); }, 60); } else canliYaz(); }
 
   const odaDugme = el('button', { className: 'odaDugme', textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; ciz(); odaDugme.blur(); } });
   document.getElementById('ust').prepend(odaDugme);
   // arkadaşın sesli sözü durduğu yerden gelir; kişi sesi ayarı burada da geçer
-  const sozGeldi = (k, id) => { if (['mes', 'yok'].includes(ben?.dr)) return; const d = durumlar.get(k.id) ?? { x: YERLER[k.yer]?.[0] ?? 0, z: YERLER[k.yer]?.[1] ?? 0 }; let son = d; sozCal(id, gecerliKod(k.gr), () => { son = durumlar.get(k.id) ?? son; return { x: son.x, z: son.z, yaw: son.yaw, y: son.sn ? 1.25 : 1.62, kam: kamarada(son.x, son.z) }; }, ayar.kisiSes?.[k.id] ?? 1, (a) => { a ? sozAgzi.set(k.id, a) : sozAgzi.delete(k.id); }); };
+  const sozGeldi = (k, id) => { if (ben?.dr === 'mes' || UZAK.includes(ben?.dr)) return; const d = durumlar.get(k.id) ?? { x: YERLER[k.yer]?.[0] ?? 0, z: YERLER[k.yer]?.[1] ?? 0 }; let son = d; sozCal(id, gecerliKod(k.gr), () => { son = durumlar.get(k.id) ?? son; return { x: son.x, z: son.z, yaw: son.yaw, y: son.sn ? 1.25 : 1.62, kam: kamarada(son.x, son.z) }; }, ayar.kisiSes?.[k.id] ?? 1, (a) => { a ? sozAgzi.set(k.id, a) : sozAgzi.delete(k.id); }); };
   const sozAgzi = new Map(); // hazır söz söyleyenlerin ağzı
   const sohbet = sohbetKur({
     sozSoyle: (id) => sozSoyle?.(id),
@@ -381,7 +381,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const t = v.t;
     if (Array.isArray(t) && ben && yoneten()?.id === v.id && (t[5] ?? ayarNo) === ayarNo) tekneUygula(sayi(t[0], -900, 900), sayi(t[1], -900, 900), sayi(t[2], -7, 7), sayi(t[3], -10, 10), !!t[4], !!t[6]);
   }
-  let sonDurum = 0, sonSunucu = 0, sonYazi = '', sonTekne = [0, 0, 0];
+  let listeOz = '', sonDurum = 0, sonSunucu = 0, sonYazi = '', sonTekne = [0, 0, 0];
   const kisalt = (x) => Math.round(x * 100) / 100;
   setInterval(() => {
     if (!ben || !digerleri().length) return;
@@ -403,12 +403,15 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   setInterval(() => {
     if (!ben) return;
     const benim = durumAl(), dum = dumenci();
-    if (['yok', 'don'].includes(durumum) && benim.h !== durumHal) { if (benim.h && benim.h !== 6) { sohbet.durumDegis(''); bildir('Olta attın, durumun Müsait oldu.', 2.5); } else durumHal = benim.h; }
+    if (UZAK.includes(durumum) && benim.h !== durumHal) { if (benim.h && benim.h !== 6) { sohbet.durumDegis(''); bildir('Olta attın, durumun Müsait oldu.', 2.5); } else durumHal = benim.h; }
+    // yalnız görünen bir şey değişince yeniden kurulur
+    const oz = JSON.stringify([!!koptu, dum?.id, hepsi().map((k) => { const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k); return [k.id, k.ad, k.dr, !!k.yenile, !!k.gizli, !!(s && konus.ulasmiyor(s)), !!konus.konusuyor(s), d ? [d.elde, !!d.mik, +d.adet || 0, d.kg ? (+d.kg).toFixed(1) : 0] : 0]; })]);
+    if (oz === listeOz) return; listeOz = oz;
     liste.replaceChildren(el('div', { className: 'odBas', innerHTML: `${cizim('tekne')}<b>Osman Kaptan</b><span>${cizim('kisi')}${hepsi().length}</span>${koptu ? '<em>bağlanıyor…</em>' : ''}` }), ...hepsi().map((k) => {
       const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k);
       const not = k.yenile ? 'yenileniyor' : k.gizli ? 'başka pencerede' : s && konus.ulasmiyor(s) ? 'sesi ulaşmıyor' : '', alt = [k.dr ? durumAdi(k.dr) : '', d?.elde, not].filter(Boolean).join(' · ');
       const yuz = el('span', { className: 'yuz', textContent: [...k.ad.trim()][0]?.toLocaleUpperCase('tr') ?? '?', style: `background:hsl(${[...k.ad].reduce((t, h) => (t * 31 + h.codePointAt(0)) % 360, 7)} 45% 38%);border-color:${durumRengi(k.dr)}` });
-      return el('div', { className: 'od' + (konus.konusuyor(s) ? ' konusan' : '') }, yuz, el('span', { className: 'ad' }, el('b', { textContent: k.ad }), ...(alt ? [el('small', { textContent: alt })] : [])),
+      return el('div', { className: 'od' + (konus.konusuyor(s) ? ' konusan' : '') }, yuz, el('span', { className: 'ad' }, el('b', { textContent: k.ad }), ...(alt ? [el('small', { textContent: alt })] : [])), ...(k.dr ? [el('span', { className: 'dsim', title: durumAdi(k.dr), textContent: durumSimge(k.dr) })] : []),
         el('span', { className: 'im', innerHTML: (k.id === dum?.id ? cizim('dumen') : '') + (d && !d.mik ? `<i class="kapali">${cizim('mik')}</i>` : '') }), el('span', { className: 'av', innerHTML: `${cizim('balik')}<b>${+d?.adet || 0}</b>${d?.kg ? `<small>${(+d.kg).toFixed(1)} kg</small>` : ''}` }));
     }));
   }, 500);
@@ -416,9 +419,9 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   // ---------- diğer oyuncular ----------
   const malzeme = (color) => new THREE.MeshLambertMaterial({ color });
   const RENKLER = [0xd9573b, 0x2f7fbf, 0x3d9a55, 0xd8a32a, 0x8a55b5, 0x2a9d9d, 0xc2477f, 0x6b7a2a, 0x4a5bd0, 0x8a5a3a];
-  function adEtiketi(ad) {
-    const c = el('canvas', { width: 256, height: 64 }), k = c.getContext('2d');
-    k.font = 'bold 34px system-ui'; k.textAlign = 'center'; k.lineWidth = 5; k.strokeStyle = '#08202e'; k.strokeText(ad, 128, 42); k.fillStyle = '#fff'; k.fillText(ad, 128, 42);
+  function adEtiketi(ad, dr) {
+    const c = el('canvas', { width: 256, height: 64 }), k = c.getContext('2d'); if (dr) ad = `${durumSimge(dr)} ${ad}`;
+    k.font = "bold 34px system-ui,'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji'"; k.textAlign = 'center'; k.lineWidth = 5; k.strokeStyle = '#08202e'; k.strokeText(ad, 128, 42); k.fillStyle = '#fff'; k.fillText(ad, 128, 42);
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
     s.scale.set(0.95, 0.24, 1); return s;
   }
@@ -432,7 +435,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kollar.forEach((k) => (k.rotation.x = 0.9)); // eller kamışta
     const beden = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.36, 3, 8), renk); beden.position.y = 0.92;
     const bas = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), malzeme(0xd9a878)); bas.position.y = 1.4;
-    const yazi = adEtiketi(o.ad); yazi.position.y = 2.2;
+    const yazi = adEtiketi(o.ad, o.dr); yazi.position.y = 2.2; g.userData.durumYaz = (dr) => { const y = adEtiketi(o.ad, dr); yazi.material.map.dispose(); yazi.material.map = y.material.map; y.material.dispose(); };
     don.add(beden, bas);
     kisi.add(don, yazi);
     // model yüklenince eklemli insan gelir, basit gövde kalkar
@@ -481,7 +484,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       if (!o) continue;
       let m = govdeler.get(id);
       if (m && (m.ad !== o.ad || m.gr !== o.gr)) { govdeSil(id); m = null; }
-      if (!m) { m = govdeKur(o); m.ad = o.ad; m.gr = o.gr; govdeler.set(id, m); m.kisi.position.set(d.x, 0, d.z); }
+      if (!m) { m = govdeKur(o); m.dr = o.dr; m.ad = o.ad; m.gr = o.gr; govdeler.set(id, m); m.kisi.position.set(d.x, 0, d.z); }
+      if (m.dr !== o.dr) { m.dr = o.dr; m.g.userData.durumYaz(o.dr); }
       const k = Math.min(1, dt * 10), sn = d.sn;
       if (sn && sn[0] === benimki && once(o, ben) < 0) sandalyeAlindi?.(benimki);
       if (sn && sn[0] !== benimki) { const s = sandalyeler[sn[0]]; s.x += (sn[1] - s.x) * k; s.z += (sn[2] - s.z) * k; s.y += Math.atan2(Math.sin(sn[3] - s.y), Math.cos(sn[3] - s.y)) * k; }

@@ -21,25 +21,31 @@ export function boyali(n, matris) {
 }
 
 // kok altındaki sabit parçaları birleştirir. ayri: yalnız doğrudan çocuklar, malzeme nesnesi korunur (rengi sonradan değişen parçalar için)
-export function birlestir(kok, { kaba = false, ayri = false } = {}) {
+export function birlestir(kok, { kaba = false, ayri = false, bolge = 0 } = {}) {
   kok.updateMatrixWorld(true);
   const ters = kok.matrixWorld.clone().invert(), kume = new Map();
   const bak = (n) => {
     if (!n.isMesh || n.isInstancedMesh || n.isSkinnedMesh || Array.isArray(n.material) || n.material.map || !n.geometry.attributes.normal || (ayri && n.children.length)) return;
     const matris = ters.clone().multiply(n.matrixWorld);
     if (matris.determinant() <= 0) return;
-    const a = (ayri ? n.material.uuid : kural(n.material, kaba)) + n.castShadow + n.receiveShadow;
+    const a = (ayri ? n.material.uuid : kural(n.material, kaba)) + n.castShadow + n.receiveShadow + (bolge ? ':' + Math.round(matris.elements[12] / bolge) + ',' + Math.round(matris.elements[14] / bolge) : '');
     if (!kume.has(a)) kume.set(a, []);
     kume.get(a).push([n, matris]);
   };
   if (ayri) kok.children.forEach(bak); else kok.traverse((n) => { if (n !== kok) bak(n); });
   for (const liste of kume.values()) {
     if (liste.length < 2) continue;
+    let kademe = null; // bolge: parçalar büyükten küçüğe dizilir, uzakta küçükler çizilmez (lod.js)
+    if (bolge) {
+      for (const l of liste) { const g = l[0].geometry; if (!g.boundingSphere) g.computeBoundingSphere(); l[2] = g.boundingSphere.radius * l[1].getMaxScaleOnAxis(); }
+      liste.sort((a, b) => b[2] - a[2]); let son = 0; kademe = { boy: liste.map((l) => l[2]), son: liste.map(([n]) => (son += n.geometry.index?.count ?? n.geometry.attributes.position.count)) };
+    }
     const ilk = liste[0][0], g = mergeGeometries(liste.map(([n, m]) => boyali(n, m)));
     let malz = ilk.material;
     if (ayri) g.deleteAttribute('color');
     else { malz = ilk.material.clone(); malz.color.setHex(0xffffff); malz.vertexColors = true; }
     const m = new THREE.Mesh(g, malz);
+    if (kademe) m.userData.kademe = kademe;
     m.castShadow = ilk.castShadow; m.receiveShadow = ilk.receiveShadow;
     for (const [n] of liste) { n.removeFromParent(); n.geometry.dispose(); }
     kok.add(m);

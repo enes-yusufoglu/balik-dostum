@@ -78,7 +78,7 @@ export const ruzgarSiddeti = (g) => ruzgarSes?.gain.setTargetAtTime(0.006 + g * 
 
 // filtrelenmiş gürültü parçası
 function patla({ frekans, son = frekans, sure, guc, tip = 'bandpass', q = 1, pan = 0, gecikme = 0, atak = 0.005, kanal = ana }) {
-  if (ses?.state !== 'running') return; // uykudayken birikip hep birden çalmasın
+  if (ses?.state !== 'running' || !(guc > 0.0002)) return; // uykudayken birikip hep birden çalmasın
   const t = ses.currentTime + gecikme;
   const k = ses.createBufferSource(), f = ses.createBiquadFilter(), g = ses.createGain(), p = ses.createStereoPanner();
   k.buffer = gurultuTampon;
@@ -93,7 +93,7 @@ function patla({ frekans, son = frekans, sure, guc, tip = 'bandpass', q = 1, pan
   k.start(t, Math.random() * 2, sure + 0.05);
 }
 function nota(frekans, son, sure, guc, tip = 'sine', gecikme = 0, pan = 0, kanal = ana) {
-  if (ses?.state !== 'running') return;
+  if (ses?.state !== 'running' || !(guc > 0.0002)) return;
   const t = ses.currentTime + gecikme;
   const o = ses.createOscillator(), g = ses.createGain(), p = ses.createStereoPanner();
   o.type = tip;
@@ -154,9 +154,9 @@ export const savurma = (guc) => {
   patla({ frekans: 5000, son: 3000, sure: 0.6 + guc * 0.8, guc: 0.06, q: 5, gecikme: 0.1 }); // misina akışı
 };
 // tek diş: menüde ve dipte sürtünen takımda
-export const tik = () => {
-  patla({ frekans: r(1150, 1400), sure: 0.03, guc: 0.055, q: 3, atak: 0.004, kanal: disK });
-  nota(r(300, 330), 210, 0.025, 0.01, 'sine', 0, 0, disK);
+export const tik = (k = 1) => {
+  patla({ frekans: r(1150, 1400), sure: 0.03, guc: 0.055 * k, q: 3, atak: 0.004, kanal: disK });
+  nota(r(300, 330), 210, 0.025, 0.01 * k, 'sine', 0, 0, disK);
 };
 // ---------- makine: her oyuncunun makinesi teknede yeri olan bir ses kaynağıdır ----------
 // İki kesintisiz katman: sarma (dişli ve rulmanın ince hışırtısı) ve kalama (balık diskleri kaydırınca cırlayan mandal).
