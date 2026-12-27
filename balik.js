@@ -624,6 +624,27 @@ export function balikDunyasi(sahne, dunya) {
     obekKur(tekne.x + Math.cos(a) * m, tekne.z + Math.sin(a) * m, [1, 2, 2, 2, 3, 3, 3, 0][Math.floor(Math.random() * 8)], l.length && Math.random() < 0.65 ? agirlikliSec(l, w) : undefined);
     if (gunduz.length > ilkObek + 25) { const u = (o) => Math.hypot(o.X - tekne.x, o.Z - tekne.z), en = gunduz.filter((o) => !o.canli.length && !o.yer).sort((p, q) => u(q) - u(p))[0]; if (en && u(en) > 120) babaAl(en); }
   }
+  // Yem tutan yere uzaktan sürü gelir: çoğu kez kalabalık ufak balık, bazen ufağın peşinde irisi.
+  // Akıntının altından kokuya doğru yüzerler; mera dolduysa ya da az önce geldiyse yenisi gelmez
+  function yemSurusu() {
+    for (const p of yerler) {
+      if (p.koku < 0.22 || p.koku > 4) { if (p.koku < 0.05) p.gelT = null; continue; }
+      if ((p.gelT = (p.gelT ?? rastgele(25, 50) / kolay) - 3) > 0) continue;
+      p.gelT = rastgele(100, 190) / kolay;
+      const yakin = obekler.filter((o) => !o.gece && !o.baba && Math.hypot(o.X - p.X, o.Z - p.Z) < 24);
+      if (yakin.length >= 4 || yakin.reduce((t, o) => t + o.sayi, 0) > 55) continue;
+      const a = rastgele(-0.9, 0.9), m = rastgele(24, 32), X = p.X + Math.cos(a) * m, Z = p.Z + Math.sin(a) * m, z = zar();
+      const gelen = [];
+      if (z < 0.75) gelen.push(obekKur(X, Z, 1)); // ufaklar: harami takımı
+      if (z > 0.45) { // irisi: yeme bakan türden
+        const w = (k) => mera.balik[k] * goc(k) * Math.max(0, yerCekim(p, k) - 0.2), l = Object.keys(mera.balik).filter((k) => ASAMA[k] <= 3 && w(k) > 0.004);
+        if (l.length) gelen.push(obekKur(X + 2, Z + 2, 0, agirlikliSec(l, w)));
+      }
+      for (const o of gelen) if (o) { o.koku = [p.X + rastgele(-1.5, 1.5), p.Z + rastgele(-1.5, 1.5)]; o.kokuT = 150; }
+      if (gelen.length) ortak.tazele();
+      return;
+    }
+  }
   // çiftlikte su durmaz: kafesin çevresinde halkalar, ara sıra küçük şıpırtı
   function kafesKayna(dt) {
     if ((kafesT -= dt) > 0) return; kafesT = rastgele(0.12, 0.45);
@@ -727,7 +748,7 @@ export function balikDunyasi(sahne, dunya) {
       for (const f of liste) f.tok += sinirla((f.obek?.dogal ?? 0.2) - f.tok, -1 / SINDIRIM, 1 / SINDIRIM);
     }
     // avlanan sürünün yerini uzaktan gelen başka bir sürü doldurur
-    if ((yoreT -= dt) < 0) { yoreT = 3; if (!ortak.izliyor() && geceHiz < 0.8) yoreDoldur(); }
+    if ((yoreT -= dt) < 0) { yoreT = 3; if (!ortak.izliyor() && geceHiz < 0.8) { yoreDoldur(); yemSurusu(); } }
     kafesKayna(dt);
     if ((gocSayac -= dt) < 0 && !ortak.izliyor()) { gocSayac = 240; if (obekler.filter((o) => !o.gece).length < ilkObek) { const a = rastgele(0, 7); obekKur(tekne.x + Math.cos(a) * 80, tekne.z + Math.sin(a) * 80, Math.random() < 0.6 ? 2 : 3); } }
     const gorus = 3.8 - rz * 1.6; // çırpıntıda görüş azalır
