@@ -20,16 +20,21 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   #ust .sesDugme .im{position:relative;display:flex}
   #ust .sesDugme.kapali{background:rgba(110,36,48,.88);color:#ffdfe0}
   .sesDugme.kapali .im::after{content:'';position:absolute;left:-1px;right:-1px;top:50%;height:2.5px;border-radius:2px;background:#ff5a5f;transform:rotate(-45deg)}
+  #ust .sesDugme.gidiyor{background:#1f8f57;color:#fff}
   .sesDugme.konusuyor{box-shadow:0 0 0 3px #59d98e}
   #oda .mikIzin{display:flex;align-items:center;gap:10px;background:rgba(255,209,102,.1);border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.35}#oda .mikIzin span{flex:1}#oda .mikIzin button{flex:none;padding:8px 11px;font-size:13px}`;
   document.head.append(stil);
   const dugmeYap = (id, is) => { const d = document.createElement('button'); d.id = id; d.onclick = () => { sesAc(); is(); d.blur(); }; return d; };
   const mikDugme = dugmeYap('mikAc', () => { if (!(ayar.basKonus && mik.istek && mik.izin === 'granted')) mikDegistir(); }), sesDugme = dugmeYap('sesAcKapa', () => sesDegistir());
   ust.prepend(mikDugme, sesDugme);
-  // bas konuş: C, koldaki mikrofon tuşu ya da ekrandaki mikrofon düğmesi basılıyken ses gider
+  // bas konuş: C, koldaki konuşma tuşu ya da ekrandaki düğme basılıyken ses gider
   const basili = new Set();
-  const basTut = (kim, v) => { if (v) basili.add(kim); else basili.delete(kim); mik?.konusTus(basili.size > 0); };
-  addEventListener('keydown', (e) => { if (e.code === 'KeyC' && !e.target.closest?.('input')) basTut('c', true); });
+  const basTut = (kim, v) => {
+    if (!mik || v === basili.has(kim)) return;
+    if (v) { basili.add(kim); sesAc(); if (ayar.basKonus && !mik.istek) mik.sec(true); } else basili.delete(kim);
+    mik.konusTus(basili.size > 0);
+  };
+  addEventListener('keydown', (e) => { if (e.code === 'KeyC' && !e.target.closest?.('input,textarea')) basTut('c', true); });
   addEventListener('keyup', (e) => { if (e.code === 'KeyC') basTut('c', false); });
   addEventListener('blur', () => { basili.clear(); mik?.konusTus(false); });
   mikDugme.addEventListener('pointerdown', (e) => { if (ayar.basKonus) { mikDugme.setPointerCapture(e.pointerId); basTut('d', true); } });
@@ -45,8 +50,9 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   const yaz = () => {
     if (!mik) return;
     const engel = mik.istek && (mik.izin === 'denied' || mik.izin === 'yok'), acik = mik.istek && !engel;
-    mikDugme.className = 'sesDugme' + (acik ? '' : ' kapali');
-    mikDugme.innerHTML = `<span class="im">${cizim('mik')}</span><span class="mikYazi"> ${engel ? 'İzin yok' : acik && mik.izin !== 'granted' ? 'Mikrofona izin ver' : acik ? (odada && !mik.acik ? 'Açılıyor' : ayar.basKonus ? 'Bas konuş' : 'Mikrofon açık') : 'Mikrofon kapalı'}</span>`;
+    mikDugme.className = 'sesDugme' + (acik ? '' : ' kapali') + (mik.gidiyor ? ' gidiyor' : '');
+    document.body.classList.toggle('basKonus', !!ayar.basKonus && odada); document.body.classList.toggle('sesGidiyor', mik.gidiyor);
+    mikDugme.innerHTML = `<span class="im">${cizim('mik')}</span><span class="mikYazi"> ${engel ? 'İzin yok' : acik && mik.izin !== 'granted' ? 'Mikrofona izin ver' : acik ? (odada && !mik.acik ? 'Açılıyor' : mik.gidiyor ? 'Sesin gidiyor' : ayar.basKonus ? 'Bas konuş' : 'Mikrofon açık') : 'Mikrofon kapalı'}</span>`;
     mikDugme.title = 'Mikrofonu aç ya da kapat (M)';
     const s = ayar.sesAcik !== 0;
     sesDugme.className = 'sesDugme' + (s ? '' : ' kapali');
@@ -60,7 +66,7 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   const dagit = () => { for (const u of uyeler.values()) u.tr?.sender.replaceTrack(mik.parca()).catch(() => {}); };
   mik = mikrofonKur({ bildir, parcaDegisti: dagit, degisti: yaz });
   // engelliyken basış kapatmak yerine nasıl açılacağını gösterir ve yeniden dener
-  function mikDegistir() { if (ayar.basKonus && mik.istek && mik.izin === 'granted') bildir('Bas konuş açık: konuşurken C tuşunu ya da kolun mikrofon tuşunu basılı tut.', 3); if (mik.istek && !mik.acik && mik.izin !== 'granted') mik.yenidenDene(); else mik.sec(!mik.istek); }
+  function mikDegistir() { if (ayar.basKonus && mik.istek && mik.izin === 'granted') bildir('Bas konuş açık: konuşurken C tuşunu, kolda konuşma tuşunu basılı tut.', 3); if (mik.istek && !mik.acik && mik.izin !== 'granted') mik.yenidenDene(); else mik.sec(!mik.istek); }
   const duzeyler = () => duzeyVer({ acik: ayar.sesAcik !== 0, genel: ayar.sesGenel ?? 1, oyun: ayar.sesOyun ?? 1, su: ayar.sesSu ?? 1, marti: ayar.sesMarti ?? 1, motor: ayar.sesMotor ?? 1, deniz: ayar.sesDeniz ?? 1, ruzgar: ayar.sesRuzgar ?? 1, konusma: ayar.sesKonusma ?? 1, makara: ayar.sesMakara ?? 1, uzak: ayar.sesUzakMakara ?? 1, kisma: ayar.sesKisma ?? 0.7 });
   function sesDegistir() { ayar.sesAcik = ayar.sesAcik === 0 ? 1 : 0; sakla(); duzeyler(); bildir(ayar.sesAcik ? 'Ses açık.' : 'Bütün sesler kapalı.', 1.5); yaz(); }
   duzeyler(); yaz(); mik.sor();

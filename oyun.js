@@ -704,6 +704,7 @@ const yuru = (sag, ileri, dt) => {
   return y;
 };
 const onceki = {};
+let padAn = 0;
 const basildi = (ad, deger) => { const yeni = deger && !onceki[ad]; onceki[ad] = deger; return yeni; };
 const sapma = { gx: 0, gy: 0, gz: 0 };
 const bakis = { yaw: -Math.PI / 2, pitch: -0.17 };
@@ -715,6 +716,7 @@ function girdiOku(dt) {
   const g = { r2: 0, l2: 0, yatis: 0, egim: 0, kamisYan: 0, dumen: false, git: [0, 0], yukari: 0, asagi: 0, onay: false, yemle: false, tel: 0, sifirla: false, menu: false, ust: 0, yan: 0 };
   const v = kol.bagli ? kol.veri : null;
   let bx = 0, by = 0;
+  if (!v) oda.konus.basTut('kol', false); // kol koparsa konuşma tuşu takılı kalmaz
   if (v) {
     const oran = (k) => 1 - (1 - k) ** (dt * 60); // 60 adımdaki his, her adım hızında aynı
     if (Math.hypot(v.gx, v.gy, v.gz) < 6) { const k = oran(0.02); sapma.gx += (v.gx - sapma.gx) * k; sapma.gz += (v.gz - sapma.gz) * k; sapma.gy += (v.gy - sapma.gy) * k; }
@@ -747,8 +749,12 @@ function girdiOku(dt) {
     g.yemle = basildi('kare', v.kare);
     g.menu = basildi('ucgen', v.ucgen);
     if (basildi('options', v.options)) startBas();
-    if (basildi('pad', v.pad)) ayrintiAc();
-    if (ayar.basKonus && oda.konus.mik.istek) oda.konus.basTut('kol', v.mik); else if (basildi('mik', v.mik)) oda.mikrofon();
+    const padKonus = !!(ayar.basKonus && ayar.konusTusu), padBas = basildi('pad', v.pad); // dokunmatik yüzey konuşma tuşuysa ayrıntılar kısa basışta, bırakınca açılır
+    if (padBas) padAn = performance.now();
+    if (padKonus ? padAn && !v.pad && performance.now() - padAn < 250 : padBas) ayrintiAc();
+    if (!v.pad) padAn = 0;
+    const mikBas = basildi('mik', v.mik);
+    oda.konus.basTut('kol', !!(ayar.basKonus && (padKonus ? v.pad : v.mik))); if (mikBas && (!ayar.basKonus || padKonus)) oda.mikrofon();
     const iter = Math.hypot(olu(v.solX, 0.2), olu(v.solY, 0.2)); if (iter < 0.3) kosu = false;
     if (basildi('l3', v.l3) && !menuAcik && !arayuzAcik() && !balikta()) { if (iter > 0.5 && !dumen) kosu = !kosu; else if (!oda.sohbet.balonAc()) sozAc(); } // yürürken bas: koş, dururken bas: gelen yazı ya da hazır söz
     if (!!v.create !== createTut) guncel.tut(createTut = !!v.create);

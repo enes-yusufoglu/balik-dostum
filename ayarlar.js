@@ -81,7 +81,8 @@ export function ayarlarKur(o) {
     ],
     Mikrofon: () => [
       sec('Mikrofon', [[1, 'Açık'], [0, 'Kapalı']], () => (mik().istek ? 1 : 0), (v) => mik().sec(v === 1), 1, 'Tekneye binince açılır. Kısayol: M, kolda mikrofon tuşu.'),
-      sec('Konuşma şekli', [[0, 'Sürekli açık'], [1, 'Bas konuş']], () => ayar.basKonus ?? 0, (v) => { ayar.basKonus = v; sakla(); mik().ayarla(); konus().yaz(); }, 0, 'Bas konuşta C tuşunu, kolun mikrofon tuşunu ya da ekrandaki Bas konuş düğmesini basılı tutarken ses gider.'),
+      sec('Konuşma şekli', [[0, 'Sürekli açık'], [1, 'Bas konuş']], () => ayar.basKonus ?? 0, (v) => { ayar.basKonus = v; sakla(); if (v && !mik().istek) mik().sec(true); mik().ayarla(); konus().yaz(); }, 0, 'Bas konuşta tuşu basılı tuttukça sesin gider: klavyede C, telefonda Konuş düğmesi, kolda aşağıda seçtiğin tuş. Bırakınca 1 saniye sonra kapanır.'),
+      sec('Kolda konuşma tuşu', [[0, 'Mikrofon tuşu'], [1, 'Dokunmatik yüzey']], () => ayar.konusTusu ?? 0, (v) => { ayar.konusTusu = v; sakla(); }, 0, 'Bas konuşta kullanılır. Dokunmatik yüzeyi seçersen bastırıp konuşursun; kısa basış yine ayrıntıları açar.'),
       { ad: 'Mikrofon düzeyi', tur: 'cubuk', al: () => mik().ham, not: 'Konuşurken yeşile çıkmalı. Hep kırmızıdaysa kazancı düşür.' },
       sec('Kendini dinle', [[1, 'Açık'], [0, 'Kapalı']], () => (mik().sinama === 'dinle' ? 1 : 0), (v) => mik().sina(v ? 'dinle' : olcMu()), 0, 'Sesin 0,2 saniye sonra sana geri gelir. Kulaklıkla dene, hoparlörde çınlar. Pencere kapanınca kapanır.'),
       sec('Mikrofon cihazı', null, () => mik().cihazAd, (y) => mik().cihazSec(y), undefined, 'Yanlış mikrofon seçiliyse buradan değiştir.'),

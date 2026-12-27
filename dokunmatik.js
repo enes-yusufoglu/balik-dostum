@@ -48,6 +48,9 @@ if (dokunmatik) {
   body.dokun.hizlisar #dokun .hsar{background:#ffd166;color:#14212b}
   body.dokun:is([data-koltuk=otur],[data-koltuk=kalk],[data-koltuk=tut],[data-koltuk=oturk],[data-koltuk=kova],[data-koltuk=kovab],[data-koltuk=yardim],[data-koltuk^=coz]) #dokun .koltuk{display:flex}
   body.dokun:not([data-koltuk^=kova]) #dokun .kvs,body.dokun[data-koltuk^=kova] #dokun .ots{display:none} #dokun .kvs{display:contents} #dokun .kps,#dokun .czs,body.dokun[data-koltuk=yardim] #dokun .ots,body.dokun[data-koltuk^=coz] #dokun .ots{display:none} body.dokun[data-koltuk^=coz] #dokun .czs{display:contents} body.dokun[data-koltuk=yardim] #dokun .kps{display:contents}
+  /* bas konuş: çubuğun yanında, yalnız bas konuş seçiliyken */
+  #dokun .konus{position:absolute;left:calc(var(--sol) + var(--cubuk) + 12px);bottom:var(--alt);width:calc(var(--b)*1.1);height:calc(var(--b)*1.1);border-radius:50%} #dokun .konus .cizim{width:22px;height:22px;pointer-events:none}
+  body.dokun:not(.basKonus) #dokun .konus{display:none} body.dokun.sesGidiyor #dokun .konus{background:#1f8f57;color:#fff}
   /* ayrıntılı oyunda ek düğmeler */
   #dokun .ince{display:none}
   body.dokun:not(.sade):is([data-hal=hazir],[data-hal=bekle],[data-hal=cekim],[data-hal=kaldir]) #dokun .ince{position:absolute;right:calc(var(--sag) + var(--b)*3.1 + 16px);bottom:var(--alt);display:grid;grid-template-columns:repeat(3,calc(var(--b)*.9));gap:7px}
@@ -107,6 +110,7 @@ if (dokunmatik) {
   @media (orientation:landscape){
     body.dokun{--alt:calc(14px + env(safe-area-inset-bottom));--cubuk:clamp(100px,31vmin,140px)}
     #dokun .yan{left:calc(var(--sol) + var(--cubuk) + 12px);bottom:var(--alt)}
+    #dokun .konus{left:var(--sol);bottom:calc(var(--alt) + var(--cubuk) + 8px)}
     body.dokun #durumKart[hidden] + #bildirim{margin-top:88px}
     body.dokun #orta{top:var(--ust);width:auto;left:calc(var(--sol) + 190px);right:calc(var(--sag) + 180px)}
     body.dokun #etiket{margin-top:0}
@@ -151,6 +155,8 @@ if (dokunmatik) {
   tus(yan, simge('makara'), 'Hızlı sar', 'Enter', 'hsar');
   tus(yan, simge('capa'), 'Demir', 'KeyN', 'demir');
   tus(yan, `<i class="kvs">${simge('kova')}</i><i class="kps">${simge('kepce')}</i><i class="czs">${simge('dugum')}</i>` + '<svg class="ots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
+
+  tus(kok, cizim('mik'), 'Konuş', 'KeyC', 'konus');
 
   const ince = kutu(kok, 'ince');
   for (const [yazi, kod, sinif] of [
