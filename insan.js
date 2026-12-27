@@ -109,7 +109,7 @@ export async function insanYap(tip, golge = true) {
 
     // bacaklar: basan ayak yerde kalır, kalça onların üstünde gezer
     const cv = adim / (Math.PI * 2), yx = ek?.yur?.x ?? 0, yz = ek?.yur?.z ?? -1, yari = cevrimBoyu(ek?.yur?.hiz ?? 1.2) * 0.3 / tip.boy, dal = Math.cos(adim * 2);
-    p.kalca.position.set(yuru * Math.sin(adim) * 0.02 + (otur ? 0 : agir * 0.024 * (1 - yuru)), 0.938 - cok * 0.062 - yuru * (0.026 + yari * 0.05 + 0.014 * dal) - oturma * (0.95 - 0.53 / tip.boy), 0);
+    p.kalca.position.set(yuru * Math.sin(adim) * 0.02 + (otur ? 0 : agir * 0.024 * (1 - yuru)), 0.938 + 0.0085 * (1 - yuru) * Math.max(0, 1 - cok * 2) - cok * 0.062 - yuru * (0.026 + yari * 0.05 + 0.014 * dal) - oturma * (0.95 - 0.53 / tip.boy), 0);
     p.kalca.rotation.set(0, yuru * Math.sin(adim) * 0.09 * -yz, otur ? 0 : agir * 0.02 * (1 - yuru) + yuru * Math.cos(adim) * 0.025);
     p.govde.rotation.set(egil * (otur ? 0.5 : 1) + (otur ? 0.1 + n * 0.008 : (durus === 'olta' ? 0.03 : -0.045 * yuru) + n * 0.008) + (av ? av.vurus * 0.2 - av.husran * 0.13 : 0), (otur ? ek?.don ?? 0 : av?.yana ?? 0) - p.kalca.rotation.y * 1.9, otur ? 0 : -agir * 0.032 * (1 - yuru) - yuru * Math.cos(adim) * 0.02);
     for (const [k, y] of [['S', 1], ['D', -1]]) {

@@ -34,7 +34,7 @@ function hazirla(gltf) { // ağ verisini bir kez çözer
     for (let i = 0; i < q.n; i++) { const b = q.kay[i]; if (b !== i) for (let j = 0; j < 3; j++) q.pos[i * 3 + j] = q.pos[b * 3 + j]; }
   }
   for (const [ad, q] of Object.entries(P)) if (/^(sakal|biyik|sac_(kisa|tepe|geri|uzun|yanlar|kut|dalgali))/.test(ad)) kenarla(ad, q);
-  derindenKil(P);
+  derindenKil(P); const kat = P.ten_bas?.n > 1800 ? 4 : 2; for (const ad of Object.keys(P)) if (/^sac_(kisa|tepe|geri|uzun|yanlar|kut|dalgali|daginik|kivircik)$/.test(ad)) telle(P[ad], kat, ad === 'sac_kivircik' ? .02 : .0085);
   const el = P.ten_el, km = P.tisort; // eldiven: elin 1,3 mm dışında kumaş kabuk
   if (el && km) { const pos = el.pos.slice(), uv = el.uv.slice(); for (let i = 0; i < pos.length; i++) pos[i] += el.nor[i] * .0013; for (let i = 0; i < el.n; i++) { uv[i * 2] = e.duz[0]; uv[i * 2 + 1] = e.duz[1]; } P.eldiven = { ...el, pos, uv, giz: {}, renk: new Float32Array(el.n * 3).fill(.9), malz: km.malz, mad: 'kumas' }; }
   return (gltf.insanVeri = { e, P });
@@ -48,6 +48,19 @@ function kenarla(ad, q) {
   q.ken = new Uint8Array(q.n); for (let i = 0; i < q.n; i++) q.ken[i] = 255 * Math.min(1, u[q.kay[i]] / U);
   if (!ad.startsWith('sac')) for (let i = 0; i < q.n; i++) for (let j = 0; j < 3; j++) q.pos[i * 3 + j] += q.nor[i * 3 + j] * .0024 * q.ken[i] / 255; // yüz biçimi değişince yanağa gömülmesin
 }
+// saç: kabuğun dışına giderek seyrelen tel katmanları; baş çizgisi miğfer gibi düz durmaz
+function telle(q, KAT, boy = .0085) {
+  const n = q.n, m = q.ix.length, T = m / 3, S = KAT + 1, cok = (d, A) => { const y = new A(d.length * S); for (let k = 0; k < S; k++) y.set(d, k * d.length); return y; }, nk = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) nk[q.kay[i] * 3 + j] += q.nor[i * 3 + j]; // dikişte katman yarılmasın
+  const pos = cok(q.pos, Float32Array), renk = cok(q.renk, Float32Array), kay = cok(q.kay, Uint32Array), ix = cok(q.ix, Uint32Array), ken = new Uint8Array(n * S), k0 = q.ken ?? new Uint8Array(n).fill(255);
+  for (let k = 0; k < S; k++) { const f = k / KAT;
+    for (let i = 0; i < n; i++) { const a = q.kay[i] * 3, l = Math.hypot(nk[a], nk[a + 1], nk[a + 2]) || 1, o = k * n + i, e = k0[i] / 255; ken[o] = 255 * (k ? e * (.86 - .62 * f) : e); kay[o] = q.kay[i] + k * n;
+      for (let j = 0; j < 3; j++) { pos[o * 3 + j] += nk[a + j] / l * boy * f * (.25 + .75 * e) - (j === 1 ? boy * f * f * .4 : 0); renk[o * 3 + j] *= .8 + .32 * f; } }
+    for (let t = 0; t < m; t++) ix[k * m + t] = q.ix[t] + k * n; }
+  const giz = {}; for (const [d, g] of Object.entries(q.giz)) { const y = giz[d] = new Uint8Array(Math.ceil(T * S / 8)); for (let t = 0; t < T * S; t++) if (g[(t % T) >> 3] >> ((t % T) & 7) & 1) y[t >> 3] |= 1 << (t & 7); }
+  const hedef = {}; for (const [h, d] of Object.entries(q.hedef)) hedef[h] = d && cok(d, Float32Array);
+  Object.assign(q, { n: n * S, pos, renk, kay, ix, ken, giz, hedef, nor: cok(q.nor, Float32Array), uv: cok(q.uv, Float32Array), sj: cok(q.sj, Uint8Array), sw: cok(q.sw, Float32Array) });
+}
 // sakal ve şapka altı saç yüzün kendi derisinden çıkar: kıl maskesinin olduğu yer kat kat dışarı itilir, her katta tel seyrelir. Yüz biçimi ne olursa olsun oturur
 function derindenKil(P) {
   const b = P.ten_bas, r = b?.malz.emissiveMap?.image, kay = P.sakal_3; if (!r || !kay) return;
@@ -57,6 +70,9 @@ function derindenKil(P) {
   const cene = [9, -9]; for (let i = 0; i < P.sakal_2.n; i++) { cene[0] = Math.min(cene[0], P.sakal_2.pos[i * 3]); cene[1] = Math.max(cene[1], P.sakal_2.pos[i * 3]); }
   const kur = (ad, kanal, boy, KAT, sec = () => 1) => {
     const ag = new Float32Array(b.n); for (let i = 0; i < b.n; i++) ag[i] = Math.min(1, mk(i, kanal) * 1.35) * sec(i);
+    { const e = ag.slice(), top = new Float32Array(b.n), say = new Float32Array(b.n); for (let i = 0; i < b.n; i++) e[i] = e[b.kay[i]]; // kenar içe doğru yumuşar: önce seyrek, sonra dolu
+      for (let r = 0; r < (b.n > 1800 ? 3 : 1); r++) { top.fill(0); say.fill(0); for (let t = 0; t < b.ix.length; t += 3) for (let j = 0; j < 3; j++) { const x = b.kay[b.ix[t + j]], y = b.kay[b.ix[t + (j + 1) % 3]]; top[x] += e[y]; top[y] += e[x]; say[x]++; say[y]++; } for (let i = 0; i < b.n; i++) { const k = b.kay[i]; if (say[k]) e[i] = .4 * e[i] + .6 * top[k] / say[k]; } for (let i = 0; i < b.n; i++) e[i] = e[b.kay[i]]; }
+      if (ad.startsWith('sakal')) for (let i = 0; i < b.n; i++) ag[i] = Math.min(ag[i], yum(e[i], .08, .92)); }
     const yeni = new Int32Array(b.n).fill(-1), kim = [], ix1 = []; for (let t = 0; t < b.ix.length; t += 3) { const u = [b.ix[t], b.ix[t + 1], b.ix[t + 2]]; if (Math.max(ag[u[0]], ag[u[1]], ag[u[2]]) < .12) continue; for (const i of u) { if (yeni[i] < 0) { yeni[i] = kim.length; kim.push(i); } ix1.push(yeni[i]); } }
     const m = kim.length, n = m * KAT; if (!m) return;
     const q = { ...kay, n, giz: {}, hedef: {}, pos: new Float32Array(n * 3), nor: new Float32Array(n * 3), uv: new Float32Array(n * 2), renk: new Float32Array(n * 3), kay: new Uint32Array(n), sj: new Uint8Array(n * 4), sw: new Float32Array(n * 4), ken: new Uint8Array(n), ix: new Uint32Array(ix1.length * KAT) };
@@ -70,10 +86,13 @@ function derindenKil(P) {
     P[ad] = q;
   };
   const K = b.n > 1800 ? 6 : 3, yum = (x, a, c) => { const t = Math.min(1, Math.max(0, (x - a) / (c - a))); return t * t * (3 - 2 * t); }, yari = (cene[1] - cene[0]) / 2;
-  kur('sakal_2', 1, .009, K, (i) => 1 - yum(Math.abs(b.pos[i * 3]), yari * .8, yari * 1.15)); kur('sakal_3', 1, .007, K); kur('sakal_4', 1, .016, K + 1); 
-  const kk = [0, 0, 0]; for (let i = 0; i < b.n; i++) if (Math.abs(b.pos[i * 3]) > kk[0]) { kk[0] = Math.abs(b.pos[i * 3]); kk[1] = b.pos[i * 3 + 1]; kk[2] = b.pos[i * 3 + 2]; } // kulak: başın en dışarı çıkan yeri, kıl bürümez
+  const kk = [0, 0, 0]; for (let i = 0; i < b.n; i++) if (b.pos[i * 3 + 1] > 1.6 && Math.abs(b.pos[i * 3]) > kk[0]) { kk[0] = Math.abs(b.pos[i * 3]); kk[1] = b.pos[i * 3 + 1]; kk[2] = b.pos[i * 3 + 2]; } // kulak: başın en dışarı çıkan yeri, kıl bürümez
   const kulak = (i) => { const x = Math.abs(b.pos[i * 3]); return 1 - yum(x, kk[0] - .021, kk[0] - .015) * (1 - yum(Math.hypot(b.pos[i * 3 + 1] - kk[1] + .012, b.pos[i * 3 + 2] - kk[2]), .036, .046)); };
+  const favori = (i) => kulak(i) * yum(Math.hypot(b.pos[i * 3 + 1] - kk[1] + .012, b.pos[i * 3 + 2] - kk[2]), .066, .088); // sakal kulağa varmadan incelir
+  kur('sakal_2', 1, .009, K, (i) => 1 - yum(Math.abs(b.pos[i * 3]), yari * .8, yari * 1.15)); kur('sakal_3', 1, .007, K, favori); kur('sakal_4', 1, .016, K + 1, favori);
   kur('sac_dip', 2, .005, K > 3 ? 4 : 2, kulak);
+  for (const ad of ['sac_kisa', 'sac_yanlar', 'sac_daginik', 'sac_tepe']) { const q = P[ad]; if (!q) continue; q.ken ??= new Uint8Array(q.n).fill(255); // kısa saç kulağın üstünden geçmez, çevresinden dolaşır
+    for (let i = 0; i < q.n; i++) if (Math.abs(q.pos[i * 3]) > kk[0] * .62) q.ken[i] *= yum(Math.hypot((q.pos[i * 3 + 1] - kk[1] + .012) * .85, q.pos[i * 3 + 2] - kk[2] - .002), .026, .04) * yum(q.pos[i * 3 + 1], kk[1] - .062, kk[1] - .03); }
   for (const [t, boy] of [[1, .0035], [2, .006], [3, .0085]]) { // bıyık: eski parçanın kapladığı yer kadar
     const q = P['biyik_' + t], s = [9, -9, 9, -9]; for (let i = 0; i < q.n; i++) { s[0] = Math.min(s[0], q.pos[i * 3]); s[1] = Math.max(s[1], q.pos[i * 3]); s[2] = Math.min(s[2], q.pos[i * 3 + 1]); s[3] = Math.max(s[3], q.pos[i * 3 + 1]); }
     const gx = (s[1] - s[0]) / 2; kur('biyik_' + t, 1, boy, K, (i) => (1 - yum(Math.abs(b.pos[i * 3]), gx * .85, gx * 1.1)) * yum(b.pos[i * 3 + 1], s[2] - .004, s[2] + .002) * (1 - yum(b.pos[i * 3 + 1], s[3] + .002, s[3] + .008)));
@@ -86,10 +105,12 @@ function killa(m) {
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying float vKen; varying vec3 vDur;\nfloat tel(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }\nvoid main() {').replace('#include <color_fragment>', `#include <color_fragment>
  { float aci = atan(vDur.x, -vDur.z) * 85., kay = aci + sin(vDur.y * 90.) * .5, uz = smoothstep(.35, 1.1, fwidth(aci));
    float t1 = tel(vec2(kay, vDur.y * 45. + tel(vec2(kay, 3.)) * 9.)), t2 = tel(vec2(kay * 1.9, vDur.y * 30.));
-   if (vKen < mix(.06 + t1 * .9, .42, uz)) discard;
-   diffuseColor.rgb *= mix(.72 + .4 * t2 + .16 * t1, 1., uz); diffuseColor.rgb += vec3(.034, .028, .022) * mix(t2 * t2 * 1.6, .5, uz); }`);
+   float acik = mix((vKen - .06 - t1 * .9) / max(fwidth(vKen) * 1.5, .05) + .5, (vKen - .1) * 1.7, uz); // yakında tek tek tel, uzakta seyrelen gölge
+   if (acik < .06 + .5 * fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584))))) discard; diffuseColor.a = clamp(acik, 0., 1.);
+   float tut = sin(aci * .43 + sin(vDur.y * 38. + aci * .11) * 1.3) * .5 + sin(aci * .97 - vDur.y * 60.) * .3; // uzaktan da tutam tutam görünür
+   diffuseColor.rgb *= mix(.72 + .4 * t2 + .16 * t1, 1., uz) * (1. + .3 * tut); diffuseColor.rgb += vec3(.02, .017, .014) * max(tut, 0.); diffuseColor.rgb += vec3(.034, .028, .022) * mix(t2 * t2 * 1.6, .5, uz); }`);
   };
-  m.customProgramCacheKey = () => 'insan-kil'; m.userData.killi = true;
+  m.customProgramCacheKey = () => 'insan-kil'; m.alphaToCoverage = true; m.userData.killi = true;
 }
 // çene: konuşurken açılır. Alt dudak keskin ayrılır, yanağa doğru yumuşar; boyuna inmez
 const CENE = [1.606, -.03], yumu = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };

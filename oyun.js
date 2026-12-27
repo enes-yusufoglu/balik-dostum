@@ -63,7 +63,7 @@ const rastgele = (a, b) => a + Math.random() * (b - a);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // ---------- sahne ----------
-const cizici = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+const cizici = new THREE.WebGLRenderer({ antialias: grafik.seviye >= 6 && !/[?&]puruz\b/.test(location.search), powerPreference: 'high-performance' }); // kenar yumuşatma yalnız sayfa açılırken seçilir
 grafik.tani(cizici.getContext());
 let olcek = 1;
 cizici.toneMapping = THREE.ACESFilmicToneMapping;
