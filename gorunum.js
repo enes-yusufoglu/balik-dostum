@@ -43,6 +43,10 @@ export const ALANLAR = [
   { k: 'eldiven', ad: 'Eldiven', liste: ['Yok', 'Var'] },
   { k: 'eldivenRenk', ad: 'Eldiven rengi', renk: 1, liste: KUMAS, var_: (g) => g.eldiven > 0 },
   { k: 'camRenk', ad: 'Cam rengi', renk: 1, liste: [R('Siyah', 0x101820), R('Kahve', 0x4a2c16), R('Mavi ayna', 0x2f7fc0), R('Kızıl ayna', 0xc0502a), R('Yeşil', 0x2c5a3c)], var_: (g) => g.gozluk > 0 && g.gozluk !== 2 },
+  // hazır sözleri söyleyen ses: sozler.js
+  { k: 'ses', ad: 'Ses', liste: ['Bana uygun', 'Emre · genç', 'Cemal · tok', 'Hasan · yaşlı', 'Defne · genç', 'Elif · sıcak', 'Nermin · yaşlı'] },
+  { k: 'sesTon', ad: 'Kalınlık, incelik', kay: [-6, 6, 1, ''], liste: sirali(13, (i) => i - 6) },
+  { k: 'sesHiz', ad: 'Konuşma hızı', kay: [-6, 6, 1, ''], liste: sirali(13, (i) => i - 6) },
 ];
 // ekrandaki bölümler: her birinde birkaç satır görünür
 export const BOLUMLER = [
@@ -50,8 +54,9 @@ export const BOLUMLER = [
   ['Yüz', ['yuz', 'goz', 'kas', 'sac', 'sacRenk', 'biyik', 'sakal']],
   ['Kıyafet', ['ust', 'ustRenk', 'desen', 'desenRenk', 'dis', 'disRenk', 'alt', 'altRenk', 'ayak', 'ayakRenk']],
   ['Aksesuar', ['bas', 'basRenk', 'gozluk', 'camRenk', 'boyun', 'kupe', 'kolye', 'saat', 'bilek', 'eldiven', 'eldivenRenk']],
+  ['Ses', ['ses', 'sesTon', 'sesHiz']],
 ];
-export const KISISEL = [...BOLUMLER[0][1], ...BOLUMLER[1][1], 'yapi', 'boy']; // kombin değişince aynı kalanlar
+export const KISISEL = [...BOLUMLER[0][1], ...BOLUMLER[1][1], ...BOLUMLER[4][1], 'yapi', 'boy']; // kombin değişince aynı kalanlar
 const BOYLAR = { 0: [168, 176, 184], 1: [158, 165, 172] }, YAPI_VKE = [19.5, 23.5, 26.5, 31];
 export const boyu = (g) => ALANLAR.find((a) => a.k === 'cm').liste[g.cm] || BOYLAR[g.cins][g.boy];
 export const kilosu = (g) => ALANLAR.find((a) => a.k === 'kilo').liste[g.kilo] || Math.round(YAPI_VKE[g.yapi] * (boyu(g) / 100) ** 2);

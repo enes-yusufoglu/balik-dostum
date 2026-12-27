@@ -161,6 +161,7 @@ if (dokunmatik) {
   const satir = (resim, yazi, is) => { dugme(ic, resim, yazi, '').onclick = is; };
   satir(simge('canta'), 'Mera ve takım', () => kisa('Tab'));
   satir(cizim('sohbet'), 'Kaptanla konuş', () => kisa('KeyX'));
+  satir(cizim('ses'), 'Sesli hazır söz', () => kisa('KeyU'));
   satir(cizim('capa'), 'Harita', () => kisa('KeyP'));
   satir(cizim('kasa'), 'Envanter', () => kisa('KeyI'));
   satir(simge('canta'), 'Oltayı koy, al', () => kisa(document.body.classList.contains('elbos') ? 'KeyR' : 'KeyV'));

@@ -1,6 +1,7 @@
 // Ayarlar › Karakterim: seçim satırları ve dönen canlı önizleme.
 import * as THREE from 'three';
 import { insanYap } from './insan.js';
+import { GRUPLAR, sozCal } from './sozler.js';
 import { ALANLAR, BOLUMLER, KISISEL, TAKIMLAR, coz, kodla, gorunum, gorunumTipi, gecerliKod, kilosu, boyu, eskiyeUydur } from './gorunum.js';
 
 const simdiki = () => gorunum.kod || TAKIMLAR[0][1];
@@ -9,23 +10,25 @@ const dolapOku = () => { try { const d = JSON.parse(localStorage.getItem(DOLAP))
 let bolum = 0, bekle = 0, taslak = null; // taslak: kaydırırken henüz yazılmamış kod
 const kiyafet = (kod) => { const c = coz(kod); return ALANLAR.filter((a) => !KISISEL.includes(a.k)).map((a) => c[a.k]).join(); };
 // yalnız kıyafet ve aksesuar değişir; beden, yüz ve ten kişinin kendisinde kalır
+let sira = 0; const dinlet = () => { const l = GRUPLAR.flatMap((g) => g[2]); sozCal(l[(sira++ * 5) % l.length][0], simdiki()); };
 const giyin = (kod) => { const yeni = coz(kod); return kodla({ ...coz(simdiki()), ...Object.fromEntries(ALANLAR.filter((a) => !KISISEL.includes(a.k)).map((a) => [a.k, yeni[a.k]])) }); };
 
 export function karakterSatirlari(sonra) {
   const kod = taslak ?? simdiki(), g = coz(kod);
   const yaz = (yeni) => { clearTimeout(bekle); taslak = null; gorunum.yaz(yeni); sonra(); };
   const kay = (a) => { // kilo ve boy: sürüklerken önizleme akar, odaya durunca gider
-    const [enaz, encok, adim, birim] = a.kay, su = () => (a.k === 'kilo' ? kilosu : boyu)(coz(taslak ?? simdiki()));
-    return { ad: a.ad, tur: 'kay', enaz, encok, adim, al: () => Math.min(encok, enaz + Math.round((su() - enaz) / adim) * adim), goster: (v) => v + ' ' + birim,
-      ver: (v) => { taslak = kodla(eskiyeUydur({ ...coz(taslak ?? simdiki()), [a.k]: a.liste.indexOf(v) })); sonra(); clearTimeout(bekle); bekle = setTimeout(() => { const t = taslak; taslak = null; if (t) gorunum.yaz(t); }, 500); },
-      not: a.k === 'kilo' ? 'Vücudun boyuna göre zayıflar ya da kilo alır.' : 'Boyu değiştirince kilon aynı kalır, duruşun incelir ya da kalınlaşır.' };
+    const [enaz, encok, adim, birim] = a.kay, sesMi = a.k.startsWith('ses'), su = () => { const c = coz(taslak ?? simdiki()); return sesMi ? a.liste[c[a.k]] || 0 : (a.k === 'kilo' ? kilosu : boyu)(c); };
+    return { ad: a.ad, tur: 'kay', enaz, encok, adim, al: () => Math.min(encok, enaz + Math.round((su() - enaz) / adim) * adim), goster: (v) => (!sesMi ? v + ' ' + birim : !v ? 'Normal' : (Math.abs(v) > 4 ? 'Çok ' : Math.abs(v) < 3 ? 'Biraz ' : '') + (a.k === 'sesTon' ? (v < 0 ? 'kalın' : 'ince') : v < 0 ? 'yavaş' : 'hızlı')),
+      ver: (v) => { taslak = kodla(eskiyeUydur({ ...coz(taslak ?? simdiki()), [a.k]: a.liste.indexOf(v) })); sonra(); clearTimeout(bekle); bekle = setTimeout(() => { const t = taslak; taslak = null; if (t) gorunum.yaz(t); if (sesMi) dinlet(); }, 500); },
+      not: sesMi ? '' : a.k === 'kilo' ? 'Vücudun boyuna göre zayıflar ya da kilo alır.' : 'Boyu değiştirince kilon aynı kalır, duruşun incelir ya da kalınlaşır.' };
   };
   const sat = (a) => a.kay ? kay(a) : ({
     ad: a.ad, tur: 'sec', renk: a.renk ? a.liste.map((x) => x[1]) : null, liste: a.liste.map((x, i) => [i, a.renk ? x[0] : x]), al: () => coz(simdiki())[a.k],
-    ver: (v) => { const e = coz(simdiki()), n = { ...e, [a.k]: v }; if (a.k === 'cins') { n.kilo = 0; n.cm = 0; } yaz(kodla(a.k === 'cins' ? eskiyeUydur(n) : n)); }, not: a.renk ? a.liste[g[a.k]][0] : a.k === 'cins' ? 'Boy ve kilo ortalamaya döner, istediğin gibi ayarla.' : '',
+    ver: (v) => { const e = coz(simdiki()), n = { ...e, [a.k]: v }; if (a.k === 'cins') { n.kilo = 0; n.cm = 0; } if (a.k === 'cins') n.ses = 0; yaz(kodla(a.k === 'cins' ? eskiyeUydur(n) : n)); if (a.k === 'ses') dinlet(); }, not: a.renk ? a.liste[g[a.k]][0] : a.k === 'cins' ? 'Boy ve kilo ortalamaya döner, istediğin gibi ayarla.' : '',
   });
   const ust = { ad: 'Bölüm', tur: 'sec', liste: ['Kombin', ...BOLUMLER.map((b) => b[0])].map((ad, i) => [i, ad]), al: () => bolum, ver: (v) => { bolum = v; }, not: 'Yaptığın her değişikliği yanda görürsün; teknedeki herkes seni böyle görür.' };
-  if (bolum) return [ust, ...BOLUMLER[bolum - 1][1].map((k) => ALANLAR.find((a) => a.k === k)).filter((a) => !a.var_ || a.var_(g)).map(sat)];
+  if (bolum) return [ust, ...BOLUMLER[bolum - 1][1].map((k) => ALANLAR.find((a) => a.k === k)).filter((a) => !a.var_ || a.var_(g)).map(sat),
+    ...(BOLUMLER[bolum - 1][0] === 'Ses' ? [{ ad: 'Sesini dinle', tur: 'is', yazi: () => 'Dinle', yap: dinlet, not: 'Hazır sözleri bu sesle söylersin, teknedeki herkes duyar. Oyunda açmak için: klavyede U, kolda sol çubuğa bas.' }] : [])];
   const dolap = dolapOku(), bu = kiyafet(kod);
   return [
     ust,

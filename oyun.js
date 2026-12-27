@@ -37,6 +37,8 @@ import { tusla, tusCiz, tusDizi, tusKol } from './tus.js';
 import { radarCiz, sonarTikla } from './radar.js';
 import { haritaKur, isaretYeri, yerDenetle } from './harita.js';
 import { kaptanSes } from './kaptanses.js';
+import { sozCal, sozYazi, sozPenceresi } from './sozler.js';
+import { gorunum as kilik } from './gorunum.js';
 import { diyalogKur } from './diyalog.js';
 import { metin } from './kaptansoz.js';
 import { tepkiKur } from './tepki.js';
@@ -472,8 +474,8 @@ cizici.domElement.addEventListener('wheel', (e) => {
 
 const koltukYazi = Object.assign(document.createElement('div'), { id: 'koltukYazi', hidden: true }); document.body.append(koltukYazi);
 const tuslar = Object.assign(document.createElement('div'), { id: 'tuslar' });
-const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantaya koy, al'], ['←|→', 'balığı yönlendir'], ['B', 'teli aç, kapat'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'demir'], ['T', 'dümen'], ['G', 'otur, kalk · tut: sandalye çek'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'kaptanla konuş'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'fareyi bırak']];
-const TUS_KOL = [['Kol', 'kaldır: tasmala, kamışı kaldır'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat'], ['LS', 'yürü · yürürken bas: koş'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'olta elde: çantaya koy, al · suda: kurşunu kaldır, indir'], ['✕', 'seç, kepçe'], ['▢', 'kova · tut: yem at'], ['△', 'mera ve takım'], ['◯', 'dümen'], ['L1', 'demir'], ['R1', 'karşıya bak'], ['R3', 'otur, kalk · tut: sandalye çek'], ['Create', 'envanter'], ['Mik tuşu', 'mikrofon']];
+const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantaya koy, al'], ['←|→', 'balığı yönlendir'], ['B', 'teli aç, kapat'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'demir'], ['T', 'dümen'], ['G', 'otur, kalk · tut: sandalye çek'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'kaptanla konuş'], ['U', 'sesli hazır söz'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'fareyi bırak']];
+const TUS_KOL = [['Kol', 'kaldır: tasmala, kamışı kaldır'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'olta elde: çantaya koy, al · suda: kurşunu kaldır, indir'], ['✕', 'seç, kepçe'], ['▢', 'kova · tut: yem at'], ['△', 'mera ve takım'], ['◯', 'dümen'], ['L1', 'demir'], ['R1', 'karşıya bak'], ['R3', 'otur, kalk · tut: sandalye çek'], ['Create', 'envanter'], ['Mik tuşu', 'mikrofon']];
 let tusTuru;
 const tusDugme = Object.assign(document.createElement('button'), { id: 'tusDugme', onclick: () => { tusDugme.blur(); tusCevir(); } }); document.body.append(tusDugme);
 const tusYaz = () => {
@@ -553,7 +555,7 @@ function girdiOku(dt) {
     if (basildi('pad', v.pad)) tusCevir();
     if (ayar.basKonus && oda.konus.mik.istek) oda.konus.basTut('kol', v.mik); else if (basildi('mik', v.mik)) oda.mikrofon();
     const iter = Math.hypot(olu(v.solX, 0.2), olu(v.solY, 0.2)); if (iter < 0.3) kosu = false;
-    if (basildi('l3', v.l3) && !menuAcik && !arayuzAcik() && !balikta()) { if (iter > 0.5 && !dumen) kosu = !kosu; else oda.sohbet.balonAc(); } // yürürken bas: koş, dururken bas: hazır söz
+    if (basildi('l3', v.l3) && !menuAcik && !arayuzAcik() && !balikta()) { if (iter > 0.5 && !dumen) kosu = !kosu; else if (!oda.sohbet.balonAc()) sozAc(); } // yürürken bas: koş, dururken bas: gelen yazı ya da hazır söz
     if (basildi('create', v.create) && !saat?.evet() && !sefer?.evet()) { if (guncel.gorunur) guncel.uygula(); else if (hal.acik) hal.kapat(); else if (!menuAcik && !arayuzAcik() && o.hal !== 'tuttun') hal.ac(); }
     g.ust = (basildi('yt', v.yukariTus) ? 1 : 0) - (basildi('at', v.asagiTus) ? 1 : 0);
     g.yan = (basildi('sg', v.sagTus) ? 1 : 0) - (basildi('sl', v.solTus) ? 1 : 0);
@@ -581,6 +583,7 @@ function girdiOku(dt) {
   if (bas('KeyN')) g.demir = true;
   if (bas('KeyP')) haritaAc();
   if (bas('KeyX')) kaptanlaKonus();
+  if (bas('KeyU') && !guncel.gorunur) sozAc();
   if (bas('Tab')) g.menu = true;
   if (menuAcik || yemleme?.acik) {
     g.ust += (bas('ArrowUp') ? 1 : 0) - (bas('ArrowDown') ? 1 : 0);
@@ -2089,6 +2092,7 @@ const guncel = guncelleKur({ mesgul: () => balikta() || olcuyor || o.hal === 'uc
 // ---------- çok oyunculu oda ----------
 let saat = null;
 const oda = odaKur({
+  sozSoyle: (id) => sozSoyle(id),
   saat: () => saat,
   sesDegisti: () => ayarPen?.ciz(), ayarlarAc: () => ayarlarAc(true), yeniSurum: () => guncel.haber(),
   sahne, bildir, tekne: dunya.tekne,
@@ -2194,6 +2198,27 @@ function kaptanaGoster(x, z) {
 }
 const kaptanDe = (l, herkese = true) => { l = [].concat(l); kaptanSes.soyle(l, true); if (herkese && oda.acik) oda.olay({ ne: 'kaptan', s: l }); if (!diyalog.acik) bildir('Kaptan: ' + metin(l[0]), 4.5); };
 const diyalog = diyalogKur({ kol: () => kol.bagli, S, bilgi: () => ({ meraId: secim.mera, mera: mera(), tekne: balik.tekne, carpma: dunya.carpma, sefer, dumen, surucu: oda.surucu, oltada: o.hal !== 'hazir' }), de: kaptanDe, haritaAc, goster: kaptanaGoster, isaret: (n) => isaretYeri({ meraId: secim.mera, tekne: balik.tekne, carpma: dunya.carpma }, n), ses: kaptanSes, cay: () => dunya.insanlar.kaptan.dene('cay', zaman) });
+// sesli hazır sözler: sesin herkese gider; kaptan da duyar, yeri geldiyse karşılık verir
+const SOZ_CEVAP = { rastgele: ['eyv1'], kolay: ['eyv3', 'eyv4'], selam: ['selam2', 'selam3'], cay: ['m_cay'], yok: ['m_gelmiyor', 'm_gelmiyor2'], sagol: ['m_tesekkur'], gul: ['m_gul'], hadi: ['eyv2'], tamam: ['eyv2'] };
+let sozAn = -9;
+async function sozSoyle(id, { sessizKaptan = false } = {}) {
+  const yazi = sozYazi(id); if (!yazi || zaman - sozAn < 1) return; sozAn = zaman;
+  oda.sohbet.soyle(yazi, id); bildir('Sen: ' + yazi, 2.5); const sure = await sozCal(id, kilik.kod);
+  const l = SOZ_CEVAP[id]; if (!l || sessizKaptan || ayar.kaptan === 0 || karada(konum.x, konum.z)) return;
+  setTimeout(() => { if (kaptanSes.konusuyor || diyalog.acik) return; if (id === 'cay') dunya.insanlar.kaptan.dene('cay', zaman); kaptanDe(l[Math.floor(Math.random() * l.length)]); }, sure * 1000 + 350);
+}
+// kendiliğinden: iri balık, kepçe, kaçan balık. Kaptanın lafına binmez
+let otoAn = -99, otoEski = null, otoBekle = null;
+function otoSoz(dt) {
+  const e = otoEski, y = { hal: o.hal, kepce: o.kepceT > 0 }; otoEski = y; if (!e || ayar.sesOto === 0) return void (otoBekle = null);
+  const de = (id, gec) => { otoBekle = { id, an: zaman + gec }; };
+  if (e.hal !== 'cekim' && y.hal === 'cekim') { const k = o.balik?.kilo ?? 0; if (k > 2) de(k > 4 ? 'iri' : 'guzel', 6); else if (k > 0.5 && Math.random() < 0.4) de('vurdu', 2.8); }
+  if (y.kepce && !e.kepce && oda.kisiler.length > 1) de('kepce', 0.1); if (e.hal === 'cekim' && y.hal === 'hazir') de('kacti', 2.6);
+  if (!otoBekle || zaman < otoBekle.an) return; if (kaptanSes.konusuyor && zaman < otoBekle.an + 4) return;
+  const id = otoBekle.id; otoBekle = null; if (id !== 'kacti' && o.hal !== 'cekim' || zaman - otoAn < 12) return; otoAn = zaman; sozSoyle(id, { sessizKaptan: true });
+}
+const sozPen = sozPenceresi({ kol: () => kol.bagli, S, soyle: sozSoyle });
+function sozAc() { if (sozPen.acik) return sozPen.kapat(); if (menuAcik || arayuzAcik() || balikta()) return; birakFare(); S.secim(); sozPen.ac(); }
 function kaptanlaKonus() { if (diyalog.acik) return diyalog.dinle(); if (menuAcik || arayuzAcik()) return; if (balikta()) return void kaptanDe('balikta', false); birakFare(); S.secim(); diyalog.ac(); }
 // yanımızda durup yüzüne bakınca konuşma tuşu görünür
 function kaptanYakin() { if (diyalog?.acik || dumen || o.hal !== 'hazir') return false; const k = dunya.insanlar.kaptan.yer, dx = k.x - konum.x, dz = k.z - konum.z, u = Math.hypot(dx, dz); if (u > 2.1 || u < 0.2) return false; const a = Math.atan2(-dx, -dz) - bakis.yaw; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4; }
@@ -2308,7 +2333,7 @@ function limanIzle(dt) {
 }
 let izSaat = 0, pat = 0, selamAn = -99; const selamlar = new Map();
 function denizIzle(dt) {
-  kira.guncelle(dt); limanIzle(dt);
+  kira.guncelle(dt); limanIzle(dt); otoSoz(dt);
   const [b, m] = dunya.filo.yakin(); let pan = 0;
   if (b && m < 160) {
     const [lx, lz] = yerele(balik.tekne, b.x, b.z); pan = sinirla(Math.sin(Math.atan2(lx - konum.x, -(lz - konum.z)) + bakis.yaw), -0.85, 0.85);

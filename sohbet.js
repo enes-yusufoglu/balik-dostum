@@ -2,6 +2,7 @@
 // Herkese yazılan aktarma sunucusundan açık geçer. Kişiye özel yazı yalnız iki cihazın bildiği anahtarla şifrelenir (ECDH + AES-GCM).
 // Yazılar sunucuda durmaz; bu sekme kapanana kadar yalnız bu cihazda saklanır.
 import { cizim } from './simge.js';
+import { sozYazi } from './sozler.js';
 import { secim as tikSesi } from './ses.js';
 import { ayar, sakla } from './ayar.js';
 import { kol } from './dualsense.js';
@@ -17,13 +18,13 @@ export const durumTemiz = (v) => (typeof v === 'string' && Object.hasOwn(DURUM, 
 export const durumAdi = (k) => ONUN[durumTemiz(k)];
 export const durumRengi = (k) => DURUM[durumTemiz(k)][1];
 
-const HAZIR = ['Rastgele!', 'Burada balık var', 'Geliyorum', 'Az bekleyin'];
+const HAZIR = ['rastgele', 'burada', 'bekle', 'masallah', 'eline', 'sagol']; // sesli: sozler.js
 const ENCOK = 240, SAKLI = 60, YER = 'balik-sohbet', HERKES = '*';
 const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
 const coz64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const temizle = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, ENCOK);
 
-export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim, odayaYolla, kisiyeYolla, durumDegis, bildir }) {
+export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim, odayaYolla, kisiyeYolla, durumDegis, bildir, sozSoyle }) {
   const el = (e, oz = {}, ...c) => { const n = Object.assign(document.createElement(e), oz); n.append(...c); return n; };
   const stil = document.createElement('style');
   stil.textContent = `
@@ -94,7 +95,7 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   const kapatB = el('button', { className: 'kapat', textContent: 'Kapat', onclick: () => ac(false) });
   const durumSec = durumSecimi();
   const liste = el('div', { className: 'kisiler' }), kime = el('div', { className: 'kime' }), akis = el('div', { className: 'akis' });
-  const hazirlar = el('div', { className: 'hazir' }, ...HAZIR.map((y) => el('button', { textContent: y, onclick: () => gonder(y) })));
+  const hazirlar = el('div', { className: 'hazir' }, ...HAZIR.map((y) => el('button', { textContent: sozYazi(y), onclick: () => sozSoyle(y) })));
   const giris = el('input', { type: 'text', maxLength: ENCOK, autocomplete: 'off', enterKeyHint: 'send', oninput: () => { taslaklar.set(kim, giris.value); kaydet(); } });
   const gonderB = el('button', { textContent: 'Gönder', onclick: () => yazGonder() });
   giris.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); yazGonder(); } };
@@ -195,7 +196,7 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   let sonGonder = 0;
   const bekleyenler = new Map(); // özel yazı no -> { m, id }
   function yazGonder() { const y = temizle(giris.value); if (!y || !gonder(y)) return; giris.value = ''; taslaklar.delete(kim); kaydet(); }
-  function gonder(yazi) {
+  function gonder(yazi, hs) {
     const b = benim(); if (!b || Date.now() - sonGonder < 350) return false;
     if (kim !== HERKES) {
       const k = kisiBul(kim);
@@ -205,7 +206,7 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
     sonGonder = Date.now();
     const m = { id: Math.random().toString(36).slice(2, 10), m: yazi, t: Date.now(), ben: 1, hal: 0 };
     ekle(kim, m);
-    if (kim === HERKES) odayaYolla({ yz: yazi });
+    if (kim === HERKES) odayaYolla(hs ? { yz: yazi, hs } : { yz: yazi });
     else { bekleyenler.set(m.id, { m, kim, kac: 0 }); ulastir(m.id); }
     return true;
   }
@@ -250,7 +251,9 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   rozetCiz();
   return {
     dugme, ac, balonAc, durumSecimi, ozelGeldi, durumDegis,
-    odadan(k, yazi) { if (!cokHizli(k.id)) geldi(HERKES, k, yazi); },
+    odadan(k, yazi) { if (cokHizli(k.id)) return false; geldi(HERKES, k, yazi); return true; },
+    // sesli hazır söz her zaman tekneye söylenir
+    soyle(yazi, hs) { const once = kim; kim = HERKES; const oldu = gonder(yazi, hs); kim = once; return oldu; },
     get acik() { return !kok.hidden; }, get anahtar() { return acikAnahtar; }, get okunmamis() { return toplam(); },
   };
 }

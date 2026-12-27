@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { insanYap, oyuncuTipi } from './insan.js';
 import { AVUC, cevrimBoyu } from './el.js';
 import { gorunum, gorunumTipi, gecerliKod } from './gorunum.js';
+import { sozCal } from './sozler.js';
 import { avHali, uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
 import { agKur } from './ag.js';
@@ -52,7 +53,7 @@ const yerel = location.port === '8084', kimlik = (yerel && new URLSearchParams(l
   || (() => { let k = localStorage.getItem('balik-kim'); if (!/^[a-z0-9]{6,12}$/.test(k ?? '')) { k = rastgele(); try { localStorage.setItem('balik-kim', k); } catch { /* yer yok */ } } return k; })();
 const KOK = yerel ? `egebalik7/deneme${(new URLSearchParams(location.search).get('kanal') ?? '').replace(/[^a-z0-9]/g, '')}/` : 'egebalik7/ozbek/'; // ?kanal=… yalnız yerelde: denemeyi başkasının odasından ayırır
 
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat }) {
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle }) {
   const oturum = rastgele(); // her sayfa açılışında ayrı
   let ben = null;            // teknedeysem kaydım
   let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
@@ -197,7 +198,10 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
 
   const odaDugme = el('button', { textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; ciz(); odaDugme.blur(); } });
   document.getElementById('ust').prepend(odaDugme);
+  // arkadaşın sesli sözü durduğu yerden gelir; kişi sesi ayarı burada da geçer
+  const sozGeldi = (k, id) => { if (['mes', 'yok'].includes(ben?.dr)) return; const d = durumlar.get(k.id) ?? { x: YERLER[k.yer]?.[0] ?? 0, z: YERLER[k.yer]?.[1] ?? 0 }; sozCal(id, gecerliKod(k.gr), { x: d.x, z: d.z }, ayar.kisiSes?.[k.id] ?? 1); };
   const sohbet = sohbetKur({
+    sozSoyle: (id) => sozSoyle?.(id),
     kimlik, konus, sesKim, renk, bildir, kisiler: hepsi, benim: () => ben, durumu: (id) => durumlar.get(id),
     odayaYolla: (v) => yolla('o', v), kisiyeYolla: (k, v) => yolla('m/' + k.id, v, [k]),
     durumDegis(dr) { if (dr !== undefined) { durumum = durumTemiz(dr); durumHal = durumAl().h; try { sessionStorage.setItem('balik-durum', durumum); } catch { /* gizli pencere */ } } if (ben) { ben.dr = durumum; ben.pk = sohbet.anahtar; duyur(); } },
@@ -238,7 +242,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     gorulen.add(anahtar); if (gorulen.size > 400) gorulen.delete(gorulen.values().next().value);
     if (konu === 'm/' + kimlik) { if (v.olanlar) for (const [kim, y] of v.olanlar.slice(0, 20)) olayGeldi(kim === 'k' ? v.id : kim, y); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); else if (v.oz) sohbet.ozelGeldi(u.kayit, v.oz); }
     else if (konu === 'o' && v.sa) saat()?.geldi(u.kayit, v.sa);
-    else if (konu === 'o' && typeof v.yz === 'string') sohbet.odadan(u.kayit, v.yz);
+    else if (konu === 'o' && typeof v.yz === 'string') { if (sohbet.odadan(u.kayit, v.yz) && typeof v.hs === 'string') sozGeldi(u.kayit, v.hs); }
     else if (konu === 'o' && v.y) { if (v.y.ne === 'cik') cikar(v.id); else olayGeldi(v.id, v.y, u.kayit.ad); }
   }
 

@@ -1,11 +1,10 @@
 {
-  "no": 138,
-  "surum": "3.10.0",
-  "ad": "27 Aralık · 3.10.0",
+  "no": 139,
+  "surum": "3.11.0",
+  "ad": "27 Aralık · 3.11.0",
   "notlar": [
-    "Teknemiz Ege usulü donandı: başta nazar gözleri, kamarada kilim, dantel, sardunya, kurutulmuş biber, flamalar, ağ ve pinter",
-    "Gece kamara ampulleri ve fener yanıyor",
-    "Bütün yemler baştan çizildi: kurt boğum boğum, yengeç kıskaçlı, kalamar benekli. İğnede gerçekten seçtiğin yem asılı durur",
-    "Her makinenin kendi rengi, süsü ve adı var"
+    "Artık konuşabiliyorsun: U tuşu (kolda L3) sesli hazır sözleri açar. Rastgele de, balığı haber ver, kaptandan çay iste; teknedekiler de duyar, kaptan cevap verir.",
+    "Altı ayrı ses var: Emre, Cemal, Hasan, Defne, Elif, Nermin. Ayarlar, Karakterim, Ses bölümünden seç; kalınlığını ve hızını da ayarla.",
+    "Balık vurunca, iri gelince, kaçınca karakterin kendiliğinden konuşur. İstemezsen Ayarlar, Ses bölümünden kapat."
   ]
 }

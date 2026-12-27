@@ -12,6 +12,7 @@ import { bulut } from './bulut.js';
 import { yukleme } from './pwa.js';
 import { avKaydiAc } from './avkaydi.js';
 import { karakterSatirlari, onizleme } from './karakter.js';
+import { sozCal } from './sozler.js';
 import { gorunum as kilik } from './gorunum.js';
 import { SATIRLAR, GORUNUM, gorunum as skorGorunum, gorunumSec, satirAcik, satirSec, skorYerlestir } from './skor.js';
 
@@ -62,6 +63,8 @@ export function ayarlarKur(o) {
       sec('Ses', [[1, 'Açık'], [0, 'Kapalı']], () => (ayar.sesAcik === 0 ? 0 : 1), (v) => { if ((ayar.sesAcik === 0 ? 0 : 1) !== v) konus().sesDegistir(); }, 1, 'Bütün sesler. Mikrofonunu etkilemez. Kısayol: L.'),
       ses('Genel ses', 'sesGenel'),
       ses('Arkadaşların sesi', 'sesKonusma', 'Kişi kişi ayarı Oda bölümünde.'),
+      ses('Hazır sözler', 'sesOyuncu', 'Oyuncuların sesli sözleri. Kendi sesini Karakterim, Ses bölümünden seçersin.', () => sozCal('rastgele', kilik.kod)),
+      acik('Balıkta kendiliğinden konuş', 'sesOto', 1, 'İri balık vurunca, kaçınca ve kepçe isteyince senin sesin de duyulur.'),
       ses('Kaptanın sesi', 'sesKaptan', 'Osman Kaptan’ın konuşması. 0 yaparsan yalnız yazısı kalır.'),
       ses('Oyun sesleri', 'sesOyun', 'Olta, balık vuruşu, savurma, zil.', () => S.savurma(0.4)),
       ses('Makara ve kalama', 'sesMakara', 'Kendi makineni sararken ve balık misina alırken çıkan ses.', () => S.makara()),

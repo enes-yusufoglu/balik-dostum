@@ -1,5 +1,15 @@
 [
  {
+  "no": 139,
+  "surum": "3.11.0",
+  "an": "2026-12-27T01:23:38.884Z",
+  "notlar": [
+   "Artık konuşabiliyorsun: U tuşu (kolda L3) sesli hazır sözleri açar. Rastgele de, balığı haber ver, kaptandan çay iste; teknedekiler de duyar, kaptan cevap verir.",
+   "Altı ayrı ses var: Emre, Cemal, Hasan, Defne, Elif, Nermin. Ayarlar, Karakterim, Ses bölümünden seç; kalınlığını ve hızını da ayarla.",
+   "Balık vurunca, iri gelince, kaçınca karakterin kendiliğinden konuşur. İstemezsen Ayarlar, Ses bölümünden kapat."
+  ]
+ },
+ {
   "no": 138,
   "surum": "3.10.0",
   "an": "2026-12-27T01:12:48.753Z",

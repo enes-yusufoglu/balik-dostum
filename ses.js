@@ -1,12 +1,12 @@
 // Tüm sesler kodla üretilir: su, rüzgâr, kuş, sıçrama, makara, kalama.
 // Üç kanal: deniz (su, rüzgâr), oyun (makara, balık, martı, motor), konuşma. Hepsi tek çıkışta birleşir.
 let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, disK, uzakK, cikis, gurultuTampon;
-const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false, kaptan: false };
+const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false, kaptan: false, oyuncu: false };
 // biri konuşurken deniz iyice, oyun sesi biraz çekilir; susunca yavaşça döner
 function karistir() {
   if (!ses) return;
-  const t = ses.currentTime, s = duzey.biri || duzey.kaptan ? 0.06 : 0.6;
-  const kis = duzey.biri ? duzey.kisma : duzey.kaptan ? duzey.kisma * 0.6 : 0; // 0,7: deniz %30'a, oyun %60'a iner
+  const t = ses.currentTime, s = duzey.biri || duzey.kaptan || duzey.oyuncu ? 0.06 : 0.6;
+  const kis = duzey.biri ? duzey.kisma : duzey.kaptan || duzey.oyuncu ? duzey.kisma * 0.6 : 0; // 0,7: deniz %30'a, oyun %60'a iner
   cikis.gain.setTargetAtTime(duzey.acik ? duzey.genel : 0, t, 0.03);
   deniz.gain.setTargetAtTime(duzey.deniz * (1 - kis), t, s); ruzgarK.gain.setTargetAtTime(duzey.ruzgar * (1 - kis), t, s);
   for (const [k, d] of [[ana, duzey.oyun], [su, duzey.su], [marti, duzey.marti], [motorK, duzey.motor]]) k.gain.setTargetAtTime(d * (1 - kis * 0.57), t, s);
