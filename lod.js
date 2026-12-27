@@ -4,6 +4,20 @@ import * as THREE from 'three';
 import { grafik } from './grafik.js';
 
 const kure = new THREE.Sphere(), goz = new THREE.Vector3(), yer = new THREE.Vector3(), ters = new THREE.Matrix4(), olc = new THREE.Vector3();
+// tek ağa birleşmiş yapıyı bağlı parçalarına ayırır, büyükten küçüğe dizer: görüntü aynı kalır, uzakta küçükler çizilmeyebilir
+export function parcala(m) {
+  const g = m.geometry, p = g.attributes.position, N = p.count, ix = g.index?.array, T = (ix ? ix.length : N) / 3 | 0, at = (i) => (ix ? ix[i] : i);
+  const ust = new Int32Array(N), bul = (i) => { while (ust[i] !== i) { ust[i] = ust[ust[i]]; i = ust[i]; } return i; }, kose = new Map();
+  for (let i = 0; i < N; i++) { ust[i] = i; const k = (Math.round(p.getX(i) * 250) + 32768) * 4294967296 + (Math.round(p.getY(i) * 250) + 32768) * 65536 + Math.round(p.getZ(i) * 250) + 32768, e = kose.get(k); if (e === undefined) kose.set(k, i); else ust[i] = bul(e); }
+  for (let i = 0; i < T; i++) { const a = bul(at(i * 3)); ust[bul(at(i * 3 + 1))] = a; ust[bul(at(i * 3 + 2))] = a; }
+  const L = new Map();
+  for (let i = 0; i < T; i++) { const r = bul(at(i * 3)); let e = L.get(r); if (!e) L.set(r, e = { u: [], b: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9] }); e.u.push(i); for (let j = 0; j < 3; j++) { const v = at(i * 3 + j); for (let q = 0; q < 3; q++) { const d = p.getComponent(v, q); if (d < e.b[q]) e.b[q] = d; if (d > e.b[q + 3]) e.b[q + 3] = d; } } }
+  const S = [...L.values()].map((e) => ({ u: e.u, r: Math.hypot(e.b[3] - e.b[0], e.b[4] - e.b[1], e.b[5] - e.b[2]) / 2 })).sort((a, b) => b.r - a.r);
+  const yeni = new (N > 65535 ? Uint32Array : Uint16Array)(T * 3), boy = [], son = []; let k = 0;
+  for (const s of S) { for (const i of s.u) { yeni[k++] = at(i * 3); yeni[k++] = at(i * 3 + 1); yeni[k++] = at(i * 3 + 2); } boy.push(s.r); son.push(k); }
+  g.setIndex(new THREE.BufferAttribute(yeni, 1)); m.userData.kademe = { boy, son };
+}
+const bolunur = (m) => m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && !Array.isArray(m.material) && !m.material.map && !m.material.alphaTest && !m.material.transparent && !m.geometry.groups.length && !m.geometry.morphAttributes.position && (m.geometry.index?.count ?? m.geometry.attributes.position.count) > 7500;
 export function uzakAyrinti(kamera) {
   // 1. katman yalnız gözle görülür: denizdeki küçük aynada seçilmeyecek parça aynaya hiç çizilmez
   const bilgi = new WeakMap(); let bak = 0; kamera.layers.enable(1);
@@ -18,11 +32,12 @@ export function uzakAyrinti(kamera) {
     if (!zorla && ++bak % 15) return; // saniyede birkaç kez yeter
     // eşik: ekranda kaç noktadan küçük olan atlanır; seviye yükseldikçe ayrıntı uzakta da kalır
     const s = grafik.seviye, nokta = s <= 3 ? 2.4 : s <= 6 ? 1.6 : s <= 8 ? 1 : 0.6, tan = Math.tan(kamera.fov * Math.PI / 360), esik = nokta / 360 * tan, esikA = 8 / Math.max(128, grafik.d.yansima) * tan;
-    goz.setFromMatrixPosition(kamera.matrixWorld);
+    goz.setFromMatrixPosition(kamera.matrixWorld); let ayrildi = false;
     for (const kok of kokler) kok?.traverseVisible((n) => {
       if (!n.isMesh || !n.geometry?.attributes.position || n.frustumCulled === false) return;
       const b = olcu(n); if (!(b.r > 0)) return;
-      const d = yer.copy(b.m).applyMatrix4(n.matrixWorld).distanceTo(goz), yakin = Math.max(0.5, d - b.r), k = n.userData.kademe;
+      const d = yer.copy(b.m).applyMatrix4(n.matrixWorld).distanceTo(goz), yakin = Math.max(0.5, d - b.r); let k = n.userData.kademe;
+      if (!k && !ayrildi && kok.name === 'kiyi' && yakin > 25 && bolunur(n)) { parcala(n); k = n.userData.kademe; ayrildi = true; } // turda bir ağ: kare takılmasın
       if (k) { // büyükten küçüğe dizili parçalar: eşiği geçen son parçaya kadar çiz
         const en = yakin * esik; let a = 0, u = k.boy.length; while (a < u) { const o = (a + u) >> 1; if (k.boy[o] >= en) a = o + 1; else u = o; }
         n.geometry.setDrawRange(0, a ? k.son[a - 1] : 0); return;

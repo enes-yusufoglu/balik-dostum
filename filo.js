@@ -1,4 +1,4 @@
-// Denizdeki başka tekneler: kayık, taka, gırgır, yelkenli, gulet; ufukta feribot ve yük gemisi.
+// Denizdeki başka tekneler: kayık, taka, gırgır, yelkenli. Büyük tekneler (gulet, feribot, yük gemisi) denizde dolaşmaz.
 // Yerleri yalnız saatten hesaplanır: aynı merada herkes aynı tekneyi aynı yerde görür, odaya haber gitmez.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -96,8 +96,9 @@ export const YAP = {
 };
 // [tür, renk, ad, hız m/sn]
 const KADRO = [
-  ['taka', '#1f6fa8', 'Hayırlı İşler', 3.4], ['kayik', '#2a7f62', 'Yakamoz', 2.6], ['kayik', '#1f5fa8', 'Ceylan', 2.4], ['yelken', '#1f4f86', 'Meltem', 2.8], ['taka', '#b3322a', 'Rastgele', 3.2], ['girgir', '#1b5e7c', 'Barbaros Reis', 4.2], ['kayik', '#c0392b', 'Deniz Kızı', 2.5], ['gulet', '', 'Mavi Yolcu', 3],
+  ['taka', '#1f6fa8', 'Hayırlı İşler', 3.4], ['kayik', '#2a7f62', 'Yakamoz', 2.6], ['kayik', '#1f5fa8', 'Ceylan', 2.4], ['yelken', '#1f4f86', 'Meltem', 2.8], ['taka', '#b3322a', 'Rastgele', 3.2], ['girgir', '#1b5e7c', 'Barbaros Reis', 4.2], ['kayik', '#c0392b', 'Deniz Kızı', 2.5],
 ];
+const BUYUK = []; // ufuktan geçecek gemi: [tür, renk, ad, hız, uzaklık, süre]
 const zar = (n) => { const x = Math.sin(n * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); };
 
 export function filoKur({ sahne, isikNoktalari }) {
@@ -140,7 +141,7 @@ export function filoKur({ sahne, isikNoktalari }) {
     temizle(); const say = Math.round(Math.max(3, Math.min(KADRO.length, KADRO.length * grafik.d.ada + 1.5))), kay = [...id].reduce((t, k) => t + k.charCodeAt(0), 0);
     for (let i = 0; i < say; i++) { const [tip, renk, ad, hiz] = KADRO[i], r = rota(i + kay % 5, hiz, tip, id, mera, engel); if (r) ekle(tip, renk, ad, { r }); }
     // ufuktan geçen gemiler: adalara değmeyen bir doğru seçilir
-    for (const [tip, renk, ad, v, uz, T] of [['feribot', '', 'Ege Yıldızı', 9, 430, 620], ['gemi', '#2a3640', 'M/V Anadolu', 6, 620, 900]]) for (let k = 0; k < 24; k++) {
+    for (const [tip, renk, ad, v, uz, T] of BUYUK) for (let k = 0; k < 24; k++) {
       const a = (k * 0.262 + kay) % 6.283, m = [Math.sin(a) * uz, -Math.cos(a) * uz], d = [Math.cos(a), Math.sin(a)], Y = v * T / 2, L = [m[0] - d[0] * Y, m[1] - d[1] * Y], S = [m[0] + d[0] * Y, m[1] + d[1] * Y], bul = engel.every(([x, z, r]) => { const u = Math.max(0, Math.min(1, ((x - L[0]) * d[0] + (z - L[1]) * d[1]) / (2 * Y))); return Math.hypot(L[0] + d[0] * 2 * Y * u - x, L[1] + d[1] * 2 * Y * u - z) > r + 25; });
       const p = iskelePozu(id), u = (p.x - L[0]) * d[0] + (p.z - L[1]) * d[1]; if (!bul || Math.abs((p.x - m[0]) * Math.sin(a) - (p.z - m[1]) * Math.cos(a)) < 170 && u > -60 && u < 2 * Y + 60) continue;
       ekle(tip, renk, ad, { duz: { L, d, Y: 2 * Y, v, T: T * 1.35, h: Math.atan2(-d[0], -d[1]) } }); break;

@@ -22,11 +22,11 @@ const KISI = [
   { t: { ...TIPLER.tayfa, tisort: 0xe9e2cc, sort: 0x4b4438, onluk: 0x2f7d6b, bas: ['sac'], biyik: true, sakal: false, sisman: 0.55, yuz: 4 }, x: MARKET.x + 0.45, z: MARKET.on + 1.35, y: 0.1, d: 'ayakta', r: '#e9e2cc' }, // bakkal
 ];
 // bağlı tekneler: [tip, renk, x, z, dönüş]
-const TEKNE = [['girgir', '#2d6a8c', -24.5, 12.6, Math.PI / 2], ['taka', '#1f7a6c', 16.5, 14.1, -Math.PI / 2], ['kayik', '#c9572f', 24.4, 14.9, Math.PI / 2 + 0.06], ['gulet', '#7b4a27', 42, 12.2, -Math.PI / 2], ['yelken', '#2a4f86', 60, 13.6, Math.PI / 2]];
+const TEKNE = [['girgir', '#2d6a8c', -24.5, 12.6, Math.PI / 2], ['taka', '#1f7a6c', 16.5, 14.1, -Math.PI / 2], ['kayik', '#c9572f', 24.4, 14.9, Math.PI / 2 + 0.06], ['taka', '#8a3b2a', 40, 13.9, -Math.PI / 2], ['yelken', '#2a4f86', 60, 13.6, Math.PI / 2]];
 export const LIMAN_ENGEL = [
   [KX, KZ, 2.75, 1.85], ...MASA.map(([x, z]) => [x, z, 0.42]), ...KISI.map((k) => [k.x, k.z, k.d === 'otur' ? 0.42 : 0.3]), [-18.35, 22.4, 0.24], [-12.9, 22.15, 0.24], [-12, 23.4, 0.24], [-18.6, 24.4, 0.06], [-13.35, 24.4, 0.06],
 ];
-export const LIMAN_TEKNE = [[-32, 12.6, 3.6], [-28, 12.6, 3.6], [-24, 12.6, 3.6], [-20, 12.6, 3.6], [-17, 12.6, 3.2], [13.6, 14.1, 2.2], [16.5, 14.1, 2.2], [19.4, 14.1, 2.2], [24.4, 14.9, 2.6], ...[32, 37, 42, 47, 52].map((x) => [x, 12.2, 4]), [60, 13.6, 5]];
+export const LIMAN_TEKNE = [[-32, 12.6, 3.6], [-28, 12.6, 3.6], [-24, 12.6, 3.6], [-20, 12.6, 3.6], [-17, 12.6, 3.2], [13.6, 14.1, 2.2], [16.5, 14.1, 2.2], [19.4, 14.1, 2.2], [24.4, 14.9, 2.6], ...[37, 40, 43].map((x) => [x, 13.9, 2.2]), [60, 13.6, 5]];
 export const kahvede = (x, z) => x > -20.4 && x < -11.6 && z > 21.4 && z < 26.2;
 
 const dam = '#b9603c', mavi = '#2b6ea3', badana = '#f3efe4', agac = '#8a5a33';

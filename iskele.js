@@ -175,7 +175,8 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   for (const [x, z, y, h] of [[-75, 170, 90, 46], [62, 205, 112, 64], [165, 150, 78, 34], [-190, 150, 85, 30], [-2, 135, 60, 22]]) tepe.add(ada(x, z, y, h, 0.9));
   // kıyı kayaları: rıhtımın iki yanı düz bitmesin
   for (const [x, z, y, h] of [[-30, 27, 6, 1.7], [-44, 27, 8, 2.4], [-60, 28, 10, 2.4], [38, 27, 6, 1.7], [52, 27, 8, 2.4], [67, 29, 10, 2.4]]) tepe.add(ada(x, z, y, h, 0.8));
-  tepe.add(tasDolgu(-23.2, -72), tasDolgu(31.2, 76));
+  const taslar = [tasDolgu(-23.2, -72), tasDolgu(31.2, 76)], tasUzak = new THREE.IcosahedronGeometry(1.02, 0).scale(1.1, 0.78, 1); tasUzak.computeVertexNormals(); let tasSade = false;
+  for (const m of taslar) m.userData.tas = m.geometry; tepe.add(...taslar);
 
   const hazir = new GLTFLoader().loadAsync('./model/iskele.glb').then(({ scene }) => {
     const tahta = kum(512, (c, b) => { c.fillStyle = '#d9c4a4'; c.fillRect(0, 0, b, b); for (let i = 0; i < 420; i++) { const y = r(0, b); c.strokeStyle = `rgba(${Math.random() < 0.6 ? '74,56,38' : '250,240,220'},${r(0.05, 0.2)})`; c.lineWidth = r(0.6, 2); c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(b * 0.3, y + r(-5, 5), b * 0.7, y + r(-5, 5), b, y); c.stroke(); } });
@@ -250,6 +251,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   function kaydir(t) {
     const [x, z] = yerele(t, poz.x, poz.z); kok.position.set(x, 0, z); kok.rotation.y = poz.h - t.h;
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;
+    const s = uzaklik > (tasSade ? 82 : 90); if (s !== tasSade) { tasSade = s; for (const m of taslar) m.geometry = s ? tasUzak : m.userData.tas; } // uzakta taş 80 yerine 20 üçgen
   }
   return {
     hazir: Promise.all([hazir, pati.hazir]), tepe,
