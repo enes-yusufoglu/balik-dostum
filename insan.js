@@ -69,6 +69,33 @@ export function parcala(tip, varMi) {
 }
 const adimAt = () => new Promise((r) => setTimeout(r)); // kişiler arka arkaya aynı karede kurulmaz
 
+// Beden hattı: bel içeri girer, bol paça bacağa yaklaşır, omuz daralır; kolun gövdeye ne kadar yakın sarkacağı bu ölçüden çıkar.
+const yumusa = (a, b, x) => { const u = sinirla((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+function bedenHatti({ p, ag }, tip) {
+  const ge = ag.geometry, P = ge.attributes.position, S = ge.attributes.skinIndex.array, W = ge.attributes.skinWeight.array, a = P.array, ad = ag.skeleton.bones.map((b) => b.name);
+  const govde = ad.map((n) => n === 'govde' || n === 'kalca'), alt = ad.map((n) => /^(uyluk|diz|ayak)/.test(n)), kal = ad.map((n) => /^uyluk/.test(n));
+  const yer = (n) => new THREE.Vector3().setFromMatrixPosition(ag.skeleton.boneInverses[ad.indexOf(n)].clone().invert());
+  const D = yer('dizD'), A = yer('ayakD'), sis = Math.min(1, tip.sisman ?? 0), bel = (tip.kadin ? 0.035 : 0.085) * (1 - sis), Y1 = yer('dirsekD').y, Y2 = yer('omuzD').y - 0.63;
+  let g1 = 0, g2 = 0;
+  for (let i = 0, q = 0, k = 0; i < P.count; i++, q += 4, k += 3) {
+    const y = a[k + 1]; if (y > 1.42) continue;
+    let g = 0, l = 0, u = 0; for (let j = 0; j < 4; j++) { const w = W[q + j], s = S[q + j]; if (govde[s]) g += w; else if (alt[s]) { l += w; if (kal[s]) u += w; } }
+    if (g > 0.01 && y > 0.93) { const c = 1 - bel * g * yumusa(0.93, 1.1, y) * (1 - yumusa(1.12, 1.4, y)); a[k] *= c; a[k + 2] *= 1 - (1 - c) * 0.45; }
+    if (l > 0.5 && y < 0.62 && y > 0.1) { // yalnız kumaşın bolluğu alınır, çıplak bacak olduğu gibi kalır
+      const t = (D.y - y) / (D.y - A.y), y2 = a[k] < 0 ? -1 : 1, mx = y2 * Math.abs(D.x + (A.x - D.x) * t), mz = D.z + (A.z - D.z) * t, dx = a[k] - mx, dz = a[k + 2] - mz, r = Math.hypot(dx, dz);
+      if (r > 0.062) { const f = 1 - (0.38 * (r - 0.062) / r) * yumusa(0.1, 0.22, y) * (1 - yumusa(0.45, 0.62, y)); a[k] = mx + dx * f; a[k + 2] = mz + dz * f; }
+    }
+    if (g + l > 0.8) { if (Math.abs(y - Y1) < 0.05) g1 = Math.max(g1, Math.abs(a[k])); if (Math.abs(y - Y2) < 0.09) g2 = Math.max(g2, Math.abs(a[k])); }
+  }
+  P.needsUpdate = true;
+  for (const k of ['omuzS', 'omuzD']) p[k].position.x *= tip.kadin ? 0.96 : 0.94;
+  const kol = 0.046 + 0.012 * sis + 0.008 * (tip.kasli ?? 0.35), o = Math.abs(p.omuzD.position.x), d = p.dirsekD.position, e = p.elD.position;
+  const x1 = Math.max(g1 + kol, o + 0.045), x2 = Math.max(g2 + 0.042, o + 0.03);
+  const om = Math.asin(sinirla((x1 - o) / Math.hypot(d.x, d.y), -0.5, 0.9)) - Math.atan2(Math.abs(d.x), -d.y);
+  const di = om - (Math.asin(sinirla((x2 - x1) / Math.hypot(e.x, e.y), -0.5, 0.5)) - Math.atan2(Math.abs(e.x), -e.y));
+  return [om, di];
+}
+
 let sira = Promise.resolve();
 export async function insanYap(tip, golge = true) {
   const gltf = await yukle();
@@ -84,7 +111,7 @@ export async function insanYap(tip, golge = true) {
   ag.castShadow = ag.receiveShadow = golge;
   if (tip.kupe || tip.kolye || tip.saat || tip.bilek || tip.gozluk || tip.giyim?.includes('gozluk')) tak(kisi, tip, capa, golge);
   g.scale.setScalar(tip.boy);
-  const acik = 0.15 + (tip.kadin ? 0.22 : 0.12) * (tip.sisman ?? 0) + 0.05 * (tip.kasli ?? 0.35) + (tip.giyim?.some((x) => x === 'canyelegi' || x === 'yagmurluk') ? 0.05 : 0); // kolun gövdeden açıklığı
+  const [acik, icine] = bedenHatti(kisi, tip); // kolun gövdeden açıklığı, dirseğin içe dönüşü
   let elde = '';
   const TUT = { olta: ['kol', 'kamis'], cek: ['kol', 'kamis'], kepce: ['kamis', 'kamis'], goster: ['yumruk', 'kamis'], dumen: ['kamis', 'kamis'], otur: ['gevsek', 'bardak'], tasi: ['kamis', 'kamis'], tezgah: ['gevsek', 'gevsek'] }, SERBEST = ['gevsek', 'gevsek'];
   const elAl = (y) => { // parmaklar tutulan şeye göre kapanır
@@ -119,7 +146,7 @@ export async function insanYap(tip, golge = true) {
     for (const [k, y] of [['S', 1], ['D', -1]]) {
       const u = p['uyluk' + k].position.x + p['diz' + k].position.x + p['ayak' + k].position.x, c = adimEgrisi(cv + (y > 0 ? 0 : 0.5)), o = 1 - oturma, ac = cok * 0.045;
       const dz = (cok * (y > 0 ? -0.16 : 0.13) + (y > 0 ? -0.025 : 0.02)) * (1 - yuru), dur = Math.max(0, y * agirY - 0.55) * (1 - yuru) * o;
-      const x = u * (1 - 0.16 * yuru) - y * ac * (1 - yuru) - y * dur * 0.02 + yuru * yari * c[0] * yx, z = o * (dz - dur * 0.05 + yuru * yari * c[0] * yz) - oturma * (0.4 + (y > 0 ? 0.03 : -0.02));
+      const x = u * (0.8 + 0.2 * oturma - 0.24 * yuru) - y * ac * (1 - yuru) - y * dur * 0.02 + yuru * yari * c[0] * yx, z = o * (dz - dur * 0.05 + yuru * yari * c[0] * yz) - oturma * (0.4 + (y > 0 ? 0.03 : -0.02));
       bacakKoy(p, k, x - y * 0.03 * oturma, BY + yuru * c[1], z + 0.01, yuru * c[2] * (yz < 0 ? 1 : -0.4), y * (0.17 - 0.09 * yuru), oturma * 0.8);
     }
 
@@ -154,7 +181,7 @@ export async function insanYap(tip, golge = true) {
       if (var_) kolUzat(p, k, kp, kr, kf, ac);
       else { // serbest kol: karşı bacakla sallanır, dirsek hafif kırık, avuç uyluğa bakar
         const yk = yuru * (0.55 + 0.45 * Math.min(1, ek?.yur?.hiz ?? 1));
-        p['omuz' + k].rotation.set(0.03 - yk * s * -0.42 * yz * -1 + n * 0.008, -y * 0.12, -y * (acik + 0.02 * agir * y)); p['dirsek' + k].rotation.set(0.2 + yk * (0.2 + 0.22 * Math.max(0, -s)), -y * 0.35, y * acik * 0.55); p['el' + k].rotation.set(0.06, -y * 0.12, y * 0.06);
+        p['omuz' + k].rotation.set(0.03 - yk * s * -0.42 * yz * -1 + n * 0.008, -y * 0.12, -y * (acik + 0.015 * agir * y)); p['dirsek' + k].rotation.set(0.2 + yk * (0.2 + 0.22 * Math.max(0, -s)), -y * 0.35, y * icine); p['el' + k].rotation.set(0.06, -y * 0.12, -y * 0.1);
       }
     }
     if (av?.husran > 0.01) { p.omuzS.rotateX(-av.husran * 0.22); p.omuzD.rotateX(-av.husran * 0.22); }
