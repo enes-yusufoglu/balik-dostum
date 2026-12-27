@@ -5,6 +5,7 @@ import { birlestir } from './birlestir.js';
 import { Water } from 'three/addons/objects/Water.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { murettebat } from './insan.js';
+import { geceDolgu } from './kisi.js';
 import { yemKutusuKur } from './yemkutusu.js';
 import { donatKur } from './donat.js';
 import { filoKur } from './filo.js';
@@ -814,7 +815,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     sahne.environmentIntensity = V.cevre;
     suU.sunColor.value.setHex(V.gunesSu); suU.waterColor.value.setHex(V.su); suU.kopukIsi.value = V.kopuk;
     suU.duzA.value.setHex(V.duzA, THREE.LinearSRGBColorSpace); suU.duzB.value.setHex(V.duzB, THREE.LinearSRGBColorSpace);
-    donat?.vakit(vakit); filo.gece(g || vakit === 'batim'); yildiz.visible = g; disk.visible = !!V.disk; fener.visible = g; fener.intensity = 9; seyir.visible = g || vakit === 'batim'; tekne.userData.bayrakRenk?.setScalar(g ? 0.22 : 1); // bayrak çatının üstünde: güverte lambası ona vurmaz
+    geceDolgu.value = g ? 0.32 : vakit === 'batim' ? 0.05 : 0; donat?.vakit(vakit); filo.gece(g || vakit === 'batim'); yildiz.visible = g; disk.visible = !!V.disk; fener.visible = g; fener.intensity = 9; seyir.visible = g || vakit === 'batim'; tekne.userData.bayrakRenk?.setScalar(g ? 0.22 : 1); // bayrak çatının üstünde: güverte lambası ona vurmaz
     if (V.disk) { disk.material.color.setHex(V.disk); disk.position.copy(gunes).multiplyScalar(3200); disk.scale.setScalar(g ? 62 : 88); disk.lookAt(0, 0, 0); disk.rotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), gunes.clone().negate())); }
     sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
     if (cevre) cevre.userData.lamba && (cevre.userData.lamba.visible = g);

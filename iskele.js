@@ -43,7 +43,7 @@ export const TEZGAH = [4, 21.1], BUZ_YERI = [-5, 21.9], BAS_YER = [3.3, 18.2];
 export const tezgahta = (x, z) => Math.abs(x - 4) < 4.2 && z > 19.4 && z < 21.9;
 export const buzda = (x, z) => Math.abs(x + 5) < 1.7 && z > 20.6 && z < 22.6;
 export const patide = (x, z) => HAYVAN.some(([a, b]) => Math.hypot(x - a, z - b) < 1.45);
-export const dukkanda = (x, z) => (z > 20.3 && z < 23.4 ? (Math.abs(x - 13) < 2.4 ? 'yemci' : Math.abs(x - 20.5) < 3.4 ? 'magaza' : '') : '');
+export const dukkanda = (x, z) => (z > 20.3 && z < 23.4 ? (Math.abs(x - 13) < 2.4 ? 'yemci' : Math.abs(x - 20.5) < 3.4 ? 'magaza' : Math.abs(x - 27.1) < 2.3 ? 'giyim' : '') : '');
 // tekneye dönüş yolu: rıhtım → iskele → geçit → güverte
 export function donusYolu(x, z) { const y = []; if (z > 15.6) { if (Math.abs(x - 3.9) > 1.4) y.push([x, x > 0 ? 19.4 : 20.1], [3.9 + Math.sign(x - 3.9) * 0.6, 19.4]); y.push([3.85, 15.4]); } if (z > 2.9 || z < 2.1 || x > 3.2) y.push([3.85, 2.5]); y.push([0.55, 2.5]); return y; }
 
@@ -141,6 +141,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   koy(tabela('BUZ', 1.5, 0.42, '#1f6fa8', '#ffffff'), -5, DY + 2.1, 22.77);
   koy(tabela('YEMCİ', 3.6, 0.7, '#2d5b3a', '#fff3cf', 'canlı yem · sahte balık'), 13, DY + 3.5, 23.12);
   koy(tabela('DENİZ MAĞAZASI', 5.4, 0.8, '#1d3f66', '#fff3cf'), 20.5, DY + 3.55, 23.12);
+  koy(tabela('GİYİM', 2.6, 0.5, '#8a2f3a', '#fff3cf', 'şapka · tulum · çizme'), 27.1, DY + 2.74, 21.92);
   const vitrin = koy(resim(vitrinCiz(), 5.9, 2.09), 20.5, 1.895, 23.34); // ışıklı dükkân: güneşten etkilenmez, gece sıcak ışık
   const yemVitrin = koy(resim(yemciCiz(), 3.3, 2.05), 13, 1.88, 23.34); yemVitrin.material = new THREE.MeshBasicMaterial({ map: yemVitrin.material.map });
   vitrin.material = new THREE.MeshBasicMaterial({ map: vitrin.material.map });

@@ -72,6 +72,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
     }
     if (mad === 'goz') { m.onBeforeCompile = (s) => { s.uniforms.irisR = { value: new THREE.Color(goz) }; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 irisR;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n float ir = length(vMapUv * 2. - 1.); if (ir < .5) diffuseColor.rgb = mix(diffuseColor.rgb, irisR * (.35 + dot(diffuseColor.rgb, vec3(3.2))), (1. - smoothstep(.43, .5, ir)) * smoothstep(.17, .22, ir));'); }; m.customProgramCacheKey = () => 'insan-goz'; }
     if (mad === 'kumas' && desen) desenle(m, desen, desenRenk);
+    if (!m.userData.dolgulu) dolgula(m);
     geo.addGroup(bas, ix.length - bas, malz.length); malz.push(m);
   }
   for (const [ad, d, k] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3], ['skinIndex', si, 4], ['skinWeight', sw, 4]]) geo.setAttribute(ad, new THREE.BufferAttribute(d, k)); if (desen) geo.setAttribute('ds', new THREE.BufferAttribute(ds, 1, true)); geo.setIndex(ix);
@@ -82,6 +83,16 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
   const g = new THREE.Group(), ag = new THREE.SkinnedMesh(geo, malz), capa = {}; g.add(K[0], ag); g.updateMatrixWorld(true); ag.bind(new THREE.Skeleton(K, T), new THREE.Matrix4()); ag.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.5);
   for (const [ad, c] of Object.entries(e.capa)) { const d = new THREE.Object3D(); d.position.fromArray(c.p); for (const [b, k] of W) if (c.d[b]) { d.position.x += c.d[b][0] * k; d.position.y += c.d[b][1] * k; d.position.z += c.d[b][2] * k; } d.userData = c; p[c.kemik].add(d); capa[ad] = d; }
   const kisi = { g, p, ag, capa }; for (const y of ['S', 'D']) tut(kisi, gltf, y, tutus[y] || 'gevsek'); return kisi;
+}
+// gece kimsenin yüzü kapkara kalmasın: bakana dönük yerler lamba renginde hafifçe aydınlanır (ek ışık yok, bedava)
+export const geceDolgu = { value: 0 };
+function dolgula(m) {
+  const eski = m.onBeforeCompile, k = Object.hasOwn(m, 'customProgramCacheKey') ? m.customProgramCacheKey() : 'insan-duz';
+  m.onBeforeCompile = (s, r) => {
+    eski?.call(m, s, r); s.uniforms.geceD = geceDolgu;
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float geceD;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .84, .62) * geceD * (.3 + .7 * pow(max(0., dot(normal, normalize(vViewPosition))), 1.5));');
+  };
+  m.customProgramCacheKey = () => k + '-gece'; m.userData.dolgulu = true;
 }
 // kumaş deseni durağan bedene göre boyanır, hareketle kaymaz. 1 çizgi 2 kare 3 boydan çizgi 4 puan 5 kamuflaj
 function desenle(m, tur, renk) {

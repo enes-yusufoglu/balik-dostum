@@ -56,6 +56,12 @@ export const BOLUMLER = [
   ['Aksesuar', ['bas', 'basRenk', 'gozluk', 'camRenk', 'boyun', 'kupe', 'kolye', 'saat', 'bilek', 'eldiven', 'eldivenRenk']],
   ['Ses', ['ses', 'sesTon', 'sesHiz']],
 ];
+// giyim tezgâhında satılanlar (TL); burada olmayan seçenek herkeste vardır. alan: { değer: fiyat }
+export const GIYIM = {
+  ust: { 4: 420, 5: 260, 6: 380, 7: 560 }, dis: { 1: 480, 2: 1400, 3: 850 }, alt: { 2: 450, 3: 290, 4: 240 }, ayak: { 1: 520, 3: 180, 5: 1100 },
+  bas: { 2: 160, 3: 120, 4: 190, 5: 70 }, gozluk: { 1: 240, 3: 680, 4: 950 },
+  saat: { 1: 1600, 2: 3200, 3: 5800 }, kolye: { 1: 900, 2: 110, 3: 90 }, kupe: { 1: 250, 2: 420, 3: 520 }, bilek: { 1: 40, 2: 80, 3: 210 }, eldiven: { 1: 220 },
+};
 export const KISISEL = [...BOLUMLER[0][1], ...BOLUMLER[1][1], ...BOLUMLER[4][1], 'yapi', 'boy']; // kombin değişince aynı kalanlar
 const BOYLAR = { 0: [168, 176, 184], 1: [158, 165, 172] }, YAPI_VKE = [19.5, 23.5, 26.5, 31];
 export const boyu = (g) => ALANLAR.find((a) => a.k === 'cm').liste[g.cm] || BOYLAR[g.cins][g.boy];

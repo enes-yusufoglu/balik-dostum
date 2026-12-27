@@ -4,6 +4,7 @@ import { canliFiyat, fiyatGetir, fiyatDinle } from './halfiyat.js';
 import { seviye, odul, YEM_PAKET, YEM_BASLA, YEM_EN_COK, kilit } from './ilerleme.js';
 import { boyAdi } from './bilgi.js';
 import { oyunGunu } from './saat.js';
+import { GIYIM } from './gorunum.js';
 import { kayit, BASLANGIC_AN } from './kayit.js';
 
 export const BASLANGIC = 250;
@@ -105,7 +106,8 @@ export const MAGAZA = {
   kostek: { orta: 90, kalin: 160, kalin60: 280, kalin80: 420 },
   takim: { uclu: 90, capari: 90, surgulu: 120, samandira: 130, yayli: 140, spin: 260, atcek: 320 },
 };
-const PARCALAR = { kamis: KAMISLAR, makine: MAKINELER, misina: MISINALAR, kostek: KOSTEKLER, takim: TAKIMLAR }, parcaVar = (x) => { const [k, id] = String(x).split('.'); return MAGAZA[k]?.[id] > 0; };
+MAGAZA.giysi = Object.fromEntries(Object.entries(GIYIM).flatMap(([k, o]) => Object.entries(o).map(([v, f]) => [k + v, f])));
+const PARCALAR = { giysi: MAGAZA.giysi, kamis: KAMISLAR, makine: MAKINELER, misina: MISINALAR, kostek: KOSTEKLER, takim: TAKIMLAR }, parcaVar = (x) => { const [k, id] = String(x).split('.'); return MAGAZA[k]?.[id] > 0; };
 
 const bos = () => ({ n: TABAN, z: 0, tl: BASLANGIC, x: 0, yem: { ...YEM_BASLA }, livar: 0, kutu: 0, buz: 0, satis: 0, takim: [], liste: [] });
 const yemAc = (m) => { const y = {}; for (const p of String(m ?? '').split(',')) { const [k, n] = p.split(':'); if (YEM_PAKET[k] && +n > 0) y[k] = Math.min(YEM_EN_COK, Math.round(+n)); } return y; };
@@ -209,6 +211,8 @@ export const para = {
   // takım: tablo 'kamis' | 'makine' | 'misina' | 'kostek' | 'takim'
   sahip: (tablo, id) => !(MAGAZA[tablo]?.[id] > 0) || P.takim.includes(tablo + '.' + id),
   takimFiyat: (tablo, id) => MAGAZA[tablo]?.[id] ?? 0,
+  // para istemeden eline geçenler: ['giysi.ust4', …]
+  hediye(l) { if (takimBirlestir(l.filter(parcaVar))) { sakla(); haber(); } },
   takimAl(tablo, id) {
     const f = MAGAZA[tablo]?.[id]; if (!f || !PARCALAR[tablo][id]) return 'Yok';
     if (para.sahip(tablo, id)) return 'Sende var';

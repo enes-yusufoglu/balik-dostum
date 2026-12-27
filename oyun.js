@@ -29,6 +29,7 @@ import { yunusKur } from './yunus.js';
 import { kesfet } from './kesif.js';
 import { seferKur, KARA_YER } from './sefer.js';
 import { halKur } from './hal.js';
+import { giyimBaslat } from './giyim.js';
 import { para, ciftlikMi, tamAd, CESITLER, kiloFiyati, tl, ENAZ_CM, yemAvuc } from './para.js';
 import { YEM_PAKET, unvan, odul } from './ilerleme.js';
 import { gorevKur } from './gorev.js';
@@ -1482,7 +1483,7 @@ function guncelle(dt, g) {
       if (dumen) { o.donSon = null; if (g.onay && sefer.yanasir) sefer.yanas(); break; }
       if (sefer.bagli && karada(konum.x, konum.z)) { // rıhtım: tezgâh, buz, dükkânlar
         o.dolum = 0; o.tepe = 0; const y = hal.yakin();
-        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat' || y === 'al') hal.ac(y); else if (y === 'magaza' || y === 'yemci') { hal.ac('al'); kaptanDe2(y, 1, { ara: 25, olas: 0.6 }); } else if (y === 'kahve') hal.ac('kahve'); else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); if (Math.random() < 0.5) S.havla(1); else S.miyavla(1); kaptanDe2('kopek', 1, { ara: 60, gec: 1 }); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } }
+        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat' || y === 'al') hal.ac(y); else if (y === 'giyim') hal.ac('al'); else if (y === 'magaza' || y === 'yemci') { hal.ac('al'); kaptanDe2(y, 1, { ara: 25, olas: 0.6 }); } else if (y === 'kahve') hal.ac('kahve'); else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); if (Math.random() < 0.5) S.havla(1); else S.miyavla(1); kaptanDe2('kopek', 1, { ara: 60, gec: 1 }); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } }
         break;
       }
       govdeDon(o.denizYaw, dt); // balıktan sonra yüzümüz yine denize döner
@@ -1845,7 +1846,7 @@ function hud(dt) {
   const atTus = document.querySelector('#dokun .at');
   if (atTus) {
     let yazi = o.hal === 'kaldir' && o.yol === 'el' ? 'TEKNEYE AL' : o.hal === 'cekim' && o.kepce && o.dinc <= 0.4 ? 'KEPÇE' : o.hal === 'guverte' ? 'TUT' : seciciAcik || (o.hal === 'hazir' && !yemHazir()) ? 'YEM TAK' : dikeyAt() ? 'BIRAK' : 'AT';
-    const iskelede = o.hal === 'hazir' && !dumen && sefer.bagli, hy = hal.yakin(); if (iskelede && !seciciAcik) yazi = hy === 'sat' ? 'SAT' : hy === 'al' ? 'BUZ' : hy === 'magaza' ? 'MAĞAZA' : hy === 'kedi' ? 'BESLE' : hy === 'kahve' ? 'KAHVE' : karada(konum.x, konum.z) ? '' : 'AÇIL'; else if (dumen && sefer.yanasir) yazi = 'YANAŞ';
+    const iskelede = o.hal === 'hazir' && !dumen && sefer.bagli, hy = hal.yakin(); if (iskelede && !seciciAcik) yazi = hy === 'sat' ? 'SAT' : hy === 'al' ? 'BUZ' : hy === 'magaza' ? 'MAĞAZA' : hy === 'giyim' ? 'GİYİM' : hy === 'kedi' ? 'BESLE' : hy === 'kahve' ? 'KAHVE' : karada(konum.x, konum.z) ? '' : 'AÇIL'; else if (dumen && sefer.yanasir) yazi = 'YANAŞ';
     if (atTus.lastChild.textContent !== yazi) atTus.lastChild.textContent = yazi;
     atTus.classList.toggle('parla', yazi === 'KEPÇE' || yazi === 'TEKNEYE AL');
     atTus.classList.toggle('yok', o.hal === 'cekim' ? yazi !== 'KEPÇE' : o.hal === 'kaldir' ? yazi !== 'TEKNEYE AL' : !yazi || !['hazir', 'guverte'].includes(o.hal) || (dumen && yazi !== 'YANAŞ'));
@@ -1907,7 +1908,7 @@ function hud(dt) {
   if (o.hal === 'hazir' && !seciciAcik && !yemleme.nisan) { // iskele ve yol
     const x = dokunda() ? '' : kl ? 'Enter: ' : '✕: ', kr = sefer.bagli && karada(konum.x, konum.z), y = hal.yakin();
     if (dumen) { if (sefer.yanasir) { baslik = 'İskeleye geldik'; alt = x + 'yanaş'; } else if (sefer.bagli) alt = sefer.kalkiyor ? 'Kalkıyoruz' : 'Gaz ver: kalk'; }
-    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'al' ? 'Buz al' : y === 'magaza' ? 'Deniz mağazası' : y === 'kedi' ? 'Kedi ve köpek' : y === 'yemci' ? 'Yemci' : y === 'kahve' ? 'Çınaraltı kahvesi' : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'al' || y === 'magaza' || y === 'yemci' ? x + 'aç' : y === 'kahve' ? x + (gorev.hazir ? 'ödülünü al' : 'işlere bak') : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
+    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'al' ? 'Buz al' : y === 'magaza' ? 'Deniz mağazası' : y === 'giyim' ? 'Giyim tezgâhı' : y === 'kedi' ? 'Kedi ve köpek' : y === 'yemci' ? 'Yemci' : y === 'kahve' ? 'Çınaraltı kahvesi' : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'al' || y === 'magaza' || y === 'giyim' || y === 'yemci' ? x + 'aç' : y === 'kahve' ? x + (gorev.hazir ? 'ödülünü al' : 'işlere bak') : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
     else if (!sefer.kalkiyor && yayinYakin()) { baslik = yayinYakin() === 'r' ? 'Teyp' : 'Televizyon'; alt = x ? (kl ? '0: kanal seç' : '✕: kanal seç') : 'Dokun, kanal seç'; }
     else if (sefer.bagli) { baslik = sefer.kalkiyor ? 'Kalkıyoruz' : 'Tekne bağlı'; alt = sefer.kalkiyor ? '' : x + 'denize açıl'; }
     else if (sefer.donuyor) { baslik = 'İskeleye dönüyoruz'; alt = Math.round(sefer.uzak) + ' m'; }
@@ -2249,7 +2250,7 @@ function kaptanlaKonus() { if (diyalog.acik) return diyalog.dinle(); if (menuAci
 function kaptanYakin() { if (diyalog?.acik || dumen || o.hal !== 'hazir') return false; const k = dunya.insanlar.kaptan.yer, dx = k.x - konum.x, dz = k.z - konum.z, u = Math.hypot(dx, dz); if (u > 2.1 || u < 0.2) return false; const a = Math.atan2(-dx, -dz) - bakis.yaw; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4; }
 sonarTikla(haritaAc);
 $('orta').addEventListener('click', () => { if (!dokunda()) return; if (yayinYakin()) yayinAc(yayinYakin()); else if (kaptanYakin()) kaptanlaKonus(); });
-para.baslat(); setInterval(takimDenetle, 1500);
+para.baslat(); giyimBaslat(); setInterval(takimDenetle, 1500);
 [konum.x, konum.z] = KARA_YER(0); bakis.yaw = 0; demirli = true; sefer.yerles();
 saat = saatKur({ oda: () => oda, bildir, degisti: (v) => dunya.vakitSec(v), kol: () => kol.bagli });
 dunya.otusBagla((p, telas) => {
