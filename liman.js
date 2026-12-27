@@ -16,8 +16,8 @@ const KISI = [
   { t: { ...TIPLER.tayfa, tisort: 0xf4f1e8, sort: 0x23303c, onluk: 0x8a2f2a, bas: ['sac'], biyik: true, sakal: false, sisman: 0.3, yuz: 1 }, x: -13.9, z: 25.5, y: 0.35, d: 'ayakta', r: '#f4f1e8' }, // kahveci
   { t: { ...TIPLER.tayfa, tisort: 0xe9e2cc, sort: 0x4b4438, onluk: 0x2f7d6b, bas: ['sac'], biyik: true, sakal: false, sisman: 0.55, yuz: 4 }, x: MARKET.x + 0.45, z: MARKET.on + 1.35, y: 0.1, d: 'ayakta', r: '#e9e2cc', bakkal: 1 }, // bakkal
   { t: { ...TIPLER.tayfa, tisort: 0x2e6a52, sort: 0x343b45, bas: ['sapka', 'sac'], sapka: 0x2b3c33, sakal: true, yuz: 3 }, x: 10.9, z: 22.75, y: 0.1, d: 'ayakta', r: '#2e6a52' }, // yemci
-  { t: { ...TIPLER.abla, tisort: 0x2c5b8f, sort: 0x39424e, yuz: 1 }, x: 17.4, z: 22.75, y: 0.15, d: 'ayakta', r: '#2c5b8f' }, // mağaza
-  { t: { ...TIPLER.abla, tisort: 0xa8453a, sort: 0x39424e, yuz: 3 }, x: 27.5, z: 23.3, y: 0.1, d: 'ayakta', r: '#a8453a' }, // giyimci
+  { t: { ...TIPLER.abla, tisort: 0x2c5b8f, sort: 0x39424e, basortuRenk: 0xd9dfe6, yuz: 1 }, x: 17.4, z: 22.75, y: 0.15, d: 'ayakta', r: '#2c5b8f' }, // mağaza
+  { t: { ...TIPLER.abla, giyim: ['tunik', 'etek', 'basortu'], tisort: 0xa8453a, sort: 0x39424e, basortuRenk: 0xeadfcb, yuz: 3 }, x: 27.5, z: 23.3, y: 0.1, d: 'ayakta', r: '#a8453a' }, // giyimci
   { t: { ...TIPLER.dede, tisort: 0x6b7f5a, sort: 0x4b4438, yuz: 5 }, x: -15.95, z: 24.1, y: -Math.PI / 2, d: 'otur', r: '#6b7f5a' },
   { t: { ...TIPLER.dede, tisort: 0x54687c, sort: 0x3d3a35, bas: ['sapka', 'sac'], sapka: 0x3a4148, yuz: 2, sisman: 0.5 }, x: -14.05, z: 24.1, y: Math.PI / 2, d: 'otur', r: '#54687c' },
   { t: { ...TIPLER.dede, tisort: 0xa8533a, sort: 0x43505a, bas: ['sapka', 'sac'], sapka: 0x23303c, yuz: 0 }, x: -8.05, z: 19.35, y: 2.2, d: 'otur', r: '#a8533a' }, // ağ ören

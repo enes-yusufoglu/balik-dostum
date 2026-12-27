@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { insanYap } from './insan.js';
 import { GRUPLAR, sozCal } from './sozler.js';
 import { giysiVar, eksikler, giysiAdi } from './giyim.js';
-import { GIYIM, ALANLAR, BOLUMLER, KISISEL, TAKIMLAR, coz, kodla, gorunum, gorunumTipi, gecerliKod, kilosu, boyu, eskiyeUydur } from './gorunum.js';
+import { uygun, GIYIM, ALANLAR, BOLUMLER, KISISEL, TAKIMLAR, coz, kodla, gorunum, gorunumTipi, gecerliKod, kilosu, boyu, eskiyeUydur } from './gorunum.js';
 
 const simdiki = () => gorunum.kod || TAKIMLAR[0][1];
 const DOLAP = 'balik-kombin' + (location.port === '8084' ? '-deneme' : ''); // kendi kombinlerin bu cihazda durur
@@ -33,7 +33,7 @@ export function karakterSatirlari(sonra) {
       not: sesMi ? '' : a.k === 'kilo' ? 'Vücudun boyuna göre zayıflar ya da kilo alır.' : 'Boyu değiştirince kilon aynı kalır, duruşun incelir ya da kalınlaşır.' };
   };
   const sat = (a) => a.kay ? kay(a) : ({
-    ad: a.ad, tur: 'sec', renk: a.renk ? a.liste.map((x) => x[1]) : null, liste: a.liste.map((x, i) => [i, a.renk ? x[0] : giysiVar(a.k, i) ? x : x + ' · ' + GIYIM[a.k][i] + ' TL']), al: () => coz(simdiki())[a.k],
+    ad: a.ad, tur: 'sec', renk: a.renk ? a.liste.map((x) => x[1]) : null, liste: a.liste.map((x, i) => [i, a.renk ? x[0] : giysiVar(a.k, i) ? x : x + ' · ' + GIYIM[a.k][i] + ' TL']).filter(([i]) => a.renk || uygun(a.k, i, g.cins)), al: () => coz(simdiki())[a.k],
     ver: (v) => { const e = coz(simdiki()), n = { ...e, [a.k]: v }; if (a.k === 'cins') { n.kilo = 0; n.cm = 0; } if (a.k === 'cins') n.ses = 0; denet(kodla(a.k === 'cins' ? eskiyeUydur(n) : n)); if (a.k === 'ses') dinlet(); }, not: kilitli('') || (a.renk ? a.liste[g[a.k]][0] : a.k === 'cins' ? 'Boy ve kilo ortalamaya döner, istediğin gibi ayarla.' : ''),
   });
   const ust = { ad: 'Bölüm', tur: 'sec', liste: ['Kombin', ...BOLUMLER.map((b) => b[0])].map((ad, i) => [i, ad]), al: () => bolum, ver: (v) => { bolum = v; }, not: 'Yaptığın her değişikliği yanda görürsün; teknedeki herkes seni böyle görür.' };
@@ -45,7 +45,7 @@ export function karakterSatirlari(sonra) {
     { ad: 'Hazır kombin', tur: 'sec', liste: TAKIMLAR.map(([ad, t]) => [t, eksikler(t).length ? ad + ' 🔒' : ad]), al: () => TAKIMLAR.find(([, t]) => kiyafet(t) === bu)?.[1], ver: (t) => denet(giyin(t), 1), not: kilitli('Yalnız kıyafet ve aksesuar değişir. Kilitli kombinin sende olan parçalarını giyersin, kalanı rıhtımdaki giyim tezgâhında.') },
     ...dolap.map((d, i) => ({ ad: `Kombinim ${i + 1}`, tur: 'sec', liste: d ? [['giy', 'Giy'], ['yaz', 'Üstüne kaydet']] : [['yaz', 'Şu anki kıyafeti kaydet']], al: () => (d && kiyafet(d) === bu ? 'giy' : ''),
       ver: (v) => { if (v === 'giy') return denet(giyin(d), 1); const y = dolapOku(); y[i] = simdiki(); try { localStorage.setItem(DOLAP, JSON.stringify(y)); } catch { /* yer yok */ } }, not: d ? 'Bu cihazda saklı.' : 'Boş. Beğendiğin kıyafeti buraya koy, sonra tek dokunuşla giy.' })),
-    { ad: 'Şansına', tur: 'is', yazi: () => 'Rastgele giydir', yap: () => { const s = coz(simdiki()); yaz(giyin(kodla(Object.fromEntries(ALANLAR.map((a) => { const v = Math.random() < 0.45 && !/Renk$|^(ust|alt|ayak|dis)$/.test(a.k) ? 0 : Math.floor(Math.random() * a.liste.length); return [a.k, giysiVar(a.k, v) ? v : s[a.k]]; }))))); }, not: 'Yalnız kıyafet ve aksesuar karışır.' },
+    { ad: 'Şansına', tur: 'is', yazi: () => 'Rastgele giydir', yap: () => { const s = coz(simdiki()); yaz(giyin(kodla(Object.fromEntries(ALANLAR.map((a) => { const v = Math.random() < 0.45 && !/Renk$|^(ust|alt|ayak|dis)$/.test(a.k) ? 0 : Math.floor(Math.random() * a.liste.length); return [a.k, giysiVar(a.k, v) && uygun(a.k, v, s.cins) ? v : s[a.k]]; }))))); }, not: 'Yalnız kıyafet ve aksesuar karışır.' },
   ];
 }
 

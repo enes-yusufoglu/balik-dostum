@@ -3,8 +3,9 @@
 // import { kisiYap } ; const k = kisiYap(gltf, { parcalar: ['tisort', 'sort', 'spor', 'sac_kisa'], bicim: { sisman: .6 }, ten: 0xb98262, sac: 0x17120f, renk: { tisort: 0x1d2f4a } })
 // dönen: { g, p, ag, capa } ; p[ad] eklem düğümleridir, poz() olduğu gibi yazabilir.
 import * as THREE from 'three';
+import { kapaliKur } from './kapali.js';
 const ESLIK = { cizme: ['cizme_taban'], spor: ['spor_taban'], bot: ['bot_taban'], kuyruk: ['sac_geri'], topuz: ['sac_geri'], orgu_sac: ['sac_geri'] };
-const TAKIM = { polo: ['tisort', 'polo_ek'], gomlek: ['uzunkol', 'gomlek_ek'], kapusonlu: ['kazak', 'kapuson_ek'], kot: ['pantolon', 'kot_ek'], esofman: ['pantolon', 'esofman_ek'] }; // takım = ana kabuk + küçük ek; rengi takım adından alır
+const TAKIM = { polo: ['tisort', 'polo_ek'], gomlek: ['uzunkol', 'gomlek_ek'], kapusonlu: ['kazak', 'kapuson_ek'], kot: ['pantolon', 'kot_ek'], esofman: ['pantolon', 'esofman_ek'], tunik: ['uzunkol', 'tunik_ek'], pardosu: ['mont', 'pardosu_ek'] }; // takım = ana kabuk + küçük ek; rengi takım adından alır
 const SAPKA = /^(kep|bere|hasir|kova|bandana)$/;
 const TEN = ['ten_bas', 'ten_el', 'ten_kol', 'ten_gogus', 'ten_bacak', 'ten_ayak', 'goz'];
 const TUTUS = { acik: [.06, .08], yumruk: [1, .8], kamis: [.88, .75], kol: [.72, .9], gevsek: [.3, .3], bardak: [.62, .7] }; // [dört parmak, başparmak] kapanma
@@ -35,6 +36,7 @@ function hazirla(gltf) { // ağ verisini bir kez çözer
   }
   for (const [ad, q] of Object.entries(P)) if (/^(sakal|biyik|sac_(kisa|tepe|geri|uzun|yanlar|kut|dalgali))/.test(ad)) kenarla(ad, q);
   derindenKil(P); const kat = P.ten_bas?.n > 1800 ? 4 : 2; for (const ad of Object.keys(P)) if (/^sac_(kisa|tepe|geri|uzun|yanlar|kut|dalgali|daginik|kivircik)$/.test(ad)) telle(P[ad], kat, ad === 'sac_kivircik' ? .02 : .0085);
+  try { kapaliKur(P, e); } catch (h) { console.warn('kapalı giyim kurulamadı', h); }
   const el = P.ten_el, km = P.tisort; // eldiven: elin 1,3 mm dışında kumaş kabuk
   if (el && km) { const pos = el.pos.slice(), uv = el.uv.slice(); for (let i = 0; i < pos.length; i++) pos[i] += el.nor[i] * .0013; for (let i = 0; i < el.n; i++) { uv[i * 2] = e.duz[0]; uv[i * 2 + 1] = e.duz[1]; } P.eldiven = { ...el, pos, uv, giz: {}, renk: new Float32Array(el.n * 3).fill(.9), malz: km.malz, mad: 'kumas' }; }
   return (gltf.insanVeri = { e, P });
@@ -127,13 +129,13 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
   if ((w.genc || 0) > 0) w.yasli = (w.yasli || 0) - .25 * w.genc;
   if (w.zayif && w.sisman) { const d = w.sisman - w.zayif; w.sisman = Math.max(d, 0); w.zayif = Math.max(-d, 0); }
   if (w.kadin) { w.kadin_yasli = w.kadin * (w.yasli || 0); w.kadin_sisman = w.kadin * (w.sisman || 0); }
-  const W = Object.entries(w).filter(([b, v]) => v && e.dJ[b]), ait = {}, sec = [...new Set([...TEN, ...parcalar.flatMap((p) => [...(TAKIM[p] || [p]), ...(ESLIK[p] || [])])])].filter((p) => P[p] && !(p === 'ten_el' && parcalar.includes('eldiven')) && !(p === 'kapuson_ek' && parcalar.some((x) => x === 'yagmurluk' || x === 'canyelegi')));
+  const W = Object.entries(w).filter(([b, v]) => v && e.dJ[b]), ait = {}, sec = [...new Set([...TEN, ...parcalar.flatMap((p) => [...(TAKIM[p] || [p]), ...(ESLIK[p] || [])])])].filter((p) => P[p] && !(p === 'ten_el' && parcalar.includes('eldiven')) && !(p === 'kapuson_ek' && parcalar.some((x) => x === 'yagmurluk' || x === 'canyelegi' || x === 'mont' || x === 'pardosu')));
   for (const t of parcalar) for (const p of TAKIM[t] || []) if (p !== 'esofman_ek') ait[p] = t;
   if (P.sac_dip && parcalar.some((x) => SAPKA.test(x)) && parcalar.some((x) => /^(sac_|kuyruk|topuz|orgu)/.test(x))) sec.push('sac_dip');
   if (parcalar.includes('sac_yanlar') || (parcalar.some((x) => SAPKA.test(x)) && parcalar.some((x) => /^(sac_|kuyruk|topuz|orgu)/.test(x)))) kazinmis = Math.max(kazinmis, .75); // saç dibi görünür
   if (parcalar.some((x) => /^sac_(kisa|tepe|geri|uzun|kut|dalgali|yanlar)/.test(x))) kazinmis = Math.max(kazinmis, .75); // seyrelen saç kenarının altı çıplak kalmaz
   if (parcalar.some((x) => /^sakal_[34]/.test(x))) kirli = Math.max(kirli, .85); else if (parcalar.includes('sakal_2')) kirli = Math.max(kirli, .5);
-  const ken = [];
+  const ken = [], serbest = []; // serbest: bacağa değil bele asılı kumaşın köşe aralıkları
   const grup = {}; let top = 0; for (const a of sec) { (grup[P[a].mad] ??= []).push(a); top += P[a].n; }
   const pos = new Float32Array(top * 3), nor = new Float32Array(top * 3), uv = new Float32Array(top * 2), col = new Float32Array(top * 3), si = new Uint8Array(top * 4), sw = new Float32Array(top * 4), ds = new Uint8Array(top), ix = [], geo = new THREE.BufferGeometry(), malz = [], C = new THREE.Color(); let o = 0;
   for (const [mad, liste] of Object.entries(grup)) {
@@ -148,7 +150,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
         if (a === 'ten_bas') for (let i = 0; i < p.n; i++) if (p.pos[i * 3 + 1] < 1.5) for (let j = 0; j < 3; j++) nn[i * 3 + j] = p.nor[i * 3 + j]; // boyun dikişi
       }
       if (desen && desenli.includes(a)) ds.fill(255, o, o + p.n);
-      if (mad === 'sac') ken.push([o, p.ken, p.n]);
+      if (mad === 'sac') ken.push([o, p.ken, p.n]); if (p.etekli) serbest.push([o, o + p.n]);
       pos.set(v, o * 3); nor.set(nn, o * 3); uv.set(p.uv, o * 2); si.set(p.sj, o * 4); sw.set(p.sw, o * 4); if (/^(ten_bas|sakal_)/.test(a)) ceneAgirlik(p, a, o, si, sw, e.kemikler.indexOf('bas'), N);
       C.set(mad === 'ten' ? ten : mad === 'sac' ? sac : mad === 'goz' ? 0xffffff : renk[a] ?? (/_taban$|gozluk|esofman_ek/.test(a) ? 0xffffff : 0x8a8f94)); for (let i = 0; i < p.n; i++) { col[(o + i) * 3] = p.renk[i * 3] * C.r; col[(o + i) * 3 + 1] = p.renk[i * 3 + 1] * C.g; col[(o + i) * 3 + 2] = p.renk[i * 3 + 2] * C.b; }
       if (a === 'ten_bas') for (let i = 0; i < p.n; i++) if (agizIci(p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2])) { col[(o + i) * 3] *= .3; col[(o + i) * 3 + 1] *= .16; col[(o + i) * 3 + 2] *= .15; }
@@ -175,7 +177,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
   { const b = new THREE.Bone(), a = e.kemikler.indexOf('bas'), j = new THREE.Vector3(0, CENE[0], CENE[1]), t0 = v(a), y = j.clone().sub(new THREE.Vector3(e.J[a * 3], e.J[a * 3 + 1], e.J[a * 3 + 2])).add(t0); b.name = 'cene'; b.position.copy(y).sub(t0).applyMatrix4(R(a)); K[a].add(b); K.push(b); p.cene = b; T.push(R(a).multiply(new THREE.Matrix4().makeTranslation(-y.x, -y.y, -y.z))); }
   const g = new THREE.Group(), ag = new THREE.SkinnedMesh(geo, malz), capa = {}; g.add(K[0], ag); g.updateMatrixWorld(true); ag.bind(new THREE.Skeleton(K, T), new THREE.Matrix4()); ag.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.5);
   for (const [ad, c] of Object.entries(e.capa)) { const d = new THREE.Object3D(); d.position.fromArray(c.p); for (const [b, k] of W) if (c.d[b]) { d.position.x += c.d[b][0] * k; d.position.y += c.d[b][1] * k; d.position.z += c.d[b][2] * k; } d.userData = c; p[c.kemik].add(d); capa[ad] = d; }
-  const kisi = { g, p, ag, capa }; for (const y of ['S', 'D']) tut(kisi, gltf, y, tutus[y] || 'gevsek'); return kisi;
+  const kisi = { g, p, ag, capa, serbest }; for (const y of ['S', 'D']) tut(kisi, gltf, y, tutus[y] || 'gevsek'); return kisi;
 }
 // gece kimsenin yüzü kapkara kalmasın: bakana dönük yerler lamba renginde hafifçe aydınlanır (ek ışık yok, bedava)
 export const geceDolgu = { value: 0 };
@@ -193,7 +195,7 @@ function desenle(m, tur, renk) {
   m.onBeforeCompile = (s, r) => {
     eski?.(s, r); s.uniforms.dsR = { value: new THREE.Color(renk) };
     s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float ds; varying float vDs; varying vec3 vDur;\nvoid main() { vDs = ds; vDur = position;');
-    const f = [, 'step(.5, fract(d.y / .046))', '.5 * step(.5, fract(d.y / .062)) + .5 * step(.5, fract(yan / .062))', 'step(.72, fract(yan / .034))', '1. - smoothstep(.0055, .0072, length((fract(vec2(yan, d.y) / .034 + vec2(step(.5, fract(d.y / .068)) * .5, 0.)) - .5) * .034))', 'smoothstep(-.06, .06, sin(d.y * 41. + sin(yan * 33.) * 2.1) + sin(yan * 47. + sin(d.y * 29. + d.z * 9.) * 1.9) - .25)'][tur];
+    const f = [, 'step(.5, fract(d.y / .046))', '.5 * step(.5, fract(d.y / .062)) + .5 * step(.5, fract(yan / .062))', 'step(.72, fract(yan / .034))', '1. - smoothstep(.0055, .0072, length((fract(vec2(yan, d.y) / .034 + vec2(step(.5, fract(d.y / .068)) * .5, 0.)) - .5) * .034))', 'smoothstep(-.06, .06, sin(d.y * 41. + sin(yan * 33.) * 2.1) + sin(yan * 47. + sin(d.y * 29. + d.z * 9.) * 1.9) - .25)', 'step(.5, fract(d.y / .19))', '.45 * step(.5, fract(d.y / .11)) + .45 * step(.5, fract(yan / .11)) + .1 * step(.9, fract(d.y / .055))', 'smoothstep(-.12, .12, sin((d.y + .012 * sin(yan * 62.)) * 118.))', 'step(abs(fract(yan / .07) - .5) + abs(fract(d.y / .09) - .5), .3) - step(abs(fract(yan / .07) - .5) + abs(fract(d.y / .09) - .5), .14)', '1. - smoothstep(.0035, .005, length((fract(vec2(yan, d.y) / .05 + vec2(step(.5, fract(d.y / .1)) * .5, 0.)) - .5) * .05) - .0035 * abs(sin(2.5 * atan(fract(d.y / .05) - .5, fract(yan / .05 + step(.5, fract(d.y / .1)) * .5) - .5))))'][tur];
     s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 dsR; varying float vDs; varying vec3 vDur;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n if (vDs > .5) { vec3 d = vDur; float yan = abs(d.x) > .23 ? d.z : d.x; float dk = ' + f + '; float ton = dot(diffuseColor.rgb, vec3(.333)) / max(.02, dot(vColor.rgb, vec3(.333))); diffuseColor.rgb = mix(diffuseColor.rgb, dsR * min(ton, 1.2), clamp(dk, 0., 1.)); }');
   };
   m.customProgramCacheKey = () => 'insan-desen' + tur;

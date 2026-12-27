@@ -1,5 +1,6 @@
 // İnsanlar: Blender'da yapılan eklemli model (model/insan.glb), kişiye göre renk, beden, saç, şapka ve duruş.
 import * as THREE from 'three';
+import { EKLI } from './kapali.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import { grafik } from './grafik.js';
@@ -23,18 +24,18 @@ export const TIPLER = {
   kaptan: { ten: 0xb98262, sac: 0xc9c6c0, tisort: 0x1d2f4a, sort: 0x3a3f45, ayakkabi: 0x2a211b, sapka: 0xf1efe8, bas: ['sapka', 'sac'], biyik: true, sakal: false, yasli: 0.35, yuz: 1, sisman: 0.4, boy: 1 },
   tayfa: { ten: 0xa9714f, sac: 0x17120f, tisort: 0xe9e5da, sort: 0x2e4258, ayakkabi: 0xd8d8d4, bas: ['sac'], biyik: false, sakal: true, yuz: 3, boy: 1.01 },
   dede: { ten: 0xc49272, sac: 0xe2dfd8, tisort: 0x7f9aa6, sort: 0x6d6250, ayakkabi: 0x4a3626, bas: ['hasir', 'sac'], biyik: true, sakal: false, yasli: 1, yuz: 4, sisman: 0.25, boy: 0.96 },
-  abla: { ten: 0xd2a183, sac: 0x3b2417, tisort: 0xb8483e, sort: 0x26394d, ayakkabi: 0xe8e4dc, bas: ['uzunsac', 'hasir'], kadin: 1, yuz: 2, zayif: 0.3, boy: 0.94 },
+  abla: { ten: 0xd2a183, sac: 0x3b2417, tisort: 0xb8483e, sort: 0x26394d, ayakkabi: 0xe8e4dc, bas: [], giyim: ['tunik', 'pantolon', 'basortu'], basortuRenk: 0xe6d9c3, kadin: 1, yuz: 2, zayif: 0.3, boy: 0.94 },
   genc: { ten: 0xba8260, sac: 0x2a1a10, tisort: 0xd9a441, sort: 0x55604a, ayakkabi: 0x2b2f36, sapka: 0x274a63, bas: ['sapka', 'sac'], genc: 1, yuz: 5, zayif: 0.4, boy: 0.98 },
 };
 // Oyuncu kılıkları: on yerin onu da farklı giyinir. giyim: uzunkol, pantolon, cizme, yelek, tulum, gozluk, bere, boyunluk
 const OYUNCU = [
   { tip: 'genc', giyim: ['gozluk', 'yelek'], yelek: 0x4f5b45, sapka: 0x2c3e50, sort: 0x55604a },
-  { tip: 'abla', giyim: ['gozluk', 'pantolon', 'uzunkol'], sort: 0x2f4256 },
+  { tip: 'abla', giyim: ['gozluk', 'pantolon', 'tunik', 'basortu'], sort: 0x2f4256 },
   { tip: 'tayfa', giyim: ['tulum', 'cizme', 'uzunkol'], tulum: 0xe07a1f, cizmeRenk: 0x23282b, bas: ['sac'] },
   { tip: 'dede', giyim: ['yelek', 'pantolon', 'uzunkol'], yelek: 0xb59b6a, sort: 0x5a5342 },
   { tip: 'kaptan', giyim: ['bere', 'pantolon', 'uzunkol', 'cizme'], bereRenk: 0x1f2a36, sort: 0x2d3338, cizmeRenk: 0x1d2a24, bas: ['sac'], sakal: true, sac: 0x5d5851 },
   { tip: 'genc', giyim: ['tulum', 'cizme', 'gozluk'], tulum: 0x2e5a4a, cizmeRenk: 0x20362e, ten: 0xc99673, sapka: 0xf1efe8, sac: 0x5a3a1e, sakal: true, en: 1.04 },
-  { tip: 'abla', giyim: ['yelek', 'pantolon', 'boyunluk'], yelek: 0xd8552b, bas: ['uzunsac', 'sapka'], sapka: 0x22384a, sac: 0x17110d, sort: 0x3c4247 },
+  { tip: 'abla', giyim: ['yelek', 'pantolon', 'uzunkol', 'boyunluk'], yelek: 0xd8552b, bas: ['uzunsac', 'sapka'], sapka: 0x22384a, sac: 0x17110d, sort: 0x3c4247 },
   { tip: 'tayfa', giyim: ['bere', 'gozluk', 'yelek', 'pantolon', 'uzunkol'], bereRenk: 0x7c2d26, yelek: 0x2c3a4a, sort: 0x4a4438, bas: ['sac'] },
   { tip: 'dede', giyim: ['gozluk', 'boyunluk'], bas: ['sapka', 'sac'], sapka: 0x6b7a4a, sac: 0x9a9690, sort: 0x4b5a66 },
   { tip: 'kaptan', giyim: ['yelek', 'pantolon', 'cizme'], yelek: 0xe2a51d, sapka: 0x27343f, sac: 0x201813, sort: 0x39424a, cizmeRenk: 0x2a2320, en: 1.06 },
@@ -42,27 +43,27 @@ const OYUNCU = [
 // yağmurda üstüne yağmurluk geçirir; tulum ve can yeleği zaten su geçirmez
 const YAGMURLUK = [0xe0b22c, 0x2f5d8a, 0x3f7a4c, 0xc4482f];
 export const havaTipi = (tip, yagmurda, no = 0) => (!yagmurda || tip.giyim?.some((x) => x === 'yagmurluk' || x === 'tulum' || x === 'canyelegi') ? tip
-  : { ...tip, yagmurluk: YAGMURLUK[no % YAGMURLUK.length], giyim: [...(tip.giyim ?? []).filter((x) => x !== 'yelek'), 'yagmurluk'] });
+  : { ...tip, yagmurluk: YAGMURLUK[no % YAGMURLUK.length], giyim: [...(tip.giyim ?? []).filter((x) => x !== 'yelek' && x !== 'mont' && x !== 'pardosu'), 'yagmurluk'] });
 export const oyuncuTipi = (yer, renk) => { const k = OYUNCU[yer % OYUNCU.length]; return { ...TIPLER[k.tip], ...k, tisort: renk }; };
 
 // kılıktaki istekleri modeldeki parçalara çevirir; hafif modelde olmayan parça yerine en yakını giyilir
-const YEDEK = { polo: 'tisort', gomlek: 'uzunkol', kapusonlu: 'kazak', cizgili: 'uzunkol', kot: 'pantolon', esofman: 'pantolon', kapri: 'sort', sandalet: null, terlik: null, bot: 'spor', bandana: 'bere', eldiven: null,
+const YEDEK = { polo: 'tisort', gomlek: 'uzunkol', kapusonlu: 'kazak', cizgili: 'uzunkol', kot: 'pantolon', esofman: 'pantolon', kapri: 'pantolon', dizalti: 'kapri', etek: 'pantolon', tunik: 'uzunkol', mont: 'yagmurluk', pardosu: 'yagmurluk', basortu: 'bandana', sandalet: null, terlik: null, bot: 'spor', bandana: 'bere', eldiven: null,
   sac_kivircik: 'sac_kisa', sac_dalgali: 'sac_uzun', sac_kut: 'sac_uzun', sac_yanlar: 'sac_kisa', sac_daginik: 'sac_kisa', orgu_sac: 'kuyruk', sac_uzun: 'sac_kisa' };
 const EK = { polo: 'polo_ek', gomlek: 'gomlek_ek', kapusonlu: 'kapuson_ek', kot: 'kot_ek', esofman: 'esofman_ek' }; // modelde ana kabuk + küçük ek olarak duranlar
 const SAC = { kisa: 'sac_kisa', tepe: 'sac_tepe', uzun: 'sac_uzun', kuyruk: 'kuyruk', topuz: 'topuz', kivircik: 'sac_kivircik', dalgali: 'sac_dalgali', kut: 'sac_kut', orgu: 'orgu_sac', yanlar: 'sac_yanlar', daginik: 'sac_daginik' };
 export function parcala(tip, varMi) {
   const v = (ad) => tip.giyim?.includes(ad), sec = [], renk = {};
   const koy = (ad, r) => { while (ad && !varMi(ad)) ad = YEDEK[ad]; if (ad) { sec.push(ad); if (r != null) renk[ad] = r; } return ad; };
-  const ust = koy(['atlet', 'cizgili', 'kazak', 'polo', 'gomlek', 'kapusonlu', 'uzunkol'].find(v) ?? 'tisort', tip.tisort);
-  for (const d of ['tulum', 'yelek', 'yagmurluk', 'canyelegi']) if (v(d)) koy(d, tip[d]);
-  if (!v('tulum')) koy(['kot', 'esofman', 'kapri', 'pantolon'].find(v) ?? 'sort', tip.sort);
+  const ust = koy(['tunik', 'atlet', 'cizgili', 'kazak', 'polo', 'gomlek', 'kapusonlu', 'uzunkol'].find(v) ?? 'tisort', tip.tisort);
+  for (const d of ['tulum', 'yelek', 'yagmurluk', 'canyelegi', 'mont', 'pardosu']) if (v(d)) koy(d, tip[d]);
+  if (!v('tulum')) koy(['etek', 'kot', 'esofman', 'kapri', 'pantolon'].find(v) ?? 'dizalti', tip.sort);
   if (v('cizme')) koy('cizme', tip.cizmeRenk); else if (tip.ayakkabi !== tip.ten) koy(['sandalet', 'terlik', 'bot'].find(v) ?? 'spor', tip.ayakkabi);
   if (v('boyunluk')) koy('boyunluk', 0x2d6f86);
   if (v('eldiven')) koy('eldiven', tip.eldivenRenk);
   const bas = ['bere', 'kova', 'bandana'].find(v) ?? (tip.bas.includes('sapka') ? 'kep' : tip.bas.includes('hasir') ? 'hasir' : null);
   const st = tip.sacTur ?? (tip.bas.includes('uzunsac') ? 'uzun' : tip.bas.includes('sac') ? 'kisa' : 'sifir');
-  if (SAC[st]) koy(SAC[st]);
-  if (bas) koy(bas, { bere: tip.bereRenk, kova: tip.kovaRenk, bandana: tip.bereRenk, kep: tip.sapka }[bas] ?? 0xffffff);
+  if (v('basortu')) koy('basortu', tip.basortuRenk); else if (SAC[st]) koy(SAC[st]);
+  if (bas && !v('basortu')) koy(bas, { bere: tip.bereRenk, kova: tip.kovaRenk, bandana: tip.bereRenk, kep: tip.sapka }[bas] ?? 0xffffff);
   const biyik = tip.biyikTur ?? (tip.biyik ? 2 : 0), sakal = tip.sakalTur ?? (tip.sakal ? 3 : 0);
   if (biyik) koy('biyik_' + biyik); if (sakal > 1) koy('sakal_' + sakal);
   return { parcalar: sec, renk, kazinmis: st === 'kazinmis' ? 1 : 0, kirli: sakal === 1 ? 1 : 0, desenli: [ust] };
@@ -71,7 +72,7 @@ const adimAt = () => new Promise((r) => setTimeout(r)); // kişiler arka arkaya 
 
 // Beden hattı: bel içeri girer, bol paça bacağa yaklaşır, omuz daralır; kolun gövdeye ne kadar yakın sarkacağı bu ölçüden çıkar.
 const yumusa = (a, b, x) => { const u = sinirla((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
-function bedenHatti({ p, ag }, tip) {
+function bedenHatti({ p, ag, serbest = [] }, tip) {
   const ge = ag.geometry, P = ge.attributes.position, S = ge.attributes.skinIndex.array, W = ge.attributes.skinWeight.array, a = P.array, ad = ag.skeleton.bones.map((b) => b.name);
   const govde = ad.map((n) => n === 'govde' || n === 'kalca'), alt = ad.map((n) => /^(uyluk|diz|ayak)/.test(n)), kal = ad.map((n) => /^uyluk/.test(n));
   const yer = (n) => new THREE.Vector3().setFromMatrixPosition(ag.skeleton.boneInverses[ad.indexOf(n)].clone().invert());
@@ -81,7 +82,7 @@ function bedenHatti({ p, ag }, tip) {
     const y = a[k + 1]; if (y > 1.42) continue;
     let g = 0, l = 0, u = 0; for (let j = 0; j < 4; j++) { const w = W[q + j], s = S[q + j]; if (govde[s]) g += w; else if (alt[s]) { l += w; if (kal[s]) u += w; } }
     if (g > 0.01 && y > 0.93) { const c = 1 - bel * g * yumusa(0.93, 1.1, y) * (1 - yumusa(1.12, 1.4, y)); a[k] *= c; a[k + 2] *= 1 - (1 - c) * 0.45; }
-    if (l > 0.5 && y < 0.62 && y > 0.1) { // yalnız kumaşın bolluğu alınır, çıplak bacak olduğu gibi kalır
+    if (l > 0.5 && y < 0.62 && y > 0.1 && !serbest.some(([b, s]) => i >= b && i < s)) { // yalnız kumaşın bolluğu alınır, çıplak bacak olduğu gibi kalır
       const t = (D.y - y) / (D.y - A.y), y2 = a[k] < 0 ? -1 : 1, mx = y2 * Math.abs(D.x + (A.x - D.x) * t), mz = D.z + (A.z - D.z) * t, dx = a[k] - mx, dz = a[k + 2] - mz, r = Math.hypot(dx, dz);
       if (r > 0.062) { const f = 1 - (0.38 * (r - 0.062) / r) * yumusa(0.1, 0.22, y) * (1 - yumusa(0.45, 0.62, y)); a[k] = mx + dx * f; a[k + 2] = mz + dz * f; }
     }
@@ -101,7 +102,7 @@ export async function insanYap(tip, golge = true) {
   const gltf = await yukle();
   if (!gltf) return null;
   await (sira = sira.then(adimAt));
-  const var_ = (ad) => !!gltf.scene.getObjectByName(EK[ad] ?? ad), k = parcala(tip, var_), cizgili = tip.giyim?.includes('cizgili');
+  const var_ = (ad) => EKLI.includes(ad) || ad === 'tunik' || ad === 'pardosu' || !!gltf.scene.getObjectByName(EK[ad] ?? ad), k = parcala(tip, var_), cizgili = tip.giyim?.includes('cizgili');
   const kisi = kisiYap(gltf, {
     ...k, ten: tip.ten, sac: tip.sac, goz: tip.goz, kas: [1, 0.55, 1.5][tip.kasTur ?? 0],
     desen: cizgili ? 1 : tip.desen ?? 0, desenRenk: !cizgili && tip.desenRenk === tip.tisort ? (tip.tisort === 0xe9e6dd ? 0x1d2f4a : 0xe9e6dd) : cizgili ? (tip.tisort === 0xe9e6dd ? 0x1d2f4a : 0xe9e6dd) : tip.desenRenk,
