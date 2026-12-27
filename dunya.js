@@ -600,9 +600,12 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   // yakında suyun kendi rengi, ufka doğru ayna: deniz suyunun gerçek yansıtma eğrisine yakın
   su.material.fragmentShader = su.material.fragmentShader.replace('float rf0 = 0.3;', 'float rf0 = 0.05;')
     // en hafif seviyede ayna çizilmez: yansıyan yöne göre gök rengi
-    .replace('void main() {', 'uniform float duz; uniform vec3 duzA, duzB;\nvoid main() {')
+    .replace('void main() {', 'uniform float duz, aynaG; uniform vec3 duzA, duzB, aynaR;\nvoid main() {')
+    // dalgalı deniz ufka doğru tam ayna olmaz: yansıma kısılır, sabit beyaz pus kalkar
+    .replace('( 1.0 - rf0 ) * pow(', '( aynaG - rf0 ) * pow(').replace('vec3( 0.1 ) + reflectionSample * 0.9', 'reflectionSample * aynaR')
     .replace(/vec3 reflectionSample = vec3\([^;]*;/, (m) => m + ' if (duz > 0.5) reflectionSample = mix(duzA, duzB, clamp(reflect(-eyeDirection, surfaceNormal).y * 1.5, 0.0, 1.0));');
-  Object.assign(su.material.uniforms, { duz: { value: 0 }, duzA: { value: new THREE.Color() }, duzB: { value: new THREE.Color() } });
+  Object.assign(su.material.uniforms, { duz: { value: 0 }, duzA: { value: new THREE.Color() }, duzB: { value: new THREE.Color() }, aynaG: { value: 0.75 }, aynaR: { value: new THREE.Color(0.66, 0.86, 1) } });
+  if (!su.material.fragmentShader.includes('* aynaR') || !su.material.fragmentShader.includes('aynaG - rf0')) console.warn('su: ayna ayarı eşleşmedi');
   const iz = izKur(cizici), serpinti = serpintiKur(sahne), suU = su.material.uniforms;
   suBagla(su.material, iz.doku); su.frustumCulled = false;
   sahne.add(su);
@@ -816,6 +819,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     kiyi.vakit(g); havaBoya();
     cizici.shadowMap.needsUpdate = true;
   }
+  const AYNA = { sabah: [0.7, 0.6, 0.77, 0.95], gunduz: [0.8, 0.34, 0.68, 1], batim: [0.9, 1, 0.62, 0.4], gece: [0.9, 0.75, 0.88, 1] }, bulutlu = new THREE.Color(0.66, 0.74, 0.8);
   // bulut ve yağmur: vaktin renklerinin üstüne biner
   const hr = new THREE.Color(), gr = new THREE.Color();
   function havaBoya() {
@@ -823,6 +827,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     grile(hr, V.sis, undefined, 0.82 - y * 0.12); havaU.kap.value = k; havaU.orta.value = (hr.r + hr.g + hr.b) / 3; sahne.fog.color.copy(hr);
     sahne.fog.near = 220 - y * 190; sahne.fog.far = 1600 - k * 300 - y * 650;
     grile(isik.color, V.isik, undefined, 1); isik.intensity = V.guc * (1 - k * 0.74); gokIsik.intensity = V.gokG * (sade ? 1.9 : 1) * (1 + k * (sade ? 0.12 : 0.75) - y * 0.15); sahne.environmentIntensity = V.cevre * (1 - k * 0.55);
+    const [ag, ...ar] = AYNA[vakit] ?? AYNA.gunduz; suU.aynaG.value = ag; suU.aynaR.value.setRGB(...ar).lerp(bulutlu, k * 0.85);
     grile(gokIsik.color, V.gokR, undefined, 1.05); grile(gokIsik.groundColor, V.yerR, undefined, 1.1);
     grile(suU.sunColor.value, V.gunesSu, undefined, 1).multiplyScalar(1 - k * 0.9); grile(suU.waterColor.value, V.su, undefined, 1.05); grile(suU.duzA.value, V.duzA, THREE.LinearSRGBColorSpace, 0.85); grile(suU.duzB.value, V.duzB, THREE.LinearSRGBColorSpace, 0.95);
     cakma = 0; disk.material.opacity = Math.max(0, 1 - k * 1.3); yildiz.material.opacity = Math.max(0, 1 - k * 1.15);
