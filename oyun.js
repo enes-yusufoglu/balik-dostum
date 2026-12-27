@@ -2031,7 +2031,7 @@ function guncelle(dt, g) {
       if (sefer.bagli && karada(konum.x, konum.z)) { // rıhtım: tezgâh, buz, dükkânlar
         o.dolum = 0; o.tepe = 0; const y = hal.yakin();
         if (g.onay && !y && !hal.acik && esnaf.yakin(konum.x, konum.z)) { g.onay = false; klavye.delete('bas:Enter'); esnafDe(esnaf.de(esnaf.yakin(konum.x, konum.z), 'konus') ?? { ad: esnaf.kisi(esnaf.yakin(konum.x, konum.z)).ad, soz: '' }); }
-        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat' || y === 'al') hal.ac(y); else if (y === 'giyim') hal.ac('al'); else if (y === 'magaza' || y === 'yemci' || y === 'market') hal.ac('al'); else if (y === 'kahve') hal.ac('kahve'); else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); if (Math.random() < 0.5) S.havla(1); else S.miyavla(1); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } }
+        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat' || y === 'al') hal.ac(y); else if (y === 'giyim') hal.ac('al'); else if (y === 'magaza' || y === 'yemci' || y === 'market') hal.ac('al'); else if (y === 'kahve') hal.ac(gorev.hazir ? 'kahve' : 'ocak'); else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); if (Math.random() < 0.5) S.havla(1); else S.miyavla(1); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } }
         break;
       }
       govdeDon(o.denizYaw, dt); // balıktan sonra yüzümüz yine denize döner

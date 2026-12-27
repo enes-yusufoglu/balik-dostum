@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":247,"surum":"247","ad":"28 Aralık · 247","notlar":["Mağazaya 25 yeni parça: Shimano, Daiwa, Penn, Ryuji, Kudos, Owner, Mustad, Maruto","Raflar bölmelere ayrıldı: dip, LRF, spin, jig, küçük ve büyük makine, kısa ve uzun pala","Makine resimleri modelin kendi renginde"]};
+export const SURUM = {"no":248,"surum":"248","ad":"28 Aralık · 248","notlar":["Çarşı Market: istediğin ürünü bakkal dolaptan ya da raftan alıp tezgâha koyuyor","27 yeni ürün; içecek, bisküvi, çikolata, çerez ve doyurucu diye ayrıldı","Kahvede Ocak: oralet, ıhlamur, Türk kahvesi, salep, soda, limonata, tost, gözleme, menemen"]};

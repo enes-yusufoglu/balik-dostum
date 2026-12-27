@@ -5,21 +5,23 @@ import { usta, YAP } from './filo.js';
 import { insanYap, TIPLER } from './insan.js';
 import { grafik } from './grafik.js';
 import { carsiKur, MARKET } from './carsi.js';
+import { bakkalKur } from './bakkal.js';
 
 const DY = 0.8, KX = -16, KZ = 28; // kahvenin ortası
 const MASA = [[-15, 24.1], [-19.3, 22.4], [-12.9, 23.1]];
 // kişi: [tip, x, z, bakış, duruş]; bakış 0 = denize
 const OTUR = 0.42;
 const KISI = [
+  // dükkân sahipleri başta: orta seviyede ilk dördü canlı çizilir
   { t: { ...TIPLER.tayfa, tisort: 0xf4f1e8, sort: 0x23303c, onluk: 0x8a2f2a, bas: ['sac'], biyik: true, sakal: false, sisman: 0.3, yuz: 1 }, x: -13.9, z: 25.5, y: 0.35, d: 'ayakta', r: '#f4f1e8' }, // kahveci
-  { t: { ...TIPLER.dede, tisort: 0x6b7f5a, sort: 0x4b4438, yuz: 5 }, x: -15.95, z: 24.1, y: -Math.PI / 2, d: 'otur', r: '#6b7f5a' },
-  { t: { ...TIPLER.dede, tisort: 0x54687c, sort: 0x3d3a35, bas: ['sapka', 'sac'], sapka: 0x3a4148, yuz: 2, sisman: 0.5 }, x: -14.05, z: 24.1, y: Math.PI / 2, d: 'otur', r: '#54687c' },
+  { t: { ...TIPLER.tayfa, tisort: 0xe9e2cc, sort: 0x4b4438, onluk: 0x2f7d6b, bas: ['sac'], biyik: true, sakal: false, sisman: 0.55, yuz: 4 }, x: MARKET.x + 0.45, z: MARKET.on + 1.35, y: 0.1, d: 'ayakta', r: '#e9e2cc', bakkal: 1 }, // bakkal
   { t: { ...TIPLER.tayfa, tisort: 0x2e6a52, sort: 0x343b45, bas: ['sapka', 'sac'], sapka: 0x2b3c33, sakal: true, yuz: 3 }, x: 10.9, z: 22.75, y: 0.1, d: 'ayakta', r: '#2e6a52' }, // yemci
   { t: { ...TIPLER.abla, tisort: 0x2c5b8f, sort: 0x39424e, yuz: 1 }, x: 17.4, z: 22.75, y: 0.15, d: 'ayakta', r: '#2c5b8f' }, // mağaza
+  { t: { ...TIPLER.abla, tisort: 0xa8453a, sort: 0x39424e, yuz: 3 }, x: 27.5, z: 23.3, y: 0.1, d: 'ayakta', r: '#a8453a' }, // giyimci
+  { t: { ...TIPLER.dede, tisort: 0x6b7f5a, sort: 0x4b4438, yuz: 5 }, x: -15.95, z: 24.1, y: -Math.PI / 2, d: 'otur', r: '#6b7f5a' },
+  { t: { ...TIPLER.dede, tisort: 0x54687c, sort: 0x3d3a35, bas: ['sapka', 'sac'], sapka: 0x3a4148, yuz: 2, sisman: 0.5 }, x: -14.05, z: 24.1, y: Math.PI / 2, d: 'otur', r: '#54687c' },
   { t: { ...TIPLER.dede, tisort: 0xa8533a, sort: 0x43505a, bas: ['sapka', 'sac'], sapka: 0x23303c, yuz: 0 }, x: -8.05, z: 19.35, y: 2.2, d: 'otur', r: '#a8533a' }, // ağ ören
   { t: { ...TIPLER.dede, tisort: 0xd9d2c0, sort: 0x55606a, yuz: 3, boy: 0.93 }, x: -20.2, z: 22.4, y: -Math.PI / 2, d: 'otur', r: '#d9d2c0' },
-  { t: { ...TIPLER.abla, tisort: 0xa8453a, sort: 0x39424e, yuz: 3 }, x: 27.5, z: 23.3, y: 0.1, d: 'ayakta', r: '#a8453a' }, // giyimci
-  { t: { ...TIPLER.tayfa, tisort: 0xe9e2cc, sort: 0x4b4438, onluk: 0x2f7d6b, bas: ['sac'], biyik: true, sakal: false, sisman: 0.55, yuz: 4 }, x: MARKET.x + 0.45, z: MARKET.on + 1.35, y: 0.1, d: 'ayakta', r: '#e9e2cc' }, // bakkal
 ];
 // bağlı tekneler: [tip, renk, x, z, dönüş]
 const TEKNE = [['girgir', '#2d6a8c', -24.5, 12.6, Math.PI / 2], ['taka', '#1f7a6c', 16.5, 14.1, -Math.PI / 2], ['kayik', '#c9572f', 24.4, 14.9, Math.PI / 2 + 0.06], ['taka', '#8a3b2a', 40, 13.9, -Math.PI / 2], ['yelken', '#2a4f86', 60, 13.6, Math.PI / 2]];
@@ -135,6 +137,7 @@ export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
     for (let i = 0; i < 20; i++) { const a = i * 2.4, k = 0.35 + (i % 5) * 0.06; const px = 24 + (i * 37 % 150), py = 26 + (i * 23 % 70); x.fillStyle = i % 2 ? '#fff4d8' : '#c8322c'; x.fillRect(px + (tx - px) * k * 0.5 + Math.sin(f + a) * 4, py + (ty - py) * k * 0.5 + Math.cos(f * 1.2 + a) * 3, 3, 5); }
     x.fillStyle = '#fff'; x.beginPath(); x.arc(tx, ty, 1.8, 0, 7); x.fill(); x.fillStyle = 'rgba(12,20,30,.8)'; x.fillRect(4, 3, 84, 12); x.fillStyle = '#fff'; x.font = 'bold 9px system-ui'; x.fillText(`KÖRFEZ 1-0 EGE  ${20 + Math.floor(t / 60) % 70}'`, 7, 12); tv.d.needsUpdate = true;
   }
+  let bakkal = null;
   function insanKur(n) {
     isteklim = n; for (const i of insanlar) i?.birak?.(); insanlar.length = 0; sade?.geometry.dispose(); sade?.removeFromParent(); sade = null;
     if (n < KISI.length) { const u = usta(); KISI.slice(n).forEach((k) => u.kisi(k.x, 0, k.z, k.y, k.r, k.d === 'otur')); sade = new THREE.Mesh(u.bitir(), mat); sade.position.y = DY; kok.add(sade); }
@@ -148,7 +151,8 @@ export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
       if (uzak > 70) return;
       const y = grafik.d.yansima, n = y >= 256 ? KISI.length : y >= 192 ? 4 : y >= 128 ? 2 : 0; if (n !== isteklim) insanKur(n);
       if (t - tv.an > 0.2 || t < tv.an) { tv.an = t; tvCiz(t); }
-      insanlar.forEach((i, j) => i.poz(t, i.k.d, 0, 0, Math.sin(t * 0.21 + j * 1.9) * 0.45, 0, 0));
+      bakkal ??= bakkalKur(kok, DY); bakkal(t, insanlar.find((i) => i.k.bakkal));
+      insanlar.forEach((i, j) => i.k.bakkal || i.poz(t, i.k.d, 0, 0, Math.sin(t * 0.21 + j * 1.9) * 0.45, 0, 0));
     },
   };
 }

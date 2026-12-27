@@ -1,8 +1,10 @@
 // Balık hali: tartıda satış, ilk saklama ekipmanı, kasa ve ekrandaki cüzdan şeridi
 import { TEKNELER } from './kiralik.js';
 import { ipAdi, halAdi, bakimAdi, halRenk, kapasite, IP_BOY, STOK_PAKET } from './ekipman.js';
-import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER, YEMEK, TOK, DOLAP_EN, SU_SAAT } from './para.js';
-import { paketCiz, tokAd, tokRenk, tamAdi } from './yemek.js';
+import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER, YEMEK, YEMEK_KAT, TOK, DOLAP_EN, SU_SAAT } from './para.js';
+import { paketCiz, ikramCiz, IKRAM, tokAd, tokRenk, tamAdi } from './yemek.js';
+import { bakkalIste } from './bakkal.js';
+import { MARKET } from './carsi.js';
 import { TURLER, MERALAR } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { cizim, simge } from './simge.js';
@@ -36,6 +38,7 @@ body.dokun #kasa .ek{display:none} body.dokun #kasa.genis .ek{display:flex} body
 #halPen button{font:700 14px system-ui;border:0;border-radius:11px;padding:10px 14px;min-height:44px;background:#24465a;color:#eef6fa;cursor:pointer;display:inline-flex;align-items:center;gap:7px} #halPen button svg{width:20px;height:20px}
 #halPen button.on,#halPen .buyuk{background:var(--altin);color:#10222c} #halPen button:focus{outline:3px solid #fff;outline-offset:1px} #halPen button[aria-disabled=true]{opacity:.5}
 #halPen .ic{flex:1;overflow:auto;padding:14px;display:grid;gap:10px;align-content:start;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+@media (min-width:620px){#halPen.yan{background:none;justify-content:flex-end;padding-right:max(10px,env(safe-area-inset-right))} #halPen.yan .pen{width:min(740px,56vw)} #halPen.yan .ic{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}} #halPen .urun>svg.yk{width:62px;height:70px;filter:drop-shadow(0 3px 4px #0007)}
 #halPen .fis{overflow:auto} #halPen .bal,#halPen .urun{display:grid;gap:5px;padding:10px 12px;background:#ffffff0f;text-align:left;justify-items:start;align-content:start;scroll-margin:14px} #halPen .bal canvas{width:100%;aspect-ratio:2.4/1}
 #halPen .bal .sat{display:flex;gap:6px;justify-content:space-between;width:100%;align-items:center} #halPen .bal b{font-size:15px} #halPen .bal .tl{color:var(--altin);font-size:17px} #halPen .bal small,#halPen .urun small{color:#a9c6d3;font-weight:500} #halPen .bal.yok canvas{filter:grayscale(1) opacity(.55)} #halPen .bal .tl.kotu{color:#ff9d8f;font-size:13.5px}
 #halPen .urun>svg{width:46px;height:46px;color:#8fd6ff} #halPen .urun b{font-size:16px} #halPen .urun .tl{color:var(--altin);font-size:17px;font-weight:800}
@@ -80,13 +83,15 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
     magaza: ['Deniz mağazası', 'canta', ['al'], [...Object.keys(RAF), 'kursun', 'bakim', 'alet']],
     giyim: ['Giyim tezgâhı', 'kisi', ['al'], ['giyim']],
     market: ['Çarşı Market', 'kasa', ['al'], ['market']],
-    kahve: ['Çınaraltı kahvesi', 'evet', ['kahve', 'tekne'], []],
+    kahve: ['Çınaraltı kahvesi', 'evet', ['ocak', 'kahve', 'tekne'], []],
   };
   const yerK = () => (yakin() === 'al' ? 'sat' : yakin()), dukkan = () => { const y = DUKKAN[yerK()]; return y?.[2].includes(mod) ? y : null; };
 
   let kabin = null, laf = null; const lafDe = (ne, ek) => { laf = esnaf.de(yerK(), ne, ek) ?? laf; }; // tezgâhın başındaki kişinin sözü
   function kapat() { if (fis?.mezat) { fis.mezat.dur(); fis = null; ciz(); return bildir('Balığını geri aldın. Bugün bir daha mezata çıkmaz.', 3); } if (fis) { fis = null; return ciz(); } kabin?.kapat(); pen.hidden = true; soz.hidden = true; }
-  function ac(m = satabilir() ? 'sat' : 'kasa') { if (!pen.hidden) return; document.activeElement?.blur?.(); mod = m; fis = null; if (m === 'al') rafi = dukkan() ? (dukkan()[3].includes(rafi) ? rafi : dukkan()[3][0]) : ['saklama', 'yem', 'giyim', 'market', 'alet'].includes(rafi) ? 'kamis' : rafi; laf = esnaf.de(yerK(), 'gel'); pen.hidden = false; S.secim(); ciz(); }
+  function ac(m = satabilir() ? 'sat' : 'kasa') { if (!pen.hidden) return; document.activeElement?.blur?.(); mod = m; fis = null; if (m === 'al') rafi = dukkan() ? (dukkan()[3].includes(rafi) ? rafi : dukkan()[3][0]) : ['saklama', 'yem', 'giyim', 'market', 'alet'].includes(rafi) ? 'kamis' : rafi; laf = esnaf.de(yerK(), 'gel'); pen.hidden = false; if (yakin() === 'market') donBak(MARKET.x + 0.2, MARKET.on + 1.3); else if (m === 'ocak') donBak(-13.9, 25.5); S.secim(); ciz(); }
+  // bakkal pencerenin solunda görünsün diye bakış yavaşça ona ve biraz sağına döner
+  function donBak(x, z) { let n = 24; const h = Math.atan2(-(x - konum.x), -(z - konum.z)) - Math.atan(0.577 * innerWidth / innerHeight * Math.min(0.56, 740 / innerWidth)), don = () => { if (pen.hidden || !n--) return; bakis.yaw += Math.atan2(Math.sin(h - bakis.yaw), Math.cos(h - bakis.yaw)) * 0.2; bakis.pitch += (-0.12 - bakis.pitch) * 0.2; requestAnimationFrame(don); }; don(); }
   function sat(nolar) {
     const r = para.sat(nolar); if (r.toplam) gorev.olay('sat', { n: r.toplam }); if (!r.fis.length) { fis = null; ciz(); return bildir('Hal bunu almıyor.', 2.5); }
     fis = r; S.para(); lafDe('satti', { toplam: r.toplam }); borcSoyle(r); ciz();
@@ -203,8 +208,9 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
     const eski = document.activeElement?.dataset?.k, kay = kutu.querySelector('.ic')?.scrollTop ?? 0, tez = satabilir(), kucukT = dokun() ? '' : kol() ? ' (○)' : ' (Esc)';
     const sek = (m, s, y) => el('button', { className: mod === m ? 'on' : '', innerHTML: cizim(s) + y, onclick: () => { mod = m; if (m === 'al' && dk && !dk[3].includes(rafi)) rafi = dk[3][0]; S.secim(); ciz(); } }), dk = dukkan();
     const kapatD = el('button', { textContent: 'Kapat' + kucukT, onclick: kapat }); kapatD.dataset.k = 'kapat';
+    pen.classList.toggle('yan', (yakin() === 'market' && mod === 'al') || mod === 'ocak');
     const bas = el('header', { innerHTML: cizim(dk ? dk[1] : 'kasa') + `<b>${dk ? dk[0] : mod === 'al' ? (rafi === 'yem' ? 'Yemci' : rafi === 'giyim' ? 'Giyim' : rafi === 'market' ? 'Market' : 'Deniz mağazası') : mod === 'tekne' ? 'Tekne kiralama' : mod === 'kahve' ? 'İşler' : 'Çantam'}</b>` });
-    if (dk) { if (dk[2].length > 1) for (const m of dk[2]) bas.append(m === 'sat' ? sek('sat', 'terazi', 'Sat') : m === 'al' ? sek('al', 'kutu', 'Buz ve kasa') : m === 'fiyat' ? sek('fiyat', 'para', 'Fiyatlar') : m === 'tekne' ? sek('tekne', 'dumen', 'Tekne kirala') : sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler')); }
+    if (dk) { if (dk[2].length > 1) for (const m of dk[2]) bas.append(m === 'sat' ? sek('sat', 'terazi', 'Sat') : m === 'al' ? sek('al', 'kutu', 'Buz ve kasa') : m === 'fiyat' ? sek('fiyat', 'para', 'Fiyatlar') : m === 'ocak' ? sek('ocak', 'cay', 'Ocak') : m === 'tekne' ? sek('tekne', 'dumen', 'Tekne kirala') : sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler')); }
     else { bas.append(sek(tez ? 'sat' : 'kasa', tez ? 'terazi' : 'kasa', tez ? 'Sat' : `Balıklar<span class="say"> ${para.liste.length}</span>`)); bas.append(sek('al', 'canta', 'Mağaza')); bas.append(sek('fiyat', 'para', 'Fiyatlar'), sek('esya', 'livar', 'Eşyalar'), sek('tekne', 'dumen', 'Tekne'), sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler')); }
     bas.append(el('span', { className: 'cuzdan', innerHTML: cizim('para') + tl(para.tl) }), kapatD);
     const ic = el('div', { className: 'ic' }), alt = el('footer');
@@ -256,10 +262,11 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
     }
     if (mod === 'al' && rafi === 'market') {
       ic.append(el('div', { className: 'cip alt', innerHTML: `<span>${tokAd(para.tok)} · %${Math.round(para.tok)} · Buzdolabında ${para.yemekSay()} / ${DOLAP_EN}</span>` }));
-      for (const [k, u] of Object.entries(YEMEK)) {
+      { const c = el('div', { className: 'cip alt' }), b0 = bolme.market ?? 0; YEMEK_KAT.forEach(([ad], i) => { const b = el('button', { className: i === b0 ? 'on' : '', textContent: ad, onclick: () => { bolme.market = i; S.secim(); ciz(); } }); b.dataset.k = 'bl' + i; c.append(b); }); ic.append(c); }
+      for (const [k, u] of Object.entries(YEMEK)) { if (u.kat !== (bolme.market ?? 0)) continue;
         const n = para.yemekVar(k), b = el('button', { className: 'urun', innerHTML: `${paketCiz(k)}<b>${tamAdi(k)}</b><span class="tl">${tl(u.tl)}</span><small>${u.not}${u.rahat ? '' : ` · +%${u.tok}`}</small>${n ? `<span class="rozet sv">Dolapta ${n}</span>` : ''}`, onclick: () => {
           if (!bagli()) return bildir('Market iskelede: dönünce alırsın.', 2.5);
-          const h = para.yemekAl(k); if (h) { S.carpma(0.05); return bildir(h + '.', 2.5); } S.para(); if (yakin() === 'market') lafDe('aldi'); bildir(`${tamAdi(k)} buzdolabına kondu.`, 2.5); ciz();
+          const h = para.yemekAl(k); if (h) { S.carpma(0.05); return bildir(h + '.', 2.5); } S.para(); if (yakin() === 'market') { lafDe('aldi', { ne: tamAdi(k) }); bakkalIste(k, u.kap, paketCiz(k)); } bildir(`${tamAdi(k)} alındı, teknedeki buzdolabına konacak.`, 2.5); ciz();
         } });
         b.dataset.k = 'm' + k; b.setAttribute('aria-disabled', para.tl < u.tl); ic.append(b);
       }
@@ -286,6 +293,10 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
         const b = el('button', { className: 'urun raf tkn' + (on ? ' on' : '') + (kl ? ' kilitli' : ''), innerHTML: `${tekneResmi(u)}<b>${u.ad}</b><span class="kn">${cub('Hız', u.hiz / 1.55)}${cub('Denge', 0.5 / u.sal)}${cub('Sessizlik', 0.7 / u.ses * 0.85)}</span><small>＋ ${u.arti}<br>－ ${u.eksi}</small><span class="${on ? 'rozet sv' : 'tl'}">${on ? (kira.kalan ? `Sende · ${Math.ceil(kira.kalan / 60000)} dk` : 'Bununla çıkıyoruz') : kl ? `Seviye ${u.sev}` : u.tl ? tl(u.tl) : 'Bedava'}</span>`, onclick: () => tekneSor(k) });
         b.dataset.k = 't' + k; b.setAttribute('aria-disabled', !on && (kl || para.tl < u.tl)); ic.append(b);
       }
+    } else if (mod === 'ocak') {
+      ic.append(el('h4', { textContent: `${tokAd(para.tok)} · %${Math.round(para.tok)}` }));
+      { const c = el('button', { className: 'urun es' + (gorev.cay ? ' on' : ''), innerHTML: `${CAY}<b>Çay iç</b><small>Bugünkü ilk 3 balığın puanı yüzde 20 fazla</small><span class="tl">${gorev.cay ? `${gorev.cay} balık kaldı` : tl(5)}</span>`, onclick: () => { if (gorev.cay) return bildir('Çayın bitmedi daha.', 2.5); if (!para.harca(5)) return bildir('Paran yetmiyor.', 2.5); gorev.cay = 3; S.para(); S.cay?.(); lafDe('cay'); ciz(); bildir('Afiyet olsun. Elin ısındı, keyfin yerinde.', 3); } }); c.dataset.k = 'cay'; ic.append(c);
+        for (const [k, u] of Object.entries(IKRAM)) { const b = el('button', { className: 'urun', innerHTML: `${ikramCiz(k)}<b>${u.ad}</b><small>${u.not}${u.rahat ? '' : ` · +%${u.tok}`}</small><span class="tl">${tl(u.tl)}</span>`, onclick: () => { if (!u.rahat && u.tok > 2 && para.tok + u.tok > TOK.en) return bildir('Karnın almıyor. Bir soda iç, biraz otur.', 2.5); if (!para.harca(u.tl)) return bildir('Paran yetmiyor.', 2.5); para.doy(u.rahat && para.tok > 100 ? -Math.min(u.rahat, para.tok - 90) : u.tok); S.para(); if (u.kap === 'tabak') S.carpma(0.03); else S.cay?.(); lafDe(u.kap === 'tabak' ? 'yemek' : 'icecek'); ciz(); bildir(`${u.ad}: afiyet olsun. ${tokAd(para.tok)}, %${Math.round(para.tok)}.`, 3); } }); b.dataset.k = 'k' + k; b.setAttribute('aria-disabled', para.tl < u.tl); ic.append(b); } }
     } else if (mod === 'kahve') {
       { const g = gorev.gunun, ad = isYazi(g)[0], b = el('button', { className: 'urun es isk' + (g.tamam ? ' on' : ''), innerHTML: `${cizim('gunes')}<b>${ad}</b><span class="cub" style="--w:${Math.round(Math.min(1, g.y / g.n) * 100)}%;--r:${g.tamam ? '#4cc777' : '#f2cf4a'}"><i></i></span><small>${g.k === 'sat' ? `${tl(g.y)} / ${tl(g.n)}` : `${g.y} / ${g.n}`} · Bugün herkese aynı iş</small><span class="tl">${g.tamam ? 'Tamam, yarın yenisi gelir' : `${tl(g.tl)} + ${g.xp} puan`}</span>`, onclick: () => bildir(g.tamam ? 'Bugünkü işi bitirdin. Yarın yenisi gelir.' : `${ad}. Bitince ödülü kendiliğinden gelir.`, 3.5) }); b.dataset.k = 'gunun'; ic.append(el('h4', { textContent: 'Günün avı' }), b); }
       ic.append(el('h4', { textContent: `Osman Kaptan'ın işleri · bitirdiğin: ${gorev.biten}` }));
@@ -298,7 +309,6 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
         if (t) { const c = el('canvas', { width: 240, height: 84 }); balikCiz(c.getContext('2d'), TURLER[t], 126, 42, 180, {}); c.style.cssText = 'width:100%;height:auto;max-height:84px;object-fit:contain'; b.prepend(c); }
         b.dataset.k = 'i' + i; ic.append(b);
       });
-      if (yakin() === 'kahve') { const c = el('button', { className: 'urun es' + (gorev.cay ? ' on' : ''), innerHTML: `${CAY}<b>Çay iç</b><small>Bugünkü ilk 3 balığın puanı yüzde 20 fazla</small><span class="tl">${gorev.cay ? `${gorev.cay} balık kaldı` : tl(5)}</span>`, onclick: () => { if (gorev.cay) return bildir('Çayın bitmedi daha.', 2.5); if (!para.harca(5)) return bildir('Paran yetmiyor.', 2.5); gorev.cay = 3; S.para(); S.cay?.(); lafDe('cay'); ciz(); bildir('Afiyet olsun. Elin ısındı, keyfin yerinde.', 3); } }); c.dataset.k = 'cay'; ic.append(c); }
       ic.append(el('h4', { textContent: `Gezi defteri · ${gezi.say} / ${gezi.toplam} damga` }));
       { const s = el('div', { className: 'gezi' }); for (const d of DAMGALAR) { const an = gezi.var(d), b = el('button', { className: an ? 'dam var' : 'dam', innerHTML: `${damgaCiz(d, an)}<b>${d.ad}</b><small>${an ? (d.mera && d.tur !== 'kale' && d.tur !== 'tapinak' && d.yer.split(' ')[0] !== d.ad ? d.yer.split(' ')[0] + ' · ' : '') + new Date(an).toLocaleDateString('tr', { day: 'numeric', month: 'short' }) : d.yer}</small>`, onclick: () => bildir(an ? soz(d) : d.mera ? `${d.yer} merasında yanına yanaş, damgasını al.` : `${d.ad} görünce damgası basılır. ${d.yer}.`, an ? 8 : 4) }); b.dataset.k = 'z' + d.no; s.append(b); } ic.append(s); }
       ic.append(el('h4', { textContent: `Meraların babaları · ${baba.say} / ${baba.toplam}` }));

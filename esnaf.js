@@ -64,7 +64,7 @@ const SOZ = {
       [(d) => d.vakit === 'gece', ['Gece uzun olur. Yanına yiyecek al.']],
       [() => true, ['Domates bizim bahçeden, ilaç yüzü görmedi.', 'Bakınca para almıyorum, buyur bak.', 'Tekneye mi? Dayanan bir şey vereyim.']],
     ],
-    aldi: [[() => true, ['Afiyet olsun.', 'Poşet ister misin? Elinde taşı, daha iyi.', 'Güle güle ye, gene bekleriz.']]],
+    aldi: [[(d) => d.ne, ['Hemen getiriyorum.', 'Hemen vereyim.', 'Buyur, tezgâha koyuyorum.', 'Afiyet olsun, başka?']], [() => true, ['Afiyet olsun.', 'Poşet ister misin? Elinde taşı, daha iyi.', 'Güle güle ye, gene bekleriz.']]],
   },
   kahve: {
     gel: [
@@ -76,6 +76,8 @@ const SOZ = {
       [() => true, ['Panodaki işlere bak, belki sana göre bir şey vardır.', 'Dün gece burada akya konuştular, sabaha kadar.', 'Tavlaya karışma, dedeler alınıyor.', 'Boş masaya geç, getiriyorum.']],
     ],
     cay: [[() => true, ['Buyur, ince belli. Şeker masada.', 'Demli yaptım, balıkçı böyle içer.', 'Afiyet olsun. Bardağı tekneye götürme.', 'Sıcak, dikkat et.']]],
+    icecek: [[() => true, ['Buyur, afiyet olsun.', 'Hemen geliyor, otur sen.', 'Yanına bir de lafımız olsun.']]],
+    yemek: [[() => true, ['Sıcak sıcak ye.', 'Ocaktan yeni çıktı, dikkat et.', 'Doyarsın bununla, afiyet olsun.']]],
     odul: [[() => true, ['Al, hakkın. Say istersen.', 'Eline sağlık, memnun kalmışlar.', 'Bitirdin demek. Yenisi panoda.']]],
   },
   agci: { konus: [
