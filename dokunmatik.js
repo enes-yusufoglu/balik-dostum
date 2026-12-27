@@ -43,8 +43,8 @@ if (dokunmatik) {
   #dokun .yan button{display:none}
   body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is([data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=dumen] #dokun .demir,body.dokun[data-hal=bekle] #dokun .hsar{display:flex}
   body.dokun.hizlisar #dokun .hsar{background:#ffd166;color:#14212b}
-  body.dokun:is([data-koltuk=otur],[data-koltuk=kalk],[data-koltuk=tut],[data-koltuk=oturk],[data-koltuk=kova],[data-koltuk=kovab],[data-koltuk=yardim]) #dokun .koltuk{display:flex}
-  body.dokun:not([data-koltuk^=kova]) #dokun .kvs,body.dokun[data-koltuk^=kova] #dokun .ots{display:none} #dokun .kvs{display:contents} #dokun .kps,body.dokun[data-koltuk=yardim] #dokun .ots{display:none} body.dokun[data-koltuk=yardim] #dokun .kps{display:contents}
+  body.dokun:is([data-koltuk=otur],[data-koltuk=kalk],[data-koltuk=tut],[data-koltuk=oturk],[data-koltuk=kova],[data-koltuk=kovab],[data-koltuk=yardim],[data-koltuk^=coz]) #dokun .koltuk{display:flex}
+  body.dokun:not([data-koltuk^=kova]) #dokun .kvs,body.dokun[data-koltuk^=kova] #dokun .ots{display:none} #dokun .kvs{display:contents} #dokun .kps,#dokun .czs,body.dokun[data-koltuk=yardim] #dokun .ots,body.dokun[data-koltuk^=coz] #dokun .ots{display:none} body.dokun[data-koltuk^=coz] #dokun .czs{display:contents} body.dokun[data-koltuk=yardim] #dokun .kps{display:contents}
   /* ayrıntılı oyunda ek düğmeler */
   #dokun .ince{display:none}
   body.dokun:not(.sade):is([data-hal=hazir],[data-hal=bekle],[data-hal=cekim],[data-hal=kaldir]) #dokun .ince{position:absolute;right:calc(var(--sag) + var(--b)*3.1 + 16px);bottom:var(--alt);display:grid;grid-template-columns:repeat(3,calc(var(--b)*.9));gap:7px}
@@ -69,6 +69,7 @@ if (dokunmatik) {
   body.dokun #odaListe{font-size:10.5px;padding:4px 9px;line-height:1.45} body.dokun[data-hal=dumen] #odaListe{display:none}
   body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 176px));width:92vw;gap:6px}
   body.dokun #odaListe{min-width:0;padding:5px 8px 6px} body.dokun #odaListe .od:nth-child(n+5),body.dokun #odaListe .av small{display:none}
+  @media (orientation:landscape) and (max-height:430px){body.dokun #odaListe:has(.od:nth-child(3)) .od{display:inline-flex;gap:5px;margin-right:9px} body.dokun #odaListe:has(.od:nth-child(3)) :is(.ad,.im){display:none}}
   body.dokun #durumKart{padding:5px 30px 7px} body.dokun #durumKart.dokunur{pointer-events:auto;cursor:pointer;padding:5px 22px 7px;border-radius:14px;background:rgba(6,24,36,.72);border:1px solid var(--altin)}
   body.dokun #baslik{font-size:20px}
   body.dokun #alt{font-size:13px;margin-top:1px}
@@ -142,7 +143,7 @@ if (dokunmatik) {
   tus(yan, simge('canta'), 'Takım', 'Tab', 'takimTus');
   tus(yan, simge('makara'), 'Hızlı sar', 'Enter', 'hsar');
   tus(yan, simge('capa'), 'Demir', 'KeyN', 'demir');
-  tus(yan, `<i class="kvs">${simge('kova')}</i><i class="kps">${simge('kepce')}</i>` + '<svg class="ots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
+  tus(yan, `<i class="kvs">${simge('kova')}</i><i class="kps">${simge('kepce')}</i><i class="czs">${simge('dugum')}</i>` + '<svg class="ots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
 
   const ince = kutu(kok, 'ince');
   for (const [yazi, kod, sinif] of [

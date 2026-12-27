@@ -31,6 +31,7 @@ const YOL = {
   el: '<path d="M8 12V5.500a1.500 1.500 0 0 1 3 0V11V4a1.500 1.500 0 0 1 3 0v7V5.500a1.500 1.500 0 0 1 3 0V14c0 4-2 7-5.500 7-3 0-4.300-1.500-5.500-4l-2-4c-.6-1.300 1-2.300 2-1z"/>',
   balik: '<path d="M3 12c3-5 9-6 13-1l5-4v10l-5-4c-4 5-10 4-13-1z"/><circle cx="7.500" cy="11" r=".8" fill="currentColor"/>',
   canta: '<path d="M3 9h18v11H3zM8 9V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3M3 14h18M12 13v2"/>',
+  dugum: '<path d="M2 7c7 0 7 10 11 10a4 4 0 0 0 0-8C9 9 8 17 2 17M22 7c-3 0-5 1-6 3M22 17c-3 0-5-1-6-2"/>',
   makara: '<circle cx="12" cy="13" r="6.500"/><circle cx="12" cy="13" r="2"/><path d="M12 11V3M9 3h6M18.500 13H22"/>',
   tel: '<path d="M7 4h10M7 20h10M8 4v16M16 4v16M8 8l8 2M8 12l8 2M8 16l8 2"/>',
   pati: '<g fill="currentColor"><ellipse cx="12" cy="16" rx="4.500" ry="3.800"/><ellipse cx="5.500" cy="11.500" rx="1.700" ry="2.200"/><ellipse cx="9.500" cy="7.500" rx="1.800" ry="2.400"/><ellipse cx="14.500" cy="7.500" rx="1.800" ry="2.400"/><ellipse cx="18.500" cy="11.500" rx="1.700" ry="2.200"/></g>',
