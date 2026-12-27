@@ -38,6 +38,7 @@ import { para, ciftlikMi, tamAd, CESITLER, kiloFiyati, tl, ENAZ_CM, yemAvuc } fr
 import { YEM_PAKET, unvan, odul } from './ilerleme.js';
 import { gorevKur } from './gorev.js';
 import { geziKur } from './gezi.js';
+import { babaKur } from './baba.js';
 import { takimOner, hedefKilo, rahatKilo } from './oneri.js';
 import { don, dunyaya, yerele } from './yon.js';
 import { grafik, SEVIYELER, EN_COK, COZUNURLUK } from './grafik.js';
@@ -1242,6 +1243,7 @@ function yakala() {
   }
   const y = kayit.ekle(b.id, kilolar, { mera: secim.mera, yem: secim.yem, zorluk: ayar.zorluk });
   { const [X, Z] = dunyaya(balik.tekne, b.x, b.z), c = ciftlikMi(b.id, mera(), X, Z); o.kasa = para.ekle(b.id, c, b.kilo); for (const k of kilolar.slice(1)) para.ekle(b.id, c, k); if (!o.kasa) bildir('Kasan doldu, bu balık satılamaz.', 4); }
+  if (b.baba) baba.tutuldu(secim.mera, b);
   yarisma.balik(b.id, kilolar); gorev.olay('balik', { t: b.id, kg: b.kilo, n: kilolar.length, gece: vakitAdi() === 'gece' });
   { const cayli = gorev.cay > 0; if (cayli) gorev.cay--; const s = para.ogren(y.puan * (cayli ? 1.2 : 1) * (mangal.tokYe() ? 1.25 : 1)); if (s) setTimeout(() => { S.para(); bildir(`Seviye ${s}: ${unvan(s)}! Kaptan ${tl(odul(s))} harçlık verdi. Mağazada yeni ürünler olabilir.`, 6); kaptanDe2('seviye', 2, { ara: 1, gec: 2 }); }, 3500); }
   o.ilkKez = y.ilkKez; o.yeniRekor = y.yeniRekor; o.puan = y.puan;
@@ -1822,7 +1824,7 @@ function guncelle(dt, g) {
       if (o.t > 1 && (g.menu || birakIste) && o.kasa) { // iki kez sorulur, yanlışlıkla gitmez
         birakIste = false; g.menu = false;
         if (birakSor <= zaman) { birakSor = zaman + 3; S.secim(); }
-        else { birakSor = 0; para.cikar(o.kasa.no); igneSok(b.model); denizeBirak([o.kasa]); bildir(`${tamAd(o.kasa)} denize bırakıldı.`, 3); balik.yenile(b); o.balik = null; gec('hazir', { tepe: 0, dolum: 0 }); break; }
+        else { birakSor = 0; para.cikar(o.kasa.no); igneSok(b.model); denizeBirak([o.kasa]); bildir(`${tamAd(o.kasa)} denize bırakıldı.`, 3); if (b.baba) baba.birakildi(secim.mera, b); balik.yenile(b); o.balik = null; gec('hazir', { tepe: 0, dolum: 0 }); break; }
       }
       birakIste = false;
       if (o.t > 1 && g.onay) { birakSor = 0; igneSok(b.model); kir.kan(konum.x - Math.sign(konum.x || 1) * 0.35, konum.z - 0.3, 0.09); kir.pul(konum.x - Math.sign(konum.x || 1) * 0.35, konum.z - 0.3, 3 + b.kilo * 6 | 0); balik.yenile(b); o.balik = null; gec('hazir', { tepe: 0, dolum: 0 }); }
@@ -1964,7 +1966,7 @@ function hud(dt) {
     yazdir('kartOlcu', `${tur.ad === o.balik.ad ? '' : tur.ad + ' · '}${o.balik.kilo.toFixed(2)} kg · ${o.balik.uzunluk} cm`);
     if (o.cizilen !== o.balik) { o.cizilen = o.balik; const c = $('kartResim').getContext('2d'); c.clearRect(0, 0, 480, 240); { const cm = Math.max(o.balik.uzunluk, 32), px = 420 / cm, boy = o.balik.uzunluk * px / 1.16; balikCiz(c, TURLER[o.balik.id], 30 + 0.58 * boy, 106, boy, {}); cetvel(c, 30, 208, px); } $('kartBilgi').innerHTML = bilgiHTML(o.balik.id, TURLER, MERALAR, o.balik); $('kartBilgi').scrollTop = 0; }
     $('kartBilgi').scrollTop += (klavye.has('ArrowDown') || kol.veri?.asagiTus ? 4 : 0) - (klavye.has('ArrowUp') || kol.veri?.yukariTus ? 4 : 0);
-    yazdir('kartNot', [o.ilkKez && 'Deftere yeni tür!', o.yeniRekor && 'Yeni rekor!', `+${o.puan} puan`].filter(Boolean).join(' · '));
+    yazdir('kartNot', [o.balik.baba && 'Meranın babası!', o.ilkKez && 'Deftere yeni tür!', o.yeniRekor && 'Yeni rekor!', `+${o.puan} puan`].filter(Boolean).join(' · '));
     $('kartNot').hidden = false;
     const dg = (ad, k, v) => ad + (dokunda() ? '' : ' ' + tusCiz(kl ? k : v));
     yazHtml('kartFoto', dg('Fotoğraf', 'F', '▢')); yazHtml('kartBirak', dg(birakSor > zaman ? 'Emin misin?' : 'Denize bırak', 'Tab', '△')); yazHtml('kartDevam', dg('Kovaya koy', 'Enter', '✕'));
@@ -2205,8 +2207,9 @@ sefer = seferKur({
   degisti: () => { if (sefer?.bagli) { yemleme.doldur(); if (['suzul', 'bekle', 'vurdu', 'ucus'].includes(o.hal)) oltaTopla(); if (dumen) { dumen = false; oda.dumenBirak(); } } else if (oda.acik && oda.yonetir) oda.olay(meraHaber()); if (menuAcik && menuTur === 'av') menuCiz(); },
 });
 const gorev = gorevKur({ bildir: (m, s) => bildir(m, s), S }), gezi = geziKur({ bildir: (m, s) => bildir(m, s), S, seviye: (s) => bildir(`Seviye ${s}: ${unvan(s)}!`, 5) });
-if (deneme) { deneme.gorev = gorev; deneme.gezi = gezi; }
-hal = halKur({ gezi, kaptan: (...a) => kaptanDe2(...a), takimAc: () => menuAc(true), esya: () => [
+const baba = babaKur({ bildir: (m, s) => bildir(m, s), S, seviye: (s) => bildir(`Seviye ${s}: ${unvan(s)}!`, 5), koy: (n) => balik.babaKoy(n), kaldir: (n) => balik.babaAl(n) });
+if (deneme) { deneme.gorev = gorev; deneme.gezi = gezi; deneme.baba = baba; }
+hal = halKur({ gezi, baba, kaptan: (...a) => kaptanDe2(...a), takimAc: () => menuAc(true), esya: () => [
   { k: 'kova', s: 'kova', ad: 'Yemleme kovası', deger: `${yemleme.hak} avuç`, not: 'İskelede bedava dolar', oran: yemleme.hak / 16 },
   { k: 'kamis', s: 'olta', ad: 'Kamış', deger: kamis().ad, not: 'Değiştirmek için seç', takim: true },
   { k: 'makine', s: 'olta', ad: 'Makine', deger: makine().ad, not: 'Değiştirmek için seç', takim: true },
@@ -2390,6 +2393,7 @@ function denizIzle(dt) {
     const [lx, lz] = yerele(balik.tekne, b.x, b.z); pan = sinirla(Math.sin(Math.atan2(lx - konum.x, -(lz - konum.z)) + bakis.yaw), -0.85, 0.85);
     if (b.tip !== 'yelken' && (pat -= dt) < 0) { const hizli = b.v > 0.6; pat = (b.boy > 15 ? 0.13 : 0.19) * (hizli ? 1 : 2.1) * (0.94 + Math.random() * 0.12); if (hizli || b.boy < 12) S.pancar(m, pan, b.boy > 15 ? 1.5 : 1); }
   }
+  baba.guncelle(dt, { mera: secim.mera, x: balik.tekne.x, z: balik.tekne.z, vakit: vakitAdi(), oltadaki: balikta() || o.hal === 'tuttun' ? o.balik : null, mesgul: balikta() || menuAcik || arayuzAcik() || diyalog.acik || harita.acik || sefer.bagli, obekler: balik.obekler });
   gezi.guncelle(dt, { mera: secim.mera, x: balik.tekne.x, z: balik.tekne.z, mesgul: balikta() || menuAcik || arayuzAcik() || diyalog.acik || harita.acik || sefer.bagli, gorulen: () => ({ flamingo: !!dunya.flamingo, caretta: !!gokDeniz.kaplumba?.visible, yunus: !!yunus.suru?.some((y) => y.visible), kusak: gokDeniz.kusakVar }) });
   if ((izSaat -= dt) > 0) return; izSaat = 0.5;
   const n = kesfet(secim.mera, mera(), balik.tekne.x, balik.tekne.z);

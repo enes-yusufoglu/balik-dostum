@@ -221,9 +221,17 @@ export function balikDunyasi(sahne, dunya) {
     for (let i = 0; i < o.sayi; i++) {
       const [x, z] = yerele(tekne, o.X + rastgele(-o.r, o.r), o.Z + rastgele(-o.r, o.r));
       const f = olustur(x, z, o.id, sinirla(o.oran + rastgele(-0.07, 0.07), 0, 1), o.sapma);
+      if (o.baba) Object.assign(f, { baba: true, kilo: o.baba.kilo, uzunluk: o.baba.cm, olcek: o.baba.cm / 100, ad: f.ad });
       f.obek = o; f.aci = o.yon + rastgele(-0.4, 0.4) - tekne.h; o.canli.push(f); liste.push(f);
     }
   }
+  // meranın babası: tek balık, hep aynı yerde döner
+  function babaKoy({ id, kilo, cm, x, z, r }) {
+    const a = rastgele(0, 7), m = Math.sqrt(Math.random()) * r * 0.5, X = x + Math.cos(a) * m, Z = z + Math.sin(a) * m;
+    const o = { id, X, Z, evX: X, evZ: Z, sayi: 1, r: 1, canli: [], oran: 1, sapma: 0, asama: ASAMA[id], yon: a, hiz: 0, tok: 0, kork: 0, kacis: null, yer: null, gez: null, gezT: 0, yuksel: 0, sans: Math.random(), boy: cm / 100, baba: { kilo, cm } };
+    obekler.push(o); return o;
+  }
+  function babaAl(o) { uyut(o); obekler = obekler.filter((n) => n !== o); }
   function uyut(o) {
     for (const f of o.canli) { sil(f); liste.splice(liste.indexOf(f), 1); }
     o.canli = [];
@@ -618,6 +626,6 @@ export function balikDunyasi(sahne, dunya) {
     get obekler() { return obekler; },
     get kaynama() { return kaynama; },
     set kir(k) { kirli = k; },
-    meraSec, guncelle, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, cagir, bereket, cekiyor, durum, yakinYer, kacir, korkut, yenile, modelAl, kaynamaya, kaydir,
+    babaKoy, babaAl, meraSec, guncelle, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, cagir, bereket, cekiyor, durum, yakinYer, kacir, korkut, yenile, modelAl, kaynamaya, kaydir,
   };
 }

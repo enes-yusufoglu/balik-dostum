@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":149,"surum":"3.20.0","ad":"27 Aralık · 3.20.0","notlar":["Su altı kamerası: yemine yaklaşan balığı canlı izle. Deniz mağazası, Saklama rafı, seviye 4","Kum, otluk, taşlık ve batık dipleri ekranda ayrı görünür; gece fener yanar","Klavyede 9, menüde Su altı kamerası ile açılıp kapanır"]};
+export const SURUM = {"no":150,"surum":"3.21.0","ad":"27 Aralık · 3.21.0","notlar":["Her meranın bir babası var: Reis, Boz Paşa, Altınkaş, Kovuk Dede, Kamçı. Yalnız kendi yerinde ve vaktinde yem yer","Zayıf takımı koparır. Tutana para ödülü ve puan; denize bırakırsan ertesi gün yine yerinde","Karada İşler ekranında beşinin sayfası"]};

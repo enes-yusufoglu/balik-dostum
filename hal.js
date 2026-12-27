@@ -1,7 +1,7 @@
 // Balık hali: tartıda satış, ilk saklama ekipmanı, kasa ve ekrandaki cüzdan şeridi
 import { TEKNELER } from './kiralik.js';
 import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER } from './para.js';
-import { TURLER } from './turler.js';
+import { TURLER, MERALAR } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { cizim, simge } from './simge.js';
 import { YEMLER } from './turler.js';
@@ -14,6 +14,7 @@ import { kahvede } from './liman.js';
 import { giyimKur } from './giyim.js';
 import { DEFTER, isYazi, isBalik } from './gorev.js';
 import { DAMGALAR, damgaCiz, soz } from './gezi.js';
+import { BABALAR } from './baba.js';
 
 const stil = document.createElement('style');
 stil.textContent = `
@@ -55,7 +56,7 @@ export const saglikHTML = (s) => `<span class="saglik" style="--w:${Math.round(s
 const kgYaz = (kg) => kg.toFixed(kg < 10 ? 2 : 1).replace('.', ',') + '\u00a0kg';
 
 const CAY = '<svg class="cizim" viewBox="0 0 24 24"><path d="M8 4h8l-1.2 6 1.4 7H7.8l1.4-7zM5 20h14"/><path d="M8.6 8h6.8"/></svg>';
-export function halKur({ esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, kaptan = () => {} }) {
+export function halKur({ baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, kaptan = () => {} }) {
   const pen = el('div', { id: 'halPen', hidden: true }), kutu = el('div', { className: 'pen' }); pen.append(kutu); document.body.append(pen);
   const serit = el('div', { id: 'kasa' }); document.getElementById('sol').prepend(serit);
   let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', seritSon = '', sure = 0, an = 0, genis = 0;
@@ -178,6 +179,13 @@ export function halKur({ esya, takimAc, konum, bakis, bildir: bildirDis, S, kol,
       if (yakin() === 'kahve') { const c = el('button', { className: 'urun es' + (gorev.cay ? ' on' : ''), innerHTML: `${CAY}<b>Çay iç</b><small>Bugünkü ilk 3 balığın puanı yüzde 20 fazla</small><span class="tl">${gorev.cay ? `${gorev.cay} balık kaldı` : tl(5)}</span>`, onclick: () => { if (gorev.cay) return bildir('Çayın bitmedi daha.', 2.5); if (!para.harca(5)) return bildir('Paran yetmiyor.', 2.5); gorev.cay = 3; S.para(); S.cay?.(); kaptan('servis', 3, { gec: 0.8, ara: 5 }); ciz(); bildir('Afiyet olsun. Elin ısındı, keyfin yerinde.', 3); } }); c.dataset.k = 'cay'; ic.append(c); }
       ic.append(el('h4', { textContent: `Gezi defteri · ${gezi.say} / ${gezi.toplam} damga` }));
       { const s = el('div', { className: 'gezi' }); for (const d of DAMGALAR) { const an = gezi.var(d), b = el('button', { className: an ? 'dam var' : 'dam', innerHTML: `${damgaCiz(d, an)}<b>${d.ad}</b><small>${an ? (d.mera && d.tur !== 'kale' && d.tur !== 'tapinak' && d.yer.split(' ')[0] !== d.ad ? d.yer.split(' ')[0] + ' · ' : '') + new Date(an).toLocaleDateString('tr', { day: 'numeric', month: 'short' }) : d.yer}</small>`, onclick: () => bildir(an ? soz(d) : d.mera ? `${d.yer} merasında yanına yanaş, damgasını al.` : `${d.ad} görünce damgası basılır. ${d.yer}.`, an ? 8 : 4) }); b.dataset.k = 'z' + d.no; s.append(b); } ic.append(s); }
+      ic.append(el('h4', { textContent: `Meraların babaları · ${baba.say} / ${baba.toplam}` }));
+      for (const [m, b] of Object.entries(BABALAR)) {
+        const k = baba.al(m), tuttu = k?.n > 0, c = el('canvas', { width: 240, height: 84 }), mAd = MERALAR[m].ad.split(' · ')[0];
+        balikCiz(c.getContext('2d'), TURLER[b.tur], 126, 42, 180, {}); c.style.cssText = 'width:100%;height:auto;max-height:84px;object-fit:contain;' + (tuttu ? '' : 'filter:brightness(0);opacity:.42');
+        const d = el('button', { className: 'urun baba' + (tuttu ? ' on' : ''), innerHTML: `<b>${b.ad}</b><small>${mAd} · ${b.nokta}<br>${tuttu ? `${b.kilo.toLocaleString('tr')} kg · ${k.n} kez tuttun` : k?.kac ? `${k.kac} kez kaçtı` : TURLER[b.tur].ad + ', ' + b.ne}</small>`, onclick: () => bildir(`${b.soz} En sevdiği ${b.yem}.`, 9) });
+        d.prepend(c); d.dataset.k = 'b' + m; ic.append(d);
+      }
       ic.append(el('h4', { textContent: 'Kaptanın defteri' }));
       for (const [s, ad, yazi] of DEFTER) { const ac2 = para.seviye >= s, d = el('button', { className: 'urun sayfa' + (ac2 ? '' : ' yok'), innerHTML: `<b>${ac2 ? ad : 'Kapalı sayfa'}</b><small>${ac2 ? yazi : `Seviye ${s} olunca anlatır.`}</small>`, onclick: () => bildir(ac2 ? ad : `Seviye ${s} olunca anlatır.`, 2) }); d.dataset.k = 'd' + s; ic.append(d); if (!ac2) break; }
       gorev.okundu();
