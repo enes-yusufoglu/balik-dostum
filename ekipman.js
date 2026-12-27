@@ -7,6 +7,10 @@ export const kaliteOf = (tablo, id, p) => (tablo === 'makine' ? MAKINE_KALITE[id
 export const KALITE = ['Giriş', 'Orta', 'Üst'];
 // kaliteli parça daha çok yüklenir ve zarar görmez: rahat taşıdığı yükün kaçta kaçına kadar yıpranmaz
 export const RAHAT = [0.62, 0.85, 1.1];
+// makaranın aldığı ip (metre): küçük makineye kalın misina az sığar
+const HACIM = { eski: 6, kucuk: 10, ares: 18, buyuk: 32, m8000: 48, m10000: 72 };
+export const kapasite = (makineId, misina) => Math.min(600, Math.round((HACIM[makineId] ?? 18) / (misina.mm * misina.mm) / 10) * 10);
+export const IP_BOY = [100, 200, 300]; // satılan bobinler
 export const yeni = () => ({ d: 100, b: 100 });
 
 // saniyelik yıpranma. y: o anki çekişin parçanın taşıma gücüne oranı

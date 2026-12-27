@@ -9,15 +9,15 @@ const virgul = (n) => String(n).replace('.', ',');
 export const raf = (tablo) => Object.keys(RAF[tablo][2]).sort((a, b) => (MAGAZA[tablo][a] ?? 0) - (MAGAZA[tablo][b] ?? 0));
 export const parcaAdi = (tablo, id) => RAF[tablo][2][id].ad.replace(/^(İp|Misina) · /, '').replace(/ \(senin\)/, '');
 // kısa künye: [[ad, oran 0-1, yazı]]
-import { RAHAT, KALITE, MAKINE_KALITE } from './ekipman.js';
-export function kunye(tablo, id) {
+import { RAHAT, KALITE, MAKINE_KALITE, kapasite } from './ekipman.js';
+export function kunye(tablo, id, sarili) {
   const p = RAF[tablo][2][id];
   if (tablo === 'takim') return [['Yem', p.yem.length / 11, p.yem.length > 2 ? 'doğal' : p.yem.map((y) => YEMLER[y].replace(/ \(.*/, '')).join(', ')]];
   if (tablo === 'kostek') return [['Çeker', p.kg / 36, `${virgul(p.kg)} kg`], ['Görünmez', 1 - p.urkme, '']];
   if (tablo === 'igne') return [['Çeker', p.kg / 40, `${virgul(p.kg)} kg`], ['Balık', Math.min(1, p.az / 1.5), p.az < 0.03 ? 'en ufağı' : p.az < 1 ? `${Math.round(p.az * 1000)} g üstü` : `${virgul(p.az)} kg üstü`], ['Tel', p.tel / 1.7, `${virgul(p.tel)} mm`]];
   if (tablo === 'kamis') return [['Dayanım', RAHAT[p.kalite - 1] / 1.1, KALITE[p.kalite - 1]], ['Güç', p.guc / 1.9, `~${Math.round(5.9 * p.guc ** 2)} kg`], ['Hassas', (p.hassas - 0.4) / 1.1, ''], ['Atış', p.atis / 1.45, '']];
-  if (tablo === 'makine') return [['Dayanım', RAHAT[MAKINE_KALITE[id] - 1] / 1.1, KALITE[MAKINE_KALITE[id] - 1]], ['Fren', p.drag / 2.1, `~${Math.round(7 * p.drag ** 1.8)} kg`], ['Sarma', p.hiz / 1.38, `${turCm(p)} cm / tur`], ['Hafiflik', 1.45 - p.boy, '']];
-  return [['Çeker', p.kg / 30, `${virgul(p.kg)} kg`], ['Hassas', p.hassas / 1.32, ''], ['İncelik', 1 - p.mm / 0.55, `${virgul(p.mm.toFixed(2))} mm`]];
+  if (tablo === 'makine') return [['Dayanım', RAHAT[MAKINE_KALITE[id] - 1] / 1.1, KALITE[MAKINE_KALITE[id] - 1]], ['Fren', p.drag / 2.1, `~${Math.round(7 * p.drag ** 1.8)} kg`], ['Sarma', p.hiz / 1.38, `${turCm(p)} cm / tur`], ['İp alır', kapasite(id, { mm: 0.3 }) / 600, `${kapasite(id, { mm: 0.3 })} m 0.30`]];
+  return [['Çeker', p.kg / 30, `${virgul(p.kg)} kg`], ...(sarili ? [['Sarılı', sarili / 300, sarili + ' m']] : []), ['Hassas', p.hassas / 1.32, ''], ['İncelik', 1 - p.mm / 0.55, `${virgul(p.mm.toFixed(2))} mm`]];
 }
 export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'takim' ? 'Olta takımı' : tablo === 'kostek' ? 'Köstek' : tablo === 'igne' ? 'İğne · ' + p.not : tablo === 'kamis' ? KAMIS_TUR[p.tur].ad : tablo === 'makine' ? 'Olta makinesi' : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };
 

@@ -313,7 +313,7 @@ export function oltaKur(sahne) {
     makine.tel.rotation.x = telAci;
     makine.giy(d.makineSecimi);
     makine.ip.color.setHex(ipRengi(d.misina, hat.f.L));
-    makine.dolu(1 - Math.min(1, hat.f.L / Math.max(40, d.misina.boy ?? 150)), donHiz);
+    makine.dolu(Math.max(0, Math.min(1, ((d.ipM ?? 150) - hat.f.L) / Math.max(40, d.misina.boy ?? 150))), donHiz);
     { const a = d.acik ? cozul : makine.rotor.rotation.z + 0.14, r = d.acik ? 0.031 : 0.0425; tambur.set(Math.cos(a) * r, Math.sin(a) * r, d.acik ? 0.081 : 0.064).multiplyScalar(olcu); } // ip tel makarasından çıkar, rotorla birlikte döner
     tambur.applyQuaternion(makine.g.quaternion).add(makine.g.position);
 

@@ -162,7 +162,7 @@ const yemekYaz = (y) => Math.round(y.tok * 10) / 10 + ';' + Object.entries(y.v).
 const yemekAc = (m) => { if (typeof m !== 'string' || !m.includes(';')) return null; const [t, l] = m.split(';'), v = {}; for (const p of l.split(',')) { const [k, n] = p.split(':'); if (Object.hasOwn(YEMEK, k) && +n > 0) v[k] = Math.round(sayi(n, 0, DOLAP_EN)); } return { tok: sayi(t, 0, TOK.en), v }; };
 const yemekYerel = () => { try { return yemekAc(localStorage.getItem(YEMEK_ANAHTAR())); } catch { return null; } };
 // kamış ve makinenin yıpranması: yemek gibi hem defterde hem cihazda durur
-const EKIP_ANAHTAR = () => 'balik-ekip-' + kayit.id, ekipVar = (k) => { const [t, id] = String(k).split('.'); return (t === 'kamis' && Object.hasOwn(KAMISLAR, id)) || (t === 'makine' && Object.hasOwn(MAKINELER, id)); };
+const EKIP_ANAHTAR = () => 'balik-ekip-' + kayit.id, ekipVar = (k) => { const [t, id] = String(k).split('.'); return (t === 'kamis' && Object.hasOwn(KAMISLAR, id)) || (t === 'makine' && Object.hasOwn(MAKINELER, id)) || (t === 'misina' && Object.hasOwn(MISINALAR, id)); };
 const ekipYerel = () => { try { return ekipOku(localStorage.getItem(EKIP_ANAHTAR()), ekipVar); } catch { return null; } };
 const E = () => (P.ek ??= ekipYerel() ?? {});
 const kirik = (tablo, id) => (tablo === 'kamis' || tablo === 'makine') && id !== DEDE && E()[tablo + '.' + id]?.d <= 0;
@@ -314,6 +314,16 @@ export const para = {
   kirik,
   tamirTl: (tablo, id) => tamirTl(MAGAZA[tablo]?.[id], para.parca(tablo, id).d), bakimTl: (id) => bakimTl(MAGAZA.makine[id], para.parca('makine', id).b),
   tamir(tablo, id, ne) { const f = ne === 'bakim' ? para.bakimTl(id) : para.tamirTl(tablo, id); if (!f || P.tl < f) return false; P.tl -= f; const h = (E()[tablo + '.' + id] ??= yeniParca()); if (ne === 'bakim') h.b = 100; else h.d = 100; sakla(true); return true; },
+  // makarada sarılı ip: kopunca kısalır, yeni bobin alınca tazelenir. Kayıtta onda biri durur (0-100)
+  ipM: (id) => { const h = E()['misina.' + id]; return h ? Math.round(h.d * 10) : MISINALAR[id]?.boy ?? 150; },
+  ipKes(id, m) { const y = Math.max(id === 'mono20' ? 50 : 5, Math.round(para.ipM(id) - m)); E()['misina.' + id] = { d: y / 10, b: 100 }; sakla(true); return y; }, // dededen kalma misina 50 metrenin altına inmez: parasız kalan da avlanır
+  ipFiyat: (id, m) => Math.max(20, Math.round((MAGAZA.misina[id] ?? 70) * (m / MISINALAR[id].boy) ** 0.9 / 5) * 5),
+  ipAl(id, m) {
+    const f = para.ipFiyat(id, m); if (!MISINALAR[id]) return 'Yok';
+    if (para.seviye < kilit('misina', id)) return `Seviye ${kilit('misina', id)} olunca açılır`;
+    if (P.tl < f) return `${tl(f - P.tl)} daha gerek`;
+    P.tl -= f; if (MAGAZA.misina[id]) takimBirlestir(['misina.' + id]); E()['misina.' + id] = { d: m / 10, b: 100 }; sakla(true); return '';
+  },
   takimFiyat: (tablo, id) => MAGAZA[tablo]?.[id] ?? 0,
   // para istemeden eline geçenler: ['giysi.ust4', …]
   hediye(l) { if (takimBirlestir(l.filter(parcaVar))) { sakla(); haber(); } },
