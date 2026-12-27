@@ -1,5 +1,16 @@
 [
  {
+  "no": 223,
+  "surum": "223",
+  "an": "2026-12-27T19:28:59.858Z",
+  "notlar": [
+   "Yalnız yeni gelen, okunmamış yazı yanıp söner; ötekiler sakin durur",
+   "Her yazının yanında ne kadar önce geldiği yazar",
+   "Yazıyı sağa kaydırınca o gider; başlığı kaydırınca ya da çarpıya basınca hepsi temizlenir",
+   "Hazır sözler duyulur ama sohbette yer kaplamaz; telefonda en çok iki yazı görünür"
+  ]
+ },
+ {
   "no": 222,
   "surum": "222",
   "an": "2026-12-27T19:26:31.882Z",

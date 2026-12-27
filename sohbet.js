@@ -6,7 +6,7 @@ import { sozYazi } from './sozler.js';
 import { secim as tikSesi } from './ses.js';
 import { ayar, sakla } from './ayar.js';
 import { kol } from './dualsense.js';
-import { tusCiz } from './tus.js';
+import { tusCiz, tusMarka } from './tus.js';
 
 // presence kaydında kısa anahtar gider; tanınmayan anahtar "müsait" sayılır
 export const DURUM = {
@@ -64,13 +64,13 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   #sohbet .yaz{display:flex;gap:7px} #sohbet .yaz input{flex:1;font-size:16px;font-weight:500;background:#eef6fa;color:#10222c}
   #sohbet button:focus-visible,#sohbet select:focus-visible,#sohbet input:focus-visible{outline:3px solid #fff;outline-offset:1px}
   #balonlar{position:fixed;right:14px;top:66px;z-index:3;display:flex;flex-direction:column;gap:7px;width:min(300px,64vw);pointer-events:none} body.perde #balonlar{visibility:hidden}
-  #balonlar{gap:1px;padding:7px 10px 8px;box-sizing:border-box;border-radius:14px;background:rgba(8,28,41,.78);color:#eef6fa;font:500 12.5px/1.35 system-ui;box-shadow:0 5px 18px rgba(0,0,0,.28);transition:opacity .8s} #balonlar[hidden]{display:none} #balonlar.sonuk{opacity:.68} body.dokun #balonlar.sonuk button:nth-of-type(n+2){display:none}
-  #balonlar.yeniVar{box-shadow:0 0 0 2px #ffd166,0 5px 18px rgba(0,0,0,.28);animation:balonYan 2.4s ease-in-out infinite} #balonlar.vur{animation:balonYan .5s ease-in-out 6} @keyframes balonYan{50%{box-shadow:0 0 0 2px #ffd166,0 0 22px 4px rgba(255,209,102,.75);background:rgba(74,60,20,.88)}}
+  #balonlar{gap:1px;padding:7px 10px 8px;box-sizing:border-box;border-radius:14px;background:rgba(8,28,41,.78);color:#eef6fa;font:500 12.5px/1.35 system-ui;box-shadow:0 5px 18px rgba(0,0,0,.28);transition:opacity .8s} #balonlar[hidden]{display:none} #balonlar.sonuk{opacity:.68}
+  #balonlar .satir.okn{opacity:1;box-shadow:inset 3px 0 #ffd166;background:rgba(255,209,102,.13);animation:satirYan 2.4s ease-in-out infinite} #balonlar .satir.okn.vur{animation:satirYan .5s ease-in-out 6} #balonlar.sus .satir.okn{animation:none} @keyframes satirYan{50%{background:rgba(255,209,102,.38)}}
   #balonlar .ipucu .yn{color:#10222c;background:#ffd166;border-radius:8px;padding:0 7px;margin-left:7px;font-weight:800}
   #balonlar .ipucu{display:flex;justify-content:space-between;font-weight:700;font-size:11px;color:#a9c6d3;padding-bottom:3px} #balonlar .ipucu span{font-weight:600}
-  #balonlar button{all:unset;pointer-events:auto;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:baseline;padding:3px 0;opacity:.72} #balonlar button.ilk{opacity:1;font-size:13.5px} #balonlar button.yeni{animation:balonGel .25s ease-out} @keyframes balonGel{from{opacity:0;transform:translateY(-8px)}}
-  #balonlar time{font:600 11px system-ui;color:#a9c6d3;font-variant-numeric:tabular-nums} #balonlar .yz{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere} #balonlar .yz b{color:var(--r,#ffd166);color:color-mix(in srgb,var(--r,#ffd166) 55%,#fff)}
-  body.dokun #balonlar button:nth-of-type(n+4){display:none}
+  #balonlar{overflow:hidden} #balonlar .satir{all:unset;pointer-events:auto;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;display:block;margin:0 -4px;padding:3px 6px 3px 8px;border-radius:7px;opacity:.72} #balonlar .ipucu{pointer-events:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;align-items:center} #balonlar .sil{all:unset;cursor:pointer;margin:-8px -8px -8px 4px;padding:8px 10px;font-size:14px;line-height:1;color:#a9c6d3} #balonlar .sil:focus-visible,#balonlar .satir:focus-visible{outline:2px solid #fff} #balonlar .birak{transition:transform .18s,opacity .18s} #balonlar .satir.yeni{animation:balonGel .25s ease-out} @keyframes balonGel{from{opacity:0;transform:translateY(-8px)}}
+  #balonlar time{float:right;margin:2px 0 0 8px;font:500 10.5px system-ui;color:#9db9c6;opacity:.85} #balonlar .yz{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere} #balonlar .yz b{color:var(--r,#ffd166);color:color-mix(in srgb,var(--r,#ffd166) 55%,#fff)}
+  body.dokun #balonlar{font-size:12px;padding:5px 9px 6px} body.dokun #balonlar .satir:not(.okn) .yz{-webkit-line-clamp:1}
   body.dokun #balonlar{right:auto;left:var(--sol);top:53%} @media (orientation:landscape){body.dokun #balonlar{left:auto;right:max(10px,env(safe-area-inset-right));top:calc(var(--ust) + 100px);width:min(236px,32vw)} body.dokun:has(#balonlar:not([hidden])) #bildirim{max-width:min(250px,33vw)}}
   #sohbetAc{position:relative} #sohbetAc[hidden]{display:none!important} #sohbetAc .okunmadi{position:absolute;right:-6px;top:-7px}
   body.dokun #sohbet{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) 10px}
@@ -207,7 +207,7 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   const toplam = () => [...okunmadi.values()].reduce((a, b) => a + b, 0);
   const rozetCiz = () => { const t = toplam(); yaz(rozet, t ? (t > 9 ? '9+' : String(t)) : ''); };
   function sec(id) {
-    kim = id; okunmadi.delete(id); giris.value = taslaklar.get(id) ?? ''; kaydet(); rozetCiz();
+    kim = id; okunmadi.delete(id); for (const m of yazilar.get(id) ?? []) delete m.y; giris.value = taslaklar.get(id) ?? ''; kaydet(); rozetCiz();
     kimeAnahtar = ''; kisilerCiz(); kimeCiz(); akisCiz();
     if (!matchMedia('(pointer: coarse)').matches && !kok.hidden && document.activeElement?.closest?.('#sohbet')) giris.focus();
   }
@@ -235,7 +235,7 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
     }
     sonGonder = Date.now();
     const m = { id: Math.random().toString(36).slice(2, 10), m: yazi, t: Date.now(), ben: 1, hal: 0, ...(hs ? { hs: 1 } : {}) };
-    ekle(kim, m); akisGoster();
+    if (!hs) { ekle(kim, m); akisGoster(); } // hazır söz duyulur, sohbette yer kaplamaz
     if (kim === HERKES) odayaYolla(hs ? { yz: yazi, hs } : { yz: yazi });
     else { bekleyenler.set(m.id, { m, kim, kac: 0 }); ulastir(m.id); }
     return true;
@@ -252,39 +252,49 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   function cokHizli(id) { const t = Date.now(), l = (hizlar.get(id) ?? []).filter((x) => t - x < 8000); l.push(t); hizlar.set(id, l); return l.length > 10; } // yazı yağmuru ekranı doldurmasın
   // köşe akışı: son yazılar saatleriyle, en yeni üstte; bir süre sonra kaybolur, dokununca o yazışma açılır
   const balonlar = el('div', { id: 'balonlar', hidden: true }); document.body.append(balonlar);
-  // yazılan 10 dakika, sesli hazır söz 1 dakika durur; okunmamış yazı açılana kadar gitmez
-  let sonNo = '', akisOz = '', vurT = 0; const AKIS = 5, TAZE = 10 * 60e3, SOZ_TAZE = 60e3, SONUK = 40e3;
+  // okunan yazı 90 saniyede gider; okunmayan açılana ya da sağa kaydırılana kadar durur. m.y: okunmadı, m.x: kutudan silindi
+  let sonNo = '', akisOz = '', suruk = null; const TAZE = 90e3, SONUK = 40e3;
   const saatYaz = (t) => new Date(t).toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' });
-  const sonYazilar = () => [...yazilar].flatMap(([yer, l]) => l.map((m) => ({ ...m, yer }))).filter((m) => Date.now() - m.t < (m.hs ? SOZ_TAZE : TAZE) || !m.ben && !m.hs && okunmadi.get(m.yer)).sort((a, b) => b.t - a.t).slice(0, AKIS);
+  const onceYaz = (t) => { const d = Math.floor((Date.now() - t) / 60e3); return d < 1 ? 'şimdi' : d < 60 ? d + ' dk önce' : d < 1440 ? Math.floor(d / 60) + ' sa önce' : saatYaz(t); };
+  const sonYazilar = () => [...yazilar].flatMap(([yer, l]) => l.map((m) => ({ ...m, yer, o: m }))).filter((m) => !m.x && !m.hs && (m.y || Date.now() - m.t < TAZE)).sort((a, b) => (b.y ?? 0) - (a.y ?? 0) || b.t - a.t);
+  // sağa kaydırınca silinir: satır tek başına, başlık hepsini
+  const sil = (l) => { for (const m of l) m.o.x = 1; kaydet(); akisGoster(); };
+  function kaydir(n, silinen) {
+    n.onpointerdown = (e) => { if (e.button) return; suruk = { n, x: e.clientX, d: 0 }; n.classList.remove('birak'); };
+    n.onpointermove = (e) => { if (suruk?.n !== n) return; suruk.d = Math.max(0, e.clientX - suruk.x); if (suruk.d > 6) { try { n.setPointerCapture(e.pointerId); } catch { /* parmak kalktı */ } n.style.transform = `translateX(${suruk.d}px)`; n.style.opacity = Math.max(0.15, 1 - suruk.d / 200); } };
+    const son = (gec) => { if (suruk?.n !== n) return; const d = suruk.d; suruk = null; if (d > 6) n.dataset.sur = 1; n.classList.add('birak'); if (gec && d > 60) { n.style.transform = 'translateX(110%)'; n.style.opacity = 0; setTimeout(() => sil(silinen()), 170); } else { n.style.transform = n.style.opacity = ''; setTimeout(() => delete n.dataset.sur, 50); } };
+    n.onpointerup = () => son(true); n.onpointercancel = () => son(false);
+  }
   function akisGizle() { balonlar.hidden = true; akisOz = ''; }
   // her değişince ve saniyede birkaç kez çağrılır; görünen değişmediyse dokunmaz
   function akisGoster() {
-    const l = kok.hidden && benim() ? sonYazilar() : []; if (!l.length) { if (!balonlar.hidden) akisGizle(); return; }
-    const n = benim().dr === 'mes' ? 0 : toplam(); // meşgulken yanıp sönmez
-    balonlar.classList.toggle('sonuk', !n && Date.now() - l[0].t > SONUK); balonlar.classList.toggle('yeniVar', n > 0);
-    const oz = JSON.stringify([n, kol.bagli, l.map((m) => [m.t, m.m, m.yer])]); if (oz === akisOz) return; akisOz = oz;
+    if (suruk) return; // parmak üstündeyken yeniden çizilmez
+    const hepsi = kok.hidden && benim() ? sonYazilar() : []; if (!hepsi.length) { if (!balonlar.hidden) akisGizle(); return; }
+    const dokun = document.body.classList.contains('dokun'), l = hepsi.slice(0, dokun ? 2 : 4), n = hepsi.filter((m) => m.y).length;
+    balonlar.classList.toggle('sonuk', !n && Date.now() - l[0].t > SONUK); balonlar.classList.toggle('sus', benim().dr === 'mes'); // meşgulken yanıp sönmez
+    const oz = JSON.stringify([n, kol.bagli, tusMarka(), l.map((m) => [m.t, m.m, m.yer, m.y, onceYaz(m.t)])]); if (oz === akisOz) return; akisOz = oz;
     const no = l[0].t + l[0].m, yeni = no !== sonNo; sonNo = no;
     const bas = el('span', { textContent: 'Sohbet' }), tus = el('span'); if (n) bas.append(el('span', { className: 'yn', textContent: n > 9 ? '9+ yeni' : n + ' yeni' }));
     if (kol.bagli) tus.innerHTML = n ? tusCiz('L3') : ''; else if (matchMedia('(pointer: coarse)').matches) tus.textContent = 'dokun'; else tus.innerHTML = tusCiz('Y');
-    balonlar.replaceChildren(el('div', { className: 'ipucu' }, bas, tus), ...l.map((m, i) => {
+    const ust = el('div', { className: 'ipucu' }, bas, tus, el('button', { className: 'sil', textContent: '✕', title: 'Temizle', ariaLabel: 'Bildirimleri temizle', onclick: () => sil(hepsi) })); ust.style.gap = '6px'; bas.style.flex = 1; kaydir(ust, () => hepsi);
+    balonlar.style.transform = ''; balonlar.replaceChildren(ust, ...l.map((m, i) => {
       const kisi = m.ben ? 'Sen' + (m.yer === HERKES ? '' : ` → ${adlar.get(m.yer) ?? ''}`) : m.ad + (m.yer === HERKES ? '' : ' (yalnız sana)');
-      const b = el('button', { className: i ? '' : 'ilk' + (yeni ? ' yeni' : ''), onclick: () => balonAc(m.yer) }, el('time', { textContent: saatYaz(m.t) }), el('span', { className: 'yz' }, el('b', { textContent: kisi + ': ' }), m.m));
+      const b = el('button', { className: 'satir' + (m.y ? ' okn' : '') + (m.y && Date.now() - m.t < 3e3 ? ' vur' : '') + (!i && yeni ? ' yeni' : ''), onclick: () => { if (!b.dataset.sur) balonAc(m.yer); } }, el('time', { textContent: onceYaz(m.t), title: saatYaz(m.t) }), el('span', { className: 'yz' }, el('b', { textContent: kisi + ': ' }), m.m)); kaydir(b, () => [m]);
       b.style.setProperty('--r', m.ben ? '#ffd166' : m.r ?? '#8fd0ff'); return b;
     }));
     balonlar.hidden = false;
   }
-  function vur() { clearTimeout(vurT); balonlar.classList.remove('vur'); void balonlar.offsetWidth; balonlar.classList.add('vur'); vurT = setTimeout(() => balonlar.classList.remove('vur'), 3200); } // yeni yazı: hızlı yanıp söner, sonra yavaş
   // yer verilmezse (kolda L3) okunmamış son yazışmayı açar
   function balonAc(yer) { if (yer === undefined) { if (balonlar.hidden || !okunmadi.size) return false; yer = [...okunmadi.keys()].at(-1); } ac(true); if (!kok.hidden) sec(yer); return true; }
   function geldi(yer, k, yazi, hs) {
     const m = temizle(yazi); if (!m) return;
-    adlar.set(k.id, k.ad); ekle(yer, { ad: k.ad, r: renk(k.yer), m, t: Date.now(), ...(hs ? { hs: 1 } : {}) });
-    if (hs) return akisGoster(); // sesli söz duyuldu: okunmamış sayılmaz
-    if (!kok.hidden && kim === yer && !document.hidden) return;
+    adlar.set(k.id, k.ad); if (hs) return; // sesli söz duyulur, sohbette yer kaplamaz
+    const gor = !kok.hidden && kim === yer && !document.hidden;
+    ekle(yer, { ad: k.ad, r: renk(k.yer), m, t: Date.now(), ...(gor ? {} : { y: 1 }) }); if (gor) return;
     okunmadi.set(yer, Math.min(99, (okunmadi.get(yer) ?? 0) + 1)); kaydet(); rozetCiz(); if (!kok.hidden) kisilerCiz();
     const dr = benim()?.dr; if (dr === 'mes') return; // meşgulken yalnız sayı artar
     if (!UZAK.includes(dr)) tikSesi();
-    akisGoster(); vur();
+    akisGoster();
   }
   async function ozelGeldi(k, z) {
     if (!ozel || !k.pk || typeof z?.iv !== 'string' || typeof z?.c !== 'string' || z.c.length > 3000) return;
