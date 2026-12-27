@@ -15,6 +15,7 @@ import { konsolKur } from './konsol.js';
 import { kiyiKur, iskeleEngeli, karaYuksek } from './iskele.js';
 import { oyunSaati, oyunGunu } from './saat.js';
 import { MERALAR } from './turler.js';
+import { yapilarKur } from './yapilar.js';
 import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur, sicramaKur } from './deniz.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -311,7 +312,7 @@ function ada(x, z, r, h, yesil = 1) {
     for (const [ad, l] of [['position', yer], ['normal', nor], ['color', boya]]) cg.setAttribute(ad, new THREE.Float32BufferAttribute(l, 3));
     m.add(new THREE.Mesh(cg, m.material)); kure.dispose();
   }
-  m.position.set(x, 0, z);
+  m.position.set(x, 0, z); m.userData.h = h;
   return m;
 }
 // yamacın yakından dokusu: kaya, kuru ot ve maki benekleri, su kenarında ıslak taş. Nokta başına hesaplanır, ağ ağırlaşmaz.
@@ -347,7 +348,7 @@ function cevreYap(id) {
     didim: [[-100, 480, 200, 45], [50, 650, 260, 50], [160, 420, 190, 40]],
     bodrum: [[-25, 520, 110, 70], [80, 380, 80, 45], [-150, 420, 180, 90]],
   }[id];
-  for (const [a, m, r, h] of adalar) { const [x, z] = yonde(a, m); engeller.push([x, z, r]); g.add(ada(x, z, r, h, id === 'didim' ? 0.5 : 0.85)); }
+  const adaAg = []; for (const [a, m, r, h] of adalar) { const [x, z] = yonde(a, m); engeller.push([x, z, r]); adaAg.push(ada(x, z, r, h, id === 'didim' ? 0.5 : 0.85)); g.add(adaAg.at(-1)); }
   const kayalik = (a, m, n) => {
     const [x, z] = yonde(a, m);
     engeller.push([x, z, 11]);
@@ -355,17 +356,7 @@ function cevreYap(id) {
   };
   if (id === 'foca') { kayalik(28, 48, 6); kayalik(-55, 75, 4); }
   if (id === 'tasburun') { kayalik(-30, 34, 7); kayalik(55, 46, 4); }
-  if (id === 'foca' || id === 'didim') { // kıyıda beyaz evler
-    const [a, m] = id === 'foca' ? [-120, 165] : [160, 250];
-    const [ex, ez] = yonde(a, m), eu = Math.hypot(ex, ez);
-    for (let i = 0; i < 38; i++) {
-      const [x, z] = yonde(a + zarla(-13, 13), m + zarla(-10, 10));
-      const w = zarla(3, 6), h = zarla(2.5, 5);
-      if (i % 4) pencere.push(x - ex / eu * w * 0.75, h * 0.6 + 0.5, z - ez / eu * w * 0.75);
-      ekle(new THREE.Mesh(new THREE.BoxGeometry(w, h, w), mat(0xf1ece2)), x, h / 2 + 0.5, z);
-      ekle(new THREE.Mesh(new THREE.ConeGeometry(w * 0.75, 1.4, 4), mat(0xb4553a)), x, h + 1.2, z).rotation.y = Math.PI / 4;
-    }
-  }
+  if (id === 'foca' || id === 'didim') for (let i = 0; i < 152; i++) zar(); // köyler artık yapilar.js'te; ada biçimleri değişmesin diye zar sırası korunur
   if (id === 'didim') { // fener
     const [x, z] = yonde(-35, 120);
     g.add(ada(x, z, 9, 4, 0));
@@ -395,6 +386,8 @@ function cevreYap(id) {
       ekle(new THREE.Mesh(yelken, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide })), x, 0, z);
     }
   }
+  const yapilar = g.userData.yapilar = yapilarKur(id, g, adaAg, grafik.d.ada > 0.6 ? 1 : 0.6); pencere.push(...yapilar.pencere); engeller.push(...yapilar.engel);
+  if (yapilar.isik.length) { g.userData.fener = isikNoktalari(yapilar.isik, 15); g.add(g.userData.fener); }
   if (id === 'didim') { const [x, z] = yonde(-35, 120); g.userData.fener = isikNoktalari([[x, 16.6, z, 0xfff0c8]], 15); g.add(g.userData.fener); }
   if (id === 'bodrum') for (const [a, m] of [[40, 90], [-70, 160]]) { const [x, z] = yonde(a, m); pencere.push(x, 11, z); }
   if (id === 'kazikli') for (const [a, m] of [[-32, 34], [-12, 46], [-48, 52], [-24, 66], [38, 55]]) { const [x, z] = yonde(a, m); pencere.push(x, 1.5, z - KAFES_UZAK); }
@@ -643,7 +636,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
       sahne.remove(cevre);
       cevre.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); });
     }
-    cevre = cevreYap(id); birlestir(cevre);
+    cevre = cevreYap(id); birlestir(cevre); cevre.add(cevre.userData.yapilar.canli);
     if (grafik.d.ada > 0.4) cevre.traverse((n) => { if (n.isMesh && n.material.isMeshLambertMaterial) yamacDokusu(n.material); });
     cevre.userData.engel.push(...iskeleEngeli(id)); kiyi.mera(id); filo.kur(id, MERALAR[id], cevre.userData.engel);
     sahne.add(cevre); if (cevre.userData.lamba) cevre.userData.lamba.visible = vakit === 'gece';
@@ -737,6 +730,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   zerreler.frustumCulled = false; sahne.add(zerreler);
 
   function guncelle(dt, t, akinti = 0) {
+    cevre?.userData.yapilar?.guncelle(t, { gunduz: vakit !== 'gece', yagmur: hava.yagmur, ruzgar: ruzgar.g, kacin: [sonYer, ...filo.liste] });
     { const f = cevre?.userData.fener; // deniz feneri: 8 saniyede iki kez çakar
       if (f && (f.visible = seyir.visible)) { const s = t % 8, c = (a) => Math.max(0, 1 - Math.abs(s - a) / 0.35); f.material.opacity = 0.12 + 0.88 * Math.max(c(1), c(2.4)); } }
     const [ax, az] = don(1, 0, -sonYer.h), surat = 0.03 + akinti * 0.4; // akıntı dünyada doğuya akar

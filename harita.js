@@ -1,4 +1,5 @@
 // Büyük harita: kaptanın eski işaretleri, taranan dip ve teknen. Bir yere dokun, "Oraya gidelim" de, kaptan götürür.
+import { kerterizler } from './yapilar.js';
 import { derinlikAl, noktaBul } from './turler.js';
 import { yolDisi, iskelePozu, SAHA } from './iskele.js';
 import { tarananDip, kaptanIsareti, hedefBayragi } from './radar.js';
@@ -23,6 +24,17 @@ export function yerDenetle({ meraId, tekne, carpma }, x, z) {
 // kaptanın işareti sınırın dışında kalıyorsa gidilebilen en yakın yere çekilir
 export function isaretYeri(d, n) { for (let u = 1; u > 0.3; u -= 0.04) if (!['yasak', 'kara', 'uzak'].includes(yerDenetle(d, n.x * u, n.z * u))) return [n.x * u, n.z * u]; return [n.x, n.z]; }
 
+// kıyı kerterizleri: değirmen, köy, fener, kale, tapınak
+function kerterizCiz(c, tur, x, z, s) {
+  c.save(); c.translate(x, z); c.scale(s, s); c.fillStyle = '#ffe9c4'; c.strokeStyle = '#04202f'; c.lineWidth = 1.2; c.lineJoin = 'round';
+  const yol = (...n) => { c.beginPath(); n.forEach(([a, b]) => c.lineTo(a, b)); c.closePath(); c.stroke(); c.fill(); };
+  if (tur === 'degirmen') { yol([-3, 8], [-2.2, -1], [2.2, -1], [3, 8]); c.strokeStyle = '#ffe9c4'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.5; c.moveTo(0, -2); c.lineTo(Math.cos(a) * 8, -2 + Math.sin(a) * 8); } c.stroke(); }
+  else if (tur === 'fener') { yol([-3, 8], [-1.8, -4], [1.8, -4], [3, 8]); c.fillStyle = '#ff6a55'; yol([-2.6, -4], [0, -9], [2.6, -4]); }
+  else if (tur === 'kale') yol([-8, 8], [-8, -6], [-5, -6], [-5, -3], [-1.6, -3], [-1.6, -6], [1.6, -6], [1.6, -3], [5, -3], [5, -6], [8, -6], [8, 8]);
+  else if (tur === 'tapinak') { yol([-8, -4], [0, -9], [8, -4]); for (const q of [-6, -2, 2, 6]) yol([q - 1, -3], [q + 1, -3], [q + 1, 6], [q - 1, 6]); yol([-8, 6], [8, 6], [8, 8], [-8, 8]); }
+  else { yol([-8, 8], [-8, 0], [-4, -4], [0, 0], [0, 8]); yol([2, 8], [2, -7], [3.4, -10], [4.8, -7], [4.8, 8]); }
+  c.restore();
+}
 export function haritaKur({ bilgi, git, S, kol, kapandi }) {
   const p = Object.assign(document.createElement('div'), { id: 'haritaPen', hidden: true }), kap = document.createElement('div'), t = document.createElement('canvas'), alt = document.createElement('div'), yazi = document.createElement('span');
   kap.className = 'kap'; alt.className = 'alt'; t.width = t.height = E; const c = t.getContext('2d');
@@ -53,7 +65,8 @@ export function haritaKur({ bilgi, git, S, kol, kapandi }) {
     const tx = px(d.tekne.x), tz = px(d.tekne.z), nab = (an % 2600) / 2600; c.strokeStyle = `rgba(125,255,220,${0.7 * (1 - nab)})`; c.lineWidth = 4; c.beginPath(); c.arc(tx, tz, 10 + nab * 110, 0, 7); c.stroke();
     d.mera.noktalar.forEach((n, i) => { c.strokeStyle = '#d8362a77'; c.lineWidth = 3; c.beginPath(); c.ellipse(px(n.x), px(n.z), n.r / GEN * E / 2, n.r / GEN * E / 2 * 0.93, i, 0.2, 6.2); c.stroke(); const b = dugmeler[i]; if (b && !gizli(d.meraId, n)) kaptanIsareti(c, parseFloat(b.style.left) / 100 * E, parseFloat(b.style.top) / 100 * E - E / kap.offsetWidth * 9, E / kap.offsetWidth * 9, i); });
     { const k = iskelePozu(d.meraId), u = Math.hypot(k.x, k.z), x = px(k.x / u * GEN * 0.93), z = px(k.z / u * GEN * 0.93), b = E / kap.offsetWidth; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#9ddcff'; c.strokeStyle = '#04202f'; c.lineWidth = 4 * b; for (const [m, dy, s] of [['⚓', -8, 20], [`İskele ${Math.round(Math.hypot(k.x - d.tekne.x, k.z - d.tekne.z))} m`, 10, 12]]) { c.font = `800 ${s * b}px system-ui`; c.strokeText(m, x, z + dy * b); c.fillText(m, x, z + dy * b); } }
-    const s = E / kap.offsetWidth; c.save(); c.translate(tx, tz); c.rotate(-d.tekne.h); c.scale(s * 1.5, s * 1.5); c.fillStyle = '#f3ead6'; c.strokeStyle = '#2c6e9b'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -11); c.quadraticCurveTo(5.5, -4, 4.5, 8); c.lineTo(-4.5, 8); c.quadraticCurveTo(-5.5, -4, 0, -11); c.fill(); c.stroke(); c.restore();
+    const s = E / kap.offsetWidth; for (const k of kerterizler(d.meraId)) { const u = Math.hypot(k.x, k.z), o = Math.min(u, GEN * 0.9), x = px(k.x / u * o), z = px(k.z / u * o); kerterizCiz(c, k.tur, x, z, s); c.font = `700 ${9.5 * s}px system-ui`; c.textAlign = k.x / u > 0.75 ? 'right' : k.x / u < -0.75 ? 'left' : 'center'; c.textBaseline = 'middle'; const kay = c.textAlign === 'right' ? 10 * s : c.textAlign === 'left' ? -10 * s : 0; c.strokeStyle = '#04202f'; c.lineWidth = 3 * s; c.fillStyle = '#ffe9c4'; c.strokeText(k.ad, x + kay, z + 14 * s); c.fillText(k.ad, x + kay, z + 14 * s); }
+    c.save(); c.translate(tx, tz); c.rotate(-d.tekne.h); c.scale(s * 1.5, s * 1.5); c.fillStyle = '#f3ead6'; c.strokeStyle = '#2c6e9b'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -11); c.quadraticCurveTo(5.5, -4, 4.5, 8); c.lineTo(-4.5, 8); c.quadraticCurveTo(-5.5, -4, 0, -11); c.fill(); c.stroke(); c.restore();
     for (const b of d.filo ?? []) { const x = px(b.x), z = px(b.z); if (!b.g.visible || x < 0 || z < 0 || x > E || z > E) continue; c.save(); c.translate(x, z); c.rotate(-b.h); c.fillStyle = '#ffe9b0'; c.beginPath(); c.moveTo(0, -7 * s); c.lineTo(3.5 * s, 5 * s); c.lineTo(-3.5 * s, 5 * s); c.fill(); c.restore(); c.font = `600 ${9.5 * s}px system-ui`; c.textAlign = 'center'; c.fillStyle = '#ffe9b0'; c.fillText(b.ad, x, z + 12 * s); }
     if (d.hedef) hedefBayragi(c, px(d.hedef[0]), px(d.hedef[1]), s * 9, an);
     if (imlec) { const x = px(imlec[0]), z = px(imlec[1]), b = s * 15; c.strokeStyle = '#ffd166'; c.setLineDash([8, 8]); c.lineWidth = 2.5 * s * 0.7; c.beginPath(); c.moveTo(tx, tz); c.lineTo(x, z); c.stroke(); c.setLineDash([]); c.lineWidth = 2 * s; c.beginPath(); c.arc(x, z, b, 0, 7); for (const [a, e] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x + a * b * 0.6, z + e * b * 0.6); c.lineTo(x + a * b * 1.5, z + e * b * 1.5); } c.stroke(); }
