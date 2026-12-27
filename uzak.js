@@ -17,7 +17,7 @@ export const HAL = { hazir: 0, bekle: 1, cekim: 2, kaldir: 3, guverte: 4, tuttun
 
 const kolGeo = [new THREE.CapsuleGeometry(0.0055, 0.03, 2, 5).rotateZ(Math.PI / 2).translate(-0.045, 0, 0), new THREE.CapsuleGeometry(0.0048, 0.05, 2, 5).translate(-0.062, 0.025, 0), new THREE.SphereGeometry(0.016, 10, 8).scale(1.15, 1, 1).translate(-0.085, 0.05, 0)], kolMat = [0xc9ced2, 0x2a2d33, 0xd9a93a].map((color) => new THREE.MeshLambertMaterial({ color })); // sarım kolu ayrı döner
 let ortakMakine = null;
-function makineYap() { // bir kez kurulur, herkes aynı ağı kullanır
+export function makineYap() { // bir kez kurulur, herkes aynı ağı kullanır
   if (ortakMakine) return ortakMakine.clone();
   const g = new THREE.Group(), m = (color) => new THREE.MeshLambertMaterial({ color });
   const ekle = (geo, renk, x, y, z, rx = 0, rz = 0) => { const n = new THREE.Mesh(geo, m(renk)); n.position.set(x, y, z); n.rotation.set(rx, 0, rz); g.add(n); };

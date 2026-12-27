@@ -1,11 +1,10 @@
 {
-  "no": 231,
-  "surum": "231",
-  "ad": "28 Aralık · 231",
+  "no": 232,
+  "surum": "232",
+  "ad": "28 Aralık · 232",
   "notlar": [
-    "Ekranda açlık barı var; oltan elindeyken kamış, makine, ip ve iğnenin durumu da küçük barlarla görünüyor.",
-    "İp artık yükte ve kayada yıpranıyor, yıpranınca taşıdığı yük azalıyor. Yeni ip sardırınca tazelenir.",
-    "İğnenin ucu balık tuttukça köreliyor, kör iğne zor tutuyor. Yem kutusunun başında yem takarken çantandaki yenisiyle değişiyor.",
-    "Barları istemezsen Ayrıntılar, Ekran sayfasından kapatabilirsin."
+    "Oltanı artık küpeştedeki tutucuya bırakabilirsin (klavyede V, kolda aşağı ok, telefonda menüden). R, yukarı ok ya da dokunuşla geri alırsın.",
+    "Biraz yürüyünce olta kendiliğinden çantaya girer, küpeştede denize dönünce eline gelir.",
+    "Arkadaşların bıraktığı oltalar da yerinde görünür."
   ]
 }

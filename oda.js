@@ -38,7 +38,7 @@ const temizDurum = (d) => ({
   // eski sürümler bunları göndermez: o zaman kamış ve düz misina çizilir
   h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0, bo: d?.bo ? 1 : 0,
   kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx',
-  ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null, kh: d?.kh ? 1 : 0, ky: d?.ky ? metin(d.ky, 60) : '', cz: d?.cz == null ? null : Math.round(sayi(d.cz, 0, 2)), // cz: olta dolaştı 1, çözmek için tutuyor 2, eski sürüm göndermez
+  ol: Array.isArray(d?.ol) ? [sayi(d.ol[0], -4, 4), sayi(d.ol[1], -9, 9), sayi(d.ol[2]) < 0 ? -1 : 1] : null, ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null, kh: d?.kh ? 1 : 0, ky: d?.ky ? metin(d.ky, 60) : '', cz: d?.cz == null ? null : Math.round(sayi(d.cz, 0, 2)), // cz: olta dolaştı 1, çözmek için tutuyor 2, eski sürüm göndermez
   ka: d?.ka === 1 ? 1 : d?.ka === -1 ? -1 : 0, // üst katta (1) ya da alt katta (-1)
   // kh: balığı kepçelik; ky: kepçeyi tutan arkadaşı
   // sandalye: [no, x, z, yön, 1 oturuyor | 2 sürüklüyor]
@@ -544,7 +544,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         } else m.bacaklar.forEach((x, i) => (x.rotation.x = hiz > 0.15 ? Math.sin(m.adim + i * Math.PI) * 0.6 : 0));
         m.elY = (m.elY ?? new THREE.Vector3()).copy(elYer);
       }
-      canta(m, (kiyida || d.bo || d.h === HAL.dumen) && !oturan, d.kr); const sapY = !d.kp || !d.ky ? null : d.ky === kimlik ? kepceSap(b.x, b.z, b.yaw, sapYer) : govdeler.get(d.ky)?.solY;
+      canta(m, (kiyida || d.bo || d.h === HAL.dumen) && !oturan && !d.ol, d.kr); const sapY = !d.kp || !d.ky ? null : d.ky === kimlik ? kepceSap(b.x, b.z, b.yaw, sapYer) : govdeler.get(d.ky)?.solY;
       m.takim.guncelle(kiyida || d.bo ? { ...d, h: HAL.dumen } : d, elYer, sapY ?? m.solY ?? solYer.set(elYer.x, 1.2, elYer.z), m.don.rotation.y, dt, performance.now() / 1000, m.cevir);
     }
   }
