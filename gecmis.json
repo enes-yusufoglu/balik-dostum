@@ -1,5 +1,14 @@
 [
  {
+  "no": 200,
+  "surum": "3.61.1",
+  "an": "2026-12-27T16:04:20.636Z",
+  "notlar": [
+   "Kolda pencere açıkken L1 artık demiri atıp almıyor, bakış da dönmüyor",
+   "Hal ve teypte L1 / R1 ile sekme değiştir"
+  ]
+ },
+ {
   "no": 199,
   "surum": "3.61.0",
   "an": "2026-12-27T16:00:32.437Z",

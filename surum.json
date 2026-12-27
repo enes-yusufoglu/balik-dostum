@@ -1,11 +1,9 @@
 {
-  "no": 199,
-  "surum": "3.61.0",
-  "ad": "27 Aralık · 3.61.0",
+  "no": 200,
+  "surum": "3.61.1",
+  "ad": "27 Aralık · 3.61.1",
   "notlar": [
-    "Teybe USB tak: kendi şarkılarını cihazından seç, teknede çal",
-    "YouTube açınca telefon teybe Bluetooth ile bağlanır",
-    "Kolla pencerelerde gezerken kalama artık kendi kendine değişmiyor",
-    "Eski sürümde açık kalan sekme kasadaki kalamarı silemez"
+    "Kolda pencere açıkken L1 artık demiri atıp almıyor, bakış da dönmüyor",
+    "Hal ve teypte L1 / R1 ile sekme değiştir"
   ]
 }

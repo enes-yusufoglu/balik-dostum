@@ -745,7 +745,7 @@ function girdiOku(dt) {
     g.yan = (basildi('sg', v.sagTus) ? 1 : 0) - (basildi('sl', v.solTus) ? 1 : 0);
     g.kamisYan = sinirla(g.yatis * 1.5, -70, 70);
     // sağ çubuk her zaman bakış (gövde de döner); kalama yön tuşlarında
-    bx = olu(v.sagX); by = olu(v.sagY); g.sag = [bx, by]; if (harita.acik) bx = by = 0; // haritada imleci gezdirir
+    bx = olu(v.sagX); by = olu(v.sagY); g.sag = [bx, by]; if (arayuzAcik()) bx = by = 0; // pencere açıkken bakış durur, haritada imleci gezdirir
     g.git = [olu(v.solX, 0.2), olu(v.solY, 0.2)];
     if (!dumen && !menuAcik && !arayuzAcik()) yuru(g.git[0], -g.git[1], dt);
     if (basildi('l2', v.l2 > 0.45) && !dumen) g.tel = o.acik && o.hal !== 'hazir' ? -1 : 1;

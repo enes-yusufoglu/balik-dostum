@@ -123,7 +123,7 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   let sekme = 'r'; const el = (t, o = {}, ...c) => { const e = Object.assign(document.createElement(t), o); e.append(...c); return e; };
   const dugme = (ic, is, sinif = '') => { const d = el('button', { className: sinif }); d.innerHTML = ic; d.onclick = () => { d.blur(); is(); }; return d; };
   function ciz(odak = true) {
-    const eskiOd = !odak && p.querySelector('.kolodak')?.textContent; // kolla seçince çerçeve seçilenin üstünde kalır
+    const eskiOd = !odak && p.querySelector('.sec .kolodak, .alt .kolodak')?.textContent; // kolla seçince çerçeve seçilenin üstünde kalır
     if (p.hidden) return;
     bas.replaceChildren(...[['r', 'ses', 'Radyo'], ['t', 'tv', 'Televizyon'], ['y', 'oynat', 'YouTube'], ['u', 'usb', 'USB']].map(([s, sim, yazi]) => dugme((cizim(sim) ?? '') + `<span>${yazi}</span>`, () => { sekme = s; S.secim(); ciz(false); }, s === sekme ? 'on' : '')), dugme(cizim('carpi') + '<span class="gz">Kapat</span>', kapat, 'kapat'));
     if (sekme === 'u') {
