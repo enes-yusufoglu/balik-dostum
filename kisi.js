@@ -91,6 +91,16 @@ function killa(m) {
   };
   m.customProgramCacheKey = () => 'insan-kil'; m.userData.killi = true;
 }
+// çene: konuşurken açılır. Alt dudak keskin ayrılır, yanağa doğru yumuşar; boyuna inmez
+const CENE = [1.606, -.03], yumu = (x, a, b) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const agizIci = (x, y, z) => Math.abs(x) < .021 && y > 1.5875 && y < 1.6035 && z > -.1175 && z < -.09;
+function ceneAgirlik(p, a, o, si, sw, bas, yeni) {
+  for (let i = 0; i < p.n; i++) {
+    const x = Math.abs(p.pos[i * 3]), y = p.pos[i * 3 + 1], z = p.pos[i * 3 + 2], yan = yumu(x, .017, .045), w = (1 - yumu(y, 1.5865 - .03 * yan, 1.5915 + .012 * yan)) * yumu(z, -.03, -.075) * yumu(y, 1.525, 1.55);
+    if (w < .01) continue; let b = -1, az = 0; for (let j = 0; j < 4; j++) { const q = i * 4 + j; if (p.sw[q] > 0 && p.sj[q] === bas) b = j; if (p.sw[q] < p.sw[i * 4 + az]) az = j; }
+    if (b < 0 || b === az) continue; const k = (o + i) * 4, t = sw[k + b]; sw[k + b] = t * (1 - w) + sw[k + az]; si[k + az] = yeni; sw[k + az] = t * w;
+  }
+}
 export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac = 0x17120f, renk = {}, kirli = 0, kazinmis = 0, kas = 1, tutus = {}, goz = 0x3a2113, desen = 0, desenRenk = 0xffffff, desenli = [] } = {}) {
   const { e, P } = hazirla(gltf), w = { ...bicim }, N = e.kemikler.length;
   if ((w.genc || 0) > 0) w.yasli = (w.yasli || 0) - .25 * w.genc;
@@ -118,8 +128,9 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
       }
       if (desen && desenli.includes(a)) ds.fill(255, o, o + p.n);
       if (mad === 'sac') ken.push([o, p.ken, p.n]);
-      pos.set(v, o * 3); nor.set(nn, o * 3); uv.set(p.uv, o * 2); si.set(p.sj, o * 4); sw.set(p.sw, o * 4);
+      pos.set(v, o * 3); nor.set(nn, o * 3); uv.set(p.uv, o * 2); si.set(p.sj, o * 4); sw.set(p.sw, o * 4); if (/^(ten_bas|sakal_)/.test(a)) ceneAgirlik(p, a, o, si, sw, e.kemikler.indexOf('bas'), N);
       C.set(mad === 'ten' ? ten : mad === 'sac' ? sac : mad === 'goz' ? 0xffffff : renk[a] ?? (/_taban$|gozluk|esofman_ek/.test(a) ? 0xffffff : 0x8a8f94)); for (let i = 0; i < p.n; i++) { col[(o + i) * 3] = p.renk[i * 3] * C.r; col[(o + i) * 3 + 1] = p.renk[i * 3 + 1] * C.g; col[(o + i) * 3 + 2] = p.renk[i * 3 + 2] * C.b; }
+      if (a === 'ten_bas') for (let i = 0; i < p.n; i++) if (agizIci(p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2])) { col[(o + i) * 3] *= .3; col[(o + i) * 3 + 1] *= .16; col[(o + i) * 3 + 2] *= .15; }
       const giz = sec.map((d) => p.giz[d]).filter(Boolean), kapali = a === 'ten_ayak' && ['spor', 'bot', 'cizme'].some((x) => parcalar.includes(x)); // kapalı ayakkabının içindeki ayak çizilmez
       for (let t = 0, q = 0; t < p.ix.length; t += 3, q++) if (!(kapali && Math.min(p.pos[p.ix[t] * 3 + 1], p.pos[p.ix[t + 1] * 3 + 1], p.pos[p.ix[t + 2] * 3 + 1]) < .08) && !giz.some((g) => g[q >> 3] >> (q & 7) & 1)) ix.push(p.ix[t] + o, p.ix[t + 1] + o, p.ix[t + 2] + o);
       o += p.n;
@@ -140,6 +151,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
   const J = e.J.slice(); for (const [b, k] of W) e.dJ[b].forEach((x, i) => { J[i] += x * k; });
   const v = (i) => new THREE.Vector3(J[i * 3], J[i * 3 + 1], J[i * 3 + 2]), R = (i) => { const r = e.R.slice(i * 9, i * 9 + 9); return new THREE.Matrix4().set(r[0], r[1], r[2], 0, r[3], r[4], r[5], 0, r[6], r[7], r[8], 0, 0, 0, 0, 1); }, p = {}, K = [], T = [];
   for (let i = 0; i < N; i++) { const b = new THREE.Bone(), a = e.ata[i]; b.name = e.kemikler[i]; if (a < 0) b.position.copy(v(i)); else { b.position.copy(v(i)).sub(v(a)).applyMatrix4(R(a)); K[a].add(b); } K.push(b); p[b.name] = b; const j = v(i); T.push(R(i).multiply(new THREE.Matrix4().makeTranslation(-j.x, -j.y, -j.z))); }
+  { const b = new THREE.Bone(), a = e.kemikler.indexOf('bas'), j = new THREE.Vector3(0, CENE[0], CENE[1]), t0 = v(a), y = j.clone().sub(new THREE.Vector3(e.J[a * 3], e.J[a * 3 + 1], e.J[a * 3 + 2])).add(t0); b.name = 'cene'; b.position.copy(y).sub(t0).applyMatrix4(R(a)); K[a].add(b); K.push(b); p.cene = b; T.push(R(a).multiply(new THREE.Matrix4().makeTranslation(-y.x, -y.y, -y.z))); }
   const g = new THREE.Group(), ag = new THREE.SkinnedMesh(geo, malz), capa = {}; g.add(K[0], ag); g.updateMatrixWorld(true); ag.bind(new THREE.Skeleton(K, T), new THREE.Matrix4()); ag.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.5);
   for (const [ad, c] of Object.entries(e.capa)) { const d = new THREE.Object3D(); d.position.fromArray(c.p); for (const [b, k] of W) if (c.d[b]) { d.position.x += c.d[b][0] * k; d.position.y += c.d[b][1] * k; d.position.z += c.d[b][2] * k; } d.userData = c; p[c.kemik].add(d); capa[ad] = d; }
   const kisi = { g, p, ag, capa }; for (const y of ['S', 'D']) tut(kisi, gltf, y, tutus[y] || 'gevsek'); return kisi;

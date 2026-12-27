@@ -1,5 +1,6 @@
 // Oyuncu sesleri: hazır sözler (ses/p/<ses>/<söz>.mp3) söyleyenin durduğu yerden gelir. Kalınlık ve hız kişinin görünüş kodundadır, herkes aynı duyar.
 import { baglam, duzeyVer } from './ses.js';
+import { agiz } from './uzam.js';
 import { ayar } from './ayar.js';
 import { cizim } from './simge.js';
 import { coz, ALANLAR } from './gorunum.js';
@@ -46,15 +47,14 @@ async function sesiHazirla(id, s) {
   const b = baglam().createBuffer(1, y.length, t.sampleRate); b.copyToChannel(y, 0); const v = { b, oran }; hazir.set(a, v); if (hazir.size > 40) hazir.delete(hazir.keys().next().value); return v;
 }
 let sayi = 0;
-// yer: konuşanın yeri, yoksa kulağın dibinde (kendi sesin, ayar denemesi)
-export async function sozCal(id, kod, yer = null, kat = 1) {
+// yer: konuşanın yerini veren işlev, yoksa kulağın dibinde (kendi sesin, ayar denemesi)
+export async function sozCal(id, kod, yer = null, kat = 1, acilan = null) {
   if (!YAZI.has(id) || ayar.sesAcik === 0 || !kat || ayar.sesOyuncu === 0) return 0;
   const c = baglam(); if (c.state !== 'running') return 0;
   let v; try { v = await sesiHazirla(id, sesi(kod)); } catch (e) { console.warn(e.message); return 0; }
-  const s = c.createBufferSource(), g = c.createGain(); s.buffer = v.b; s.playbackRate.value = v.oran; g.gain.value = (ayar.sesGenel ?? 1) * (ayar.sesOyuncu ?? 1) * kat * (yer ? 1.3 : 0.75);
-  let son = s; if (yer) { const p = c.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = 3; p.rolloffFactor = 0.55; p.positionX.value = yer.x; p.positionY.value = 1.7; p.positionZ.value = yer.z; s.connect(p); son = p; }
-  son.connect(g).connect(c.destination); s.start(); sayi++; duzeyVer({ oyuncu: true });
-  s.onended = () => { g.disconnect(); if (!--sayi) duzeyVer({ oyuncu: false }); };
+  const s = c.createBufferSource(), g = c.createGain(); s.buffer = v.b; s.playbackRate.value = v.oran; g.gain.value = (ayar.sesGenel ?? 1) * (ayar.sesOyuncu ?? 1) * kat * (yer ? 1.4 : 0.75);
+  const a = yer ? agiz(yer) : null; s.connect(g).connect(a ? a.giris : c.destination); if (a) acilan?.(a); s.start(); sayi++; duzeyVer({ oyuncu: true });
+  s.onended = () => { g.disconnect(); a?.sil(); if (a) acilan?.(null); if (!--sayi) duzeyVer({ oyuncu: false }); };
   return v.b.duration / v.oran;
 }
 

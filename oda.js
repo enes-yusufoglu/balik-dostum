@@ -199,7 +199,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const odaDugme = el('button', { textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; ciz(); odaDugme.blur(); } });
   document.getElementById('ust').prepend(odaDugme);
   // arkadaşın sesli sözü durduğu yerden gelir; kişi sesi ayarı burada da geçer
-  const sozGeldi = (k, id) => { if (['mes', 'yok'].includes(ben?.dr)) return; const d = durumlar.get(k.id) ?? { x: YERLER[k.yer]?.[0] ?? 0, z: YERLER[k.yer]?.[1] ?? 0 }; sozCal(id, gecerliKod(k.gr), { x: d.x, z: d.z }, ayar.kisiSes?.[k.id] ?? 1); };
+  const sozGeldi = (k, id) => { if (['mes', 'yok'].includes(ben?.dr)) return; const d = durumlar.get(k.id) ?? { x: YERLER[k.yer]?.[0] ?? 0, z: YERLER[k.yer]?.[1] ?? 0 }; let son = d; sozCal(id, gecerliKod(k.gr), () => { son = durumlar.get(k.id) ?? son; return { x: son.x, z: son.z, yaw: son.yaw, y: son.sn ? 1.25 : 1.62, kam: kamarada(son.x, son.z) }; }, ayar.kisiSes?.[k.id] ?? 1, (a) => { a ? sozAgzi.set(k.id, a) : sozAgzi.delete(k.id); }); };
+  const sozAgzi = new Map(); // hazır söz söyleyenlerin ağzı
   const sohbet = sohbetKur({
     sozSoyle: (id) => sozSoyle?.(id),
     kimlik, konus, sesKim, renk, bildir, kisiler: hepsi, benim: () => ben, durumu: (id) => durumlar.get(id),
@@ -467,7 +468,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (!ben) return konus.kare(dt, null);
     const b = durumAl();
     konus.kare(dt, { id: sesKim(ben), x: b.x, z: b.z, yaw: b.yaw, kamarada: kamarada(b.x, b.z) },
-      digerleri().map((k) => { const d = durumlar.get(k.id) ?? { x: YERLER[k.yer][0], z: YERLER[k.yer][1], mk: 0 }; return { id: sesKim(k), x: d.x, z: d.z, mk: d.mk, kamarada: kamarada(d.x, d.z), duzey: ayar.kisiSes?.[k.id] ?? 1 }; }));
+      digerleri().map((k) => { const d = durumlar.get(k.id) ?? { x: YERLER[k.yer][0], z: YERLER[k.yer][1], mk: 0 }; return { id: sesKim(k), x: d.x, z: d.z, yaw: d.yaw, y: d.sn ? 1.25 : 1.62, mk: d.mk, kamarada: kamarada(d.x, d.z), duzey: ayar.kisiSes?.[k.id] ?? 1 }; }));
     kareNo++; oyuncular.length = 0;
     const benimki = b.sn?.[0];
     // balıkla uğraşan biri varsa boştakiler ona bakar; ben uğraşıyorsam bana
@@ -507,7 +508,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
           let bak = oturan ? dy * 0.6 : null;
           if (isli(d)) bak = durus === 'cek' ? av.yana * 0.7 : bak;
           else if (odak && odak[0] !== id && !m.yuru) { const a = Math.atan2(-(odak[1].x - m.kisi.position.x), -(odak[1].z - m.kisi.position.z)) - by, q = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(q) < 1.9) bak = q; }
-          m.insan.poz(performance.now() / 1000, durus, m.yuru, m.adim, bak, 0, d.mk === 1 ? m.cevir : 0, ek);
+          m.insan.poz(performance.now() / 1000, durus, m.yuru, m.adim, bak, 0, d.mk === 1 ? m.cevir : 0, ek); m.insan.agizAc(Math.max(sozAgzi.get(id)?.acik() ?? 0, konus.acik(sesKim(o))));
           m.g.updateWorldMatrix(true, true);
           m.g.worldToLocal(m.insan.p.elD.localToWorld(elYer.copy(AVUC.D))); // avucun içi
           m.solY = m.g.worldToLocal(m.insan.p.elS.localToWorld((m.solY ?? new THREE.Vector3()).copy(AVUC.S)));

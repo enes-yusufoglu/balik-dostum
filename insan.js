@@ -165,9 +165,11 @@ export async function insanYap(tip, golge = true) {
     bakis += (hedef - bakis) * Math.min(1, gt * (av && durus === 'cek' ? 5 : 2.2));
     p.bas.rotation.set((ek?.basX ?? 0) + (av?.husran ?? 0) * -0.35 + (durus === 'cek' ? (av ? -0.3 + P * 0.16 + KOS * 0.12 : -0.3) : durus === 'goster' ? 0.02 : durus === 'olta' ? -0.16 : durus === 'tezgah' ? -0.3 : 0.02 * n), bakis + (av?.husran ?? 0) * Math.sin(t * 5.5) * 0.3 - p.kalca.rotation.y * -0.9, 0);
   }
+  const agizAc = (v) => { if (!p.cene) return; agizA += (Math.min(1, v * 1.35) - agizA) * (v > agizA ? 0.6 : 0.3); p.cene.rotation.x = agizA * -0.16; if (agizA > 0.01) { soyT += agizA; p.bas.rotation.x += Math.sin(soyT * 0.42) * 0.025 * agizA; } }; // sesle birlikte ağız açılır, baş hafif oynar
+  let agizA = 0, soyT = 0;
   const cay = (t) => sinirla(Math.sin((t + faz) * 0.22) * 6 - 5, 0, 1); // arada çayından yudum alır
   const birak = () => { g.removeFromParent(); g.traverse((n) => { if (n.isSkinnedMesh) { n.geometry.dispose(); n.skeleton.dispose(); for (const m of [n.material].flat()) if (!m.userData.ortak && m !== TAKI) m.dispose(); } }); }; // ekran kartı belleğini geri verir
-  return { g, p, poz, birak };
+  return { g, p, poz, birak, agizAc };
 }
 
 // takıları iskelete bağlı tek ağda toplar

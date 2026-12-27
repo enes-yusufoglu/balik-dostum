@@ -117,7 +117,7 @@ export function kaptanKur(tekne, golge) {
     // --- ne yapsın
     const yeniSlot = Math.floor(oyunAn() / SLOT), gunluk = SIRA[((yeniSlot % SIRA.length) + SIRA.length) % SIRA.length];
     if (durum.sabit) { if (is !== durum.sabit) basla(durum.sabit, t); }
-    else if (durum.suruyor && !durum.dumende && !durum.surucu) { if (is !== 'dumen') { basla('dumen', t); soyle('yol', t, 25); } }
+    else if (durum.suruyor && !durum.dumende && !durum.surucu) { if (is !== 'dumen') basla('dumen', t); }
     else if (durum.konus) { if (is !== 'konus' || (vardi && o && Math.hypot(yer.x - o.x, yer.z - o.z) > 3)) basla('konus', t); }
     else if (engelT > 0 && cekil(t)) { engelT = 0; }
     else if (is === 'cekil' && (!vardi || isT < 2.5 || (o && isT < 25 && Math.hypot(yer.x - o.x, yer.z - o.z) < 1.9))) { /* yol veriyor */ }
@@ -146,7 +146,7 @@ export function kaptanKur(tekne, golge) {
         if (insanlar().some((e) => { const y = Math.hypot(e[0] - ox, e[1] - oz); return y < 0.5 && y < Math.hypot(e[0] - yer.x, e[1] - yer.z); })) { ist = 0; if ((bekle += dt) > 1.1) { bekle = 0; ({ l: yol } = yolBul(hedef.x, hedef.z)); } } // önüne biri çıktı: durur, sonra dolanır
       }
     }
-    if (!yol.length && !vardi) { vardi = true; isT = 0; if (is === 'servis') soyle('servis', t, 6); if (is === 'sohbet') soyle('sohbet', t); }
+    if (!yol.length && !vardi) { vardi = true; isT = 0; if (is === 'dumen' && durum.suruyor) soyle('yol', t, 25); if (is === 'servis') soyle('servis', t, 6); if (is === 'sohbet') soyle('sohbet', t); }
     if (vardi && hedef.kisi && o && !durum.dumende) { const u = Math.hypot(o.x - yer.x, o.z - yer.z); if (u < 4) hedef.yaw = Math.atan2(yer.x - o.x, yer.z - o.z); }
     yer.hiz += sinirla(ist - yer.hiz, -3.5 * dt, 2.2 * dt);
     if (yol.length && yer.hiz > 0.01) { const dx = yol[0][0] - yer.x, dz = yol[0][1] - yer.z, u = Math.hypot(dx, dz) || 1, a = Math.min(u, yer.hiz * dt); yer.x += dx / u * a; yer.z += dz / u * a; } else if (!yol.length) yer.hiz = Math.max(0, yer.hiz - 4 * dt);
@@ -182,7 +182,7 @@ export function kaptanKur(tekne, golge) {
     } else if ((is === 'sohbet' || is === 'konus') && w) { const d = is === 'konus' ? t % 5.5 : isT % 9; // konuşurken eliyle anlatır
       if (d < 4.2) { const u = yum(d / 0.7) * (1 - yum((d - 3.4) / 0.8)); ek.el = { D: { p: V(0.22, 0.78, -0.12).lerp(V(0.2 + Math.sin(t * 2.3) * 0.04, 1.08 + Math.sin(t * 3.1) * 0.035, -0.36), u), r: V(0.5, 0.75, -0.2), f: V(-0.25, 0.2 * u - 0.5 * (1 - u), -0.9), tut: 'acik' } }; }
     } else if (is === 'izle' && w && !alkis) { const d = isT % 7; if (d < 2.6) { const u = yum(d / 0.4) * (1 - yum((d - 2) / 0.6)); ek.el = { D: { p: V(0.24, 0.8, -0.14).lerp(V(0.2, 1.24 + Math.sin(t * 9) * 0.05, -0.34), u), r: V(-0.7, 0.35, -0.2), f: V(0, 0.9 * u - 0.4 * (1 - u), -0.6), tut: 'yumruk' } }; } }
-    k.poz(t, durus, yuru, adim, bak, alkis, 0, ek);
+    k.poz(t, durus, yuru, adim, bak, alkis, 0, ek); k.agizAc(durum.agiz?.() ?? 0);
 
     // --- eşyalar ele oturur
     k.g.updateWorldMatrix(true, false); k.p.kalca.updateWorldMatrix(false, true);

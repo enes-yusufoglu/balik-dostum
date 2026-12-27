@@ -2,15 +2,14 @@
 import { baglam, duzeyVer } from './ses.js';
 import { ayar } from './ayar.js';
 import { metin } from './kaptansoz.js';
+import { agiz } from './uzam.js';
 
 const HIZ = 1, kasa = new Map();
-let yer = null, kaz = null, calan = null, sira = [], no = 0, konusuyor = false, dinleyici = null;
+let ag = null, giris = null, nerede = () => null, calan = null, sira = [], no = 0, konusuyor = false;
 
 function hat() {
-  const c = baglam(); if (yer) return c;
-  yer = c.createPanner(); yer.panningModel = 'equalpower'; yer.distanceModel = 'inverse'; yer.refDistance = 4; yer.rolloffFactor = 0.5;
-  const alt = c.createBiquadFilter(); alt.type = 'highpass'; alt.frequency.value = 90; kaz = c.createGain(); alt.connect(yer).connect(kaz).connect(c.destination);
-  yer.giris = alt; return c;
+  const c = baglam(); if (ag) return c;
+  giris = c.createBiquadFilter(); giris.type = 'highpass'; giris.frequency.value = 90; ag = agiz(() => nerede()); giris.connect(ag.giris); return c;
 }
 async function getir(id) {
   if (kasa.has(id)) return kasa.get(id);
@@ -22,7 +21,7 @@ async function sonraki(k) {
   if (k !== no) return; const id = sira.shift(); if (!id) return bitir();
   let t; try { t = await getir(id); } catch (e) { console.warn(e.message); return sonraki(k); }
   if (k !== no) return; if (sira[0]) getir(sira[0]).catch(() => {});
-  const c = hat(), s = c.createBufferSource(); s.buffer = t; s.playbackRate.value = HIZ; s.connect(yer.giris); calan = s;
+  const c = hat(), s = c.createBufferSource(); s.buffer = t; s.playbackRate.value = HIZ; s.connect(giris); calan = s;
   s.onended = () => { if (k === no) setTimeout(() => sonraki(k), 260); }; s.start(); duzeyVer({ kaptan: true });
 }
 export const kaptanSes = {
@@ -35,11 +34,9 @@ export const kaptanSes = {
     sonraki(no); return true;
   },
   sus() { no++; sira = []; try { calan?.stop(); } catch {} calan = null; if (konusuyor) bitir(); },
-  guncelle(kaptan, ben, yaw) {
-    if (!konusuyor || !yer) return;
-    const c = baglam(), t = c.currentTime; dinleyici ??= c.listener;
-    kaz.gain.setTargetAtTime((ayar.sesAcik === 0 ? 0 : 1) * (ayar.sesGenel ?? 1) * (ayar.sesKaptan ?? 1) * 1.5, t, 0.05);
-    yer.positionX.setTargetAtTime(kaptan.x, t, 0.05); yer.positionY.value = 1.75; yer.positionZ.setTargetAtTime(kaptan.z, t, 0.05);
-    dinleyici.setPosition(ben.x, 1.7, ben.z); dinleyici.setOrientation(-Math.sin(yaw), 0, -Math.cos(yaw), 0, 1, 0);
+  acik: () => (konusuyor && ag ? ag.acik() : 0),
+  // yer: kaptanın o anki yeri ve yönü
+  guncelle(yer) {
+    nerede = yer; if (ag) ag.kat = ((ayar.sesAcik === 0 ? 0 : 1) * (ayar.sesGenel ?? 1) * (ayar.sesKaptan ?? 1) * 1.6);
   },
 };

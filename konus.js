@@ -1,6 +1,7 @@
 // Odada sesli sohbet: ses cihazdan cihaza gider (WebRTC), oda yalnız el sıkışmayı taşır.
 // Ses teknedeki yerinden gelir; uzaktaki kısık, kamaradaki boğuk duyulur. Başkasının makarası da duyulur.
 import { baglam, konusmaKanali, biriKonusuyor, duzeyVer, sesAc } from './ses.js';
+import { agiz } from './uzam.js';
 import { mikrofonKur } from './mikrofon.js';
 import { ayar, sakla } from './ayar.js';
 import { cizim } from './simge.js';
@@ -71,16 +72,13 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   function uyeAl(id) {
     let u = uyeler.get(id);
     if (u) return u;
-    const ses = baglam(), suzgec = ses.createBiquadFilter(), yer = ses.createPanner(), duzey = ses.createGain();
-    suzgec.type = 'lowpass'; suzgec.frequency.value = 12000;
-    yer.panningModel = 'equalpower'; yer.distanceModel = 'inverse'; yer.refDistance = 4; yer.rolloffFactor = 0.6; // tekne boyu uzaktan da anlaşılır
-    suzgec.connect(yer).connect(duzey).connect(konusmaKanali());
-    u = { suzgec, yer, duzey, ilk: Date.now(), kopuk: 0, olcT: 0, kayip: 0, alinan: 0, sira: Promise.resolve(), denendi: 0, tikT: 0, konusuyor: false, tut: 0 };
+    const ag = agiz(() => u?.nerede, { hedef: konusmaKanali() }), suzgec = ag.giris;
+    u = { suzgec, ag, nerede: null, ilk: Date.now(), kopuk: 0, olcT: 0, kayip: 0, alinan: 0, sira: Promise.resolve(), denendi: 0, tikT: 0, konusuyor: false, tut: 0 };
     uyeler.set(id, u);
     return u;
   }
   const baglantiKes = (u) => { u.pc?.close(); u.kanal = null; u.kopuk = 0; u.pc = u.tr = u.analiz = null; u.kaynak?.disconnect(); u.kaynak = null; if (u.el) u.el.srcObject = null; u.el = null; u.konusuyor = false; };
-  function cikar(id) { const u = uyeler.get(id); if (!u) return; baglantiKes(u); u.suzgec.disconnect(); u.yer.disconnect(); u.duzey.disconnect(); uyeler.delete(id); }
+  function cikar(id) { const u = uyeler.get(id); if (!u) return; baglantiKes(u); u.ag.sil(); uyeler.delete(id); }
 
   function baglantiKur(id, u) {
     const pc = new RTCPeerConnection(BUZ);
@@ -140,7 +138,7 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   return {
     mikDegistir, sesDegistir, mik, basTut, yaz, duzeyler, izinSatiri,
     konusuyor: (id) => (id == null ? mik.seviye > 0 : !!uyeler.get(id)?.konusuyor),
-    kisiSes(id, v) { const u = uyeler.get(id); if (u) u.duzey.gain.value = v; },
+    kisiSes(id, v) { const u = uyeler.get(id); if (u) u.ag.kat = v * 1.15; },
     // cihazdan cihaza açık yollardan gönderir, ulaştığı kişileri döndürür
     yolla(v) {
       const y = JSON.stringify(v), ulasan = new Set();
@@ -148,6 +146,7 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
       return ulasan;
     },
     ulasmiyor: (id) => { const u = uyeler.get(id); return !!u && u.pc?.connectionState !== 'connected' && Date.now() - (u.kopuk || u.ilk) > 20000; },
+    acik: (id) => { const u = uyeler.get(id); return u?.konusuyor ? u.ag.acik() : 0; }, // ağız açıklığı
     bagli: (id) => uyeler.get(id)?.pc?.connectionState === 'connected',
     sinyal(id, v) {
       const u = uyeAl(id);
@@ -161,16 +160,12 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
       for (const id of uyeler.keys()) if (!digerleri.some((d) => d.id === id)) cikar(id);
       if (!digerleri.length) return biriKonusuyor(false);
       let biri = false;
-      const dinleyici = baglam().listener;
-      dinleyici.setPosition(ben.x, 1.7, ben.z);
-      dinleyici.setOrientation(-Math.sin(ben.yaw), 0, -Math.cos(ben.yaw), 0, 1, 0);
       for (const d of digerleri) {
         const u = uyeAl(d.id);
-        u.yer.setPosition(d.x, 1.6, d.z);
-        u.suzgec.frequency.value = d.kamarada === ben.kamarada ? 12000 : 1500; // kamara boğuk ama anlaşılır
+        u.nerede = { x: d.x, z: d.z, yaw: d.yaw, y: d.y, kam: d.kamarada };
         // bağlantıyı küçük kimlikli olan kurar; koparsa yeniden dener
         const h = u.pc?.connectionState; if (h === 'connected') { u.kopuk = 0; u.bagliydi = 1; } else if (u.bagliydi) u.kopuk ||= Date.now();
-        u.duzey.gain.value = d.duzey ?? 1;
+        u.ag.kat = (d.duzey ?? 1) * 1.15;
         const olu = !u.pc || h === 'failed' || (h === 'disconnected' && Date.now() - u.kopuk > 6000);
         if (h === 'connected' && (u.olcT -= dt) <= 0) { u.olcT = 5; olcum(u).catch(() => {}); }
         if (ben.id < d.id && olu && Date.now() - u.denendi > 8000) { baglantiKes(u); u.sira = u.sira.then(() => ara(d.id, u)).catch(() => {}); u.denendi = Date.now(); }

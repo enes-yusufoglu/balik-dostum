@@ -1,5 +1,16 @@
 [
  {
+  "no": 161,
+  "surum": "3.28.0",
+  "an": "2026-12-27T05:49:10.461Z",
+  "notlar": [
+   "Konuşanın ağzı oynar, sesi kafasından gelir: yaklaştıkça net, uzaklaştıkça kısık, sırtı dönükken ve kamaradan boğuk",
+   "Tekne artık Osman Kaptan dümene geçmeden kalkmaz",
+   "L2 ile bırakmanın ara ara takılması ve ardından atış yapılamaması düzeldi",
+   "Güverteye düşen takım, kamışı dışarı uzatınca kendi toplanıp suya iner"
+  ]
+ },
+ {
   "no": 160,
   "surum": "3.27.0",
   "an": "2026-12-27T05:32:39.709Z",

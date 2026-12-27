@@ -47,6 +47,7 @@ import { tusla, tusCiz, tusDizi, tusKol } from './tus.js';
 import { radarCiz, sonarTikla } from './radar.js';
 import { haritaKur, isaretYeri, yerDenetle } from './harita.js';
 import { kaptanSes } from './kaptanses.js';
+import { kulakVer } from './uzam.js';
 import { sozCal, sozYazi, sozPenceresi } from './sozler.js';
 import { gorunum as kilik } from './gorunum.js';
 import { diyalogKur } from './diyalog.js';
@@ -579,7 +580,7 @@ function girdiOku(dt) {
     bx = olu(v.sagX); by = olu(v.sagY); g.sag = [bx, by]; if (harita.acik) bx = by = 0; // haritada imleci gezdirir
     g.git = [olu(v.solX, 0.2), olu(v.solY, 0.2)];
     if (!dumen && !menuAcik && !arayuzAcik()) yuru(g.git[0], -g.git[1], dt);
-    if (basildi('l2', v.l2 > 0.45) && !dumen) g.tel = o.acik ? -1 : 1;
+    if (basildi('l2', v.l2 > 0.45) && !dumen) g.tel = o.acik && o.hal !== 'hazir' ? -1 : 1;
   }
   const bas = (k) => klavye.has('bas:' + k);
   const yon = (klavye.has('ArrowRight') ? 1 : 0) - (klavye.has('ArrowLeft') ? 1 : 0);
@@ -591,7 +592,7 @@ function girdiOku(dt) {
   if (klavye.has('ArrowUp')) g.egim = 40;
   if (bas('Enter')) g.onay = true;
   if (klavye.has('ArrowDown') && !menuAcik) g.egim = -20;
-  if (bas('KeyB') && !dumen) g.tel = o.acik ? -1 : 1;
+  if (bas('KeyB') && !dumen) g.tel = o.acik && o.hal !== 'hazir' ? -1 : 1;
   if (!menuAcik && !arayuzAcik() || sandalye.tasiyor) sandalye.guncelle(dt, !!v?.r3 || klavye.has('KeyG'));
   if (bas('KeyF')) g.yemle = true;
   g.yemleTut = !!v?.kare || klavye.has('KeyF');
@@ -674,7 +675,7 @@ function suyaDegdi() {
   su(0.18); titret([0.2, 0.3, 0.08]);
   yeniBekleme({ acik: true, yandan: true, derin: 0, ip: 0, bosluk: 0.003 });
 }
-function gec(hal, ek = {}) { Object.assign(o, { hal, t: 0 }, ek); }
+function gec(hal, ek = {}) { Object.assign(o, { hal, t: 0 }, ek); if (hal === 'hazir') o.acik = o.icerde = false; } // takım eldeyken tel hep kapalıdır; açık kalırsa L2 bir daha bırakmaz
 const yem = V(0, 0, -10);
 kayit.uyariKur((m) => bildir(m, 6));
 let bildirimSure = 0;
@@ -728,7 +729,7 @@ function fizikIste(g) {
   };
   const pimle = (x, y, zz, ek) => Object.assign(z, { pim: pimYer.set(x, y, zz) }, ek);
   if (hal === 'hazir' || hal === 'tuttun') z.boyHedef = ASKI_BOY;
-  else if (hal === 'suzul') z.acik = true;
+  else if (hal === 'suzul') { if (o.icerde && o.geriAl) z.boyHedef = ASKI_BOY; else z.acik = true; }
   else if (hal === 'ucus') pimle(yem.x, yem.y, yem.z, { hizli: true, acik: true });
   else if (hal === 'bekle' || hal === 'vurdu') {
     z.ucYuk = ((o.ucTik ?? 0) * 9 + (hal === 'vurdu' ? vurusBukumu(b, o.t) * 9 : o.dalis * 8)) * guc;
@@ -1535,7 +1536,10 @@ function guncelle(dt, g) {
         break;
       }
       if (g.tel > 0) { yandanBirak(); break; }
-      if (dikeyAt()) break; // atış yok: kamışı tekne dışına uzat, L2 ile bırak
+      if (dikeyAt()) { // atış yok: kamışı tekne dışına uzat, L2 ile bırak
+        if (zaman - (o.dikeyDe ?? -99) > 6 && (klavye.has('bas:Enter') || (g.r2 > 0.6 && g.asagi > ayar.atisEsik))) { o.dikeyDe = zaman; bildir('Bu takım savrulmaz: kamışı tekneden dışarı uzat, L2 ile bırak.', 4); }
+        break;
+      }
       if (g.r2 > 0.6) { // kolla: R2 basılıyken savur
         if (g.asagi > ayar.atisEsik) o.tepe = Math.max(o.tepe, g.asagi);
         if (o.tepe && g.asagi < ayar.atisEsik / 2) at(sinirla((o.tepe - ayar.atisEsik) / (ayar.atisTam - ayar.atisEsik), 0, 1));
@@ -1550,12 +1554,13 @@ function guncelle(dt, g) {
     case 'suzul': { // tel açık: takım kamış ucundan kendi ağırlığıyla iner
       sagTetik = direnc(40, 30 + secim.kursun);
       yem.set(D.x, D.y, D.z);
+      if (o.icerde) { o.geriAl = !tekneIci(olta.uc.x, olta.uc.z); if (o.geriAl && !tekneIci(D.x, D.z) && D.L < ASKI_BOY + 0.4) { o.icerde = o.geriAl = false; o.t = 0; } } // kamış dışarı uzatılınca takım uca toplanır, sonra suya iner
       if (!o.icerde) {
         suzul(D.hiz, dt);
         if (!tekneIci(yem.x, yem.z)) { if (yem.y <= dalgaY(yem.x, yem.z, zaman)) { suyaDegdi(); break; } }
         else if (D.hiz < 0.25 && o.t > 0.4 && yem.y < 1.3) {
           o.icerde = true; S.guverte(); titret([0.7, 0.3, 0.09]);
-          bildir('Takım teknenin içine düştü. L2 ile teli kapat, kamışı tekneden dışarı uzat.', 4);
+          bildir('Takım teknenin içine düştü. Kamışı dışarı uzat ya da L2 ile topla.', 4);
         }
       }
       if (g.tel < 0 || g.r2 > 0.3) { // teli kapat ya da sar: takım uca geri döner
@@ -2204,6 +2209,7 @@ sefer = seferKur({
   oda: () => oda, balik, dunya, konum, bakis, bildir, S, mera: () => secim.mera, oynat: tekneOynat, kol: () => kol.bagli,
   hiz: (v, d) => { if (v !== undefined) { gemiHiz = v; donHizi = d ?? 0; } return gemiHiz; },
   dumende: () => dumen, dumenBirak: () => { if (dumen) { dumen = false; oda.dumenBirak(); } }, demir: (v) => { demirli = v; tekneEl = zaman; },
+  dumenci: () => { const k = dunya.insanlar.kaptan; return !!dumen || !!oda.surucu || (k.is === 'dumen' && k.isT >= 0.7); },
   oltaBos: () => o.hal === 'hazir', oltaTopla, kaptan: (id) => { if (ayar.kaptan !== 0) kaptanSes.soyle(id, true); },
   otur: (yer) => { const n = Math.max(0, oda.yerim ?? 0); sandalye.kalk(); sandalye.birak(); [konum.x, konum.z] = yer ? [yer[0] - (n % 3) * 0.5, yer[1] + Math.floor(n / 3) * 0.6] : YERLER[n]; },
   ayaga: () => { sandalye.kalk(); sandalye.birak(); },
@@ -2440,7 +2446,7 @@ const ciz = (dt) => {
   if (nisan.visible) { nisan.position.copy(bakisYonu()).multiplyScalar(18).setY(0.08); nisan.scale.setScalar(1.4 + Math.sin(zaman * 6) * 0.15); }
 
   oda.kare(dt, grafik.d.insanKare);
-  { const k = dunya.insanlar.kaptan.durum; k.suruyor = sefer.suruyor || sefer.kalkiyor; k.dumende = dumen; k.surucu = oda.surucu; k.oyuncu = konum; k.bakis = bakis.yaw; k.oltada = o.hal !== 'hazir'; k.konus = diyalog.acik; k.sesli = kaptanSes.konusuyor; k.cekim = o.hal === 'cekim' || o.hal === 'kaldir'; k.sevinc = o.hal === 'guverte' || o.hal === 'tuttun'; k.kirli = kir.kirli; k.yika = kir.firca; k.soyle = kaptanSoyle; }
+  { const k = dunya.insanlar.kaptan.durum; k.agiz = kaptanSes.acik; k.suruyor = sefer.suruyor || sefer.kalkiyor; k.dumende = dumen; k.surucu = oda.surucu; k.oyuncu = konum; k.bakis = bakis.yaw; k.oltada = o.hal !== 'hazir'; k.konus = diyalog.acik; k.sesli = kaptanSes.konusuyor; k.cekim = o.hal === 'cekim' || o.hal === 'kaldir'; k.sevinc = o.hal === 'guverte' || o.hal === 'tuttun'; k.kirli = kir.kirli; k.yika = kir.firca; k.soyle = kaptanSoyle; }
   dunya.insanlar.odada(oda.acik); dunya.insanlar.izle(konum, o.hal === 'cekim' || o.hal === 'kaldir', o.hal === 'guverte' && o.t < 3.5);
   tuslarGoster();
   havaAdimi(dt); dunya.guncelle(dt, zaman, akintiGucu()); dunya.konsol(zaman, { mera: mera(), yer: balik.tekne, hiz: gemiHiz });
@@ -2450,7 +2456,7 @@ const ciz = (dt) => {
   if (capa && Math.hypot(yem.x - capa.x, yem.z - capa.z) > 11) capa = { x: yem.x, z: yem.z };
   (bulucuTur() === 1 ? bulucuCiz : yankiCiz)({ konum, suda, t: zaman, mera: mera(), balik, yaw: bakis.yaw, yem, merkez: capa ?? atisNoktasi(), yemDerin: o.hal === 'cekim' ? o.derin : suda ? yemDerinligi() : null, tekne: balik.tekne });
   radarCiz({ acik: ayar.radar !== 0 && !menuAcik, konum, yaw: bakis.yaw, balik, yem, suda, yanki: bulucuTur() === 2, fov: 2 * Math.atan(Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect), kesit: bulucuTur() === 1 ? capa ?? atisNoktasi() : null, meraId: secim.mera, mera: mera(), dumen, yolda: sefer.suruyor, hedef: sefer.hedef, filo: dunya.filo.liste, iskele: iskelePozu(secim.mera) });
-  kaptanSes.guncelle(dunya.insanlar.kaptan.yer, konum, bakis.yaw);
+  { const kp = dunya.insanlar.kaptan.yer, bx = dumen ? 0 : konum.x, bz = dumen ? DUMEN.goz : konum.z; kaptanSes.guncelle(() => ({ x: kp.x, z: kp.z, yaw: kp.yaw, kam: kamarada(kp.x, kp.z) })); kulakVer({ x: bx, z: bz, yaw: bakis.yaw, pitch: bakis.pitch, kam: kamarada(bx, bz) }); }
   hud(dt);
   if (deneme?.kamera) { kamera.position.set(...deneme.kamera[0]); kamera.lookAt(...deneme.kamera[1]); }
   { const [ax, az] = akisYonu();
