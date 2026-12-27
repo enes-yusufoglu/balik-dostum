@@ -4,6 +4,7 @@ import { simge, cizim } from './simge.js';
 import { avKaydiAc } from './avkaydi.js';
 import { okunmaYaz } from './okunan.js';
 import { yatayKur } from './yatay.js';
+import { kamisKolKur } from './kamiskol.js';
 const dokunmatik = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('dokun');
 
 if (dokunmatik) {
@@ -23,22 +24,26 @@ if (dokunmatik) {
   #dokun button{pointer-events:auto;touch-action:none;box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:rgba(9,30,45,.68);border:1.5px solid rgba(190,225,240,.32);box-shadow:0 3px 10px rgba(0,0,0,.3);font:700 11px/1.1 system-ui;-webkit-tap-highlight-color:transparent}
   #dokun .sim{pointer-events:none}
   #dokun button.basili{background:#ffd166;color:#10222c;transform:scale(.94)}
-  /* sağ alt: AT köşede, SAR ve Kaldır başparmağın yayında */
+  /* sağ alt köşede iki yönlü kamış kolu, solunda SAR, onun üstünde KEPÇE */
   #dokun .ana{position:absolute;right:var(--sag);bottom:var(--alt);display:grid;grid-template-columns:auto auto;gap:9px;align-items:end;justify-items:center}
   #dokun .ana button{border-radius:50%;width:calc(var(--b)*1.32);height:calc(var(--b)*1.32);font-size:11.5px}
   #dokun .ana .sim{font-size:calc(var(--b)*.4);margin-bottom:-2px}
-  #dokun .ana .kaldir{grid-column:1;grid-row:2;background:rgba(40,134,20,.85)}
-  #dokun .ana .sar{grid-column:2;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:rgba(31,110,172,.88)}
+  #dokun .ana .kamis{grid-column:2;grid-row:1/3;position:relative;width:calc(var(--b)*1.24);height:calc(var(--b)*2.85);border-radius:calc(var(--b)*.62);justify-content:space-between;padding:7px 0 8px;background:linear-gradient(rgba(40,134,20,.88),rgba(9,30,45,.72) 46% 54%,rgba(150,92,22,.82));font-size:10.5px}
+  #dokun .ana .kamis.basili{background:linear-gradient(rgba(40,134,20,.95),rgba(9,30,45,.85) 46% 54%,rgba(150,92,22,.92));color:#fff;transform:none}
+  #dokun .kamis b{pointer-events:none;font:700 10.5px/1.15 system-ui} #dokun .kamis b::before,#dokun .kamis b.a::after{content:'▲';display:block;font-size:9px} #dokun .kamis b.a::before{content:none} #dokun .kamis b.a::after{content:'▼'}
+  #dokun .kamis>i{pointer-events:none;position:absolute;left:50%;top:50%;width:calc(var(--b)*.92);height:calc(var(--b)*.92);margin:calc(var(--b)*-.46);border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef6fa;color:#10222c;box-shadow:0 3px 9px rgba(0,0,0,.4)} #dokun .kamis:not(.basili)>i{transition:transform .12s} #dokun .kamis>i .sim{font-size:calc(var(--b)*.46)!important;margin:0!important}
+  #dokun .kamis[data-yon=ust]>i{background:#b8f29a} #dokun .kamis[data-yon=alt]>i{background:#ffd9a0}
+  #dokun .ana .sar{grid-column:1;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:rgba(31,110,172,.88)}
   #dokun .ana .at{grid-column:2;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:#ffd166;color:#10222c;border-color:#fff;font-size:12px;font-weight:800}
   #dokun .ana .at{padding:0 9px;text-align:center;line-height:1.02}
   #dokun .ana button.basili{background:#fff;color:#10222c}
-  #dokun .ana .at.parla,body.dokun[data-hal=vurdu] #dokun .ana .kaldir{animation:parla .5s ease-in-out infinite alternate}
+  #dokun .ana .at.parla,body.dokun[data-hal=vurdu] #dokun .ana .kamis>i{animation:parla .5s ease-in-out infinite alternate}
   @keyframes parla{to{background:#fff;color:#10222c;box-shadow:0 0 0 7px rgba(255,209,102,.5)}}
   #dokun .yok{display:none!important}
-  /* mücadelede SAR köşede kalır, KEPÇE onun üstünde çıkar: düğmeler yer değiştirmez */
-  body.dokun:is([data-hal=cekim],[data-hal=kaldir]) #dokun .ana .at{grid-row:1}
+  /* mücadelede SAR ve kol yerinde kalır, KEPÇE SAR'ın üstünde çıkar */
+  body.dokun:is([data-hal=cekim],[data-hal=kaldir]) #dokun .ana .at{grid-column:1;grid-row:1;width:calc(var(--b)*1.32);height:calc(var(--b)*1.32);font-size:11px}
   body.dokun:has(#guc:not([hidden])) #dokun .yan{display:none}
-  body.dokun:is([data-hal=hazir],[data-hal=yem],[data-hal=guverte],[data-hal=nisan],[data-hal=dumen],[data-hal=ucus]) #dokun :is(.sar,.kaldir){display:none}
+  body.dokun:is([data-hal=hazir],[data-hal=yem],[data-hal=guverte],[data-hal=nisan],[data-hal=dumen],[data-hal=ucus]) #dokun :is(.sar,.kamis){display:none}
   body.dokun:is([data-hal=nisan],[data-hal=dumen]) #dokun .at{display:none}
   /* çubuğun yanındaki küçük düğmeler */
   #dokun .yan{position:absolute;left:var(--sol);bottom:calc(var(--alt) + var(--cubuk) + 10px);display:flex;gap:8px}
@@ -161,10 +166,11 @@ if (dokunmatik) {
   const ince = kutu(kok, 'ince');
   for (const [yazi, kod, sinif] of [
     ['Tel aç', 'KeyB', 'tel'], ['Gevşet', 'KeyQ', ''], ['Sık', 'KeyE', ''],
-    ['Derin', 'KeyV', 'bk'], ['Sığ', 'KeyR', 'bk'], ['İndir', 'ArrowDown', ''],
+    ['Derin', 'KeyV', 'bk'], ['Sığ', 'KeyR', 'bk'],
   ]) tus(ince, '', yazi, kod, sinif);
   const ana = kutu(kok, 'ana');
-  tus(ana, simge('kaldir'), 'Kaldır', 'ArrowUp', 'kaldir');
+  const kamis = document.createElement('button'); kamis.className = 'kamis'; kamis.setAttribute('aria-label', 'Kamış: yukarı kaldır, aşağı indir'); kamis.oncontextmenu = (e) => e.preventDefault();
+  kamis.innerHTML = `<b>Kaldır</b><b class="a">İndir</b><i>${simge('kaldir')}</i>`; ana.append(kamis); kamisKolKur(kamis, kamis.querySelector('i'));
   tus(ana, simge('makara'), 'SAR', 'Space', 'sar');
   tus(ana, simge('igne'), 'AT', 'Enter', 'at');
 

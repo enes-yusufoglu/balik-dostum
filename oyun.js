@@ -5,6 +5,7 @@ import { kirKur } from './kir.js';
 import { murekkepKur } from './murekkep.js';
 import { suY } from './deniz.js';
 import { isaretKur } from './isaret.js';
+import { kamisKolOku } from './kamiskol.js';
 import { yemlemeKur, kovaKg } from './yemleme.js';
 import { balikDunyasi, agirlikliSec } from './balik.js';
 import { oltaKur } from './olta.js';
@@ -840,6 +841,7 @@ function girdiOku(dt) {
   if (klavye.has('ArrowUp')) g.egim = 40;
   if (bas('Enter') && !duzEnter) g.onay = true; duzEnter = false;
   if (klavye.has('ArrowDown') && !menuAcik) g.egim = -40;
+  kamisKolOku(g);
   if (bas('KeyB') && !dumen) g.tel = o.acik && o.hal !== 'hazir' ? -1 : 1;
   { const b = !!v?.r3 || klavye.has('KeyG'); if (!b) yardim.yut = false; else if (!yardim.eski && dolas.kim) yardim.yut = true; else if (!yardim.eski && yardim.kim) { yardim.tut(); yardim.yut = true; } yardim.eski = b; dolas.tut = b && yardim.yut && !!dolas.kim;
     if (!menuAcik && !arayuzAcik() || sandalye.tasiyor) sandalye.guncelle(dt, b && !yardim.yut); }
@@ -957,7 +959,7 @@ let bildirimSure = 0;
 const DUZ_YAZI = [['R2: tut, savur', 'R2: tut, dolunca bırak'], ['Vurunca kolu kaldır', 'Vurunca R1'], ['vurunca kaldır', 'vurunca R1'], ['Kamışı kaldır indir', 'R1: kaldır indir'], ['Kolu kaldır, zıplat', 'R1: zıplat'], ['R2’yi sıkıp kolu sertçe kaldır', 'R1'], ['kamışı indir, sonra yukarı çek', 'R1'], ['kamışı yukarı çek', 'R1'], ['Kamışı sertçe silkele', 'R1 ile silkele']];
 const telefonca = (m) => (kol.duz && !document.body.classList.contains('dokun') ? DUZ_YAZI.reduce((y, [a, b]) => y.replace(a, b), String(m)) : document.body.classList.contains('dokun') ? m
   .replace(/R2’y[ei]/g, 'SAR’ı').replace(/R2/g, 'SAR').replace(/L2/g, 'Tel aç').replace(/✕ \/ Enter|✕|Enter/g, 'AT').replace(/Boşluk/g, 'SAR')
-  .replace(/▢|\bF(?=:)/g, 'Yemle').replace(/◯( \/ T)?/g, 'Dümen').replace(/ \/ WASD/g, '').replace('↑↓ / R V', 'Derin +/−').replace('↑ tuşu', 'Kaldır / Tasmala tuşu') : m);
+  .replace(/▢|\bF(?=:)/g, 'Yemle').replace(/◯( \/ T)?/g, 'Dümen').replace(/ \/ WASD/g, '').replace('↑↓ / R V', 'Derin +/−').replace('↑ tuşu', 'Kamış kolunu yukarı çekmek') : m);
 function bildir(m, sure = 2.5) { $('bildirim').innerHTML = tusla(telefonca(m)); bildirimSure = sure; }
 
 const pan = () => sinirla(Math.sin(Math.atan2(yem.x, -yem.z) + bakis.yaw), -1, 1);
@@ -2413,7 +2415,7 @@ function hud(dt) {
     else if (o.kepce && o.dinc <= 0.4) {
       baslik = 'Balık yanında: kepçe mi, kaldırmak mı?';
       const agir = o.balik.kilo > Math.min(misina().kg, kostek().kg) * 0.25, zayif = o.yer === 'dudak';
-      alt = dokunda() ? 'KEPÇE: kepçeyle al · Kaldır: kamışla kaldır' : `${kl ? 'Sol tık / Enter' : '✕'}: KEPÇE · ${kl ? 'Sağ tık / ↑' : o.kaldirHazir ? 'kamışı yukarı çek' : 'kamışı indir, sonra yukarı çek'}: KALDIR${agir ? '' : ' · SAR: sudan çıkar'}`;
+      alt = dokunda() ? 'KEPÇE: kepçeyle al · kamışı kaldır: elle al' : `${kl ? 'Sol tık / Enter' : '✕'}: KEPÇE · ${kl ? 'Sağ tık / ↑' : o.kaldirHazir ? 'kamışı yukarı çek' : 'kamışı indir, sonra yukarı çek'}: KALDIR${agir ? '' : ' · SAR: sudan çıkar'}`;
       if (agir || zayif) alt += agir ? ' · ağır balık, kepçe güvenli' : ' · iğne dudakta, kepçe güvenli';
     }
     else {
@@ -2430,10 +2432,10 @@ function hud(dt) {
     if (dumen) alt = 'Çubukla sür';
     else if (seciciAcik) alt = '';
     else if (o.hal === 'hazir') alt = !yemHazir() ? (masada() ? '' : 'Masadaki yem kutuna yürü') : dikeyAt() ? (sade() ? '' : 'Tel aç: dibe bırak') : 'Basılı tut, güç dolunca bırak';
-    else if (o.hal === 'bekle') alt = dolas.kim ? 'Birlikte çözün ya da topla' : o.takili ? 'Kaldır ile silkele' : 'Balık vurunca Kaldır';
-    else if (o.hal === 'vurdu') alt = 'Hemen Kaldır!';
+    else if (o.hal === 'bekle') alt = dolas.kim ? 'Birlikte çözün ya da topla' : o.takili ? 'Kamışı yukarı çekip silkele' : 'Balık vurunca kamışı hızla yukarı çek';
+    else if (o.hal === 'vurdu') alt = 'Kamışı hızla yukarı çek!';
     else if (o.hal === 'guverte') alt = '';
-    else if (o.hal === 'cekim' && o.kepceT == null) { if (o.kepce && o.dinc <= 0.4) { baslik = 'Balık yanında'; alt = 'KEPÇE ya da Kaldır'; } else if (sade() && !gerDurum) alt = 'SAR ile sar · Kaldır ile pompala'; }
+    else if (o.hal === 'cekim' && o.kepceT == null) { if (o.kepce && o.dinc <= 0.4) { baslik = 'Balık yanında'; alt = 'KEPÇE ya da kamışı kaldır'; } else if (sade() && !gerDurum) alt = 'Kamışı kaldır, indirirken SAR'; }
     else if (o.hal === 'kaldir' && o.yol !== 'kepce' && !o.iceride) alt = 'SAR ile kısalt, TEKNEYE AL’a bas';
   }
   if (o.hal === 'hazir' && !dumen && (yuksekte() || oltalik)) baslik = alt = '';
