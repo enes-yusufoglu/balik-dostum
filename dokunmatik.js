@@ -163,6 +163,7 @@ if (dokunmatik) {
   satir(cizim('sohbet'), 'Kaptanla konuş', () => kisa('KeyX'));
   satir(cizim('capa'), 'Harita', () => kisa('KeyP'));
   satir(cizim('kasa'), 'Envanter', () => kisa('KeyI'));
+  satir(simge('canta'), 'Oltayı koy, al', () => kisa(document.body.classList.contains('elbos') ? 'KeyR' : 'KeyV'));
   satir(simge('kitap'), 'Balıklarım', () => avKaydiAc());
   satir(cizim('sohbet'), 'Sohbet', () => document.getElementById('sohbetAc').click());
   satir(simge('simit'), 'Oda', () => [...document.getElementById('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click());
@@ -194,9 +195,10 @@ if (dokunmatik) {
     let x = (e.clientX - r.left - yari) / yari, y = (e.clientY - r.top - yari) / yari;
     const boy = Math.hypot(x, y);
     if (boy > 1) { x /= boy; y /= boy; }
-    yonler(x, y);
+    yonler(x, y); if ((boy > 1.25) !== kos) { kos = boy > 1.25; kos && !document.body.classList.contains('dumende') ? bas('ShiftRight') : birak('ShiftRight'); } // çubuğu halkanın dışına çekince koşar
   };
+  let kos = false; const kosBirak = () => { if (kos) { kos = false; birak('ShiftRight'); } };
   cubuk.onpointerdown = (e) => { e.preventDefault(); cubuk.setPointerCapture(e.pointerId); oku(e); };
   cubuk.onpointermove = (e) => { if (cubuk.hasPointerCapture(e.pointerId)) oku(e); };
-  cubuk.onpointerup = cubuk.onpointercancel = cubuk.onlostpointercapture = () => yonler(0, 0);
+  cubuk.onpointerup = cubuk.onpointercancel = cubuk.onlostpointercapture = () => { yonler(0, 0); kosBirak(); };
 }

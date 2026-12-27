@@ -9,7 +9,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sinirla = (x, a, 
 const ZEMIN = 0.2, KARE = 0.2, SLOT = 48000 * 6; // SLOT: bir işin payı, 48 gerçek saniye
 const SIRA = ['cay', 'bak', 'masa', 'sohbet', 'halat', 'cay', 'bak', 'sohbet'];
 const POT = V(-0.9, 1.24, -4.86), KENARLAR = [[2.6, 1], [3.4, -1], [-0.6, 1], [-0.9, -1], [4.1, 1], [2, -1]].map(([z, y]) => [y * (genislik(z) - 0.5), z, y]); // borda dibi: x, z, yan
-const SOZ = { cay: 3, servis: 3, bak: 3, sohbet: 5, masa: 1, halat: 1, izle: 4, dumen: 2, birak: 2, yol: 1, yika: 1, sevin: 3 }; // söz sayısı; yazısı kaptansoz.js, sesi ses/
+const SOZ = { cay: 3, servis: 3, bak: 5, sohbet: 8, masa: 1, halat: 1, dumen: 2, birak: 2, yol: 2, yika: 2, kedi: 2 }; // söz sayısı; yazısı kaptansoz.js, sesi ses/
 
 export function kaptanKur(tekne, golge) {
   const engel = [0, -4.4, 0.34], yer = { x: 0, z: -4.4, yaw: 0, hiz: 0 };
@@ -122,14 +122,14 @@ export function kaptanKur(tekne, golge) {
     else if (engelT > 0 && cekil(t)) { engelT = 0; }
     else if (is === 'cekil' && (!vardi || isT < 2.5 || (o && isT < 25 && Math.hypot(yer.x - o.x, yer.z - o.z) < 1.9))) { /* yol veriyor */ }
     else if (durum.kirli && durum.yika) { if (is !== 'yika' || (vardi && Math.hypot(hedef.kx - durum.kirli.x, hedef.kz - durum.kirli.z) > 1.2)) basla('yika', t); }
-    else if (durum.cekim && o && !kamarada(o.x, o.z)) { izT += dt; if (izT > 3 && (is !== 'izle' || (vardi && Math.hypot(yer.x - o.x, yer.z - o.z) > 2.6))) { basla('izle', t); } if (is === 'izle' && vardi) soyle('izle', t, 16); }
+    else if (durum.cekim && o && !kamarada(o.x, o.z)) { izT += dt; if (izT > 3 && (is !== 'izle' || (vardi && Math.hypot(yer.x - o.x, yer.z - o.z) > 2.6))) { basla('izle', t); } }
     else if (durum.sevinc && is === 'izle') { /* yerinde sevinir */ }
     else if (is === 'cay' && vardi && isT <= 9.2) { /* çayı yarım bırakmaz */ }
     else if (is === 'servis' && (!vardi || isT < 5)) { /* çay elinde, masaya */ }
     else if (yeniSlot !== slot || ['', 'dumen', 'yika', 'izle', 'konus', 'cekil'].includes(is)) { slot = yeniSlot; basla(gunluk, t); }
     else if (is === 'cay' && vardi && isT > 9.2) { bardakta = true; basla('servis', t); }
     if (!durum.cekim) izT = 0;
-    if (durum.sevinc && !sonSevinc) soyle('sevin', t, 12); sonSevinc = durum.sevinc;
+    sonSevinc = durum.sevinc;
     { // üstüne gelene hemen, önünde durduğuna az sonra yol verir
       const u = o && !durum.dumende ? Math.hypot(o.x - yer.x, o.z - yer.z) : 9; let k = u < 0.72 ? 0.25 : u < 2 && durum.oltada && onunde(yer.x, yer.z, 2) ? 1 : 0; if (is === 'dumen' || is === 'konus' || (is === 'cekil' && !vardi)) k = 0;
       if (!k) kesT = 0; else kesT += dt; engelT = k && kesT > k ? 1 : 0; }

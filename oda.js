@@ -32,7 +32,7 @@ const temizDurum = (d) => ({
   x: sayi(d?.x, -30, 30), z: sayi(d?.z, -12, 45), yaw: sayi(d?.yaw, -1000, 1000),
   uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2), mik: sayi(d?.mik, 0, 1),
   // eski sürümler bunları göndermez: o zaman kamış ve düz misina çizilir
-  h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0,
+  h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0, bo: d?.bo ? 1 : 0,
   kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx',
   ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null,
   // sandalye: [no, x, z, yön, 1 oturuyor | 2 sürüklüyor]
@@ -127,7 +127,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const canli = el('div', { className: 'canli' }), ekle = el('div', { className: 'uyari' });
   function canliYaz() {
     const l = hepsi(), var_ = hazir();
-    const govde = el('div', {}, el('b', { textContent: 'Özbek Kaptan teknesi' }),
+    const govde = el('div', {}, el('b', { textContent: 'Osman Kaptan’ın teknesi' }),
       el('span', {}, el('i', { className: 'nokta' + (var_ ? '' : ' yok') }), var_ ? `${l.length} / ${YERLER.length} kişi` : koptu ? 'Bağlantı yok, yeniden deneniyor…' : 'Bağlanılıyor…'),
       el('small', { textContent: l.length ? l.map((k) => k.ad).join(', ') : var_ ? 'Şu an kimse yok, ilk sen bin.' : '' }));
     canli.innerHTML = simge('dumen'); canli.append(govde);
@@ -384,7 +384,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     d.uc = d.uc.map(kisalt); d.yem = d.yem.map(kisalt);
     const v = { d };
     if (yonetir()) v.t = [...tekneAl().map((x) => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x)), ayarNo, bagli() ? 1 : 0];
-    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, d.h, d.ge, d.mr, d.kr, d.sm, d.b, d.kp, d.sn, d.ye.map((x) => Math.round(x * 10)), v.t?.[4]]);
+    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, d.h, d.ge, d.mr, d.kr, d.sm, d.bo, d.b, d.kp, d.sn, d.ye.map((x) => Math.round(x * 10)), v.t?.[4]]);
     const oynadi = v.t && Math.abs(v.t[0] - sonTekne[0]) + Math.abs(v.t[1] - sonTekne[1]) + Math.abs(v.t[2] - sonTekne[2]) > 0.004;
     const kalabalik = uyeler.size > 5 ? 140 : 95;
     if (t - sonDurum < (yazi !== sonYazi || (oynadi && ben.dm) ? kalabalik : oynadi ? 200 : 1500)) return;
@@ -398,7 +398,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (!ben) return;
     const benim = durumAl(), dum = dumenci();
     if (['yok', 'don'].includes(durumum) && benim.h !== durumHal) { if (benim.h && benim.h !== 6) { sohbet.durumDegis(''); bildir('Olta attın, durumun Müsait oldu.', 2.5); } else durumHal = benim.h; }
-    liste.replaceChildren(el('div', { className: 'odBas', innerHTML: `${cizim('tekne')}<b>Özbek Kaptan</b><span>${cizim('kisi')}${hepsi().length}</span>${koptu ? '<em>bağlanıyor…</em>' : ''}` }), ...hepsi().map((k) => {
+    liste.replaceChildren(el('div', { className: 'odBas', innerHTML: `${cizim('tekne')}<b>Osman Kaptan</b><span>${cizim('kisi')}${hepsi().length}</span>${koptu ? '<em>bağlanıyor…</em>' : ''}` }), ...hepsi().map((k) => {
       const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k);
       const not = k.yenile ? 'yenileniyor' : k.gizli ? 'başka pencerede' : s && konus.ulasmiyor(s) ? 'sesi ulaşmıyor' : '', alt = [k.dr ? durumAdi(k.dr) : '', d?.elde, not].filter(Boolean).join(' · ');
       const yuz = el('span', { className: 'yuz', textContent: [...k.ad.trim()][0]?.toLocaleUpperCase('tr') ?? '?', style: `background:hsl(${[...k.ad].reduce((t, h) => (t * 31 + h.codePointAt(0)) % 360, 7)} 45% 38%);border-color:${durumRengi(k.dr)}` });
@@ -494,7 +494,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       else {
         elYer.set(m.kisi.position.x - Math.sin(d.yaw) * 0.25, 1.05, m.kisi.position.z - Math.cos(d.yaw) * 0.25);
         if (m.insan) {
-          const durus = kiyida ? 'ayakta' : d.h === HAL.dumen ? 'dumen' : d.h === HAL.tuttun ? 'goster' : d.kp ? 'kepce' : d.h === HAL.cekim || d.h === HAL.kaldir ? 'cek' : 'olta';
+          const durus = kiyida || d.bo ? 'ayakta' : d.h === HAL.dumen ? 'dumen' : d.h === HAL.tuttun ? 'goster' : d.kp ? 'kepce' : d.h === HAL.cekim || d.h === HAL.kaldir ? 'cek' : 'olta';
           const av = m.av(d, m.kisi.position.x, m.kisi.position.z, d.yaw, m.avDt), ek = { av }; m.avDt = 0;
           { const c = Math.cos(m.don.rotation.y), s = Math.sin(m.don.rotation.y), yer = (x, z, y, h) => h.set(x * c - z * s, y, x * s + z * c).normalize(); // dünyadan kişinin uzayına
             if (hiz > 0.15) { const v = yer(fx, fz, 0, m.yonV ??= new THREE.Vector3()); ek.yur = { hiz: Math.min(2, m.hiz), x: v.x, z: v.z }; } else ek.yur = m.yurS; m.yurS = ek.yur;
@@ -510,10 +510,18 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         } else m.bacaklar.forEach((x, i) => (x.rotation.x = hiz > 0.15 ? Math.sin(m.adim + i * Math.PI) * 0.6 : 0));
         m.elY = (m.elY ?? new THREE.Vector3()).copy(elYer);
       }
-      m.takim.guncelle(kiyida ? { ...d, h: HAL.dumen } : d, elYer, m.solY ?? solYer.set(elYer.x, 1.2, elYer.z), m.don.rotation.y, dt, performance.now() / 1000, m.cevir);
+      canta(m, (kiyida || d.bo || d.h === HAL.dumen) && !oturan, d.kr); m.takim.guncelle(kiyida || d.bo ? { ...d, h: HAL.dumen } : d, elYer, m.solY ?? solYer.set(elYer.x, 1.2, elYer.z), m.don.rotation.y, dt, performance.now() / 1000, m.cevir);
     }
   }
 
+  // sırtta kamış kılıfı ve omuz çantası: olta elde değilken görünür
+  const kilif = [new THREE.CylinderGeometry(0.045, 0.055, 1.15, 10), new THREE.BoxGeometry(0.3, 0.24, 0.13, 2, 2, 2), new THREE.TorusGeometry(0.24, 0.013, 5, 22)], kilifM = [0x2d4a3a, 0x3c4a2c, 0x1d2420].map((c) => new THREE.MeshLambertMaterial({ color: c })), ucM = new Map();
+  function canta(m, v, renk) {
+    if (!m.canta) { if (!v) return; const g = m.canta = new THREE.Group(), k = new THREE.Mesh(kilif[0], kilifM[0]), c = new THREE.Mesh(kilif[1], kilifM[1]), a = new THREE.Mesh(kilif[2], kilifM[2]);
+      k.position.set(-0.02, 0.2, 0.05); k.rotation.z = 0.42; c.position.set(0.02, -0.12, 0.04); a.position.set(0, 0.1, -0.1); a.scale.set(0.95, 1.25, 1); a.rotation.set(0.1, 0, 0.5);
+      const u = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.012, 0.55, 6), ucM.get(renk) ?? ucM.set(renk, new THREE.MeshLambertMaterial({ color: renk })).get(renk)); u.position.set(-0.35, 0.95, 0.05); u.rotation.z = 0.42; g.add(k, c, a, u); g.position.set(0, 1.2, 0.17); m.don.add(g); }
+    m.canta.visible = v;
+  }
   ag.abone(['u/+', 'ayar', 'saat']);
   ag.baslat();
   giris();

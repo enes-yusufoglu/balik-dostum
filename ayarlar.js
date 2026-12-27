@@ -1,5 +1,6 @@
 // Ayarlar penceresi: solda bölümler, sağda satırlar. Fare, parmak, klavye ve kolla aynı çalışır.
 // Hiçbir ayar odadaki başkalarını etkilemez; hepsi bu cihazda saklanır.
+import { VARSAYILAN } from './grafik.js';
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
 import { yoneticiMi } from './yonetim.js';
@@ -37,7 +38,7 @@ export function ayarlarKur(o) {
     ],
     Karakterim: () => karakterSatirlari(() => onizle.goster()),
     'Görüntü': () => [
-      sec('Grafik kalitesi', SEVIYELER.slice(1).map((s, i) => [i + 1, s.ad]), () => (grafik.ozelMi ? 0 : grafik.seviye), (n) => o.kaliteSec(n), 2,
+      sec('Grafik kalitesi', SEVIYELER.slice(1).map((s, i) => [i + 1, `${i + 1} · ${s.ad}`]), () => (grafik.ozelMi ? 0 : grafik.seviye), (n) => o.kaliteSec(n), VARSAYILAN,
         `${grafik.ozelMi ? `Özel (temel: ${SEVIYELER[grafik.seviye].ad}). ` : !grafik.secili && grafik.oto ? 'Cihazına göre otomatik seçildi. ' : ''}Seçince aşağıdaki ayrıntılar o seviyeye döner. Kol, misina ve balık her seviyede aynıdır. Ekran kartın: ${grafik.gpu || 'bilinmiyor'}.`),
       is('Bana uygun olanı bul', () => (o.olcuyor() ? 'Ölçülüyor…' : 'Ölç'), () => o.grafikOlc().then(ciz), 'Birkaç saniye ölçer, bu bilgisayarın rahat kaldırdığı kaliteyi seçer. Başka ağır program açıksa düşük bulur.'),
       { ...sec('Çözünürlük', o.cozListe().map((c) => [c, !c ? 'Kaliteye göre' : c === 9999 ? 'Tam' : c + 'p']), () => grafik.coz, (c) => { grafik.coz = c; grafik.sakla(); o.boyutla(); }, 0), notAl: () => `Şu an ${o.boyut()}. Yükseldikçe görüntü keskinleşir, ekran kartı daha çok yorulur.` },
@@ -48,20 +49,20 @@ export function ayarlarKur(o) {
       is('Oyun saati', () => saatYaz(), () => { ac(false); o.saat().ac(); }, '1 oyun saati 10 dakika sürer ve teknede herkes için aynıdır. Değiştirmek için oylama açılır. Kısayol: Z.'),
       kay('Görüş açısı', 'gorus', 55, 90, 1, 68, 'Büyüdükçe çevreyi daha çok görürsün, kamış küçülür.', { goster: (v) => v + '°', sonra: o.boyutla }),
       kay('Dalga sallantısı', 'sallanti', 0, 1.5, 0.1, 1, 'Miden bulanırsa azalt.'),
-      ozel('Gölge', 'golge', [[0, 'Yok'], [768, 'Düşük'], [1024, 'Orta'], [1536, 'Yüksek']]),
-      ozel('Su yansıması', 'yansima', [[0, 'Yok'], [128, 'Düşük'], [256, 'Orta'], [512, 'Yüksek']]),
+      ozel('Gölge', 'golge', [[0, 'Yok'], [768, 'Düşük'], [1024, 'Orta'], [1536, 'Yüksek'], [2048, 'En yüksek']]),
+      ozel('Su yansıması', 'yansima', [[0, 'Yok'], [128, 'Düşük'], [256, 'Orta'], [512, 'Yüksek'], [768, 'En yüksek']]),
       ozel('Ada ayrıntısı', 'ada', [[0.35, 'Az'], [0.5, 'Orta'], [0.75, 'İyi'], [1, 'Tam']]),
       ozel('İnsan ayrıntısı', 'hafifInsan', [[true, 'Hafif'], [false, 'Ayrıntılı']], 'Oda kalabalıksa hafif seç.'),
       ozel('Yüzey parlaklığı', 'sadeMalzeme', [[true, 'Sade'], [false, 'Gerçekçi']]),
-      ozel('Martı', 'marti', [[0, 'Yok'], [3, 'Az'], [5, '5'], [8, '8'], [11, 'Çok']]),
-      ozel('Su zerreleri', 'zerre', [[0, 'Yok'], [80, 'Az'], [160, 'Orta'], [260, 'Çok']]),
+      ozel('Martı', 'marti', [[0, 'Yok'], [3, 'Az'], [5, '5'], [8, '8'], [11, 'Çok'], [16, 'Sürü']]),
+      ozel('Su zerreleri', 'zerre', [[0, 'Yok'], [80, 'Az'], [160, 'Orta'], [260, 'Çok'], [420, 'En çok']]),
       { ...kay('Misina kalınlığı', 'ipKalin', 0.8, 2, 0.05, 1, 'Misinayı seçemiyorsan artır. Yalnız görüntüdür.', { ne: grafik.ozel }), al: () => grafik.d.ipKalin, ver: (v) => { grafik.ozel.ipKalin = v; grafik.yenile(); grafik.sakla(); }, vars: undefined },
     ],
     Ses: () => [
       sec('Ses', [[1, 'Açık'], [0, 'Kapalı']], () => (ayar.sesAcik === 0 ? 0 : 1), (v) => { if ((ayar.sesAcik === 0 ? 0 : 1) !== v) konus().sesDegistir(); }, 1, 'Bütün sesler. Mikrofonunu etkilemez. Kısayol: L.'),
       ses('Genel ses', 'sesGenel'),
       ses('Arkadaşların sesi', 'sesKonusma', 'Kişi kişi ayarı Oda bölümünde.'),
-      ses('Kaptanın sesi', 'sesKaptan', 'Özbek Kaptan’ın konuşması. 0 yaparsan yalnız yazısı kalır.'),
+      ses('Kaptanın sesi', 'sesKaptan', 'Osman Kaptan’ın konuşması. 0 yaparsan yalnız yazısı kalır.'),
       ses('Oyun sesleri', 'sesOyun', 'Olta, balık vuruşu, savurma, zil.', () => S.savurma(0.4)),
       ses('Makara ve kalama', 'sesMakara', 'Kendi makineni sararken ve balık misina alırken çıkan ses.', () => S.makara()),
       ses('Başkalarının makarası', 'sesUzakMakara', 'Teknedeki öbür oltaların uzaktan gelen sesi.', () => S.uzakDeneme()),

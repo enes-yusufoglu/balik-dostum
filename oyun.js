@@ -27,7 +27,7 @@ import { halKur } from './hal.js';
 import { para, ciftlikMi, tamAd, CESITLER, kiloFiyati, tl, ENAZ_CM, yemAvuc } from './para.js';
 import { takimOner, hedefKilo, rahatKilo } from './oneri.js';
 import { don, dunyaya } from './yon.js';
-import { grafik, SEVIYELER, COZUNURLUK } from './grafik.js';
+import { grafik, SEVIYELER, EN_COK, COZUNURLUK } from './grafik.js';
 import { simge, cizim } from './simge.js';
 import { tusla, tusCiz, tusDizi, tusKol } from './tus.js';
 import { radarCiz, sonarTikla } from './radar.js';
@@ -35,6 +35,7 @@ import { haritaKur, isaretYeri, yerDenetle } from './harita.js';
 import { kaptanSes } from './kaptanses.js';
 import { diyalogKur } from './diyalog.js';
 import { metin } from './kaptansoz.js';
+import { tepkiKur } from './tepki.js';
 import { kayit } from './kayit.js';
 import { avKaydiAc } from './avkaydi.js';
 import { skorCiz, skorSirala } from './skor.js';
@@ -105,7 +106,7 @@ let yemKalan = 1; // 1: taze, 0: haramiler ya da balık bitirdi
 const yemHazir = () => sahte() || yemli;
 const yemGitti = () => { if (!sahte()) { yemli = false; yemKalan = 0; } };
 const yemEksil = (miktar) => { if (!sahte() && (yemKalan -= miktar) <= 0.05) yemGitti(); };
-const yemTak = () => { yemli = true; yemKalan = 1; S.secim(); titret([0.25, 0.5, 0.08], [0, 0.6, 0.03, 0.18]); bildir(`${YEMLER[secim.yem]} iğnede. At ya da bırak.`, 2.5); };
+const yemTak = () => { elVer(false); yemli = true; yemKalan = 1; S.secim(); titret([0.25, 0.5, 0.08], [0, 0.6, 0.03, 0.18]); bildir(`${YEMLER[secim.yem]} iğnede. At ya da bırak.`, 2.5); };
 function yemBak() { // yukarı çekince iğnede ne kaldığı görünür
   if (!sahte()) bildir(!yemli ? 'Yem gitmiş! Haramiler götürmüş olabilir. Yeni yem tak.' : yemKalan < 0.97 ? 'Yem didiklenmiş. İstersen yem masasından tazele.' : 'Yem yerinde duruyor.', 3.5);
 }
@@ -454,8 +455,8 @@ cizici.domElement.addEventListener('wheel', (e) => {
 
 const koltukYazi = Object.assign(document.createElement('div'), { id: 'koltukYazi', hidden: true }); document.body.append(koltukYazi);
 const tuslar = Object.assign(document.createElement('div'), { id: 'tuslar' });
-const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü'], ['←|→', 'balığı yönlendir'], ['B', 'teli aç, kapat'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'demir'], ['T', 'dümen'], ['G', 'otur, kalk · tut: sandalye çek'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'kaptanla konuş'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'fareyi bırak']];
-const TUS_KOL = [['Kol', 'kaldır: tasmala, kamışı kaldır'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat'], ['LS', 'yürü'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'kurşunu kaldır, indir'], ['✕', 'seç, kepçe'], ['▢', 'kova · tut: yem at'], ['△', 'mera ve takım'], ['◯', 'dümen'], ['L1', 'demir'], ['R1', 'karşıya bak'], ['R3', 'otur, kalk · tut: sandalye çek'], ['Create', 'envanter'], ['Mik tuşu', 'mikrofon']];
+const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantaya koy, al'], ['←|→', 'balığı yönlendir'], ['B', 'teli aç, kapat'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'demir'], ['T', 'dümen'], ['G', 'otur, kalk · tut: sandalye çek'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'kaptanla konuş'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'fareyi bırak']];
+const TUS_KOL = [['Kol', 'kaldır: tasmala, kamışı kaldır'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat'], ['LS', 'yürü · yürürken bas: koş'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'olta elde: çantaya koy, al · suda: kurşunu kaldır, indir'], ['✕', 'seç, kepçe'], ['▢', 'kova · tut: yem at'], ['△', 'mera ve takım'], ['◯', 'dümen'], ['L1', 'demir'], ['R1', 'karşıya bak'], ['R3', 'otur, kalk · tut: sandalye çek'], ['Create', 'envanter'], ['Mik tuşu', 'mikrofon']];
 let tusTuru;
 const tusDugme = Object.assign(document.createElement('button'), { id: 'tusDugme', onclick: () => { tusDugme.blur(); tusCevir(); } }); document.body.append(tusDugme);
 const tusYaz = () => {
@@ -475,7 +476,20 @@ const konum = { x: 1.8, z: 0.6 }; // sancak küpeştesi
 // teknede yürüme: baktığın yöne göre ileri, geri, sağa, sola
 dunya.yemKutusu.yerles(0, MASA.z, Math.PI / 2);
 let otoYurur = false; // kalkışta kıyıda kalan, tekneye kendi yürür
-const yuru = (sag, ileri, dt) => (otoYurur ? 0 : sandalye.yuru(sag, ileri, dt));
+// el boş: olta çantada, eller serbest. Koşunca olta kendiliğinden çantaya girer; atmak isteyince geri çıkar
+const elVer = (v) => { if (elBos !== v) { elBos = v; document.body.classList.toggle('elbos', v); } };
+let elBos = false, kosu = false, kosuK = 0, kosuT = 0, elAn = -9;
+function oltaKoy(v, soyle = true) {
+  if (elBos === v || (v && o.hal !== 'hazir')) return;
+  elVer(v); elAn = zaman; S.secim(); titret([0.3, 0.2, 0.06]); if (soyle) bildir(v ? 'Olta çantada, elin boş.' : 'Oltanı aldın.', 1.6);
+}
+const yuru = (sag, ileri, dt) => {
+  if (otoYurur) return 0;
+  const giden = Math.hypot(sag, ileri) > 0.5, hizli = giden && (kosu || klavye.has('ShiftLeft') || klavye.has('ShiftRight')) && !sandalye.tasiyor && !sandalye.oturuyor && ['hazir', 'tuttun'].includes(o.hal);
+  if (giden) kosuT = hizli ? 0.25 : 0;
+  if (hizli && !elBos) oltaKoy(true, false);
+  return sandalye.yuru(sag, ileri, dt * (hizli ? 1.95 : 1));
+};
 const onceki = {};
 const basildi = (ad, deger) => { const yeni = deger && !onceki[ad]; onceki[ad] = deger; return yeni; };
 const sapma = { gx: 0, gy: 0, gz: 0 };
@@ -521,7 +535,8 @@ function girdiOku(dt) {
     g.sifirla = basildi('options', v.options);
     if (basildi('pad', v.pad)) tusCevir();
     if (ayar.basKonus && oda.konus.mik.istek) oda.konus.basTut('kol', v.mik); else if (basildi('mik', v.mik)) oda.mikrofon();
-    if (basildi('l3', v.l3) && !menuAcik && !arayuzAcik() && !balikta()) oda.sohbet.balonAc();
+    const iter = Math.hypot(olu(v.solX, 0.2), olu(v.solY, 0.2)); if (iter < 0.3) kosu = false;
+    if (basildi('l3', v.l3) && !menuAcik && !arayuzAcik() && !balikta()) { if (iter > 0.5 && !dumen) kosu = !kosu; else oda.sohbet.balonAc(); } // yürürken bas: koş, dururken bas: hazır söz
     if (basildi('create', v.create) && !saat?.evet() && !sefer?.evet()) { if (guncel.gorunur) guncel.uygula(); else if (hal.acik) hal.kapat(); else if (!menuAcik && !arayuzAcik() && o.hal !== 'tuttun') hal.ac(); }
     g.ust = (basildi('yt', v.yukariTus) ? 1 : 0) - (basildi('at', v.asagiTus) ? 1 : 0);
     g.yan = (basildi('sg', v.sagTus) ? 1 : 0) - (basildi('sl', v.solTus) ? 1 : 0);
@@ -756,7 +771,8 @@ function kalamaDegis(y) {
   bildir(`Kalama ${yuzde(kalamaAyari)} · ${kalamaAyari > 0.78 ? 'sert: misina kopabilir' : kalamaAyari < 0.55 ? 'gevşek: balık misina alır' : 'orta'}`, 1.4);
 }
 function yeniBekleme(ek = {}) { const dipTakimi = dipli(); gec('bekle', { P: null, ilgi: 0, sabir: rastgele(3, 7), balik: null, hatBoy: null, dalis: 0, gerilim: 0, derin: secim.takim === 'samandira' ? 0.5 : 0.1, bos: 0, sicratma: 0, uyarildi: false, dizi: null, egimOnce: null, birakBekle: dikeyAt(), harami: null, haramiTik: 0, acik: dipTakimi, L: null, yandan: false, ip: 0.1, bosluk: dipTakimi ? 0.01 : 0.03, dipte: false, takili: false, asil: 0, tik: 0, suruk: 0, dipSes: 0, egimOnce: null, ...ek }); }
-function kacti(mesaj) { yemGitti(); if (o.balik) balik.korkut(o.balik, rastgele(120, 240)); birak(); gec('hazir', { gerilim: 0, tepe: 0, dolum: 0, acik: false, donSon: o.hal === 'kaldir' ? bakis.yaw : null }); bildir(mesaj, 4.5); }
+let kacMesaj = '';
+function kacti(mesaj) { kacMesaj = mesaj; yemGitti(); if (o.balik) balik.korkut(o.balik, rastgele(120, 240)); birak(); gec('hazir', { gerilim: 0, tepe: 0, dolum: 0, acik: false, donSon: o.hal === 'kaldir' ? bakis.yaw : null }); bildir(mesaj, 4.5); }
 
 // balığın yeme ilgisi: tür iştahı × derinlik uyumu × takımdan çekinmemesi
 function istah(b) {
@@ -1424,6 +1440,7 @@ function guncelle(dt, g) {
   if (g.demir && !dumen && (sefer.bagli || sefer.suruyor)) g.demir = false;
   if (g.demir && !dumen) { demirli = !demirli; tekneEl = zaman; oda.olay({ ne: 'demir', v: demirli }); S.secim(); bildir(demirli ? 'Demir attın, tekne sabit.' : 'Demiri aldın: tekne akıntı ve rüzgârla sürükleniyor.', 3); }
   if (g.sifirla) { birak(); gec('hazir', { gerilim: 0, tepe: 0, dolum: 0, acik: false }); }
+  if (o.hal !== 'hazir') elVer(false); else if (dumen) elVer(true);
   const yemlenir = !menuAcik && !dumen && !sefer.bagli && !['cekim', 'kaldir', 'guverte', 'tuttun', 'vurdu'].includes(o.hal), oltaSuda = o.hal === 'bekle' || o.hal === 'vurdu';
   if (yemleme.acik) klavye.delete('bas:Enter');
   yemleme.guncelle(dt, g, { olur: yemlenir, iptal: klavye.has('bas:Escape') || g.menu, x: oltaSuda ? yem.x : konum.x, z: oltaSuda ? yem.z : konum.z, suda: oltaSuda, hiz: gemiHiz, ok: ['hazir', 'bekle'].includes(o.hal) && !dumen });
@@ -1454,6 +1471,11 @@ function guncelle(dt, g) {
         if (!yemHazir() && g.onay) { if (masada()) yemTak(); else masayaGit(); g.onay = false; break; }
         if (dikeyAt() && g.onay) { g.tel = 1; g.onay = false; }
       }
+      if (g.ust && !menuAcik && !yemleme.acik) { oltaKoy(g.ust < 0); g.ust = 0; }
+      if (elBos) { // elinde olta yok: atmaya kalkınca çantadan çıkarır
+        o.dolum = 0; o.tepe = 0; if (g.tel > 0 || g.onay || g.r2 > 0.6 || klavye.has('bas:Enter')) { klavye.delete('bas:Enter'); oltaKoy(false); } break;
+      }
+      if (zaman - elAn < 0.45) { o.dolum = 0; o.tepe = 0; break; }
       if (!yemHazir()) { // yemsiz atılmaz
         if (g.onay && masada()) kutuyaDon();
         else if (g.onay || g.tel > 0 || g.r2 > 0.6) masayaGit();
@@ -2003,27 +2025,25 @@ function olcucu() {
     return Math.min(...l);
   };
 }
-// ilk açılış: Düşük'ten başlar, rahat kaldırdıkça çıkar. Teknede on kişi ve balık da olacağı için pay bırakır; telefon ısınmasın diye Normal'i geçmez
+// 10 kademede en çok 4 ölçüm: aralığı ikiye böler. pay: teknede dört kişi, balık ve ısınma için bırakılan boşluk
+async function kademeBul(ilk, ust, sinir) {
+  const sure = olcucu(), ms = {}; let alt = 1, en = ust, n = Math.min(ilk, ust);
+  while (alt <= en) { ms[n] = await sure(n); if (ms[n] <= sinir(n)) { alt = n + 1; } else en = n - 1; n = (alt + en + 1) >> 1; }
+  return [Math.max(1, alt - 1), ms];
+}
+const msSinir = (pay) => (n) => 1000 / (SEVIYELER[n].sinir || 60) * pay; // 30 kare sınırlı kademe 33 ms'e kadar olur
 async function otoOlc() {
-  const sure = olcucu(), ms = {}, ust = document.body.classList.contains('dokun') ? 3 : 5;
-  let n = 2;
-  ms[2] = await sure(2);
-  if (ms[2] > 24) n = 1;
-  else if (ms[2] <= 9) while (n < ust) { ms[n + 1] = await sure(n + 1); if (ms[n + 1] > 10) break; n++; }
+  const [bulunan, ms] = await kademeBul(4, document.body.classList.contains('dokun') ? 7 : EN_COK, msSinir(0.6));
+  let n = bulunan;
   if (grafik.secili) n = grafik.secili; // ölçerken oyuncu seçtiyse onunki geçerli
   else { grafik.oto = n; grafik.otoGpu = grafik.gpu; grafik.sakla(); }
   grafik.kis = 1; grafikUygula(n); once = performance.now();
   return ms;
 }
 async function grafikOlc2() {
-  const sure = olcucu();
-  const eski = grafik.seviye, ms = {};
+  const eski = grafik.seviye;
   grafik.coz = 0; grafik.kis = 1; grafik.ozelSil();
-  let n = 3;
-  ms[3] = await sure(3);
-  if (ms[3] <= 12) while (n < 5) { ms[n + 1] = await sure(n + 1); if (ms[n + 1] > 12) break; n++; }
-  // 16 ms 60 kareye yeter; 1. seviye 30 kare ile sınırlı olduğu için ancak gerçekten gerekince seçilir
-  else while (n > 1 && ms[n] > (n === 2 ? 24 : 16)) { n--; if (n > 1) ms[n] = await sure(n); }
+  const [n, ms] = await kademeBul(6, EN_COK, msSinir(0.75));
   grafik.secili = n; grafik.sakla(); grafik.seviye = eski; grafikUygula(n);
   once = performance.now();
   return ms;
@@ -2109,7 +2129,7 @@ function gorunen(suda) {
   const gorunur = f && (h >= 3 && h < 6 || (h === 2 && b.y > -2.2)), n = h === 2 || h === 3 ? [yem.x, yem.y, yem.z] : suda && D.su ? D.giris : [D.x, D.y, D.z];
   return {
     h, ge: Math.round(sinirla(o.gerilim || 0, 0, 1) * 20) / 20, mr: ipRengi(misina(), olta.hat.f?.L ?? 0), kr: kamis().blank, kk: secim.kamis, mi: secim.misina, sm: secim.takim === 'samandira' ? 1 : 0, ye: n.map(y),
-    b: gorunur ? [b.id, y(b.olcek), y(b.x), y(b.y), y(b.z), y(b.aci), y(r.x), y(r.z)] : 0, kp: kn ? [y(kn.x), y(kn.y), y(kn.z)] : 0, sn: sandalye.durum(),
+    bo: elBos && h === 0 ? 1 : 0, b: gorunur ? [b.id, y(b.olcek), y(b.x), y(b.y), y(b.z), y(b.aci), y(r.x), y(r.z)] : 0, kp: kn ? [y(kn.x), y(kn.y), y(kn.z)] : 0, sn: sandalye.durum(),
   };
 }
 let tekneHedef = null, tekneEl = -10; // tekneEl: demire ya da limana en son dokunulan an; o sırada yolda olan eski haber sayılmaz
@@ -2249,9 +2269,21 @@ const hesapAdimi = (dt) => {
     ekBalik = b;
     if (b) { const hedef = o.hal === 'guverte' || (o.hal === 'kaldir' && tekneIci(b.x, b.z)) ? dunya.guverteY(b.x, b.z) : 0; b.ekY = ['kaldir', 'guverte'].includes(o.hal) ? (b.ekY ?? 0) + (hedef - (b.ekY ?? 0)) * Math.min(1, dt * 7) : o.hal === 'tuttun' ? 0 : undefined; } }
   balik.guncelle(dt, { akis: akintiGucu() * 0.35, kolay: sade() || ayar.zorluk === 0, gurultu: Math.min(1, Math.abs(gemiHiz) / 3 + (dumen ? 0.3 : 0)) });
-  kir.guncelle(dt, zaman, konum, () => kaptanSoyle('yika1'));
+  kir.guncelle(dt, zaman, konum, () => kaptanSoyle('yika1')); tepkiIzle(dt);
   for (const k of klavye) if (k.startsWith('bas:') || k.startsWith('birak:')) klavye.delete(k);
 };
+// kaptan olanı biteni izler: tepkileri tepki.js'te
+const tepki = tepkiKur({ soyle: (id, kes) => {
+  if (ayar.kaptan === 0 || menuAcik || diyalog.acik || harita.acik || !kaptanSes.soyle(id, kes)) return false;
+  if (bildirimSure < 0.6) bildir('Kaptan: ' + metin(id), 3.2); return true;
+} });
+const kaptanDe2 = (ad, n, s) => ayar.kaptan !== 0 && tepki.de(ad, n, s);
+function tepkiIzle(dt) {
+  const b = o.balik, m = kacMesaj; if (o.hal !== 'hazir') kacMesaj = '';
+  tepki.guncelle(dt, { hal: o.hal, kilo: b?.kilo ?? 0, tur: b?.id ?? '', kucuk: !!b && b.kilo < 0.12, iriSinir: Math.max(1.2, Math.min(4, guc4().kg * 0.35)), gerilim: o.gerilim ?? 0, bos: o.bos ?? 0, kepce: o.kepceT != null && o.kepceT > 0, kafa: o.faz === 'kafa' || (o.hal === 'cekim' && b?.huy === 'kafaci' && o.faz && o.faz !== 'yorgun' && o.faz !== 'zipla'),
+    kacti: !!m, kop: /kop|kes|dolan|bitti/i.test(m), takili: !!o.takili, yemli: yemHazir(), elBos, kosuyor: kosuT > 0, oturuyor: sandalye.oturuyor, dumen, kiyi: sefer.bagli || karada(konum.x, konum.z), menu: menuAcik || arayuzAcik() });
+  kosuT = Math.max(0, kosuT - dt);
+}
 const kepceEl = V(), kaptanSoyle = (id) => { if (bildirimSure > 0 || ayar.kaptan === 0 || menuAcik || diyalog.acik || harita.acik || !kaptanSes.soyle(id)) return false; bildir('Kaptan: ' + metin(id), 4.5); return true; };
 // kepçe önce suyun üstünde uzanır, balığın önünden dalar, altına girip çemberi yüzeye çıkarır
 function kepceNerede() {
@@ -2268,7 +2300,7 @@ const ciz = (dt) => {
   olta.goster(true);
   olta.ciz(grafik.d.ipKalin, cizici.getPixelRatio());
   olta.samandiraKoy(samandiraYer, samGorunur, samYatma);
-  olta.goster(!(o.hal === 'hazir' && (dumen || kamarada(konum.x, konum.z) || (sefer.bagli && konum.x > 1.4) || karada(konum.x, konum.z))));
+  olta.goster(!(o.hal === 'hazir' && (dumen || kamarada(konum.x, konum.z) || (sefer.bagli && konum.x > 1.4) || karada(konum.x, konum.z) || elBos)));
 
   nisan.visible = !menuAcik && !dumen && !dikeyAt() && o.hal === 'hazir' && (g.r2 > 0.6 || (klavye.has('Enter') && o.dolum > 0));
   if (nisan.visible) { nisan.position.copy(bakisYonu()).multiplyScalar(18).setY(0.08); nisan.scale.setScalar(1.4 + Math.sin(zaman * 6) * 0.15); }

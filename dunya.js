@@ -628,7 +628,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     tekne.visible = true;
   };
 
-  const zerreN = 260, zerre = new Float32Array(zerreN * 3);
+  const zerreN = 420, zerre = new Float32Array(zerreN * 3);
   const kiyi = kiyiKur({ sahne, ada, isikNoktalari, sadelestir });
   let cevre = null, cevreId = null, cevreAda = 0, sonYer = { x: 0, z: 0, h: 0 };
   function cevreKur(id) {
@@ -705,7 +705,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     const yem = hedef ? isik * (0.35 + 0.4 * meraPay) : 0; // balık ya da yem gören martı her yerden gelir
     return Math.round(Math.min(1, Math.max(zaman * gun * dalga * meraPay, yem)) * grafik.d.marti);
   }
-  const martilar = Array.from({ length: 11 }, (_, i) => {
+  const martilar = Array.from({ length: 16 }, (_, i) => {
     const kus = martiYap();
     kus.scale.setScalar(rastgele(0.85, 1.15));
     kus.position.set(rastgele(-30, 30), rastgele(8, 20), rastgele(-50, -10));
@@ -734,8 +734,8 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
       if (f && (f.visible = seyir.visible)) { const s = t % 8, c = (a) => Math.max(0, 1 - Math.abs(s - a) / 0.35); f.material.opacity = 0.12 + 0.88 * Math.max(c(1), c(2.4)); } }
     const [ax, az] = don(1, 0, -sonYer.h), surat = 0.03 + akinti * 0.4; // akıntı dünyada doğuya akar
     suU.time.value += dt * (0.5 + ruzgar.g * 0.35); suU.dz.value = t; suU.kabar.value = deniz.g; suU.ruz.value = ruzgar.g;
-    suU.akT.value += dt * surat; suU.akG.value = Math.min(1, akinti * 1.6); suU.ayr.value = grafik.seviye > 1 ? 1 : 0;
-    iz.olc(dt, t); suU.tekHiz.value = Math.max(0, iz.hiz); suU.izGuc.value = iz.ciz(t); serpinti(dt, iz.hiz, grafik.seviye > 2 ? 1 : grafik.seviye / 3);
+    suU.akT.value += dt * surat; suU.akG.value = Math.min(1, akinti * 1.6); suU.ayr.value = grafik.seviye > 2 ? 1 : 0;
+    iz.olc(dt, t); suU.tekHiz.value = Math.max(0, iz.hiz); suU.izGuc.value = iz.ciz(t); serpinti(dt, iz.hiz, Math.min(1, grafik.seviye / 6));
     if (zerreler.visible) for (let i = 0; i < grafik.d.zerre; i++) {
       let x = zerre[i * 3] + ax * surat * dt, z = zerre[i * 3 + 2] + az * surat * dt;
       // görüş alanı dışına çıkan tane karşı kenardan girer
@@ -840,7 +840,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     cizici.shadowMap.needsUpdate = true;
     sadelestir(tekne); sadelestir(kiyi.kok); vakitBoya();
     if (cevre) { if (cevreAda !== d.ada) cevreKur(cevreId); else sadelestir(cevre); }
-    su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.seviye > 2 ? 512 : 256);
+    su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.seviye > 5 ? 512 : 256);
     martilar.forEach((k, i) => { if (i >= d.marti) k.kus.visible = false; }); martiSayi = Math.min(martiSayi, d.marti); martiBak = 0;
     zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = d.zerre > 0;
   }

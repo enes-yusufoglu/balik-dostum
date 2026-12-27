@@ -1,9 +1,9 @@
-// Kaptanın sesi: hazır kayıtlar (ses/<anahtar>.mp3) kaptanın durduğu yerden gelir, konuşurken deniz ve oyun biraz kısılır.
+// Kaptanın sesi: hazır kayıtlar (ses/o/<anahtar>.mp3) kaptanın durduğu yerden gelir, konuşurken deniz ve oyun biraz kısılır.
 import { baglam, duzeyVer } from './ses.js';
 import { ayar } from './ayar.js';
 import { metin } from './kaptansoz.js';
 
-const HIZ = 0.93, kasa = new Map(); // kaydın temposu biraz ağır: yaşlı, acelesiz
+const HIZ = 1, kasa = new Map();
 let yer = null, kaz = null, calan = null, sira = [], no = 0, konusuyor = false, dinleyici = null;
 
 function hat() {
@@ -14,7 +14,7 @@ function hat() {
 }
 async function getir(id) {
   if (kasa.has(id)) return kasa.get(id);
-  const s = fetch(`./ses/${id}.mp3`).then((r) => { if (!r.ok) throw new Error('ses yok: ' + id); return r.arrayBuffer(); }).then((b) => baglam().decodeAudioData(b));
+  const s = fetch(`./ses/o/${id}.mp3`).then((r) => { if (!r.ok) throw new Error('ses yok: ' + id); return r.arrayBuffer(); }).then((b) => baglam().decodeAudioData(b));
   kasa.set(id, s); s.catch(() => kasa.delete(id)); if (kasa.size > 14) kasa.delete(kasa.keys().next().value); return s;
 }
 function bitir() { konusuyor = false; duzeyVer({ kaptan: false }); }
