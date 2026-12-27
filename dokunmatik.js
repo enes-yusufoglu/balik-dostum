@@ -70,6 +70,7 @@ if (dokunmatik) {
   body.dokun #sol{top:var(--ust);left:var(--sol);gap:6px;max-width:46vw}
   body.dokun #skor{padding:3px 10px 3px 4px;font-size:12px;gap:1px 9px} body.dokun #skor b{font-size:14px} body.dokun #skor .sim{font-size:15px}
   body.dokun #odaListe{font-size:10.5px;padding:4px 9px;line-height:1.45} body.dokun[data-hal=dumen] #odaListe{display:none}
+  body.dokun.baskat #dokun :is(.yemle,.dumen){display:none}
   body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 176px));width:92vw;gap:6px}
   body.dokun #odaListe{min-width:0;padding:5px 8px 6px} body.dokun #odaListe .od:nth-child(n+5),body.dokun #odaListe .av small{display:none}
   @media (orientation:landscape) and (max-height:430px){body.dokun #odaListe:has(.od:nth-child(3)) .od{display:inline-flex;gap:5px;margin-right:9px} body.dokun #odaListe:has(.od:nth-child(3)) :is(.ad,.im){display:none}}
@@ -106,6 +107,7 @@ if (dokunmatik) {
   @media (orientation:landscape){
     body.dokun{--alt:calc(14px + env(safe-area-inset-bottom));--cubuk:clamp(100px,31vmin,140px)}
     #dokun .yan{left:calc(var(--sol) + var(--cubuk) + 12px);bottom:var(--alt)}
+    body.dokun #durumKart[hidden] + #bildirim{margin-top:88px}
     body.dokun #orta{top:var(--ust);width:auto;left:calc(var(--sol) + 190px);right:calc(var(--sag) + 180px)}
     body.dokun #etiket{margin-top:0}
     #cekmece div{grid-template-columns:repeat(5,minmax(0,92px));gap:6px;max-height:calc(100dvh - var(--ust) - 66px);overflow-y:auto} #cekmece button{height:66px;font-size:11.5px}

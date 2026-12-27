@@ -1,6 +1,6 @@
 // Güverte kiri: yem kırıntısı, pul, kan, ıslak iz. Kovayla yıkanır; çok birikince kaptan yıkar. Kırıntıya martı konar.
 import * as THREE from 'three';
-import { tekneIci, genislik, kamarada, MASA } from './tekne.js';
+import { tekneIci, genislik, kamarada, inisAgzi, MASA } from './tekne.js';
 
 const rastgele = (a, b) => a + Math.random() * (b - a);
 const GUV = 0.235, KUPESTE = 0.62;
@@ -37,7 +37,7 @@ export function kirKur(tekne, martiYap) {
     pul: tur(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xdfe8ee, roughness: 0.18, metalness: 0.7, side: THREE.DoubleSide }), 120),
   };
   function ekle(ad, x, z, boy, ek = {}) {
-    if (!tekneIci(x, z) || kamarada(x, z) || (Math.abs(x) < MASA.en / 2 && Math.abs(z - MASA.z) < MASA.boy / 2)) return;
+    if (!tekneIci(x, z) || kamarada(x, z) || inisAgzi(x, z, -0.1) || (Math.abs(x) < MASA.en / 2 && Math.abs(z - MASA.z) < MASA.boy / 2)) return;
     const t = T[ad]; if (t.dizi.length >= t.en) t.dizi.shift();
     const kenar = Math.abs(x) > genislik(z) - 0.12;
     t.dizi.push({ en: ad === 'kan' || ad === 'su' ? rastgele(0.6, 1) : 1, x, z, y: (kenar ? KUPESTE : GUV) + (ad === 'kirinti' ? boy * 0.5 : 0), boy, aci: rastgele(0, 7), renk: 0xffffff, omur: 0, ...ek });

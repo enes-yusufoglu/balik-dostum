@@ -26,7 +26,7 @@ export function agiz(nerede, { kat = 1, hedef } = {}) {
     acik() { an.getFloatTimeDomainData(veri); let t = 0; for (const x of veri) t += x * x; a.rms = Math.sqrt(t / veri.length); return Math.min(1, a.rms * 5.5); },
     kare() {
       const n = nerede(); if (!n) return; const t = c.currentTime, yaw = n.yaw ?? 0, x = n.x - Math.sin(yaw) * 0.12, z = n.z - Math.cos(yaw) * 0.12, y = n.y ?? 1.62;
-      const dx = kulak.x - x, dz = kulak.z - z, m = Math.hypot(dx, dz), donuk = n.yaw === undefined || m < 0.01 ? 1 : 0.5 + 0.5 * (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / m, d = duyulan(m, donuk, !!n.kam !== kulak.kam);
+      const dx = kulak.x - x, dz = kulak.z - z, m = Math.hypot(dx, dz), donuk = n.yaw === undefined || m < 0.01 ? 1 : 0.5 + 0.5 * (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / m, d = duyulan(m, donuk, (+n.kam || 0) !== (+kulak.kam || 0));
       const q = m < 0.5 ? 0.5 / Math.max(m, 0.05) : 1, s = ilk ? 0.001 : 0.06, ver = (par, v) => par.setTargetAtTime(v, t, s); ilk = false; // kulağa yapışınca yön savrulmasın
       ver(p.positionX, kulak.x - dx * q); ver(p.positionY, y); ver(p.positionZ, kulak.z - dz * q); ver(g.gain, d.kazanc * kat); ver(sz.frequency, d.ust); ver(ic.gain, n.kam && kulak.kam ? 0.05 : 0);
     },

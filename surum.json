@@ -1,10 +1,11 @@
 {
-  "no": 206,
-  "surum": "3.66.0",
-  "ad": "27 Aralık · 3.66.0",
+  "no": 207,
+  "surum": "3.67.0",
+  "ad": "27 Aralık · 3.67.0",
   "notlar": [
-    "Teknenin artık üst katı var. İskele tarafındaki merdivenden yürüyerek çık.",
-    "Yukarıda minderli sedir, çay masası, tabureler, dürbün, çiçekler ve fener ipi duruyor.",
-    "Olta, kova ve sandalye işleri güvertede kalır; merdivene elin boşken çıkılır."
+    "Teknenin artık alt katı var. Sancak tarafındaki korkuluklu ambar ağzından yürüyerek in.",
+    "Aşağıda hol, tuvalet ve dört yataklı bir yatak kamarası var. Duvarlar teknenin gövde eğrisini izler.",
+    "Kova ya da sandalye taşırken merdiven kullanılmaz. Olta, yem ve dümen alt ve üst kattan kullanılmaz.",
+    "Telefonda uyarı yazısı üstteki çubuğun altında kalmıyor."
   ]
 }

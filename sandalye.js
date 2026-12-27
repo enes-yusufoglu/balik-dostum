@@ -1,6 +1,6 @@
 // Sandalyeler: yanına gelip R3 / G'ye dokununca oturulur, aynı tuşla kalkılır; basılı tutup yürüyünce sürüklenir.
 // Yerleri odada ortaktır: elde tutanın durumu saniyede birkaç kez gider, bırakınca son yer bir kez daha bildirilir.
-import { EN, KIC, sandalyeler, SANDALYE_YER, tutulan, oturusYeri, yerVar, ustunde, kosesiz, adim, basilir, kamarada, engeller, merdivenOnu, merdivende } from './tekne.js';
+import { EN, KIC, sandalyeler, SANDALYE_YER, tutulan, oturusYeri, yerVar, ustunde, kosesiz, adim, basilir, kamarada, engeller, merdivenOnu, kattaMi } from './tekne.js';
 
 const AD = 'balik-sandalye', ACIK = 0.85; // ACIK: gövde dönmeden iki yana bakılabilen açı
 const sar = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -20,7 +20,7 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova
 
   // önümüzdeki en yakın sandalye
   function yakin(genis = 9) {
-    if (konum.kat || kamarada(konum.x, konum.z) || merdivende(konum.x, konum.z)) return -1;
+    if (kattaMi(konum) || kamarada(konum.x, konum.z)) return -1;
     let en = -1, puan = 1.25;
     sandalyeler.forEach((s, i) => {
       const dx = s.x - konum.x, dz = s.z - konum.z, u = Math.hypot(dx, dz);

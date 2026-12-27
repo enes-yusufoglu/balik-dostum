@@ -38,7 +38,7 @@ const temizDurum = (d) => ({
   h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0, bo: d?.bo ? 1 : 0,
   kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx',
   ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null, kh: d?.kh ? 1 : 0, ky: d?.ky ? metin(d.ky, 60) : '', cz: d?.cz == null ? null : Math.round(sayi(d.cz, 0, 2)), // cz: olta dolaştı 1, çözmek için tutuyor 2, eski sürüm göndermez
-  ka: d?.ka === 1 ? 1 : 0, // üst katta mı
+  ka: d?.ka === 1 ? 1 : d?.ka === -1 ? -1 : 0, // üst katta (1) ya da alt katta (-1)
   // kh: balığı kepçelik; ky: kepçeyi tutan arkadaşı
   // sandalye: [no, x, z, yön, 1 oturuyor | 2 sürüklüyor]
   sn: Array.isArray(d?.sn) && sandalyeler[d.sn[0]] ? [d.sn[0], sayi(d.sn[1], -2.6, 2.6), sayi(d.sn[2], -8, 7), sayi(d.sn[3], -1000, 1000), d.sn[4] === 2 ? 2 : 1] : null,
@@ -467,7 +467,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function sesler(m, d, b, dt, yuruyor) {
     m.ses ??= makineSesi(true);
     const yon = (x, z) => { const dx = x - b.x, dz = z - b.z, u = Math.hypot(dx, dz), q = Math.max(1, u); return [u, (dx * Math.cos(b.yaw) - dz * Math.sin(b.yaw)) / q, Math.max(0, (dx * Math.sin(b.yaw) + dz * Math.cos(b.yaw)) / q)]; };
-    const [u, pan, arka] = yon(d.x - Math.sin(d.yaw) * 0.35, d.z - Math.cos(d.yaw) * 0.35), perde = kamarada(d.x, d.z) !== kamarada(b.x, b.z);
+    const [u, pan, arka] = yon(d.x - Math.sin(d.yaw) * 0.35, d.z - Math.cos(d.yaw) * 0.35), perde = kamarada(d.x, d.z) !== kamarada(b.x, b.z) || (d.ka === -1) !== (b.ka === -1);
     m.dalga = (m.dalga ?? 1) + ((m.dalgaH ?? 1) - (m.dalga ?? 1)) * Math.min(1, dt * 5); if ((m.dalgaT = (m.dalgaT ?? 0) - dt) < 0) { m.dalgaT = 0.25 + Math.random() * 0.5; m.dalgaH = 0.6 + Math.random() * 0.9; } // el ve balık hiç aynı hızda gitmez
     m.ses.ver({ sar: d.mk === 1 ? 0.9 * m.dalga : 0, kos: d.mk === 2 ? (0.4 + d.ge) * m.dalga : 0, guc: d.ge, m: u, pan, arka, perde });
     const olay = (t, x, z) => { const [a, p] = yon(x, z); uzakOlay(t, a, p); };
@@ -486,8 +486,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     for (const id of govdeler.keys()) if (!durumlar.has(id) || !uyeler.has(id) || !ben) govdeSil(id);
     if (!ben) return konus.kare(dt, null);
     const b = durumAl();
-    konus.kare(dt, { id: sesKim(ben), x: b.x, z: b.z, yaw: b.yaw, kamarada: kamarada(b.x, b.z) },
-      digerleri().map((k) => { const d = durumlar.get(k.id) ?? { x: YERLER[k.yer][0], z: YERLER[k.yer][1], mk: 0 }; return { id: sesKim(k), x: d.x, z: d.z, yaw: d.yaw, y: d.sn ? 1.25 : 1.62, mk: d.mk, kamarada: kamarada(d.x, d.z), duzey: ayar.kisiSes?.[k.id] ?? 1 }; }));
+    konus.kare(dt, { id: sesKim(ben), x: b.x, z: b.z, yaw: b.yaw, kamarada: b.ka === -1 ? 2 : kamarada(b.x, b.z) },
+      digerleri().map((k) => { const d = durumlar.get(k.id) ?? { x: YERLER[k.yer][0], z: YERLER[k.yer][1], mk: 0 }; return { id: sesKim(k), x: d.x, z: d.z, yaw: d.yaw, y: d.sn ? 1.25 : 1.62, mk: d.mk, kamarada: d.ka === -1 ? 2 : kamarada(d.x, d.z), duzey: ayar.kisiSes?.[k.id] ?? 1 }; }));
     kareNo++; oyuncular.length = 0;
     const benimki = b.sn?.[0];
     // balıkla uğraşan biri varsa boştakiler ona bakar; ben uğraşıyorsam bana

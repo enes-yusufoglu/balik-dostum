@@ -141,7 +141,7 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
         if (t < 0.25) { acik = true; sure = 12; imlec = secenekler().findIndex(([, k]) => k === tur); S.secim(); }
         else if (!asilir(yol) && stokta(tur)) firlat(menzil(t));
       } else if ((basim += dt) >= 0.25) {
-        if (!stokta(tur) || konum.kat || kamarada(konum.x, konum.z)) { bildir(stokta(tur) ? (konum.kat ? 'Üst kattan yem atılmaz, güverteye in.' : 'Kamaradan yem atılmaz, güverteye çık.') : say() ? `${KOVA[tur].ad} bitti. Kovadan başka yem seç.` : 'Kovan boş: iskelede yemciden doldur ya da ufak balık doğra.', 4); basim = null; }
+        if (!stokta(tur) || konum.kat || kamarada(konum.x, konum.z)) { bildir(stokta(tur) ? (konum.kat ? (konum.kat < 0 ? 'Alt kattan yem atılmaz, güverteye çık.' : 'Üst kattan yem atılmaz, güverteye in.') : 'Kamaradan yem atılmaz, güverteye çık.') : say() ? `${KOVA[tur].ad} bitti. Kovadan başka yem seç.` : 'Kovan boş: iskelede yemciden doldur ya da ufak balık doğra.', 4); basim = null; }
         else {
           const m = menzil(basim), f = bakisYonu(), hx = konum.x + f.x * m, hz = konum.z + f.z * m, ic = tekneIci(hx, hz), r = 0.3 + m * 0.075;
           halka.visible = true; halka.position.set(hx, ic ? 0.3 : dalga(hx, hz) + 0.05, hz); halka.scale.setScalar(r);

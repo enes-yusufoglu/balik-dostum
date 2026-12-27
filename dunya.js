@@ -10,6 +10,7 @@ import { geceDolgu } from './kisi.js';
 import { yemKutusuKur } from './yemkutusu.js';
 import { malzemeKur } from './malzeme.js';
 import { donatKur } from './donat.js';
+import { altKat } from './altkat.js';
 import { filoKur } from './filo.js';
 import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, kesitS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
@@ -690,8 +691,8 @@ export function dunyaKur(sahne, cizici, kamera) {
   const tekne = tekneYap(); let konsol = () => {};
   let golgeNo = 0;
   const model = tekneModeli(tekne).catch((h) => console.warn('tekne modeli yüklenemedi, eski tekne kullanılıyor', h)); // konsol ekranı modelden sonra: model eski parçaları söker
-  let donat = null;
-  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); try { donat = donatKur(tekne); donat.vakit(lambaAcik ? 'gece' : 'gunduz'); if (grafik.d.sadeMalzeme) sadelestir(tekne); } catch (h) { console.warn('donanım kurulamadı', h); } });
+  let donat = null, alt = null;
+  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); try { alt = altKat(tekne); donat = donatKur(tekne); donat.vakit(lambaAcik ? 'gece' : 'gunduz'); if (grafik.d.sadeMalzeme) sadelestir(tekne); } catch (h) { console.warn('donanım kurulamadı', h); } });
   const yemKutusu = yemKutusuKur(tekne), malzeme = malzemeKur(tekne);
   const insanlar = murettebat(tekne, engeller, true);
   sahne.add(tekne);
@@ -874,5 +875,5 @@ export function dunyaKur(sahne, cizici, kamera) {
   function tekneBoya({ renk, yazi }) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
   }
-  return { malzeme, gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { malzeme, altGoster: (k) => alt?.goster(k.x, k.z, k.kat), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }
