@@ -1,12 +1,12 @@
 // Balık hali: tartıda satış, ilk saklama ekipmanı, kasa ve ekrandaki cüzdan şeridi
 import { TEKNELER } from './kiralik.js';
-import { halAdi, bakimAdi, halRenk, kapasite, IP_BOY } from './ekipman.js';
+import { halAdi, bakimAdi, halRenk, kapasite, IP_BOY, STOK_PAKET } from './ekipman.js';
 import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER, YEMEK, TOK, DOLAP_EN } from './para.js';
 import { paketCiz, tokAd, tokRenk, tamAdi } from './yemek.js';
 import { TURLER, MERALAR } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { cizim, simge } from './simge.js';
-import { YEMLER, YEM_BOY, KOVA } from './turler.js';
+import { YEMLER, YEM_BOY, KOVA, KURSUNLAR } from './turler.js';
 import { YEM_PAKET, YEM_TAZE, yemFiyat, tazeAd, kilit, unvan, doluluk, esik } from './ilerleme.js';
 import { bulten } from './halfiyat.js';
 import { RAF, raf, parcaAdi, kunye, turu, parcaTuval } from './magaza.js';
@@ -137,8 +137,21 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     }, b === 200 && !sende && yeter ? 'buyuk' : '']); }
     sor('parca', [parcaTuval('misina', id), el('h3', { textContent: ad }), el('p', { innerHTML: `${sende ? `<span>Makarada ${Math.min(m, al)} m</span>` : ''}<span>Takılı makinen ${al} m alır</span><span>Cüzdanın: ${tl(para.tl)}</span>` })], d);
   }
+  // iğne, köstek, kurşun paketle satılır; bittikçe yenisi alınır
+  function stokSor(t, id) {
+    const kr = t === 'kursun', ad = kr ? `${id} g kurşun` : parcaAdi(t, id), n = para.stok(t, id), f = para.stokFiyat(t, id), kl = kr ? 0 : kilit(t, id), yeter = para.tl >= f, p = STOK_PAKET[t];
+    if (!n && !kr && !para.sahip(t, id) && para.seviye < kl) return bildir(`${ad}: seviye ${kl} olunca satarlar.`, 3);
+    const d = [['vazgec', 'kasa', 'Vazgeç', '', kapat]];
+    if (!kr && para.sahip(t, id) && takili(t) !== id && n) d.push(['tak', 'igne', 'Bunu tak', '', () => { if (!tak(t, id)) return bildir('Olta sudayken değişmez, önce topla.', 3); bitti(ad + ' takıldı.'); }]);
+    d.push(['evet', 'para', !bagli() ? 'Mağaza iskelede' : yeter ? `${p} tane al` : `${tl(f - para.tl)} daha gerek`, yeter && bagli() ? tl(f) : '', () => {
+      if (!bagli()) return bildir('Mağaza iskelede: dönünce alırsın.', 3);
+      const ilk = !kr && !para.sahip(t, id), h = para.stokAl(t, id); if (h) { S.carpma(0.05); return bildir(h + '.', 2.5); }
+      lafDe('aldi', { fiyat: f }); S.para(); bitti(`${p} ${kr ? 'tane ' + ad : t === 'igne' ? 'iğne' : 'köstek'} çantana girdi, ${para.stok(t, id)} oldu.${ilk && tak(t, id) ? ' Takıldı.' : ''}`);
+    }, yeter && bagli() ? 'buyuk' : '']);
+    sor('parca', [kr ? el('i', { className: 'krs', innerHTML: cizim('kursun') }) : parcaTuval(t, id), el('h3', { textContent: ad }), el('p', { innerHTML: `<span>Çantanda ${n} tane</span><span>${p}'${p === 5 ? 'li' : 'lu'} paket ${tl(f)}</span><span>Cüzdanın: ${tl(para.tl)}</span>` })], d);
+  }
   function parcaSor(t, id) {
-    if (t === 'misina') return ipSor(id);
+    if (t === 'misina') return ipSor(id); if (t === 'igne' || t === 'kostek') return stokSor(t, id);
     const ad = parcaAdi(t, id), f = para.takimFiyat(t, id);
     if (para.sahip(t, id)) { if (takili(t) === id) return bildir(ad + ' takılı.', 2); if (!tak(t, id)) return bildir('Olta sudayken değişmez, önce topla.', 3); S.secim(); ciz(); return bildir(ad + ' takıldı.', 2.5); }
     const kl = kilit(t, id), yeter = para.tl >= f; if (para.seviye < kl) return bildir(`${ad}: seviye ${kl} olunca satarlar.`, 3);
@@ -185,7 +198,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     const ic = el('div', { className: 'ic' }), alt = el('footer');
     if (mod === 'al') {
       const cip = el('div', { className: 'cip' }); ic.append(cip);
-      for (const [k, s, y] of [...Object.entries(RAF).map(([k, r]) => [k, r[1], r[0]]), ['yem', 'balik', 'Yem'], ['bakim', 'makara', 'Bakım'], ['market', 'kasa', 'Market'], ['saklama', 'kutu', 'Saklama'], ['giyim', 'kisi', 'Giyim']]) { const b = el('button', { className: rafi === k ? 'on' : '', innerHTML: cizim(s) + y, onclick: () => { rafi = k; S.secim(); ciz(); } }); b.dataset.k = 'r' + k; cip.append(b); }
+      for (const [k, s, y] of [...Object.entries(RAF).map(([k, r]) => [k, r[1], r[0]]), ['kursun', 'kursun', 'Kurşun'], ['yem', 'balik', 'Yem'], ['bakim', 'makara', 'Bakım'], ['market', 'kasa', 'Market'], ['saklama', 'kutu', 'Saklama'], ['giyim', 'kisi', 'Giyim']]) { const b = el('button', { className: rafi === k ? 'on' : '', innerHTML: cizim(s) + y, onclick: () => { rafi = k; S.secim(); ciz(); } }); b.dataset.k = 'r' + k; cip.append(b); }
       if (rafi === 'giyim') (kabin ??= giyimKur({ el, ciz, sor, bitti: (m) => { lafDe('aldi'); bitti(m); }, bildir, bagli, S, kapat })).ciz(ic); else kabin?.kapat();
       if (rafi === 'yem') {
         const sec = el('div', { className: 'cip alt yemSec' }), grup = (l, on, k0, f) => { const g = el('div'); l.forEach((ad, i) => { const b = el('button', { className: i === on ? 'on' : '', textContent: ad, onclick: () => { f(i); S.secim(); ciz(); } }); b.dataset.k = k0 + i; g.append(b); }); sec.append(g); };
@@ -204,6 +217,10 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
         const b = el('button', { className: 'urun yemr', innerHTML: `${simge(k)}<b>${YEMLER[k].replace(/ \(.*/, '')}</b><span class="tl">${tl(fiyat)}<small> · ${u.adet} adet${u.gr ? ` (${Math.round(u.adet * u.gr * [0.7, 1, 1.5][yBoy])} g)` : ''}</small></span><small>${u.not}</small>${para.yem(k) ? `<span class="rozet sv">Sende ${para.yem(k)}${u.sahte ? '' : ` · ${tazeAd(para.yemTaze(k))}`}</span>` : ''}`, onclick: () => yemAl(k) });
         b.dataset.k = 'y' + k; b.setAttribute('aria-disabled', para.tl < fiyat); ic.append(b);
       }
+      if (rafi === 'kursun') for (const g of KURSUNLAR) {
+        const n = para.stok('kursun', g), f = para.stokFiyat('kursun', g), b = el('button', { className: 'urun', innerHTML: `${cizim('kursun')}<b>${g} g</b><span class="tl">5 tane · ${tl(f)}</span><small>${g < 50 ? 'Sığ ve durgun su' : g < 110 ? 'Orta derinlik, akıntı' : 'Derin su, sert akıntı'}</small><span class="rozet${n ? ' sv' : ' kk'}">Çantanda ${n}</span>`, onclick: () => stokSor('kursun', g) });
+        b.dataset.k = 'g' + g; b.setAttribute('aria-disabled', para.tl < f); ic.append(b);
+      }
       if (rafi === 'bakim') {
         const l = bakimlar().sort((a, b) => (takili(b.t) === b.id) - (takili(a.t) === a.id) || a.h.d - b.h.d), is = l.flatMap((x) => [x.yag && [x.t, x.id, 'bakim'], x.tamir && [x.t, x.id, 'tamir']]).filter(Boolean), top = l.reduce((n, x) => n + x.yag + x.tamir, 0);
         ic.append(el('h4', { textContent: 'Kırılmadan tamir ettir: kırılan parça çöp olur. Makine yağsız kalırsa tutukluk yapar.' }));
@@ -217,7 +234,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
       }
       if (RAF[rafi]) for (const id of raf(rafi)) {
         const var_ = para.sahip(rafi, id), on = takili(rafi) === id, f = para.takimFiyat(rafi, id), b = el('button', { className: 'urun raf' + (on ? ' on' : '') + (var_ || para.seviye >= kilit(rafi, id) ? '' : ' kilitli'), onclick: () => parcaSor(rafi, id) });
-        b.append(parcaTuval(rafi, id), el('small', { textContent: turu(rafi, id) }), el('b', { textContent: parcaAdi(rafi, id) }), el('span', { className: 'kn', innerHTML: kunye(rafi, id, var_ && rafi === 'misina' ? Math.min(para.ipM(id), kapasite(takili('makine'), RAF.misina[2][id])) : 0).map(([a, o, y]) => `<span>${a}</span><i style="--w:${Math.round(Math.max(0.06, Math.min(1, o)) * 100)}%"></i><span>${y}</span>`).join('') }), el('span', { className: var_ ? 'rozet sv' : 'tl', textContent: on ? (rafi === 'misina' ? 'Takılı · yeni ip sardır' : 'Takılı') : var_ ? 'Sende, takmak için seç' : para.seviye < kilit(rafi, id) ? `Seviye ${kilit(rafi, id)}` : rafi === 'misina' ? `100 m · ${tl(para.ipFiyat(id, 100))}` : tl(f) }));
+        b.append(parcaTuval(rafi, id), el('small', { textContent: turu(rafi, id) }), el('b', { textContent: parcaAdi(rafi, id) }), el('span', { className: 'kn', innerHTML: kunye(rafi, id, var_ && rafi === 'misina' ? Math.min(para.ipM(id), kapasite(takili('makine'), RAF.misina[2][id])) : 0).map(([a, o, y]) => `<span>${a}</span><i style="--w:${Math.round(Math.max(0.06, Math.min(1, o)) * 100)}%"></i><span>${y}</span>`).join('') }), el('span', { className: var_ ? 'rozet sv' : 'tl', textContent: on ? (rafi === 'misina' ? 'Takılı · yeni ip sardır' : STOK_PAKET[rafi] ? `Takılı · ${para.stok(rafi, id)} tane` : 'Takılı') : var_ && STOK_PAKET[rafi] ? `Çantanda ${para.stok(rafi, id)} tane` : var_ ? 'Sende, takmak için seç' : para.seviye < kilit(rafi, id) ? `Seviye ${kilit(rafi, id)}` : rafi === 'misina' ? `100 m · ${tl(para.ipFiyat(id, 100))}` : STOK_PAKET[rafi] ? `${STOK_PAKET[rafi]} tane · ${tl(f)}` : tl(f) }));
         b.dataset.k = 'p' + id; b.setAttribute('aria-disabled', !var_ && para.tl < f); ic.append(b);
       }
     }

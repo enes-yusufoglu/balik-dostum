@@ -1,12 +1,12 @@
 // Kasa, balığın sağlığı, hal fiyatı ve kişinin defteri. Para, puandan ve av kaydından ayrıdır: satmak kaydı silmez.
-import { TURLER, noktaBul, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, TAKIMLAR } from './turler.js';
+import { TURLER, noktaBul, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, KURSUNLAR, TAKIMLAR } from './turler.js';
 import { canliFiyat, fiyatGetir, fiyatDinle } from './halfiyat.js';
 import { seviye, odul, YEM_PAKET, YEM_BASLA, YEM_EN_COK, YEM_KAYIP, YEM_TAZE, yemFiyat, kilit } from './ilerleme.js';
 import { boyAdi } from './bilgi.js';
 import { oyunGunu } from './saat.js';
 import { GIYIM } from './gorunum.js';
 import { kayit, BASLANGIC_AN } from './kayit.js';
-import { yeni as yeniParca, yaz as ekipYaz, oku as ekipOku, DEDE, tamirTl, bakimTl } from './ekipman.js';
+import { yeni as yeniParca, STOK_BASLA, STOK_PAKET, STOK_EN, yaz as ekipYaz, oku as ekipOku, DEDE, tamirTl, bakimTl } from './ekipman.js';
 
 export const BASLANGIC = 250;
 // Yeni dönem (Enes, 27 Ara 2026): para, takım, kasa ve yem herkeste sıfırdan. Av kaydı durur. Eski dönemin defteri okunmaz.
@@ -128,7 +128,7 @@ export const MAGAZA = {
   makine: { kucuk: 800, ares: 1700, buyuk: 3200, m8000: 6800, m10000: 11500 },
   misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, winx: 480, kalin: 750, jig: 1200 },
   kostek: { orta: 90, kalin: 160, kalin60: 280, kalin80: 420 },
-  igne: { sode10: 25, aber6: 30, beak1: 45, daire30: 70, oshau50: 95 }, // paketi
+  igne: { cinu4u: 15, sode10: 25, aber6: 30, beak1: 45, cinu4c: 60, daire30: 70, oshau50: 95 }, // paketi
   alet: { sukam: 3800, poset: 40 },
   takim: { uclu: 90, capari: 90, surgulu: 120, samandira: 130, yayli: 140, spin: 260, atcek: 320 },
 };
@@ -162,7 +162,7 @@ const yemekYaz = (y) => Math.round(y.tok * 10) / 10 + ';' + Object.entries(y.v).
 const yemekAc = (m) => { if (typeof m !== 'string' || !m.includes(';')) return null; const [t, l] = m.split(';'), v = {}; for (const p of l.split(',')) { const [k, n] = p.split(':'); if (Object.hasOwn(YEMEK, k) && +n > 0) v[k] = Math.round(sayi(n, 0, DOLAP_EN)); } return { tok: sayi(t, 0, TOK.en), v }; };
 const yemekYerel = () => { try { return yemekAc(localStorage.getItem(YEMEK_ANAHTAR())); } catch { return null; } };
 // kamış ve makinenin yıpranması: yemek gibi hem defterde hem cihazda durur
-const EKIP_ANAHTAR = () => 'balik-ekip-' + kayit.id, ekipVar = (k) => { const [t, id] = String(k).split('.'); return (t === 'kamis' && Object.hasOwn(KAMISLAR, id)) || (t === 'makine' && Object.hasOwn(MAKINELER, id)) || (t === 'misina' && Object.hasOwn(MISINALAR, id)); };
+const EKIP_ANAHTAR = () => 'balik-ekip-' + kayit.id, ekipVar = (k) => { const [t, id] = String(k).split('.'); return (t === 'kamis' && Object.hasOwn(KAMISLAR, id)) || (t === 'makine' && Object.hasOwn(MAKINELER, id)) || (t === 'misina' && Object.hasOwn(MISINALAR, id)) || (t === 'igne' && Object.hasOwn(IGNELER, id)) || (t === 'kostek' && Object.hasOwn(KOSTEKLER, id)) || (t === 'kursun' && KURSUNLAR.includes(+id)) || (t === 'pala' && Object.hasOwn(TAKIMLAR, id)); };
 const ekipYerel = () => { try { return ekipOku(localStorage.getItem(EKIP_ANAHTAR()), ekipVar); } catch { return null; } };
 const E = () => (P.ek ??= ekipYerel() ?? {});
 const kirik = (tablo, id) => (tablo === 'kamis' || tablo === 'makine') && id !== DEDE && E()[tablo + '.' + id]?.d <= 0;
@@ -241,6 +241,8 @@ export const para = {
   yemBoy: (k) => P.tz[k] ?? [[0, 0], [0, 0], [0, 0]], // [[adet, tazelik], küçük orta iri]
   yemTaze(k) { const t = P.tz[k]; let n = 0, s = 0; for (const g of t ?? []) { n += g[0]; s += g[0] * g[1]; } return n ? s / n : 0; },
   // önce istenen boydan, yetmezse komşu boydan alır; alınanı döndürür
+  // istenen boy kutuda yoksa verilecek en yakın boy
+  yemBoyu: (k, boy) => (P.tz[k] ? [0, 1, 2].filter((i) => P.tz[k][i][0] > 0).sort((a, b) => Math.abs(a - boy) - Math.abs(b - boy))[0] : undefined) ?? boy,
   yemKullan(k, n = 1, boy = 1) {
     if (!(P.yem[k] > 0)) return false;
     n = Math.min(n, P.yem[k]); const al = { k, n, boy, s: 100 };
@@ -314,6 +316,19 @@ export const para = {
   kirik,
   tamirTl: (tablo, id) => tamirTl(MAGAZA[tablo]?.[id], para.parca(tablo, id).d), bakimTl: (id) => bakimTl(MAGAZA.makine[id], para.parca('makine', id).b),
   tamir(tablo, id, ne) { const f = ne === 'bakim' ? para.bakimTl(id) : para.tamirTl(tablo, id); if (!f || P.tl < f) return false; P.tl -= f; const h = (E()[tablo + '.' + id] ??= yeniParca()); if (ne === 'bakim') h.b = 100; else h.d = 100; sakla(true); return true; },
+  // çantadaki yedek iğne, köstek, kurşun
+  stok: (t, id) => { const h = E()[t + '.' + id]; return h ? Math.round(h.d) : t === 'kursun' || para.sahip(t, id) ? STOK_BASLA[t] : 0; },
+  stokYaz(t, id, n) { E()[t + '.' + id] = { d: Math.max(0, Math.min(STOK_EN, Math.round(n))), b: 100 }; sakla(true); },
+  stokKullan(t, id, n = 1) { const v = Math.min(n, para.stok(t, id)); if (v > 0) para.stokYaz(t, id, para.stok(t, id) - v); return v; },
+  stokFiyat: (t, id) => (t === 'kursun' ? Math.round((10 + id * 0.35) / 5) * 5 : MAGAZA[t]?.[id] ?? (t === 'igne' ? 35 : 40)),
+  stokAl(t, id) {
+    const f = para.stokFiyat(t, id), n = para.stok(t, id); if (n + STOK_PAKET[t] > STOK_EN) return 'Çantanda yeterince var';
+    if (t !== 'kursun' && para.seviye < kilit(t, id)) return `Seviye ${kilit(t, id)} olunca açılır`;
+    if (P.tl < f) return `${tl(f - P.tl)} daha gerek`;
+    P.tl -= f; if (MAGAZA[t]?.[id]) takimBirlestir([t + '.' + id]); para.stokYaz(t, id, n + STOK_PAKET[t]); return '';
+  },
+  // takımda eksik pala sayısı (takım başına)
+  eksik: (takim) => Math.round(E()['pala.' + takim]?.d ?? 0), eksikYaz(takim, n) { const k = 'pala.' + takim; if (n > 0) E()[k] = { d: n, b: 100 }; else delete E()[k]; sakla(true); },
   // makarada sarılı ip: kopunca kısalır, yeni bobin alınca tazelenir. Kayıtta onda biri durur (0-100)
   ipM: (id) => { const h = E()['misina.' + id]; return h ? Math.round(h.d * 10) : MISINALAR[id]?.boy ?? 150; },
   ipKes(id, m) { const y = Math.max(id === 'mono20' ? 50 : 5, Math.round(para.ipM(id) - m)); E()['misina.' + id] = { d: y / 10, b: 100 }; sakla(true); return y; }, // dededen kalma misina 50 metrenin altına inmez: parasız kalan da avlanır

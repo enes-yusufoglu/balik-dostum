@@ -10,6 +10,11 @@ export const RAHAT = [0.62, 0.85, 1.1];
 // makaranın aldığı ip (metre): küçük makineye kalın misina az sığar
 const HACIM = { eski: 6, kucuk: 10, ares: 18, buyuk: 32, m8000: 48, m10000: 72 };
 export const kapasite = (makineId, misina) => Math.min(600, Math.round((HACIM[makineId] ?? 18) / (misina.mm * misina.mm) / 10) * 10);
+// çantadaki yedekler: iğne ve köstek 10'lu, kurşun 5'li pakettir. Kaydı olmayan eski oyuncu dolu çantayla başlar
+export const STOK_BASLA = { igne: 20, kostek: 15, kursun: 6 }, STOK_PAKET = { igne: 10, kostek: 10, kursun: 5 }, STOK_EN = 99;
+export const IGNE_KALITE = ['', 'zayıf çelik', 'iyi çelik', 'karbon çelik'];
+// iğne yükte kırılır ya da ucu açılır: kötü iğnede sık, iyisinde yok denecek kadar az
+export const igneRisk = (igne, kilo) => [0, 0.09, 0.022, 0.005][igne.k ?? 2] * kis(0.35 + 2.2 * kilo / igne.kg, 0.35, 2.2);
 export const IP_BOY = [100, 200, 300]; // satılan bobinler
 export const yeni = () => ({ d: 100, b: 100 });
 

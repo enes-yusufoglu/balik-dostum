@@ -1,5 +1,16 @@
 [
  {
+  "no": 186,
+  "surum": "3.51.0",
+  "an": "2026-12-27T14:10:13.153Z",
+  "notlar": [
+   "İğne, köstek ve kurşun artık çantandan azalır; mağazada paketle satılır",
+   "Üçlü takımda bir pala koparsa kalan iğnelerle devam edersin, istersen çantandan yenisini bağlarsın",
+   "İp koparsa iğneler ve kurşun da gider",
+   "Ucuz iğne açılır ya da kırılır, karbon iğne dayanır; üç yeni kalite"
+  ]
+ },
+ {
   "no": 185,
   "surum": "3.50.0",
   "an": "2026-12-27T14:01:35.510Z",
