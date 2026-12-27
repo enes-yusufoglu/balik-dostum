@@ -111,7 +111,7 @@ export function ayarlarKur(o) {
       kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
       sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 0, 'Sol alttaki tuş listesi açık dursun. Kol bağlıyken kolun tuşlarını gösterir. Kısayol: H ya da dokunmatik yüzeye basmak.'),
       is('Sandalyeler', () => 'Yerine diz', o.sandalyeDiz, 'Çekilen sandalyeleri ilk yerlerine koyar. Oturulan sandalyeye dokunmaz.'),
-      acik('Kaptanın sözleri', 'kaptan', 1, 'Kendi kendine konuşması ve verdiği ipuçları. Kapalıyken de sen sorunca cevap verir.'),
+      sec('Kaptan ne kadar konuşsun', [[1, 'Gerektiğinde'], [2, 'Sohbeti bol'], [0, 'Yalnız sorunca']], () => ayar.kaptan ?? 1, (v) => { ayar.kaptan = v; sakla(); }, 1, 'Uzaktayken ve sen iskeledeyken susar. Aynı sözü üst üste söylemez.'),
       ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
       ...(yoneticiMi() ? [is('Yönetici paneli', () => 'Aç', yonetici, 'Kişiler, kullanıcı adları ve ilk şifreler. Şifreyle açılır.')] : []),
     ],

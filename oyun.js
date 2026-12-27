@@ -57,6 +57,8 @@ import { gorunum as kilik } from './gorunum.js';
 import { diyalogKur } from './diyalog.js';
 import { metin } from './kaptansoz.js';
 import { tepkiKur } from './tepki.js';
+import { kuralKur } from './kaptankural.js';
+import { esnafKur, GECER } from './esnaf.js';
 import { kayit } from './kayit.js';
 import { avKaydiAc } from './avkaydi.js';
 import { skorCiz, skorSirala } from './skor.js';
@@ -710,7 +712,14 @@ const atisNoktasi = () => bakisYonu().multiplyScalar(dikeyAt() ? 2.5 : 14).add(V
 const fizikli = dipli;
 const kir = kirKur(dunya.tekne, martiYap);
 balik.kir = kir;
+// kaptanın konuşma kuralı ve iskele halkı
+const kaptanUzak = () => { const k = dunya.insanlar?.kaptan?.yer; return k ? Math.hypot(k.x - konum.x, k.z - konum.z) : 99; };
+const kural = kuralKur({ durum: () => ({ uzak: kaptanUzak(), karada: sefer.bagli && karada(konum.x, konum.z), mesgul: o.hal !== 'hazir' && o.hal !== 'bekle' || !!o.dizi, konuskan: ayar.kaptan ?? 1 }) });
+const kaptanDuyulur = (sinif) => kural.duyulur(sinif);
+const esnaf = esnafKur({ bilgi: () => { const l = para.liste, iri = l.reduce((a, f) => Math.max(a, f.kg), 0); return { balik: l.length, iri, bayat: l.length > 0 && l.reduce((a, f) => a + f.s, 0) / l.length < 55, tl: para.tl, seviye: para.seviye, yem: para.yem(secim.yem), odul: gorev.hazir > 0, vakit: vakitAdi(), yagmur: hava.yagmur, ruzgar: ruzgar.g }; } });
+const esnafDe = (s) => { if (s?.soz) bildir(`${s.ad}: ${s.soz}`, 5); else if (s) bildir(`${s.ad} başıyla selam verdi.`, 2.5); };
 yemleme = yemlemeKur({
+  izin: { sor: (m) => kural.sor('ipucu:' + m), soylendi: (m) => kural.soylendi('ipucu:' + m) },
   yemlik: () => { const l = para.liste.filter((f) => yemAvuc(f) > 0).sort((a, b) => a.kg - b.kg), f = l[0]; return f ? { ad: tamAd(f), avuc: yemAvuc(f), adet: l.length, al: () => para.cikar(f.no) } : null; },
   sahne, dunya, balik, kir, paylas: (y) => oda.olay(y), kutu: $('kova'), bildir, S, titret, konum, mera, bakisYonu, dipDerin,
   bosMu: () => bildirimSure <= 0, akisHizi: () => akintiGucu() * 0.35, dalga: (x, z) => dalgaY(x, z, zaman),
@@ -1520,7 +1529,8 @@ function guncelle(dt, g) {
       if (dumen) { o.donSon = null; if (g.onay && sefer.yanasir) sefer.yanas(); break; }
       if (sefer.bagli && karada(konum.x, konum.z)) { // rıhtım: tezgâh, buz, dükkânlar
         o.dolum = 0; o.tepe = 0; const y = hal.yakin();
-        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat' || y === 'al') hal.ac(y); else if (y === 'giyim') hal.ac('al'); else if (y === 'magaza' || y === 'yemci') { hal.ac('al'); kaptanDe2(y, 1, { ara: 25, olas: 0.6 }); } else if (y === 'kahve') hal.ac('kahve'); else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); if (Math.random() < 0.5) S.havla(1); else S.miyavla(1); kaptanDe2('kopek', 1, { ara: 60, gec: 1 }); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } }
+        if (g.onay && !y && !hal.acik && esnaf.yakin(konum.x, konum.z)) { g.onay = false; klavye.delete('bas:Enter'); esnafDe(esnaf.de(esnaf.yakin(konum.x, konum.z), 'konus') ?? { ad: esnaf.kisi(esnaf.yakin(konum.x, konum.z)).ad, soz: '' }); }
+        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat' || y === 'al') hal.ac(y); else if (y === 'giyim') hal.ac('al'); else if (y === 'magaza' || y === 'yemci') hal.ac('al'); else if (y === 'kahve') hal.ac('kahve'); else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); if (Math.random() < 0.5) S.havla(1); else S.miyavla(1); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } }
         break;
       }
       govdeDon(o.denizYaw, dt); // balıktan sonra yüzümüz yine denize döner
@@ -1951,7 +1961,7 @@ function hud(dt) {
   if (o.hal === 'hazir' && !seciciAcik && !yemleme.nisan) { // iskele ve yol
     const x = dokunda() ? '' : kl ? 'Enter: ' : '✕: ', kr = sefer.bagli && karada(konum.x, konum.z), y = hal.yakin();
     if (dumen) { if (sefer.yanasir) { baslik = 'İskeleye geldik'; alt = x + 'yanaş'; } else if (sefer.bagli) alt = sefer.kalkiyor ? 'Kalkıyoruz' : 'Gaz ver: kalk'; }
-    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'al' ? 'Buz al' : y === 'magaza' ? 'Deniz mağazası' : y === 'giyim' ? 'Giyim tezgâhı' : y === 'kedi' ? 'Kedi ve köpek' : y === 'yemci' ? 'Yemci' : y === 'kahve' ? 'Çınaraltı kahvesi' : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'al' || y === 'magaza' || y === 'giyim' || y === 'yemci' ? x + 'aç' : y === 'kahve' ? x + (gorev.hazir ? 'ödülünü al' : 'işlere bak') : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
+    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'al' ? 'Buz al' : y === 'magaza' ? 'Deniz mağazası' : y === 'giyim' ? 'Giyim tezgâhı' : y === 'kedi' ? 'Kedi ve köpek' : y === 'yemci' ? 'Yemci' : y === 'kahve' ? 'Çınaraltı kahvesi' : esnaf.yakin(konum.x, konum.z) ? esnaf.kisi(esnaf.yakin(konum.x, konum.z)).ad : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'al' || y === 'magaza' || y === 'giyim' || y === 'yemci' ? x + 'aç' : y === 'kahve' ? x + (gorev.hazir ? 'ödülünü al' : 'işlere bak') : esnaf.yakin(konum.x, konum.z) ? x + 'konuş' : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
     else if (!sefer.kalkiyor && mangalYakin()) { const y = mangal.yazi(); baslik = y[0]; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + y[1]; }
     else if (!sefer.kalkiyor && yayinYakin()) { baslik = yayinYakin() === 'r' ? 'Teyp' : 'Televizyon'; alt = x ? (kl ? '0: kanal seç' : '✕: kanal seç') : 'Dokun, kanal seç'; }
     else if (sefer.bagli) { baslik = sefer.kalkiyor ? 'Kalkıyoruz' : 'Tekne bağlı'; alt = sefer.kalkiyor ? '' : x + 'denize açıl'; }
@@ -2189,7 +2199,7 @@ const oda = odaKur({
     if (y.ne === 'mera') return y.mera && y.mera !== secim.mera ? void (bekleyenYerler = y) : balik.yerlerAl(y.yerler);
     if (y.ne === 'san') return sandalye.geldi(y.l);
     if (y.ne === 'sefer') return y.t === 'kira' ? kira.geldi(y, ad) : y.t === 'yayin' ? yayin.geldi(y, ad ?? 'Biri') : y.t === 'mangal' ? mangal.geldi(y, ad ?? 'Biri') : y.t === 'yaris' ? yarisma.geldi(kim, y, ad) : y.t === 'mezat' ? mezatHaber(y, ad ?? 'Biri') : sefer.geldi(kim, y, ad);
-    if (y.ne === 'kaptan') { const l = (Array.isArray(y.s) ? y.s : []).filter((i) => typeof i === 'string' && metin(i)).slice(0, 3); if (l.length && !diyalog.acik && ayar.kaptan !== 0 && kaptanSes.soyle(l)) bildir('Kaptan: ' + metin(l[0]), 4.5); return; }
+    if (y.ne === 'kaptan') { const l = (Array.isArray(y.s) ? y.s : []).filter((i) => typeof i === 'string' && metin(i)).slice(0, 3); if (l.length && !diyalog.acik && ayar.kaptan !== 0 && kaptanDuyulur(1) && !balikta() && kaptanSes.soyle(l)) { kural.cevap(l[0]); bildir('Kaptan: ' + metin(l[0]), 4.5); } return; }
     if (y.ne === 'demir') { demirli = !!y.v; tekneEl = zaman; return bildir(`${ad ?? 'Biri'} ${demirli ? 'demir attı.' : 'demiri aldı, tekne sürükleniyor.'}`, 3); }
     if (y.ne !== 'liman') return yemleme.disaridan(kim, y);
     yemleme.doldur(); // eski sürümden "limana dön": tekne yerinde kalır, kova dolar
@@ -2227,7 +2237,7 @@ sefer = seferKur({
   hiz: (v, d) => { if (v !== undefined) { gemiHiz = v; donHizi = d ?? 0; } return gemiHiz; },
   dumende: () => dumen, dumenBirak: () => { if (dumen) { dumen = false; oda.dumenBirak(); } }, demir: (v) => { demirli = v; tekneEl = zaman; },
   dumenci: () => { const k = dunya.insanlar.kaptan; return !!dumen || !!oda.surucu || (k.is === 'dumen' && k.isT >= 0.7); },
-  oltaBos: () => o.hal === 'hazir', oltaTopla, kaptan: (id) => { if (ayar.kaptan !== 0) kaptanSes.soyle(id, true); },
+  oltaBos: () => o.hal === 'hazir', oltaTopla, kaptan: (id) => { if (kural.sor(id) && kaptanSes.soyle(id, true)) kural.soylendi(id); },
   otur: (yer) => { const n = Math.max(0, oda.yerim ?? 0); sandalye.kalk(); sandalye.birak(); [konum.x, konum.z] = yer ? [yer[0] - (n % 3) * 0.5, yer[1] + Math.floor(n / 3) * 0.6] : YERLER[n]; },
   ayaga: () => { sandalye.kalk(); sandalye.birak(); },
   degisti: () => { if (sefer?.bagli) { yemleme.doldur(); if (['suzul', 'bekle', 'vurdu', 'ucus'].includes(o.hal)) oltaTopla(); if (dumen) { dumen = false; oda.dumenBirak(); } } else if (oda.acik && oda.yonetir) oda.olay(meraHaber()); if (menuAcik && menuTur === 'av') menuCiz(); },
@@ -2235,7 +2245,7 @@ sefer = seferKur({
 const gorev = gorevKur({ bildir: (m, s) => bildir(m, s), S }), gezi = geziKur({ bildir: (m, s) => bildir(m, s), S, seviye: (s) => bildir(`Seviye ${s}: ${unvan(s)}!`, 5) });
 const baba = babaKur({ bildir: (m, s) => bildir(m, s), S, seviye: (s) => bildir(`Seviye ${s}: ${unvan(s)}!`, 5), koy: (n) => balik.babaKoy(n), kaldir: (n) => balik.babaAl(n) });
 if (deneme) { deneme.gorev = gorev; deneme.gezi = gezi; deneme.baba = baba; }
-hal = halKur({ haber: (y) => { if (oda.acik) oda.olay({ ne: 'sefer', t: 'mezat', ...y }); }, gezi, baba, kaptan: (...a) => kaptanDe2(...a), takimAc: () => menuAc(true), esya: () => [
+hal = halKur({ haber: (y) => { if (oda.acik) oda.olay({ ne: 'sefer', t: 'mezat', ...y }); }, gezi, baba, esnaf, takimAc: () => menuAc(true), esya: () => [
   { k: 'kova', s: 'kova', ad: 'Yemleme kovası', deger: `${yemleme.hak} avuç`, not: 'İskelede bedava dolar', oran: yemleme.hak / 16 },
   { k: 'kamis', s: 'olta', ad: 'Kamış', deger: kamis().ad, not: 'Değiştirmek için seç', takim: true },
   { k: 'makine', s: 'olta', ad: 'Makine', deger: makine().ad, not: 'Değiştirmek için seç', takim: true },
@@ -2250,7 +2260,7 @@ function kaptanaGoster(x, z) {
   const ne = yerDenetle({ meraId: secim.mera, tekne: balik.tekne, carpma: dunya.carpma }, x, z) || sefer.gotur(x, z), id = ne || (o.hal === 'hazir' ? 'git' + (1 + Math.floor(Math.random() * 3)) : 'gitTopla');
   kaptanDe(id); return id;
 }
-const kaptanDe = (l, herkese = true) => { l = [].concat(l); kaptanSes.soyle(l, true); if (herkese && oda.acik) oda.olay({ ne: 'kaptan', s: l }); if (!diyalog.acik) bildir('Kaptan: ' + metin(l[0]), 4.5); };
+const kaptanDe = (l, herkese = true) => { l = [].concat(l); if (!kaptanDuyulur(3)) return bildir('Kaptan teknede, buradan duymaz.', 3); kural.cevap(l[0]); kaptanSes.soyle(l, true); if (herkese && oda.acik) oda.olay({ ne: 'kaptan', s: l }); if (!diyalog.acik) bildir('Kaptan: ' + metin(l[0]), 4.5); };
 const diyalog = diyalogKur({ kol: () => kol.bagli, S, bilgi: () => ({ meraId: secim.mera, mera: mera(), tekne: balik.tekne, carpma: dunya.carpma, sefer, dumen, surucu: oda.surucu, oltada: o.hal !== 'hazir', yagmur: hava.yagmur, bulut: hava.bulut }), de: kaptanDe, haritaAc, goster: kaptanaGoster, isaret: (n) => isaretYeri({ meraId: secim.mera, tekne: balik.tekne, carpma: dunya.carpma }, n), ses: kaptanSes, cay: () => dunya.insanlar.kaptan.dene('cay', zaman) });
 // sesli hazır sözler: sesin herkese gider; kaptan da duyar, yeri geldiyse karşılık verir
 const SOZ_CEVAP = { rastgele: ['eyv1'], kolay: ['eyv3', 'eyv4'], selam: ['selam2', 'selam3'], cay: ['m_cay'], yok: ['m_gelmiyor', 'm_gelmiyor2'], sagol: ['m_tesekkur'], gul: ['m_gul'], hadi: ['eyv2'], tamam: ['eyv2'] };
@@ -2258,8 +2268,8 @@ let sozAn = -9;
 async function sozSoyle(id, { sessizKaptan = false } = {}) {
   const yazi = sozYazi(id); if (!yazi || zaman - sozAn < 1) return; sozAn = zaman;
   oda.sohbet.soyle(yazi, id); bildir('Sen: ' + yazi, 2.5); const sure = await sozCal(id, kilik.kod);
-  const l = SOZ_CEVAP[id]; if (!l || sessizKaptan || ayar.kaptan === 0 || karada(konum.x, konum.z)) return;
-  setTimeout(() => { if (kaptanSes.konusuyor || diyalog.acik) return; if (id === 'cay') dunya.insanlar.kaptan.dene('cay', zaman); kaptanDe(l[Math.floor(Math.random() * l.length)]); }, sure * 1000 + 350);
+  const l = SOZ_CEVAP[id]; if (!l || sessizKaptan || ayar.kaptan === 0 || !kaptanDuyulur(2)) return;
+  setTimeout(() => { if (kaptanSes.konusuyor || diyalog.acik || !kaptanDuyulur(2)) return; const s = l.filter(kural.taze); if (id === 'cay') dunya.insanlar.kaptan.dene('cay', zaman); if (s.length || id === 'yok') kaptanDe((s.length ? s : l)[Math.floor(Math.random() * (s.length || l.length))]); }, sure * 1000 + 350);
 }
 // kendiliğinden: iri balık, kepçe, kaçan balık. Kaptanın lafına binmez
 let otoAn = -99, otoEski = null, otoBekle = null;
@@ -2292,7 +2302,7 @@ function havaAdimi(dt) {
   gokDeniz.guncelle(dt, zaman, { gece: dunya.vakit() === 'gece', bulut: hava.bulut, yagmur: hava.yagmur, hiz: gemiHiz, kamera, bakis: bakis.yaw, noktalar: ['bekle', 'vurdu', 'cekim'].includes(o.hal) ? [yem] : [] });
 }
 const mangal = mangalKur({ tekne: dunya.tekne, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, liste: () => para.liste, cikar: (no) => para.cikar(no), seviye: () => grafik.seviye,
-  olay: (n, ben) => { if (n === 'kondu') kaptanDe(Math.random() < 0.5 ? 'm_yemek' : 'm_yemek2'); } });
+  olay: (n, ben) => { if (n === 'kondu') kaptanDe2('m_yemek', ['m_yemek', 'm_yemek2'], { ara: 5 }); } });
 const yarisma = yarismaKur({ gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, hazir: () => !sefer.bagli && !menuAcik, digerleri: () => (oda.acik ? oda.kisiler.map((k) => k.id) : []) });
 const mangalYakin = () => o.hal === 'hazir' && !dumen && !karada(konum.x, konum.z) && mangal.yakin(konum, bakis.yaw);
 function mangalAc() { if (menuAcik || balikta() || (!mangal.acik && arayuzAcik())) return; if (mangal.evre === 'bos') birakFare(); mangal.kullan(); }
@@ -2300,7 +2310,7 @@ function yayinAc(s) { if (yayin.acik) return yayin.kapat(); if (menuAcik || aray
 let yayinHal = '';
 const yayinYakin = () => (o.hal === 'hazir' && !dumen && !karada(konum.x, konum.z) ? yayin.yakin(konum, bakis.yaw) : null);
 function sozAc() { if (sozPen.acik) return sozPen.kapat(); if (menuAcik || arayuzAcik() || balikta()) return; birakFare(); S.secim(); sozPen.ac(); }
-function kaptanlaKonus() { if (diyalog.acik) return diyalog.dinle(); if (menuAcik || arayuzAcik()) return; if (balikta()) return void kaptanDe('balikta', false); birakFare(); S.secim(); diyalog.ac(); }
+function kaptanlaKonus() { if (diyalog.acik) return diyalog.dinle(); if (menuAcik || arayuzAcik()) return; if (balikta()) return void kaptanDe('balikta', false); if (!kaptanDuyulur(3)) return bildir('Kaptan teknede. Yanına git, konuş.', 3); birakFare(); S.secim(); diyalog.ac(); }
 // yanımızda durup yüzüne bakınca konuşma tuşu görünür
 function kaptanYakin() { if (diyalog?.acik || dumen || o.hal !== 'hazir') return false; const k = dunya.insanlar.kaptan.yer, dx = k.x - konum.x, dz = k.z - konum.z, u = Math.hypot(dx, dz); if (u > 2.1 || u < 0.2) return false; const a = Math.atan2(-dx, -dz) - bakis.yaw; return Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.4; }
 sonarTikla(haritaAc);
@@ -2410,13 +2420,14 @@ const hesapAdimi = (dt) => {
 };
 // yeni mera keşfi, geçen tekneler: selam, korna, pancar motoru
 // iskelede kaptanın sözleri, kedi ile köpeğin sesi
-let kiyidaydi = false, patiSes = 15, limanSoz = 40;
+let kiyidaydi = false, bagliydi = true, patiSes = 15;
 function limanIzle(dt) {
   const k = sefer.bagli && karada(konum.x, konum.z), pt = dunya.kiyi?.pati; pt?.oyuncu(k ? { x: konum.x, z: konum.z, balik: para.liste.length > 0 } : null);
-  if (k && !kiyidaydi) { limanSoz = 45; kaptanDe2('liman', 2, { gec: 1.5, ara: 90, olas: para.liste.length ? 1 : 0.4 }); } kiyidaydi = k; if (!k || !pt) return;
+  // kaptan tekne bağlanınca, sen daha güvertedeyken söyler; iskelede söz esnafındır
+  if (sefer.bagli && !bagliydi && zaman > 20 && para.liste.length) kaptanDe2('liman', 2, { gec: 2, ara: 5 }); bagliydi = sefer.bagli;
+  if (k && !kiyidaydi) esnaf.yeniGelis(); kiyidaydi = k; if (k && !menuAcik && !arayuzAcik() && bildirimSure <= 0) { const s = esnaf.gec(dt, konum.x, konum.z, GECER); if (s) esnafDe(s); }
+  if (!k || !pt) return;
   if ((patiSes -= dt) < 0) { patiSes = 14 + Math.random() * 26; const kp = Math.random() < 0.55, p = (kp ? pt.h.kopek : pt.h.kedi).g.position, dx = p.x - konum.x, dz = p.z - konum.z, m = Math.hypot(dx, dz), pan = sinirla((dx * Math.cos(bakis.yaw) - dz * Math.sin(bakis.yaw)) / (m || 1), -0.8, 0.8); if (m < 30) kp ? S.havla(m, pan) : S.miyavla(m, pan); }
-  if (menuAcik || arayuzAcik() || (limanSoz -= dt) > 0) return; limanSoz = 50 + Math.random() * 40;
-  const y = hal.yakin(); if (y === 'sat') Math.random() < 0.5 ? kaptanDe2('halde', 1, { ara: 120 }) : kaptanDe2('kultur', 1, { ara: 120 }); else if (para.tl < 60 && !para.liste.length) kaptanDe2('fakir', 1, { ara: 240 }); else if (y === 'kedi') kaptanDe2(Math.random() < 0.5 ? 'kopek' : 'kedi', 1, { ara: 120 }); else kaptanDe2('marti', 1, { ara: 240, olas: 0.4 });
 }
 let izSaat = 0, pat = 0, selamAn = -99; const selamlar = new Map();
 function denizIzle(dt) {
@@ -2436,26 +2447,28 @@ function denizIzle(dt) {
   if (b.tip === 'yelken') kaptanDe2('yelken', 1, { gec: 2, ara: 60 }); else { const k = b.boy < 40 && Math.random() < 0.35; kaptanDe2(k ? 'korna' : 'tekne', k ? 1 : 3, { gec: 2, ara: 60 }); }
 }
 // kaptan olanı biteni izler: tepkileri tepki.js'te
-const tepki = tepkiKur({ soyle: (id, kes) => {
-  if (ayar.kaptan === 0 || menuAcik || diyalog.acik || harita.acik || !kaptanSes.soyle(id, kes)) return false;
+const tepki = tepkiKur({ taze: kural.taze, soyle: (id, kes) => {
+  if (menuAcik || diyalog.acik || harita.acik || !kural.sor(id) || !kaptanSes.soyle(id, kes)) return false; kural.soylendi(id);
   if (bildirimSure < 0.6) bildir('Kaptan: ' + metin(id), 3.2); return true;
 } });
-const kaptanDe2 = (ad, n, s) => ayar.kaptan !== 0 && tepki.de(ad, n, s);
+function kaptanDe2(ad, n, s) { return ayar.kaptan !== 0 && tepki.de(ad, n, s); }
 const esDurum = () => { let esCek = false, esAldi = false; if (oda.acik) for (const k of oda.kisiler) { if (k.id === oda.kimlik) continue; const h = oda._.durumlar.get(k.id)?.h; if (h === 2) esCek = true; else if (h === 4) esAldi = true; } return { esCek, esAldi }; };
 function tepkiIzle(dt) {
   const b = o.balik, m = kacMesaj; if (o.hal !== 'hazir') kacMesaj = '';
   tepki.guncelle(dt, { hal: o.hal, kilo: b?.kilo ?? 0, tur: b?.id ?? '', kucuk: !!b && b.kilo < 0.12, iriSinir: Math.max(1.2, Math.min(4, guc4().kg * 0.35)), gerilim: o.gerilim ?? 0, bos: o.bos ?? 0, kepce: o.kepceT != null && o.kepceT > 0, kafa: o.faz === 'kafa' || (o.hal === 'cekim' && b?.huy === 'kafaci' && o.faz && o.faz !== 'yorgun' && o.faz !== 'zipla'),
     kacti: !!m, kop: /kop|kes|dolan|bitti/i.test(m), zorlandi: /Misina koptu! /.test(m), zayif: (o.igne ?? 1) < 0.5, rekor: !!o.yeniRekor && !o.ilkKez, kos: o.faz === 'kos', yorgun: o.faz === 'yorgun', yuzde: !!b && b.y > -1.6, yokluyor: o.hal === 'bekle' && !!o.dizi,
-    kova: para.liste.length, yemSay: sahte() ? 99 : para.yem(secim.yem), kisi: oda.acik ? oda.kisiler.length : 0, ...esDurum(), yagmur: hava.yagmur, bulut: hava.bulut, ruzgar: ruzgar.g, dipte: dipli(), icerde: Math.abs(konum.x) < 1.25 && konum.z < -3.2 && konum.z > -6.5, yol: Math.abs(gemiHiz) > 0.8, yayin: yayin.durum.oynuyor, takili: !!o.takili, yemli: yemHazir(), elBos, kosuyor: kosuT > 0, oturuyor: sandalye.oturuyor, dumen, kiyi: sefer.bagli || karada(konum.x, konum.z), menu: menuAcik || arayuzAcik() });
+    kova: para.liste.length, yemSay: sahte() ? 99 : para.yem(secim.yem), kisi: oda.acik ? oda.kisiler.length : 0, ...esDurum(), yagmur: hava.yagmur, bulut: hava.bulut, ruzgar: ruzgar.g, dipte: dipli(), icerde: Math.abs(konum.x) < 1.25 && konum.z < -3.2 && konum.z > -6.5, yol: Math.abs(gemiHiz) > 0.8, yayin: yayin.durum.oynuyor, takili: !!o.takili, yemli: yemHazir(), elBos, kosuyor: kosuT > 0, oturuyor: sandalye.oturuyor, dumen, kiyi: sefer.bagli || karada(konum.x, konum.z), menu: menuAcik || arayuzAcik(), duyar: kaptanDuyulur(3) });
+  if (kaptanSes.konusuyor && kural.kesilsin()) kaptanSes.sus();
   kosuT = Math.max(0, kosuT - dt);
 }
 // kendi işini yaparken ettiği laf havaya ve denize uysun
 const kaptanUyan = (id) => {
   if (id === 'bak3' && hava.bulut < 0.45 || id === 'bak4' && (ruzgar.g > 0.4 || hava.yagmur > 0.05) || id === 'bak2' && (hava.yagmur > 0.2 || dunya.vakit() === 'gece') || id === 'bak5' && ruzgar.g < 0.4 || id === 'bak1' && dunya.vakit() === 'gece') id = ruzgar.g > 0.4 ? 'bak5' : hava.bulut > 0.45 ? 'bak3' : hava.yagmur > 0.05 ? 'bak3' : 'bak4';
   if (id === 'sohbet7' && hava.bulut < 0.45) id = 'sohbet2'; if (id === 'sohbet4' && (sefer.suruyor || o.hal !== 'bekle')) id = 'sohbet3';
+  if (!kural.taze(id)) { const k = id.replace(/\d+$/, ''), l = k === 'bak' || k === 'sohbet' ? [] : [1, 2, 3].map((n) => k + n).filter((x) => metin(x) && kural.taze(x)); id = l[Math.floor(Math.random() * l.length)]; if (!id) return false; } // hepsi söylendiyse susar
   return kaptanSoyle(id);
 };
-const kepceEl = V(), kaptanSoyle = (id) => { if (bildirimSure > 0 || ayar.kaptan === 0 || menuAcik || diyalog.acik || harita.acik || !kaptanSes.soyle(id)) return false; bildir('Kaptan: ' + metin(id), 4.5); return true; };
+const kepceEl = V(), kaptanSoyle = (id) => { if (bildirimSure > 0 || menuAcik || diyalog.acik || harita.acik || !kural.sor(id) || !kaptanSes.soyle(id)) return false; kural.soylendi(id); bildir('Kaptan: ' + metin(id), 4.5); return true; };
 // kepçe önce suyun üstünde uzanır, balığın önünden dalar, altına girip çemberi yüzeye çıkarır
 function kepceNerede() {
   if (o.hal === 'kaldir') return o.yol === 'kepce' ? kepceYer : null;
@@ -2539,4 +2552,4 @@ const ayrinti = ayrintiKur({ dh: denizAn, kol: () => kol.bagli, rozet: () => { c
     meraBalik: Object.entries(m.balik).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [TURLER[k].ad, v / top > 0.18 ? 'bol' : v / top > 0.08 ? 'var' : 'az']) };
 }, ac: { menu: () => menuAc(true), harita: haritaAc, oda: () => document.querySelector('.odaDugme').click(), ayarlar: () => ayarlarAc(true), envanter: () => hal.ac('kasa'), balik: () => avKaydiAc(), tuslar: () => tusCevir(), saat: () => $('saatAc').click(), yayin: () => yayinAc() } });
 const ekran = ekranKur({ ayrinti: ayrintiAc });
-if (deneme) Object.assign(deneme, { ayrinti, suKam, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, harita, kaptanSes, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });
+if (deneme) Object.assign(deneme, { ayrinti, suKam, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, harita, kaptanSes, kural, tepki, kaptanDuyulur, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });

@@ -11,7 +11,7 @@ const YOL = { avuc: ['Avuçla', 1, 8, 'en çok 8 m'], kepce: ['Kepçeyle', 2, 12
 const RESIM = { ekmek: 'hamur', avuc: 'kova', torba: 'canta', dogra: 'balik', yika: 'simit' };
 const INER = { hamur: 0.45, yengec: 0.25, karides: 0.12, sardalya: 0.1, ekmek: 0.015 };
 
-export function yemlemeKur({ yemlik = () => null, sahne, dunya, balik, kir, paylas = () => {}, kutu, bildir, bosMu, S, titret, konum, mera, bakisYonu, dipDerin, akisHizi, dalga, kolay }) {
+export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir, paylas = () => {}, kutu, bildir, bosMu, S, titret, konum, mera, bakisYonu, dipDerin, akisHizi, dalga, kolay }) {
   let hak = DOLU, tur = 'yengec', yol = 'avuc', acik = false, sure = 0, html = '', basim = null, torba = null;
   const halka = new THREE.Group();
   const cizgi = (r1, r2, op) => new THREE.Mesh(new THREE.RingGeometry(r1, r2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: op, depthTest: false, side: THREE.DoubleSide }));
@@ -104,7 +104,7 @@ export function yemlemeKur({ yemlik = () => null, sahne, dunya, balik, kir, payl
     sus -= dt; if ((kaptanT -= dt) > 0) return; kaptanT = 1;
     const { yer, say } = balik.durum(x, z), top = say[1] + say[2] + say[3] + say[4];
     if (yer !== sonYer) { sonYer = yer; gorulen = yer?.taban ? 2 : 0; }
-    const soyle = (m, bek = 30) => { if (sus > 0 || !bosMu() || ayar.kaptan === 0) return false; bildir('Kaptan: ' + m, 5.5); sus = bek; return true; };
+    const soyle = (m, bek = 30) => { if (sus > 0 || !bosMu() || !izin.sor(m)) return false; izin.soylendi(m); bildir('Kaptan: ' + m, 5.5); sus = bek; return true; };
     const adlar = (a) => [...new Set(balik.liste.filter((f) => (f.obek?.asama ?? 1) === a && Math.hypot(f.x - x, f.z - z) < 12).map((f) => f.ad))].join(', ');
     if (yer) {
       if (say[4] && gorulen < 4 && yer.puan >= 3) { if (soyle('Bulucuda iri bir iz var, kalamana ve kösteğine bak!')) gorulen = 4; }

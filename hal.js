@@ -29,7 +29,7 @@ body.dokun #kasa .ek{display:none} body.dokun #kasa.genis .ek{display:flex} body
 #halPen{color-scheme:dark;position:fixed;inset:0;z-index:32;display:flex;align-items:center;justify-content:center;background:rgba(4,16,26,.6);color:#eef6fa;font:14px system-ui;text-shadow:none}
 #halPen[hidden]{display:none}
 #halPen .pen{position:relative;display:flex;flex-direction:column;width:min(960px,95vw);height:min(600px,94vh);height:min(600px,94dvh);background:linear-gradient(165deg,#113449,#081c2a);border:1px solid rgba(150,205,228,.2);border-radius:20px;overflow:hidden;box-shadow:0 18px 60px #000a}
-#halPen header,#halPen footer{display:flex;align-items:center;gap:8px;padding:11px 16px;flex-wrap:wrap} #halPen header{border-bottom:1px solid #ffffff18} #halPen footer{border-top:1px solid #ffffff18;justify-content:flex-end} #halPen footer:empty{display:none}
+#halPen header,#halPen footer{display:flex;align-items:center;gap:8px;padding:11px 16px;flex-wrap:wrap} #halPen header{border-bottom:1px solid #ffffff18} #halPen footer{border-top:1px solid #ffffff18;justify-content:flex-end} #halPen footer:empty{display:none} #halPen .esnaf{display:flex;align-items:center;gap:10px;margin:10px 16px 0;flex:none} #halPen .esnaf i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 15px system-ui;color:#10202c} #halPen .esnaf p{margin:0;padding:7px 13px;border-radius:4px 14px 14px 14px;background:#ffffff14;font:400 14px/1.35 system-ui;color:#eef5f8} #halPen .esnaf b{margin-right:8px;color:var(--altin);font-weight:600} @media (max-height:480px){#halPen .esnaf{margin:4px 10px 0} #halPen .esnaf i{width:24px;height:24px;font-size:12px} #halPen .esnaf p{padding:4px 10px;font-size:12.5px}}
 #halPen header>svg{width:28px;height:28px;color:var(--altin)} #halPen header>b{font-size:19px;margin-right:auto} #halPen header button{white-space:nowrap} @media(min-width:900px){#halPen header{flex-wrap:nowrap} @media (min-width:900px){#halPen .pen{width:min(1080px,95vw)} #halPen header>b{white-space:nowrap}} #halPen header button{padding-left:12px;padding-right:12px;font-size:14px}} #halPen .cuzdan{display:flex;white-space:nowrap;align-items:center;gap:6px;font-size:18px;font-weight:800;color:var(--altin);margin:0 6px} #halPen .cuzdan svg{width:22px;height:22px}
 #halPen button{font:700 14px system-ui;border:0;border-radius:11px;padding:10px 14px;min-height:44px;background:#24465a;color:#eef6fa;cursor:pointer;display:inline-flex;align-items:center;gap:7px} #halPen button svg{width:20px;height:20px}
 #halPen button.on,#halPen .buyuk{background:var(--altin);color:#10222c} #halPen button:focus{outline:3px solid #fff;outline-offset:1px} #halPen button[aria-disabled=true]{opacity:.5}
@@ -51,7 +51,7 @@ body.dokun #kasa .ek{display:none} body.dokun #kasa.genis .ek{display:flex} body
 @media (max-height:480px){#halPen .kabin{height:calc(100dvh - 160px)} #halPen .giy{grid-template-columns:150px 1fr} #halPen .giysi>svg.gr{height:46px}} @media (max-width:560px){#halPen .giy{grid-template-columns:120px 1fr;gap:8px} #halPen .giyRaf{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))} #halPen .kabin{height:230px}}
 #halPen .raf canvas{width:100%;height:auto} #halPen .raf .kn{display:grid;grid-template-columns:auto 1fr auto;gap:3px 7px;width:100%;align-items:center;font-size:12px;font-weight:600;color:#c4dbe5} #halPen .raf .kn i{display:block;height:6px;border-radius:3px;background:#ffffff20;overflow:hidden} #halPen .raf .kn i:after{content:'';display:block;height:100%;width:var(--w);background:#8fd6ff} #halPen .raf.on{background:#2f8f5b44;color:#eef6fa;box-shadow:inset 0 0 0 2px #4cc777}
 #halPen .ic:has(>.sira){grid-template-columns:1fr!important;gap:4px!important} #halPen .sira{display:grid!important;grid-template-columns:76px minmax(0,1fr) 72px 118px 84px 92px!important;align-items:center!important;gap:10px!important;padding:5px 12px!important;font-size:15px;font-variant-numeric:tabular-nums} #halPen .sira>span,#halPen .sira>b{justify-self:end;white-space:nowrap} #halPen .sira>:nth-child(2){justify-self:start;display:grid;min-width:0;white-space:normal} #halPen .sira.bas2{font-size:12.5px;color:#a9c6d3;padding-block:0!important} #halPen .sira .tl{font-size:16px} #halPen .sira small:empty{display:none}
-@media (max-width:560px){#halPen .sira{grid-template-columns:minmax(0,1fr) 56px 96px 70px!important;gap:6px!important;padding:7px 9px!important;font-size:13.5px} #halPen .sira>:is(:nth-child(1),:nth-child(5)){display:none}}
+@media (max-width:560px){#halPen .sira .saglik{gap:4px} #halPen .sira .saglik i{width:30px} #halPen .sira{grid-template-columns:minmax(0,1fr) 56px 96px 70px!important;gap:6px!important;padding:7px 9px!important;font-size:13.5px} #halPen .sira>:is(:nth-child(1),:nth-child(5)){display:none}}
 @media (max-height:480px) and (min-width:600px){#halPen .ic:has(>.bal){gap:8px;padding:10px 12px} #halPen .bal{padding:7px 9px;gap:3px;min-width:0;grid-template-columns:minmax(0,1fr)} #halPen .bal .sat{min-width:0;gap:4px;font-size:12.5px} #halPen .bal .sat>*{min-width:0} #halPen .bal .sat i{max-width:26px} #halPen .bal .sat svg{width:15px;height:15px} #halPen .bal .tl{font-size:15px} #halPen .bal b{font-size:14px} #halPen .bal .sat small{font-size:11.5px;white-space:nowrap} #halPen .sor .dug button{white-space:nowrap;padding-left:12px;padding-right:12px}}
 @media (max-height:480px){#halPen .sor{padding:10px;gap:5px} #halPen .sor canvas{width:170px} #halPen .sor .dug{grid-template-columns:1fr 1fr} #halPen .pen{height:98dvh} #halPen header{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none} #halPen header>svg{display:none} #halPen header>b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0} #halPen header button{flex:none;justify-content:center;min-height:44px;padding:4px 9px;font-size:11.5px;flex-direction:column;gap:1px} #halPen header button svg{width:19px;height:19px} #halPen header .cuzdan{font-size:15px;white-space:nowrap} #halPen header,#halPen footer{padding:6px 12px} #halPen .ic{padding:8px}}
 @media (max-width:560px) and (min-height:481px){#halPen .pen{height:min(860px,92dvh);max-height:92dvh} #halPen header{gap:6px 5px;padding:10px 12px} #halPen header::after{content:"";order:2;flex-basis:100%;height:0} #halPen header>b{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px} #halPen header .cuzdan{margin:0 4px;order:1} #halPen header button[data-k=kapat]{order:1} #halPen header button:not([data-k=kapat]){order:3;flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:2px;padding:6px 2px;font-size:11.5px;min-height:50px} #halPen .ic:has(>.bal),#halPen .ic:has(>.raf),#halPen .ic:has(>.cip){grid-template-columns:1fr 1fr;gap:8px;padding:10px;align-content:start} #halPen .bal,#halPen .raf{padding:8px} #halPen .raf b{font-size:14px;line-height:1.2} #halPen .bal .sat{flex-wrap:wrap;gap:2px 6px}}`;
@@ -61,7 +61,7 @@ export const saglikHTML = (s) => `<span class="saglik" style="--w:${Math.round(s
 const kgYaz = (kg) => kg.toFixed(kg < 10 ? 2 : 1).replace('.', ',') + '\u00a0kg';
 
 const CAY = '<svg class="cizim" viewBox="0 0 24 24"><path d="M8 4h8l-1.2 6 1.4 7H7.8l1.4-7zM5 20h14"/><path d="M8.6 8h6.8"/></svg>';
-export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, kaptan = () => {} }) {
+export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, esnaf }) {
   const pen = el('div', { id: 'halPen', hidden: true }), kutu = el('div', { className: 'pen' }); pen.append(kutu); document.body.append(pen);
   const serit = el('div', { id: 'kasa' }); document.getElementById('sol').prepend(serit);
   let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', seritSon = '', sure = 0, an = 0, genis = 0;
@@ -71,12 +71,12 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
   const bildir = (m, s = 2.5) => { bildirDis(m, s); if (pen.hidden) return; soz.textContent = m; soz.hidden = false; clearTimeout(sozSaat); sozSaat = setTimeout(() => { soz.hidden = true; }, s * 1000); };
   const satabilir = () => yakin() === 'sat';
 
-  let kabin = null;
+  let kabin = null, laf = null; const lafDe = (ne, ek) => { laf = esnaf.de(yakin(), ne, ek) ?? laf; }; // tezgâhın başındaki kişinin sözü
   function kapat() { if (fis?.mezat) { fis.mezat.dur(); fis = null; ciz(); return bildir('Balığını geri aldın. Bugün bir daha mezata çıkmaz.', 3); } if (fis) { fis = null; return ciz(); } kabin?.kapat(); pen.hidden = true; soz.hidden = true; }
-  function ac(m = satabilir() ? 'sat' : 'kasa') { if (!pen.hidden) return; document.activeElement?.blur?.(); mod = m; fis = null; if (m === 'al') rafi = yakin() === 'al' ? 'saklama' : yakin() === 'yemci' ? 'yem' : yakin() === 'giyim' ? 'giyim' : ['saklama', 'yem', 'giyim'].includes(rafi) ? 'kamis' : rafi; pen.hidden = false; S.secim(); ciz(); }
+  function ac(m = satabilir() ? 'sat' : 'kasa') { if (!pen.hidden) return; document.activeElement?.blur?.(); mod = m; fis = null; if (m === 'al') rafi = yakin() === 'al' ? 'saklama' : yakin() === 'yemci' ? 'yem' : yakin() === 'giyim' ? 'giyim' : ['saklama', 'yem', 'giyim'].includes(rafi) ? 'kamis' : rafi; laf = esnaf.de(yakin(), 'gel'); pen.hidden = false; S.secim(); ciz(); }
   function sat(nolar) {
     const r = para.sat(nolar); if (r.toplam) gorev.olay('sat', { n: r.toplam }); if (!r.fis.length) { fis = null; ciz(); return bildir('Hal bunu almıyor.', 2.5); }
-    fis = r; S.para(); ciz(); kaptan('sat', 2, { gec: 1.5, ara: 4 });
+    fis = r; S.para(); lafDe('satti', { toplam: r.toplam }); ciz();
   }
   // mezat: tek balık, tezgâhta, balık başına günde bir kez
   function mezatSor(f) {
@@ -86,7 +86,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
   function mezatBasla(f) {
     const m = mezatAc(f, { el, S, baba: Object.values(BABALAR).find((b) => b.tur === f.t && Math.abs(b.kilo - f.kg) < 0.02)?.ad, cekildi: kapat, bitti: ({ tl: ucret, kim }) => {
       const r = para.sat([f.no], ucret); if (!r.fis.length) { fis = null; ciz(); return bildir('Balık kasanda yok.', 2.5); }
-      gorev.olay('sat', { n: r.toplam }); fis = { ...r, kim }; S.para(); ciz(); haber?.({ b: f.t, kg: f.kg, tl: ucret }); kaptan('sat', 2, { gec: 1.5, ara: 4 });
+      gorev.olay('sat', { n: r.toplam }); fis = { ...r, kim }; S.para(); lafDe('satti', { toplam: r.toplam }); ciz(); haber?.({ b: f.t, kg: f.kg, tl: ucret });
     } });
     fis = { mezat: m }; S.secim(); ciz();
   }
@@ -97,7 +97,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     S.para(); bildir(`${ALET[k].ad} artık senin. Misina suya inince ekranda açılır.`, 4); ciz();
   }
   function al(u) { if (!bagli()) return bildir('Dükkân iskelede: dönünce alırsın.', 2.5); const n = para.al(u); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); bildir(`${URUN[u].ad} artık senin.`, 2.5); ciz(); }
-  function yemAl(k) { if (!bagli()) return bildir('Yemci iskelede: dönünce alırsın.', 2.5); const n = para.yemAl(k); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); bildir(`${YEM_PAKET[k].adet} ${YEMLER[k].replace(/ \(.*/, '')} dolabında.`, 2.5); ciz(); }
+  function yemAl(k) { if (!bagli()) return bildir('Yemci iskelede: dönünce alırsın.', 2.5); const n = para.yemAl(k); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); if (yakin() === 'yemci') lafDe('aldi'); bildir(`${YEM_PAKET[k].adet} ${YEMLER[k].replace(/ \(.*/, '')} dolabında.`, 2.5); ciz(); }
   // soru penceresi: hiçbir balık tek dokunuşla gitmez. İlk düğme her zaman zararsız olan
   function sor(asama, ust, dugmeler) { fis = { sor: asama, ust, dugmeler }; sorAn = performance.now(); S.secim(); ciz(); }
   const bitti = (m) => { fis = null; ciz(); bildir(m, 3); };
@@ -125,7 +125,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     sor('parca', [parcaTuval(t, id), el('h3', { textContent: ad }), el('p', { innerHTML: `<b>${tl(f)}</b><span>Cüzdanın: ${tl(para.tl)}</span>` })], [['vazgec', 'kasa', 'Vazgeç', '', kapat], ['evet', 'para', !bagli() ? 'Mağaza iskelede' : yeter ? 'Satın al ve tak' : `${tl(f - para.tl)} daha gerek`, yeter && bagli() ? tl(f) : '', () => {
       if (!bagli()) return bildir('Mağaza iskelede: dönünce alırsın.', 3);
       const n = para.takimAl(t, id); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); }
-      kaptan('yenitakim', 1, { gec: 1, ara: 3 }); S.para(); bitti(ad + (tak(t, id) ? ' senin oldu, takıldı.' : ' senin oldu.'));
+      lafDe('aldi', { fiyat: f }); S.para(); bitti(ad + (tak(t, id) ? ' senin oldu, takıldı.' : ' senin oldu.'));
     }, yeter && bagli() ? 'buyuk' : '']]);
   }
   const tekneResmi = (u) => { const [a, b] = u.renk ?? ['#27425c', '#7e2f25'], s = u === TEKNELER.surat; return `<svg viewBox="0 0 150 74" style="width:100%;height:74px"><rect y="58" width="150" height="16" fill="#1d6f86"/><path d="M8 ${s ? 42 : 30}Q12 60 26 62H132L142 40Q90 52 8 ${s ? 42 : 30}Z" fill="${a}"/><path d="M20 57L27 63H132L134 57Z" fill="${b}"/>${s ? '<path d="M52 45L66 30H92L100 46Z" fill="#eef3f4"/><path d="M56 44L67 32H78V45Z" fill="#24404f"/><rect x="134" y="30" width="8" height="24" rx="2" fill="#22272b"/>' : '<rect x="30" y="20" width="34" height="25" rx="2" fill="#f4efe2"/><rect x="34" y="24" width="12" height="9" fill="#24404f"/><rect x="49" y="24" width="11" height="9" fill="#24404f"/><rect x="26" y="16" width="42" height="5" rx="2" fill="' + a + '"/><path d="M84 46V8M84 10L122 42M84 10L66 16" stroke="#8a5a33" stroke-width="2.5" fill="none"/>'}${u === TEKNELER.lamba ? '<circle cx="84" cy="12" r="13" fill="#ffe08a66"/><circle cx="84" cy="12" r="5" fill="#ffe08a"/>' : ''}<path d="M0 60q9 -5 19 0t19 0 19 0 19 0 19 0 19 0 19 0 19 0" stroke="#bfe6ea" stroke-width="2" fill="none"/></svg>`; };
@@ -150,7 +150,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     if (mod === 'al') {
       const cip = el('div', { className: 'cip' }); ic.append(cip);
       for (const [k, s, y] of [...Object.entries(RAF).map(([k, r]) => [k, r[1], r[0]]), ['yem', 'balik', 'Yem'], ['saklama', 'kutu', 'Saklama'], ['giyim', 'kisi', 'Giyim']]) { const b = el('button', { className: rafi === k ? 'on' : '', innerHTML: cizim(s) + y, onclick: () => { rafi = k; S.secim(); ciz(); } }); b.dataset.k = 'r' + k; cip.append(b); }
-      if (rafi === 'giyim') (kabin ??= giyimKur({ el, ciz, sor, bitti, bildir, bagli, S, kapat })).ciz(ic); else kabin?.kapat();
+      if (rafi === 'giyim') (kabin ??= giyimKur({ el, ciz, sor, bitti: (m) => { lafDe('aldi'); bitti(m); }, bildir, bagli, S, kapat })).ciz(ic); else kabin?.kapat();
       if (rafi === 'yem') for (const [k, u] of Object.entries(YEM_PAKET)) {
         const b = el('button', { className: 'urun yemr', innerHTML: `${simge(k)}<b>${YEMLER[k].replace(/ \(.*/, '')}</b><span class="tl">${tl(u.tl)}<small> · ${u.adet} adet</small></span><small>${u.not}</small>${para.yem(k) ? `<span class="rozet sv">Sende ${para.yem(k)}</span>` : ''}`, onclick: () => yemAl(k) });
         b.dataset.k = 'y' + k; b.setAttribute('aria-disabled', para.tl < u.tl); ic.append(b);
@@ -189,12 +189,12 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
         const [ad, not] = isYazi(g), bitti = g.y >= g.n, t = isBalik(g), say = g.k === 'sat' ? `${tl(g.y)} / ${tl(g.n)}` : `${g.y} / ${g.n}`;
         const b = el('button', { className: 'urun es isk' + (bitti ? ' on' : ''), innerHTML: `${t ? '' : cizim({ iri: 'balik', sat: 'para', kesif: 'dumen', cesit: 'kasa', gece: 'gunes', pati: 'pati' }[g.k])}<b>${ad}</b><span class="cub" style="--w:${Math.round(Math.min(1, g.y / g.n) * 100)}%;--r:${bitti ? '#4cc777' : '#f2cf4a'}"><i></i></span><small>${say} · ${not}</small><span class="tl">${bitti ? 'Ödülü al: ' : ''}${tl(g.tl)} + ${g.xp} puan</span>`, onclick: () => {
           if (!bitti) return sor('is', [el('h3', { textContent: ad }), el('p', { textContent: not })], [['kalsin', 'evet', 'Bu iş kalsın', '', kapat], ['degis', 'carpi', 'Başka iş ver', '', () => { gorev.degis(i); fis = null; S.secim(); ciz(); }]]);
-          const o = gorev.odul(i); if (!o) return; S.para(); kaptan('sevin', 5, { gec: 0.6, ara: 3 }); ciz(); bildir(`${tl(o.tl)} ve ${o.xp} puan senin.${o.seviye ? ` Seviye ${o.seviye} oldun!` : ''}`, 4);
+          const o = gorev.odul(i); if (!o) return; S.para(); lafDe('odul'); ciz(); bildir(`${tl(o.tl)} ve ${o.xp} puan senin.${o.seviye ? ` Seviye ${o.seviye} oldun!` : ''}`, 4);
         } });
         if (t) { const c = el('canvas', { width: 240, height: 84 }); balikCiz(c.getContext('2d'), TURLER[t], 126, 42, 180, {}); c.style.cssText = 'width:100%;height:auto;max-height:84px;object-fit:contain'; b.prepend(c); }
         b.dataset.k = 'i' + i; ic.append(b);
       });
-      if (yakin() === 'kahve') { const c = el('button', { className: 'urun es' + (gorev.cay ? ' on' : ''), innerHTML: `${CAY}<b>Çay iç</b><small>Bugünkü ilk 3 balığın puanı yüzde 20 fazla</small><span class="tl">${gorev.cay ? `${gorev.cay} balık kaldı` : tl(5)}</span>`, onclick: () => { if (gorev.cay) return bildir('Çayın bitmedi daha.', 2.5); if (!para.harca(5)) return bildir('Paran yetmiyor.', 2.5); gorev.cay = 3; S.para(); S.cay?.(); kaptan('servis', 3, { gec: 0.8, ara: 5 }); ciz(); bildir('Afiyet olsun. Elin ısındı, keyfin yerinde.', 3); } }); c.dataset.k = 'cay'; ic.append(c); }
+      if (yakin() === 'kahve') { const c = el('button', { className: 'urun es' + (gorev.cay ? ' on' : ''), innerHTML: `${CAY}<b>Çay iç</b><small>Bugünkü ilk 3 balığın puanı yüzde 20 fazla</small><span class="tl">${gorev.cay ? `${gorev.cay} balık kaldı` : tl(5)}</span>`, onclick: () => { if (gorev.cay) return bildir('Çayın bitmedi daha.', 2.5); if (!para.harca(5)) return bildir('Paran yetmiyor.', 2.5); gorev.cay = 3; S.para(); S.cay?.(); lafDe('cay'); ciz(); bildir('Afiyet olsun. Elin ısındı, keyfin yerinde.', 3); } }); c.dataset.k = 'cay'; ic.append(c); }
       ic.append(el('h4', { textContent: `Gezi defteri · ${gezi.say} / ${gezi.toplam} damga` }));
       { const s = el('div', { className: 'gezi' }); for (const d of DAMGALAR) { const an = gezi.var(d), b = el('button', { className: an ? 'dam var' : 'dam', innerHTML: `${damgaCiz(d, an)}<b>${d.ad}</b><small>${an ? (d.mera && d.tur !== 'kale' && d.tur !== 'tapinak' && d.yer.split(' ')[0] !== d.ad ? d.yer.split(' ')[0] + ' · ' : '') + new Date(an).toLocaleDateString('tr', { day: 'numeric', month: 'short' }) : d.yer}</small>`, onclick: () => bildir(an ? soz(d) : d.mera ? `${d.yer} merasında yanına yanaş, damgasını al.` : `${d.ad} görünce damgası basılır. ${d.yer}.`, an ? 8 : 4) }); b.dataset.k = 'z' + d.no; s.append(b); } ic.append(s); }
       ic.append(el('h4', { textContent: `Meraların babaları · ${baba.say} / ${baba.toplam}` }));
@@ -239,7 +239,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
       if (l.length > ufak.length && tez) { const b = el('button', { className: 'buyuk', innerHTML: cizim('para') + `Hepsini sat · ${tl(para.toplamTl())}`, onclick: hepsiSor }); b.dataset.k = 'hepsi'; alt.append(b); }
       else if (l.length) alt.append(el('small', { textContent: bagli() ? 'Satmak için rıhtımdaki balık tezgâhına git.' : 'Satmak için iskeleye dön, balık tezgâhına git.' }), el('b', { textContent: `${l.length} balık · ${kgYaz(para.toplamKg())} · ${tl(para.toplamTl())}` }));
     }
-    kutu.replaceChildren(bas, ic, alt);
+    kutu.replaceChildren(bas, ...(laf && laf.kim === yakin() ? [el('div', { className: 'esnaf' }, Object.assign(el('i', { textContent: laf.harf }), { style: `background:${laf.renk}` }), el('p', {}, el('b', { textContent: laf.ad }), laf.soz))] : []), ic, alt);
     if (fis?.mezat) { for (const b of kutu.querySelectorAll('button')) b.disabled = true; const f = el('div', { className: 'fis' }, fis.mezat.kok); f.dataset.a = 'mezat'; kutu.append(f); return kutu.querySelector('[data-k=mov]').focus(); }
     if (fis?.sor) {
       const k = el('div', { className: 'sor' }), dug = el('div', { className: 'dug' }); k.append(...fis.ust, dug);

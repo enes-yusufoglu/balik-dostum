@@ -62,5 +62,25 @@ export const SOZ = {
   m_firtina: 'Korkmam diyen yalan söyler. Bi lodosta kaldık, dalga kamaranın üstünden aştı. Üç kişi çıktık, konuşmadan döndük.', m_firtina2: 'Bulutun altı karardı mı, martı karaya kaçtı mı, toplan git. Deniz yerinde duruyo, kaçmıyo ya.',
   m_fikra: 'Bizim Hüseyin akşama kadar bi şey tutamamış. Balıkçıya gitmiş, şu üç balığı bana at demiş. Niye atayım? Evde tuttum diyecem, yalan olmasın!', m_fikra2: 'Adama sormuşlar, burda balık tutmak suç mu? Yok demiş, suç değil, mucize!', m_gul: 'Gül gül. Gülmek bedava daha.',
   m_aile: 'İki kız var. Büyüğü öğretmen, küçüğü benden iyi dümen tutar. Hanım da der ki, sen bu tekneyle evlisin.', m_aile2: 'Balıksız gidersem kapıyı açmıyo zaten.', m_genc: 'Altı yaşında çıktım denize. Babam küreği verdi, çek dedi. Hâlâ çekiyom.',
+  //# av3 | Loud, on a small boat over wind and engine. Every remark has its own emotion, played for real: 'Rastgele' is a long joyful shout; warnings snap; praise is delighted with a rough laugh; misses are exasperated; questions truly rise at the end.
+  rast1: 'Rastgeleee! Haydi bismillah!', rast2: 'Haydi rastgele! Boş dönmek yok ha!',
+  dok1: 'Dur dur dur, yokluyo! Vurma daha.', dok2: 'Tıklıyo bak, tıklıyo! Nefesini tut.',
+  erken1: 'Niye vurdun ya! Daha ağzına almadıydı.', erken2: 'Acele etme be adam! Bırak bi yutsun şunu.',
+  gec1: 'Hani vuracaktın? Aldı yemi, gitti!', gec2: 'Uyuma, uyuma! Bağıra bağıra geldi, görmedin.',
+  kacis1: 'Gidiyo, gidiyo! Tutma, makine çalışsın!', kacis2: 'Vay anasını! Makineyi öttürüyo bak!', kacis3: 'Bastı gaza! Dokunma sakın, dokunma!',
+  yuz1: 'Göründü, göründü! Şu ışıltıya bak!', yuz2: 'Hah, yoruldu kerata. Az kaldı, az!',
+  gene1: 'Gene kaçtı! İğnene bi bak hele, körelmiştir.', gene2: 'Üç oldu bu! Ya elin acele, ya nasip değil.',
+  siftah1: 'Siftah! Gerisi gelir artık, gerisi gelir.', ayni1: 'Aynısından bi daha! Sürünün tepesindeyiz, durma!', rekor1: 'Dur, dur! Bu senin en büyüğün be! Helal olsun!',
+  sal1: 'İyi ettin. Deniz bunu unutmaz.', es1: 'Arkadaşın iri tuttu, topla oltanı, dolanmasın!', es2: 'Bak, o aldı balığı. Sen ne bekliyon?',
+  kova1: 'Kova doldu be! Halde yüzümüz güler bugün.', agir1: 'Ne geldi buna ya? Kamışı elinden alacak!',
+  //# gun | Calm, close, low voice on a quiet boat; a gruff man talking half to himself, half to a friend. Each remark has its own colour: some amused, some wistful, some teasing; natural pauses inside the sentence, never a reading voice.
+  ruz1: 'Rüzgâr bindi. Kurşunu ağırlaştır, ip yan gidiyo.', ruz2: 'Esiyo maşallah. Şapkana sahip çık.',
+  yag1: 'Islandın iyice. Kamaraya gir, çay sıcak.', yag2: 'Yağmur balığa ne yapsın? O zaten ıslak.', dindi1: 'Dindi bak. Şimdi deniz bi kokar, değme keyfine.',
+  yildiz1: 'Yıldızlara bak. Şehirde var mı böylesi?', gelen1: 'Oo, misafirimiz var. Yer açın bakalım.', gelen2: 'Hoş geldin, sefa geldin. Boş bi yer bul kendine.', giden1: 'Gitti arkadaş. Bi çay daha bize kaldı.',
+  az1: 'Yem azaldı, ona göre. Kupeze yedirme hepsini.', yunus2: 'Yunus! Bak bak, iskele tarafında! Uğurdur bunlar.',
+  lak1: 'Balıkçının saati olmaz. Balık ne zaman derse, o zaman.', lak2: 'Rahmetli annem kokudan bilirdi. Daha kapıya varmadan, balık var derdi.', lak3: 'Eskiden radyo mu vardı teknede? Dalgayı dinlerdik.',
+  lak4: 'Küçük kız aradı sabah. Baba, levreksiz gelme diyo.', lak5: 'Motoru dinle bi. Sesi değişti mi derdi vardır, insan gibi.', lak6: 'Hüseyin dün eli boş dönmüş. Sakın yüzüne vurma, alınıyo.',
+  lak7: 'Ben bu denize bi kere küstüm. Üç gün dayanabildim.', lak8: 'Tutmak kolay. Asıl iş beklemek, beklemek.', lak9: 'Şu havayı parayla satsalar, alırdım vallahi.', lak10: 'Bi sus hele. Bak, hiç ses yok. Ne güzel.',
+  lak11: 'Ellerime bak. Kırk senenin tuzu var bunlarda.', lak12: 'Emekli ol diyolar. Olup da ne yapacam, televizyon mu seyredecem?',
 };
 export const metin = (a) => SOZ[a] ?? '';
