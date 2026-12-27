@@ -23,7 +23,7 @@ export function agiz(nerede, { kat = 1, hedef } = {}) {
   const a = {
     giris: sz, get kat() { return kat; }, set kat(v) { kat = v; },
     // konuşurken ağzın açıklığı, 0..1
-    acik() { an.getFloatTimeDomainData(veri); let t = 0; for (const x of veri) t += x * x; return Math.min(1, Math.sqrt(t / veri.length) * 5.5); },
+    acik() { an.getFloatTimeDomainData(veri); let t = 0; for (const x of veri) t += x * x; a.rms = Math.sqrt(t / veri.length); return Math.min(1, a.rms * 5.5); },
     kare() {
       const n = nerede(); if (!n) return; const t = c.currentTime, yaw = n.yaw ?? 0, x = n.x - Math.sin(yaw) * 0.12, z = n.z - Math.cos(yaw) * 0.12, y = n.y ?? 1.62;
       const dx = kulak.x - x, dz = kulak.z - z, m = Math.hypot(dx, dz), donuk = n.yaw === undefined || m < 0.01 ? 1 : 0.5 + 0.5 * (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) / m, d = duyulan(m, donuk, !!n.kam !== kulak.kam);
@@ -33,6 +33,12 @@ export function agiz(nerede, { kat = 1, hedef } = {}) {
     sil() { acikAgizlar.delete(a); for (const n of [sz, g, p, an, ic]) n.disconnect(); },
   };
   acikAgizlar.add(a); a.kare(); return a;
+}
+// teyp ve televizyon: küçük hoparlör sesi eşyanın kendisinden gelir. yer: { x, y, z }; alt ve ust: hoparlörün çalabildiği aralık
+export function hoparlor(eleman, yer, { alt = 140, ust = 8000, govde = 700, guc = 3 } = {}) {
+  const c = baglam(), k = c.createMediaElementSource(eleman), h = c.createBiquadFilter(), o = c.createBiquadFilter(), t = c.createBiquadFilter(), a = agiz(() => yer, { kat: 0 });
+  h.type = 'highpass'; h.frequency.value = alt; o.type = 'peaking'; o.frequency.value = govde; o.Q.value = 0.8; o.gain.value = guc; t.type = 'lowpass'; t.frequency.value = ust;
+  k.connect(h).connect(o).connect(t).connect(a.giris); return a;
 }
 // her karede: dinleyenin başı; açık bütün ağızlar buna göre yerleşir
 export function kulakVer({ x, y = 1.7, z, yaw, pitch = 0, kam = false }) {
