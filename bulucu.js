@@ -17,6 +17,29 @@ const kayit = document.createElement('canvas'); kayit.width = SUTUN; kayit.heigh
 const kc = kayit.getContext('2d', { willReadFrequently: false }), sutun = kc.createImageData(1, ALT), guc = new Float32Array(ALT);
 const KADEME = [10, 15, 20, 30, 40, 60, 80, 120], CETVEL = { 10: 5, 15: 5, 20: 5, 30: 10, 40: 10, 60: 20, 80: 20, 120: 40 };
 let sonSutun = -1, kademe = 0, ilk = true, dipYazi = 0, dipAd = '', hedef = null;
+// ---------- balık işaretleri: koniden geçen balık boyuna göre çizilir, kayıtla birlikte sola akar ----------
+const OMUR = SUTUN * ADIM; let isaretler = [], gorulen = new WeakMap(), altta = 0, irisi = 0;
+export const balikSekli = (c, x, y, g) => { const b = g * 0.42; c.beginPath(); c.moveTo(x - g, y); c.quadraticCurveTo(x - g * 0.25, y - b * 1.5, x + g * 0.55, y - b * 0.12); c.lineTo(x + g, y - b * 0.85); c.lineTo(x + g * 0.86, y); c.lineTo(x + g, y + b * 0.85); c.lineTo(x + g * 0.55, y + b * 0.12); c.quadraticCurveTo(x - g * 0.25, y + b * 1.5, x - g, y); c.closePath(); };
+const boyPx = (cm) => 6 + Math.min(9, cm * 0.12); // 20 cm küçük, 70 cm ve üstü iri çizilir
+function isaretle(t, sx, sz, liste) {
+  let n = 0, iri = 0; const m = ALT / kademe;
+  for (const b of liste) {
+    const d = -b.y, h = Math.hypot(b.x - sx, b.z - sz); if (d < 0.6 || Math.atan2(h, d) > KONI * 0.85) continue;
+    n++; iri = Math.max(iri, b.uzunluk); if (t - (gorulen.get(b) ?? -99) < 15) continue; gorulen.set(b, t);
+    const y = d * m, es = isaretler.find((q) => t - q.t < yz(46) / GEN * OMUR && Math.abs(q.d * m - y) < yz(24)); // yan yana geçenler tek işarette toplanır
+    if (es) { es.n++; es.cm = Math.max(es.cm, b.uzunluk); } else isaretler.push({ t, d, n: 1, cm: b.uzunluk });
+  }
+  isaretler = isaretler.filter((q) => t - q.t < OMUR); altta += (n - altta) * (n > altta ? 0.6 : 0.12); irisi = iri || (altta < 0.5 ? 0 : irisi);
+}
+function isaretCiz(t, en) {
+  for (const q of isaretler) {
+    const g = yz(boyPx(q.cm) * (en < 130 ? 0.8 : 1)), x = GEN - (t - q.t) / OMUR * GEN - g, y = Math.max(yz(8), Math.min(BOY - yz(24), q.d / kademe * ALT)); if (x < g) continue;
+    c.globalAlpha = Math.min(1, x / 50); balikSekli(c, x, y, g); c.fillStyle = q.cm >= 45 ? '#ffd166' : '#f4fbff'; c.strokeStyle = '#020a16'; c.lineWidth = yz(1.6); c.stroke(); c.fill();
+    if (q.n > 1) cihazYazi(c, '×' + q.n, x + g + yz(2), y + yz(3.4), yz(9.5));
+    if (en >= 130) cihazYazi(c, Math.round(q.cm) + ' cm', x, y + g * 0.6 + yz(9), yz(9), { hiza: 'center', renk: q.cm >= 45 ? '#ffd166' : '#cfe6ee' });
+  }
+  c.globalAlpha = 1;
+}
 function yankiEkle(menzil, siddet, kalin) {
   const m = ALT / kademe, a = Math.max(0, Math.floor((menzil - kalin) * m)), b = Math.min(ALT - 1, Math.ceil((menzil + kalin) * m));
   for (let y = a; y <= b; y++) guc[y] = Math.max(guc[y], siddet * Math.exp(-(((y / m - menzil) / kalin) ** 2) * 1.4));
@@ -53,10 +76,10 @@ function sutunHesapla({ mera, balik, konum, tekne, yem, suda, yemDerin }) {
   for (let y = 0; y < ALT; y++) { const [r, g, b] = PALET[Math.max(0, Math.min(100, Math.round(guc[y] * 100)))]; sutun.data.set([r, g, b, 255], y * 4); }
 }
 export function yankiCiz(d) {
-  if (sonSutun < 0 || d.t < sonSutun) { sonSutun = d.t - ADIM; kc.fillStyle = 'rgb(3,14,32)'; kc.fillRect(0, 0, SUTUN, ALT); }
+  if (sonSutun < 0 || d.t < sonSutun) { isaretler = []; gorulen = new WeakMap(); sonSutun = d.t - ADIM; kc.fillStyle = 'rgb(3,14,32)'; kc.fillRect(0, 0, SUTUN, ALT); }
   if (d.t - sonSutun < ADIM) return;
   sonSutun = d.t - sonSutun > 0.5 ? d.t : sonSutun + ADIM;
-  sutunHesapla(d);
+  sutunHesapla(d); isaretle(d.t, (Math.sign(d.konum.x) || 1) * 2.9, Math.max(-6, Math.min(7.5, d.konum.z)), d.balik.liste);
   kc.drawImage(kayit, -1, 0); kc.putImageData(sutun, SUTUN - 1, 0);
   const en = c.canvas.offsetWidth; if (!en) return; yzBoy = Math.max(0.6, EN / en);
   c.imageSmoothingEnabled = false; c.drawImage(kayit, 0, 0, GEN, ALT); c.fillStyle = '#030e20'; c.fillRect(GEN, 0, EN - GEN, BOY);
@@ -66,13 +89,16 @@ export function yankiCiz(d) {
   c.strokeStyle = '#cfe6ee2b'; c.lineWidth = yz(0.8); c.beginPath(); for (let m = adim; m < kademe; m += adim) { c.moveTo(0, yer(m)); c.lineTo(GEN, yer(m)); } c.stroke();
   c.strokeStyle = '#eaf4f8'; c.lineWidth = yz(1); c.beginPath(); for (let m = adim / 5; m < kademe; m += adim / 5) { const u = yz(Math.abs(m / adim - Math.round(m / adim)) < 0.01 ? 6 : 2.5); c.moveTo(GEN - u, yer(m)); c.lineTo(GEN, yer(m)); } c.stroke();
   for (let m = adim; m < kademe; m += adim) if (yer(m) < BOY - yz(6)) cihazYazi(c, String(m), GEN - yz(8), yer(m) + yz(3.6), yz(10.5), { hiza: 'right' });
+  if (d.isaret) isaretCiz(d.t, en);
   if (d.suda && d.yemDerin > 0.3) { // iğnenin derinliği: balıkla ve diple aynı cetvelde
-    const dipte = d.yemDerin > dipYazi - 0.5, y = yer(dipte ? dipYazi : d.yemDerin) - (dipte ? yz(5) : 0), ys = Math.max(yz(47), y + yz(3.6)), m = dipte ? 'yem dipte' : 'yem ' + vir(d.yemDerin) + ' m'; cihazYazi(c, m, yz(6), ys, yz(10.5), { renk: '#ffd166' });
+    const dipte = d.yemDerin > dipYazi - 0.5, y = yer(dipte ? dipYazi : d.yemDerin) - (dipte ? yz(5) : 0), ys = Math.max(yz(47), y + yz(3.6)), m = d.cekim ? 'balığın ' + vir(d.yemDerin) + ' m' : dipte ? 'yem dipte' : 'yem ' + vir(d.yemDerin) + ' m'; cihazYazi(c, m, yz(6), ys, yz(10.5), { renk: '#ffd166' });
     c.strokeStyle = '#ffd166'; c.lineWidth = yz(1.1); c.setLineDash([yz(3), yz(3)]); c.beginPath(); c.moveTo(yz(6) + c.measureText(m).width + yz(4), y); c.lineTo(GEN - yz(24), y); c.stroke(); c.setLineDash([]);
   }
-  if (hedef) { const y = Math.max(yz(26), Math.min(ALT - yz(10), hedef.r / kademe * ALT)), x = GEN - yz(42); hedefKose(c, x, y, yz(13), yz(8), yz(1.2)); cihazYazi(c, 'balık ' + vir(hedef.d) + ' m', x, y > yz(38) ? y - yz(11) : y + yz(19), yz(10.5), { hiza: 'center' }); }
+  if (hedef && !d.cekim && (hedef.m || !d.isaret)) { const y = Math.max(yz(26), Math.min(ALT - yz(10), hedef.r / kademe * ALT)), x = GEN - yz(42); hedefKose(c, x, y, yz(13), yz(8), yz(1.2)); cihazYazi(c, 'balık ' + vir(hedef.d) + ' m', x, y > yz(38) ? y - yz(11) : y + yz(19), yz(10.5), { hiza: 'center' }); }
   const b = yz(Math.min(21, en * 0.1 + 3)); cihazYazi(c, dipYazi.toFixed(1).replace('.', ','), yz(6), b + yz(2), b); const w = c.measureText(dipYazi.toFixed(1)).width; cihazYazi(c, 'm', yz(8) + w, b + yz(2), b * 0.55);
-  cihazYazi(c, 'dip · ' + dipAd, yz(6), b + yz(14), yz(10.5), { renk: '#a9c6d3' });
-  if (en > 120 && !d.suda) cihazYazi(c, `su ${d.su}°`, yz(6), BOY - yz(6), yz(10.5));
+  cihazYazi(c, 'dip · ' + dipAd + (en > 150 ? ` · su ${d.su}°` : ''), yz(6), b + yz(14), yz(10.5), { renk: '#a9c6d3' });
+  { const n = Math.round(altta), k = n > 14 ? ['çok balık', '#ff8a5c'] : n > 4 ? ['orta', '#ffe08a'] : ['az', '#a9e6c4'], m = n ? `${n} balık` + (irisi ? (en < 130 ? ` · ${Math.round(irisi)} cm` : ` · irisi ${Math.round(irisi)} cm`) : '') : 'altında balık yok'; // tek satırda: kaç tane, en irisi kaç santim
+    c.fillStyle = '#020a16cc'; c.fillRect(0, BOY - yz(17), EN, yz(17)); if (n) for (let i = 0; i < 4; i++) { c.fillStyle = i < (n > 14 ? 4 : n > 7 ? 3 : n > 2 ? 2 : 1) ? k[1] : '#ffffff2e'; c.fillRect(yz(6 + i * 4.5), BOY - yz(4 + 3 + i * 2), yz(3), yz(3 + i * 2)); }
+    cihazYazi(c, m, yz(n ? 28 : 6), BOY - yz(5), yz(10.5), { renk: n ? '#fff' : '#a9c6d3' }); }
   c.imageSmoothingEnabled = true;
 }
