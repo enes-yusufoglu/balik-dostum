@@ -13,8 +13,38 @@ function crc32(baytlar) {
   return (c ^ 0xffffffff) >>> 0;
 }
 
+// Xbox, eski PlayStation ve benzeri kollar: tarayıcının ortak kol arayüzünden okunur. Jiroskop yok, tuş düzeni aynı.
+const XBOX = /xbox|xinput|045e|microsoft/i, PS = /054c|dualshock|dualsense|playstation/i;
+const uyanik = (p) => p.buttons.some((b) => b.pressed || b.value > 0.3) || p.axes.slice(0, 4).some((x) => Math.abs(x) > 0.45);
+
 export const kol = {
   aygit: null,
+  duz: null, // jiroskopsuz kol: { no, marka }
+  _duzZaman: 0, _duzImza: '',
+  // her karede bir: DualSense bağlı değilse öbür kolu okur
+  tara() {
+    if (this.aygit?.opened) { this.duz = null; return; }
+    let p = null;
+    try { const l = [...(navigator.getGamepads?.() ?? [])].filter((x) => x?.connected && x.mapping === 'standard'); p = l.find((x) => x.index === this.duz?.no) ?? l.find(uyanik); } catch { /* izin yok */ }
+    if (!p) { if (this.duz) { this.duz = null; this.veri = null; } return; }
+    if (this.duz?.no !== p.index) this.duz = { no: p.index, marka: PS.test(p.id) ? 'ps' : 'xbox', ad: PS.test(p.id) ? 'PlayStation kolu' : XBOX.test(p.id) ? 'Xbox kolu' : 'Oyun kolu' };
+    const b = (i) => !!p.buttons[i]?.pressed, a = (i) => p.axes[i] ?? 0;
+    this.veri = {
+      solX: a(0), solY: a(1), sagX: a(2), sagY: a(3), l2: p.buttons[6]?.value ?? 0, r2: p.buttons[7]?.value ?? 0,
+      carpi: b(0), daire: b(1), kare: b(2), ucgen: b(3), l1: b(4), r1: b(5), create: b(8), options: b(9), l3: b(10), r3: b(11),
+      yukariTus: b(12), asagiTus: b(13), solTus: b(14), sagTus: b(15), pad: b(17), mik: false,
+      gx: 0, gy: 0, gz: 0, ax: 0, ay: 1, az: 0, zaman: performance.now(),
+    };
+  },
+  _duzTitret() {
+    const m = navigator.getGamepads?.()[this.duz.no]?.vibrationActuator, c = this.cikis, an = performance.now();
+    if (!m?.playEffect) return;
+    const s = Math.round(c.solMotor * 20) / 20, w = Math.round(c.sagMotor * 20) / 20, imza = s + '/' + w;
+    if (imza === this._duzImza && (imza === '0/0' || an - this._duzZaman < 120)) return;
+    if (imza !== '0/0' && an - this._duzZaman < 40) return;
+    this._duzImza = imza; this._duzZaman = an;
+    (imza === '0/0' && m.reset ? m.reset() : m.playEffect('dual-rumble', { duration: 200, strongMagnitude: s, weakMagnitude: w })).catch?.(() => {});
+  },
   bluetooth: false,
   veri: null, // son okunan durum
   cikis: { solMotor: 0, sagMotor: 0, sag: [0x05], sol: [0x05], isik: [0, 90, 255] },
@@ -31,7 +61,7 @@ export const kol = {
     return t;
   },
 
-  get bagli() { return !!this.aygit?.opened; },
+  get bagli() { return !!this.aygit?.opened || !!this.duz; },
 
   async baglan(sor = true) {
     if (!navigator.hid) throw new Error('Bu tarayıcı WebHID desteklemiyor. Chrome ya da Edge kullan.');
@@ -94,7 +124,8 @@ export const kol = {
   },
 
   async gonder() {
-    if (!this.bagli || this._mesgul) return;
+    if (this.duz) return void this._duzTitret();
+    if (!this.aygit?.opened || this._mesgul) return;
     const c = this.cikis;
     const r = new Uint8Array(47);
     r[0] = 0x01 | 0x02 | 0x04 | 0x08; // titreşim + iki tetik

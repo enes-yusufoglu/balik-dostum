@@ -3,7 +3,7 @@ import { ayar } from './ayar.js';
 import { para, tl, tamAd, saglikDuzey, SAGLIK_RENK } from './para.js';
 import { kayit } from './kayit.js';
 import { simge, cizim } from './simge.js';
-import { tusCiz } from './tus.js';
+import { tusCiz, tusMarka } from './tus.js';
 import { kesir, havaSimge, havaResim, okResim } from './denizhava.js';
 import { saatYaz } from './saat.js';
 import { kadranKur, baroAci } from './kadran.js';
@@ -95,6 +95,6 @@ export function ekranKur({ ayrinti }) {
     const kv = kovaOzet(), ort = '<hr>', yemK = d.bos ? `${simge('igne')}<span class="az">İğne boş</span>` : `${simge(d.yem)}<span class="ad">${d.yemAd}</span>${d.yemSay ? `<em>${d.yemSay}</em>` : ''}`;
     koy(hap, `<div class="s1">${d.kiyi || ayar.gTakim === 0 ? '' : `<span>${yemK}</span>${ort}${d.kursun ? `<span>${simge('kursun')}${d.kursun} g <b class="${d.uygun ? 'iyi' : 'az'}">${d.uygun ? '✓' : '!'}</b></span>${ort}` : ''}`}<span>${simge('kova')}${kv.l.length ? `${kv.l.length} balık · ${kesir(kv.kg)} / ${para.sigar()} kg${kv.kg > para.sigar() ? ' <b class="az">dolu, sat</b>' : ''}` : 'boş'}</span></div>`
       + (ayar.gKova === 0 ? '' : `<div class="s2">${kv.l.length ? `<span><i style="background:${kv.renk}"></i>taze <b>%${Math.round(kv.taze)}</b></span><span class="gen">en büyük <b>${tamAd(kv.buyuk)} ${kgy(kv.buyuk.kg)}</b></span>` : ''}${kv.l.length ? `<span>hal <b>${tl(para.toplamTl())}</b></span>` : ''}</div>`));
-    if (kolSon !== d.kol) { kolSon = d.kol; ip.innerHTML = tusCiz(d.kol ? 'Pad' : '1') + 'Ayrıntılar'; }
+    const mk = d.kol + tusMarka(); if (kolSon !== mk) { kolSon = mk; ip.innerHTML = tusCiz(d.kol ? 'Pad' : '1') + 'Ayrıntılar'; }
   } };
 }
