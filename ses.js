@@ -2,23 +2,25 @@
 // Üç kanal: deniz (su, rüzgâr), oyun (makara, balık, martı, motor), konuşma. Hepsi tek çıkışta birleşir.
 import { dudukCal } from './korna.js';
 let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, disK, uzakK, cikis, gurultuTampon;
-const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false, kaptan: false, oyuncu: false };
-// biri konuşurken deniz iyice, oyun sesi biraz çekilir; susunca yavaşça döner
+const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false, ben: 0, kaptan: false, oyuncu: false };
+// biri konuşurken müzik ile televizyon en çok, deniz ve oyun sesi ardından çekilir; susunca yavaşça döner
+// söz: arkadaş 1, kaptan ile oyuncu repliği 0,9, kendi sesim 0,5-0,8; ayardaki "Konuşunca oyunu kıs" ile çarpılır
+const soz = () => duzey.kisma * Math.max(duzey.biri ? 1 : 0, duzey.kaptan || duzey.oyuncu ? 0.9 : 0, duzey.ben);
 let disari = [], altta = false;
 function karistir() {
   if (!ses) return;
-  const t = ses.currentTime, s = duzey.biri || duzey.kaptan || duzey.oyuncu ? 0.06 : 0.6;
-  const kis = duzey.biri ? duzey.kisma : duzey.kaptan || duzey.oyuncu ? duzey.kisma * 0.6 : 0; // 0,7: deniz %30'a, oyun %60'a iner
+  const t = ses.currentTime, kis = soz(), s = kis ? 0.06 : 0.6; // 0,7: deniz %30'a, oyun %44'e iner
   cikis.gain.setTargetAtTime(duzey.acik ? duzey.genel : 0, t, 0.03);
   deniz.gain.setTargetAtTime(duzey.deniz * (1 - kis), t, s); ruzgarK.gain.setTargetAtTime(duzey.ruzgar * (1 - kis), t, s);
-  for (const [k, d] of [[ana, duzey.oyun], [su, duzey.su], [marti, duzey.marti], [motorK, duzey.motor]]) k.gain.setTargetAtTime(d * (1 - kis * 0.57), t, s);
-  makaraK.gain.setTargetAtTime(duzey.makara * (1 - kis * 0.7), t, s); uzakK.gain.setTargetAtTime(duzey.uzak * (1 - kis), t, s);
+  for (const [k, d] of [[ana, duzey.oyun], [su, duzey.su], [marti, duzey.marti], [motorK, duzey.motor]]) k.gain.setTargetAtTime(d * (1 - kis * 0.8), t, s);
+  makaraK.gain.setTargetAtTime(duzey.makara * (1 - kis * 0.85), t, s); uzakK.gain.setTargetAtTime(duzey.uzak * (1 - kis), t, s);
   konusma.gain.setTargetAtTime(duzey.konusma * 1.5, t, 0.05);
 }
 export const duzeyVer = (d) => { Object.assign(duzey, d); karistir(); };
-export const yayinKis = () => (duzey.acik ? duzey.genel * (duzey.biri ? 0.22 : duzey.kaptan || duzey.oyuncu ? 0.4 : 1) : 0); // teyp ve televizyon: konuşma varken kısılır
+export const yayinKis = () => (duzey.acik ? duzey.genel * Math.max(0.05, 1 - soz() * 1.25) : 0); // teyp ve televizyon: konuşma varken kısılır
 export const cizirti = (g) => patla({ frekans: 1800 + Math.random() * 2600, sure: 0.3, guc: g * 0.3, q: 0.8 }); // kanal ararken
 export const biriKonusuyor = (v) => { if (v !== duzey.biri) { duzey.biri = v; karistir(); } };
+export const benKonusuyorum = (v) => { if (v !== duzey.ben) { duzey.ben = v; karistir(); } };
 export const konusmaKanali = () => { sesAc(); return konusma; };
 
 export const baglam = () => { sesAc(); return ses; }, uzakHat = () => uzakK;

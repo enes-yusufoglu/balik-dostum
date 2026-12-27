@@ -1,6 +1,6 @@
 // Odada sesli sohbet: ses cihazdan cihaza gider (WebRTC), oda yalnız el sıkışmayı taşır.
 // Ses teknedeki yerinden gelir; uzaktaki kısık, kamaradaki boğuk duyulur. Başkasının makarası da duyulur.
-import { baglam, konusmaKanali, biriKonusuyor, duzeyVer, sesAc } from './ses.js';
+import { baglam, konusmaKanali, biriKonusuyor, benKonusuyorum, duzeyVer, sesAc } from './ses.js';
 import { agiz } from './uzam.js';
 import { mikrofonKur } from './mikrofon.js';
 import { ayar, sakla } from './ayar.js';
@@ -34,7 +34,7 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   const mikDugme = dugmeYap('mikAc', () => { if (!(ayar.basKonus && mik.istek && mik.izin === 'granted')) mikDegistir(); }), sesDugme = dugmeYap('sesAcKapa', () => sesDegistir());
   ust.prepend(mikDugme, sesDugme);
   // bas konuş: C, koldaki konuşma tuşu ya da ekrandaki düğme basılıyken ses gider
-  const basili = new Set();
+  const basili = new Set(); let benKonus = 0;
   const basTut = (kim, v) => {
     if (!mik || v === basili.has(kim)) return;
     if (v) { basili.add(kim); sesAc(); if (ayar.basKonus && !mik.istek) mik.sec(true); } else basili.delete(kim);
@@ -170,9 +170,10 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
     // ben: { id, x, z, yaw, kamarada }, digerleri: [{ id, x, z, kamarada, mk }]
     kare(dt, ben, digerleri) {
       if (odada !== !!ben) { odada = !!ben; mik.odada(odada); }
-      if (!ben) { for (const id of uyeler.keys()) cikar(id); biriKonusuyor(false); return; }
+      if (!ben) { for (const id of uyeler.keys()) cikar(id); biriKonusuyor(false); benKonusuyorum(0); return; }
       const k = mik.olc(dt) > 0; mik.konusTus(basili.size > 0); if (k !== mikDugme.classList.contains('konusuyor')) mikDugme.classList.toggle('konusuyor', k);
       for (const id of uyeler.keys()) if (!digerleri.some((d) => d.id === id)) cikar(id);
+      benKonus = k && digerleri.length ? 0.9 : benKonus - dt; benKonusuyorum(benKonus > 0 && ayar.sesAcik !== 0 ? (basili.size ? 0.8 : 0.5) : 0); // sözcük arasında inip çıkmasın
       if (!digerleri.length) return biriKonusuyor(false);
       let biri = false;
       for (const d of digerleri) {
