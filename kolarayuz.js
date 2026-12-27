@@ -52,7 +52,7 @@ function enYakin(ogeler, el, dx, dy) {
     if (n === el) continue;
     const q = n.getBoundingClientRect(), x = q.left + q.width / 2 - ox, y = q.top + q.height / 2 - oy;
     const ileri = x * dx + y * dy, yana = dy ? Math.max(0, q.left - ox, ox - q.right) : Math.max(0, q.top - oy, oy - q.bottom);
-    if (ileri < 6 || (dx && yana)) continue;
+    if (ileri < 6 || (dx && yana && !(yana <= ileri && el.closest('#haritaPen')))) continue; // haritada yerler hizalı değil: çaprazdaki de komşudur
     const p = ileri + yana * (el.closest('#yayinPen') ? 0.5 : 3); // teypte önce bir alt sıra: şarkılar atlanmasın
     if (p < puan) { puan = p; en = n; }
   }

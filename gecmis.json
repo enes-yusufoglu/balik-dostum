@@ -1,5 +1,13 @@
 [
  {
+  "no": 201,
+  "surum": "3.61.2",
+  "an": "2026-12-27T16:07:47.222Z",
+  "notlar": [
+   "Haritada bütün yerler kolun yön tuşlarıyla seçiliyor (Fener bankı atlanıyordu)"
+  ]
+ },
+ {
   "no": 200,
   "surum": "3.61.1",
   "an": "2026-12-27T16:04:20.636Z",
