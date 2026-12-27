@@ -6,6 +6,7 @@ import { Water } from 'three/addons/objects/Water.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { murettebat } from './insan.js';
 import { yemKutusuKur } from './yemkutusu.js';
+import { donatKur } from './donat.js';
 import { filoKur } from './filo.js';
 import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
@@ -718,7 +719,8 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   const tekne = tekneYap(); let konsol = () => {};
   let golgeNo = 0;
   const model = tekneModeli(tekne).catch((h) => console.warn('tekne modeli yüklenemedi, eski tekne kullanılıyor', h)); // konsol ekranı modelden sonra: model eski parçaları söker
-  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); });
+  let donat = null;
+  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); try { donat = donatKur(tekne); donat.vakit(vakit); if (grafik.d.sadeMalzeme) sadelestir(tekne); } catch (h) { console.warn('donanım kurulamadı', h); } });
   const yemKutusu = yemKutusuKur(tekne);
   const insanlar = murettebat(tekne, engeller, true);
   sahne.add(tekne);
@@ -752,7 +754,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     if (golgeNo % 30 === 1 && grafik.d.sadeMalzeme) sadelestir(tekne); // sonradan yüklenen model de sadeleşir
     // yeni gelen parçalar görüş dışındayken bir kez çizilir: ilk dönüşte takılma olmasın
     if (golgeNo % 30 === 0) tekne.traverse((n) => { if (!n.isMesh) return; if (!n.userData.isindi) { n.userData.isindi = 1; n.userData.kes = n.frustumCulled; n.frustumCulled = false; } else if (n.userData.isindi === 1) { n.userData.isindi = 2; n.frustumCulled = n.userData.kes; } });
-    koltukCiz(tekne); tekne.userData.bayrak?.(t); if (golgeNo % grafik.d.insanKare === 0) { insanlar.guncelle(t); kiyi.guncelle(t); }
+    koltukCiz(tekne); tekne.userData.bayrak?.(t); donat?.guncelle(t, ruzgar.g, [salinim.rz, salinim.rx]); if (golgeNo % grafik.d.insanKare === 0) { insanlar.guncelle(t); kiyi.guncelle(t); }
     if ((martiBak -= dt) < 0) { martiBak = 3; const n = martiKalabalik(); martiSayi += Math.sign(n - martiSayi); } // birer birer gelir, birer birer gider
     martilar.forEach((k, i) => {
       const kal = i < martiSayi;
@@ -809,7 +811,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     sahne.environmentIntensity = V.cevre;
     suU.sunColor.value.setHex(V.gunesSu); suU.waterColor.value.setHex(V.su); suU.kopukIsi.value = V.kopuk;
     suU.duzA.value.setHex(V.duzA, THREE.LinearSRGBColorSpace); suU.duzB.value.setHex(V.duzB, THREE.LinearSRGBColorSpace);
-    filo.gece(g || vakit === 'batim'); yildiz.visible = g; disk.visible = !!V.disk; fener.visible = g; fener.intensity = 9; seyir.visible = g || vakit === 'batim'; tekne.userData.bayrakRenk?.setScalar(g ? 0.22 : 1); // bayrak çatının üstünde: güverte lambası ona vurmaz
+    donat?.vakit(vakit); filo.gece(g || vakit === 'batim'); yildiz.visible = g; disk.visible = !!V.disk; fener.visible = g; fener.intensity = 9; seyir.visible = g || vakit === 'batim'; tekne.userData.bayrakRenk?.setScalar(g ? 0.22 : 1); // bayrak çatının üstünde: güverte lambası ona vurmaz
     if (V.disk) { disk.material.color.setHex(V.disk); disk.position.copy(gunes).multiplyScalar(3200); disk.scale.setScalar(g ? 62 : 88); disk.lookAt(0, 0, 0); disk.rotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), gunes.clone().negate())); }
     sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
     if (cevre) cevre.userData.lamba && (cevre.userData.lamba.visible = g);
