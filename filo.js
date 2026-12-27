@@ -9,7 +9,7 @@ import { grafik } from './grafik.js';
 
 const C = new THREE.Color(), M = new THREE.Matrix4(), E = new THREE.Euler(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), BIR = new THREE.Vector3(1, 1, 1);
 // parça toplayıcı: hepsi tek ağ, renk köşelerde
-function usta() {
+export function usta() {
   const l = [];
   const koy = (g, renk, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
     g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
@@ -43,7 +43,7 @@ function usta() {
   return u;
 }
 const TAHTA = '#8a5a33', BEYAZ = '#f1eee4';
-const YAP = {
+export const YAP = {
   kayik(r) { // 5,5 m ahşap kayık: arkada dıştan motor, içinde oltacı
     const u = usta(), g = u.govde(5.6, 0.95, 0.62, 0.35, 0.42, ['#7e2f25', BEYAZ, r, TAHTA, '#a8794a']);
     for (const z of [-0.9, 0.4, 1.6]) u.kutu(1.6, 0.05, 0.3, '#b98a55', 0, 0.5, z); u.kutu(0.24, 0.5, 0.34, '#2b2f33', 0, 0.85, 2.95); u.kutu(0.1, 0.8, 0.14, '#444', 0, 0.2, 2.98);

@@ -12,6 +12,7 @@ import { fiyatSurum, bulten } from './halfiyat.js';
 import { gunlukOran, kiloFiyati, CESITLER } from './para.js';
 import { oyunGunu } from './saat.js';
 import { patiKur, HAYVAN } from './pati.js';
+import { limanKur, LIMAN_ENGEL, LIMAN_TEKNE } from './liman.js';
 
 export const SAHA = 270; // av sahasının yarıçapı, metre
 export const UZAK = 320; // meradan iskeleye yol, metre
@@ -35,7 +36,7 @@ kara.engel = [
   K(13, 25.4, 2.6, 2.1), K(20.5, 25.4, 3.6, 2.1), [-9.5, 18.6, 0.9], [-10.7, 19.2, 0.65], [9.6, 17.8, 0.65], [-12.4, 21, 0.3], [-11.7, 21.3, 0.3], [16.4, 22.4, 0.3],
   [9.4, 20.6, 0.18], [10.3, 21.2, 0.18], [8.9, 21.5, 0.18], [9.6, 21.15, 0.3], [4.35, -7.1, 0.3], [3, -7.3, 0.12], [3, -3.2, 0.12], [3, 7.4, 0.12],
   ...[-6.6, 4.6, 14.6].map((z) => [4.81, z, 0.05]), ...[-16, -6, 15, 24].map((x) => [x, 17.4, 0.06]), ...[-19, -14, -9, -4, 8.5, 13, 18, 23, 28].map((x) => [x, 16.55, 0.13]),
-  ...HAYVAN.map(([x, z, r]) => [x, z, r]),
+  ...HAYVAN, ...LIMAN_ENGEL, // kedi ile köpek gezer: yerleri canlı
   [-12.5, 26, 0.2], [-17.5, 24, 0.2], [9, 28.6, 0.2], [27, 24.5, 0.2], [-2.2, 29.8, 0.2],
 ];
 export const TEZGAH = [4, 21.1], BUZ_YERI = [-5, 21.9], BAS_YER = [3.3, 18.2];
@@ -52,6 +53,7 @@ export function iskeleEngeli(mera) {
   for (let z = -7.2; z < 16; z += 1.5) l.push([3.85, z, 1.1]);
   for (let x = -60; x <= 68; x += 4) l.push([x, 20.4, 4.4]);
   for (const [x, z] of [[6.15, -3.2], [6.25, 3.6], [6.1, 10.2]]) l.push([x, z, 1]);
+  l.push(...LIMAN_TEKNE);
   return l.map(([x, z, r]) => [...dunyaya(p, x, z), r]);
 }
 
@@ -135,6 +137,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   const koy = (m, x, y, z, rx = 0) => { m.position.set(x, y, z); if (rx) m.rotation.x = rx; ayrinti.add(m); return m; };
   koy(tabela('BALIK HALİ', 5.2, 0.62, '#12385a', '#fff7e2'), 4, DY + 3.32, 20.42);
   const pati = patiKur(DY); ayrinti.add(pati.kok);
+  const liman = limanKur({ ayrinti, isikNoktalari, tabela, sadelestir });
   koy(tabela('BUZ', 1.5, 0.42, '#1f6fa8', '#ffffff'), -5, DY + 2.1, 22.77);
   koy(tabela('YEMCİ', 3.6, 0.7, '#2d5b3a', '#fff3cf', 'canlı yem · sahte balık'), 13, DY + 3.5, 23.12);
   koy(tabela('DENİZ MAĞAZASI', 5.4, 0.8, '#1d3f66', '#fff3cf'), 20.5, DY + 3.55, 23.12);
@@ -174,7 +177,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     if (tablo) { tablo.removeFromParent(); tablo.material.map.dispose(); tablo.geometry.dispose(); }
     tablo = koy(resim(c, 3.9, 1.95), 1.9, DY + 1.84, 25.1);
   }
-  function vakit(g) { gece = g; vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); yemVitrin.material.color.copy(vitrin.material.color); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; } }
+  function vakit(g) { gece = g; liman.vakit(g); vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); yemVitrin.material.color.copy(vitrin.material.color); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; } }
   function kaydir(t) {
     const [x, z] = yerele(t, poz.x, poz.z); kok.position.set(x, 0, z); kok.rotation.y = poz.h - t.h;
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;
@@ -186,7 +189,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     bagla(v) { bagli = v; kara.acik = v; ipler.visible = v; },
     pati,
     guncelle(t) {
-      pati.guncelle(t, uzaklik);
+      pati.guncelle(t, uzaklik); liman.guncelle(t, uzaklik);
       if (uzaklik > 170) return;
       const g = oyunGunu(); if (g + fiyatSurum() * 1e6 !== tabloGun && uzaklik < 60) tabloCiz(g);
       if (!saticiIstendi && uzaklik < 60) { saticiIstendi = true; insanYap({ ...TIPLER.tayfa, tisort: 0xf2f0e8, sort: 0x26384a, bas: ['sapka', 'sac'], sapka: 0xe9e6da, sisman: 0.45, biyik: true, sakal: false, yuz: 2 }, true).then((i) => { if (!i) return; satici = i; i.g.position.set(4.6, DY, 24.05); ayrinti.add(i.g); sadelestir(i.g); }); }

@@ -104,6 +104,9 @@ const OTUS = {
   gak: () => Array.from({ length: Math.ceil(r(2, 4)) }, (_, i) => [i * 0.21, 0.13, 430, 520, 400, 0.7]),
   miyav: () => [[0, r(0.9, 1.3), 700, 860, 520, 0.6]],
 };
+// kedi ve köpek: kısa, uzaklıkla kısılan sesler
+export function havla(m = 3, pan = 0) { const g = 0.12 / (1 + (m / 6) ** 1.3), n = Math.random() < 0.5 ? 2 : 3; for (let i = 0; i < n; i++) { const s = i * r(0.24, 0.34); nota(r(330, 380), 150, 0.13, g, 'sawtooth', s, pan); patla({ frekans: 900, son: 420, sure: 0.12, guc: g * 2.2, q: 1.4, pan, gecikme: s }); } }
+export function miyavla(m = 2, pan = 0) { const g = 0.035 / (1 + (m / 5) ** 1.3), k = r(0.9, 1.12); nota(520 * k, 830 * k, 0.2, g, 'sawtooth', 0, pan); nota(830 * k, 470 * k, 0.42, g, 'sawtooth', 0.17, pan); nota(1660 * k, 960 * k, 0.4, g * 0.6, 'sine', 0.17, pan); }
 export function martiOt(uzaklik, pan, telas) {
   if (ses?.state !== 'running') return;
   const z = Math.random(), tur = telas ? (z < 0.6 ? 'tek' : 'gak') : z < 0.42 ? 'tek' : z < 0.6 ? 'uzun' : z < 0.8 ? 'gak' : 'miyav';
