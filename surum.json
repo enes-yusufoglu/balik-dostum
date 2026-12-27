@@ -1,8 +1,11 @@
 {
-  "no": 210,
-  "surum": "3.67.3",
-  "ad": "27 Aralık · 3.67.3",
+  "no": 211,
+  "surum": "211",
+  "ad": "27 Aralık · 211",
   "notlar": [
-    "Kaptan uzayan güvertenin kıç tarafına da yürüyor, oradaki küpeşteyi de siliyor."
+    "Kurşun belirgin hızlı iniyor: 40 gramla 22 metre 19 yerine 8 saniye, ağır kurşunla 5-6 saniye.",
+    "İnerken aşağı yön tuşu hızlandırır, yukarı yön tuşu parmakla frenler gibi yavaşlatır.",
+    "Kurşun inerken kol titremiyor; dibe değince tek yumuşak vuruş geliyor. Balık vurdu sanılan titreme kalktı.",
+    "Sürüm numarası yeniden düz sayı: 211, 212…"
   ]
 }

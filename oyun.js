@@ -822,8 +822,10 @@ const dipTuru = () => nokta(yem.x, yem.z)?.dip ?? 'kum';
 const DIP_AD = { kum: 'kum', kaya: 'kaya', ot: 'erişte' };
 // kurşunun dibe değişi: kumda tok, kayada sert çift, eriştede yumuşak
 // kurşunun dibe değişi: tek, ufak "tık"; ağır kurşun biraz daha belli, aynı yere yeniden konunca daha hafif
-const dipVur = (tur, k = 1) => { k *= sinirla(Math.sqrt(secim.kursun / 80), 0.7, 1.25); titret(tur === 'kaya' ? [0.06 * k, 0.2 * k, 0.05] : tur === 'ot' ? [0.07 * k, 0, 0.12] : [0.1 * k, 0.06 * k, 0.09]); };
+const dipVur = (tur, k = 1) => { k *= sinirla(Math.sqrt(secim.kursun / 80), 0.7, 1.25); titret(tur === 'kaya' ? [0.06 * k, 0.2 * k, 0.05] : tur === 'ot' ? [0.07 * k, 0, 0.12] : [0.09 * k, 0.05 * k, 0.05]); };
 // saniyede metre: 80 g kurşunla 45 m yaklaşık 18 sn (gerçeğin yarısı)
+// serbest inişte hız katı: derinde artar; yön tuşu aşağı hızlandırır, yukarı parmakla frenler
+const inisKat = (g) => (2.1 + 1 * sinirla((o.derin - 8) / 30, 0, 1)) * Math.pow(80 / Math.max(20, secim.kursun), 0.15) * (g.kaldir < 0 ? 1.4 : g.kaldir > 0 ? 0.45 : 1);
 const batmaHizi = () => (secim.takim === 'samandira' ? 1 : secim.takim === 'spin' ? 0.9 : secim.takim === 'atcek' ? 1.5 : 2.5 * Math.sqrt(secim.kursun / 80));
 function akintiHizi() {
   const a = akintiGucu() * (0.8 + ruzgar.g * 0.7), g = dipli() ? secim.kursun : secim.takim === 'samandira' ? 12 : 30;
@@ -948,7 +950,7 @@ function fizikIste(g) {
   else if (hal === 'bekle' || hal === 'vurdu') {
     z.ucYuk = ((o.ucTik ?? 0) * 9 + (hal === 'vurdu' ? vurusBukumu(b, o.t) * 9 : o.dalis * 8)) * guc + (hal === 'bekle' && fizikli() && D.y < 0 ? (o.topla ?? 0) * kursun * 6 : 0);
     if (fizikli()) {
-      z.acik = o.acik; if (!sade() && hal === 'bekle') z.gergin = Math.max(0.25, kalamaKg() * 9.81); if (hal === 'bekle') { z.topla = o.topla ?? 0; z.verme = o.verme ?? 0; } z.enUzun = Math.min(olta.uc.y + d0 + 8, ipM());
+      z.acik = o.acik; z.inis = o.acik && !o.dipte ? inisKat(g) : 1; if (!sade() && hal === 'bekle') z.gergin = Math.max(0.25, kalamaKg() * 9.81); if (hal === 'bekle') { z.topla = o.topla ?? 0; z.verme = o.verme ?? 0; } z.enUzun = Math.min(olta.uc.y + d0 + 8, ipM());
       if (o.takili) { o.takYer ??= [D.x, D.y, D.z]; pimle(...o.takYer, { acik: false, topla: (g.r2 ?? 0) * 0.5 }); } else o.takYer = null;
     } else if (secim.takim === 'samandira') { pimle(samandiraYer.x, samandiraYer.y, samandiraYer.z, { gergin: 1.6, boy: o.hatBoy, topla: o.hatBoy == null ? 3 : 0, acik: false }); z.ucYuk *= 0.4; }
     else pimle(yem.x, -Math.max(0.02, o.derin), yem.z, { gergin: o.takili ? 6 + (g.r2 + sinirla(g.egim, 0, 60) / 60) * 10 : 1.8, boy: o.hatBoy, topla: o.hatBoy == null ? 3 : 0 });
@@ -1005,7 +1007,7 @@ function bosalt(hiz, dt, telAcik, dondu) { // tel açıkken makara dönmez, misi
 let suzMesafe = 0;
 function suzul(hiz, dt) { // serbest iniş: makaradan akan misina
   olta.bosalt(hiz * dt);
-  if ((suzMesafe += hiz * dt) > 0.3) { suzMesafe = 0; S.akis(); titret([0, 0.1, 0.02]); }
+  if ((suzMesafe += hiz * dt) > 0.6) { suzMesafe = 0; S.akis(); } // kol titremez: serbest inen kurşun elde hissedilmez
 }
 
 function at(guc) {
@@ -2004,11 +2006,11 @@ function guncelle(dt, g) {
         if (o.acik) {
           const once = o.ip;
           o.ip = t === 'samandira' ? Math.min(secim.derinlik, o.ip + v * dt) : o.ip + v * dt;
-          o.ip = Math.min(o.ip, dip + 6);
-          o.derin = Math.min(dip, o.derin + v * dt, o.ip);
+          o.ip = Math.min(fz ? Math.max(o.ip, o.derin) : o.ip, dip + 6);
+          if (!fz) o.derin = Math.min(dip, o.derin + v * dt, o.ip); // fizikte derinliği kurşunun kendi yeri söyler
           if (o.ip > once) suzul(v, dt);
         } else if (t === 'spin') o.derin += (cek ? -0.3 : 0.7) * dt;
-        else if (t === 'atcek') o.derin += (cek ? -0.6 : 1.4) * dt;
+        else if (t === 'atcek') o.derin += (cek ? -0.6 : 1.9) * dt;
         else if (t === 'samandira') o.derin += sinirla(secim.derinlik - o.derin, 0, v * dt) * (cek ? 0 : 1);
         else if (!cek) { // kamışı kaldırınca kurşun yükselir, indirince yeniden dibe iner
           const hedef = Math.min(dip, o.ip - kaldirma);
@@ -2020,7 +2022,7 @@ function guncelle(dt, g) {
 
       // dip hissi
       o.topla = cek ? hizCek : 0; o.verme = 0;
-      if (fz && g.kaldir) { if (g.kaldir > 0) { o.topla += 1.3; sar(1.3, dt); o.sariyor = true; } else if (!o.dipte) { o.verme = batmaHizi(); suzul(o.verme, dt); } }
+      if (fz && g.kaldir && !(o.acik && !o.dipte)) { if (g.kaldir > 0) { o.topla += 1.3; sar(1.3, dt); o.sariyor = true; } else if (!o.dipte) { o.verme = batmaHizi(); suzul(o.verme, dt); } }
       // tel kapalıyken misina uzamaz: kamış geri çekilince takım sürüklenip gelir
       if (!fz && !o.acik && !o.takili) {
         const u = olta.uc, dx = yem.x - u.x, dz = yem.z - u.z, yatay = Math.hypot(dx, dz), dus = u.y + (t === 'samandira' ? 0 : o.derin), uzak = Math.hypot(yatay, dus);
@@ -2039,7 +2041,7 @@ function guncelle(dt, g) {
       const dipte = t !== 'samandira' && o.derin >= dip - (o.dipte ? 0.3 : fz ? 0.13 : 0.06), tur = dipTuru();
       if (dipte && !o.dipte) {
         const ara = o.t - (o.dipT ?? -9), yeni = ara > 4; // kurşunu hafif kaldırıp koyunca yazı yinelenmez
-        if (ara > 0.9) { dipVur(tur, yeni ? 1 : 0.5); S.dip(tur, yeni ? 0.7 : 0.25); } // dalga oynattıkça yeniden vurmaz
+        if (ara > 0.9) { dipVur(tur, yeni ? 1 : 0.5); S.dip(tur, yeni ? 0.7 : 0.25); o.dipSes = 1.6; } // dalga oynattıkça yeniden vurmaz
         if (yeni) bildir(`Dibe değdi: ${DIP_AD[tur] ?? tur}, ${dip.toFixed(0)} m`, 2);
       }
       if (dipte) o.dipT = o.t;
@@ -2091,21 +2093,21 @@ function guncelle(dt, g) {
       if (dipTakimi && dipte && oran > 3 && !o.uyarildi) { o.uyarildi = true; bildir(`Kurşun fazla ağır: ufak vuruşları hissetmezsin. ~${idealKursun(dip)} g yeter.`, 4); }
       // ideal kurşun akıntıda dipte hafifçe yürür: elde seyrek, ufak "tık tık"
       if (dipTakimi && dipte && !o.takili && !o.acik && !o.balik && akintiGucu() > 0.1 && oran >= 0.85 && oran <= 1.6 && (o.yuru = (o.yuru ?? 3) - dt) < 0) {
-        o.yuru = rastgele(2.5, 5.5); titret([0, 0.09, 0.04], [0, 0.07, 0.04, 0.16]); S.tik();
+        o.yuru = rastgele(5, 10); titret([0, 0.09, 0.04], [0, 0.07, 0.04, 0.16]); S.tik();
       }
 
       // dipte sürünen kurşun: zemine göre tıkırtı; kayada takılabilir
       const yurur = o.yemOnce ? Math.hypot(yem.x - o.yemOnce.x, yem.z - o.yemOnce.z) / Math.max(dt, 0.001) : 0;
       o.yemOnce = { x: yem.x, z: yem.z };
       o.ucTik = Math.max(0, (o.ucTik ?? 0) - dt * 0.5);
-      const surtme = dipte && !o.takili && ((yan && !fz) || suruk > 0.03 || cek || yurur > 0.04);
+      const surtme = dipte && !o.takili && ((yan && !fz) || suruk > 0.03 || cek || yurur > 0.22); // yalnız gerçekten sürüklenince
       if (surtme && (o.dipSes -= dt) < 0) {
         const tur2 = dipTuru();
         o.ucTik = tur2 === 'kaya' ? 0.07 : tur2 === 'ot' ? 0.03 : 0.012; S.tik(tur2 === 'kaya' ? 0.6 : 0.3);
         const hizK = sinirla(yurur * 1.2, 0.35, 1); // hızlı sürüklenen biraz daha belirgin
-        if (tur2 === 'kaya') { titret([0, rastgele(0.08, 0.22) * hizK, 0.05]); o.dipSes = rastgele(0.12, 0.4); }
+        if (tur2 === 'kaya') { titret([0, rastgele(0.07, 0.17) * hizK, 0.05]); o.dipSes = rastgele(0.3, 0.8); }
         else if (tur2 === 'ot') { titret([0.07 * hizK, 0, 0.2]); o.dipSes = rastgele(0.4, 0.9); }
-        else { titret([0, rastgele(0.05, 0.1) * hizK, 0.12]); o.dipSes = rastgele(0.1, 0.16); }
+        else { titret([0, rastgele(0.03, 0.06) * hizK, 0.06]); o.dipSes = rastgele(0.4, 0.8); }
       }
       if (surtme && tur === 'kaya' && !sade() && Math.random() < dt * 0.06) { o.takili = true; o.asil = 0; titret([1, 1, 0.3]); bildir('Takıldın! Kamışı sertçe silkele; R2 ile asılırsan koparsın.', 4); }
 

@@ -192,15 +192,15 @@ export class Olta {
     const { x, v, m, f, D, u, s, N, KUR, IGNE } = this, ip = s.ipVeri ?? IPLER[s.ip], xh = this.xh;
     f.fill(0); this.rot.fill(0);
     if (this.balik) this._balikDavran(h);
-    const lp = this.L / this.NL, alan = Math.PI * ip.cap ** 2 / 4;
+    const lp = this.L / this.NL, alan = Math.PI * ip.cap ** 2 / 4, inis = (this.inis || 1) ** 2; // oyunda zaman kısa: serbest inişte suyun direnci azalır
     for (let i = 0; i < N; i++) {
       const j = 3 * i, y = x[j + 1];
       let kut, hac, cn, ct, w, boy;
       if (i < R || i === R) { kut = this.mr[i]; hac = 0; cn = 0.5 * 1.1 * 0.004 * this.lk; ct = 0; w = 0; boy = 0; }
-      if (i > R && i < KUR) { kut = ip.yogunluk * alan * lp + 2e-6; hac = alan * lp; w = this._su(y, Math.max(0.02, lp / 2)); cn = 0.5 * 1.15 * ip.cap * lp; ct = 0.5 * 0.02 * Math.PI * ip.cap * lp; }
-      else if (i === KUR) { kut = s.kursun; hac = kut / 11340; const r = Math.cbrt(0.2387 * hac); w = this._su(y, r); cn = ct = 0.5 * 0.47 * Math.PI * r * r; }
-      else if (i > KUR && i < IGNE) { kut = 5e-5; hac = 4.5e-8; w = this._su(y, 0.05); cn = 0.5 * 1.15 * 0.0003 * s.kostek / 4; ct = cn * 0.05; }
-      else if (i === IGNE) { kut = s.igneKg; hac = kut / 1500; w = this._su(y, 0.01); cn = ct = 0.5 * 0.8 * 3e-4; }
+      if (i > R && i < KUR) { kut = ip.yogunluk * alan * lp + 2e-6; hac = alan * lp; w = this._su(y, Math.max(0.02, lp / 2)); cn = 0.5 * 1.15 * ip.cap * lp / inis; ct = 0.5 * 0.02 * Math.PI * ip.cap * lp / inis; }
+      else if (i === KUR) { kut = s.kursun; hac = kut / 11340; const r = Math.cbrt(0.2387 * hac); w = this._su(y, r); cn = ct = 0.5 * 0.47 * Math.PI * r * r / (w > 0.5 ? inis : 1); }
+      else if (i > KUR && i < IGNE) { kut = 5e-5; hac = 4.5e-8; w = this._su(y, 0.05); cn = 0.5 * 1.15 * 0.0003 * s.kostek / 4 / inis; ct = cn * 0.05; }
+      else if (i === IGNE) { kut = s.igneKg; hac = kut / 1500; w = this._su(y, 0.01); cn = ct = 0.5 * 0.8 * 3e-4 / inis; }
       else if (i > IGNE) {
         const b = this.balik, p = [0.24, 0.32, 0.26, 0.13, 0.05][i - IGNE - 1];
         kut = b.kg * p; hac = kut / 1030; w = this._su(y, 0.04);
