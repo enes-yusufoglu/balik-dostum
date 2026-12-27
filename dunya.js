@@ -18,7 +18,7 @@ import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
 import { kiyiKur, iskeleEngeli, karaYuksek } from './iskele.js';
 import { oyunSaati, oyunGunu, vakitAdi } from './saat.js';
-import { gunHesapla, gokYap, palet as V, durum as gunD, gunesYon, ayYon, isikYonu as gunes } from './gun.js';
+import { gunHesapla, gokYap, bulutHazir, palet as V, durum as gunD, gunesYon, ayYon, isikYonu as gunes } from './gun.js';
 import { MERALAR } from './turler.js';
 import { yapilarKur } from './yapilar.js';
 import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur, sicramaKur } from './deniz.js';
@@ -812,7 +812,8 @@ export function dunyaKur(sahne, cizici, kamera) {
     if (acik !== lambaAcik) {
       lambaAcik = acik; donat?.vakit(acik ? 'gece' : 'gunduz'); filo.gece(acik); seyir.visible = acik; kiyi.vakit(acik); if (cevre?.userData.lamba) cevre.userData.lamba.visible = acik;
       // lambanın yanması bütün malzemeleri yeniden derletir: önce arkada derlenir, oyun takılmaz
-      if (!feneriHazirla && kamera) { feneriHazirla = true; const eski = fener.visible; fener.visible = acik; const m = cizici.compile(sahne, kamera), son = performance.now() + 4000, bak = () => { for (const x of m) if (cizici.properties.get(x).currentProgram?.isReady() !== false) m.delete(x); if (m.size && performance.now() < son) return setTimeout(bak, 30); feneriHazirla = false; fener.visible = lambaAcik; }; setTimeout(bak, 30); fener.visible = eski; } else if (!feneriHazirla) fener.visible = acik;
+      if (anlik) fener.visible = acik; // perde inik: beklemeden yanar
+      else if (!feneriHazirla && kamera) { feneriHazirla = true; const eski = fener.visible; fener.visible = acik; const m = cizici.compile(sahne, kamera), son = performance.now() + 4000, bak = () => { for (const x of m) if (cizici.properties.get(x).currentProgram?.isReady() !== false) m.delete(x); if (m.size && performance.now() < son) return setTimeout(bak, 30); feneriHazirla = false; fener.visible = lambaAcik; }; setTimeout(bak, 30); fener.visible = eski; } else if (!feneriHazirla) fener.visible = acik;
     }
     havaBoya();
   }
@@ -879,5 +880,5 @@ export function dunyaKur(sahne, cizici, kamera) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
     tekne.getObjectByName('tekne')?.userData.duzTek?.tazele();
   }
-  return { malzeme, anlik: (v) => { if (anlik && !v) isit(4000); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k) => alt?.goster(k.x, k.z, k.kat), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { malzeme, gokHazir: bulutHazir, anlik: (v) => { if (anlik && !v) isit(4000); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k) => alt?.goster(k.x, k.z, k.kat), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }

@@ -1,6 +1,5 @@
 // Rıhtımdaki kedi ve köpek: oturur, bakınır, verilen balığı yer
 import * as THREE from 'three';
-import { HAYVANLAR } from './hayvan.js';
 import { TURLER } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { kara as karaYol } from './tekne.js';
@@ -26,26 +25,28 @@ function kediGovde() {
   const bacak = [[0.105, 0.032, 0], [0.105, -0.032, Math.PI], [-0.125, 0.034, Math.PI], [-0.125, -0.034, 0]].map(([x, z, f]) => { const b = new THREE.Group(), n = new THREE.Mesh(new THREE.CylinderGeometry(x < 0 ? 0.031 : 0.024, 0.014, 0.145, 8), m), e = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), a); n.position.y = -0.07; n.castShadow = true; e.scale.set(1.3, 0.75, 1); e.position.set(0.008, -0.142, 0); b.add(n, e); b.position.set(x, 0.155, z); b.userData.f = f; g.add(b); return b; });
   g.visible = false; return { g, bacak };
 }
-function parca(m, mil) { // mil: dönme noktası
+function govde(m, mil) { // mil: dönme noktası
   const g = new THREE.BufferGeometry(), p = coz(m.p, Int16Array), r = coz(m.r, Uint8Array), P = new Float32Array(p.length), C = new Float32Array(r.length), k = new THREE.Color();
   for (let i = 0; i < p.length; i++) P[i] = p[i] / 20000 - mil[i % 3];
   for (let i = 0; i < r.length; i += 3) { k.setRGB(r[i] / 255, r[i + 1] / 255, r[i + 2] / 255, THREE.SRGBColorSpace); C.set([k.r, k.g, k.b], i); }
   g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setIndex(new THREE.BufferAttribute(coz(m.i, Uint16Array), 1)); g.computeVertexNormals();
-  const n = new THREE.Mesh(g, kil); n.position.set(...mil); n.castShadow = true; return n;
+  return g;
 }
 const kure = (r, x, y, z, m, s = [1, 1, 1]) => { const n = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), m); n.position.set(x, y, z); n.scale.set(...s); return n; };
 
 export function patiKur(DY) {
+  const bekleyen = []; // hayvanların gövdesi arkada iner, oyunun açılışını tutmaz
   const kok = new THREE.Group(), h = {};
   for (const [i, ad, basMil, kuyMil] of [[0, 'kedi', [0.03, 0.29, 0], [-0.15, 0.03, 0]], [1, 'kopek', [0.27, 0.62, 0], [-0.33, 0.5, 0]]]) {
-    const v = HAYVANLAR[ad], g = new THREE.Group(), bas = parca(v.b, basMil), kuyruk = parca(v.k, kuyMil), yan = (f) => [1, -1].forEach(f);
+    const p2 = (ne, mil) => { const n = new THREE.Mesh(new THREE.BufferGeometry(), kil); n.position.set(...mil); n.castShadow = true; n.visible = false; bekleyen.push([ad, ne, mil, n]); return n; }, g = new THREE.Group(), bas = p2('b', basMil), kuyruk = p2('k', kuyMil), yan = (f) => [1, -1].forEach(f);
     if (ad === 'kedi') { const goz = new THREE.MeshStandardMaterial({ color: 0xb7c24a, roughness: 0.15 }); yan((y) => bas.add(kure(0.0088, 0.0565, 0.058, y * 0.021, goz, [0.7, 1, 1]), kure(0.0062, 0.0605, 0.058, y * 0.0215, kara, [0.6, 1.15, 0.5]))); bas.add(kure(0.0055, 0.0815, 0.044, 0, burun, [0.7, 0.7, 1.2])); }
     else { yan((y) => bas.add(kure(0.0125, 0.158, 0.095, y * 0.042, kara))); bas.add(kure(0.017, 0.282, 0.046, 0, kara, [0.8, 0.8, 1.1])); }
-    const otu = parca(v.g, [0, 0, 0]); if (ad === 'kopek') otu.material = kilYuru; g.add(otu, bas, kuyruk); g.position.set(HAYVAN[i][0], DY, HAYVAN[i][1]); g.rotation.y = -YON[i] + Math.PI; kok.add(g);
+    const otu = p2('g', [0, 0, 0]); if (ad === 'kopek') otu.material = kilYuru; g.add(otu, bas, kuyruk); g.position.set(HAYVAN[i][0], DY, HAYVAN[i][1]); g.rotation.y = -YON[i] + Math.PI; kok.add(g);
     h[ad] = { g, bas, kuyruk, ye: 0, sev: 0, yem: null, egim: 0, otu, basY: bas.position.clone(), kuyY: kuyruk.position.clone(), yaw: -YON[i] + Math.PI, hiz: 0, faz: 0, bekle: 8 + i * 5, hedef: null, yolda: 0, yur: ad === 'kedi' ? kediGovde() : null };
     if (h[ad].yur) g.add(h[ad].yur.g);
   }
-  let son = 0;
+  const hazir = import('./hayvan.js').then(({ HAYVANLAR }) => { for (const [ad, ne, mil, n] of bekleyen) { n.geometry = govde(HAYVANLAR[ad][ne], mil); n.visible = true; } geldi = true; }).catch(() => {});
+  let son = 0, geldi = false;
   const bos = (x, z, r, i) => karaYol.alan(x, z) && z > 17 && !karaYol.engel.some((e) => e !== HAYVAN[i] && (e.length === 3 ? Math.hypot(x - e[0], z - e[1]) < e[2] + r : Math.abs(x - e[0]) < e[2] + r && Math.abs(z - e[1]) < e[3] + r));
   // gezme: arada başka köşeye gider, oyuncu yaklaşınca köpek karşılar, kedi yalnız balığa gelir
   function gez(k, i, dt, o) {
@@ -68,7 +69,7 @@ export function patiKur(DY) {
   }
   let oyuncu = null;
   return {
-    kok, h, oyuncu(o) { oyuncu = o; },
+    kok, h, hazir, oyuncu(o) { oyuncu = o; },
     besle(kim, l) { // balık önüne konur, 7 saniyede biter
       const k = h[kim], f = l[0]; if (!f) return; k.yem?.removeFromParent();
       const t = document.createElement('canvas'); t.width = 256; t.height = 128; balikCiz(t.getContext('2d'), TURLER[f.t], 128, 64, 210, {});
@@ -78,7 +79,7 @@ export function patiKur(DY) {
     },
     sev() { h.kedi.sev = h.kopek.sev = 3; },
     guncelle(t, uzak) {
-      const dt = Math.min(0.1, Math.max(0, t - son)); son = t; kok.visible = uzak < 70; if (!kok.visible) return;
+      const dt = Math.min(0.1, Math.max(0, t - son)); son = t; kok.visible = geldi && uzak < 70; if (!kok.visible) return;
       for (const [ad, k] of Object.entries(h)) {
         const kopek = ad === 'kopek', yer = k.ye > 0, neseli = yer || k.sev > 0; k.ye -= dt; k.sev -= dt; gez(k, kopek ? 1 : 0, dt, oyuncu);
         if (!yer && k.yem) { k.yem.removeFromParent(); k.yem.material.map.dispose(); k.yem = null; }

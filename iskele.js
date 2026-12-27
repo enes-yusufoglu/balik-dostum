@@ -251,7 +251,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;
   }
   return {
-    hazir, tepe,
+    hazir: Promise.all([hazir, pati.hazir]), tepe,
     kok, kaydir, vakit, isik, birles,
     get uzaklik() { return uzaklik; }, get poz() { return poz; },
     mera(id) { mera = id; poz = iskelePozu(id); },

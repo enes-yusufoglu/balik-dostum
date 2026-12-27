@@ -5,18 +5,18 @@ const dur = (ms) => new Promise((r) => setTimeout(r, ms));
 const enCok = (soz, ms) => Promise.race([Promise.resolve(soz).catch(() => {}), dur(ms)]);
 async function kadar(sart, ms) { const son = performance.now() + ms; while (!sart() && performance.now() < son) await dur(50); return !!sart(); }
 
-export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, kareler, isikHazir, saatBak, sakin, bitti }) {
+export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, kareler, saatBak, sakin, bitti }) {
   let acik = true, yuklu = false, isindi = false, hazirlik = null;
   const yaz = (p, m) => { performance.mark('acilis ' + p); window.oyunYuzde?.(p, m); };
-  // yeni kurulan parçalar ilk karelerde takılır: kareler düzelene dek beklenir
+  // yeni kurulan parçalar ilk karelerde takılır: art arda üç kare ya hızlı ya da birbirine yakın sürede geçince açılır
   async function oturt(ms) {
     if (document.hidden) return;
-    await kadar(isikHazir, 1500); // lambalar perde arkasında yansın
-    const son = performance.now() + ms; let n = kareler(), t = performance.now(), iyi = 0;
-    while (iyi < 4 && performance.now() < son) { await dur(16); const k = kareler(), s = performance.now(); if (k === n) continue; iyi = s - t < 90 * (k - n) ? iyi + 1 : 0; n = k; t = s; }
+    const son = performance.now() + ms; let n = kareler(), t = performance.now(), iyi = 0, once = 1e9;
+    while (iyi < 3 && performance.now() < son) { await dur(16); const k = kareler(), s = performance.now(); if (k === n) continue; const sure = (s - t) / (k - n); iyi = sure < 90 || Math.abs(sure - once) < 0.25 * once ? iyi + 1 : 0; once = sure; n = k; t = s; }
   }
   // teknede başkası varsa teknenin yeri ve gidişatı ondan gelir
-  const haberBekle = () => kadar(() => !oda.acik || oda.yonetir || oda.tekneAlindi, 3500);
+  // listede görünüp hiç haber göndermeyen üye (sekmesi çökmüş) açılışı tutmasın
+  const haberBekle = () => { const t = performance.now(); return kadar(() => !oda.acik || oda.yonetir || oda.tekneAlindi || (!oda.haberVar && performance.now() - t > 1200), 3500); };
   function kapat() { if (!acik) return; acik = false; sakin(false); bitti(); window.oyunAcildi?.(); }
   async function hazirla(donuyor) {
     const odaBas = performance.now();
@@ -30,7 +30,7 @@ export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, karel
       yaz(0.8, 'Görüntü cihazına göre ayarlanıyor…');
       await enCok(olcum(), 8000); await kadar(() => !olcuyor(), 6000); await enCok(modeller(), 8000);
       yaz(0.92, 'Son hazırlıklar…');
-      await oturt(1500);
+      await oturt(1000);
     } catch (h) { console.error(h); } finally { yuklu = isindi = true; }
   }
   async function basla(donuyor) {
@@ -48,7 +48,7 @@ export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, karel
   async function biniyor(sessiz) {
     if (acik || sessiz) return; // internet sonradan geldiyse oyun kesilmez
     acik = true; sakin(true); window.oyunKapat?.('Hazırlanıyor…'); yaz(isindi ? 0.6 : 0.3);
-    try { await dur(60); await enCok(hazirlik, 30000); sakin(true); saatBak(); await haberBekle(); yaz(0.9); await oturt(1200); yaz(1); await dur(120); } finally { kapat(); }
+    try { await dur(60); await enCok(hazirlik, 30000); sakin(true); saatBak(); await haberBekle(); yaz(0.9); await oturt(900); yaz(1); await dur(120); } finally { kapat(); }
   }
   // bosta: modeller inene dek ve resimli giriş ekranı açıkken arkada boşuna çizim yapılmaz
   return { basla, biniyor, get acik() { return acik; }, get bosta() { return !yuklu || (isindi && !acik && giriste()); } };

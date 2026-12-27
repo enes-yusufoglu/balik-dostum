@@ -1,11 +1,10 @@
 {
-  "no": 228,
-  "surum": "228",
-  "ad": "27 Aralık · 228",
+  "no": 229,
+  "surum": "229",
+  "ad": "27 Aralık · 229",
   "notlar": [
-    "Oyun çok daha çabuk açılıyor: değişmeyen dosyalar cihazından geliyor, yalnız değişenler iniyor.",
-    "Giriş ekranı hemen geliyor, oyun onun arkasında hazırlanıyor.",
-    "Güncelleme sen oynarken arkada iniyor, bastığında beklemeden açılıyor.",
-    "İnternet yavaşken ya da yokken oyun yine açılıyor (ilk kez internetle açılıp 1 dakika kadar açık kalmış olmalı)."
+    "Oyun daha çabuk açılıyor: oda bağlantısı baştan kuruluyor, yüklenirken boş bekleme kalmadı",
+    "Bulutlar ve hayvanlar oyunun açılışını tutmadan arkada hazırlanıyor",
+    "Sekmesi kapanmış bir arkadaş yüzünden yükleme çubuğu uzamıyor"
   ]
 }

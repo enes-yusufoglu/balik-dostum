@@ -40,7 +40,8 @@ export function gunHesapla(s) {
 
 // ---------- gök ----------
 // doku: R kümülüs, G sirüs, B bulut kabartısı (yana kaydırılıp ışıklı yüz bulunur), A üstten gelen ışık
-export function bulutDokusu(W) {
+function bulutHesapla(W) { // tek başına çalışır: işçiye metin olarak gider
+  const yum = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const H = W / 4, veri = new Uint8Array(W * H * 4), N = 64, r = Float32Array.from({ length: N * N * N }, Math.random);
   const g3 = (x, y, z) => {
     const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z); let a = x - X, b = y - Y, c = z - Z;
@@ -59,7 +60,17 @@ export function bulutDokusu(W) {
       veri[o + 2] = kum * 255; veri[o + 3] = Math.min(255, Math.max(0, (kum - ust) * 255 + 128));
     }
   }
-  const d = new THREE.DataTexture(veri, W, H); d.wrapS = THREE.RepeatWrapping; d.magFilter = d.minFilter = THREE.LinearFilter; d.needsUpdate = true; return d;
+  return veri;
+}
+// hesap ayrı işlemcide yürür, oyunun açılışını tutmaz; olmazsa burada yapılır
+export let bulutHazir = Promise.resolve();
+function bulutDokusu(W) {
+  const H = W / 4, d = new THREE.DataTexture(new Uint8Array(W * H * 4), W, H), koy = (v) => { d.image.data.set(v); d.needsUpdate = true; };
+  bulutHazir = new Promise((tamam, olmadi) => {
+    const adres = URL.createObjectURL(new Blob([`${bulutHesapla}\nconst v = bulutHesapla(${W}); postMessage(v, [v.buffer]);`], { type: 'text/javascript' })), is = new Worker(adres), bit = () => { is.terminate(); URL.revokeObjectURL(adres); };
+    is.onmessage = (e) => { koy(e.data); bit(); tamam(); }; is.onerror = () => { bit(); olmadi(); };
+  }).catch(() => koy(bulutHesapla(W)));
+  d.wrapS = THREE.RepeatWrapping; d.magFilter = d.minFilter = THREE.LinearFilter; return d;
 }
 export function gokYap(W, havaU) {
   const u = { ufuk: palet.ufuk, orta1: palet.orta, tepe: palet.tepe, ates: palet.ates, bulutR: palet.bulut, haleR: palet.haleRenk, gunY: gunesYon, ayY: ayYon }, sayi = { kiz: { value: 0 }, golge: { value: 0 }, bk: { value: 0 }, haleG: { value: 1 }, haleA: { value: 0 }, kay: { value: 0 } };

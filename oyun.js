@@ -90,6 +90,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // ---------- sahne ----------
 const cizici = new THREE.WebGLRenderer({ antialias: grafik.seviye >= 6 && !/[?&]puruz\b/.test(location.search), powerPreference: 'high-performance' }); // kenar yumuşatma yalnız sayfa açılırken seçilir
+cizici.debug.checkShaderErrors = /[?&]golgehata\b/.test(location.search); // denetim her malzemede ekran kartını bekletir: yalnız istenince
 grafik.tani(cizici.getContext());
 let olcek = 1;
 cizici.toneMapping = THREE.ACESFilmicToneMapping;
@@ -3128,7 +3129,7 @@ cizici.setAnimationLoop(kareAdimi);
 let kayip = 0;
 cizici.domElement.addEventListener('webglcontextlost', () => { clearTimeout(kayip); kayip = setTimeout(() => window.oyunHata?.('Görüntü durdu. Yenileyince kaldığın yerden devam edersin.'), 4000); });
 cizici.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(kayip); if (!acilis.acik) window.oyunAcildi?.(); });
-acilis = acilisKur({ oda, modeller: () => Promise.all([dunya.model, dunya.insanlar.hazir, dunya.kiyi.hazir]).then(() => kira.baslat()), olcum: ilkOlcum, olcuyor: () => olcuyor, kareler: () => kareSayisi, derle: () => cizici.compileAsync(sahne, kamera), giriste: () => !$('oda').hidden && !$('oda').classList.contains('icerde'), isikHazir: () => dunya.isikHazir, saatBak: () => saat.tahminBak(), sakin: (v) => dunya.anlik(v), bitti: () => klavye.clear() });
+acilis = acilisKur({ oda, modeller: () => Promise.all([dunya.model, dunya.insanlar.hazir, dunya.kiyi.hazir, dunya.gokHazir]).then(() => kira.baslat()), olcum: ilkOlcum, olcuyor: () => olcuyor, kareler: () => kareSayisi, derle: () => cizici.compileAsync(sahne, kamera), giriste: () => !$('oda').hidden && !$('oda').classList.contains('icerde'), saatBak: () => saat.tahminBak(), sakin: (v) => dunya.anlik(v), bitti: () => klavye.clear() });
 acilis.basla(!!devam?.bindi);
 // yalnız yerel denemede: dışarıdan bakış ve durum okuma
 const ayrinti = ayrintiKur({ dh: denizAn, kol: () => kol.bagli, rozet: () => { const r = document.querySelector('#ayarlarAc .guncRozet'); return !!r && !r.hidden; }, mevsim() {

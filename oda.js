@@ -9,6 +9,7 @@ import { sozCal } from './sozler.js';
 import { avHali, uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
 import { agKur } from './ag.js';
+import { yerel, kimlik, KOK } from './onbag.js';
 import { CANTA_YERI, KUTU_YERI, YERLER, kamarada, karada, oyuncular, sandalyeler } from './tekne.js';
 import { karaYuksek } from './iskele.js';
 import { konusKur } from './konus.js';
@@ -55,10 +56,6 @@ const temizKayit = (id, v) => ({
 });
 const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce gelir
 
-// yerel denemede her sekme ayrı kişi olabilsin: ?kim=…
-const yerel = location.port === '8084', kimlik = (yerel && new URLSearchParams(location.search).get('kim'))
-  || (() => { let k = localStorage.getItem('balik-kim'); if (!/^[a-z0-9]{6,12}$/.test(k ?? '')) { k = rastgele(); try { localStorage.setItem('balik-kim', k); } catch { /* yer yok */ } } return k; })();
-const KOK = yerel ? `egebalik7/deneme${(new URLSearchParams(location.search).get('kanal') ?? '').replace(/[^a-z0-9]/g, '')}/` : 'egebalik7/ozbek/'; // ?kanal=… yalnız yerelde: denemeyi başkasının odasından ayırır
 
 // kepçe sapını tutan sol el (kendi ekranımda gövdem olmadığı için hesaplanır)
 export const kepceSap = (x, z, yaw, h) => h.set(x - Math.cos(yaw) * 0.4 - Math.sin(yaw) * 0.25, 1.1, z + Math.sin(yaw) * 0.4 - Math.cos(yaw) * 0.25);
@@ -76,7 +73,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const yoneten = () => { const u = hepsi().filter((k) => !k.yenile), y = u.filter((k) => k.s >= Math.min(125, SURUM.no)), l = y.length ? y : u, d = dumenci(); return (d && !d.yenile ? d : null) ?? l.find((k) => !k.gizli) ?? l[0] ?? hepsi()[0]; };
   const yonetir = () => !ben || koptu || yoneten()?.id === kimlik; // kopukken kendi teknemi ben yürütürüm
 
-  const ag = agKur({ kok: KOK, id: kimlik, geldi, durum: agDurum });
+  const ag = agKur({ kok: KOK, geldi, durum: agDurum });
   const sesKim = (k) => k.id + '.' + k.n; // sayfasını yenileyenle ses yeniden kurulsun
   const konus = konusKur({
     bildir, degisti: () => sesDegisti?.(),
@@ -136,7 +133,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const el = (etiket, ozellik = {}, ...cocuk) => { const n = Object.assign(document.createElement(etiket), ozellik); n.append(...cocuk); return n; };
   const dugme = (yazi, is, sinif = '', kapali = false) => el('button', { textContent: yazi, onclick: is, className: sinif, disabled: kapali });
   const renk = (yer) => '#' + RENKLER[yer % RENKLER.length].toString(16).padStart(6, '0');
-  const hazir = () => ag.bagliHatlar && okundu && Date.now() - okundu > 1200;
+  const hazir = () => ag.bagliHatlar && okundu && (Date.now() - okundu > 1200 || ag.aboneAn > 0 && Date.now() - ag.aboneAn > 600); // teknedekilerin kaydı abonelikle birlikte gelir
 
   const canli = el('div', { className: 'canli' }), ekle = el('div', { className: 'uyari' });
   function canliYaz() {
@@ -577,7 +574,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kapat() { perde.hidden = true; }, get kapanir() { return !!ben || tek; },
     meraYakala() { if (odaAyari) odaAyariUygula(); },
     get acik() { return !!ben; }, get hazir() { return !!hazir(); }, get tekneAlindi() { return !!(tekneT && olanT); },
-    get yonetir() { return yonetir(); },
+    get yonetir() { return yonetir(); }, get haberVar() { return durumlar.size > 0; },
     get kisiler() { return hepsi(); },
     get kimlik() { return kimlik; },
     get balikcilar() { return ben && koptu ? hepsi().filter((k) => k.id === kimlik && k.bk) : ben ? hepsi().filter((k) => k.bk && !k.yenile) : []; }, durumu: (id) => durumlar.get(id),
