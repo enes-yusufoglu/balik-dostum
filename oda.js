@@ -468,7 +468,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       if (m.sesH !== HAL.guverte && d.h === HAL.guverte) olay('guverte', d.x, d.z);
     }
     m.sesH = d.h; m.sesSu = d.suda;
-    if ((d.h === HAL.cekim || d.h === HAL.kaldir) && d.suda && (m.cirp = (m.cirp ?? 2) - dt) < 0) { m.cirp = 1.6 + Math.random() * 3.5; const y = d.ye ?? d.yem; if (y[1] > -1.2) olay('balik', y[0], y[2]); }
+    if ((d.h === HAL.cekim || d.h === HAL.kaldir) && d.suda && (m.cirp = (m.cirp ?? 2) - dt) < 0) { m.cirp = 1.6 + Math.random() * 3.5; const y = d.ye ?? d.yem; if (y[1] > -0.3) olay('balik', y[0], y[2]); }
     if (yuruyor && (m.adimT = (m.adimT ?? 0) - dt) < 0) { m.adimT = 0.5; olay('adim', d.x, d.z); }
   }
   const govdeSil = (id) => { const m = govdeler.get(id); if (m) { m.yok = true; m.ses?.sil(); m.insan?.birak(); m.g.removeFromParent(); m.takim.sil(); govdeler.delete(id); } };

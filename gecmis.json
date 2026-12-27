@@ -1,5 +1,18 @@
 [
  {
+  "no": 178,
+  "surum": "3.43.0",
+  "an": "2026-12-27T12:18:12.651Z",
+  "notlar": [
+   "Motorda vites yok: gazı tuttukça tekne ağır ağır hızlanır, bırakınca süzülerek yavaşlar",
+   "Start artık oltayı sıfırlamaz; Oyuna dön, Sohbet, Harita, Çanta gibi her şeyin olduğu menü açılır",
+   "Hızlı sar: olta sudayken Enter, ✕ ya da ekrandaki düğme misinayı çabuk toplar, ikinci basış durdurur",
+   "Balıkla mücadelede sağa sola yatırmak yerine kamışı kaldırıp indirirsin",
+   "Balık yalnız yüzeyde çırpınırsa su sesi gelir; güvertede gerçek gibi çırpınır ve şaplar",
+   "Kaptan iskeleye daha yumuşak yanaşır"
+  ]
+ },
+ {
   "no": 177,
   "surum": "3.42.0",
   "an": "2026-12-27T11:57:56.709Z",

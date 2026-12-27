@@ -25,7 +25,7 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
   // mera kurulunca tekne iskeledeyse yeni iskeleye geçer (yeri zaten değişmez: aynı iskele, başka deniz)
   function yerles() { if (!bagli) return; const p = poz(); oynat(p.x - T.x, p.z - T.z, aci(p.h - T.h), true); hiz(0); }
   const yerMi = (y) => (Number.isFinite(y?.x) && Number.isFinite(y?.z) && Math.abs(y.x) < 330 && Math.abs(y.z) < 330 ? [y.x, y.z] : null);
-  function rotaYaz(r, h = null) { rota = bagli ? '' : r; yer = rota === 'mera' ? h : null; bacak = null; tikandi = 0; yolSap = 0; bekler = r ? 14 : 0; if (r) demir(false); }
+  function rotaYaz(r, h = null) { const yolda = rota === 'iskele' && r === 'yanas'; rota = bagli ? '' : r; yer = rota === 'mera' ? h : null; bacak = null; tikandi = 0; yolSap = 0; bekler = r && !yolda ? 14 : 0; if (r) demir(false); }
   function rotaVer(r, h = null) { rotaYaz(r, h); gonder({ t: 'rota', r, ...(h ? { x: h[0], z: h[1] } : {}) }); }
   // kaptan gösterilen yere götürür; önce oltalar toplanır. Dönen söz götüremeyişinin nedenidir.
   function gotur(x, z) {
@@ -90,7 +90,7 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
     const acik = (a) => [10, 18, 28, 40, 58].every((m) => dunya.carpma({ x: T.x - Math.sin(a) * m, z: T.z - Math.cos(a) * m, h: a }) < -1.5);
     yolSap = [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.4, -1.4].find((s) => acik(h + s)) ?? 0; return h + yolSap;
   }
-  let yakinda = 0, ilerSure = 0, ilerX = 0, ilerZ = 0, sikisti = 0;
+  let donH = 0, yakinda = 0, ilerSure = 0, ilerX = 0, ilerZ = 0, sikisti = 0;
   function git(hx, hz, dt, dur) { // hedefe doğru sürer; varınca true
     const dx = hx - T.x, dz = hz - T.z, m = Math.hypot(dx, dz); if (m < dur) return true;
     if (rota === 'mera' && m < 22 && (yakinda += dt) > 14) { yakinda = 0; return true; } if (m > 22) yakinda = 0; // kayanın dibinde tam yerini aramasın
@@ -101,8 +101,9 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
       hiz(0); yolBak = 0; oynat(ux * 1.7 * dt, uz * 1.7 * dt, sinirla(aci(Math.atan2(-dx, -dz) - T.h), -0.25, 0.25) * dt, true); return false;
     }
     const e = aci(yolBul(Math.atan2(-dx, -dz)) - T.h), v = hiz();
-    const istek = Math.min(yolSap ? 6 : HIZ * hizK(), 1 + Math.max(0, m - dur) * 0.22) * (Math.abs(e) > 0.5 ? 0.45 : 1), yeni = v + sinirla(istek - v, -2.4 * dt, 1.7 * dt);
-    const dh = sinirla(e * 0.9, -0.3, 0.3) * dt * sinirla(yeni / 1.5, 0.2, 1), a = T.h + dh;
+    const istek = Math.min(yolSap ? 6 : HIZ * hizK(), 0.45 + Math.max(0, m - dur) * 0.22) * (Math.abs(e) > 0.5 ? 0.45 : 1), yeni = v + sinirla((istek - v) * 1.4, -2, 1.5) * dt;
+    donH += (sinirla(e * 0.9, -0.3, 0.3) - donH) * Math.min(1, dt * 2.4); // dümen kırılınca burun ağır ağır döner
+    const dh = donH * dt * sinirla(yeni / 1.5, 0.2, 1), a = T.h + dh;
     hiz(yeni, dh / dt);
     if (oynat(-Math.sin(a) * yeni * dt, -Math.cos(a) * yeni * dt, dh)) tikandi = 0; else { hiz(0); yolBak = 0; }
     return false;
@@ -113,11 +114,12 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
     if (!bacak) {
       const [x, z] = yerele(p, T.x, T.z), h = aci(T.h - p.h), ikinci = z < -12 && z > -30 && Math.abs(x) < 3 && Math.abs(h) < 0.12;
       const [hx, hz] = ikinci ? [0, 0] : [-0.9, -21], d = Math.hypot(hx - x, hz - z);
-      bacak = { x, z, h, hx, hz, ikinci, t: 0, s: ikinci ? Math.max(8, d / 2.3) : Math.max(4, d / 4, Math.abs(h) / 0.27) };
+      const [vx, vz] = yerele(p, T.x - Math.sin(T.h), T.z - Math.cos(T.h)), v0 = ikinci ? 0 : hiz(); // eldeki hızla girer, birden durmaz
+      bacak = { x, z, h, hx, hz, ikinci, vx: (vx - x) * v0, vz: (vz - z) * v0, t: 0, s: ikinci ? Math.max(8, d / 2.3) : Math.max(4, d / 4, Math.abs(h) / 0.27) };
     }
-    const b = bacak, e = yum(Math.min(1, b.t / b.s)); b.t += dt; const y = yum(Math.min(1, b.t / b.s)), lx = b.x + (b.hx - b.x) * y, lz = b.z + (b.hz - b.z) * y;
-    const [X, Z] = dunyaya(p, lx, lz), h = p.h + b.h * (1 - y), v = Math.hypot(b.hx - b.x, b.hz - b.z) * (y - e) / dt, dh = aci(h - T.h);
-    hiz(b.ikinci ? -v : v * Math.cos(b.h * (1 - y)), dh / dt); oynat(X - T.x, Z - T.z, dh, true);
+    const b = bacak; b.t += dt; const u = Math.min(1, b.t / b.s), y = yum(u), g = b.s * u * (1 - u) * (1 - u), lx = b.x + (b.hx - b.x) * y + b.vx * g, lz = b.z + (b.hz - b.z) * y + b.vz * g;
+    const [X, Z] = dunyaya(p, lx, lz), h = p.h + b.h * (1 - y), dh = aci(h - T.h);
+    hiz(-((X - T.x) * Math.sin(T.h) + (Z - T.z) * Math.cos(T.h)) / dt, dh / dt); oynat(X - T.x, Z - T.z, dh, true);
     if (b.t < b.s) return;
     if (!b.ikinci) { bacak = null; return; }
     hiz(0); bagla(true); yerles(); gonder({ t: 'bagla' }); baglandi();
@@ -197,7 +199,7 @@ body.dokun #seferOy{bottom:auto;top:calc(var(--ust) + 52px)} #oylama:not([hidden
     },
     guncelle(dt) {
       zaman += dt;
-      if (rota && bekler > 0 && oda().yonetir) { bekler -= dt; if (dumenci()) bekler = 0; if (bekler <= 0) { bekler = 0; if (hiz() < 0.3) S.motor?.(0.4); } else hiz(0); } // kaptan dümene geçmeden tekne kıpırdamaz
+      if (rota && bekler > 0 && oda().yonetir) { bekler -= dt; if (dumenci()) bekler = 0; if (bekler <= 0) { bekler = 0; if (hiz() < 0.3) S.motor?.(0.4); } else { let v = hiz() * Math.exp(-dt * 0.7); if (Math.abs(v) < 0.08 || !oynat(-Math.sin(T.h) * v * dt, -Math.cos(T.h) * v * dt, 0)) v = 0; hiz(v, 0); } } // kaptan dümene geçmeden tekne kıpırdamaz
       else if (rota && oda().yonetir) {
         const p = poz();
         if (rota === 'mera') { const [x, z] = yerele(p, T.x, T.z); if (z > -26 && Math.abs(x) < 6) { const v = hiz(), yeni = v + sinirla(4.5 - v, -dt, 1.1 * dt); hiz(yeni, 0); const h = p.h; oynat(-Math.sin(h) * yeni * dt, -Math.cos(h) * yeni * dt, 0, true); } else if (git(yer?.[0] ?? 0, yer?.[1] ?? 0, dt, yer ? 3 : 5)) { const s = !!yer; rotaYaz(''); hiz(0); demir(true); gonder({ t: 'vardi' }); vardik(s); } }

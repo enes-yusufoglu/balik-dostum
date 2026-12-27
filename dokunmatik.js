@@ -41,7 +41,8 @@ if (dokunmatik) {
   #dokun .yan{position:absolute;left:var(--sol);bottom:calc(var(--alt) + var(--cubuk) + 10px);display:flex;gap:8px}
   #dokun .yan button{width:calc(var(--b)*1.02);height:calc(var(--b)*1.02);border-radius:16px;font-size:10.5px} #dokun .yan .sim{font-size:calc(var(--b)*.34)}
   #dokun .yan button{display:none}
-  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is([data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=dumen] #dokun :is(.demir,.vites){display:flex}
+  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is([data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=dumen] #dokun .demir,body.dokun[data-hal=bekle] #dokun .hsar{display:flex}
+  body.dokun.hizlisar #dokun .hsar{background:#ffd166;color:#14212b}
   body.dokun:is([data-koltuk=otur],[data-koltuk=kalk],[data-koltuk=tut]) #dokun .koltuk{display:flex}
   /* ayrıntılı oyunda ek düğmeler */
   #dokun .ince{display:none}
@@ -70,7 +71,7 @@ if (dokunmatik) {
   body.dokun #durumKart{padding:5px 30px 7px}
   body.dokun #baslik{font-size:20px}
   body.dokun #alt{font-size:13px;margin-top:1px}
-  body.dokun #bildirim{font-size:13px;padding:6px 12px}
+  body.dokun #bildirim{font-size:13px;padding:6px 12px} @media (orientation:landscape){body.dokun #bildirim{margin-top:42px}}
   body.dokun #etiket{font-size:11px}
   body.dokun :is(#mucadele,#guc){bottom:calc(var(--alt) + var(--b2,164px) + 24px);width:min(360px,92vw);padding:8px 12px 10px;font-size:12px}
   body.dokun:not(.sade) :is(#mucadele,#guc){--b2:178px}
@@ -138,7 +139,7 @@ if (dokunmatik) {
   tus(yan, simge('kova'), 'Yemle', 'KeyF', 'yemle');
   tus(yan, simge('dumen'), 'Dümen', 'KeyT', 'dumen');
   tus(yan, simge('canta'), 'Takım', 'Tab', 'takimTus');
-  tus(yan, '<svg viewBox="0 0 24 24" style="width:28px;height:28px;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg>', 'Hız', 'ShiftLeft', 'vites');
+  tus(yan, simge('makara'), 'Hızlı sar', 'Enter', 'hsar');
   tus(yan, simge('capa'), 'Demir', 'KeyN', 'demir');
   tus(yan, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
 
@@ -146,7 +147,6 @@ if (dokunmatik) {
   for (const [yazi, kod, sinif] of [
     ['Tel aç', 'KeyB', 'tel'], ['Gevşet', 'KeyQ', ''], ['Sık', 'KeyE', ''],
     ['Derin', 'KeyV', 'bk'], ['Sığ', 'KeyR', 'bk'], ['İndir', 'ArrowDown', ''],
-    ['Sola', 'ArrowLeft', 'ck'], ['Sağa', 'ArrowRight', 'ck'],
   ]) tus(ince, '', yazi, kod, sinif);
   const ana = kutu(kok, 'ana');
   tus(ana, simge('kaldir'), 'Kaldır', 'ArrowUp', 'kaldir');

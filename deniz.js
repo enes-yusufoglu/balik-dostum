@@ -44,7 +44,7 @@ export function sallan(dt, t, hiz, donus, oran) {
   const bas = ham(0, -6.5, t), kic = ham(0, 5, t), sag = ham(1.7, 0, t), sol = ham(-1.7, 0, t), v = Math.abs(hiz);
   ivme += ((hiz - onceHiz) / Math.max(dt, 1e-3) - ivme) * Math.min(1, dt * 2); onceHiz = hiz;
   yay('y', (bas + kic + sag + sol) / 4 * 0.42 * oran + yumusak(1, 6, v) * 0.05, 3, 0.6, dt);
-  yay('rx', sinirla((bas - kic) / 11.5 * 0.55 * (1 + v * 0.12) * oran + yumusak(1.5, 6, v) * 0.016 + sinirla(ivme * 0.006, -0.012, 0.014), -0.03, 0.034), 2.4, 0.45, dt);
+  yay('rx', sinirla((bas - kic) / 11.5 * 0.55 * (1 + v * 0.12) * oran + yumusak(1.5, 6, v) * 0.016 + sinirla(ivme * 0.011, -0.018, 0.02), -0.034, 0.04), 2.4, 0.45, dt);
   yay('rz', sinirla((sag - sol) / 3.4 * 0.55 * oran, -0.05, 0.05) + sinirla(-donus * v * 0.028, -0.05, 0.05), 2.1, 0.4, dt); // dönüşte dışa yatar
   return salinim;
 }

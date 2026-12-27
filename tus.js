@@ -18,7 +18,7 @@ export function tusCiz(t) {
   if (t === 'LS' || t === 'RS') return `<svg${ad(t === 'LS' ? 'Sol çubuk' : 'Sağ çubuk')} viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500" fill="#15191f" stroke="#ffffff80"/><path d="M12 0l3 3H9zM12 24l3-3H9zM0 12l3-3v6zM24 12l-3-3v6z" fill="#fff"/><text x="12" y="15" font="700 8px system-ui" font-size="8" font-weight="800" text-anchor="middle" fill="#fff">${t[0]}</text></svg>`;
   if (t === 'Kol') return `<svg${ad('Kolu kaldır')} viewBox="0 0 34 24"><path d="M8 9h18c4 0 6 8 6.500 12 .4 3-3.500 3-5 0l-2-4h-17l-2 4c-1.500 3-5.400 3-5 0C2 17 4 9 8 9z" fill="#eef3f6" stroke="#15191f"/><path d="M17 0l4 4.500h-2.500V8h-3V4.500H13z" fill="#ffd166"/></svg>`;
   if (t === 'Pad') return `<svg${ad('Dokunmatik yüzey')} viewBox="0 0 34 24"><rect x="2" y="4" width="30" height="16" rx="4" fill="#15191f" stroke="#ffffff90" stroke-width="1.500"/><circle cx="17" cy="12" r="3.500" fill="#ffd166"/></svg>`;
-  if (t === 'Create' || t === 'Mik tuşu') return `<span class="tus omuz">${t === 'Create' ? 'Create' : 'Mik'}</span>`;
+  if (t === 'Create' || t === 'Options' || t === 'Mik tuşu') return `<span class="tus omuz">${t === 'Mik tuşu' ? 'Mik' : t}</span>`;
   if (t === 'Sol tık' || t === 'Sağ tık') return fare(t.slice(0, 3));
   if (t === 'Tekerlek') return fare('orta');
   if (/^[↑↓←→]/.test(t)) {
@@ -27,7 +27,7 @@ export function tusCiz(t) {
   }
   return kap(t);
 }
-const DUZEN = /Sol tık|Sağ tık|Mik tuşu|Tekerlek|(?<![\p{L}\d])(?:[RL][123]|Create|Enter|Esc|Shift|Boşluk|Tab|WASD)(?![\p{L}\d])|[✕◯○▢□△]|[↑↓←→](?: ?[↑↓←→])*|(?<![\p{L}\d.])[A-Z](?=(?:[/·] ?[A-Z])*(?::| ?\))|(?: [A-Z])+\)|\/[A-Z]:)/gu;
+const DUZEN = /Sol tık|Sağ tık|Mik tuşu|Tekerlek|(?<![\p{L}\d])(?:[RL][123]|Create|Options|Enter|Esc|Shift|Boşluk|Tab|WASD)(?![\p{L}\d])|[✕◯○▢□△]|[↑↓←→](?: ?[↑↓←→])*|(?<![\p{L}\d.])[A-Z](?=(?:[/·] ?[A-Z])*(?::| ?\))|(?: [A-Z])+\)|\/[A-Z]:)/gu;
 const kac = (m) => m.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // düz yazı → güvenli HTML; "R2: sar" → [R2] sar
 export const tusla = (m) => { let son = 0, h = ''; for (const e of String(m).matchAll(DUZEN)) { h += kac(m.slice(son, e.index)) + tusCiz(e[0]); son = e.index + e[0].length; if (m[son] === ':' && m[son + 1] === ' ') son++; } return h + kac(String(m).slice(son)); };

@@ -36,7 +36,7 @@ body:not(.dokun) #ust{gap:7px;font-size:0} body:not(.dokun) #ust>button{position
 body:not(.dokun) #ust>button:is(#menuAc,#ayarlarAc,#saatAc,.odaDugme){display:none} #ust>#ayrintiAc .rozet{position:absolute;top:-6px;right:-6px;margin:0;font-size:11px} html body.dokun #ust #saatAc{display:none!important} body.dokun #ayrintiAc{display:none!important} #ust .mikYazi{display:none}
 body:not(.dokun) #ust>#baglan:not([hidden]){width:auto;padding:0 12px;font-size:13px}
 /* üst orta: kutusuz görev satırı */
-#orta{top:16px} #durumKart{padding:0 10px;background:none} #baslik,#alt{text-shadow:0 2px 7px #000c,0 0 2px #000a} #baslik{display:flex;align-items:center;justify-content:center;gap:12px;font-size:29px} #baslik .yonOk{width:54px;height:34px;flex:none;filter:drop-shadow(0 2px 4px #000a)} #baslik .yonOk.sag{transform:scaleX(-1)} #alt{font-size:15px;color:#fff}
+#orta{top:16px} #durumKart{padding:0 10px;background:none} #baslik,#alt{text-shadow:0 2px 7px #000c,0 0 2px #000a} #baslik{display:flex;align-items:center;justify-content:center;gap:12px;font-size:29px} #baslik .yonOk{width:32px;height:38px;flex:none;filter:drop-shadow(0 2px 4px #000a)} #baslik .yonOk.asagi{transform:scaleY(-1)} #alt{font-size:15px;color:#fff}
 /* balıkla mücadele: iki çubuk */
 #mucadele{bottom:24px;padding:0;border:0;background:none;width:min(430px,40vw)} #mucadele .gBas{margin:0 0 7px;justify-content:center} #mucadele .gBas b{font:600 13px system-ui;text-shadow:0 1px 4px #000} #gerilimYazi,#mucadele .gSat .sim{display:none} .gSat[data-ad]::before{content:attr(data-ad);width:50px;font:600 13px system-ui;text-align:right;text-shadow:0 1px 4px #000}
 #mucadele #gerilimCubuk{height:11px;border-radius:6px;background:linear-gradient(90deg,#3a6ea8 0 19%,#3c9b52 19% 67%,#d99a2b 67% 86%,#c93a33 86%);box-shadow:0 0 0 1px #0009,0 2px 6px #0008} #gerilimCubuk::before{display:none} #ibre{top:-5px;width:4px;height:21px;margin-left:-2px;border-radius:2px;box-shadow:0 0 0 1.5px #000c}
@@ -48,14 +48,14 @@ body:not(.dokun) #ust>#baglan:not([hidden]){width:auto;padding:0 12px;font-size:
 body.dokun{--c:clamp(84px,24vmin,104px)} body.dokun #cihaz{position:static;order:-1} body.dokun #cihazIc{padding:5px;border-radius:9px} body.dokun #cihazIc::after{inset:5px} body.dokun #dVeri>span{min-width:0;padding:3px 8px 4px} body.dokun #dVeri b{font-size:15px} body.dokun #dVeri>.gen{display:none}
 body.dokun #havaSerit{height:30px;padding:0 9px;gap:8px;font-size:12.5px} body.dokun #havaSerit em{display:none} body.dokun #havaSerit hr{height:13px}
 body.dokun #kovaHap{top:calc(var(--ust) + 50px);right:var(--sag);bottom:auto;padding:5px 9px;font-size:12.5px;gap:2px;border-radius:9px} body.dokun #kovaHap .s1{gap:8px} body.dokun #kovaHap .s2{font-size:11px;justify-content:flex-end} body.dokun #kovaHap :is(.ad,.gen){display:none!important} body.dokun #kovaHap .sim{font-size:16px} body.dokun #kovaHap .cizim{width:16px;height:16px} body.dokun #ayrintiIp{display:none}
-body.dokun #baslik{font-size:21px;gap:8px} body.dokun #baslik .yonOk{width:40px;height:25px} body.dokun #alt{font-size:13px} body.dokun #durumKart{padding:0 4px} body.dokun #kart{padding:12px 14px}
+body.dokun #baslik{font-size:21px;gap:8px} body.dokun #baslik .yonOk{width:24px;height:28px} body.dokun #alt{font-size:13px} body.dokun #durumKart{padding:0 4px} body.dokun #kart{padding:12px 14px}
 @media (orientation:landscape){body.dokun #orta{left:calc(var(--solEn,190px) + 10px);right:calc(var(--sag) + 190px)}}
 @media (orientation:portrait){body.dokun #kovaHap .s1>:not(:last-child){display:none} body.dokun #orta #baslik{font-size:18px} body.dokun #havaSerit .akn,body.dokun #havaSerit .akn+hr{display:none} body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 120px))}}
 @media (max-width:1100px){body:not(.dokun) #orta{top:58px;width:44vw}}`;
 document.head.append(stil);
 
-const yonOk = (sag) => `<svg class="yonOk${sag ? ' sag' : ''}" viewBox="0 0 68 44"><path d="M24 3L4 22l20 19V29h40V15H24z" fill="#ffd84a" stroke="#3a2c00" stroke-width="2.500" stroke-linejoin="round"/></svg>`;
-export const yatir = (sag) => (sag ? `Sağa yatır${yonOk(1)}` : `${yonOk(0)}Sola yatır`);
+const yonOk = (yukari) => `<svg class="yonOk dik${yukari ? '' : ' asagi'}" viewBox="0 0 44 52"><path d="M3 24L22 4l19 20H29v24H15V24z" fill="#ffd84a" stroke="#3a2c00" stroke-width="2.500" stroke-linejoin="round"/></svg>`;
+export const kamisOk = (yukari) => `${yonOk(yukari)}Kamışı ${yukari ? 'kaldır' : 'indir'}`;
 export const DERECE = (r) => r * 180 / Math.PI;
 // sayfadaki yön: dünyadaki yönü teknenin (ya da bakışın) önüne göre çevirir
 export const goreli = (dunya, h) => dunya + DERECE(h);

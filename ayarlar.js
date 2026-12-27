@@ -32,6 +32,7 @@ export function ayarlarKur(o) {
   const ozel = (ad, k, liste, not) => sec(ad, liste, () => grafik.d[k], (v) => { grafik.ozel[k] = v; grafik.sakla(); o.grafikUygula(grafik.seviye); }, undefined, not);
 
   const BOLUM = {
+    'Menü': () => o.kisayol().map(([ad, yazi, yap]) => is(ad, () => yazi, () => { o.menusuz(); ac(false); yap(); })),
     'Güncellemeler': () => [
       is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { sonTik = sonTik.filter((t) => Date.now() - t < 4000).concat(Date.now()); if (sonTik.length >= 5) { sonTik = []; return yonetici(); } if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca ekranda hatırlatılır, ne zaman güncelleyeceğini sen seçersin. Oyunu kapatıp açınca da yeni sürüm gelir.'),
       ...(okunmayan() ? [is(`${okunmayan()} okunmamış güncelleme`, () => 'Hepsini okudum', hepsiOkundu, 'Okuduğunun üstüne dokun (kolda X): işareti kalkar. En yenisi üstte.')] : []),
@@ -98,7 +99,7 @@ export function ayarlarKur(o) {
       sec('Boşluk hassasiyeti', [[0, 'Az'], [1, 'Orta'], [2, 'Çok']], () => ayar.boslukHassas ?? 1, (v) => { ayar.boslukHassas = v; sakla(); }, 1, 'Misina boşluğunun vuruşu ne kadar zayıflattığı.'),
       kay('Kamış hassasiyeti', 'hassas', 0.5, 2, 0.05, 1, 'Kolu ne kadar oynatınca kamış ne kadar gitsin.'),
       kay('Çubukla bakış hızı', 'bakHiz', 0.4, 2, 0.1, 1),
-      kay('Teknenin gaz hassasiyeti', 'gazHas', 0.5, 2, 0.1, 1, 'Artırınca tekne gaza daha çabuk uyar. Hız kademesi dümendeyken değişir.'),
+      kay('Teknenin gaz hassasiyeti', 'gazHas', 0.5, 2, 0.1, 1, 'Artırınca tekne gaza daha çabuk uyar. Kademe yok: çubuğu ne kadar itersen tekne o hıza ağır ağır çıkar.'),
       kay('Jiroskopla bakış', 'jiroGuc', 0, 2, 0.1, 1, 'Kolu sağa sola çevirince görüşün dönmesi. 0: kapalı.'),
       sec('Sağ-sol yönü', [[1, 'Düz'], [-1, 'Ters']], () => ayar.gyIsaret, (v) => { ayar.gyIsaret = v; sakla(); }, 1, 'Kolu çevirince görüş ters dönüyorsa değiştir.'),
       sec('Yukarı-aşağı bakış', [[0, 'Düz'], [1, 'Ters']], () => ayar.bakTers ?? 0, (v) => { ayar.bakTers = v; sakla(); }, 0),
@@ -261,10 +262,10 @@ body.dokun #ayarlar .ipucu{display:none}
   const olcMu = () => (acikMi && bolum === 'Mikrofon' && mik().istek && mik().izin === 'granted' ? 'ses' : false);
   function karakterMi() { const k = acikMi && bolum === 'Karakterim'; kok.firstChild.classList.toggle('krk', k); sifir.hidden = k; if (k) onizle.goster(); else onizle.kapat(); }
   function gec(a) { bolum = a; karakterMi(); sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
-  function ac(v) {
+  function ac(v, yer) {
     if (v === acikMi) return;
     acikMi = v; kok.hidden = !v;
-    if (v) { document.exitPointerLock?.(); if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } gec(bolum); } else { document.activeElement?.blur(); mik().sina(false); karakterMi(); o.kapandi(); }
+    if (v) { document.exitPointerLock?.(); if (yer) bolum = yer; else if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } gec(bolum); } else { document.activeElement?.blur(); mik().sina(false); karakterMi(); o.kapandi(); }
   }
   // kol ve klavye; g: oyun.js girdisi
   function gir(g, dt, klavye, yatayTut) {

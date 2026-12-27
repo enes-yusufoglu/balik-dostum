@@ -213,8 +213,8 @@ export function uzakOlay(tur, m, pan) {
   const k = 1 / (1 + (m / 7) ** 1.4), o = { pan: Math.max(-0.85, Math.min(0.85, pan)), kanal: uzakK };
   if (tur === 'savur') { patla({ frekans: 480, son: 2300, sure: 0.32, guc: 0.13 * k, q: 3, atak: 0.12, ...o }); patla({ frekans: 4600, son: 3000, sure: 0.8, guc: 0.02 * k, q: 4, gecikme: 0.12, ...o }); }
   else if (tur === 'su') { patla({ frekans: 2200, son: 500, sure: 0.4, guc: 0.16 * k, q: 0.6, ...o }); patla({ frekans: 480, son: 90, sure: 0.3, guc: 0.12 * k, tip: 'lowpass', ...o }); }
-  else if (tur === 'balik') { for (let i = 0; i < 3; i++) patla({ frekans: r(1500, 2400), son: 450, sure: r(0.18, 0.35), guc: r(0.1, 0.2) * k, q: 0.6, gecikme: i * r(0.09, 0.16), ...o }); }
-  else if (tur === 'guverte') { for (let i = 0; i < 3; i++) { nota(150, 60, 0.12, 0.14 * k, 'triangle', i * 0.17, o.pan, uzakK); patla({ frekans: 700, son: 220, sure: 0.09, guc: 0.1 * k, q: 2, gecikme: i * 0.17, ...o }); } }
+  else if (tur === 'balik') { patla({ frekans: r(900, 1300), son: 260, sure: 0.4, guc: 0.13 * k, q: 0.5, atak: 0.03, ...o }); patla({ frekans: 420, son: 110, sure: 0.3, guc: 0.12 * k, tip: 'lowpass', atak: 0.02, ...o }); }
+  else if (tur === 'guverte') { let t = 0; for (let i = 0; i < 4; i++) { saplak(0.5 * k * r(0.5, 1), 0.3, o.pan, uzakK, t); t += r(0.13, 0.26); } }
   else if (tur === 'adim') patla({ frekans: r(170, 230), son: 90, sure: 0.09, guc: 0.3 / (1 + (m / 2.5) ** 1.6), tip: 'lowpass', atak: 0.012, ...o });
 }
 // ayarlarda deneme sesi
@@ -223,7 +223,20 @@ const denemeSesi = (uzakta, m, pan) => { sesAc(); const s = makineSesi(uzakta); 
 export const makara = () => denemeSesi(false, 0.6, 0.1);
 export const uzakDeneme = () => denemeSesi(true, 2.5, 0.5);
 // balığın kafa vuruşu: kamıştan ele gelen tok "güm"
-export const kafa = (g) => { nota(130 + g * 30, 48, 0.08 + g * 0.06, 0.12 + g * 0.38, 'triangle'); patla({ frekans: 420, son: 160, sure: 0.05, guc: 0.08 + g * 0.22, q: 2, atak: 0.001 }); };
+export const kafa = (g) => nota(92 + g * 14, 44, 0.1 + g * 0.06, 0.05 + g * 0.2, 'sine'); // kamıştan ele gelen boğuk vuruş; su sesi değildir
+// su yüzünde gerçekten çırpınan balık: kısa, ıslak bir şapırtı ve birkaç damla
+export function cirpinti(guc, pan = 0) {
+  patla({ frekans: r(900, 1300), son: 260, sure: 0.2 + guc * 0.25, guc: 0.05 + guc * 0.16, q: 0.5, atak: 0.02, pan, kanal: su });
+  patla({ frekans: 420, son: 110, sure: 0.16 + guc * 0.2, guc: 0.05 + guc * 0.2, tip: 'lowpass', atak: 0.012, pan, kanal: su });
+  for (let i = 0; i < 2 + guc * 5; i++) nota(r(700, 1500), r(400, 700), r(0.03, 0.06), 0.012 * (0.4 + guc), 'sine', r(0.1, 0.45), pan, su);
+}
+// ıslak balık gövdesi güverteye vurur: kuyruk şaplağı ve altında tahtanın tok karşılığı; g: vuruşun gücü (balığın irisi daha tok)
+export function saplak(g = 0.5, iri = 0.3, pan = 0, kanal = ana, gecikme = 0) {
+  const f = r(0.88, 1.14), k = 1 - 0.45 * Math.min(1, iri);
+  patla({ frekans: 1500 * k * f, son: 480 * k, sure: 0.045 + iri * 0.02, guc: 0.1 + g * 0.24, q: 0.55, atak: 0.001, pan, kanal, gecikme });
+  patla({ frekans: 330 * k * f, son: 95, sure: 0.07 + iri * 0.07, guc: 0.08 + g * (0.18 + iri * 0.3), tip: 'lowpass', atak: 0.002, pan, kanal, gecikme });
+  patla({ frekans: 3000 * f, son: 1500, sure: 0.05, guc: 0.012 + g * 0.03, q: 0.8, atak: 0.01, pan, kanal, gecikme: gecikme + 0.02 });
+}
 // tel kapağı: açılırken tek "klik", kapanırken daha tok çift "klak"
 export const tel = (acik) => {
   patla({ frekans: acik ? 2400 : 1500, sure: 0.035, guc: 0.45, q: 6, atak: 0.001 });
@@ -276,11 +289,12 @@ export function motor(guc) {
   if (!motorSes) {
     const kaynak = ses.createOscillator(), suzgec = ses.createBiquadFilter(), kazanc = ses.createGain();
     kaynak.type = 'sawtooth'; suzgec.type = 'lowpass'; suzgec.frequency.value = 260; kazanc.gain.value = 0;
+    const alt = ses.createOscillator(), altK = ses.createGain(); alt.type = 'triangle'; altK.gain.value = 0.9; alt.connect(altK).connect(suzgec); alt.start(); // dizelin tok altı
     kaynak.connect(suzgec).connect(kazanc).connect(motorK);
     kaynak.start();
-    motorSes = { kaynak, kazanc };
+    motorSes = { kaynak, kazanc, alt, suzgec };
   }
-  motorSes.kaynak.frequency.setTargetAtTime(38 + guc * 45, ses.currentTime, 0.15);
+  motorSes.kaynak.frequency.setTargetAtTime(38 + guc * 45, ses.currentTime, 0.2); motorSes.alt.frequency.setTargetAtTime(19 + guc * 22.5, ses.currentTime, 0.2); motorSes.suzgec.frequency.setTargetAtTime(200 + guc * 190, ses.currentTime, 0.25);
   motorSes.kazanc.gain.setTargetAtTime(guc ? 0.04 + guc * 0.07 : 0, ses.currentTime, 0.12);
 }
 
