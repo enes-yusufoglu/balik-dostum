@@ -62,7 +62,7 @@ const KOK = yerel ? `egebalik7/deneme${(new URLSearchParams(location.search).get
 
 // kepçe sapını tutan sol el (kendi ekranımda gövdem olmadığı için hesaplanır)
 export const kepceSap = (x, z, yaw, h) => h.set(x - Math.cos(yaw) * 0.4 - Math.sin(yaw) * 0.25, 1.1, z + Math.sin(yaw) * 0.4 - Math.cos(yaw) * 0.25);
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle }) {
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi }) {
   const oturum = rastgele(); // her sayfa açılışında ayrı
   let ben = null;            // teknedeysem kaydım
   let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
@@ -254,7 +254,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const anahtar = v.id + v.n + v.s;
     if (gorulen.has(anahtar)) return;
     gorulen.add(anahtar); if (gorulen.size > 400) gorulen.delete(gorulen.values().next().value);
-    if (konu === 'm/' + kimlik) { if (v.olanlar) for (const [kim, y] of v.olanlar.slice(0, 20)) olayGeldi(kim === 'k' ? v.id : kim, y); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); else if (v.oz) sohbet.ozelGeldi(u.kayit, v.oz); }
+    if (konu === 'm/' + kimlik) { if (v.olanlar) olanT = 1; if (v.olanlar) for (const [kim, y] of v.olanlar.slice(0, 20)) olayGeldi(kim === 'k' ? v.id : kim, y); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); else if (v.oz) sohbet.ozelGeldi(u.kayit, v.oz); }
     else if (konu === 'o' && v.sa) saat()?.geldi(u.kayit, v.sa);
     else if (konu === 'o' && typeof v.yz === 'string') { if (sohbet.odadan(u.kayit, v.yz, typeof v.hs === 'string') && typeof v.hs === 'string') sozGeldi(u.kayit, v.hs); }
     else if (konu === 'o' && v.y) { if (v.y.ne === 'cik') cikar(v.id); else olayGeldi(v.id, v.y, u.kayit.ad); }
@@ -336,7 +336,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function siram(kg) { if (!ben || !digerleri().length) return null; return { no: 1 + digerleri().filter((k) => (durumlar.get(k.id)?.kg ?? 0) > kg + 0.005).length, kisi: hepsi().length }; }
 
   // ---------- binmek, inmek ----------
-  let binT = 0, binBas = 0;
+  let binT = 0, binBas = 0, tekneT = 0, olanT = 0; // teknenin yeri ve olanlar bu binişte geldi mi
   function bin({ sessiz, konumKoru } = {}) {
     if (ben) return;
     clearTimeout(binT);
@@ -351,6 +351,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     bekleyen = false; uyari = '';
     if (!girisi.gecer()) { perde.hidden = false; document.exitPointerLock?.(); return giris(); } // hesap yok, durdurulmuş ya da artık kullanıcı adı isteniyor
     if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
+    tekneT = olanT = 0; bindi?.();
     const yer = bosYer();
     ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, bk: 1, dr: durumum, dz: durumYazi, pk: sohbet.anahtar, gr: gorunum.kod };
     if (odaAyari) odaAyariUygula(); else yay();
@@ -392,7 +393,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     siralar.set(v.id, v.s);
     if (v.d) durumlar.set(v.id, temizDurum(v.d));
     const t = v.t;
-    if (Array.isArray(t) && ben && yoneten()?.id === v.id && (t[5] ?? ayarNo) === ayarNo) tekneUygula(sayi(t[0], -900, 900), sayi(t[1], -900, 900), sayi(t[2], -7, 7), sayi(t[3], -10, 10), !!t[4], !!t[6]);
+    if (Array.isArray(t) && ben && yoneten()?.id === v.id && (t[5] ?? ayarNo) === ayarNo) tekneT = 1, tekneUygula(sayi(t[0], -900, 900), sayi(t[1], -900, 900), sayi(t[2], -7, 7), sayi(t[3], -10, 10), !!t[4], !!t[6]);
   }
   const sapYer = new THREE.Vector3(); let listeOz = '', sonDurum = 0, sonSunucu = 0, sonYazi = '', sonTekne = [0, 0, 0];
   const kisalt = (x) => Math.round(x * 100) / 100;
@@ -569,7 +570,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     get girisTamam() { return girisi.gecer(); },
     kapat() { perde.hidden = true; }, get kapanir() { return !!ben || tek; },
     meraYakala() { if (odaAyari) odaAyariUygula(); },
-    get acik() { return !!ben; },
+    get acik() { return !!ben; }, get hazir() { return !!hazir(); }, get tekneAlindi() { return !!(tekneT && olanT); },
     get yonetir() { return yonetir(); },
     get kisiler() { return hepsi(); },
     get kimlik() { return kimlik; },

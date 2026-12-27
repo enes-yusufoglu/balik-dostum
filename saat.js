@@ -8,7 +8,8 @@ const HIZ = 6, GUN = 86400000, SURE = 30, ILK_SURUM = 122; // ILK_SURUM: oylamay
 export const DOGUS = 5.7, BATIS = 20.5; // yaz başı, Ege
 const mod = (a, b) => ((a % b) + b) % b;
 const tam = (v) => (Number.isFinite(v) ? Math.round(v) : 0);
-let kay = 0, duzelt = 0; // kay: odanın saat farkı (oyun ms), duzelt: bu cihazın saat hatası (ms)
+let kay = (() => { try { const v = Number(localStorage.getItem('balik-saat')); return Math.abs(v) <= 3 * GUN ? tam(v) : 0; } catch { return 0; } })(), duzelt = 0; let tahmin = kay !== 0; const kaySakla = () => { try { localStorage.setItem('balik-saat', kay); } catch { /* gizli pencere */ } }; // son bilinen fark: açılışta gün yerinden başlar
+// // kay: odanın saat farkı (oyun ms), duzelt: bu cihazın saat hatası (ms)
 
 // herkesin bilgisayar saati tutmaz: sunucunun saatine göre düzeltilir
 fetch('surum.json?s=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then((c) => {
@@ -60,15 +61,15 @@ body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
   function kur(saat) { // en yakın yöne kaydırılır: gün sayısı boşuna atlamaz
     const fark = mod(saat - oyunSaati() + 12, 24) - 12;
     kay = tam(kay + fark * 3600000); if (Math.abs(kay) > 2 * GUN) kay = tam(kay % GUN);
-    if (oda()?.acik) { no++; oda().saatKayit({ no, kay }); }
+    tahmin = false; if (oda()?.acik) { kaySakla(); no++; oda().saatKayit({ no, kay }); }
     tazele(true);
   }
   function kayitGeldi(v, hat) {
     if (!v || !Number.isFinite(v.no) || !Number.isFinite(v.kay) || Math.abs(v.kay) > 3 * GUN) return;
-    gorulen[hat] = Math.max(gorulen[hat] ?? 0, v.no);
+    tahmin = false; gorulen[hat] = Math.max(gorulen[hat] ?? 0, v.no);
     if (v.no < no || (v.no === no && v.kay <= kay)) return;
     no = v.no; if (kay === tam(v.kay)) return;
-    kay = tam(v.kay); tazele(true);
+    kay = tam(v.kay); kaySakla(); tazele(true);
   }
   function tazele(hemen) {
     const s = saatYaz(); if (s === sonDk && !hemen) return;
@@ -140,8 +141,10 @@ body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
   function kapat() { pen.hidden = true; }
 
   tazele(true);
+  // odada kayıtlı saat yoksa cihazda kalan fark geçersizdir: herkes aynı saati görür
+  const tahminBak = () => { if (tahmin && oda()?.hazir) { tahmin = false; kay = 0; kaySakla(); tazele(true); } };
   setInterval(() => {
-    tazele();
+    tahminBak(); tazele();
     if (!oylama) return;
     if (!oda()?.acik) { oylama = null; kart.hidden = true; return; }
     if (Date.now() > oylama.son) { if (oylama.benim) return say(true); if (Date.now() > oylama.son + 3000) { oylama = null; kart.hidden = true; } return; }
@@ -149,7 +152,7 @@ body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
     if (oylama) kartCiz();
   }, 500);
   return {
-    ac, kapat, evet, geldi, kayitGeldi,
+    ac, kapat, evet, geldi, kayitGeldi, tahminBak,
     get oylaniyor() { return !!oylama && !oylama.verdim; },
     baglandi(hat) { if (no && (gorulen[hat] ?? 0) < no) oda()?.saatKayit({ no, kay }, hat); }, // sunucu saati unuttuysa yeniden yazılır
     _: { iste, kur, get no() { return no; }, get kay() { return kay; }, get oylama() { return oylama; } },

@@ -176,7 +176,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   for (const [x, z, y, h] of [[-30, 27, 6, 1.7], [-44, 27, 8, 2.4], [-60, 28, 10, 2.4], [38, 27, 6, 1.7], [52, 27, 8, 2.4], [67, 29, 10, 2.4]]) tepe.add(ada(x, z, y, h, 0.8));
   tepe.add(tasDolgu(-23.2, -72), tasDolgu(31.2, 76));
 
-  new GLTFLoader().loadAsync('./model/iskele.glb').then(({ scene }) => {
+  const hazir = new GLTFLoader().loadAsync('./model/iskele.glb').then(({ scene }) => {
     const tahta = kum(512, (c, b) => { c.fillStyle = '#d9c4a4'; c.fillRect(0, 0, b, b); for (let i = 0; i < 420; i++) { const y = r(0, b); c.strokeStyle = `rgba(${Math.random() < 0.6 ? '74,56,38' : '250,240,220'},${r(0.05, 0.2)})`; c.lineWidth = r(0.6, 2); c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(b * 0.3, y + r(-5, 5), b * 0.7, y + r(-5, 5), b, y); c.stroke(); } });
     const beton = kum(512, betonCiz), siva = kum(512, badanaCiz);
     scene.updateMatrixWorld(true);
@@ -251,7 +251,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;
   }
   return {
-    tepe,
+    hazir, tepe,
     kok, kaydir, vakit, isik, birles,
     get uzaklik() { return uzaklik; }, get poz() { return poz; },
     mera(id) { mera = id; poz = iskelePozu(id); },

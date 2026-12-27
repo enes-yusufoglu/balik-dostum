@@ -147,17 +147,18 @@
 </style>
 <style>
   #acilis { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 20px 8vh; box-sizing: border-box; text-align: center; background: linear-gradient(transparent 55%, rgba(14,10,24,.6)), #1b1420 url(kapak.webp) 62% 50%/cover no-repeat; font: 600 15px/1.45 system-ui; text-shadow: 0 1px 8px rgba(14,8,24,.8); }
-  #acilis p { margin: 0; max-width: 440px; } #acilis p::after { content: ''; display: block; width: 180px; height: 2px; margin: 12px auto 0; border-radius: 2px; background: linear-gradient(90deg, transparent, #ffd166, transparent) 0 0/60% 100% no-repeat, rgba(255,255,255,.18); animation: acilisIz 1.5s ease-in-out infinite alternate; } @keyframes acilisIz { to { background-position: 100% 0, 0 0; } }
+  #acilis p { margin: 0; max-width: 440px; } #acilis[hidden] { display: none; } #acilis.git { opacity: 0; pointer-events: none; transition: opacity .45s; }
+  #acilisCubuk { width: min(300px, 62vw); height: 6px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.22); } #acilisCubuk i { display: block; height: 100%; border-radius: 6px; background: #ffd166; transform: scaleX(0); transform-origin: 0 0; }
   @media (max-aspect-ratio: 1/1) { #acilis { background-image: linear-gradient(transparent 55%, rgba(14,10,24,.6)), url(kapak-dik.webp); background-position: 0 0, 50% 20%; } }
   #acilis button { font: 700 17px system-ui; padding: 13px 26px; border: 0; border-radius: 12px; background: #ffd166; color: #10222c; cursor: pointer; }
 </style>
 </head>
 <body>
-<div id="acilis"><p id="acilisYazi">Balık Dostum açılıyor…</p><button id="acilisYenile" hidden>Yeniden dene</button></div>
+<div id="acilis"><p id="acilisYazi">Balık Dostum açılıyor…</p><div id="acilisCubuk"><i></i></div><button id="acilisYenile" hidden>Yeniden dene</button></div>
 <script>
 // Oyun dosyalarından önce çalışır: açılış ekranı, bozuk açılışta kendiliğinden bir kez yeniden deneme, olmazsa ne yapılacağını yazma.
 (function () {
-  var kutu = document.getElementById('acilis'), yazi = document.getElementById('acilisYazi'), dugme = document.getElementById('acilisYenile'), acildi = false, bitti = false;
+  var kutu = document.getElementById('acilis'), yazi = document.getElementById('acilisYazi'), dugme = document.getElementById('acilisYenile'), acildi = false, bitti = false, yuklendi = false, cubuk = document.querySelector('#acilisCubuk i'), dolu = 0, hedef = 0.02, gitT = 0;
   // site verisi kapalı tarayıcıda (gizli pencere, engelli çerez) oyun yine açılsın: seçimler sayfa kapanana kadar durur
   ['localStorage', 'sessionStorage'].forEach(function (ad) {
     try { window[ad].getItem('x'); } catch (e) {
@@ -168,10 +169,20 @@
   function al(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function koy(k, v) { try { sessionStorage.setItem(k, v); return true; } catch (e) { return false; } }
   dugme.onclick = function () { location.reload(); };
-  window.oyunHata = function (m) { yazi.textContent = m; dugme.hidden = false; kutu.hidden = false; kutu.style.zIndex = 99; };
-  window.oyunAcildi = function () { acildi = true; kutu.hidden = true; try { sessionStorage.removeItem('balik-acilis'); } catch (e) { /* olsun */ } };
+  window.oyunHata = function (m) { yazi.textContent = m; dugme.hidden = false; clearTimeout(gitT); kutu.className = ''; kutu.hidden = false; kutu.style.zIndex = 99; cubuk.parentNode.hidden = true; cubuk.parentNode.style.display = 'none'; };
+  // çubuk: oyun aşama aşama hedef verir; aradaki beklemede yavaşça ilerler, geri gitmez
+  var cizT = setInterval(akit, 50);
+  function akit() {
+    if (kutu.hidden) return;
+    if (!yuklendi) { var n = 0; try { n = performance.getEntriesByType('resource').length; } catch (e) { /* olsun */ } hedef = Math.max(hedef, Math.min(0.45, n / 160 * 0.45)); }
+    dolu = Math.max(dolu, dolu + (hedef - dolu) * 0.22); if (hedef < 1) dolu = Math.min(0.97, dolu + 0.0006);
+    cubuk.style.transform = 'scaleX(' + dolu.toFixed(4) + ')';
+  }
+  window.oyunYuzde = function (p, m) { yuklendi = true; hedef = p; if (m && dugme.hidden) yazi.textContent = m; if (p >= 1) { dolu = 1; akit(); } };
+  window.oyunKapat = function (m) { clearTimeout(gitT); kutu.className = ''; kutu.hidden = false; dolu = 0; hedef = 0.1; yazi.textContent = m; dugme.hidden = true; akit(); };
+  window.oyunAcildi = function () { acildi = true; kutu.className = 'git'; clearTimeout(gitT); gitT = setTimeout(function () { kutu.hidden = true; kutu.className = ''; }, 480); try { sessionStorage.removeItem('balik-acilis'); } catch (e) { /* olsun */ } };
   function olmadi(m) {
-    if (acildi || bitti) return; bitti = true;
+    if (acildi || bitti || yuklendi) return; bitti = true;
     if (/webgl/i.test(m)) return oyunHata('Bu tarayıcı 3B görüntü açamıyor. Chrome’u güncelle ve ayarlarından donanım hızlandırmayı aç, sonra yeniden dene.');
     if (navigator.onLine === false) { addEventListener('online', function () { location.reload(); }); return oyunHata('İnternet yok. Bağlanınca oyun kendiliğinden açılır.'); }
     // ilk seferde kitaplıkları öbür adresten alarak kendiliğinden yeniden dener
@@ -180,7 +191,7 @@
     oyunHata('Oyun açılamadı. İnternetini kontrol edip yeniden dene. Sürerse güncel Chrome ile aç.');
   }
   addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT') olmadi('dosya'); else if (e.message && !/extension:/.test(e.filename || '')) olmadi(e.message); }, true);
-  setTimeout(function () { if (!acildi && !bitti) { yazi.textContent = 'Bağlantı yavaş, oyun hâlâ yükleniyor…'; dugme.hidden = false; } }, 25000);
+  setTimeout(function () { if (!acildi && !bitti && !yuklendi) { yazi.textContent = 'Bağlantı yavaş, oyun hâlâ yükleniyor…'; dugme.hidden = false; } }, 25000);
   if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('importmap')) { bitti = true; return oyunHata('Bu tarayıcı oyun için eski. Telefonunu ya da Chrome’u güncelleyip yeniden aç.'); }
   var kok = al('balik-yedek') ? 'https://unpkg.com/three@0.170.0/' : 'https://cdn.jsdelivr.net/npm/three@0.170.0/', harita = document.createElement('script');
   harita.type = 'importmap'; harita.textContent = JSON.stringify({ imports: { three: kok + 'build/three.module.js', 'three/addons/': kok + 'examples/jsm/' } });
