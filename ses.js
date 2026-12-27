@@ -252,6 +252,8 @@ export const sandalye = (g) => {
   patla({ frekans: r(520, 760), son: r(260, 380), sure: 0.09 + g * 0.12, guc: 0.1 + g * 0.22, q: 3, atak: 0.012 });
   if (g > 0.3) nota(r(240, 300), r(150, 180), 0.09, 0.05 * g, 'triangle');
 };
+// ırgat: zincir baklası dişliden atlarken çıkan tok metal; sarılırken biraz daha ağır
+export const irgat = (g, cek) => { patla({ frekans: r(1500, 2300), son: r(700, 1000), sure: 0.05, guc: 0.13 * g, q: 5, atak: 0.002 }); nota(r(150, 185) * (cek ? 0.85 : 1), 95, 0.07, 0.07 * g, 'triangle'); };
 // serbest inişte makaradan akan misinanın hışırtısı
 export const akis = () => patla({ frekans: r(5200, 6500), sure: 0.09, guc: 0.025, q: 3, atak: 0.03 });
 // kurşun dibe: su altından gelen "tık"; kayada sert, eriştede boğuk

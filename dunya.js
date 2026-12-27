@@ -9,6 +9,7 @@ import { murettebat } from './insan.js';
 import { geceDolgu } from './kisi.js';
 import { yemKutusuKur } from './yemkutusu.js';
 import { malzemeKur } from './malzeme.js';
+import { capaBagla } from './capa.js';
 import { donatKur } from './donat.js';
 import { altKat } from './altkat.js';
 import { filoKur } from './filo.js';
@@ -526,6 +527,7 @@ async function tekneModeli(tekne) {
   scene.add(bayrak);
   for (const e of eski) { tekne.remove(e); e.geometry?.dispose(); }
   if (koltuk) { const m = new THREE.InstancedMesh(koltuk.geometry, koltuk.material, sandalyeler.length); koltuk.removeFromParent(); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); tekne.userData.koltuk = [m]; koltukCiz(tekne, true); }
+  capaBagla(scene);
   tekne.add(scene);
 }
 

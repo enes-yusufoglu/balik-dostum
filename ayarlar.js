@@ -80,9 +80,9 @@ export function ayarlarKur(o) {
       kay('Konuşunca oyunu kıs', 'sesKisma', 0, 1, 0.05, 0.7, 'Biri konuşurken deniz ve oyun sesi ne kadar çekilsin.', { sonra: () => konus().duzeyler() }),
     ],
     Mikrofon: () => [
-      sec('Mikrofon', [[1, 'Açık'], [0, 'Kapalı']], () => (mik().istek ? 1 : 0), (v) => mik().sec(v === 1), 1, 'Tekneye binince açılır. Kısayol: M, kolda mikrofon tuşu.'),
+      sec('Mikrofon', [[1, 'Açık'], [0, 'Kapalı']], () => (mik().istek ? 1 : 0), (v) => mik().sec(v === 1), 1, 'Tekneye binince açılır. Kısayol: M, kolda L1 ya da mikrofon tuşu.'),
       sec('Konuşma şekli', [[0, 'Sürekli açık'], [1, 'Bas konuş']], () => ayar.basKonus ?? 0, (v) => { ayar.basKonus = v; sakla(); if (v && !mik().istek) mik().sec(true); mik().ayarla(); konus().yaz(); }, 0, 'Bas konuşta tuşu basılı tuttukça sesin gider: klavyede C, telefonda Konuş düğmesi, kolda aşağıda seçtiğin tuş. Bırakınca 1 saniye sonra kapanır.'),
-      sec('Kolda konuşma tuşu', [[0, 'Mikrofon tuşu'], [1, 'Dokunmatik yüzey']], () => ayar.konusTusu ?? 0, (v) => { ayar.konusTusu = v; sakla(); }, 0, 'Bas konuşta kullanılır. Dokunmatik yüzeyi seçersen bastırıp konuşursun; kısa basış yine ayrıntıları açar.'),
+      sec('Kolda konuşma tuşu', [[0, 'L1 / LB'], [1, 'Dokunmatik yüzey']], () => ayar.konusTusu ?? 0, (v) => { ayar.konusTusu = v; sakla(); }, 0, 'Bas konuşta kullanılır. Dokunmatik yüzeyi seçersen ayrıntılar L1 tuşuna geçer. Koldaki mikrofon tuşu ikisinde de konuşturur.'),
       { ad: 'Mikrofon düzeyi', tur: 'cubuk', al: () => mik().ham, not: 'Konuşurken yeşile çıkmalı. Hep kırmızıdaysa kazancı düşür.' },
       sec('Kendini dinle', [[1, 'Açık'], [0, 'Kapalı']], () => (mik().sinama === 'dinle' ? 1 : 0), (v) => mik().sina(v ? 'dinle' : olcMu()), 0, 'Sesin 0,2 saniye sonra sana geri gelir. Kulaklıkla dene, hoparlörde çınlar. Pencere kapanınca kapanır.'),
       sec('Mikrofon cihazı', null, () => mik().cihazAd, (y) => mik().cihazSec(y), undefined, 'Yanlış mikrofon seçiliyse buradan değiştir.'),
@@ -277,7 +277,7 @@ body.dokun #ayarlar .ipucu{display:none}
     if (document.activeElement?.type === 'text' && kok.contains(document.activeElement)) return;
     const s = satirlar[sira], c = liste.querySelector('.cub i');
     if (c) { const v = s ? mik().ham : 0; c.style.width = v * 100 + '%'; c.style.background = v > 0.85 ? '#e5533d' : '#59d98e'; }
-    const kayma = (g.r1 || klavye.has('bas:KeyE') ? 1 : 0) - (g.demir || klavye.has('bas:KeyQ') ? 1 : 0);
+    const kayma = (g.r1 || klavye.has('bas:KeyE') ? 1 : 0) - (g.l1 || klavye.has('bas:KeyQ') ? 1 : 0);
     if (kayma) { gec(ADLAR[(ADLAR.indexOf(bolum) + kayma + ADLAR.length) % ADLAR.length]); S.secim(); return; }
     if (!icte) { // bölümler: yukarı aşağı gezilir, ✕ ile içine girilir
       if (g.ust) { gec(ADLAR[(ADLAR.indexOf(bolum) - Math.sign(g.ust) + ADLAR.length) % ADLAR.length]); S.secim(); }

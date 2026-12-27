@@ -66,7 +66,7 @@ export function konusKur({ sinyal, bildir, degisti = () => {}, veriGeldi = () =>
   const dagit = () => { for (const u of uyeler.values()) u.tr?.sender.replaceTrack(mik.parca()).catch(() => {}); };
   mik = mikrofonKur({ bildir, parcaDegisti: dagit, degisti: yaz });
   // engelliyken basış kapatmak yerine nasıl açılacağını gösterir ve yeniden dener
-  function mikDegistir() { if (ayar.basKonus && mik.istek && mik.izin === 'granted') bildir('Bas konuş açık: konuşurken C tuşunu, kolda konuşma tuşunu basılı tut.', 3); if (mik.istek && !mik.acik && mik.izin !== 'granted') mik.yenidenDene(); else mik.sec(!mik.istek); }
+  function mikDegistir() { if (ayar.basKonus && mik.istek && mik.izin === 'granted') bildir(`Bas konuş açık: konuşurken C tuşunu, kolda ${ayar.konusTusu ? 'dokunmatik yüzeyi' : 'L1 tuşunu'} basılı tut.`, 3); if (mik.istek && !mik.acik && mik.izin !== 'granted') mik.yenidenDene(); else mik.sec(!mik.istek); }
   const duzeyler = () => duzeyVer({ acik: ayar.sesAcik !== 0, genel: ayar.sesGenel ?? 1, oyun: ayar.sesOyun ?? 1, su: ayar.sesSu ?? 1, marti: ayar.sesMarti ?? 1, motor: ayar.sesMotor ?? 1, deniz: ayar.sesDeniz ?? 1, ruzgar: ayar.sesRuzgar ?? 1, konusma: ayar.sesKonusma ?? 1, makara: ayar.sesMakara ?? 1, uzak: ayar.sesUzakMakara ?? 1, kisma: ayar.sesKisma ?? 0.7 });
   function sesDegistir() { ayar.sesAcik = ayar.sesAcik === 0 ? 1 : 0; sakla(); duzeyler(); bildir(ayar.sesAcik ? 'Ses açık.' : 'Bütün sesler kapalı.', 1.5); yaz(); }
   duzeyler(); yaz(); mik.sor();

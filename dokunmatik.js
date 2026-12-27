@@ -44,7 +44,7 @@ if (dokunmatik) {
   #dokun .yan{position:absolute;left:var(--sol);bottom:calc(var(--alt) + var(--cubuk) + 10px);display:flex;gap:8px}
   #dokun .yan button{width:calc(var(--b)*1.02);height:calc(var(--b)*1.02);border-radius:16px;font-size:10.5px} #dokun .yan .sim{font-size:calc(var(--b)*.34)}
   #dokun .yan button{display:none}
-  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is([data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=dumen] #dokun .demir,body.dokun[data-hal=bekle] #dokun .hsar{display:flex}
+  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is(.dumende[data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun.demirde[data-hal=hazir] #dokun .demir,body.dokun[data-hal=bekle] #dokun .hsar{display:flex}
   body.dokun.hizlisar #dokun .hsar{background:#ffd166;color:#14212b}
   body.dokun:is([data-koltuk=otur],[data-koltuk=kalk],[data-koltuk=tut],[data-koltuk=oturk],[data-koltuk=kova],[data-koltuk=kovab],[data-koltuk=yardim],[data-koltuk^=coz]) #dokun .koltuk{display:flex}
   body.dokun:not([data-koltuk^=kova]) #dokun .kvs,body.dokun[data-koltuk^=kova] #dokun .ots{display:none} #dokun .kvs{display:contents} #dokun .kps,#dokun .czs,body.dokun[data-koltuk=yardim] #dokun .ots,body.dokun[data-koltuk^=coz] #dokun .ots{display:none} body.dokun[data-koltuk^=coz] #dokun .czs{display:contents} body.dokun[data-koltuk=yardim] #dokun .kps{display:contents}

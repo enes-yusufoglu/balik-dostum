@@ -140,12 +140,12 @@ export function kolArayuz(g, dt, bagli) {
     const geri = p.querySelector('.fis [data-k=mcek]') ?? p.querySelector('.fis .dug button') ?? [...p.querySelectorAll('button')].find((b) => !b.disabled && (/Ava dön|^Vazgeç|Tek başıma|^Kapat/.test(b.textContent) || b.dataset.k === 'tamam'));
     if (!pencereGeri()) geri?.click();
   }
-  if (p.id === 'ayrinti') { if (g.demir) p.sekme(-1); if (g.r1) p.sekme(1); if (g.yemle) p.goster(); }
-  else if ((g.demir || g.r1) && !tus && (p.id === 'halPen' || p.id === 'yayinPen') && !gorunur(p.querySelector('.fis'))) { // L1/R1: komşu sekme
+  if (p.id === 'ayrinti') { if (g.l1) p.sekme(-1); if (g.r1) p.sekme(1); if (g.yemle) p.goster(); }
+  else if ((g.l1 || g.r1) && !tus && (p.id === 'halPen' || p.id === 'yayinPen') && !gorunur(p.querySelector('.fis'))) { // L1/R1: komşu sekme
     const on = p.querySelector('button.on'), l = on ? [...on.parentElement.children].filter((b) => b.tagName === 'BUTTON' && !b.disabled && !kapatDugmesi(b)) : [];
     if (l.length > 1) l[(l.indexOf(on) + (g.r1 ? 1 : -1) + l.length) % l.length].click();
   }
-  g.demir = g.r1 = false; // pencere açıkken L1 demiri oynatmaz
+  g.demir = g.l1 = g.r1 = false;
   Object.assign(g, SIFIR, { git: [0, 0] });
   return true;
 }
