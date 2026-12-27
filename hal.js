@@ -142,7 +142,7 @@ export function halKur({ haber, baba, esya, takimAc, konum, bakis, bildir: bildi
     const sek = (m, s, y) => el('button', { className: mod === m ? 'on' : '', innerHTML: cizim(s) + y, onclick: () => { mod = m; S.secim(); ciz(); } });
     const kapatD = el('button', { textContent: 'Kapat' + kucukT, onclick: kapat }); kapatD.dataset.k = 'kapat';
     const bas = el('header', { innerHTML: cizim(tez ? 'terazi' : 'kasa') + `<b>${mod === 'al' ? (yakin() === 'al' ? 'Buz makinesi' : rafi === 'yem' ? 'Yemci' : rafi === 'giyim' ? 'Giyim' : 'Deniz mağazası') : mod === 'tekne' ? 'Tekne kiralama' : mod === 'kahve' ? (yakin() === 'kahve' ? 'Kahvehane' : 'İşler') : tez ? 'Balık hali' : 'Çantam'}</b>` });
-    bas.append(sek(tez ? 'sat' : 'kasa', tez ? 'terazi' : 'kasa', tez ? 'Sat' : `Balıklar ${para.liste.length}`)); bas.append(sek('al', 'canta', 'Mağaza')); bas.append(sek('fiyat', 'para', 'Fiyatlar'), sek('esya', 'livar', 'Eşyalar'), sek('tekne', 'dumen', 'Tekne'), sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler'));
+    bas.append(sek(tez ? 'sat' : 'kasa', tez ? 'terazi' : 'kasa', tez ? 'Sat' : `Balıklar<span class="say"> ${para.liste.length}</span>`)); bas.append(sek('al', 'canta', 'Mağaza')); bas.append(sek('fiyat', 'para', 'Fiyatlar'), sek('esya', 'livar', 'Eşyalar'), sek('tekne', 'dumen', 'Tekne'), sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler'));
     bas.append(el('span', { className: 'cuzdan', innerHTML: cizim('para') + tl(para.tl) }), kapatD);
     const ic = el('div', { className: 'ic' }), alt = el('footer');
     if (mod === 'al') {

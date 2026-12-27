@@ -147,7 +147,7 @@ body.dokun:has(#oylama:not([hidden])) #bildirim{margin-top:62px}
     if (oylama) kartCiz();
   }, 500);
   return {
-    ac, evet, geldi, kayitGeldi,
+    ac, kapat, evet, geldi, kayitGeldi,
     get oylaniyor() { return !!oylama && !oylama.verdim; },
     baglandi(hat) { if (no && (gorulen[hat] ?? 0) < no) oda()?.saatKayit({ no, kay }, hat); }, // sunucu saati unuttuysa yeniden yazılır
     _: { iste, kur, get no() { return no; }, get kay() { return kay; }, get oylama() { return oylama; } },

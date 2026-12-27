@@ -1,13 +1,18 @@
 // Kaptanın tepkileri: oyunda olanı izler, yerine göre bağırır, azarlar, över ya da kendi kendine konuşur.
 // Her an söylemez: olayın önemi ile son sözün üstünden geçen süre birlikte tartılır, aynı söz üst üste gelmez.
 import { oyunSaati, vakitAdi } from './saat.js';
+import { metin } from './kaptansoz.js';
 
 const TUR = { cipura: 'cipura', lidaki: 'lidaki', levrek: 'levrek', ispendek: 'levrek', sinarit: 'sinarit', trança: 'sinarit', tranca: 'sinarit', mercan: 'mercan', fangri: 'mercan', akya: 'akya', kuzu: 'akya', lufer: 'lufer', kofana: 'lufer', sarikanat: 'lufer', palamut: 'palamut', torik: 'palamut', barbun: 'barbun', tekir: 'barbun', sargoz: 'sargoz', karagoz: 'sargoz' };
 
 export function tepkiKur({ soyle, an = () => Date.now() }) {
   let t = 0, son = -30, once = null, bekleyen = null, sakin = 150, vakit = '', bosT = 0, igneT = 0, seri = 0, kosT = 0, kosUyar = -400, elT = 0, gerT = -20, kafaT = -20, izT = -20, otur = 0;
   const sonNo = {}, gun = {};
-  const sec = (ad, n) => { if (!n) return ad; let i = 1 + Math.floor(Math.random() * n); if (n > 1 && sonNo[ad] === i) i = i % n + 1; sonNo[ad] = i; return ad + i; };
+  // n: sayı (ad1..adn), 0 (adın kendisi) ya da o ana uyan sözlerin listesi; aynı söz üst üste gelmez
+  const sec = (ad, n) => { if (!n) return ad; const l = (Array.isArray(n) ? n : Array.from({ length: n }, (_, i) => ad + (i + 1))).filter(metin), k = l.length > 1 ? l.filter((x) => x !== sonNo[ad]) : l; return sonNo[ad] = k[Math.floor(Math.random() * k.length)]; };
+  // sohbet torbası: hepsi bitmeden aynı söz dönmez, oyun kapansa da hatırlanır
+  const torba = (uygun) => { let s; try { s = JSON.parse(localStorage.getItem('balik-sohbet')) ?? []; } catch { s = []; } uygun = uygun.filter(metin); let l = uygun.filter((x) => !s.includes(x)); if (!l.length) { s = s.slice(-3); l = uygun.filter((x) => !s.includes(x)); } const x = l[Math.floor(Math.random() * l.length)]; return x && { x, yaz: () => { try { localStorage.setItem('balik-sohbet', JSON.stringify([...s, x])); } catch {} } }; };
+  let kayip = 0, sonTur = '', sonTurT = -999, islak = 0, yagT = 0, kisiT = 0, es = -99, esk = {}, siftah = true, dokT = -99, yorgunT = -99;
   // ara: son sözden bu yana en az kaç saniye; kes: süren sözü böler; olas: söyleme olasılığı
   const de = (ad, n, { ara = 8, kes = false, olas = 1, gec = 0 } = {}) => {
     if (gec) { bekleyen = { an: t + gec, ad, n, ara, kes, olas }; return true; }
@@ -22,20 +27,30 @@ export function tepkiKur({ soyle, an = () => Date.now() }) {
     guncelle(dt, d) {
       t += dt; const e = once ?? d; once = { ...d };
       if (bekleyen && t > bekleyen.an) { const b = bekleyen; bekleyen = null; de(b.ad, b.n, b); }
+      // tekneye gelen, giden
+      if (d.kisi !== e.kisi) { if (kisiT > 25 && d.kisi && e.kisi) de(d.kisi > e.kisi ? 'gelen' : 'giden', d.kisi > e.kisi ? 2 : 1, { gec: 3, ara: 8 }); if (!e.kisi) kisiT = 0; } kisiT += dt;
       if (d.menu || d.kiyi) return;
       const savas = d.hal === 'cekim';
       if (e.hal !== d.hal) {
-        if (savas) { igneT = 0; de('vur', 5, { ara: 2, kes: true, olas: d.kilo > 0.25 ? 0.95 : 0.35 }); if (d.kilo > d.iriSinir) de('iri', 5, { gec: 5, ara: 3 }); }
+        if (savas) { igneT = 0; de('vur', 5, { ara: 2, kes: true, olas: d.kilo > 0.25 ? 0.95 : 0.35 }); if (d.kilo > d.iriSinir) de('iri', ['iri1', 'iri2', 'iri3', 'iri5', 'agir1', ...(d.kilo > 1.6 && d.kilo < 2.7 ? ['iri4'] : [])], { gec: 5, ara: 3 }); }
         if (d.hal === 'guverte') {
-          seri++; const ad = TUR[d.tur];
-          if (d.kucuk) de('kucuk', 2, { ara: 3, kes: true });
+          seri++; kayip = 0; const ad = TUR[d.tur], ayni = d.tur === sonTur && t - sonTurT < 240; sonTur = d.tur; sonTurT = t;
+          const ilk = siftah && !d.kucuk; if (ilk) siftah = false;
+          if (d.rekor && d.kilo > 0.4 && de('rekor', 1, { ara: 1, kes: true })) ;
+          else if (ilk && d.kilo < d.iriSinir && de('siftah', 1, { ara: 1, kes: true })) ;
+          else if (ayni && !d.kucuk && d.kilo < d.iriSinir && Math.random() < 0.6 && de('ayni', 1, { ara: 2, kes: true })) ;
+          else if (d.kucuk) de('kucuk', 2, { ara: 3, kes: true });
           else if (d.kilo > d.iriSinir * 1.6) de('al_iri', 0, { ara: 1, kes: true });
           else if (ad && Math.random() < 0.65) de('al_' + ad, 0, { ara: 2, kes: true });
           else if (d.kilo < 0.2) de('al_ufak', 0, { ara: 12, olas: 0.4 });
           else de('sevin', 5, { ara: 4, kes: true, olas: 0.85 });
           if (seri === 4) de('bol', 1, { gec: 14 });
         }
-        if ((e.hal === 'cekim' || e.hal === 'kaldir') && d.hal === 'hazir') { if (d.kop) de('kop', 3, { ara: 1, kes: true }); else if (d.kacti) de('kacti', 4, { ara: 1.5, kes: true, olas: 0.9 }); }
+        if ((e.hal === 'cekim' || e.hal === 'kaldir') && d.hal === 'hazir') { 
+          if (d.kop || d.kacti) kayip++;
+          if (d.kop) de('kop', ['kop2', ...(d.zorlandi ? ['kop1', 'kop1', ...(d.kilo > d.iriSinir ? ['kop3'] : [])] : [])], { ara: 1, kes: true });
+          else if (d.kacti) { if (kayip >= 3) { if (de('gene', kayip === 3 ? ['gene1', 'gene2'] : ['gene1'], { ara: 1.5, kes: true })) kayip = kayip === 3 ? 3.5 : 0; } else de('kacti', ['kacti1', 'kacti3', 'kacti4', ...(d.zayif ? ['kacti2', 'kacti2'] : [])], { ara: 1.5, kes: true, olas: 0.9 }); }
+        }
         bosT = 0;
       }
       if (savas) {
@@ -43,12 +58,24 @@ export function tepkiKur({ soyle, an = () => Date.now() }) {
         if (d.kepce && !e.kepce) de('kepce', 3, { ara: 2, kes: true });
         else if (d.gerilim > 0.86 && t - gerT > 14) { if (de('ger', 3, { ara: 3, kes: true })) gerT = t; }
         else if (d.bos > 0.4 && t - gerT > 14) { if (de('bos', 2, { ara: 4 })) gerT = t; }
-        else if (d.kafa && t - kafaT > 13 && igneT > 3) { if (de('kafa', 5, { ara: 5, olas: iri ? 1 : 0.25 })) kafaT = t; else kafaT = t - 9; }
+        else if (d.kos && !e.kos && iri && t - izT > 11 && d.gerilim < 0.86) { if (de('kacis', 3, { ara: 4 })) izT = t; }
+        else if (d.yorgun && !e.yorgun && igneT > 8 && t - yorgunT > 40) { if (de('yuz', d.yuzde ? ['yuz1', 'yuz2'] : ['yuz2'], { ara: 4, olas: iri ? 1 : 0.4 })) yorgunT = t; }
+        else if (d.kafa && t - kafaT > 13 && igneT > 3) { if (de('kafa', ['kafa2', 'kafa3', 'kafa4', 'kafa5', ...(TUR[d.tur] === 'cipura' || d.tur === 'lidaki' ? ['kafa1', 'kafa1'] : [])], { ara: 5, olas: iri ? 1 : 0.25 })) kafaT = t; else kafaT = t - 9; }
         else if (iri && igneT > 12 && t - izT > 22) { if (de('izle', 4, { ara: 9 })) izT = t; }
         return;
       }
       if (d.takili && !e.takili) de('takil', 2, { ara: 5 });
-      if (d.hal === 'bekle') { bosT += dt; if (d.yemli === false && e.yemli !== false) de('yemsiz', 2, { gec: 6, ara: 10, olas: 0.7 }); if (bosT > 900) { bosT = 0; seri = 0; de(Math.random() < 0.5 ? 'yarim' : 'kesat', 1, { ara: 30 }); } }
+      if (d.hal === 'bekle') { bosT += dt; if (d.yemli === false && e.yemli !== false) de('yemsiz', 2, { gec: 6, ara: 10, olas: 0.7 }); if (bosT > 900) { bosT = 0; seri = 0; de(Math.random() < 0.5 ? 'yarim' : 'kesat', 1, { ara: 30 }); }
+        if (d.yokluyor && !e.yokluyor && t - dokT > 75 && de('dok', 2, { ara: 6, olas: 0.6 })) dokT = t; }
+      if (e.hal === 'hazir' && d.hal === 'bekle') birKez('rast', 'rast', 2, { ara: 4 });
+      if (d.kova >= 12 && e.kova === 11) de('kova', 1, { gec: 16 });
+      if (d.yemSay === 3 && e.yemSay > 3) de('az', 1, { gec: 4, ara: 12 });
+      // aynı teknedeki arkadaşın balığı
+      if (d.esCek && !e.esCek) es = t; if (d.esCek && es > 0 && t - es > 9) { es = -99; if (d.hal === 'bekle' && t - (esk.es1 ?? -999) > 300 && de('es', ['es1'], { ara: 8 })) esk.es1 = t; }
+      if (d.esAldi && !e.esAldi && d.hal === 'bekle' && t - (esk.es2 ?? -999) > 420 && de('es', ['es2'], { gec: 4, ara: 6 })) esk.es2 = t;
+      // hava: yağmurda dışarıda kalan, dinen yağmur, sertleşen rüzgâr
+      if (d.yagmur > 0.35) { yagT += dt; if (!d.icerde) islak += dt; if (islak > 50 && !gun.yag) birKez('yag', 'yag', 2, { ara: 15 }); } else if (d.yagmur < 0.06 && yagT > 40) { yagT = islak = 0; delete gun.yag; de('dindi', 1, { gec: 5, ara: 12 }); }
+      if (d.ruzgar > 0.68) { if ((esk.ruz ?? -9999) < t - 1500 && de('ruz', d.dipte ? ['ruz1', 'ruz2'] : ['ruz2'], { ara: 25 })) esk.ruz = t; }
       if (d.kosuyor) { kosT += dt; if (kosT > 2.2 && t - kosUyar > 240) { if (de('kos', 2, { ara: 6 })) kosUyar = t; } } else kosT = 0;
       if (d.elBos && !d.dumen && d.hal === 'hazir') { elT += dt; if (elT > 240) { elT = 0; de('elbos', 2, { ara: 40 }); } } else elT = 0;
       if (d.oturuyor && !e.oturuyor && t - otur > 600) { if (de('otur', 1, { ara: 20 })) otur = t; }
@@ -59,7 +86,11 @@ export function tepkiKur({ soyle, an = () => Date.now() }) {
       if (v !== vakit) { const [ad, n] = v === 'sabah' ? ['sabah', 3] : v === 'batim' ? ['aksam', 2] : v === 'gece' ? ['gece', 2] : s > 11 && s < 14.5 ? ['ogle', 2] : ['', 0]; if (ad && de(ad, n, { ara: 25 })) { vakit = v; return; } }
       if (!gun.mevsim && Math.random() < 0.4) return birKez('mevsim', ay < 2 || ay === 11 ? 'kis' : ay < 5 ? 'bahar' : ay < 8 ? 'yaz' : 'guz', ay < 2 || ay === 11 ? 2 : 1, { ara: 25 });
       if (!gun.hafta && (hg === 0 || hg === 6) && Math.random() < 0.4) return birKez('hafta', 'hafta', 1, { ara: 25 });
-      if (Math.random() < 0.15) de('radyo', 1, { ara: 25 }); else de('sohbet', 8, { ara: 25 });
+      if (v === 'gece' && d.bulut < 0.35 && !gun.yildiz) return birKez('yildiz', 'yildiz', 1, { ara: 25 });
+      if (!d.yayin && Math.random() < 0.12) return void de('radyo', 1, { ara: 25 });
+      const sakinMi = !d.yayin && d.yagmur < 0.05 && d.ruzgar < 0.45 && !d.yol;
+      const s2 = torba(['sohbet1', 'sohbet2', 'sohbet3', 'sohbet6', 'sohbet8', 'lak1', 'lak2', 'lak3', 'lak4', 'lak6', 'lak7', 'lak11', 'lak12', ...(d.hal === 'bekle' ? ['lak8'] : []), ...(bosT > 300 ? ['sohbet4', 'sohbet5'] : []), ...(d.bulut > 0.5 && d.yagmur < 0.05 ? ['sohbet7'] : []), ...(d.yol ? ['lak5'] : []), ...(sakinMi ? ['lak9', 'lak10'] : [])]);
+      if (s2 && de('sohbet', [s2.x], { ara: 25 })) s2.yaz();
     },
   };
 }

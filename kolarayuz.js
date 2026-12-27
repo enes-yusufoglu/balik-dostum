@@ -2,6 +2,7 @@
 // Yazı kutuları için ekran klavyesi açılır. Menü ve balık kılavuzu oyun.js içinde yönetilir.
 const HARF = [...'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'];
 const RAKAM = [...'1234567890'];
+import { pencereGeri, kapatDugmesi } from './pencere.js';
 let sira = 0, tus = null, hedef = null, bekle = 0, sonPencere = null, odakli = null, donus = null; // donus: klavye kapanınca seçim yazılan kutuda kalır
 
 const stil = document.createElement('style');
@@ -106,7 +107,7 @@ export function kolArayuz(g, dt, bagli) {
     if (bekle <= 0) { if (Math.abs(y) > Math.abs(x)) dikey = Math.sign(y); else yatay = Math.sign(x); bekle = 0.22; }
   } else if (Math.hypot(x, y) < 0.3) bekle = 0;
   if (g.sag && p.imlec) p.imlec(g.sag, dt);
-  const ogeler = [...p.querySelectorAll('button,input,select')].filter((e) => !e.disabled && e.offsetParent !== null);
+  const ogeler = [...p.querySelectorAll('button,input,select')].filter((e) => !e.disabled && e.offsetParent !== null && !kapatDugmesi(e));
   if (ogeler.length) {
     if (donus && !tus) { sira = Math.max(0, ogeler.indexOf(donus)); donus = null; }
     if (ilk && p.id === 'halPen') sira = Math.max(0, ogeler.findIndex((e) => e.closest('.ic'))); // ilk balıkta başlar
@@ -132,7 +133,7 @@ export function kolArayuz(g, dt, bagli) {
   if (tus) { if (g.yemle) tus.sil(); if (g.dumen || g.menu) klavyeKapat(); }
   else if (g.dumen || g.menu) { // ○ / △: geri dön
     const geri = p.querySelector('.fis [data-k=mcek]') ?? p.querySelector('.fis .dug button') ?? [...p.querySelectorAll('button')].find((b) => !b.disabled && (/Ava dön|^Vazgeç|Tek başıma|^Kapat/.test(b.textContent) || b.dataset.k === 'tamam'));
-    geri?.click();
+    if (!pencereGeri()) geri?.click();
   }
   Object.assign(g, SIFIR, { git: [0, 0] });
   return true;

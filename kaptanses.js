@@ -21,7 +21,8 @@ async function sonraki(k) {
   if (k !== no) return; const id = sira.shift(); if (!id) return bitir();
   let t; try { t = await getir(id); } catch (e) { console.warn(e.message); return sonraki(k); }
   if (k !== no) return; if (sira[0]) getir(sira[0]).catch(() => {});
-  const c = hat(), s = c.createBufferSource(); s.buffer = t; s.playbackRate.value = HIZ; s.connect(giris); calan = s;
+  const c = hat(), s = c.createBufferSource(); s.buffer = t; s.playbackRate.value = HIZ * (0.975 + Math.random() * 0.05); // aynı kayıt her seferinde biraz başka çıkar
+  s.connect(giris); calan = s;
   s.onended = () => { if (k === no) setTimeout(() => sonraki(k), 260); }; s.start(); duzeyVer({ kaptan: true });
 }
 export const kaptanSes = {

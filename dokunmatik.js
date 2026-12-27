@@ -158,6 +158,7 @@ if (dokunmatik) {
   const cek = document.createElement('div'); cek.id = 'cekmece'; cek.hidden = true;
   const ic = document.createElement('div'); cek.append(ic); document.body.append(cek);
   cek.onclick = () => { cek.hidden = true; };
+  addEventListener('keydown', (e) => { if (e.code === 'Escape' && !cek.hidden) { cek.hidden = true; e.stopImmediatePropagation(); } }, true);
   const kisa = (kod) => { bas(kod); setTimeout(() => birak(kod), 80); };
   const satir = (resim, yazi, is) => { dugme(ic, resim, yazi, '').onclick = is; };
   satir(simge('canta'), 'Mera ve takım', () => kisa('Tab'));

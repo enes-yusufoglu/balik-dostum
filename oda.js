@@ -153,7 +153,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     else kutu.replaceChildren(
       canli, ...girisi.alan(),
       dugme(bekleyen ? 'Biniliyor…' : girisi.mesgul ? 'Bakılıyor…' : 'Tekneye bin', () => girisi.iste(() => bin()), 'buyuk', bekleyen || girisi.mesgul),
-      el('div', { className: 'ikili' }, dugme('Tek başıma oyna', () => girisi.iste(() => { bekleyen = false; perde.hidden = true; }), 'ikinci', girisi.mesgul), dugme('Ayarlar', () => ayarlarAc(), 'ikinci')),
+      el('div', { className: 'ikili' }, dugme('Tek başıma oyna', () => girisi.iste(() => { bekleyen = false; tek = true; perde.hidden = true; }), 'ikinci', girisi.mesgul), dugme('Ayarlar', () => ayarlarAc(), 'ikinci')),
       konus.izinSatiri, ekle,
       el('small', { className: 'ipucu', textContent: 'Tekne hep açık: istediğin zaman biner, inersin.' }),
     );
@@ -193,7 +193,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         dugme('Tekneden in', () => { in_(); }, 'ikinci')));
   }
   const ciz = () => (ben ? teknede() : giris());
-  let cizT = 0;
+  let cizT = 0, tek = false; // tek: teknesiz de oynuyor, giriş penceresi kapanabilir
   function degisti() { if (!perde.hidden && ben && !girisi.formda) { clearTimeout(cizT); cizT = setTimeout(() => { if (ben && !perde.hidden && !girisi.formda && !['range', 'select-one'].includes(document.activeElement?.type)) teknede(); else canliYaz(); }, 60); } else canliYaz(); }
 
   const odaDugme = el('button', { textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; ciz(); odaDugme.blur(); } });
@@ -351,6 +351,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   // devir: kayıt başka sekmeye geçti, silinmez
   function in_(devir) {
     if (!ben) return;
+    tek = false;
     if (!devir) { yolla('o', { y: { ne: 'cik' } }); ag.kayit('u/' + kimlik, null); }
     ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar', 'saat']); liste.hidden = true; giris();
   }
@@ -541,7 +542,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     girisAc() { girisi.unut(); perde.hidden = false; giris(); }, siram,
     formAc(f) { document.exitPointerLock?.(); perde.hidden = false; girisi.ac(f); }, // 'sifre', 'getir', 'giris'
     get girisTamam() { return girisi.gecer(); },
-    kapat() { perde.hidden = true; },
+    kapat() { perde.hidden = true; }, get kapanir() { return !!ben || tek; },
     meraYakala() { if (odaAyari) odaAyariUygula(); },
     get acik() { return !!ben; },
     get yonetir() { return yonetir(); },

@@ -152,7 +152,7 @@ export function yemlemeKur({ yemlik = () => null, sahne, dunya, balik, kir, payl
     ciz();
   }
   return {
-    guncelle, ciz, disaridan, torbalar,
+    guncelle, ciz, disaridan, torbalar, kapat() { acik = false; ciz(); },
     get acik() { return acik; }, get hak() { return hak; }, geriYukle(h) { hak = Math.max(0, Math.min(DOLU, Math.round(h) || 0)); }, dograndi, get yer() { return DOLU - hak; }, get nisan() { return basim != null && basim > 0.25; }, get torba() { return torba; }, 
     ozet: () => `Kova ${hak}/${DOLU}${torba ? ` · torba dipte %${Math.round(torba.kalan / torba.miktar * 100)}` : ''}`,
     doldur() { hak = DOLU; torbaKaldir(); sonYer = null; gorulen = 0; },

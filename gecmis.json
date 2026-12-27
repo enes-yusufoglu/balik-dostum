@@ -1,5 +1,16 @@
 [
  {
+  "no": 164,
+  "surum": "3.31.0",
+  "an": "2026-12-27T06:41:07.358Z",
+  "notlar": [
+   "Bütün pencereler aynı yolla kapanır: çarpı, Esc, aynı tuş, dışarı tıklama ya da kolda daire.",
+   "Tuşlar panelindeki Gizle düğmesi artık kapatıyor.",
+   "Telefonda yazılar taşmıyor, liste ve sekmeler düzgün kayıyor.",
+   "Kaptan olan bitene göre konuşuyor, yeri gelmeyen sözü söylemiyor."
+  ]
+ },
+ {
   "no": 163,
   "surum": "3.30.0",
   "an": "2026-12-27T06:05:14.574Z",

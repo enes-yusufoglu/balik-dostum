@@ -48,7 +48,7 @@ export function yapilarKur(id, g, adalar, detay) {
   function ev(x, y, z, tur) { // tas: taş duvar kiremit çatı; beyaz: düz dam, mavi kepenk
     const w = arasi(4, 6.5), d = arasi(4, 5.5), kat = zar() < 0.4 ? 2 : 1, h = kat * 2.9, k = grup(x, y, z, arasi(-0.35, 0.35), 1.15), beyaz = tur === 'beyaz' || zar() < 0.35;
     const duvar = beyaz ? [0xf6f3ea, 0xefe9db, 0xfbfaf6][Math.floor(zar() * 3)] : [0xcbb592, 0xbfa57f, 0xd8c6a4][Math.floor(zar() * 3)], kepenk = beyaz ? [0x2f6fa8, 0x2f6fa8, 0x3f8f8a][Math.floor(zar() * 3)] : [0x3d6b52, 0x7a4a2c, 0x2f6fa8][Math.floor(zar() * 3)];
-    koy(k, kutu(w, h + 7, d), duvar, 0, h / 2 - 3.5, 0);
+    koy(k, kutu(w, h + 0.5, d), duvar, 0, h / 2 - 0.25, 0); koy(k, kutu(w + 0.7, 7, d + 0.9), [0xa8997c, 0xb3a486, 0x9d8f74][Math.abs(Math.floor(x * 7)) % 3], 0, -3.62, 0.1); // yamaçta taş istinat
     if (beyaz && zar() < 0.75) { koy(k, kutu(w + 0.25, 0.35, d + 0.25), duvar, 0, h + 0.1, 0); koy(k, kutu(0.7, 0.9, 0.7), duvar, w * 0.3, h + 0.7, -d * 0.25); }
     else { const c = koy(k, koni(0.75, 1.7, 4), 0xb5563a, 0, h + 0.85, 0, 0, Math.PI / 4); c.scale.set(w * 1.02, 1, d * 1.02); c.rotation.set(0, 0, 0); c.geometry.rotateY(Math.PI / 4); }
     for (let f = 0; f < kat; f++) for (const s of [-1, 1]) {
@@ -60,7 +60,8 @@ export function yapilarKur(id, g, adalar, detay) {
   }
   function cami(x, y, z) {
     const k = grup(x, y, z, 0.2, 1.25), tas = 0xe9e2d0, kursun = 0x7f929b;
-    koy(k, kutu(9, 9, 9), tas, 0, 0.8, 0); koy(k, kutu(9.5, 0.4, 9.5), 0xd6cdb8, 0, 5.4, 0); koy(k, boru(3.7, 3.9, 1.3, 16), tas, 0, 6.2, 0); koy(k, new THREE.SphereGeometry(3.7, 18, 9, 0, 6.2832, 0, Math.PI / 2), kursun, 0, 6.8, 0); koy(k, koni(0.14, 1.2, 6), 0xe2b64a, 0, 11, 0);
+    koy(k, kutu(9, 9, 9), tas, 0, 0.8, 0); koy(k, kutu(17, 7, 13.5), 0xa8997c, 1.4, -3.4, 1.6); // avlu ve istinat duvarı
+    koy(k, kutu(9.5, 0.4, 9.5), 0xd6cdb8, 0, 5.4, 0); koy(k, boru(3.7, 3.9, 1.3, 16), tas, 0, 6.2, 0); koy(k, new THREE.SphereGeometry(3.7, 18, 9, 0, 6.2832, 0, Math.PI / 2), kursun, 0, 6.8, 0); koy(k, koni(0.14, 1.2, 6), 0xe2b64a, 0, 11, 0);
     for (const s of [-1, 0, 1]) { koy(k, new THREE.SphereGeometry(1.35, 10, 6, 0, 6.2832, 0, Math.PI / 2), kursun, s * 3, 3.6, 6.1); koy(k, boru(0.16, 0.18, 7, 6), tas, s * 3 - 1.4, 0, 7.2); koy(k, kutu(0.9, 1.9, 0.08), 0x3a4b55, s * 2.7, 2.6, 4.54); }
     koy(k, kutu(9, 0.35, 3), tas, 0, 3.5, 6); koy(k, kutu(2, 12, 2), tas, 6.2, 0, 1); koy(k, boru(0.75, 0.85, 12, 12), tas, 6.2, 11.5, 1); koy(k, boru(1.3, 0.8, 0.9, 12), 0xd6cdb8, 6.2, 17.3, 1); koy(k, boru(0.62, 0.66, 3.4, 12), tas, 6.2, 19.2, 1); koy(k, koni(0.9, 4, 12), kursun, 6.2, 22.8, 1);
     lamba(k, 6.2, 17.9, 2.4); lamba(k, 0, 2.6, 7.4);
@@ -104,7 +105,7 @@ export function yapilarKur(id, g, adalar, detay) {
     else if (tur === 'kumsal') kumsal(a, m);
     else { // köy: yamaca sıra sıra; ortada cami, aralarda servi
       const c = yamac(a, m, 4, 8), uzakMi = (x, z, d) => dolu.every((q) => Math.hypot(q[0] - x, q[1] - z) > d + q[2]); if (c) { cami(...c); dolu.push([c[0], c[2], 9]); }
-      for (let i = 0, k = 0; i < n * 9 && k < n * detay; i++) { const [x, z] = yonde(a + (zar() + zar() - 1) * 26 * 170 / m, m + arasi(-22, 45)), y = yuk(x, z); if (y < 1.4 || y > 28 || !uzakMi(x, z, 4.6)) continue; k++; dolu.push([x, z, 4.6]); if (zar() < 0.17) servi(x, y, z, arasi(6, 10)); else ev(x, y, z, id === 'bodrum' || id === 'didim' ? 'beyaz' : 'tas'); }
+      for (let i = 0, k = 0; i < n * 9 && k < n * detay; i++) { const [x, z] = yonde(a + (zar() + zar() - 1) * 26 * 170 / m, m + arasi(-22, 45)), y = yuk(x, z); if (y < 2.2 || y > 28 || !uzakMi(x, z, 4.6)) continue; k++; dolu.push([x, z, 4.6]); if (zar() < 0.17) servi(x, y, z, arasi(6, 10)); else ev(x, y, z, id === 'bodrum' || id === 'didim' ? 'beyaz' : 'tas'); }
     }
   }
 
