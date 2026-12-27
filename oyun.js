@@ -4,6 +4,7 @@ import { dunyaKur, dalgaY, ruzgar, martiYap } from './dunya.js';
 import { kirKur } from './kir.js';
 import { murekkepKur } from './murekkep.js';
 import { suY } from './deniz.js';
+import { isaretKur } from './isaret.js';
 import { yemlemeKur, kovaKg } from './yemleme.js';
 import { balikDunyasi, agirlikliSec } from './balik.js';
 import { oltaKur } from './olta.js';
@@ -980,6 +981,7 @@ const kural = kuralKur({ durum: () => ({ uzak: kaptanUzak(), karada: sefer.bagli
 const kaptanDuyulur = (sinif) => kural.duyulur(sinif);
 const esnaf = esnafKur({ bilgi: () => { const l = para.liste, iri = l.reduce((a, f) => Math.max(a, f.kg), 0); return { balik: l.length, iri, bayat: l.length > 0 && l.reduce((a, f) => a + f.s, 0) / l.length < 55, tl: para.tl, seviye: para.seviye, yem: para.yem(secim.yem), odul: gorev.hazir > 0, vakit: vakitAdi(), yagmur: hava.yagmur, ruzgar: ruzgar.g }; } });
 const esnafDe = (s) => { if (s?.soz) bildir(`${s.ad}: ${s.soz}`, 5); else if (s) bildir(`${s.ad} başıyla selam verdi.`, 2.5); };
+const yemIsaret = isaretKur(sahne);
 yemleme = yemlemeKur({
   izin: { sor: (m) => kural.sor('ipucu:' + m), soylendi: (m) => kural.soylendi('ipucu:' + m) },
   yemlik: () => { const l = para.liste.filter((f) => yemAvuc(f) > 0).sort((a, b) => a.kg - b.kg), f = l[0]; return f ? { ad: tamAd(f), avuc: yemAvuc(f), adet: l.length, al: () => para.cikar(f.no) } : null; },
@@ -2473,7 +2475,7 @@ function hud(dt) {
   const igneYem = !['hazir', 'guverte', 'tuttun'].includes(o.hal) ? yemAdi(igneK()) : yemHazir() ? `${yemAdi(igneK())} · ${para.yem(igneK())}` + (!sahte() && (yemKalan < 0.85 || kanca() > 1) ? ' ' + igneAd() + (yemKalan < 0.85 ? ' ' + yuzde(yemKalan) : '') : igneTaze() < 50 ? ` (${tazeAd(igneTaze())})` : '') : 'İğne boş';
   {
     const ideal = kursunlu() ? idealKursun(dipDerin(o.hal === 'bekle' ? yem.x : 0, o.hal === 'bekle' ? yem.z : 0)) : 0, oran = secim.kursun / (ideal || 1);
-    ekran.guncelle({ hal: halBar(), dh: denizAn(), h: balik.tekne.h, bak: balik.tekne.h + bakis.yaw, dumen, kiyi: sefer.bagli && karada(konum.x, konum.z), yem: igneK(), yemAd: yemAdi(igneK()), yemSay: sahte() ? 0 : para.yem(igneK()), bos: igneYem === 'İğne boş', kursun: ideal && secim.kursun, uygun: oran > 0.7 && oran < 1.6, hiz: Math.abs(gemiHiz) * 1.944, derin: dipDerin(), hedef: sefer.hedef ? Math.hypot(balik.tekne.x - sefer.hedef[0], balik.tekne.z - sefer.hedef[1]) : null, kol: kol.bagli });
+    ekran.guncelle({ hal: halBar(), suYem: yemleme.sudaki(), dh: denizAn(), h: balik.tekne.h, bak: balik.tekne.h + bakis.yaw, dumen, kiyi: sefer.bagli && karada(konum.x, konum.z), yem: igneK(), yemAd: yemAdi(igneK()), yemSay: sahte() ? 0 : para.yem(igneK()), bos: igneYem === 'İğne boş', kursun: ideal && secim.kursun, uygun: oran > 0.7 && oran < 1.6, hiz: Math.abs(gemiHiz) * 1.944, derin: dipDerin(), hedef: sefer.hedef ? Math.hypot(balik.tekne.x - sefer.hedef[0], balik.tekne.z - sefer.hedef[1]) : null, kol: kol.bagli });
     ayrinti.guncelle();
   }
   if (!acilis?.acik && (bildirimSure -= dt) < 0) yazdir('bildirim', '');
@@ -2821,7 +2823,7 @@ function havaAdimi(dt) {
   yagis.guncelle(dt, hava.yagmur, ruzgar.g, kamera.position, g); S.yagmur(hava.yagmur, ic || dumen); S.altKatta(konum.kat === -1);
   if (hava.once < 0.3 && hava.yagmur >= 0.3) kaptanDe2('lodos1', 0, { gec: 3, ara: 6 }); else if (hava.once < 0.3 && hava.bulut > 0.6 && hava.kapali < 0.6 && !hava.yagmur) kaptanDe2('bak3', 0, { gec: 4, ara: 20, olas: 0.6 });
   hava.once = hava.yagmur; hava.kapali = hava.bulut;
-  murekkep.guncelle(dt, suY);
+  murekkep.guncelle(dt, suY); yemIsaret(dt, balik.yemliYerler(), suY);
   gokDeniz.guncelle(dt, zaman, { gece: dunya.vakit() === 'gece', bulut: hava.bulut, yagmur: hava.yagmur, hiz: gemiHiz, kamera, bakis: bakis.yaw, noktalar: ['bekle', 'vurdu', 'cekim'].includes(o.hal) ? [yem] : [] });
 }
 const yemPay = yemPaylasKur({ para, oda: () => oda, bildir, S, bagliMi: () => oda.acik, kolVar: () => kol.bagli });

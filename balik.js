@@ -176,6 +176,9 @@ const ASAMA = { loligo: 2, isparoz: 1, kupes: 2, melanur: 2, istavrit: 2, kefal:
 const YIRTICI = { lufer: 1, palamut: 1, akya: 1, kolyoz: 1, lambuka: 1, avci: 1, iskarmoz: 1, tombik: 1 }, KOVALAR = { sinarit: 1, akya: 1, lufer: 1, palamut: 1, avci: 1, lambuka: 1, iskarmoz: 1 };
 // yemin batışı (m/sn) ve inerken suda çözünen payı; balığın yediği ayrıca eksilir (yemYurut)
 const BATIS = { hamur: [0.45, 0.12], yengec: [0.25, 0.1], karides: [0.12, 0.18], sardalya: [0.1, 0.2], ekmek: [0.06, 0.35] };
+// dibe varan yem kabuğuna ve sıkılığına göre dakikalarca serili kalır (sn)
+const DIP_OMUR = { hamur: 300, yengec: 420, karides: 300, sardalya: 240, ekmek: 200 };
+export const batis = (tur, d) => ({ hiz: BATIS[tur][0], sure: tur === 'ekmek' ? EKMEK_YUZER + d / BATIS.ekmek[0] : d / BATIS[tur][0] });
 const EKMEK_YUZER = 60; // sn: ekmek ıslanana kadar yüzeyde
 // yemleme gerçek ölçüyle yürür: bir avuç 125 gram. Doyuruculuk gram başına: kabuklu yem az, yağlı balık çok doyurur
 const AVUC = 125, DOYUM = { hamur: 1.1, yengec: 0.6, karides: 1, sardalya: 1.3, ekmek: 0.9 }, SINDIRIM = 1100;
@@ -460,7 +463,7 @@ export function balikDunyasi(sahne, dunya) {
         if (y.derin > h - 2 && y.kalan > 0) {
           const m = Math.min(y.kalan, y.miktar / (y.asili ? 480 : 360) * dt); y.kalan -= m;
           if (y.asili) { if ((y.birik = (y.birik ?? 0) + m) >= 0.07) { obekAc(y.x, y.z, y.tur, y.derin, y.birik, 0.25); y.birik = 0; } } // fileden kopan parça akıntıyla iz bırakır
-          else { y.dokulen = Math.min(0.3, (y.dokulen ?? 0) + m); yedir(y, dt, dip); y.dokulen *= 1 - dt / 40; kokuSal(y, m, dip); }
+          else { y.dokulen = Math.min(0.3, (y.dokulen ?? 0) + m); yedir(y, dt, dip); y.dokulen *= 1 - dt / 40; kokuSal(y, m * torbaKalite(y), dip); }
         }
         continue;
       }
@@ -470,9 +473,9 @@ export function balikDunyasi(sahne, dunya) {
       if (y.derin < dip - 0.1) {
         y.derin = Math.min(dip, y.derin + v * dt);
         const k = 1 - 0.6 * y.derin / dip; y.x += ax * k * dt; y.z += az * k * dt;
-        // bir kısmı suda çözülür, birazını da görünmeyen ufacık balıklar kapar; gerisini gelen sürü yer ya da dibe iner
-        const m = Math.min(y.kalan, (y.miktar * iner * v / dip + 0.0025 * y.kalan / (y.kalan + 0.8)) * dt); y.kalan -= m; kokuSal(y, m, dip);
-      } else { y.dipte = true; const m = y.kalan * dt / 150; y.kalan -= m; kokuSal(y, m, dip); }
+        // inerken yalnız ufalanan kısım suda çözülür; balık yemediyse gerisi dibe varıp serilir
+        const m = Math.min(y.kalan, y.miktar * iner * v / dip * dt); y.kalan -= m; kokuSal(y, m, dip);
+      } else { y.dipte = true; const m = y.kalan * dt / DIP_OMUR[y.tur]; y.kalan -= m; kokuSal(y, m, dip); }
       if (y.bulut) {
         const b = y.bulut; b.position.x += ax * dt; b.position.z += az * dt; b.scale.setScalar(1.6 + Math.min(y.t, 45) * 0.1);
         b.material.opacity = sinirla(y.t / 2, 0, 1) * sinirla((42 - y.t) / 30, 0, 0.5) * sinirla(1 - (y.derin - 0.3) / 2.2, 0, 1) * Math.min(1, y.miktar); // yem battıkça yüzeyden silinir
@@ -516,7 +519,7 @@ export function balikDunyasi(sahne, dunya) {
   // el ya da kepçe: `el` {x,y,z} noktasından hedefe savrulur; tekneye düşen güverteyi kirletir
   function yemAt(el, hx, hz, tur, miktar) {
     const m = Math.hypot(hx - el.x, hz - el.z), dagil = (0.25 + m * 0.07) * (tur === 'hamur' ? 0.7 : tur === 'ekmek' ? 1.3 : 1);
-    const adet = Math.round((18 + miktar * 14) * (tur === 'hamur' ? 0.4 : 1)), atis = { adet, tur, miktar, dagil, yem: null }; // hamur avuçta sıkılmış top olarak gider
+    const adet = miktar < 1 ? Math.max(2, Math.round(miktar * 18 * (tur === 'hamur' ? 0.5 : 1))) : Math.round((18 + miktar * 14) * (tur === 'hamur' ? 0.4 : 1)), atis = { adet, tur, miktar, dagil, yem: null }; // hamur avuçta sıkılmış top olarak gider
     for (let i = 0; i < adet; i++) {
       const g = new THREE.Mesh(taneGeo[i % 3 === 0 ? 1 : i % 7 === 0 ? 2 : 0], taneMat[tur]);
       g.scale.setScalar(rastgele(0.6, 1.3) * (tur === 'hamur' ? 2 : 1)); g.visible = false; sahne.add(g);
@@ -527,6 +530,7 @@ export function balikDunyasi(sahne, dunya) {
     }
     return atis;
   }
+  const torbaKalite = (y) => Math.max(0.5, 1 - y.t / 900); // torbadaki yem suda yıkandıkça kokusunu yitirir
   function torbaIndir(x, z, tur, miktar = 3, asili = 0) { const y = { x, z, t: 0, derin: 0, tur, miktar, kalan: miktar, torba: true, asili }; yemler.push(y); return y; }
   function torbaAl(y) { yemler = yemler.filter((n) => n !== y); }
   // yaylı kurşun gibi küçük kaynaklar
@@ -851,6 +855,7 @@ export function balikDunyasi(sahne, dunya) {
     get obekler() { return obekler; },
     get kaynama() { return kaynama; },
     set kir(k) { kirli = k; },
+    torbaKalite, yemliYerler: () => yerler.filter((p) => !p.taban && p.koku > 0.02).sort((a, b) => b.koku - a.koku).slice(0, 4).map((p) => { const [x, z] = yerele(tekne, p.X, p.Z); return { no: p.no, x, z, guc: Math.min(1, p.koku / 0.8) }; }),
     babaKoy, babaAl, meraSec, guncelle, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, cagir, bereket, cekiyor, durum, yakinYer, kacir, modelAl,
     korkut(b, sure) { korkut(b, sure); if (b.obek) ortak.gonder({ t: 'kork', f: kim(b), s: Math.round(sure / kolay) }); },
     // kovadan alınıp gösterilen balık: denizdekilerden değildir, bir süreye yayılmaz

@@ -156,7 +156,7 @@ const tzYaz = (z) => Object.entries(z).map(([k, t]) => k + ':' + t.map(([n, s]) 
 const tzAc = (m) => { const z = {}; for (const p of String(m ?? '').split(',')) { const [k, v] = p.split(':'); if (dogal(k) && v) z[k] = [0, 1, 2].map((i) => { const [n, s] = (v.split('/')[i] ?? '').split('.'); return [Math.round(sayi(parseInt(n, 36), 0, YEM_EN_COK)), sayi(parseInt(s, 36) / 10, 0, 100)]; }); } return z; };
 // yemleme kovası da defterde durur (avuç): yengec:8,hamur:4… Alanı olmayan eski deftere dolu kova verilir
 export const KOVA_DOLU = 24, KOVA_BAS = { yengec: 8, hamur: 4, karides: 4, sardalya: 4, ekmek: 4 };
-const kovaAc = (m) => { if (m == null) return { ...KOVA_BAS }; const z = {}; let yer = KOVA_DOLU; const e = Object.fromEntries(String(m).split(',').map((p) => p.split(':'))); for (const k in KOVA_BAS) yer -= z[k] = Math.round(sayi(e[k], 0, yer)); return z; };
+const kovaAc = (m) => { if (m == null) return { ...KOVA_BAS }; const z = {}; let yer = KOVA_DOLU; const e = Object.fromEntries(String(m).split(',').map((p) => p.split(':'))); for (const k in KOVA_BAS) yer -= z[k] = Math.round(sayi(e[k], 0, yer) * 4) / 4; return z; };
 const bos = () => esitle({ kova: { ...KOVA_BAS }, n: TABAN, z: 0, tl: BASLANGIC, x: 0, yem: { ...YEM_BASLA }, livar: 0, kutu: 0, buz: 0, su: 0, satis: 0, borc: 0, takim: [], liste: [] });
 const yemAc = (m) => { const y = {}; for (const p of String(m ?? '').split(',')) { const [k, n] = p.split(':'); if (YEM_PAKET[k] && +n > 0) y[k] = Math.min(YEM_EN_COK, Math.round(+n)); } return y; };
 const sayi = (v, a, b) => (Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : a);

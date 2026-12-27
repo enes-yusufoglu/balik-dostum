@@ -5,24 +5,26 @@ import { KIC, genislik, kamarada, tekneIci } from './tekne.js';
 import { ayar } from './ayar.js';
 import { para, KOVA_DOLU } from './para.js';
 import { simge } from './simge.js';
+import { batis } from './balik.js';
 
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 // kova gerçek ölçüde: bir avuç 125 gram, dolu kova 3 kilo. Her yem kendi bölmesinde durur
 const DOLU = KOVA_DOLU, KG = 0.125;
 export const kovaKg = (n) => (n * KG).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' kg';
 const YOL = { avuc: ['Avuçla', 1, 8, 'en çok 8 m'], kepce: ['Kepçeyle', 3, 12, 'en çok 12 m'], torba: ['Dip torbası', 4, 0, 'dibe iner, yem orada ağır ağır dökülür'], file: ['Yüzey filesi', 4, 0, 'bordadan sarkar, 8 dakika iz bırakır'] };
-const MIKTAR = { avuc: [1, 2, 3], kepce: [2, 3, 4, 6], torba: [2, 3, 4], file: [2, 3, 4] }; // kaç avuç: her usulde seçilir
+const MIKTAR = { avuc: [0.25, 0.5, 1, 2, 3], kepce: [1, 2, 3, 4, 6], torba: [2, 3, 4], file: [2, 3, 4] }; // kaç avuç: her usulde seçilir
+const miktarAd = (n) => (n === 0.25 ? '3-5 tane' : n === 0.5 ? 'yarım avuç' : n * KG * 1000 + ' g');
+const sureYaz = (s) => { if (s < 90) return Math.round(s) + ' sn'; const o = Math.round(s / 10) * 10, k = o % 60; return `${Math.floor(o / 60)} dk${k ? ` ${k} sn` : ''}`; };
 const asilir = (k) => k === 'torba' || k === 'file';
 const RESIM = { ekmek: 'hamur', avuc: 'kova', torba: 'canta', file: 'canta', dogra: 'balik', yika: 'simit' };
-const INER = { hamur: 0.45, yengec: 0.25, karides: 0.12, sardalya: 0.1, ekmek: 0.015 };
 
 export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir, paylas = () => {}, kutu, bildir, bosMu, S, titret, konum, mera, bakisYonu, dipDerin, akisHizi, dalga, kolay }) {
-  const stokta = (k) => para.kova[k] ?? 0, say = () => Object.values(para.kova).reduce((t, n) => t + n, 0), koy = (k, n) => { n = Math.max(0, Math.min(Math.floor(n), DOLU - say())); para.kovaDegis(k, n); return n; };
+  const stokta = (k) => para.kova[k] ?? 0, say = () => Object.values(para.kova).reduce((t, n) => t + n, 0), koy = (k, n) => { n = Math.max(0, Math.min(Math.floor(n * 4) / 4, DOLU - say())); para.kovaDegis(k, n); return n; };
   const sakli = (() => { try { return JSON.parse(localStorage.getItem('balik-yemleme')) || {}; } catch { return {}; } })();
   let tur = Object.hasOwn(KOVA, sakli.tur) ? sakli.tur : 'yengec', yol = KOVA[tur].yol.includes(sakli.yol) ? sakli.yol : KOVA[tur].yol.includes('kepce') ? 'kepce' : KOVA[tur].yol[0];
   const mik = Object.fromEntries(Object.entries(MIKTAR).map(([k, l]) => [k, l.includes(sakli.mik?.[k]) ? sakli.mik[k] : YOL[k][1]]));
   const saklaYem = () => { try { localStorage.setItem('balik-yemleme', JSON.stringify({ tur, yol, mik })); } catch { /* gizli pencere */ } };
-  let acik = false, sure = 0, html = '', basim = null, torba = null;
+  let acik = false, sure = 0, html = '', basim = null, torba = null, sonAtis = null;
   const halka = new THREE.Group();
   const cizgi = (r1, r2, op) => new THREE.Mesh(new THREE.RingGeometry(r1, r2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: op, depthTest: false, side: THREE.DoubleSide }));
   halka.add(cizgi(0.93, 1, 0.95), cizgi(0, 0.93, 0.16), cizgi(0, 0.07, 0.9)); halka.renderOrder = 5; halka.visible = false; sahne.add(halka);
@@ -41,7 +43,7 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
   }
 
   const torbalar = () => [...(torba ? [['k', torba]] : []), ...digerTorba].filter(([, t]) => t.kalan > 0).map(([kim, t]) => [kim, { ne: 'torba', x: t.x, z: t.z, tur: t.tur, dolu: t.miktar, asili: t.asili, kalan: t.kalan, derin: t.derin }]);
-  const torbaKaldir = (m) => { if (!torba) return; balik.torbaAl(torba); torba = null; paylas({ ne: 'torbaAl' }); ip.visible = false; if (m) bildir(m, 3.5); };
+  const torbaKaldir = (m) => { if (!torba) return; balik.torbaAl(torba); const geri = koy(torba.tur, torba.kalan * balik.torbaKalite(torba)); if (m && geri) m += ` ${kovaKg(geri)} işe yarar yem kovaya döndü.`; torba = null; paylas({ ne: 'torbaAl' }); ip.visible = false; if (m) bildir(m, 3.5); };
   function torbaKoy(dolu, file) {
     const yan = Math.sign(konum.x) || 1, z = sinirla(konum.z, -2.5, KIC - 1), x = yan * (genislik(z) + 0.18);
     torba = balik.torbaIndir(x, z, tur, dolu, file ? 1.3 : 0); torba.yan = yan; paylas({ ne: 'torba', x, z, tur, dolu, asili: torba.asili });
@@ -50,8 +52,8 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
     bildir(file ? 'File suda. Kopan parçalar akıntıyla iz bırakır, oltayı o yana ver.' : `${KOVA[tur].ad} torbası dibe iniyor (${dipDerin(x, z).toFixed(0)} m). Olta da bu yanda olsun.`, 4);
   }
   const secenekler = () => [
-    ...Object.entries(KOVA).map(([k, m]) => ['tur', k, `${m.ad} · ${stokta(k) ? kovaKg(stokta(k)) : 'bitti'}`, Object.keys(mera().balik).filter((id) => m.ceker[id] >= 0.5).map((id) => TURLER[id].ad).join(', ') || 'burada seveni az']),
-    ...KOVA[tur].yol.map((k, i) => { const [ad, , , not] = YOL[k], bedel = mik[k], al = torba && asilir(k); return ['yol', k, al ? (torba.asili ? 'Fileyi topla' : 'Torbayı topla') : ad, al ? 'boşalınca kendiliğinden toplanır' : `${i ? '' : 'en doğrusu · '}${bedel * KG * 1000} gram · ${not}`]; }),
+    ...Object.entries(KOVA).map(([k, m]) => ['tur', k, `${m.ad} · ${stokta(k) ? kovaKg(stokta(k)) : 'bitti'}`, (k === 'ekmek' ? 'önce yüzer, ' : '') + `dibe ${sureYaz(batis(k, dipDerin(konum.x, konum.z)).sure)} · ` + (Object.keys(mera().balik).filter((id) => m.ceker[id] >= 0.5).map((id) => TURLER[id].ad).join(', ') || 'burada seveni az')]),
+    ...KOVA[tur].yol.map((k, i) => { const [ad, , , not] = YOL[k], bedel = mik[k], al = torba && asilir(k); return ['yol', k, al ? (torba.asili ? 'Fileyi topla' : 'Torbayı topla') : ad, al ? 'boşalınca kendiliğinden toplanır' : `${i ? '' : 'en doğrusu · '}${miktarAd(bedel)} · ${not}`]; }),
     ['is', 'dogra', 'Balık doğra', yemlik() ? `${yemlik().ad} · ${yemlik().avuc * 125} gram (kasanda ${yemlik().adet} yemlik balık)` : 'kasanda ufak ya da bayat balık yok'],
     ['is', 'yika', 'Güverteyi yıka', kir.kirlilik() > 6 ? 'bir kova deniz suyu, çevreni temizler' : 'güverte temiz'],
   ];
@@ -91,7 +93,7 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
   }
   function ciz() {
     kutu.hidden = !acik; if (!acik) return;
-    const evre = secenekler()[imlec][0], u = evre === 'yol' ? secenekler()[imlec][1] : yol, BASLIK = { tur: '1 · Kovadaki yem', yol: `2 · Nasıl ve ne kadar atılsın <span class="mik"><button data-mik="-1" aria-label="azalt">−</button><b>${mik[u] * KG * 1000} g</b><button data-mik="1" aria-label="artır">+</button></span>`, is: 'Güvertede' }; let son = '';
+    const evre = secenekler()[imlec][0], u = evre === 'yol' ? secenekler()[imlec][1] : yol, BASLIK = { tur: '1 · Kovadaki yem', yol: `2 · Nasıl ve ne kadar atılsın <span class="mik"><button data-mik="-1" aria-label="azalt">−</button><b>${miktarAd(mik[u])}</b><button data-mik="1" aria-label="artır">+</button></span>`, is: 'Güvertede' }; let son = '';
     const h = `<div id="kovaBas">Kova <span>${kovaKg(say())}</span><div class="cubuk"><i style="width:${say() / DOLU * 100}%"></i></div><button data-kapat>Kapat</button></div>` + secenekler().map(([tip, k, ad, not], i) => {
       const bas = tip === son ? '' : `<h4 class="${tip === evre ? 'bu' : ''}">${BASLIK[son = tip]}</h4>`, sec = (tip === 'tur' && k === tur) || (tip === 'yol' && k === yol);
       return `${bas}<button data-i="${i}" class="${tip}${sec ? ' sec' : ''}${i === imlec ? ' secili' : ''}">${simge(RESIM[k] ?? k)}<span>${ad}</span><small>${not}</small></button>`;
@@ -105,13 +107,22 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
   const menzil = (t) => 1 + (YOL[yol][2] - 1) * sinirla((t - 0.25) / 1.6, 0, 1);
   function firlat(m) {
     const f = bakisYonu(), x = konum.x + f.x * m, z = konum.z + f.z * m, bedel = Math.min(stokta(tur), mik[yol]), ic = tekneIci(x, z);
-    para.kovaDegis(tur, -bedel); const e = el(); balik.yemAt(e, x, z, tur, bedel); paylas({ ne: 'at', el: [e.x, e.z], x, z, tur, miktar: bedel });
+    para.kovaDegis(tur, -bedel); const e = el(); sonAtis = balik.yemAt(e, x, z, tur, bedel); paylas({ ne: 'at', el: [e.x, e.z], x, z, tur, miktar: bedel });
     S.savurma(0.1 + m / 40); titret([0.25, 0.6, 0.12]);
-    const d = dipDerin(x, z), kayma = akisHizi() * 0.7 * d / INER[tur];
+    const d = dipDerin(x, z), sn = batis(tur, d).sure, kayma = akisHizi() * 0.7 * sn;
     if (ic) bildir('Yem teknenin içine gitti! Halka denize düşünce bırak.', 3.5);
     else if (tur === 'ekmek') bildir('Ekmek bir dakika kadar yüzer, sonra ağır ağır batar: kefal, melanur, zargana toplar.', 3.5);
     else if (kayma > 10) bildir(`Kaptan: ${d.toFixed(0)} metrede bu yem ${kayma.toFixed(0)} m ileriye düşer. Dibi yemlemek için dip torbası indir.`, 5.5);
-    else bildir(`${bedel < 2 && d / INER[tur] > 60 ? 'Az yem: çoğunu inerken ufaklar yer. ' : ''}${KOVA[tur].ad} dibe ${Math.round(d / INER[tur])} saniyede iner${kayma > 3 ? `, akıntı ${kayma.toFixed(0)} m sürükler` : ''}.`, 3.5);
+    else bildir(`${KOVA[tur].ad} dibe ${sureYaz(sn)} içinde iner${kayma > 3 ? `, akıntı ${kayma.toFixed(0)} m sürükler` : ''}.`, 3.5);
+  }
+
+  // son atılan yem ve torba şu an nerede, ne kadarı duruyor
+  function sudaki() {
+    const l = [], y = sonAtis?.yem, gr = (n) => Math.max(5, Math.round(n * KG * 200) * 5) + ' g';
+    if (y && y.bitti) sonAtis = null;
+    else if (y) { const d = dipDerin(y.x, y.z); l.push([y.tur, KOVA[y.tur].ad, `${gr(y.kalan)} · ${y.dipte ? 'dipte' : y.derin < 0.8 ? 'yüzüyor' : `${Math.round(y.derin)} / ${Math.round(d)} m`}${y.yiyen ? ' · yeniyor' : ''}`]); }
+    if (torba) l.push([torba.tur, torba.asili ? 'File' : 'Torba', `%${Math.round(torba.kalan / torba.miktar * 100)} · koku %${Math.round(balik.torbaKalite(torba) * 100)}`]);
+    return l;
   }
 
   // ---- kaptan meraya bakar: aşamaları ve yanlış giden şeyi söyler ----
@@ -171,10 +182,10 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
     ciz();
   }
   return {
-    guncelle, ciz, disaridan, torbalar, kapat() { acik = false; ciz(); },
+    guncelle, ciz, disaridan, torbalar, sudaki, kapat() { acik = false; ciz(); },
     get acik() { return acik; }, get hak() { return say(); }, dolu: DOLU, dograndi, get yer() { return DOLU - say(); }, get nisan() { return basim != null && basim > 0.25; }, get torba() { return torba; }, 
     ozet: () => `Kova ${kovaKg(say())}${torba ? ` · ${torba.asili ? 'file suda' : 'torba dipte'} %${Math.round(torba.kalan / torba.miktar * 100)}` : ''}`,
     ekle(n, k = 'yengec') { return koy(k, n); }, doldur() { torbaKaldir(); sonYer = null; gorulen = 0; },
-    mera() { torbaKaldir(); digerTorba.clear(); sonYer = null; gorulen = 0; bosSure = 0; basim = null; acik = false; },
+    mera() { torbaKaldir(); digerTorba.clear(); sonYer = null; gorulen = 0; bosSure = 0; basim = null; acik = false; sonAtis = null; },
   };
 }
