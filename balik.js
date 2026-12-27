@@ -244,7 +244,7 @@ export function balikDunyasi(sahne, dunya) {
       obekKur(n.x + Math.cos(a) * m, n.z + Math.sin(a) * m, asama);
     }
     // aradaki boş sularda tek tük: çoğu ufak ve gezgin balık
-    for (const asama of [...Array(10).fill(1), 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 0, 0]) { const a = rastgele(0, 7), m = rastgele(12, 125); obekKur(Math.cos(a) * m, Math.sin(a) * m, asama); }
+    for (const asama of [...Array(18).fill(1), ...Array(13).fill(2), 3, 3, 3, 3, 3, 3, 0, 0, 0]) { const a = rastgele(0, 7), m = 12 + Math.random() ** 0.75 * 240; obekKur(Math.cos(a) * m, Math.sin(a) * m, asama); }
     ilkObek = obekler.length;
     // çiftlik çevresinde balık kaçan pelete alışıktır: orası hazır meradır
     yerler = mera.noktalar.filter((n) => n.ciftlik).map((n) => yerAc(n.x, n.z, { puan: 2, taban: 2, tur: { hamur: 0.8, yengec: 0.5 } }));

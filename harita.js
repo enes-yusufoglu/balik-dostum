@@ -1,14 +1,15 @@
 // Büyük harita: kaptanın eski işaretleri, taranan dip ve teknen. Bir yere dokun, "Oraya gidelim" de, kaptan götürür.
 import { derinlikAl, noktaBul } from './turler.js';
-import { yolDisi, iskelePozu } from './iskele.js';
+import { yolDisi, iskelePozu, SAHA } from './iskele.js';
 import { tarananDip, kaptanIsareti, hedefBayragi } from './radar.js';
 import { cizim } from './simge.js';
+import { gizli, kesifSay } from './kesif.js';
 
-const GEN = 150, E = 900, DIP = { kum: 'kum', kaya: 'taşlık', ot: 'erişte', camur: 'çamur' };
+const GEN = 290, E = 900, DIP = { kum: 'kum', kaya: 'taşlık', ot: 'erişte', camur: 'çamur' };
 const stil = document.createElement('style');
 stil.textContent = `#haritaPen{position:fixed;inset:0;margin:auto;width:min(94vw,calc(100dvh - 116px),760px);height:max-content;z-index:30;background:#0b2230f7;border:1px solid #ffd16655;border-radius:18px;box-shadow:0 14px 50px #000a;padding:8px;box-sizing:border-box;color:#eef6fa}
 #haritaPen[hidden]{display:none} #haritaPen .kap{position:relative;border-radius:12px;overflow:hidden} #haritaPen canvas{display:block;width:100%;aspect-ratio:1;cursor:crosshair;touch-action:manipulation}
-#haritaPen .nk{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:44px;padding:26px 8px 2px;background:none;border:2px solid transparent;border-radius:12px;color:#fff4dc;font:700 14px "Segoe Print","Bradley Hand",cursive;text-shadow:0 1px 3px #000,0 0 6px #000;line-height:1.15;white-space:nowrap;cursor:pointer} #haritaPen .nk small{display:block;font:600 11.5px system-ui;color:#cfe4ec} #haritaPen .nk.sec{border-color:#ffd166}
+#haritaPen .nk{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:44px;padding:26px 8px 2px;background:none;border:2px solid transparent;border-radius:12px;color:#fff4dc;font:700 12.5px "Segoe Print","Bradley Hand",cursive;text-shadow:0 1px 3px #000,0 0 6px #000;line-height:1.15;white-space:nowrap;cursor:pointer} #haritaPen .nk small{display:block;font:600 11.5px system-ui;color:#cfe4ec} #haritaPen .nk.sec{border-color:#ffd166} #haritaPen .nk.giz{color:#ffd166;font-size:20px;padding-top:20px}
 #haritaPen .alt{display:flex;gap:8px;align-items:center;padding:8px 2px 0} #haritaPen .alt span{flex:1;font-size:15px;font-weight:600} #haritaPen .alt button{min-height:46px;padding:0 16px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:7px;background:#2a4a5e;color:#eef6fa;border-radius:12px} #haritaPen .alt button svg{width:22px;height:22px} #haritaPen .alt .git{background:var(--altin);color:var(--koyu)} #haritaPen .alt .git:disabled{opacity:.4}
 @media (max-height:520px){#haritaPen{display:flex;width:max-content;max-width:96vw;gap:8px;height:calc(100dvh - 20px)} #haritaPen[hidden]{display:none} #haritaPen .kap{height:100%;aspect-ratio:1} #haritaPen .alt{flex-direction:column;align-items:stretch;justify-content:flex-end;width:150px} #haritaPen .nk{font-size:11px;padding-top:20px}}`;
 document.head.append(stil);
@@ -33,32 +34,35 @@ export function haritaKur({ bilgi, git, S, kol, kapandi }) {
   function sec(x, z, i = -1) {
     const d = bilgi(); imlec = [sig(x), sig(z)]; secili = i; const [X, Z] = imlec, yok = yerDenetle(d, X, Z), n = noktaBul(d.mera, X, Z), m = Math.round(Math.hypot(X - d.tekne.x, Z - d.tekne.z));
     dugmeler.forEach((b, k) => b.classList.toggle('sec', k === i)); gitD.disabled = !!yok;
-    yazi.textContent = yok ? { oradayiz: 'Zaten buradasın', yasak: 'Kafeslere çok yakın, avlanmak yasak', kara: 'Taşlık, tekne girmez', uzak: 'Av sahasının dışı' }[yok] : `${n ? n.ad + ' · ' : ''}${Math.round(derinlikAl(d.mera, X, Z))} m ${DIP[n?.dip ?? 'kum'] ?? ''} · ${m} m ötede`;
+    yazi.textContent = yok ? { oradayiz: 'Zaten buradasın', yasak: 'Kafeslere çok yakın, avlanmak yasak', kara: 'Taşlık, tekne girmez', uzak: 'Av sahasının dışı' }[yok] : `${n ? (gizli(d.meraId, n) ? 'Bilinmeyen mera' : n.ad) + ' · ' : ''}${Math.round(derinlikAl(d.mera, X, Z))} m ${DIP[n?.dip ?? 'kum'] ?? ''} · ${m} m ötede`;
   }
   t.onclick = (e) => { const r = t.getBoundingClientRect(); S.secim?.(); sec(((e.clientX - r.left) / r.width * 2 - 1) * GEN, ((e.clientY - r.top) / r.height * 2 - 1) * GEN); };
   function kur() {
     const d = bilgi(); dugmeler.forEach((b) => b.remove());
-    dugmeler = d.mera.noktalar.map((n, i) => { const b = document.createElement('button'), s = document.createElement('small'); b.className = 'nk'; b.textContent = n.ad; s.textContent = `${n.derin} m`; b.append(s); b.style.left = Math.max(9, Math.min(91, px(n.x) / E * 100)) + '%'; b.style.top = Math.max(5, Math.min(93, px(n.z) / E * 100)) + '%'; b.onclick = () => { S.secim?.(); sec(...isaretYeri(d, n), i); if (kol()) p.odak = gitD; }; kap.append(b); return b; });
+    dugmeler = d.mera.noktalar.map((n, i) => { const b = document.createElement('button'), s = document.createElement('small'); b.className = 'nk'; const g = gizli(d.meraId, n); b.textContent = g ? '?' : n.ad; s.textContent = g ? 'keşfet' : `${n.derin} m`; if (g) b.classList.add('giz'); b.append(s); b.style.left = Math.max(9, Math.min(91, px(n.x) / E * 100)) + '%'; b.style.top = Math.max(5, Math.min(93, px(n.z) / E * 100)) + '%'; b.onclick = () => { S.secim?.(); sec(...isaretYeri(d, n), i); if (kol()) p.odak = gitD; }; kap.append(b); return b; });
   }
   function ciz() {
     if (p.hidden) return; const d = bilgi(), an = performance.now(), { resim, yarim } = tarananDip();
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#06222d'; c.fillRect(0, 0, E, E);
     c.strokeStyle = '#7dffdc14'; c.lineWidth = 1.5; for (let i = 0; i <= 10; i++) { const a = i * E / 10; c.beginPath(); c.moveTo(a, 0); c.lineTo(a, E); c.moveTo(0, a); c.lineTo(E, a); c.stroke(); }
     if (resim) c.drawImage(resim, yarim - GEN, yarim - GEN, GEN * 2, GEN * 2, 0, 0, E, E);
+    // kara ve kayalıklar
+    for (const [x, z, r] of d.engel ?? []) { if (r < 5 || r === 8.5) continue; const X = px(x), Z = px(z), R = r / GEN * E / 2; c.beginPath(); for (let i = 0; i <= 28; i++) { const a = i / 28 * 6.2832, q = R * (0.94 + 0.07 * Math.sin(a * 3 + x) + 0.05 * Math.sin(a * 7 + z)); c.lineTo(X + Math.cos(a) * q, Z + Math.sin(a) * q); } c.fillStyle = r > 20 ? '#8d8a5c' : '#7d7a6d'; c.fill(); c.strokeStyle = '#e6dcae'; c.lineWidth = 3; c.stroke(); if (r > 20) { c.fillStyle = '#5f6f3f88'; c.beginPath(); c.arc(X, Z, R * 0.6, 0, 7); c.fill(); } }
     // av sahasının sınırı ve teknenin sonar halkaları
-    c.strokeStyle = '#7dffdc44'; c.lineWidth = 3; c.setLineDash([12, 12]); c.beginPath(); c.arc(px(0), px(0), 130 / GEN * E / 2, 0, 7); c.stroke(); c.setLineDash([]);
+    c.strokeStyle = '#7dffdc44'; c.lineWidth = 3; c.setLineDash([12, 12]); c.beginPath(); c.arc(px(0), px(0), SAHA / GEN * E / 2, 0, 7); c.stroke(); c.setLineDash([]);
     const tx = px(d.tekne.x), tz = px(d.tekne.z), nab = (an % 2600) / 2600; c.strokeStyle = `rgba(125,255,220,${0.7 * (1 - nab)})`; c.lineWidth = 4; c.beginPath(); c.arc(tx, tz, 10 + nab * 110, 0, 7); c.stroke();
-    d.mera.noktalar.forEach((n, i) => { c.strokeStyle = '#d8362a77'; c.lineWidth = 3; c.beginPath(); c.ellipse(px(n.x), px(n.z), n.r / GEN * E / 2, n.r / GEN * E / 2 * 0.93, i, 0.2, 6.2); c.stroke(); const b = dugmeler[i]; if (b) kaptanIsareti(c, parseFloat(b.style.left) / 100 * E, parseFloat(b.style.top) / 100 * E - E / kap.offsetWidth * 9, E / kap.offsetWidth * 9, i); });
+    d.mera.noktalar.forEach((n, i) => { c.strokeStyle = '#d8362a77'; c.lineWidth = 3; c.beginPath(); c.ellipse(px(n.x), px(n.z), n.r / GEN * E / 2, n.r / GEN * E / 2 * 0.93, i, 0.2, 6.2); c.stroke(); const b = dugmeler[i]; if (b && !gizli(d.meraId, n)) kaptanIsareti(c, parseFloat(b.style.left) / 100 * E, parseFloat(b.style.top) / 100 * E - E / kap.offsetWidth * 9, E / kap.offsetWidth * 9, i); });
     { const k = iskelePozu(d.meraId), u = Math.hypot(k.x, k.z), x = px(k.x / u * GEN * 0.93), z = px(k.z / u * GEN * 0.93), b = E / kap.offsetWidth; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#9ddcff'; c.strokeStyle = '#04202f'; c.lineWidth = 4 * b; for (const [m, dy, s] of [['⚓', -8, 20], [`İskele ${Math.round(Math.hypot(k.x - d.tekne.x, k.z - d.tekne.z))} m`, 10, 12]]) { c.font = `800 ${s * b}px system-ui`; c.strokeText(m, x, z + dy * b); c.fillText(m, x, z + dy * b); } }
     const s = E / kap.offsetWidth; c.save(); c.translate(tx, tz); c.rotate(-d.tekne.h); c.scale(s * 1.5, s * 1.5); c.fillStyle = '#f3ead6'; c.strokeStyle = '#2c6e9b'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, -11); c.quadraticCurveTo(5.5, -4, 4.5, 8); c.lineTo(-4.5, 8); c.quadraticCurveTo(-5.5, -4, 0, -11); c.fill(); c.stroke(); c.restore();
+    for (const b of d.filo ?? []) { const x = px(b.x), z = px(b.z); if (!b.g.visible || x < 0 || z < 0 || x > E || z > E) continue; c.save(); c.translate(x, z); c.rotate(-b.h); c.fillStyle = '#ffe9b0'; c.beginPath(); c.moveTo(0, -7 * s); c.lineTo(3.5 * s, 5 * s); c.lineTo(-3.5 * s, 5 * s); c.fill(); c.restore(); c.font = `600 ${9.5 * s}px system-ui`; c.textAlign = 'center'; c.fillStyle = '#ffe9b0'; c.fillText(b.ad, x, z + 12 * s); }
     if (d.hedef) hedefBayragi(c, px(d.hedef[0]), px(d.hedef[1]), s * 9, an);
     if (imlec) { const x = px(imlec[0]), z = px(imlec[1]), b = s * 15; c.strokeStyle = '#ffd166'; c.setLineDash([8, 8]); c.lineWidth = 2.5 * s * 0.7; c.beginPath(); c.moveTo(tx, tz); c.lineTo(x, z); c.stroke(); c.setLineDash([]); c.lineWidth = 2 * s; c.beginPath(); c.arc(x, z, b, 0, 7); for (const [a, e] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x + a * b * 0.6, z + e * b * 0.6); c.lineTo(x + a * b * 1.5, z + e * b * 1.5); } c.stroke(); }
     if (++no % 3) return void requestAnimationFrame(ciz); setTimeout(ciz, 30);
   }
-  function ac() { if (!p.hidden) return; p.hidden = false; imlec = null; secili = -1; kur(); gitD.disabled = true; yazi.textContent = kol() ? 'Sağ çubukla ya da ✕ ile yer seç' : 'Gitmek istediğin yere dokun'; const h = bilgi().hedef; if (h) sec(...h); ciz(); }
+  function ac() { if (!p.hidden) return; p.hidden = false; imlec = null; secili = -1; kur(); gitD.disabled = true; { const d = bilgi(), [a, b] = kesifSay(d.meraId, d.mera); yazi.textContent = (kol() ? 'Sağ çubukla ya da ✕ ile yer seç' : 'Gitmek istediğin yere dokun') + (b ? ` · Keşif ${a}/${b}` : ''); } const h = bilgi().hedef; if (h) sec(...h); ciz(); }
   function kapat() { if (p.hidden) return; p.hidden = true; kapandi?.(); }
   // kolda sağ çubuk imleci gezdirir
-  p.imlec = ([x, y], dt) => { if (!x && !y) return; const b = imlec ?? [bilgi().tekne.x, bilgi().tekne.z]; sec(b[0] + x * dt * 110, b[1] + y * dt * 110); p.odak = gitD; };
+  p.imlec = ([x, y], dt) => { if (!x && !y) return; const b = imlec ?? [bilgi().tekne.x, bilgi().tekne.z]; sec(b[0] + x * dt * 200, b[1] + y * dt * 200); p.odak = gitD; };
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && !p.hidden) kapat(); });
   return { ac, kapat, get acik() { return !p.hidden; } };
 }

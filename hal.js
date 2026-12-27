@@ -1,4 +1,5 @@
 // Balık hali: tartıda satış, ilk saklama ekipmanı, kasa ve ekrandaki cüzdan şeridi
+import { TEKNELER } from './kiralik.js';
 import { para, URUN, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER } from './para.js';
 import { TURLER } from './turler.js';
 import { balikCiz } from './balikcizim.js';
@@ -23,7 +24,7 @@ body.dokun #kasa .ek{display:none} body.dokun #kasa.genis .ek{display:flex} body
 #halPen[hidden]{display:none}
 #halPen .pen{position:relative;display:flex;flex-direction:column;width:min(960px,95vw);height:min(600px,94vh);height:min(600px,94dvh);background:linear-gradient(165deg,#113449,#081c2a);border:1px solid rgba(150,205,228,.2);border-radius:20px;overflow:hidden;box-shadow:0 18px 60px #000a}
 #halPen header,#halPen footer{display:flex;align-items:center;gap:8px;padding:11px 16px;flex-wrap:wrap} #halPen header{border-bottom:1px solid #ffffff18} #halPen footer{border-top:1px solid #ffffff18;justify-content:flex-end} #halPen footer:empty{display:none}
-#halPen header>svg{width:28px;height:28px;color:var(--altin)} #halPen header>b{font-size:19px;margin-right:auto} #halPen .cuzdan{display:flex;align-items:center;gap:6px;font-size:18px;font-weight:800;color:var(--altin);margin:0 6px} #halPen .cuzdan svg{width:22px;height:22px}
+#halPen header>svg{width:28px;height:28px;color:var(--altin)} #halPen header>b{font-size:19px;margin-right:auto} #halPen header button{white-space:nowrap} @media(min-width:900px){#halPen header{flex-wrap:nowrap} #halPen header button{padding-left:12px;padding-right:12px;font-size:14px}} #halPen .cuzdan{display:flex;white-space:nowrap;align-items:center;gap:6px;font-size:18px;font-weight:800;color:var(--altin);margin:0 6px} #halPen .cuzdan svg{width:22px;height:22px}
 #halPen button{font:700 14px system-ui;border:0;border-radius:11px;padding:10px 14px;min-height:44px;background:#24465a;color:#eef6fa;cursor:pointer;display:inline-flex;align-items:center;gap:7px} #halPen button svg{width:20px;height:20px}
 #halPen button.on,#halPen .buyuk{background:var(--altin);color:#10222c} #halPen button:focus{outline:3px solid #fff;outline-offset:1px} #halPen button[aria-disabled=true]{opacity:.5}
 #halPen .ic{flex:1;overflow:auto;padding:14px;display:grid;gap:10px;align-content:start;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
@@ -45,7 +46,7 @@ const el = (t, o = {}, ...c) => { const e = Object.assign(document.createElement
 export const saglikHTML = (s) => `<span class="saglik" style="--w:${Math.round(s)}%;--r:${SAGLIK_RENK[saglikDuzey(s)]}">${cizim(s < 30 ? 'yasak' : 'kalp')}%${Math.round(s)}<i></i></span>`;
 const kgYaz = (kg) => kg.toFixed(kg < 10 ? 2 : 1).replace('.', ',') + '\u00a0kg';
 
-export function halKur({ esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, besle, birak, takili, tak, bagli, sefer, kaptan = () => {} }) {
+export function halKur({ esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, besle, birak, takili, tak, bagli, sefer, kira, kaptan = () => {} }) {
   const pen = el('div', { id: 'halPen', hidden: true }), kutu = el('div', { className: 'pen' }); pen.append(kutu); document.body.append(pen);
   const serit = el('div', { id: 'kasa' }); document.getElementById('sol').prepend(serit);
   let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', seritSon = '', sure = 0, an = 0, genis = 0;
@@ -92,13 +93,23 @@ export function halKur({ esya, takimAc, konum, bakis, bildir: bildirDis, S, kol,
       kaptan('yenitakim', 1, { gec: 1, ara: 3 }); S.para(); bitti(ad + (tak(t, id) ? ' senin oldu, takıldı.' : ' senin oldu.'));
     }, yeter && bagli() ? 'buyuk' : '']]);
   }
+  const tekneResmi = (u) => { const [a, b] = u.renk ?? ['#27425c', '#7e2f25'], s = u === TEKNELER.surat; return `<svg viewBox="0 0 150 74" style="width:100%;height:74px"><rect y="58" width="150" height="16" fill="#1d6f86"/><path d="M8 ${s ? 42 : 30}Q12 60 26 62H132L142 40Q90 52 8 ${s ? 42 : 30}Z" fill="${a}"/><path d="M20 57L27 63H132L134 57Z" fill="${b}"/>${s ? '<path d="M52 45L66 30H92L100 46Z" fill="#eef3f4"/><path d="M56 44L67 32H78V45Z" fill="#24404f"/><rect x="134" y="30" width="8" height="24" rx="2" fill="#22272b"/>' : '<rect x="30" y="20" width="34" height="25" rx="2" fill="#f4efe2"/><rect x="34" y="24" width="12" height="9" fill="#24404f"/><rect x="49" y="24" width="11" height="9" fill="#24404f"/><rect x="26" y="16" width="42" height="5" rx="2" fill="' + a + '"/><path d="M84 46V8M84 10L122 42M84 10L66 16" stroke="#8a5a33" stroke-width="2.5" fill="none"/>'}${u === TEKNELER.lamba ? '<circle cx="84" cy="12" r="13" fill="#ffe08a66"/><circle cx="84" cy="12" r="5" fill="#ffe08a"/>' : ''}<path d="M0 60q9 -5 19 0t19 0 19 0 19 0 19 0 19 0 19 0 19 0" stroke="#bfe6ea" stroke-width="2" fill="none"/></svg>`; };
+  function tekneSor(k) {
+    const u = TEKNELER[k]; if (kira.k === k) return bildir(k === 'osman' ? 'Zaten Osman Kaptan’ın teknesindeyiz.' : 'Zaten bununla çıkıyoruz.', 2.5);
+    if (para.seviye < u.sev) return bildir(`${u.ad}: seviye ${u.sev} olunca verirler.`, 3);
+    const yeter = para.tl >= u.tl, olur = bagli() && yeter;
+    sor('tekne', [el('div', { innerHTML: tekneResmi(u) }), el('h3', { textContent: u.ad }), el('p', { innerHTML: `<span>${u.not}</span>` }), el('p', { innerHTML: `<b>${u.tl ? tl(u.tl) : 'Bedava'}</b><span>Cüzdanın: ${tl(para.tl)}</span>` })], [['vazgec', 'dumen', 'Vazgeç', '', kapat], ['evet', 'para', !bagli() ? 'Tekne iskelede değişir' : !yeter ? `${tl(u.tl - para.tl)} daha gerek` : u.tl ? 'Kirala' : 'Buna geç', olur && u.tl ? tl(u.tl) : '', () => {
+      if (!bagli()) return bildir('Tekne iskelede değişir: dönünce kiralarsın.', 3); if (u.tl && !para.harca(u.tl)) { S.carpma(0.05); return bildir('Paran yetmiyor.', 2.5); }
+      kira.sec(k); S.para(); bitti(u.tl ? `${u.ad} 3 saatliğine bizim. Hayırlı olsun!` : 'Osman Kaptan’ın teknesine döndük.');
+    }, olur ? 'buyuk' : '']]);
+  }
   function ciz() {
     if (pen.hidden) return;
     const eski = document.activeElement?.dataset?.k, kay = kutu.querySelector('.ic')?.scrollTop ?? 0, tez = satabilir(), kucukT = dokun() ? '' : kol() ? ' (○)' : ' (Esc)';
     const sek = (m, s, y) => el('button', { className: mod === m ? 'on' : '', innerHTML: cizim(s) + y, onclick: () => { mod = m; S.secim(); ciz(); } });
     const kapatD = el('button', { textContent: 'Kapat' + kucukT, onclick: kapat }); kapatD.dataset.k = 'kapat';
-    const bas = el('header', { innerHTML: cizim(tez ? 'terazi' : 'kasa') + `<b>${mod === 'al' ? (yakin() === 'al' ? 'Buz makinesi' : rafi === 'yem' ? 'Yemci' : 'Deniz mağazası') : tez ? 'Balık hali' : 'Çantam'}</b>` });
-    bas.append(sek(tez ? 'sat' : 'kasa', tez ? 'terazi' : 'kasa', tez ? 'Sat' : `Balıklar ${para.liste.length}`)); bas.append(sek('al', 'canta', 'Mağaza')); bas.append(sek('fiyat', 'para', 'Fiyatlar'), sek('esya', 'livar', 'Eşyalar'));
+    const bas = el('header', { innerHTML: cizim(tez ? 'terazi' : 'kasa') + `<b>${mod === 'al' ? (yakin() === 'al' ? 'Buz makinesi' : rafi === 'yem' ? 'Yemci' : 'Deniz mağazası') : mod === 'tekne' ? 'Tekne kiralama' : tez ? 'Balık hali' : 'Çantam'}</b>` });
+    bas.append(sek(tez ? 'sat' : 'kasa', tez ? 'terazi' : 'kasa', tez ? 'Sat' : `Balıklar ${para.liste.length}`)); bas.append(sek('al', 'canta', 'Mağaza')); bas.append(sek('fiyat', 'para', 'Fiyatlar'), sek('esya', 'livar', 'Eşyalar'), sek('tekne', 'dumen', 'Tekne'));
     bas.append(el('span', { className: 'cuzdan', innerHTML: cizim('para') + tl(para.tl) }), kapatD);
     const ic = el('div', { className: 'ic' }), alt = el('footer');
     if (mod === 'al') {
@@ -123,6 +134,13 @@ export function halKur({ esya, takimAc, konum, bakis, bildir: bildirDis, S, kol,
         const c = el('canvas', { width: 220, height: 92 }), o = gunlukOran(f.t); balikCiz(c.getContext('2d'), TURLER[f.t], 118, 44, 158, {});
         const b = el('button', { className: 'bal', onclick: () => bildir(kucuk(f) ? `${f.ad}: boyu küçük, hal almaz.` : `${f.ad}: kilosu ${tl(kiloFiyati(f))}.`, 2.5) }, c, el('b', { textContent: f.ad }), el('div', { className: 'sat', innerHTML: kucuk(f) ? '<span class="rozet kk">Alınmaz: boyu küçük</span>' : `<b class="tl">${tl(kiloFiyati(f))}<small>/kg</small></b><span class="rozet${f.c ? ' kk' : ''}">${f.c ? 'Kültür' : 'Deniz'}</span><small>${o > 1.03 ? '▲' : o < 0.97 ? '▼' : ''}</small>` }));
         b.dataset.k = 'f' + f.ad; ic.append(b);
+      }
+    } else if (mod === 'tekne') {
+      ic.append(el('h4', { textContent: 'Hangi tekneyle çıkalım? Seçim bütün oda için geçerli, kira 3 saat.' }));
+      for (const [k, u] of Object.entries(TEKNELER)) {
+        const on = kira.k === k, kl = para.seviye < u.sev, cub = (a, o) => `<span>${a}</span><i style="--w:${Math.round(Math.min(1, o) * 100)}%"></i><span></span>`;
+        const b = el('button', { className: 'urun raf tkn' + (on ? ' on' : '') + (kl ? ' kilitli' : ''), innerHTML: `${tekneResmi(u)}<b>${u.ad}</b><span class="kn">${cub('Hız', u.hiz / 1.55)}${cub('Denge', 0.5 / u.sal)}${cub('Sessizlik', 0.7 / u.ses * 0.85)}</span><small>＋ ${u.arti}<br>－ ${u.eksi}</small><span class="${on ? 'rozet sv' : 'tl'}">${on ? (kira.kalan ? `Sende · ${Math.ceil(kira.kalan / 60000)} dk` : 'Bununla çıkıyoruz') : kl ? `Seviye ${u.sev}` : u.tl ? tl(u.tl) : 'Bedava'}</span>`, onclick: () => tekneSor(k) });
+        b.dataset.k = 't' + k; b.setAttribute('aria-disabled', !on && (kl || para.tl < u.tl)); ic.append(b);
       }
     } else if (mod === 'esya') {
       const yuk = para.yuk(), kart = (k, s, ad, deger, not, oran, renk, yok, is) => {

@@ -6,6 +6,7 @@ import { Water } from 'three/addons/objects/Water.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { murettebat } from './insan.js';
 import { yemKutusuKur } from './yemkutusu.js';
+import { filoKur } from './filo.js';
 import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, kamaraYari, genislik, genislikS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
@@ -122,7 +123,7 @@ function tekneYap() {
   yazi.width = 1024; yazi.height = 96;
   const c = yazi.getContext('2d');
   c.fillStyle = '#f4efe2'; c.font = 'bold 76px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText('ÖZBEK KAPTAN', 512, 52, 990);
+  c.fillText('OSMAN KAPTAN', 512, 52, 990);
   const adDoku = new THREE.CanvasTexture(yazi);
   adDoku.colorSpace = THREE.SRGBColorSpace; adDoku.anisotropy = 8;
   const adMat = new THREE.MeshStandardMaterial({ map: adDoku, transparent: true, roughness: 0.5, side: THREE.DoubleSide });
@@ -344,7 +345,7 @@ function cevreYap(id) {
     didim: [[-100, 480, 200, 45], [50, 650, 260, 50], [160, 420, 190, 40]],
     bodrum: [[-25, 520, 110, 70], [80, 380, 80, 45], [-150, 420, 180, 90]],
   }[id];
-  for (const [a, m, r, h] of adalar) { const [x, z] = yonde(a, m); g.add(ada(x, z, r, h, id === 'didim' ? 0.5 : 0.85)); }
+  for (const [a, m, r, h] of adalar) { const [x, z] = yonde(a, m); engeller.push([x, z, r]); g.add(ada(x, z, r, h, id === 'didim' ? 0.5 : 0.85)); }
   const kayalik = (a, m, n) => {
     const [x, z] = yonde(a, m);
     engeller.push([x, z, 11]);
@@ -533,8 +534,8 @@ async function tekneModeli(tekne) {
   });
   // iki bordada ad: gövde eğrisini izler
   const yazi = document.createElement('canvas'); yazi.width = 1024; yazi.height = 96;
-  const c = yazi.getContext('2d'); c.fillStyle = '#14294a'; c.font = 'bold 76px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ÖZBEK KAPTAN', 512, 52, 990);
-  const doku = new THREE.CanvasTexture(yazi); doku.colorSpace = THREE.SRGBColorSpace; doku.anisotropy = 8;
+  const c = yazi.getContext('2d'); c.fillStyle = '#14294a'; c.font = 'bold 76px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const doku = new THREE.CanvasTexture(yazi); scene.userData.adYaz = (ad) => { c.clearRect(0, 0, 1024, 96); c.fillText(ad, 512, 52, 990); doku.needsUpdate = true; }; scene.userData.adYaz('OSMAN KAPTAN'); doku.colorSpace = THREE.SRGBColorSpace; doku.anisotropy = 8;
   const adMat = new THREE.MeshStandardMaterial({ map: doku, transparent: true, roughness: 0.5, side: THREE.DoubleSide });
   const kesit = (s) => EN + 0.02 - (s - 0.35) * 0.35 + 0.006; // model gövdesiyle aynı eğri
   for (const yon of [-1, 1]) {
@@ -629,7 +630,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
   };
 
   const zerreN = 420, zerre = new Float32Array(zerreN * 3);
-  const kiyi = kiyiKur({ sahne, ada, isikNoktalari, sadelestir });
+  const kiyi = kiyiKur({ sahne, ada, isikNoktalari, sadelestir }), filo = filoKur({ sahne, isikNoktalari });
   let cevre = null, cevreId = null, cevreAda = 0, sonYer = { x: 0, z: 0, h: 0 };
   function cevreKur(id) {
     cevreId = id; cevreAda = grafik.d.ada;
@@ -639,7 +640,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     }
     cevre = cevreYap(id); birlestir(cevre);
     if (grafik.d.ada > 0.4) cevre.traverse((n) => { if (n.isMesh && n.material.isMeshLambertMaterial) yamacDokusu(n.material); });
-    cevre.userData.engel.push(...iskeleEngeli(id)); kiyi.mera(id);
+    cevre.userData.engel.push(...iskeleEngeli(id)); kiyi.mera(id); filo.kur(id, MERALAR[id], cevre.userData.engel);
     sahne.add(cevre); if (cevre.userData.lamba) cevre.userData.lamba.visible = vakit === 'gece';
     sadelestir(cevre);
     kaydir(sonYer);
@@ -678,7 +679,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     }
     sonYer = { x: t.x, z: t.z, h: t.h }; yerAl(t); suU.tkn.value.set(t.x, t.z, t.h);
     const [x, z] = don(-t.x, -t.z, -t.h);
-    cevre.position.set(x, 0, z); cevre.rotation.y = -t.h; kiyi.kaydir(t);
+    cevre.position.set(x, 0, z); cevre.rotation.y = -t.h; kiyi.kaydir(t); filo.kaydir(t);
     const [gx, gz] = don(gunes.x, gunes.z, -t.h);
     isikYon.set(gx, gunes.y, gz).multiplyScalar(100); golgeYer(golgeM.x, golgeM.z, true);
     su.material.uniforms.sunDirection.value.set(gx, gunes.y, gz);
@@ -808,7 +809,7 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     sahne.environmentIntensity = V.cevre;
     suU.sunColor.value.setHex(V.gunesSu); suU.waterColor.value.setHex(V.su); suU.kopukIsi.value = V.kopuk;
     suU.duzA.value.setHex(V.duzA, THREE.LinearSRGBColorSpace); suU.duzB.value.setHex(V.duzB, THREE.LinearSRGBColorSpace);
-    yildiz.visible = g; disk.visible = !!V.disk; fener.visible = g; fener.intensity = 9; seyir.visible = g || vakit === 'batim'; tekne.userData.bayrakRenk?.setScalar(g ? 0.22 : 1); // bayrak çatının üstünde: güverte lambası ona vurmaz
+    filo.gece(g || vakit === 'batim'); yildiz.visible = g; disk.visible = !!V.disk; fener.visible = g; fener.intensity = 9; seyir.visible = g || vakit === 'batim'; tekne.userData.bayrakRenk?.setScalar(g ? 0.22 : 1); // bayrak çatının üstünde: güverte lambası ona vurmaz
     if (V.disk) { disk.material.color.setHex(V.disk); disk.position.copy(gunes).multiplyScalar(3200); disk.scale.setScalar(g ? 62 : 88); disk.lookAt(0, 0, 0); disk.rotation.setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), gunes.clone().negate())); }
     sicrama.renk.setHex(0xdff1ff).multiplyScalar(V.kopuk); zerreler.material.color.setHex(0xdfeef2).multiplyScalar(V.kopuk);
     if (cevre) cevre.userData.lamba && (cevre.userData.lamba.visible = g);
@@ -845,5 +846,9 @@ export function dunyaKur(sahne, cizici, ilkVakit = 'gunduz') {
     zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = d.zerre > 0;
   }
   grafikUygula();
-  return { kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  // kiralanan teknenin boyası ve bordadaki adı
+  function tekneBoya({ renk, yazi }) {
+    tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
+  }
+  return { filo, tekneBoya, get engel() { return cevre.userData.engel; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: vakit === 'gece' }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }

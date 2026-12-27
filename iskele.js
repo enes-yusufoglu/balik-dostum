@@ -13,6 +13,7 @@ import { gunlukOran, kiloFiyati, CESITLER } from './para.js';
 import { oyunGunu } from './saat.js';
 import { patiKur, HAYVAN } from './pati.js';
 
+export const SAHA = 270; // av sahasının yarıçapı, metre
 export const UZAK = 320; // meradan iskeleye yol, metre
 const YON = { foca: 55, tasburun: 15, kazikli: 110, didim: -20, bodrum: 135 }; // önü açık yön (derece, 0 = kuzey)
 // bağlı teknenin dünyadaki yeri: baş denize, meraya bakar
@@ -20,9 +21,9 @@ export function iskelePozu(mera) { const a = (YON[mera] ?? 0) * Math.PI / 180; r
 export const iskeleden = (mera, X, Z) => { const [x, z] = yerele(iskelePozu(mera), X, Z); return { x, z }; };
 // yolun dışına taşma: mera çevresi ile iskele arasındaki kuşaktan kaç metre çıkıldı (eksi: içeride)
 export function yolDisi(mera, x, z, yolAcik) {
-  const m = Math.hypot(x, z); if (!yolAcik) return m - 130;
+  const m = Math.hypot(x, z); if (!yolAcik) return m - SAHA;
   const p = iskelePozu(mera), u = Math.max(0, Math.min(1, (x * p.x + z * p.z) / (UZAK * UZAK)));
-  return Math.hypot(x - p.x * u, z - p.z * u) - (130 - 75 * u);
+  return Math.min(m - SAHA, Math.hypot(x - p.x * u, z - p.z * u) - 55);
 }
 
 const DY = 0.8;

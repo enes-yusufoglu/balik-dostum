@@ -1,5 +1,16 @@
 [
  {
+  "no": 136,
+  "surum": "3.8.0",
+  "an": "2026-12-27T00:42:49.976Z",
+  "notlar": [
+   "Denizde artık başka tekneler var: taka, gırgır, gulet, yelkenli, feribot. Yaklaşınca korna çalıp selam veriyorlar.",
+   "Deniz iki kat genişledi. Her merada keşfedilecek 4 yeni nokta var, haritada soru işaretiyle duruyor.",
+   "İskelede tekne kiralayabilirsin: takası sakin, sürat teknesi hızlı, lüks lambalı gece bereketli.",
+   "Haritada adalar ve tekneler görünüyor. Teknenin adı artık Osman Kaptan."
+  ]
+ },
+ {
   "no": 135,
   "surum": "3.7.0",
   "an": "2026-12-27T00:24:37.872Z",

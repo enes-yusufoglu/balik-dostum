@@ -261,3 +261,7 @@ export function motor(guc) {
   motorSes.kaynak.frequency.setTargetAtTime(38 + guc * 45, ses.currentTime, 0.15);
   motorSes.kazanc.gain.setTargetAtTime(guc ? 0.04 + guc * 0.07 : 0, ses.currentTime, 0.12);
 }
+
+// geçen teknenin kornası ve pancar motorunun pat patı
+export function korna(m, pan = 0, kalin = false) { sesAc(); m = Math.max(0, m); const k = 0.5 / (1 + (m / 60) ** 1.3), f = kalin ? 98 : 233; for (const [g, s] of kalin ? [[0, 2.2]] : [[0, 0.45], [0.62, 0.8]]) for (const [o, w] of [[1, 0.3], [1.26, 0.24], [2, 0.1]]) nota(f * o, f * o * 0.985, s, w * k, 'sawtooth', g, pan, uzakK); }
+export function pancar(m, pan = 0, tok = 1) { m = Math.max(0, m); const k = 0.55 / (1 + (m / 16) ** 1.5); patla({ frekans: 190 / tok, son: 85, sure: 0.075, guc: k, q: 1.4, atak: 0.004, pan, kanal: uzakK }); patla({ frekans: 900, son: 400, sure: 0.035, guc: k * 0.16, q: 1, pan, kanal: uzakK }); }
