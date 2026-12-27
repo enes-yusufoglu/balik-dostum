@@ -1,11 +1,11 @@
 // Sandalyeler: yanına gelip R3 / G'ye dokununca oturulur, aynı tuşla kalkılır; basılı tutup yürüyünce sürüklenir.
 // Yerleri odada ortaktır: elde tutanın durumu saniyede birkaç kez gider, bırakınca son yer bir kez daha bildirilir.
-import { sandalyeler, SANDALYE_YER, tutulan, oturusYeri, yerVar, ustunde, kosesiz, adim, basilir, kamarada, engeller } from './tekne.js';
+import { EN, KIC, sandalyeler, SANDALYE_YER, tutulan, oturusYeri, yerVar, ustunde, kosesiz, adim, basilir, kamarada, engeller } from './tekne.js';
 
 const AD = 'balik-sandalye', ACIK = 0.85; // ACIK: gövde dönmeden iki yana bakılabilen açı
 const sar = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const say = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : null);
-const yaz = (s, d) => { const x = say(d?.[0], -2.6, 2.6), z = say(d?.[1], -8, 7), y = say(d?.[2], -1000, 1000); if (s && x !== null && z !== null && y !== null) Object.assign(s, { x, z, y }); };
+const yaz = (s, d) => { const x = say(d?.[0], -EN, EN), z = say(d?.[1], -8, KIC), y = say(d?.[2], -1000, 1000); if (s && x !== null && z !== null && y !== null) Object.assign(s, { x, z, y }); };
 
 export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova }) {
   let otur = -1, tut = -1, basAn = null, tuttuk = false, hedefY = 0, surt = 0, uyari = 0, boy = 0; // boy: 1 oturmuş göz, 0 ayakta

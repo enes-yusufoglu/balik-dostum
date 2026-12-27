@@ -1,5 +1,6 @@
 // Tur teknesinin ortak ölçüleri (dunya.js, oyun.js, oda.js): baş -z, kıç +z.
-export const BAS = -9, KIC = 7, EN = 2.6;
+export const BAS = -9, KIC = 9, EN = 3.2; // 18 × 6,4 m (204'e kadar 16 × 5,2)
+export const YAN = 2.9, KAPI = 2.3; // YAN: bundan ötesi iskele; KAPI: geçit basamağının başladığı yer
 
 export const genislikS = (s) => (s < 0.35 ? EN * Math.sin((s / 0.35) * Math.PI / 2) ** 0.8 + 0.02 : EN + 0.02 - (s - 0.35) * 0.35);
 export const genislik = (z) => genislikS((z - BAS) / (KIC - BAS));
@@ -8,14 +9,14 @@ export const tekneIci = (x, z) => z >= BAS && z <= KIC && Math.abs(x) < genislik
 // yem masası: güvertenin ortasında, herkes buradan yem alır
 // küpeşte üst kotu: burna doğru yükselir (blender/tekne.py ust() ile aynı)
 export const kupeste = (z) => 0.8 + Math.max(0, 0.3 - (z - BAS) / (KIC - BAS)) ** 2 * 6;
-export const MASA = { z: 0.6, en: 0.8, boy: 1.7 };
+export const MASA = { z: 0.6, en: 1, boy: 2.3 };
 // kişinin yem kutusu: masada iki sıra beşer yer; masanın baş ucu kaptanın çay bardaklarına kalır. yon: kutunun önü hangi yana bakar
-export const KUTU_YERI = (no) => { const yon = no % 2 ? 1 : -1; return { x: yon * 0.194, z: MASA.z - 0.365 + (Math.floor(no / 2) % 5) * 0.268, yon }; };
+export const KUTU_YERI = (no) => { const yon = no % 2 ? 1 : -1; return { x: yon * 0.25, z: MASA.z - 0.3 + (Math.floor(no / 2) % 5) * 0.32, yon }; };
 // malzeme çantası ve kova: küpeşte dibinde, durulan yerlerin arasında (iskele kapısı z 2,1-2,9 boş kalır)
 const DIP = (z, no, pay) => (no % 2 ? 1 : -1) * (genislik(z) - pay);
-export const CANTA_YERI = (no) => { const z = [-0.55, 1.2, 3.16, 3.88, 5.65][Math.floor(no / 2) % 5]; return { x: DIP(z, no, 0.235), z }; };
-export const KOVA_YERI = (no) => { const z = [-0.15, 1.6, 3.53, 4.65, 6.5][Math.floor(no / 2) % 5]; return { x: DIP(z, no, 0.285), z }; };
-export const BALIK_MASASI = [-0.25, 6.5, 0.25, 0.21]; // x, z, yarı en, yarı boy
+export const CANTA_YERI = (no) => { const z = [-0.6, 1.5, 3.7, 4.7, 6.8][Math.floor(no / 2) % 5]; return { x: DIP(z, no, 0.235), z }; };
+export const KOVA_YERI = (no) => { const z = [-0.15, 1.92, 4.15, 5.75, 7.95][Math.floor(no / 2) % 5]; return { x: DIP(z, no, 0.285), z }; };
+export const BALIK_MASASI = [-0.25, KIC - 0.5, 0.25, 0.21]; // x, z, yarı en, yarı boy
 export const DUMEN = { z: -5.75, goz: -5.05 };
 // kapalı kamara: önde dümen, iskelede mutfak, sancakta oturma; kapısı kıça bakar
 export const GOZ = 1.88; // güverte 0,22 + göz 1,66 m
@@ -29,13 +30,13 @@ export const kamaraYari = (z) => KAMARA.en * Math.max(0, 1 - (1 - Math.max(0, Ma
 export const kamarada = (x, z) => z > KAMARA.on && z < KAMARA.arka && Math.abs(x) < kamaraYari(z);
 // 4 plastik sandalye (Enes, 27 Ara: 10'u yolu kapatıyordu): oturulur, sürüklenir; yerleri odada ortaktır. y: yüzünün döndüğü yön (0 = baş, -π/2 = sancak)
 // ikisi kamaranın arkasında, ikisi kıçta: orta güverte ve küpeşteler boş. Kıçtakiler (2 ve 3) içeri bakar: yalnızken misafirler oturur
-export const SANDALYE_YER = [-2, 5.2].flatMap((z, i) => [-1, 1].map((yon) => {
+export const SANDALYE_YER = [-2, 6.3].flatMap((z, i) => [-1, 1].map((yon) => {
   const ic = i === 1;
   return { x: yon * (genislik(z) - (ic ? 0.45 : 0.95)), z, y: ic ? yon * Math.PI / 2 : -yon * Math.PI / 2 };
 }));
 export const sandalyeler = SANDALYE_YER.map((s) => ({ ...s }));
 // tekneye binenlerin durduğu yerler: sandalyelerin arasında, küpeşte dibi
-export const YERLER = [-1.1, 0.7, 2.5, 4.3, 6.1].flatMap((z) => [-1, 1].map((yon) => [yon * (genislik(z) - 0.45), z]));
+export const YERLER = [-1.2, 0.95, 3.1, 5.25, 7.4].flatMap((z) => [-1, 1].map((yon) => [yon * (genislik(z) - 0.45), z]));
 
 // kamaranın iki yanındaki dar geçit ve baş güvertesi
 export const basUstu = (z) => z < KAMARA.on;
@@ -43,14 +44,14 @@ export const geciste = (x, z) => z < KAMARA.arka && !kamarada(x, z);
 // ayakta durulabilir mi: açık güverte, kapı, kamaranın içi, yan geçitler, baş (masa, tezgâh, sedir, dümen, ırgat engel)
 // kara: tekne iskeleye bağlıyken yürünen yer (iskele.js doldurur). Ölçüler bağlı teknenin eksenindedir.
 export const kara = { acik: false, alan: () => false, engel: [] };
-export const karada = (x, z) => x > 2.3 || z > 7.2;
-const rampa = (x) => { const u = Math.max(0, Math.min(1, (x - 1.7) / 0.62)); return u * 0.64; }; // basamak ve geçit tahtası
+export const karada = (x, z) => x > YAN || z > KIC + 0.2;
+const rampa = (x) => { const u = Math.max(0, Math.min(1, (x - KAPI) / 0.62)); return u * 0.64; }; // basamak ve geçit tahtası
 // ayağın bastığı yer güverteden ne kadar yüksek ve teknenin sallantısı ne kadar geçiyor
-export const zemin = (x, z) => (!kara.acik ? [0, 1] : z > 7.2 || x > 3.2 ? [0.6, 0] : x > 1.7 && Math.abs(z - 2.5) < 0.42 ? [x > 2.32 ? 0.64 - Math.max(0, x - 2.32) * 0.033 : rampa(x), Math.max(0, Math.min(1, (3.2 - x) / 0.9))] : [0, 1]);
+export const zemin = (x, z) => (!kara.acik ? [0, 1] : z > KIC + 0.2 || x > KAPI + 1.5 ? [0.6, 0] : x > KAPI && Math.abs(z - 2.5) < 0.42 ? [x > KAPI + 0.62 ? 0.64 - Math.max(0, x - KAPI - 0.62) * 0.033 : rampa(x), Math.max(0, Math.min(1, (KAPI + 1.5 - x) / 0.9))] : [0, 1]);
 export const basilir = (x, z) => {
   if (kara.acik && kara.alan(x, z)) return true;
   const ax = Math.abs(x);
-  if (ax > 2.28) return false; // 2,3'ten ötesi iskele sayılır (karada), eski sürümlerde de
+  if (ax > YAN - 0.02) return false; // ötesi iskele sayılır (karada)
   if (z > KAMARA.arka + 0.2) return z < KIC - 0.3 && ax < genislik(z) - 0.3 && !(ax < MASA.en / 2 + 0.2 && Math.abs(z - MASA.z) < MASA.boy / 2 + 0.2);
   if (z < KAMARA.on - 0.15) return z > -8.3 && ax < genislik(z) - 0.22 && !(ax < 0.42 && z < -7.95);
   if (ax > kamaraYari(z + 0.2) + 0.2) return ax < genislik(z) - 0.2; // yan geçit
@@ -63,8 +64,8 @@ export const engeller = [];
 export const oyuncular = []; // odadaki öbür oyuncular; dar yan geçitte engel sayılmazlar ki iki kişi birbirini kilitlemesin
 // yerinden oynamayan eşya: [x, z, yarı en, yarı boy] kutu ya da [x, z, yarıçap] yuvarlak
 // iç içe geçmiş boş kovalar, kıç köşelerinde: [x, z, kaç tane]
-export const KOVA_DIZI = [[-1.96, 6.62, 4], [1.97, 6.63, 2]];
-export const ESYA = [[0.8, 6.425, 0.37, 0.3], [-0.95, 6.5, 0.33, 0.23], ...KOVA_DIZI.map(([x, z]) => [x, z, 0.15]), BALIK_MASASI, [0, -7.12, 0.2], [0.92, -2.88, 0.22]];
+export const KOVA_DIZI = [[-2.56, KIC - 0.38, 4], [2.57, KIC - 0.37, 2]];
+export const ESYA = [[0.8, KIC - 0.575, 0.37, 0.3], [-0.95, KIC - 0.5, 0.33, 0.23], ...KOVA_DIZI.map(([x, z]) => [x, z, 0.15]), BALIK_MASASI, [0, -7.12, 0.2], [0.92, -2.88, 0.22]];
 // küpeşte dibindeki çantalar ve kovalar (malzeme.js doldurur): üstlerine sandalye konmaz, yürümeye engel olmazlar. [x, z, yarı en, yarı boy, bizim mi]
 export const kosede = [];
 const GOVDE = 0.2;

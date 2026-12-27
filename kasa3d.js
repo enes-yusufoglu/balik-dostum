@@ -2,10 +2,10 @@
 import * as THREE from 'three';
 import { para } from './para.js';
 import { TURLER } from './turler.js';
-import { KOVA_YERI } from './tekne.js';
+import { KOVA_YERI, KIC } from './tekne.js';
 import { yiginKur } from './balikyigin.js';
 import { kovaYari } from './malzeme.js';
-const EN_COK = 26, KUTU = [0.8, 0.22, 6.42];
+const EN_COK = 26, KUTU = [0.8, 0.22, KIC - 0.58];
 const zar = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5; return x - Math.floor(x); };
 // Kovada gerçek hacim: 1 kilo balık 1 litredir, üst üste yığılınca aralar boş kalır. Yükseklik toplam kilodan gelir.
 const ALAN = 0.0615, TABAN = 0.02, SU_L = 0.0052; // m², m, kovadaki deniz suyu (m³)

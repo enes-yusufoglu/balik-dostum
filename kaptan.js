@@ -1,7 +1,7 @@
 // Kaptan: teknenin tek adamı. Yolda dümende, boşta hep bir işin başında: çay demler, masaya bırakır, masayı siler, küpeşteyi ovar, ağ onarır, halat toplar, güverteyi fırçalar, balıkla uğraşanın yanına gelir.
 // İş sırası ortak saatten okunur; odadaki herkes kaptanı aynı işte görür.
 import * as THREE from 'three';
-import { basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kamarada } from './tekne.js';
+import { KIC, basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kamarada } from './tekne.js';
 import { oyunAn } from './saat.js';
 import { cevrimBoyu, AVUC } from './el.js';
 
@@ -61,7 +61,7 @@ export function kaptanKur(tekne, golge) {
   const N = 25, X0 = -2.4, Z0 = -5.4, M_ = 61, no = (i, j) => j * N + i;
   const insanlar = () => { const l = [...oyuncular]; if (durum.oyuncu && !durum.dumende) l.push([durum.oyuncu.x, durum.oyuncu.z, 0.4]); return l; };
   const gecer = (x, z, kisi) => {
-    if (z > 6.4 || Math.abs(x) > genislik(z) - 0.32 || (z < -3.2 && !kamarada(x, z)) || !basilir(x, z)) return false;
+    if (z > KIC - 0.6 || Math.abs(x) > genislik(z) - 0.32 || (z < -3.2 && !kamarada(x, z)) || !basilir(x, z)) return false;
     if (ESYA.some(([a, b, w, h]) => (h ? Math.abs(x - a) < w + 0.2 && Math.abs(z - b) < h + 0.2 : Math.hypot(x - a, z - b) < w + 0.2))) return false;
     if (sandalyeler.some((s) => Math.hypot(s.x - x, s.z - z) < 0.44)) return false;
     return !engeller.some((e) => e !== engel && Math.hypot(e[0] - x, e[1] - z) < Math.max(0.42, e[2])) && !(kisi && kisi.some((e) => Math.hypot(e[0] - x, e[1] - z) < 0.5));
@@ -103,7 +103,7 @@ export function kaptanKur(tekne, golge) {
   function basla(ad, t) {
     const o = durum.oyuncu; if (ad === 'cay' && o && !durum.dumende && Math.hypot(o.x + 0.4, o.z + 4.8) < 1) ad = 'kupeste'; is = ad; isT = 0; vardi = false; doluluk = 0; gizle(); pot(false);
     if (ad === 'cay') { hedef = { x: -0.4, z: -4.8, yaw: Math.PI / 2 }; soyle('cay', t); }
-    else if (ad === 'servis' || ad === 'masa') { const [x, z] = bosYer(ad === 'masa' && masada.some((m) => m.visible && m.position.x > 0) ? [[-0.64, 0.03], [0.64, 0.03]] : [[0.64, 0.03], [-0.64, 0.03]]); hedef = { x, z, yaw: x > 0 ? Math.PI / 2 : -Math.PI / 2, yan: Math.sign(x) }; if (ad === 'masa') soyle('masa', t, 200); }
+    else if (ad === 'servis' || ad === 'masa') { const [x, z] = bosYer(ad === 'masa' && masada.some((m) => m.visible && m.position.x > 0) ? [[-0.74, 0.03], [0.74, 0.03]] : [[0.74, 0.03], [-0.74, 0.03]]); hedef = { x, z, yaw: x > 0 ? Math.PI / 2 : -Math.PI / 2, yan: Math.sign(x) }; if (ad === 'masa') soyle('masa', t, 200); }
     else if (ad === 'kupeste' || ad === 'ag' || ad === 'halat') { const n = KENARLAR.length, b = Math.abs(slot * 5 + (ad === 'halat' ? 3 : ad === 'ag' ? 1 : tur)) % n, [x, z, y] = bosYer(KENARLAR.map((_, i) => KENARLAR[(b + i + n) % n]), 1.6); hedef = { x, z, yaw: ad === 'halat' ? y * 0.6 : -y * Math.PI / 2, y: kupesteY(z) }; if (ad === 'kupeste') { if (!tur) soyle(slot % 2 ? 'cila' : 'bak', t); } else soyle(ad, t, 200); }
     else if (ad === 'dumen') hedef = { x: 0, z: -5.05, yaw: 0 };
     else if (ad === 'yika') { const k = durum.kirli, a = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [k.x + Math.sin(i * 0.785) * 0.7, k.z + Math.cos(i * 0.785) * 0.7]), o = durum.oyuncu, uzak = o ? a.filter(([x, z]) => Math.hypot(x - o.x, z - o.z) > 1.15) : a; const [x, z] = bosYer(uzak.length ? uzak : a); hedef = { x, z, yaw: Math.atan2(x - k.x, z - k.z), kx: k.x, kz: k.z }; soyle('yika', t); }

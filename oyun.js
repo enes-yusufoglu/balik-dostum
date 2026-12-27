@@ -32,7 +32,7 @@ import { kolArayuz, arayuzAcik, klavyeAc } from './kolarayuz.js';
 import { pencereKur, pencereAcik, pencereGeri, tuslarPencerede } from './pencere.js';
 import { sandalyeKur } from './sandalye.js';
 import { kovaKur } from './kova.js';
-import { BALIK_MASASI, CANTA_YERI, KUTU_YERI, tekneIci, DUMEN, GOZ, MASA, kamarada, BAS, KIC, genislik, basUstu, geciste, basilir, KAMARA, kamaraYari, kupeste, karada, zemin, YERLER } from './tekne.js';
+import { KAPI, BALIK_MASASI, CANTA_YERI, KUTU_YERI, tekneIci, DUMEN, GOZ, MASA, kamarada, BAS, KIC, genislik, basUstu, geciste, basilir, KAMARA, kamaraYari, kupeste, karada, zemin, YERLER } from './tekne.js';
 import { yolDisi, UZAK, iskelePozu } from './iskele.js';
 import { kiraKur } from './kiralik.js';
 import { yayinKur } from './yayin.js';
@@ -100,7 +100,7 @@ function boyutla() {
   cizici.setPixelRatio(olcek);
   cizici.setSize(innerWidth, innerHeight);
   kamera.aspect = innerWidth / innerHeight;
-  const aci = ayar.gorus ?? 68;
+  const aci = ayar.gorus ?? 75;
   kamera.fov = kamera.aspect < 1 ? Math.min(Math.max(86, aci), aci + (1 - kamera.aspect) * 34) : aci;
   kamera.updateProjectionMatrix();
 }
@@ -2960,7 +2960,7 @@ const ciz = (dt) => {
   olta.goster(true);
   olta.ciz(grafik.d.ipKalin, cizici.getPixelRatio());
   olta.samandiraKoy(samandiraYer, samGorunur, samYatma);
-  olta.goster(oltaGor = !(o.hal === 'hazir' && (dumen || kamarada(konum.x, konum.z) || (sefer.bagli && konum.x > 1.7) || karada(konum.x, konum.z) || elBos)));
+  olta.goster(oltaGor = !(o.hal === 'hazir' && (dumen || kamarada(konum.x, konum.z) || (sefer.bagli && konum.x > KAPI) || karada(konum.x, konum.z) || elBos)));
 
   nisan.visible = !menuAcik && !dumen && !dikeyAt() && o.hal === 'hazir' && (g.r2 > 0.6 || (klavye.has('Enter') && o.dolum > 0));
   if (nisan.visible) { nisan.position.copy(bakisYonu()).multiplyScalar(18).setY(0.08); nisan.scale.setScalar(1.4 + Math.sin(zaman * 6) * 0.15); }

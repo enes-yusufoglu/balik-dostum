@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { dunyaya, yerele } from './yon.js';
-import { kara, zemin } from './tekne.js';
+import { kara, zemin, KIC } from './tekne.js';
 import { guverteY } from './deniz.js';
 import { balikCiz } from './balikcizim.js';
 import { TURLER } from './turler.js';
@@ -31,13 +31,13 @@ export function yolDisi(mera, x, z, yolAcik) {
 
 const DY = 0.8;
 // ---------- yürüme ----------
-kara.alan = (x, z) => (Math.abs(z - 2.5) < 0.26 && x > 1.2 && x < 3.4) || (x > 2.98 && x < 4.7 && z > -7.75 && z < 16.4) || (x > -21.6 && x < 29.6 && z > 16.25 && z < 30.6);
+kara.alan = (x, z) => (Math.abs(z - 2.5) < 0.26 && x > 1.2 && x < 4) || (x > 3.58 && x < 5.3 && z > -7.75 && z < 16.4) || (x > -21.6 && x < 29.6 && z > 16.25 && z < 30.6);
 const K = (x, z, w, h) => [x, z, w, h];
 kara.engel = [
   K(4, 23.6, 3.85, 1.95), K(8.62, 22.95, 0.3, 0.55), K(-0.7, 23.05, 0.32, 0.5), K(-5.4, 23.4, 1.75, 1.15), [-6.3, 22, 0.05], [-3.7, 22, 0.05],
   K(13, 25.4, 2.6, 2.1), K(20.5, 25.4, 3.6, 2.1), [-9.5, 18.6, 0.9], [-10.7, 19.2, 0.65], [9.6, 17.8, 0.65], [-12.4, 21, 0.3], [-11.7, 21.3, 0.3], [16.4, 22.4, 0.3],
-  [9.4, 20.6, 0.18], [10.3, 21.2, 0.18], [8.9, 21.5, 0.18], [9.6, 21.15, 0.3], [4.35, -7.1, 0.3], [3, -7.3, 0.12], [3, -3.2, 0.12], [3, 7.4, 0.12],
-  ...[-6.6, 4.6, 14.6].map((z) => [4.81, z, 0.05]), ...[-16, -6, 15, 24].map((x) => [x, 17.4, 0.06]), ...[-19, -14, -9, -4, 8.5, 13, 18, 23, 28].map((x) => [x, 16.55, 0.13]),
+  [9.4, 20.6, 0.18], [10.3, 21.2, 0.18], [8.9, 21.5, 0.18], [9.6, 21.15, 0.3], [4.95, -7.1, 0.3], [3.6, -7.3, 0.12], [3.6, -3.2, 0.12], [3.6, 7.4, 0.12],
+  ...[-6.6, 4.6, 14.6].map((z) => [5.41, z, 0.05]), ...[-16, -6, 15, 24].map((x) => [x, 17.4, 0.06]), ...[-19, -14, -9, -4, 8.5, 13, 18, 23, 28].map((x) => [x, 16.55, 0.13]),
   ...HAYVAN, ...LIMAN_ENGEL, // kedi ile köpek gezer: yerleri canlı
   [-12.5, 26, 0.2], [-17.5, 24, 0.2], [9, 28.6, 0.2], [27, 24.5, 0.2], [-2.2, 29.8, 0.2],
 ];
@@ -47,14 +47,14 @@ export const buzda = (x, z) => Math.abs(x + 5) < 1.7 && z > 20.6 && z < 22.6;
 export const patide = (x, z) => HAYVAN.some(([a, b]) => Math.hypot(x - a, z - b) < 1.45);
 export const dukkanda = (x, z) => (z > 20.3 && z < 23.4 ? (Math.abs(x - 13) < 2.4 ? 'yemci' : Math.abs(x - 20.5) < 3.4 ? 'magaza' : Math.abs(x - 27.1) < 2.3 ? 'giyim' : '') : '');
 // tekneye dönüş yolu: rıhtım → iskele → geçit → güverte
-export function donusYolu(x, z) { const y = []; if (z > 15.6) { if (Math.abs(x - 3.9) > 1.4) y.push([x, x > 0 ? 19.4 : 20.1], [3.9 + Math.sign(x - 3.9) * 0.6, 19.4]); y.push([3.85, 15.4]); } if (z > 2.9 || z < 2.1 || x > 3.2) y.push([3.85, 2.5]); y.push([0.55, 2.5]); return y; }
+export function donusYolu(x, z) { const y = []; if (z > 15.6) { if (Math.abs(x - 4.5) > 1.4) y.push([x, x > 0 ? 19.4 : 20.1], [4.5 + Math.sign(x - 4.5) * 0.6, 19.4]); y.push([4.45, 15.4]); } if (z > 2.9 || z < 2.1 || x > 3.8) y.push([4.45, 2.5]); y.push([0.55, 2.5]); return y; }
 
 // dünyadaki çarpışma halkaları [x, z, yarıçap]: iskele ve rıhtım
 export function iskeleEngeli(mera) {
   const p = iskelePozu(mera), l = [];
-  for (let z = -7.2; z < 16; z += 1.5) l.push([3.85, z, 1.1]);
+  for (let z = -7.2; z < 16; z += 1.5) l.push([4.45, z, 1.1]);
   for (let x = -60; x <= 68; x += 4) l.push([x, 20.4, 4.4]);
-  for (const [x, z] of [[6.15, -3.2], [6.25, 3.6], [6.1, 10.2]]) l.push([x, z, 1]);
+  for (const [x, z] of [[6.75, -3.2], [6.85, 3.6], [6.7, 10.2]]) l.push([x, z, 1]);
   l.push(...LIMAN_TEKNE);
   return l.map(([x, z, r]) => [...dunyaya(p, x, z), r]);
 }
@@ -186,8 +186,9 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
       if (a === 'buzz') { k.roughness = 0.35; k.emissive = new THREE.Color(0x9fc4d6); k.emissiveIntensity = 0.12; }
     }); return g; };
     yakin = al('yakin'); uzak = al('uzak'); gecit = al('gecit');
-    // basamaklar geniş teknenin küpeştesine göre: iç uç 30 cm iskeleye kayar, tahtanın iskele ucu yerinde kalır
-    gecit?.traverse((m) => { if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setX(i, x < 2.05 ? x + 0.3 : 2.35 + (x - 2.05) * 0.749); } p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
+    // tekne 5,2 m'den 6,4 m'ye genişledi: iskele, yanındaki kayıklar ve basamaklar 60 cm dışarı kayar (rıhtım yerinde)
+    for (const g of [yakin, uzak]) g?.traverse((m) => { if (!m.isMesh || ['tas', 'beton', 'asfalt'].includes(m.material.name)) return; const p = m.geometry.attributes.position; let n = 0; for (let i = 0; i < p.count; i++) { const x = p.getX(i); if (p.getZ(i) < 16.12 && x > 1.9 && x < 7.6) { p.setX(i, x + 0.6); n++; } } if (n) { p.needsUpdate = true; m.geometry.computeBoundingSphere(); } });
+    gecit?.traverse((m) => { if (!m.isMesh) return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setX(i, x < 2.05 ? x + 0.9 : 2.95 + (x - 2.05) * 0.749); } p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
     const agaclar = []; for (const g of [yakin, uzak]) g?.traverse((m) => { if (m.isMesh && m.material.name === 'yaprak') agaclar.push(m); }); agaclar.forEach((m) => yaprakla(m, grafik.d.sadeMalzeme ? 2000 : 3000));
     // mağaza açık: kepengi yukarı sarılı dursun 
     yakin.traverse((m) => { if (m.material?.name !== 'kepenk') return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 2.94 - (2.94 - p.getY(i)) * 0.1); p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
@@ -215,17 +216,17 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   });
   { // bağlama halatları
     const mat = new THREE.MeshStandardMaterial({ color: 0xcfc3a2, roughness: 0.9 });
-    for (const [a, b] of [[[2.99, DY + 0.28, -7.3], [1.6, 0.92, -6.4]], [[2.99, DY + 0.28, 7.4], [2.05, 0.86, 6.3]], [[2.99, DY + 0.28, -3.2], [1.75, 0.95, -6.2]]]) {
+    for (const [a, b] of [[[3.59, DY + 0.28, -7.3], [2, 0.95, -6.9]], [[3.59, DY + 0.28, 7.4], [2.99, 0.86, KIC - 0.7]], [[3.59, DY + 0.28, -3.2], [2.02, 0.95, -6.8]]]) {
       const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), o = p.clone().lerp(q, 0.5); o.y -= 0.22;
       const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p, o, q), 14, 0.016, 6), mat); m.castShadow = true; ipler.add(m);
     }
   }
-  const lambalar = [...[-6.6, 4.6, 14.6].map((z) => [4.33, DY + 3.32, z, 0xffc878]), ...[-16, -6, 15, 24].map((x) => [x - 0.48, DY + 3.32, 17.4, 0xffc878]), ...[1.8, 4, 6.2].map((x) => [x, DY + 2.1, 22.1, 0xfff0c8])];
+  const lambalar = [...[-6.6, 4.6, 14.6].map((z) => [4.93, DY + 3.32, z, 0xffc878]), ...[-16, -6, 15, 24].map((x) => [x - 0.48, DY + 3.32, 17.4, 0xffc878]), ...[1.8, 4, 6.2].map((x) => [x, DY + 2.1, 22.1, 0xfff0c8])];
   const hale = isikNoktalari([...lambalar, ...[[-19, 3.4, 37.6], [-12.4, 6.3, 38], [0.6, 3.4, 38.5], [7.4, 6.2, 37.7], [14.4, 3.4, 38.5], [24.6, 6.3, 38]].map((l) => [...l, 0xffb45e])], 2.1); kok.add(hale);
   // lambaların yere vuran ışığı: gerçek ışık yerine yerdeki parıltı, zayıf bilgisayarı yormaz
   const havuz = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,205,130,.75)'); g.addColorStop(0.5, 'rgba(255,190,110,.26)'); g.addColorStop(1, 'rgba(255,180,100,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
     const d = new THREE.CanvasTexture(c), m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: d, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }), lambalar.length), M = new THREE.Matrix4();
-    lambalar.forEach(([x2, , z], i) => m.setMatrixAt(i, M.makeScale(i > 2 ? 9 : 4.5, 1, i > 2 ? 9 : 9).setPosition(i < 3 ? 3.85 : x2, DY + 0.03, i > 6 ? 21 : z))); m.frustumCulled = false; m.visible = false; ayrinti.add(m); return m; })();
+    lambalar.forEach(([x2, , z], i) => m.setMatrixAt(i, M.makeScale(i > 2 ? 9 : 4.5, 1, i > 2 ? 9 : 9).setPosition(i < 3 ? 4.45 : x2, DY + 0.03, i > 6 ? 21 : z))); m.frustumCulled = false; m.visible = false; ayrinti.add(m); return m; })();
 
   function tabloCiz(gun) { // hal tahtası: günün fiyatı ve dünden farkı
     tabloGun = gun + fiyatSurum() * 1e6;

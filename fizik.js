@@ -2,7 +2,7 @@
 // Hiçbir düğümün yeri elle yazılmaz; yalnız kamışın sapı (0 ve 1. düğüm) ele bağlıdır.
 // Yöntem: örtük Euler, her adımda Newton + bant Cholesky. Kütle farkı (gram altı ip, kiloluk balık) sorun olmaz.
 // Birimler: metre, kilogram, saniye, newton. y = 0 su yüzü. Çizim kitaplığı kullanılmaz, node ile ölçülebilir.
-import { BAS, KIC, genislik } from './tekne.js';
+import { BAS, KIC, EN, genislik } from './tekne.js';
 
 export const G = 9.81, SU = 1025, HAVA = 1.2;
 export const GUVERTE = 0.22, KUPESTE = 1.4, OMURGA = -0.7, KALIN = 0.05; // KUPESTE: en yüksek yeri (baş)
@@ -253,7 +253,7 @@ export class Olta {
       if (i === IGNE && !this.bagli) continue;
       const lx = xh[c] - xh[a], ly = xh[c + 1] - xh[a + 1], lz = xh[c + 2] - xh[a + 2], yb = Math.hypot(lx, ly, lz) / 2 + 0.15;
       const mx = xh[a] + lx / 2, my = xh[a + 1] + ly / 2 - ty, mz = xh[a + 2] + lz / 2;
-      if (Math.abs(mx) > 2.5 + yb || my > KUPESTE + yb || my < OMURGA - yb || mz < BAS - yb || mz > KIC + yb) continue;
+      if (Math.abs(mx) > EN - 0.1 + yb || my > KUPESTE + yb || my < OMURGA - yb || mz < BAS - yb || mz > KIC + yb) continue;
       const ra = i === R ? 0.003 : yaricap(i), rc = yaricap(i + 1);
       for (let q = 0; q < 4; q++) {
         const F = SEKILLER[q], sd = (t) => F(xh[a] + lx * t, xh[a + 1] + ly * t - ty, xh[a + 2] + lz * t) - ra - (rc - ra) * t;
@@ -284,7 +284,7 @@ export class Olta {
     for (let i = R; i < N - 1; i++) {
       if (i === IGNE && !this.bagli) continue;
       const a = 3 * i, c = a + 3, yb = Math.hypot(x[c] - x[a], x[c + 1] - x[a + 1], x[c + 2] - x[a + 2]) / 2 + 0.02, my = (x[a + 1] + x[c + 1]) / 2 - ty;
-      if (my > KUPESTE + yb || my < OMURGA - yb || Math.abs(x[a] + x[c]) / 2 > 2.5 + yb) continue;
+      if (my > KUPESTE + yb || my < OMURGA - yb || Math.abs(x[a] + x[c]) / 2 > EN - 0.1 + yb) continue;
       const ra = i === R ? 0.003 : r(i), rc = r(i + 1);
       for (let q = 0; q < 4; q++) {
         const F = SEKILLER[q], uz = (P, t, dy) => F(P[a] + (P[c] - P[a]) * t, P[a + 1] + (P[c + 1] - P[a + 1]) * t - dy, P[a + 2] + (P[c + 2] - P[a + 2]) * t) - ra - (rc - ra) * t;

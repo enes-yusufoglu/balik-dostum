@@ -255,9 +255,9 @@ function tekneYap() {
 
   // kıç: livar (balık kasası), buzluk, can simidi, halat, motor; başta çapa
   const livar = new THREE.MeshStandardMaterial({ color: 0x2f6f8f, roughness: 0.55 });
-  for (const [w, d, x, z] of [[0.7, 0.04, 0.8, 6.15], [0.7, 0.04, 0.8, 6.7], [0.04, 0.55, 0.45, 6.42], [0.04, 0.55, 1.15, 6.42]]) kutu(w, 0.26, d, livar, x, 0.33, z);
-  kutu(0.6, 0.34, 0.4, beyaz, -0.95, 0.38, 6.55).rotation.y = 0.2;
-  kutu(0.62, 0.05, 0.42, boya, -0.95, 0.57, 6.55).rotation.y = 0.2;
+  for (const [w, d, x, z] of [[0.7, 0.04, 0.8, KIC - 0.85], [0.7, 0.04, 0.8, KIC - 0.3], [0.04, 0.55, 0.45, KIC - 0.58], [0.04, 0.55, 1.15, KIC - 0.58]]) kutu(w, 0.26, d, livar, x, 0.33, z);
+  kutu(0.6, 0.34, 0.4, beyaz, -0.95, 0.38, KIC - 0.45).rotation.y = 0.2;
+  kutu(0.62, 0.05, 0.42, boya, -0.95, 0.57, KIC - 0.45).rotation.y = 0.2;
   const simit = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.06, 8, 24), new THREE.MeshStandardMaterial({ color: 0xd8531f, roughness: 0.6 }));
   simit.position.set(0, 0.62, KIC - 0.07); tekne.add(simit);
   const halat = new THREE.MeshStandardMaterial({ color: 0xcdb98a, roughness: 0.9 });
@@ -267,7 +267,7 @@ function tekneYap() {
   const kol = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.02, 6, 16, Math.PI), demir);
   kol.position.set(-0.2, 0.23, -8.33); kol.rotation.x = Math.PI / 2; tekne.add(kol);
   // balıkçı kovası: 12 litrelik, kalın ağızlı, kulpu yana yatık. Tabanı ve içi de görünür
-  { const m = new THREE.MeshStandardMaterial({ color: 0x2b6cb0, roughness: 0.5, side: THREE.DoubleSide }), K = new THREE.Group(); K.position.set(-0.25, 0.21, 6.5); tekne.add(K);
+  { const m = new THREE.MeshStandardMaterial({ color: 0x2b6cb0, roughness: 0.5, side: THREE.DoubleSide }), K = new THREE.Group(); K.position.set(-0.25, 0.21, KIC - 0.5); tekne.add(K);
     const ek = (g, mat, y, rx = 0) => { const o = new THREE.Mesh(g, mat); o.position.y = y; o.rotation.x = rx; K.add(o); return o; };
     ek(new THREE.LatheGeometry([[0, 0.004], [0.108, 0.004], [0.112, 0.012], [0.148, 0.27], [0.158, 0.272], [0.158, 0.284], [0.144, 0.284], [0.107, 0.014]].map(([x, y]) => new THREE.Vector2(x, y)), 28), m, 0);
     ek(new THREE.CircleGeometry(0.13, 24), new THREE.MeshStandardMaterial({ color: 0x3f7d92, roughness: 0.15, metalness: 0.1 }), 0.15, -Math.PI / 2);
@@ -492,7 +492,7 @@ async function tekneModeli(tekne) {
     { const p = m.geometry.attributes.position; if (m !== koltuk && !kalkan.has(p)) { kalkan.add(p); kamaraKaldir(p); m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); } }
     if (a !== 'ahsap') { // masadaki kesme tahtası ve bıçak yem kutularının yerindeydi: köşeleri masanın altında tek noktaya toplanır, çizilmez
       const p = m.geometry.attributes.position; let say = 0;
-      for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.8495 && p.getY(i) < 0.9 && Math.abs(p.getX(i)) < 0.33 && p.getZ(i) > 1.06 && p.getZ(i) < 1.34) { p.setXYZ(i, 0, 0.82, 1.2); say++; }
+      for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.8495 && p.getY(i) < 0.9 && Math.abs(p.getX(i)) < 0.33 && p.getZ(i) > 1.06 && p.getZ(i) < 1.34 && false) { p.setXYZ(i, 0, 0.82, 1.2); say++; }
       if (say) p.needsUpdate = true;
     }
     if (a === 'guverte') { k.map = guverte; k.color.setHex(0xffffff); k.roughness = 0.72; }
@@ -721,7 +721,7 @@ export function dunyaKur(sahne, cizici, kamera) {
       if (x > 22) x -= 44; else if (x < -22) x += 44;
       if (z > 22) z -= 44; else if (z < -22) z += 44;
       zerre[i * 3] = x; zerre[i * 3 + 2] = z;
-      zerre[i * 3 + 1] = Math.abs(x) < 2.3 && z > BAS && z < KIC ? -1 : dalgaY(x, z, t) + 0.02;
+      zerre[i * 3 + 1] = Math.abs(x) < EN - 0.3 && z > BAS && z < KIC ? -1 : dalgaY(x, z, t) + 0.02;
     }
     zerreGeo.attributes.position.needsUpdate = true;
     tekne.position.y = salinim.y; tekne.rotation.z = salinim.rz; tekne.rotation.x = salinim.rx;

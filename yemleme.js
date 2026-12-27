@@ -1,7 +1,7 @@
 // Yemleme: kova, nişan halkası (basılı tuttukça uzar), dip torbası, balık doğrama, yıkama ve kaptanın mera yorumları.
 import * as THREE from 'three';
 import { KOVA, TURLER } from './turler.js';
-import { genislik, kamarada, tekneIci } from './tekne.js';
+import { KIC, genislik, kamarada, tekneIci } from './tekne.js';
 import { ayar } from './ayar.js';
 import { para, KOVA_DOLU } from './para.js';
 import { simge } from './simge.js';
@@ -38,7 +38,7 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
   const torbalar = () => [...(torba ? [['k', torba]] : []), ...digerTorba].filter(([, t]) => t.kalan > 0).map(([kim, t]) => [kim, { ne: 'torba', x: t.x, z: t.z, tur: t.tur, dolu: t.miktar, asili: t.asili, kalan: t.kalan, derin: t.derin }]);
   const torbaKaldir = (m) => { if (!torba) return; balik.torbaAl(torba); torba = null; paylas({ ne: 'torbaAl' }); ip.visible = false; if (m) bildir(m, 3.5); };
   function torbaKoy(dolu, file) {
-    const yan = Math.sign(konum.x) || 1, z = sinirla(konum.z, -2.5, 6), x = yan * (genislik(z) + 0.18);
+    const yan = Math.sign(konum.x) || 1, z = sinirla(konum.z, -2.5, KIC - 1), x = yan * (genislik(z) + 0.18);
     torba = balik.torbaIndir(x, z, tur, dolu, file ? 1.3 : 0); torba.yan = yan; paylas({ ne: 'torba', x, z, tur, dolu, asili: torba.asili });
     ip.position.set(yan * (genislik(z) + 0.02), 0.66, z); ip.rotation.z = yan * 0.12; ip.scale.y = 0.75; ip.visible = true;
     S.sicrama(0.25); titret([0.2, 0.3, 0.1]);

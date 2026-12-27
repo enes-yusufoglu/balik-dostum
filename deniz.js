@@ -27,7 +27,7 @@ function ham(x, z, t, uzak) {
 }
 // bordaya yakın su tekneyle birlikte kalkar; açıldıkça dalga gerçek boyuna çıkar
 const kat = (x, z) => {
-  const d = Math.hypot(Math.max(0, Math.abs(x) - 2.1), Math.max(0, z - KIC, BAS - z));
+  const d = Math.hypot(Math.max(0, Math.abs(x) - EN + 0.5), Math.max(0, z - KIC, BAS - z));
   return 0.3 + 0.7 * yumusak(0.2, 5, d) + yumusak(8, 40, d);
 };
 export const dalgaY = (x, z, t) => ham(x, z, t, Math.hypot(x, z)) * kat(x, z);
@@ -43,11 +43,11 @@ let onceHiz = 0, ivme = 0;
 export function sallan(dt, t, hiz, donus, oran) {
   dt = Math.min(dt, 0.05); simdi = t; oran *= 1 + 0.5 * deniz.g; // sert havada gövde dalgayı daha çok duyurur
   deniz.g += (ruzgar.g - deniz.g) * (1 - Math.exp(-dt / (ruzgar.g > deniz.g ? 70 : 110)));
-  const bas = ham(0, -6.5, t), kic = ham(0, 5, t), sag = ham(1.7, 0, t), sol = ham(-1.7, 0, t), v = Math.abs(hiz);
+  const bas = ham(0, -6.5, t), kic = ham(0, KIC - 2, t), sag = ham(EN - 0.9, 0, t), sol = ham(0.9 - EN, 0, t), v = Math.abs(hiz);
   ivme += ((hiz - onceHiz) / Math.max(dt, 1e-3) - ivme) * Math.min(1, dt * 2); onceHiz = hiz;
   yay('y', (bas + kic + sag + sol) / 4 * 0.42 * oran + yumusak(1, 6, v) * 0.05, 3, 0.6, dt);
-  yay('rx', sinirla((bas - kic) / 11.5 * 0.55 * (1 + v * 0.12) * oran + yumusak(1.5, 6, v) * 0.016 + sinirla(ivme * 0.011, -0.018, 0.02), -0.034, 0.04), 2.4, 0.45, dt);
-  yay('rz', sinirla((sag - sol) / 3.4 * 0.55 * oran, -0.05, 0.05) + sinirla(-donus * v * 0.028, -0.05, 0.05), 2.1, 0.4, dt); // dönüşte dışa yatar
+  yay('rx', sinirla((bas - kic) / (KIC + 4.5) * 0.55 * (1 + v * 0.12) * oran + yumusak(1.5, 6, v) * 0.016 + sinirla(ivme * 0.011, -0.018, 0.02), -0.034, 0.04), 2.4, 0.45, dt);
+  yay('rz', sinirla((sag - sol) / (2 * EN - 1.8) * 0.55 * oran, -0.05, 0.05) + sinirla(-donus * v * 0.028, -0.05, 0.05), 2.1, 0.4, dt); // dönüşte dışa yatar
   return salinim;
 }
 // teknenin üstündeki bir noktanın salınımla oynaması
@@ -87,7 +87,7 @@ export function suBagla(mat, izDoku) {
     .replace('void main() {', `${ORTAK} varying vec3 dlg;\nvoid main() {
       vec3 yp = position; vec2 lp = vec2(position.x, -position.y); float r = length(lp); vec2 W = dny(lp); float h = 0., sv = ${f(SIVRI[0])}+${f(SIVRI[1])}*kabar; vec2 e = vec2(0.);
       ${dalgalar}
-      float du = length(vec2(max(0., abs(lp.x)-2.1), max(0., max(lp.y-${f(KIC)}, ${f(BAS)}-lp.y))));
+      float du = length(vec2(max(0., abs(lp.x)-${f(EN - 0.5)}), max(0., max(lp.y-${f(KIC)}, ${f(BAS)}-lp.y))));
       float kt = .3+.7*smoothstep(.2,5.,du)+smoothstep(8.,40.,du);
       h *= kt; e = yrl(e)*kt;
       // başta yarılan su: hızla kabarır, kıça doğru açılıp söner
@@ -110,7 +110,7 @@ export function suBagla(mat, izDoku) {
     .replace(/vec3 surfaceNormal = normalize\([^;]*;/, `float esinti = .62+.76*gn(W*.028+vec2(dz*.02,-dz*.035));
       float serit = gn(vec2(W.x*.03-akT*.03, W.y*.42+gn(W*.05)*2.)); float kaygan = smoothstep(.52,.8,serit)*akG, akI = 0.;
       if (demir*akG > .02 && r < 60.) { // demirli teknenin akıntı altında kalan tarafı: gövde boyunca durgun su, iki kenarında ince kıvrımlar
-        vec2 ak = yrl(vec2(1.,0.)); float d = dot(lp,ak), l = abs(ak.x*lp.y-ak.y*lp.x) + (gn(vec2(W.x*.5-akT*.9,W.y*.5))-.5)*1.1, hw = 1.7*abs(ak.y)+5.6*abs(ak.x);
+        vec2 ak = yrl(vec2(1.,0.)); float d = dot(lp,ak), l = abs(ak.x*lp.y-ak.y*lp.x) + (gn(vec2(W.x*.5-akT*.9,W.y*.5))-.5)*1.1, hw = ${f(EN - 0.9)}*abs(ak.y)+${f((KIC - BAS) * 0.35)}*abs(ak.x);
         float bo = smoothstep(0.,2.,d)*(1.-smoothstep(hw*1.5+4.,hw*3.+16.,d)), ke = hw+d*.07;
         kaygan = max(kaygan, bo*(1.-smoothstep(ke-1.6,ke,l))*demir*min(1.,akG*1.4));
         if (ayr > .5) akI = bo*exp(-pow((l-ke)*1.7,2.))*demir*akG*smoothstep(.45,.75,gn(vec2(W.x*1.6-akT*3.2+gn(W*2.)*2.,W.y*8.)));
@@ -228,7 +228,7 @@ export function serpintiKur(sahne) {
     const guc = yumusak(2.2, 6, hiz) * (0.5 + deniz.g) * (1 + Math.max(0, -hizlar.rx) * 14);
     birikim = oran ? birikim + guc * oran * 90 * dt : 0;
     for (; birikim > 1; birikim--) {
-      const i = (sira = (sira + 1) % N) * 3, yan = Math.random() < 0.5 ? -1 : 1, z = BAS + 0.9 + Math.random() * 2.6, x = yan * (genislikS((z - BAS) / 16) * 0.8 + 0.05);
+      const i = (sira = (sira + 1) % N) * 3, yan = Math.random() < 0.5 ? -1 : 1, z = BAS + 0.9 + Math.random() * 2.6, x = yan * (genislikS((z - BAS) / (KIC - BAS)) * 0.8 + 0.05);
       p.set([x, 0.12, z], i); v.set([yan * (0.7 + Math.random() * 1.3) * (0.5 + guc * 0.6), 0.7 + Math.random() * 1.5 * (0.6 + guc * 0.5), hiz * 0.55 + Math.random()], i);
     }
     for (let i = 0; i < N * 3; i += 3) if (p[i + 1] > -1) { v[i + 1] -= 9.8 * dt; p[i] += v[i] * dt; p[i + 1] += v[i + 1] * dt; p[i + 2] += v[i + 2] * dt; if (p[i + 1] < 0) p[i + 1] = -9; }

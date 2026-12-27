@@ -1,7 +1,7 @@
 // Küpeşte mangalı: kasadaki balık ızgaraya konur, vaktinde çevrilir, teknedekilerle yenir. Herkes aynı ızgarayı görür.
 import * as THREE from 'three';
 import { usta } from './filo.js';
-import { kupeste } from './tekne.js';
+import { kupeste, KIC } from './tekne.js';
 import { TURLER } from './turler.js';
 import { balikModeli } from './balik.js';
 import { balikCiz } from './balikcizim.js';
@@ -11,7 +11,7 @@ import { yayinKis, cizz } from './ses.js';
 
 // saniye: ilk yüz ne zaman çevrilir, ikinci yüz ne zaman olur, ne zaman yanar
 export const PISME = { cevir: 14, gec: 26, ol: 13, yan: 40, unut: 90 };
-export const YER = { x: -1.02, z: 6.84 };
+export const YER = { x: -1.02, z: KIC - 0.16 };
 const EN_BOY = 46, RAF = 30; // ızgaranın boyu ve eni, cm
 const sigar = (f) => boyCm(f.t, f.kg) <= EN_BOY, yer = (f) => Math.max(5, boyCm(f.t, f.kg) * 0.36);
 
@@ -106,7 +106,7 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
       for (const [i, x] of modeller.entries()) { x.yat.rotation.x = Math.PI / 2 + don * Math.PI + Math.sin(t * 9 + i) * 0.004; x.yat.position.y = Math.sin(don * Math.PI) * 0.09; for (const [ma, r] of x.renk) if (r) ma.emissive?.setRGB(0.1 * kara, 0.028 * kara, 0.006), ma.color.copy(r).lerp(KIZARIK, kizar * 0.72).multiplyScalar(kara); }
       if (t > sesAn || t < sesAn - 5) { sesAn = t + 0.07 + Math.random() * 0.12; const v = yayinKis() / (1 + (m / 2.2) ** 1.7); if (v > 0.02) cizz(v * (0.35 + Math.random() * 0.4)); }
       const soyle = e === 'cevir' && uyardi < 1 ? 1 : e === 'oldu' && uyardi < 2 ? 2 : e === 'gec' && uyardi < 1.5 ? 1.5 : 0; // teknede olan herkes duyar
-      if (soyle) { uyardi = soyle; if (k.z < 9 && Math.abs(k.x) < 3) bildir(soyle === 1 ? 'Mangal: balığın altı oldu, çevir.' : soyle === 2 ? 'Mangal: balık hazır, yanmadan al.' : 'Mangal: balığın altı yanıyor!', 3.5); }
+      if (soyle) { uyardi = soyle; if (k.z < KIC + 2 && Math.abs(k.x) < 3) bildir(soyle === 1 ? 'Mangal: balığın altı oldu, çevir.' : soyle === 2 ? 'Mangal: balık hazır, yanmadan al.' : 'Mangal: balığın altı yanıyor!', 3.5); }
     },
   };
 }

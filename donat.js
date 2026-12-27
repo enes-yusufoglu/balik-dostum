@@ -50,7 +50,7 @@ function topla(l) {
 }
 const duz = (ad, o, a, b) => yuzey(ad, 1, 1, (u, v) => o.map((q, i) => q + a[i] * u + b[i] * v)); // köşe, sağa giden kenar, aşağı giden kenar
 const zS = (s) => BAS + s * (KIC - BAS), burun = (s) => Math.max(0, 0.3 - s) ** 2 * 6;
-const BURUN_X = [[-8.5, 0.435], [-8, 0.918], [-7.5, 1.29], [-6.5, 1.853]]; // baştaki gövde yarı eni (ışın ölçümü, y 0,9)
+const BURUN_X = [[-8.5,0.5],[-8,1.032],[-7.5,1.45],[-6.5,2.102]]; // baştaki gövde yarı eni (ışın ölçümü, y 0,9)
 const burunX = (z) => { for (let i = 1; i < BURUN_X.length; i++) if (z <= BURUN_X[i][0]) { const [a, x] = BURUN_X[i - 1], [b, y] = BURUN_X[i]; return x + (y - x) * (z - a) / (b - a); } return 1.6; };
 
 export function donatKur(tekne) {
@@ -63,7 +63,7 @@ export function donatKur(tekne) {
     duz('takvim', [-0.86, 1.7, -3.235], [-0.19, 0, 0], [0, -0.28, 0]),
     duz('masallah', [0.98, 2.33, -3.12], [0.2, 0, 0], [0, -0.2, 0]),
     yuzey('havlu', 1, 6, (u, v) => [-0.585 + Math.sin(v * 3) * 0.012, 0.93 - 0.34 * v, -4.15 + 0.24 * u]),
-    duz('liman', [-1.62, 0.6, 7.03], [0.8, 0, 0], [0, -0.2, 0]),
+    duz('liman', [-1.62, 0.6, KIC + 0.03], [0.8, 0, 0], [0, -0.2, 0]),
   ];
   for (const k of [-1, 1]) {
     Y.push(yuzey('goz', 6, 4, (u, v) => { const z = -7.9 + 0.42 * (k > 0 ? 1 - u : u), y = 1.02 - 0.34 * v; return [k * (burunX(z) + 0.014 - (0.9 - y) * 0.05), y, z]; }));
@@ -109,7 +109,7 @@ export function donatKur(tekne) {
   // kıç küpeştelerinin içine asılı ağlar: mantar yakalı, aralarında cam şamandıralar; üstüne basılmaz, küpeşteyi kapatmaz
   const agP = [];
   for (const k of [-1, 1]) {
-    const z0 = 4.75, z1 = 6.45, G = 34, H = 9, n = (i, j) => { const w = i / G, d = j / H, z = z0 + (z1 - z0) * w, yay = Math.abs(Math.sin(w * Math.PI * 2)); return [k * (genislik(z) - 0.15 - 0.03 * Math.sin(d * 2.6) - 0.012 * Math.sin(i * 1.9 + j)), kupeste(z) - 0.02 - yay * 0.09 - d * (0.27 + yay * 0.1 + 0.03 * Math.sin(i * 1.3)), z + 0.014 * Math.sin(j * 2 + i)]; };
+    const z0 = KIC - 1.95, z1 = KIC - 0.5, G = 34, H = 9, n = (i, j) => { const w = i / G, d = j / H, z = z0 + (z1 - z0) * w, yay = Math.abs(Math.sin(w * Math.PI * 2)); return [k * (genislik(z) - 0.15 - 0.03 * Math.sin(d * 2.6) - 0.012 * Math.sin(i * 1.9 + j)), kupeste(z) - 0.02 - yay * 0.09 - d * (0.27 + yay * 0.1 + 0.03 * Math.sin(i * 1.3)), z + 0.014 * Math.sin(j * 2 + i)]; };
     for (let j = 0; j < H; j++) for (let i = j % 2; i <= G; i += 2) for (const d of [-1, 1]) if (i + d >= 0 && i + d <= G) agP.push(...n(i, j), ...n(i + d, j + 1));
     for (let i = 0; i < G; i += 2) u.boru(n(i, 0), n(i + 2, 0), 4, 0.007, '#e7dcc0');
     for (let i = 2; i < G; i += 4) { const [x, y, z] = n(i, 0); u.koy(new THREE.CylinderGeometry(0.023, 0.023, 0.05, 8), i % 8 === 2 ? '#e8862e' : '#d9b98a', x, y, z, Math.PI / 2); }
