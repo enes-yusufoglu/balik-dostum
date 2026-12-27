@@ -706,14 +706,14 @@ export function dunyaKur(sahne, cizici, kamera) {
   zerreler.frustumCulled = false; sahne.add(zerreler);
 
   const ayrintiBak = uzakAyrinti(kamera);
-  function guncelle(dt, t, akinti = 0) {
+  function guncelle(dt, t, akinti = 0, demir = false) {
     gunAkisi(dt); ayrintiBak([cevre, kiyi.kok]);
     cevre?.userData.yapilar?.guncelle(t, { gunduz: vakit !== 'gece', yagmur: hava.yagmur, ruzgar: ruzgar.g, kacin: [sonYer, ...filo.liste] });
     { const f = cevre?.userData.fener; // deniz feneri: 8 saniyede iki kez çakar
       if (f && (f.visible = seyir.visible)) { const s = t % 8, c = (a) => Math.max(0, 1 - Math.abs(s - a) / 0.35); f.material.opacity = 0.12 + 0.88 * Math.max(c(1), c(2.4)); } }
     const [ax, az] = don(1, 0, -sonYer.h), surat = 0.03 + akinti * 0.4; // akıntı dünyada doğuya akar
     suU.time.value += dt * (0.5 + ruzgar.g * 0.35); suU.dz.value = t; suU.kabar.value = deniz.g; suU.ruz.value = ruzgar.g;
-    suU.akT.value += dt * surat; suU.akG.value = Math.min(1, akinti * 1.6); suU.ayr.value = grafik.seviye > 2 ? 1 : 0;
+    suU.demir.value += ((demir ? 1 : 0) - suU.demir.value) * Math.min(1, dt * 0.4); suU.akT.value += dt * surat; suU.akG.value = Math.min(1, akinti * 1.6); suU.ayr.value = grafik.seviye > 2 ? 1 : 0;
     iz.olc(dt, t); suU.tekHiz.value = Math.max(0, iz.hiz); suU.izGuc.value = iz.ciz(t); serpinti(dt, iz.hiz, Math.min(1, grafik.seviye / 6));
     if (zerreler.visible) for (let i = 0; i < grafik.d.zerre; i++) {
       let x = zerre[i * 3] + ax * surat * dt, z = zerre[i * 3 + 2] + az * surat * dt;

@@ -1,11 +1,10 @@
 {
-  "no": 192,
-  "surum": "3.56.0",
-  "ad": "27 Aralık · 3.56.0",
+  "no": 193,
+  "surum": "3.57.0",
+  "ad": "27 Aralık · 3.57.0",
   "notlar": [
-    "Gece kalamar avı: demirli teknenin lamba ışığına kalamar gelir, kalamar zokasıyla tutulur",
-    "Kalamar sudan çıkarken mürekkep püskürtür",
-    "Denizin sıcaklığı aya göre değişir, gezgin balıklar mevsimi geçince seyrekleşir",
-    "At-çekte ip kapalıyken yem kendiliğinden derine inmez"
+    "Kovaya taze deniz suyu koyabilirsin (Çantam, Eşyalar, Su kovası): balık iki kat dayanır, ara sıra çırpınır",
+    "Rüzgâr artınca dalganın tepesi sivrilir, köpük tel tel dağılır, tekne dalgayı daha çok duyurur",
+    "Demirli teknenin akıntı altında durgun su ve ince kıvrımlar görünür"
   ]
 }

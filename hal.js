@@ -1,7 +1,7 @@
 // Balık hali: tartıda satış, ilk saklama ekipmanı, kasa ve ekrandaki cüzdan şeridi
 import { TEKNELER } from './kiralik.js';
 import { halAdi, bakimAdi, halRenk, kapasite, IP_BOY, STOK_PAKET } from './ekipman.js';
-import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER, YEMEK, TOK, DOLAP_EN } from './para.js';
+import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER, YEMEK, TOK, DOLAP_EN, SU_SAAT } from './para.js';
 import { paketCiz, tokAd, tokRenk, tamAdi } from './yemek.js';
 import { TURLER, MERALAR } from './turler.js';
 import { balikCiz } from './balikcizim.js';
@@ -300,11 +300,11 @@ export function halKur({ nedenTakilmaz = () => 'Olta sudayken değişmez, önce 
         const b = el('button', { className: 'urun es' + (yok ? ' yok' : ''), innerHTML: `${cizim(s)}<b>${ad}</b><span class="tl">${deger}</span>${oran == null ? '' : `<span class="cub" style="--w:${Math.round(Math.min(1, oran) * 100)}%;--r:${renk}"><i></i></span>`}<small>${not}</small>`, onclick: is ?? (() => bildir(yok ? 'Balık halinde satılır.' : ad + ' sende.', 2)) });
         b.dataset.k = 'e' + k; ic.append(b);
       };
-      const saklama = (k, var_, not) => kart(k, YER[k].simge, YER[k].ad, var_ ? `${kgYaz(yuk[k] ?? 0)} / ${YER[k].kg} kg` : 'Yok', var_ ? not : `Halde ${tl(URUN[k === 'buz' ? 'kutu' : k].tl)}`, var_ ? (yuk[k] ?? 0) / YER[k].kg : null, '#4cc777', !var_);
+      const saklama = (k, var_, not, is) => kart(k, YER[k].simge, YER[k].ad, var_ ? `${kgYaz(yuk[k] ?? 0)} / ${YER[k].kg} kg` : 'Yok', var_ ? not : `Halde ${tl(URUN[k === 'buz' ? 'kutu' : k].tl)}`, var_ ? (yuk[k] ?? 0) / YER[k].kg : null, '#4cc777', !var_, is);
       ic.append(el('h4', { textContent: 'Balık saklama' }));
       saklama('livar', !!para.livar, 'Balığı canlı tutar, tekne dururken');
       saklama('buz', !!para.kutu, para.buz > 0 ? `Buz: ${Math.ceil(para.buz * 10)} dakika` : 'Buz bitti: halden buz al');
-      saklama('kova', true, 'Herkeste var, sığmayan güverteye konur');
+      saklama('kova', true, para.su > 0 ? `Suyu taze: ${Math.ceil(para.su * 10)} dakika. Basınca yenilenir` : 'Suyu ılıdı. Bas, taze deniz suyu koy: balık iki kat dayanır', () => { if (para.su > SU_SAAT - 0.1) return bildir('Suyu zaten taze.', 2); para.suTazele(); S.sicrama(0.35, 0); bildir('Kovaya taze deniz suyu koydun. Balık daha uzun dayanır.', 3); ciz(); });
       const s = para.seviye; ic.append(el('h4', { textContent: 'Ustalık' })); kart('sv', 'kupa', `Seviye ${s} · ${unvan(s)}`, `${para.x} / ${esik(s + 1)}`, 'Balık tuttukça artar; mağazada yeni ürün açar, kaptan harçlık verir', doluluk(para.x), '#ffd166', false);
       { const t = para.tok, n = para.yemekSay(); ic.append(el('h4', { textContent: 'Karnın' })); kart('tok', 'kisi', tokAd(t), `%${Math.round(t)}`, `İyi aralık %${TOK.ac} ile %${TOK.fazla} · Buzdolabında ${n} parça, kamarada`, t / TOK.en, tokRenk(t), false, () => bildir(n ? 'Kamaradaki buzdolabına bak, oradan ye.' : 'Marketten bir şeyler al ya da mangalda balık pişir.', 3)); }
       ic.append(el('h4', { textContent: 'Yem ve takım' }));
