@@ -223,13 +223,13 @@ function haramiYokla(dt) {
     o.haramiSira = rastgele(0.07, 0.35);
     o.tik = 0.05; o.tikGuc = 0.1; o.dalis = Math.max(o.dalis, secim.takim === 'samandira' ? 0.2 : 0.12);
     titret([0, 0.16, 0.025]); S.tik();
-    if (!--o.haramiTik && Math.random() < 0.6) yemEksil(rastgele(0.15, 0.4));
+    if (!--o.haramiTik && Math.random() < 0.5) yemEksil(rastgele(0.1, 0.28));
     if (!o.haramiTik) isirik = null;
     return;
   }
-  if (((o.harami ??= rastgele(4, 12)) , (o.harami -= dt)) > 0) return;
+  if (((o.harami ??= rastgele(10, 24)) , (o.harami -= dt)) > 0) return;
   o.haramiTik = 3 + (Math.random() * 5 | 0); o.haramiSira = 0;
-  o.harami = rastgele(12, 30) * (secim.takim.startsWith('yayli') ? 0.7 : 1);
+  o.harami = rastgele(20, 45) * (secim.takim.startsWith('yayli') ? 0.7 : 1);
 }
 let yemHtml = '', kutuT = -1;
 const BOS_IGNE = 'İğne boş. Yukarı sar, yem kutundan yem tak.';
@@ -290,7 +290,7 @@ let yemleme = null; // yem kovası (yemleme.js)
 let sefer = null, hal = null, kira = null; // iskele yolculuğu ve balık hali
 function meraKur() {
   dunya.meraSec(secim.mera);
-  balik.karaVer(dunya.engel); balik.meraSec(secim.mera);
+  balik.karaVer(dunya.engel, secim.mera === 'kazikli'); balik.istekVer(yemCeker); balik.meraSec(secim.mera);
   yemleme?.mera();
   sefer?.yerles();
 }
@@ -1082,7 +1082,7 @@ function yemEtki(kilo) {
 function istah(b) {
   // seçici balık ancak toparlanmış merada yer; karnı doyan ya da ürken sürü yeme bakmaz
   const ob = b.obek, puan = balik.yakinYer(b.x, b.z)?.p.puan ?? 0;
-  const toplandi = !ob || ob.asama < 3 ? 1 : ob.asama === 3 ? sinirla((puan - 1.3) / 1.2, 0.45, 1) : sinirla((puan - 2.2) / 1, 0.15, 1);
+  const toplandi = !ob || ob.asama < 3 ? 1 : nokta(b.x, b.z)?.ciftlik ? 0.85 : ob.asama === 3 ? sinirla((puan - 1.3) / 1.2, 0.45, 1) : sinirla((puan - 2.2) / 1, 0.15, 1);
   const hevesli = ob ? toplandi * aclik(b) * (ob.kork > 0 ? 0.08 : 1) : 1;
   // yamaçta dip balığı yemi kendi dibinden bilir: derinlik farkı yerine dipten yükseklik farkı da sayılır
   const yd = yemDerinligi(), fark = Math.abs(-b.y - yd), dipten = Math.abs((dipDerin(b.x, b.z) + b.y) - (dipDerin(yem.x, yem.z) - yd));
@@ -1090,10 +1090,12 @@ function istah(b) {
   const agirKursun = kursunlu() && secim.takim !== 'surgulu' && kursunOrani(dipDerin(yem.x, yem.z)) > 2.5 ? 1 - 0.3 * b.urkek : 1; // ağır kurşunu sezen kuşkulanır
   return hevesli * mevsimEtki(b.id) * (b.yem[igneK()] ?? 0) * (0.01 + uyum) * (1 - kostek().urkme * b.urkek) * (sahte() ? 1 : 1 - cengel().urk * b.urkek) * agirKursun * boyEtki(b) * (sahte() ? 1 : yemEtki(b.kilo) * tazeEtki(igneTaze()) * (igne && CANLI.includes(igne.k) && igne.s > 85 ? 1.1 : 1)) * (1 + balik.cekiyor(yem.x, yem.z, b.id));
 }
+// tür bu yeme bu derinlikte ne kadar bakar (0-1)
+function yemCeker(id) { const oran = dipli() ? 1 : yemDerinligi() / dipDerin(yem.x, yem.z); return (TURLER[id].yem[igneK()] ?? 0) * Math.exp(-(((TURLER[id].derin - oran) / 0.25) ** 2)); }
 function balikGelsin(dt, cek) {
   if (o.balik || !yemHazir() || dolas.kim) return; // dolaşmış oltaya balık gelmez
   const bereket = balik.bereket(yem.x, yem.z), kaynama = balik.kaynamaya(yem.x, yem.z);
-  let hiz = (0.6 + bereket * 0.65 + kaynama * 1.6) * (kira.t.bereket > 1 && vakitAdi() === 'gece' ? kira.t.bereket : 1); // yemsiz yerde balık yeme geç rastlar
+  let hiz = (0.82 + bereket * 0.65 + kaynama * 1.6) * (kira.t.bereket > 1 && vakitAdi() === 'gece' ? kira.t.bereket : 1); // yemsiz yerde balık yeme geç rastlar
   if (secim.takim === 'spin') hiz = cek > 0.2 && cek < 0.85 ? 0.8 + kaynama * 3 : cek ? 0.3 : 0; // sahte yem: sabit sarınca saldırır
   if (secim.takim === 'atcek') hiz = o.sicratma > 0 ? 1.4 + kaynama * 3 : 0.15; // at-çek: zıplatıp düşürürken vurur
   if (secim.takim === 'capari') hiz = o.sicratma > 0 ? 1.8 + kaynama * 3 : 0.2; // çapari: kaldırıp indirdikçe vurur
@@ -1107,12 +1109,12 @@ function balikGelsin(dt, cek) {
   if (!adaylar.length) {
     o.ilgi = o.sabir * 0.5;
     if (!o.dipte && dipli()) return;
-    const oranDerin = yemDerinligi() / dipDerin(yem.x, yem.z);
-    balik.cagir(yem.x, yem.z, (id) => (TURLER[id].yem[igneK()] ?? 0) * Math.exp(-(((TURLER[id].derin - oranDerin) / 0.25) ** 2)));
+    balik.cagir(yem.x, yem.z, yemCeker);
     if (++o.bos >= 10) bildir('Bu derinlikte bu yeme bakan yok. Yemle de toplansın, ya da yemi, derinliği, yeri değiştir.', 5);
     return;
   }
-  const b = agirlikliSec(adaylar, (x) => istah(x) / (1 + Math.hypot(x.x - yem.x, x.z - yem.z) * 0.3));
+  const kalabalik = new Map(); for (const x of adaylar) kalabalik.set(x.obek, (kalabalik.get(x.obek) ?? 0) + 1); // otuzluk sürü ağır basar ama yanındaki üç sargozu hepten gizlemez
+  const b = agirlikliSec(adaylar, (x) => istah(x) / kalabalik.get(x.obek) ** 0.65 / (1 + Math.hypot(x.x - yem.x, x.z - yem.z) * 0.3));
   if (Math.random() > 0.5 * (1 - (b.tok ?? 0.3)) + istah(b) * 1.6) { o.ilgi = o.sabir * 0.4; return; } // yemi görür ama yüz vermez
   if (o.bos >= 2) bildir('', 0);
   o.bos = 0;
@@ -1146,7 +1148,7 @@ function yanas(b, hizli, dt) {
     const a = Math.atan2(b.z - yem.z, b.x - yem.x) + y.yon * 0.7, r = 0.35 + L * 0.8;
     balik.yuzdur(b, yem.x + Math.cos(a) * r, yem.z + Math.sin(a) * r, Math.max(0.12, 0.6 * L), dt);
     if (y.t > y.bak) {
-      const kacar = b.kilo < 0.15 ? 0.05 : sinirla(0.1 + 0.3 * b.urkek + 0.25 * kostek().urkme * b.urkek + 0.4 * ((b.tok ?? 0.3) - 0.2) - 0.12 * balik.bereket(yem.x, yem.z), 0.05, 0.45);
+      const kacar = b.kilo < 0.15 ? 0.05 : sinirla(0.1 + 0.3 * b.urkek + 0.25 * kostek().urkme * b.urkek + 0.4 * ((b.tok ?? 0.3) - 0.2) - 0.12 * balik.bereket(yem.x, yem.z), 0.05, 0.36);
       if (Math.random() < kacar) return vazgec(), false;
       y.hal = 'al'; y.t = 0;
     }
@@ -1239,7 +1241,7 @@ const DOVUS = {
   kupes: [0.9, 0.2, 0.18, 0.25], isparoz: [1.2, 0.2, 0.3, 0.3], melanur: [1.1, 0.3, 0.3, 0.35], mirmir: [2, 0.35, 0.5, 0.5], barbun: [1.5, 0.2, 0.4, 0.4],
 };
 const zorluk = () => { const z = zorlukTablo(), e = yemek.etki(); return e ? { kopma: z.kopma, guc: z.guc * e.guc, pencere: z.pencere * e.pencere, dinc: z.dinc * e.dinc } : z; }; // açlık ve fazla tokluk eli ağırlaştırır
-const zorlukTablo = () => [{ guc: 0.85, kopma: 2, pencere: 2.3, dinc: 1.5 }, { guc: 1, kopma: 1.2, pencere: 1.6, dinc: 1 }, { guc: 1.18, kopma: 0.75, pencere: 1.15, dinc: 0.72 }][ayar.zorluk];
+const zorlukTablo = () => [{ guc: 0.85, kopma: 2, pencere: 2.3, dinc: 1.5 }, { guc: 1, kopma: 1.25, pencere: 1.85, dinc: 0.95 }, { guc: 1.18, kopma: 0.75, pencere: 1.15, dinc: 0.72 }][ayar.zorluk];
 
 function fazSec(zorla) {
   const b = o.balik;

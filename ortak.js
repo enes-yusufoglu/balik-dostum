@@ -35,7 +35,7 @@ export function ortakKur(ic) {
   }
   function uygula(l, tam) {
     const [no, X, Z, yon, hiz, bayrak, kork, tok, yer, yok, ac] = l; let o = ic.bul(no);
-    if (o && tam && turler.includes(l[11]) && o.id !== l[11]) { ic.kaldir(o); o = ic.bul(no); if (o) return no; } // aynı numarada başka tür: arkadaşın listesi geçerli
+    if (o && tam && turler.includes(l[11]) && (o.id !== l[11] || o.n0 !== (sayi(l[12], 1, 30) | 0))) { ic.kaldir(o); o = ic.bul(no); if (o) return no; } // aynı numarada başka tür: arkadaşın listesi geçerli
     if (!o) { if (!tam || !turler.includes(l[11])) return; o = ic.ekle({ no, X: sayi(X, -900, 900), Z: sayi(Z, -900, 900), id: l[11], n0: sayi(l[12], 1, 30) | 0, oran: sayi(l[13], 0, 1), sapma: sayi(l[14], -2, 2), asama: sayi(l[15], 1, 4), sans: sayi(l[16], 0, 1), baba: Array.isArray(l[19]) ? { kilo: sayi(l[19][0], 0.1, 80), cm: sayi(l[19][1], 5, 220) } : undefined }); }
     if (tam) { o.evX = sayi(l[17], -900, 900); o.evZ = sayi(l[18], -900, 900); }
     ic.cek(o, sayi(X, -900, 900), sayi(Z, -900, 900));
