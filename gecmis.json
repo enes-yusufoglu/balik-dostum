@@ -1,5 +1,15 @@
 [
  {
+  "no": 251,
+  "surum": "251",
+  "an": "2026-12-27T23:55:54.505Z",
+  "notlar": [
+   "Öğretici geldi: menüden bir ders seç, oyun durmadan adım adım göstersin. İlk balık, yemleme, tekne, çarşı, dümen, balık bulucu, arkadaşlar.",
+   "Gideceğin yeri ok, basacağın düğmeyi ışık gösterir. Yaptıkça ders kendi ilerler.",
+   "Yeni oyuncuda ilk balık dersi kendiliğinden açılır."
+  ]
+ },
+ {
   "no": 250,
   "surum": "250",
   "an": "2026-12-27T23:46:36.874Z",

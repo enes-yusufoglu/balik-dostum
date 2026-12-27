@@ -195,6 +195,7 @@ if (dokunmatik) {
   satir(cizim('ses'), 'Teknenin sesi', () => document.getElementById('sesAcKapa')?.click());
   satir(cizim('sohbet'), 'Sohbet', () => document.getElementById('sohbetAc').click());
   satir(simge('simit'), 'Oda', () => [...document.getElementById('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click());
+  satir(simge('kitap'), 'Öğretici', () => document.dispatchEvent(new Event('ogretici')));
   satir(simge('disli'), 'Ayarlar', () => document.getElementById('ayarlarAc').click());
   ic.lastChild.insertAdjacentHTML('beforeend', '<span class="rozet guncRozet" hidden></span>');
   satir(simge('capa'), 'Demir', () => kisa('KeyN'));
