@@ -43,6 +43,7 @@ const temizDurum = (d) => ({
 const temizKayit = (id, v) => ({
   id, ad: metin(v.ad) || 'Balıkçı', yer: Math.round(sayi(v.yer, 0, YERLER.length - 1)), g: sayi(v.g, 0, 1e15), n: metin(v.n), s: sayi(v.s, 0, 1e9),
   h: String(v.h ?? '01').replace(/[^01]/g, ''), dm: sayi(v.dm, 0, 1e15), gizli: !!v.gizli, yenile: v.yenile === 2 ? 2 : !!v.yenile, an: sayi(v.an, 0, 1e15),
+  bk: v.bk ? 1 : 0, // ortak balık düzenini bilen sürüm
   gr: gecerliKod(v.gr), // görünüşü (boşsa yerine göre hazır kılık)
   dr: durumTemiz(v.dr), pk: metin(v.pk, 100), // kişinin durumu ve özel yazı anahtarı (eski sürümler göndermez)
 });
@@ -341,7 +342,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (!girisi.gecer()) { perde.hidden = false; document.exitPointerLock?.(); return giris(); } // hesap yok, durdurulmuş ya da artık kullanıcı adı isteniyor
     if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
     const yer = bosYer();
-    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, dr: durumum, pk: sohbet.anahtar, gr: gorunum.kod };
+    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, bk: 1, dr: durumum, pk: sohbet.anahtar, gr: gorunum.kod };
     if (odaAyari) odaAyariUygula(); else yay();
     if (!konumKoru) otur(YERLER[yer]);
     ag.abone(['u/+', 'ayar', 'saat', 'o', 'd', 'm/' + kimlik]);
@@ -558,6 +559,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     get yonetir() { return yonetir(); },
     get kisiler() { return hepsi(); },
     get kimlik() { return kimlik; },
+    get balikcilar() { return ben ? hepsi().filter((k) => k.bk && !k.yenile) : []; }, durumu: (id) => durumlar.get(id),
     get ad() { return adim(); },
     get adim() { return ben?.ad ?? ''; },
     // öbür oyuncuların yem kutuları; sahibi başındayken kapağı açık durur

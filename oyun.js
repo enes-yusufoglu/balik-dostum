@@ -855,10 +855,9 @@ function at(guc) {
 function birak() {
   const b = o.balik;
   if (b) {
-    b.mesgul = false; b.zipla = 0;
+    if (o.yak?.hal !== 'gel') balik.birak(b, yem.x, yem.z); else balik.birak(b);
     if (b.y > -0.3) b.y = -0.3;
     if (tekneIci(b.x, b.z)) cepheKisit(b, cepheSec(b.x, b.z), 0.4);
-    if (o.yak?.hal !== 'gel') balik.kacir(b, yem.x, yem.z);
     if (b.model) { igneSok(b.model); b.model.visible = false; b.model.rotation.order = 'XYZ'; b.model.rotation.set(0, 0, 0); }
   }
   o.balik = null; o.yak = null;
@@ -927,7 +926,7 @@ function balikGelsin(dt, cek) {
   if (Math.random() > 0.35 + istah(b) * 1.6) { o.ilgi = o.sabir * 0.4; return; } // yemi görür ama yüz vermez
   if (o.bos >= 2) bildir('', 0);
   o.bos = 0;
-  b.mesgul = true; b.zipla = 0;
+  balik.tut(b);
   o.balik = b;
   o.dizi = null; o.yak = null;
 }
@@ -942,7 +941,7 @@ function yanas(b, hizli, dt) {
   const dip = dipDerin(yem.x, yem.z), hd = sinirla(yemDerinligi(), 0.4, dip - 0.1), dy = Math.abs(-b.y - hd), d = Math.hypot(b.x - yem.x, b.z - yem.z);
   y.t += dt;
   balik.derinGit(b, -hd, dt, hizli ? 1 : 0.4);
-  const vazgec = () => { b.mesgul = false; o.balik = null; o.yak = null; o.ilgi = 0; o.dizi = null; };
+  const vazgec = () => { balik.birak(b); o.balik = null; o.yak = null; o.ilgi = 0; o.dizi = null; };
   if (!o.dizi && y.t > 60) return vazgec(), false;
   if (hizli) {
     if (d <= 1.2 && dy <= 0.8) { agzaGel(b, dt, 5); return true; }
@@ -2302,6 +2301,7 @@ const oda = odaKur({
   olanlar: () => [['k', meraHaber()], ['k', sandalye.hepsi()], ['k', sefer.haber()], ['k', kira.haber()], ['k', yayin.haber()], ['k', mangal.haber()], ...yemleme.torbalar()],
   olayGeldi: (kim, y, ad) => {
     if (y.ne === 'mera') return y.mera && y.mera !== secim.mera ? void (bekleyenYerler = y) : balik.yerlerAl(y.yerler);
+    if (y.ne === 'bk') return balik.ortak.geldi(kim, y);
     if (y.ne === 'san') return sandalye.geldi(y.l);
     if (y.ne === 'sefer') return y.t === 'kira' ? kira.geldi(y, ad) : y.t === 'yayin' ? yayin.geldi(y, ad ?? 'Biri') : y.t === 'mangal' ? mangal.geldi(y, ad ?? 'Biri') : y.t === 'yaris' ? yarisma.geldi(kim, y, ad) : y.t === 'mezat' ? mezatHaber(y, ad ?? 'Biri') : sefer.geldi(kim, y, ad);
     if (y.ne === 'kaptan') { const l = (Array.isArray(y.s) ? y.s : []).filter((i) => typeof i === 'string' && metin(i)).slice(0, 3); if (l.length && !diyalog.acik && ayar.kaptan !== 0 && kaptanDuyulur(1) && !balikta() && kaptanSes.soyle(l)) { kural.cevap(l[0]); bildir('Kaptan: ' + metin(l[0]), 4.5); } return; }
@@ -2321,6 +2321,9 @@ function gorunen(suda) {
     bo: elBos && h === 0 ? 1 : 0, b: gorunur ? [b.id, y(b.olcek), y(b.x), y(b.y), y(b.z), y(b.aci), y(r.x), y(r.z)] : 0, kp: kn ? [y(kn.x), y(kn.y), y(kn.z)] : 0, sn: sandalye.durum(),
   };
 }
+balik.ortak.bagla({ kimlik: oda.kimlik, uyeler: () => oda.balikcilar, yolla: (y) => oda.olay(y), durum: (id) => oda.durumu(id) }, Object.keys(TURLER));
+// iki kişi aynı anda aynı balığa yem uzattıysa odaya önce binen alır; oltadaki balık bırakılmaz
+balik.cakisma = (b, kim) => { const l = oda.balikcilar.map((k) => k.id); if (o.balik !== b || o.hal !== 'bekle' || l.indexOf(kim) > l.indexOf(oda.kimlik)) return false; o.balik = null; o.yak = null; o.ilgi = 0; o.dizi = null; return true; };
 let tekneHedef = null, tekneEl = -10; // tekneEl: demire ya da limana en son dokunulan an; o sırada yolda olan eski haber sayılmaz
 function tekneIzle(dt) {
   if (oda.yonetir) tekneHedef = null;

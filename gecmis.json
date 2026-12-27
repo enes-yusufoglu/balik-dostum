@@ -1,5 +1,15 @@
 [
  {
+  "no": 173,
+  "surum": "3.38.0",
+  "an": "2026-12-27T11:00:30.674Z",
+  "notlar": [
+   "Odadaki herkes aynı balıkları aynı yerde görür; radar ve balık bulucu eşittir",
+   "Yemlenen yere toplanan sürü herkeste toplanır",
+   "Bir arkadaşın tuttuğu balık herkesin denizinden eksilir"
+  ]
+ },
+ {
   "no": 172,
   "surum": "3.37.0",
   "an": "2026-12-27T10:40:25.922Z",
