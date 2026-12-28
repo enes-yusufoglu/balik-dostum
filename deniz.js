@@ -44,14 +44,16 @@ export const suY = (x, z) => dalgaY(x, z, simdi); // şu anki su yüzü
 export const salinim = { y: 0, rx: 0, rz: 0 }; // yükselme, baş-kıç (artı: baş yukarı), yalpa (artı: sancak yukarı)
 const hizlar = { y: 0, rx: 0, rz: 0 }, yay = (ad, hedef, w, s, dt) => { hizlar[ad] += ((hedef - salinim[ad]) * w * w - hizlar[ad] * 2 * s * w) * dt; salinim[ad] += hizlar[ad] * dt; };
 let onceHiz = 0, ivme = 0;
-export function sallan(dt, t, hiz, donus, oran) {
+// yuk: teknedekilerin ağırlığı [yan, boy] (kg·m); tekne ağırlığın olduğu yana hafifçe yatar
+export function sallan(dt, t, hiz, donus, oran, yuk = [0, 0]) {
   dt = Math.min(dt, 0.05); simdi = t; oran *= 1 + 0.5 * deniz.g; // sert havada gövde dalgayı daha çok duyurur
   deniz.g += (ruzgar.g - deniz.g) * (1 - Math.exp(-dt / (ruzgar.g > deniz.g ? 70 : 110)));
+  const yan = don(1, 0, yer.h)[0] ** 2; // 1: ana dalga bordadan, 0: baştan ya da kıçtan geliyor
   const bas = ham(0, -6.5, t), kic = ham(0, KIC - 2, t), sag = ham(EN - 0.9, 0, t), sol = ham(0.9 - EN, 0, t), v = Math.abs(hiz);
   ivme += ((hiz - onceHiz) / Math.max(dt, 1e-3) - ivme) * Math.min(1, dt * 2); onceHiz = hiz;
   yay('y', (bas + kic + sag + sol) / 4 * 0.42 * oran + yumusak(1, 6, v) * 0.05, 3, 0.6, dt);
-  yay('rx', sinirla((bas - kic) / (KIC + 4.5) * 0.55 * (1 + v * 0.12) * oran + yumusak(1.5, 6, v) * 0.016 + sinirla(ivme * 0.011, -0.018, 0.02), -0.034, 0.04), 2.4, 0.45, dt);
-  yay('rz', sinirla((sag - sol) / (2 * EN - 1.8) * 0.55 * oran, -0.05, 0.05) + sinirla(-donus * v * 0.028, -0.05, 0.05), 2.1, 0.4, dt); // dönüşte dışa yatar
+  yay('rx', sinirla((bas - kic) / (KIC + 4.5) * (1.15 - 0.4 * yan) * (1 + v * 0.12) * oran + yumusak(1.5, 6, v) * 0.016 + sinirla(ivme * 0.011, -0.018, 0.02), -0.05, 0.058) + 0.02 * Math.tanh(yuk[1] / 90000 / 0.02), 2.4, 0.4, dt); // baştan gelen dalgada baş kalkar, kıç iner
+  yay('rz', sinirla((sag - sol) / (2 * EN - 1.8) * (0.3 + 0.45 * yan) * oran, -0.062, 0.062) + sinirla(-donus * v * 0.028, -0.05, 0.05) - 0.07 * Math.tanh(yuk[0] / 9000 / 0.07), 2, 0.27, dt); // yandan gelen dalgada ağır ağır yalpalar; // dönüşte dışa yatar
   return salinim;
 }
 // teknenin üstündeki bir noktanın salınımla oynaması

@@ -1152,6 +1152,18 @@ function fizikIste(g) {
   return z;
 }
 // demirsiz tekne akıntı ve rüzgârla sürüklenir; sudaki takım yerinde kalır
+// teknedekilerin ve tutulan balığın ağırlığı: hepsi bir bordaya toplanırsa tekne o yana hafif yatar
+const yukT = [0, 0];
+function tekneYuku() {
+  yukT[0] = yukT[1] = 0;
+  const kat = sefer.bagli ? 0.5 : 1, ekle = (x, z, kg, ust) => { if (Math.abs(x) < 3.3 && Math.abs(z) < 9.6) { yukT[0] += x * kg * kat * (ust ? 1.25 : 1); yukT[1] += z * kg * kat; } };
+  if (dumen) ekle(0, DUMEN.goz, 78); else ekle(konum.x, konum.z, 78, konum.kat > 0);
+  for (const k of [dunya.insanlar.kaptan.yer, dunya.insanlar.mico.yer]) if (k) ekle(k.x, k.z, 32); // ikisi çoğunlukla karşı bordada durur; az sayılır ki oyuncunun ağırlığı duyulsun
+  if (oda.acik) for (const k of oda.kisiler) { const d = k.id === oda.kimlik ? null : oda.durumu(k.id); if (d && Number.isFinite(d.x + d.z)) ekle(d.x, d.z, 78, d.ka > 0); }
+  if (yukT[2] !== para.liste.length) { yukT[2] = para.liste.length; yukT[3] = Math.min(300, para.liste.reduce((a, f) => a + (f.kg || 0), 0)); }
+  const kt = kutum(); ekle(kt.x, kt.z, yukT[3] || 0);
+  return yukT;
+}
 function surukle(dt) {
   if (zincir.tutuyor || dumen || !oda.yonetir || sefer.bagli || sefer.suruyor) return;
   if (!gemiHiz) tekneOynat((akintiGucu() * 0.22 + ruzgar.g * 0.06) * dt, 0, 0);
@@ -3090,7 +3102,7 @@ const hesapAdimi = (dt) => {
   if (menuDon && !menuAcik && !arayuzAcik()) { const d = menuDon; menuDon = null; if (d.acildi && performance.now() - geriAn.t < 400 && !balikta()) { if (d.ana) ayrintiAc('Menü'); else menuAc(true); if (menuAcik && !d.ana) { menuCanta = d.canta; menuSira = Math.max(0, menuSatirlari().findIndex((m) => m[0] === d.ad)); menuDuzeyVer(1); } g.dumen = false; klavye.delete('bas:Escape'); } } // menüden açılan pencere geri tuşuyla kapandı: menüde kalınan yere dönülür
   else if (menuDon) menuDon.acildi = true;
   ruzgarYuru(dt);
-  const sl = dunya.sallan(dt, zaman, (ayar.sallanti ?? 1) * kira.t.sal * (yatis_ += ((sefer.bagli ? 0.3 : 1) - yatis_) * Math.min(1, dt)));
+  const sl = dunya.sallan(dt, zaman, (ayar.sallanti ?? 1) * kira.t.sal * (yatis_ += ((sefer.bagli ? 0.3 : 1) - yatis_) * Math.min(1, dt)), tekneYuku());
   const goz = dumen ? { x: 0, z: DUMEN.goz } : { x: konum.x + sandalye.kay[0], z: konum.z + sandalye.kay[1] }; // dümende öndeki konsolun başında
   if (ustte() && UST_AV.includes(o.hal)) { const d = -ustYan() * Math.PI / 2, f = Math.atan2(Math.sin(bakis.yaw - d), Math.cos(bakis.yaw - d)); if (Math.abs(f) > 1.1) bakis.yaw -= f - Math.sign(f) * 1.1; } // misina korkuluğun dışında kalsın
   // göz tekneyle birlikte oynar; insan gövdesi yatmanın çoğunu dengeler
