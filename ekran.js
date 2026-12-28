@@ -7,6 +7,7 @@ import { tusCiz, tusMarka } from './tus.js';
 import { kesir, havaSimge, havaResim, okResim } from './denizhava.js';
 import { saatYaz } from './saat.js';
 import { kadranKur, baroAci } from './kadran.js';
+import { gostergeKur } from './gosterge.js';
 
 const $ = (id) => document.getElementById(id), yap = (id, tag = 'div') => Object.assign(document.createElement(tag), { id });
 const stil = document.createElement('style');
@@ -17,6 +18,7 @@ stil.textContent = `:root{--c:clamp(104px,20.5vh,210px);--hap:#08131bc4}
 #kovaHap{position:fixed;right:12px;bottom:40px;display:grid;height:auto;gap:5px;padding:8px 13px 8px 11px} #kovaHap .s1{display:flex;align-items:center;gap:11px} #kovaHap .sim{font-size:19px;margin:-3px -1px} #kovaHap .cizim{width:19px;height:19px}
 #kovaHap .s2{display:flex;gap:6px 14px;font:500 12.5px system-ui;color:#b9cbd4} #kovaHap .s2[hidden]{display:none} #kovaHap .s3{display:flex;gap:12px;justify-content:flex-end;font:600 12.5px system-ui} #kovaHap .s3 span{display:flex;align-items:center;gap:5px;white-space:nowrap} #kovaHap .s3 i{width:7px;height:7px;border-radius:50%;background:currentColor} body.dokun #kovaHap .s3{gap:9px;font-size:11px} #kovaHap .s2 b{font-weight:600;color:#fff} #kovaHap .s2 i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
 #kovaHap .s4{display:grid;gap:3px;font:500 12.5px system-ui} #kovaHap .s4 .sim{font-size:15px;margin:0 6px 0 0;vertical-align:-3px} body.dokun #kovaHap .s4{font-size:11px;justify-items:end} body.dokun #kovaHap .s4 em{display:none}
+:is(#havaSerit,#kovaHap) [data-git]{cursor:pointer;border-radius:5px} body:not(.dokun) :is(#havaSerit,#kovaHap) [data-git]:hover{outline:1px solid #ffffff55;outline-offset:4px} body.dokun #havaSerit [data-git]{position:relative} body.dokun #havaSerit [data-git]::after{content:'';position:absolute;inset:-9px -5px} body.dokun #kovaHap .s1 em{display:none} .gosIk{width:14px;height:14px;flex:none;margin-right:-2px}
 #kovaHap .iyi{color:#8df0ab} #kovaHap .az{color:#ffc46b}
 #ayrintiIp{all:unset;position:fixed;right:14px;bottom:12px;display:flex;align-items:center;gap:7px;font:600 12.5px system-ui;color:#dbe7ec;text-shadow:0 1px 3px #000;cursor:pointer} #tusDugme{display:none!important}
 #cihaz{position:fixed;left:12px;bottom:12px;display:flex;flex-direction:column;gap:7px;pointer-events:none;z-index:1} #cihaz[hidden]{display:none}
@@ -64,11 +66,13 @@ export const goreli = (dunya, h) => dunya + DERECE(h);
 export const kovaOzet = () => { const l = para.liste, kg = para.toplamKg(), taze = l.length ? l.reduce((t, f) => t + f.s * f.kg, 0) / kg : 0; return { l, kg, taze, renk: SAGLIK_RENK[saglikDuzey(taze)] ?? '#8df0ab', buyuk: l.reduce((a, f) => (!a || f.kg > a.kg ? f : a), null), son: l.at(-1) }; };
 const kgy = (k) => kesir(k, k < 10 ? 2 : 1) + ' kg';
 
-export function ekranKur({ ayrinti, git = {} }) {
+const RUZ = '<svg class="gosIk" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"><path d="M2 7h10a2.500 2.500 0 1 0-2.500-2.500M2 11h13a2.500 2.500 0 1 1-2.500 2.500M2 15h6"/></svg>', SUY = '<svg class="gosIk" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="#4cc3ff" stroke-width="1.800" stroke-linecap="round"><path d="M1 7q3-3 6 0t6 0 6 0M1 13q3-3 6 0t6 0 6 0"/></svg>'; // telefonda yazının yerine
+export function ekranKur({ ayrinti, gos }) {
+  const G = gostergeKur(gos);
   const serit = yap('havaSerit', 'button'), hap = yap('kovaHap', 'button'), ip = yap('ayrintiIp', 'button'), ac = yap('ayrintiAc', 'button'), veri = yap('dVeri'), kad = yap('kadranlar'), cihaz = $('cihaz');
   $('sol').prepend(serit); document.body.append(hap, ip, kad); cihaz.prepend(veri);
   ac.title = 'Menü'; ac.setAttribute('aria-label', 'Menü'); ac.innerHTML = cizim('menu') + '<span class="rozet guncRozet" hidden></span>'; $('ust').append(ac);
-  for (const [e, s] of [[serit, 'Deniz'], [hap, 'Kova'], [ip, ''], [ac, 'Menü']]) e.onclick = (o) => { e.blur(); const g = document.body.classList.contains('dokun') && git[o.target.closest?.('[data-git]')?.dataset.git]; if (g) g(); else ayrinti(s); }; // telefonda parçaya dokun: yem → takım, kova → envanter
+  for (const [e, s] of [[serit, 'Deniz'], [hap, 'Kova'], [ip, ''], [ac, 'Menü']]) e.onclick = (o) => { e.blur(); const p = o.target.closest?.('[data-git]'); if (!p || !gos.hazir() || !G.anlat(p.dataset.git, p)) ayrinti(s); }; // parçaya basınca ne olduğu ve ne yapılacağı açılır
   serit.title = 'Deniz ve hava'; hap.title = 'Takım ve kova';
   $('gerilimCubuk').parentElement.dataset.ad = 'Misina'; $('dinc').parentElement.parentElement.dataset.ad = 'Balık';
   const K = { pusula: kadranKur('pusula', 100), ruzgar: kadranKur('ruzgar', 100), baro: kadranKur('baro', 100) }; kad.append(K.pusula.kok, K.ruzgar.kok, K.baro.kok);
@@ -82,22 +86,23 @@ export function ekranKur({ ayrinti, git = {} }) {
     if (son.en !== e) s.setProperty('--solEn', son.en = e); if (son.ust !== u) s.setProperty('--ortaUst', son.ust = u);
   }
   // d: { dh, h: teknenin yönü, bak: bakış, dumen, kiyi, yem, yemAd, yemSay, bos, kursun, uygun, hiz, derin, hedef, kol }
-  return { guncelle(d) {
+  return { yol: G, guncelle(d) {
+    G.guncelle();
     if (performance.now() - an < 250) return; an = performance.now();
-    const { dh } = d; yerlestir();
+    const { dh } = d; yerlestir(); G.veri(d);
     document.body.classList.toggle('bulucusuz', ayar.gCihaz === 0);  document.body.classList.toggle('skorsuz', ayar.gSkor !== 1); document.body.classList.toggle('yarissiz', ayar.gYaris !== 1);
     serit.hidden = ayar.gHava === 0;
-    if (!serit.hidden) koy(serit, `<span>${saatYaz(dh.saat)}</span><span>${havaResim(havaSimge(dh), 18)}${Math.round(dh.hava)}°</span><hr><span>${okResim(Math.round(goreli(dh.ruzgarYon, d.bak) / 5) * 5)}<em>${dh.ruzgarAd}</em>${Math.round(dh.ruzgar)} kn</span>` + (d.kiyi ? '' : `<hr><span class="akn">${okResim(Math.round(goreli(dh.akintiYon, d.bak) / 5) * 5, '#4cc3ff')}<em>akıntı</em>${kesir(dh.akinti)}${tel ? '' : ' kn'}</span>`));
+    if (!serit.hidden) koy(serit, `<span data-git="saat">${saatYaz(dh.saat)}</span><span data-git="hava">${havaResim(havaSimge(dh), 18)}${Math.round(dh.hava)}°</span><hr><span data-git="ruzgar">${tel ? RUZ : ''}${okResim(Math.round(goreli(dh.ruzgarYon, d.bak) / 5) * 5)}<em>rüzgâr</em>${Math.round(dh.ruzgar)} kn</span>` + (d.kiyi ? '' : `<hr><span class="akn" data-git="akinti">${tel ? SUY : ''}${okResim(Math.round(goreli(dh.akintiYon, d.bak) / 5) * 5, '#4cc3ff')}<em>akıntı</em>${kesir(dh.akinti)}${tel ? '' : ' kn'}</span>`));
     if (d.dumen) {
       const y = ((Math.round(-DERECE(d.h)) % 360) + 360) % 360, v = (a, b, c = '') => `<span class="${c}"><small>${a}</small><b>${b}</b></span>`;
       koy(veri, v('Hız', kesir(d.hiz) + ' kn') + v('Rota', String(y).padStart(3, '0') + '°') + v('Derinlik', Math.round(d.derin) + ' m') + v('Su', kesir(dh.su) + '°', 'gen') + (d.hedef != null ? v('Hedefe', d.hedef < 1000 ? Math.round(d.hedef / 5) * 5 + ' m' : kesir(d.hedef / 1000) + ' km') : ''));
       if (!tel) { K.pusula.cevir({ gul: -y }); K.ruzgar.cevir({ ruzgar: goreli(dh.ruzgarYon, d.h), akinti: goreli(dh.akintiYon, d.h) }); K.baro.cevir({ simdi: baroAci(dh.basinc), eski: baroAci(dh.basinc - dh.egim * 3) }); }
     }
-    const kv = kovaOzet(), ort = '<hr>', yemK = d.bos ? `${simge('igne')}<span class="az">İğne boş</span>` : `${simge(d.yem)}<span class="ad">${d.yemAd}</span>${d.yemSay ? `<em>${d.yemSay}</em>` : ''}`;
-    koy(hap, `<div class="s1">${d.kiyi || ayar.gTakim === 0 ? '' : `<span data-git="takim">${yemK}</span>${ort}${d.kursun && !(tel && d.uygun) ? `<span data-git="takim">${simge('kursun')}${d.kursun} g${d.uygun ? '' : ' <b class="az">!</b>'}</span>${ort}` : ''}`}<span data-git="kova">${simge('kova')}${kv.l.length ? `${tel ? kv.l.length : kv.l.length + ' balık'} · ${kesir(kv.kg)} kg${kv.kg > para.sigar() ? ` <b class="az">${tel ? 'dolu' : 'dolu, sat'}</b>` : ''}` : 'boş'}</span></div>`
+    const kv = kovaOzet(), ort = '<hr>', yemK = d.bos ? `${simge('igne')}${G.dikkat('yem', 'İğne boş')}` : `${simge(d.yem)}<span class="ad">${d.yemAd}</span>${d.yemSay ? `<em>${d.yemSay}</em>` : ''}`;
+    koy(hap, `<div class="s1">${d.kiyi || ayar.gTakim === 0 ? '' : `<span data-git="yem">${yemK}</span>${ort}${d.kursun && !(tel && d.uygun) ? `<span data-git="kursun">${simge('kursun')}<em>kurşun</em>${d.kursun} g${d.uygun ? '' : G.dikkat('kursun', d.kursun < d.ideal ? 'hafif' : 'ağır')}</span>${ort}` : ''}`}<span data-git="kova">${simge('kova')}${kv.l.length ? `${tel ? kv.l.length : kv.l.length + ' balık'} · ${kesir(kv.kg)} kg${kv.kg > para.sigar() ? ` ${G.dikkat('kova', tel ? 'dolu' : 'dolu, sat')}` : ''}` : 'boş'}</span></div>`
       + (ayar.gKova !== 1 && !(d.kiyi && ayar.gKova !== 0) ? '' : `<div class="s2"${kv.l.length ? '' : ' hidden'}>${kv.l.length ? `<span><i style="background:${kv.renk}"></i>taze <b>%${Math.round(kv.taze)}</b></span><span class="gen">en büyük <b>${tamAd(kv.buyuk)} ${kgy(kv.buyuk.kg)}</b></span>` : ''}${kv.l.length ? `<span>hal <b>${tl(para.toplamTl())}</b></span>` : ''}</div>`)
-      + (d.suYem?.length ? `<div class="s4">${d.suYem.map(([k, ad, m]) => `<span>${simge(k)}<em>${ad}</em> ${m}</span>`).join('')}</div>` : '')
-      + (ayar.gHal === 0 || !d.hal?.length ? '' : `<div class="s3">${d.hal.map(([ad, r]) => `<span style="color:${r}"><i></i>${ad}</span>`).join('')}</div>`));
-    const mk = d.kol + tusMarka(); if (kolSon !== mk) { kolSon = mk; ip.innerHTML = tusCiz(d.kol ? 'Pad' : '1') + 'Ayrıntılar'; }
+      + (d.suYem?.length ? `<div class="s4" data-git="su">${d.suYem.map(([k, ad, m]) => `<span>${simge(k)}<em>${ad}</em> ${m}</span>`).join('')}</div>` : '')
+      + (ayar.gHal === 0 || !d.hal?.length ? '' : `<div class="s3">${d.hal.map(([ad, r, , k]) => `<span data-git="${k}" style="color:${r}">${G.dikkat(k, '!')}${ad}</span>`).join('')}</div>`));
+    const uy = G.dikkatVar, mk = d.kol + tusMarka() + uy; if (kolSon !== mk) { kolSon = mk; ip.innerHTML = (uy ? '<b class="dikkat">!</b>' : '') + tusCiz(d.kol ? 'Pad' : '1') + 'Ayrıntılar'; }
   } };
 }
