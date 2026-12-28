@@ -69,6 +69,7 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
   function kalk(m) {
     if (!bagli) return;
     if (kalkis) return bildir('Kaptan zaten kalkıyor.', 2);
+    if (!oltaBos()) { oltaTopla(); if (!oltaBos()) return bildir('Önce balığı al, sonra kalkarız.', 2.5); }
     kalkis = { son: zaman + (oda().acik && !yalniz() ? KALKIS : 0), bekledim: false, m }; gonder({ t: 'kalk', ...(m ? { m } : {}) }); S.secim();
     if (!karada(konum.x, konum.z)) bildir(yalniz() ? 'Halatlar çözülüyor.' : 'Herkes binince kalkıyoruz.', 3);
   }
@@ -84,7 +85,7 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
   const binen = (x, z) => !karada(x, z) && !gecitte(x, z, -0.28);
   function kalkisIzle() {
     if (!kalkis || !oda().yonetir) return;
-    const herkes = binen(konum.x, konum.z) && (!oda().acik || oyVeren().every((k) => { if (k.id === oda().kimlik) return true; const d = oda()._.durumlar.get(k.id); return !d || binen(d.x, d.z); }));
+    const herkes = oltaBos() && binen(konum.x, konum.z) && (!oda().acik || oyVeren().every((k) => { if (k.id === oda().kimlik) return true; const d = oda()._.durumlar.get(k.id); return !d || binen(d.x, d.z); }));
     if (herkes || zaman > kalkis.son + 15) coz(true);
   }
 

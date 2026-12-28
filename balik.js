@@ -264,6 +264,7 @@ export function balikDunyasi(sahne, dunya) {
   const karaVer = (l, ciftlik) => { kara = l.filter((e) => e[2] >= 40); kafesler = ciftlik ? l.filter((e) => e[2] === 8.5) : []; };
   function kiyiya(X, Z) {
     for (let t = 0; t < 4; t++) { let itti = false; for (const [x, z, r] of kara) { const a = X - x, b = Z - z, d = Math.hypot(a, b), R = r + 9; if (d < R - 0.01) { X = x + (d ? a / d : 1) * R; Z = z + (d ? b / d : 0) * R; itti = true; } } if (!itti) break; }
+    if (mera.liman && Math.hypot(X - mera.liman.x, Z - mera.liman.z) < 90) { const [x, z] = yerele(mera.liman, X, Z); if (z > 11) return dunyaya(mera.liman, x, 11); } // rıhtımın önünde kalır
     return [X, Z];
   }
   // dünya koordinatında bir öbek; `aralik` verilirse yalnız o aşamadaki türlerden seçer
@@ -630,12 +631,17 @@ export function balikDunyasi(sahne, dunya) {
     if (en) { sonGelen = en.id; en.koku = [X, Z]; en.kokuT = 150; ortak.gonder({ t: 'koku', o: en.no, X: y4(X), Z: y4(Z) }); }
   }
   // tekne nereye demirlerse demirlesin çevresinden birkaç sürü geçer: ilk varışta çabuk, avlandıkça ağır ağır yenisi gelir
+  const LIMAN_BALIK = { kefal: 22, isparoz: 18, kupes: 12, istavrit: 12, sarpa: 9, izmarit: 8, karagoz: 7, melanur: 6, zargana: 5, cipura: 4, levrek: 3 };
   function yoreDoldur() {
     if (!yoreYer || Math.hypot(tekne.x - yoreYer[0], tekne.z - yoreYer[1]) > 30) { yoreYer = [tekne.x, tekne.z]; yoreHak = 4; }
     const gunduz = obekler.filter((o) => !o.gece && !o.baba), yakin = gunduz.filter((o) => Math.hypot(o.X - tekne.x, o.Z - tekne.z) < 42);
     if (yakin.length >= 4) { yoreHak = 0; return; }
     if (yoreHak > 0) yoreHak--; else if (Math.random() > 0.05) return; // boşalan yere ortalama dakikada bir sürü uğrar
     const a = rastgele(0, 7), m = yoreHak ? rastgele(14, 34) : rastgele(34, 41);
+    if (mera.liman && Math.hypot(tekne.x - mera.liman.x, tekne.z - mera.liman.z) < 45) { // limanda: çoğu ufak, arada bir irisi
+      const w = (k) => LIMAN_BALIK[k] * goc(k) * (0.15 + (istekli?.(k) ?? 0)) / (1 + 1.5 * yakin.filter((o) => o.id === k).length);
+      obekKur(tekne.x + Math.cos(a) * m * 0.7, tekne.z + Math.sin(a) * m * 0.7, Math.random() < 0.8 ? 1 : 2, agirlikliSec(Object.keys(LIMAN_BALIK), w)); return;
+    }
     // yarısından çoğu oltadaki yeme ve derinliğe bakan türlerden olur, kalanı ne denk gelirse
     const w = (k) => mera.balik[k] * goc(k) * (istekli?.(k) ?? 0) / (1 + yakin.filter((o) => o.id === k).length), l = Object.keys(mera.balik).filter((k) => w(k) > 0.004);
     obekKur(tekne.x + Math.cos(a) * m, tekne.z + Math.sin(a) * m, [1, 2, 2, 2, 3, 3, 3, 0][Math.floor(Math.random() * 8)], l.length && Math.random() < 0.65 ? agirlikliSec(l, w) : undefined);

@@ -351,6 +351,7 @@ export function derinlikAl(mera, x, z) {
     const w = Math.max(0, Math.min(1, 1.6 - 1.6 * Math.hypot(x - n.x, z - n.z) / (n.r * 1.3)));
     d += (n.derin - d) * w;
   }
+  if (mera.liman) { const w = Math.max(0, Math.min(1, (115 - Math.hypot(x - mera.liman.x, z - mera.liman.z)) / 75)); d += (5.8 - d) * w; } // liman içi sığdır (mera.liman: iskele.js)
   return Math.max(3, d + Math.sin(x * 0.13) * Math.cos(z * 0.11) * 1.2);
 }
 // dip seçen türler yalnız sevdikleri noktada toplanır

@@ -7,7 +7,7 @@ import { dunyaya, yerele } from './yon.js';
 import { kara, zemin, KIC, TERS, kiyiya } from './tekne.js';
 import { guverteY } from './deniz.js';
 import { balikCiz } from './balikcizim.js';
-import { TURLER } from './turler.js';
+import { TURLER, MERALAR } from './turler.js';
 import { insanYap, TIPLER } from './insan.js';
 import { MARKET } from './carsi.js';
 import { fiyatSurum } from './halfiyat.js';
@@ -23,6 +23,7 @@ export const UZAK = 320; // meradan iskeleye yol, metre
 const YON = { foca: 55, tasburun: 15, kazikli: 110, didim: -20, bodrum: 135 }; // önü açık yön (derece, 0 = kuzey)
 // bağlı teknenin dünyadaki yeri: baş denize, meraya bakar
 export function iskelePozu(mera) { const a = (YON[mera] ?? 0) * Math.PI / 180; return { x: Math.sin(a) * UZAK, z: -Math.cos(a) * UZAK, h: Math.PI - a }; }
+for (const id in MERALAR) MERALAR[id].liman = iskelePozu(id);
 // bağlanacak yerin dünyadaki hâli. ters: burun rıhtıma dönük, iskelenin doğu yanında; düz: eski yer, burun denize
 export function yanasmaPozu(mera, ters) { const p = iskelePozu(mera); if (!ters) return p; const [x, z] = dunyaya(p, ...TERS); return { x, z, h: Math.atan2(Math.sin(p.h + Math.PI), Math.cos(p.h + Math.PI)) }; }
 export const iskeleden = (mera, X, Z) => { const [x, z] = yerele(iskelePozu(mera), X, Z); return { x, z }; };
