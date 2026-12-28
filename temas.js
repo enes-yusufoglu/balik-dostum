@@ -1,5 +1,5 @@
 // Güvertede bedene bedene temas: kimse kimsenin içinden geçmez. Hafif değince ikisi de biraz kayar, koşarak çarpınca karşıdaki sendeler, sen de durursun; kimse düşmez.
-// Kaptanla Kerem çarpmanın şiddetine, üst üste gelmesine ve senin cevabına göre konuşur (sözler kaptansoz.js ve micosoz.js, "t" ile başlar).
+// Kaptanla Cemil çarpmanın şiddetine, üst üste gelmesine ve senin cevabına göre konuşur (sözler kaptansoz.js ve micosoz.js, "t" ile başlar).
 const R = 0.52, SERT = 2.3, DEGME = 0.7; // iki gövde arası (m); koşar gibi çarpma, söz edilecek en az hız (m/sn)
 const sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
 export function temasKur({ konum, kisiler, de, konusur, bosMu, dalga, vur, gonder, digerleri, dur }) {

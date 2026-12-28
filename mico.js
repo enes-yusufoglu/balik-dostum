@@ -1,4 +1,4 @@
-// Kerem, kaptanın yardımcısı: demiri, halatı, iskeleyi ve güverteyi o yürütür. Burada ne zaman konuştuğu ve sorulanlara verdiği cevap durur;
+// Cemil, kaptanın yardımcısı: demiri, halatı, iskeleyi ve güverteyi o yürütür. Burada ne zaman konuştuğu ve sorulanlara verdiği cevap durur;
 // gövdesi kaptan.js'te (mico), sözleri micosoz.js'tedir. Kaptan konuşurken susar, balıkla uğraşanı lafa tutmaz.
 import { metin, kacTane } from './micosoz.js';
 import { oyunAn } from './saat.js';
@@ -11,20 +11,20 @@ export function micoKur({ govde, konum, karada, ses, kaptanSes, ayar, bildir, go
   const duyulur = (m = DUYAR) => ayar.kaptan !== 0 && uzak() < (karada() ? Math.min(3.5, m) : m);
   // herkes aynı sözü duysun diye seçim ortak saatten
   const sec = (ad) => ad + (1 + Math.floor(oyunAn() / 90000) % (kacTane(ad) || 1)), sirayla = (ad) => ad + (1 + (sayac[ad] = (sayac[ad] ?? Math.floor(oyunAn() / 6e4)) + 1) % (kacTane(ad) || 1));
-  function de(l, herkese = true) { l = [].concat(l).filter(metin); if (!l.length) return; son = t; soylendi[l[0]] = t; ses.soyle(l, true); if (herkese) gonder({ ne: 'mico', s: l }); if (!acik()) bildir('Kerem: ' + metin(l[0]), 4); }
+  function de(l, herkese = true) { l = [].concat(l).filter(metin); if (!l.length) return; son = t; soylendi[l[0]] = t; ses.soyle(l, true); if (herkese) gonder({ ne: 'mico', s: l }); if (!acik()) bildir('Cemil: ' + metin(l[0]), 4); }
   // sıradaki söz: kaptan susunca söylenir, geç kaldıysa vazgeçilir
   function olay(ad, gec = 0.2, omur = 5) { const id = metin(ad) ? ad : sec(ad); if (metin(id)) bekleyen = { id, an: t + gec, son: t + gec + omur, m: /^m(at|demir|dip|tamam|kalk|bagla)\d/.test(id) ? BAGIRIR : DUYAR }; }
   return {
     de, olay, duyulur, uzak, metin, sirayla,
     // kendi işini yaparken: seyrek
-    laf(id) { if (ayar.kaptan === 0 || !duyulur(YAKIN) || mesgul() || acik() || kaptanSes.konusuyor || ses.konusuyor || karada() || t - lafSon < (ayar.kaptan > 1 ? 70 : 150) || t - son < 20 || t - (soylendi[id] ?? -1e9) < AYNI) return false; lafSon = son = t; soylendi[id] = t; ses.soyle(id); bildir('Kerem: ' + metin(id), 4); return true; },
-    disaridan(y) { const l = (Array.isArray(y.s) ? y.s : []).filter((i) => typeof i === 'string' && metin(i)).slice(0, 3); if (l.length && duyulur() && !mesgul() && !acik() && !kaptanSes.konusuyor && ses.soyle(l)) { son = t; bildir('Kerem: ' + metin(l[0]), 4); } },
+    laf(id) { if (ayar.kaptan === 0 || !duyulur(YAKIN) || mesgul() || acik() || kaptanSes.konusuyor || ses.konusuyor || karada() || t - lafSon < (ayar.kaptan > 1 ? 70 : 150) || t - son < 20 || t - (soylendi[id] ?? -1e9) < AYNI) return false; lafSon = son = t; soylendi[id] = t; ses.soyle(id); bildir('Cemil: ' + metin(id), 4); return true; },
+    disaridan(y) { const l = (Array.isArray(y.s) ? y.s : []).filter((i) => typeof i === 'string' && metin(i)).slice(0, 3); if (l.length && duyulur() && !mesgul() && !acik() && !kaptanSes.konusuyor && ses.soyle(l)) { son = t; bildir('Cemil: ' + metin(l[0]), 4); } },
     // halat işi: çözülürken ve bağlandıktan sonra bir süre iskele başındadır
     get halatta() { return !!e?.kalkiyor || t - bagT < 14; },
     // d: { demirli, bagli, kalkiyor, yanasiyor, uzakta, hal, kilo, kucuk, irisi, kacti, kop, hasar, demirci }
     guncelle(dt, d) {
       t += dt;
-      if (bekleyen && t > bekleyen.an) { if (t > bekleyen.son || acik()) bekleyen = null; else if (!kaptanSes.konusuyor && !ses.konusuyor && t - son > 2.5) { const { id, m } = bekleyen; bekleyen = null; if (duyulur(m) && t - (soylendi[id] ?? -1e9) > 45) { son = t; soylendi[id] = t; ses.soyle(id); bildir('Kerem: ' + metin(id), 4); } } }
+      if (bekleyen && t > bekleyen.an) { if (t > bekleyen.son || acik()) bekleyen = null; else if (!kaptanSes.konusuyor && !ses.konusuyor && t - son > 2.5) { const { id, m } = bekleyen; bekleyen = null; if (duyulur(m) && t - (soylendi[id] ?? -1e9) > 45) { son = t; soylendi[id] = t; ses.soyle(id); bildir('Cemil: ' + metin(id), 4); } } }
       const o = e; e = { ...d }; if (!o || t < 4) return;
       if (d.demirci && d.zincir !== o.zincir) { if (d.zincir > 0) olay('mat'); else if (d.zincir < 0) olay('mdemir'); else if (!d.bagli) olay(d.demirli ? 'mdip' : 'mtamam'); }
       if (d.kalkiyor && !o.kalkiyor) olay('mkalk1', 1);
@@ -37,7 +37,7 @@ export function micoKur({ govde, konum, karada, ses, kaptanSes, ayar, bildir, go
       if (d.hasar < o.hasar - 2) olay('mcarp1', 0.8, 6); else if (d.hasar > 99.9 && o.hasar <= 99.9) olay('mtamir1', 0.5, 8);
     },
     // konuşma penceresi (diyalog.js): başlık resmi, açılış sözü, seçenekler ve söylenenden anlama
-    kisi: { ad: 'Kerem', simge: cizim('capa') ?? cizim('kisi'), metin, de, ses, selam: () => sirayla('mselam'), veda: () => sirayla('mson'), hoscakal: 'Kolay gelsin Kerem',
+    kisi: { ad: 'Cemil', simge: cizim('capa') ?? cizim('kisi'), metin, de, ses, selam: () => sirayla('mselam'), veda: () => sirayla('mson'), hoscakal: 'Kolay gelsin Cemil',
       ana({ bilgi, cevap, ciz, kapatirken }) {
         const d = () => bilgi(), demirSoz = () => (d().sefer.bagli ? 'mbagli' : d().zincir ? 'mdemiris' : d().demirli ? 'mdemirvar' : 'mdemiryok');
         const is = (ad, soz) => (b) => { cevap(soz ?? sirayla('mtemiz'), b); setTimeout(() => govde()?.dene(ad, saat()), 900); kapatirken(3200); };
@@ -48,7 +48,7 @@ export function micoKur({ govde, konum, karada, ses, kaptanSes, ayar, bildir, go
           ['sohbet', 'Biraz laflayalım', () => { ciz(laf); }],
         ];
         const laf = () => [
-          ['sohbet', 'Nasılsın Kerem?', (b) => cevap(sirayla('mnasil'), b)], ['kisi', 'Nerelisin?', (b) => cevap(sirayla('mnereli'), b)], ['dumen', 'Kaptanla aran nasıl?', (b) => cevap(sirayla('mkaptan'), b)],
+          ['sohbet', 'Nasılsın Cemil?', (b) => cevap(sirayla('mnasil'), b)], ['kisi', 'Nerelisin?', (b) => cevap(sirayla('mnereli'), b)], ['dumen', 'Kaptanla aran nasıl?', (b) => cevap(sirayla('mkaptan'), b)],
           ['tekne', 'İleride ne yapacaksın?', (b) => cevap(sirayla('mhayal'), b)], ['dalga', 'Fırtınadan korkar mısın?', (b) => cevap('mkorku1', b)], ['balik', 'Bir şaka patlat', (b) => cevap(sirayla('msaka'), b)],
           ['yukari', 'Başka bir şey soracağım', () => { cevap(sirayla('mselam')); ciz(ana); }],
         ];

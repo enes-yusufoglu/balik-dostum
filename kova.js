@@ -35,7 +35,7 @@ export function kovaKur({ konum, bakis, oda, bildir, S, titret, musait, eliBosal
     sifirla() { if (!elde) { yer = null; sakla(); } },
     // elde: sapından asılı, yürüyünce sallanır
     guncelle(dt, bagli) {
-      if (!elde && yer && !bagli && karada(yer[0], yer[1])) { yer = null; sakla(); bildir('Kovan iskelede kalmıştı. Kerem tekneye aldı.', 3.5); }
+      if (!elde && yer && !bagli && karada(yer[0], yer[1])) { yer = null; sakla(); bildir('Kovan iskelede kalmıştı. Cemil tekneye aldı.', 3.5); }
       if (!elde) return;
       const yol = Math.hypot(konum.x - sonX, konum.z - sonZ), don = sar(bakis.yaw - sonYaw); sonX = konum.x; sonZ = konum.z; sonYaw = bakis.yaw; adim += yol * 4.2;
       const it = Math.min(1, yol / Math.max(dt, 0.001) / 1.8); salHiz += (-sal * 34 - salHiz * 3.2 + Math.cos(adim * 2) * it * 2.6 - don * 14) * dt; sal = Math.max(-0.4, Math.min(0.4, sal + salHiz * dt));

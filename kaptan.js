@@ -1,6 +1,6 @@
 // Kaptan: teknenin tek adamı. Yolda dümende, boşta hep bir işin başında: çay demler, masaya bırakır, masayı siler, küpeşteyi ovar, ağ onarır, halat toplar, güverteyi fırçalar, balıkla uğraşanın yanına gelir.
 // İş sırası ortak saatten okunur; odadaki herkes kaptanı aynı işte görür.
-// Yardımcısı Kerem de (mico) aynı gövdeyle çalışır: demir, halat, iskele ve güverte işleri onundur.
+// Yardımcısı Cemil de (mico) aynı gövdeyle çalışır: demir, halat, iskele ve güverte işleri onundur.
 import * as THREE from 'three';
 import { KIC, basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kamarada } from './tekne.js';
 import { oyunAn } from './saat.js';

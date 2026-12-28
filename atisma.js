@@ -1,4 +1,4 @@
-// Kaptanla Kerem'in kendi aralarındaki konuşması: takılırlar, işler sarpa sarınca bağrışırlar, sonra gönül alırlar.
+// Kaptanla Cemil'in kendi aralarındaki konuşması: takılırlar, işler sarpa sarınca bağrışırlar, sonra gönül alırlar.
 // Sözler kaptansoz.js (ax) ve micosoz.js (mx) içinde: sayı sahneyi, harf sırayı verir. Burada yalnız hangisi, ne zaman konuşulacağı durur.
 // Odada konuşmayı tek kişi başlatır, sözler olay olarak gider: herkes aynısını duyar.
 import { metin as kaptanMetin } from './kaptansoz.js';
@@ -10,7 +10,7 @@ const GERGIN = new Set(['carpti', 'dumenci', 'firtina', 'kop', 'topla', 'birak']
 const sozleri = (n) => { const l = []; for (const h of 'abcde') { const k = `ax${n}${h}`, m = `mx${n}${h}`; if (kaptanMetin(k)) l.push(k); else if (micoMetin(m)) l.push(m); else break; } return l; };
 export const atismaMi = (id) => /^[am]x\d/.test(id ?? '');
 
-// kaptanDe(id), micoDe(id): söyler, yazar, odaya yollar; susuyor(): ikisi de susuyor mu; yer(): [kaptan, Kerem] konumları; ayar.kaptan: 0 hiç, 1 seyrek, 2 sık
+// kaptanDe(id), micoDe(id): söyler, yazar, odaya yollar; susuyor(): ikisi de susuyor mu; yer(): [kaptan, Cemil] konumları; ayar.kaptan: 0 hiç, 1 seyrek, 2 sık
 export function atismaKur({ kaptanDe, micoDe, susuyor, yer, ayar }) {
   let t = 0, e = null, sira = null, bekle = 130, sonraki = null, bosT = 0, sakinT = 0, fir = -9999, disT = -99, disKizgin = false; const son = {};
   let gecen; try { gecen = JSON.parse(localStorage.getItem(AD)); } catch { /* ilk açılış */ } if (!Array.isArray(gecen)) gecen = [];

@@ -16,7 +16,7 @@ export function izinKur({ oda, bagli, yolda, demir, demirli, yukarida, kaptan, m
   function iste(sozlu = true) {
     if (d === 'hazir') return true;
     if (yolda()) { kim = oda().kimlik; demirAt = true; bos = yol = 0; uyardi = false; takili = true; cek = false; gec('hazir'); return true; } // kaptan sürüyor, motor zaten çalışıyor: yerini verir
-    if (d === 'demir' || d === 'anahtar') { bildir(d === 'demir' ? 'Kerem demiri çekiyor, az bekle.' : 'Kaptan anahtarı takıyor, az bekle.', 2.5); return false; }
+    if (d === 'demir' || d === 'anahtar') { bildir(d === 'demir' ? 'Cemil demiri çekiyor, az bekle.' : 'Kaptan anahtarı takıyor, az bekle.', 2.5); return false; }
     const kizgin = kiz > 0 && an - kizT < UNUTUR; if (!kizgin) kiz = 0;
     demirAt = d === 'geri' ? demirAt : bagli() || demirli(); kim = oda().kimlik; bos = yol = 0; uyardi = false; cek = false;
     const cekilir = !bagli() && demirli(), l = kizgin ? SAKA[Math.min(SAKA.length, kiz) - 1] : sec(cekilir ? ISTER : ANAHTAR);

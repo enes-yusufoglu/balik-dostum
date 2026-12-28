@@ -1,5 +1,16 @@
 [
  {
+  "no": 316,
+  "surum": "316",
+  "an": "2026-12-28T10:09:37.915Z",
+  "notlar": [
+   "YouTube artık televizyonun kendi ekranında açılıyor: ara, seç, izle. Oyundan çıkmıyor.",
+   "Yeni Toshiba kumandası televizyonun solunda duruyor; kabarık tuşları ve yön halkası var.",
+   "Kumandayı alınca televizyona yaklaşıyorsun, elindeki kamış ekranı kapatmıyor.",
+   "Yardımcının adı artık Cemil."
+  ]
+ },
+ {
   "no": 315,
   "surum": "315",
   "an": "2026-12-28T09:57:49.207Z",
@@ -50,7 +61,7 @@
   "an": "2026-12-28T09:15:37.996Z",
   "notlar": [
    "Güverte ortadan kenara çok hafif eğimli; üstüne gelen su alçak yana akıp tahliye deliklerinden denize dökülüyor",
-   "Yağmurda ve sert denizde güvertede su birikiyor, Kerem fırçayla temizliyor",
+   "Yağmurda ve sert denizde güvertede su birikiyor, Cemil fırçayla temizliyor",
    "Eskimiş makine elinde kendi görünümünü koruyor"
   ]
  },
@@ -121,9 +132,9 @@
   "an": "2026-12-28T08:30:36.048Z",
   "notlar": [
    "Kimse kimsenin içinden geçmiyor: hafif değince ikiniz de kayarsınız, koşarak çarparsan karşındaki sendeler, sen de durursun.",
-   "Kaptan ve Kerem çarpmanın sertliğine göre konuşur, sonra kenara çekilir.",
+   "Kaptan ve Cemil çarpmanın sertliğine göre konuşur, sonra kenara çekilir.",
    "Çarptıktan sonra konuşma tuşuyla cevap verebilirsin. Özür dilersen barışır, ters konuşursan kırılır.",
-   "Kerem'in yanında X tuşu artık Kerem'le konuşturur."
+   "Cemil'in yanında X tuşu artık Cemil'le konuşturur."
   ]
  },
  {
@@ -183,9 +194,9 @@
   "surum": "298",
   "an": "2026-12-28T07:51:02.138Z",
   "notlar": [
-   "Kaptanla Kerem kendi aralarında konuşuyor: çayda, temizlikte, yolda takılıyorlar",
+   "Kaptanla Cemil kendi aralarında konuşuyor: çayda, temizlikte, yolda takılıyorlar",
    "Çarpınca, misina kopunca ya da fırtınada bağrışıyor, sonra gönül alıyorlar",
-   "Geçen teknelerin kaptanlarına yeni cevaplar, kaptana ve Kerem'e yeni sözler"
+   "Geçen teknelerin kaptanlarına yeni cevaplar, kaptana ve Cemil'e yeni sözler"
   ]
  },
  {
@@ -193,9 +204,9 @@
   "surum": "297",
   "an": "2026-12-28T07:41:52.918Z",
   "notlar": [
-   "Kerem işe giderken kovayı, süpürgeyi, anahtarı elinde taşıyor",
+   "Cemil işe giderken kovayı, süpürgeyi, anahtarı elinde taşıyor",
    "Küpeşteye yaslanırken elleri tam oturuyor, bazen de sırtını dönüp dayanıyor",
-   "Tekne sallanınca Kerem ve kaptan dengesini koruyor"
+   "Tekne sallanınca Cemil ve kaptan dengesini koruyor"
   ]
  },
  {
@@ -272,7 +283,7 @@
   "notlar": [
    "Kovanı artık güvertede ya da iskelede istediğin yere bırakabilirsin.",
    "Balıkları poşete koyup yanında taşıyabilirsin (en çok 5 kg).",
-   "Kovan iskelede kalırsa Kerem kalkışta tekneye alır."
+   "Kovan iskelede kalırsa Cemil kalkışta tekneye alır."
   ]
  },
  {
@@ -280,8 +291,8 @@
   "surum": "288",
   "an": "2026-12-28T06:52:22.375Z",
   "notlar": [
-   "Osman Kaptan'ın bir yardımcısı var: Kerem. Demiri o atıp çekiyor, halatı ve iskeleyi o topluyor.",
-   "Kerem güverteyi yıkıyor, süpürüyor, korkulukları kontrol ediyor, arada çay molası veriyor.",
+   "Osman Kaptan'ın bir yardımcısı var: Cemil. Demiri o atıp çekiyor, halatı ve iskeleyi o topluyor.",
+   "Cemil güverteyi yıkıyor, süpürüyor, korkulukları kontrol ediyor, arada çay molası veriyor.",
    "Yanına gidip konuşabilirsin: iş söyle, püf noktası sor, biraz laflayın."
   ]
  },

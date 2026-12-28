@@ -1,4 +1,4 @@
-// Kerem'in (kaptanın yardımcısı) sözleri. Her sözün kaydı ses/y/<anahtar>.mp3 dosyasındadır; metni değişen söz yeniden kaydedilir (../ses-kayit/yardimci.mjs).
+// Cemil'in (kaptanın yardımcısı) sözleri. Her sözün kaydı ses/y/<anahtar>.mp3 dosyasındadır; metni değişen söz yeniden kaydedilir (../ses-kayit/yardimci.mjs).
 const SOZ = {
   //# yis | Brisk and willing, calling across a small boat while working with his hands. Eager to please the captain.
   msu1: 'Dalga içeri attı, deliklere süpüreyim de basarken kaymayalım.', msu2: 'Su borda dibinde birikmiş, tahliyeye itiyorum.', msu3: 'Bu güverte boşuna eğimli değil, suyu kendi atar. Ben biraz yardım ediyorum.', msu4: 'Ayağını kaldır, suyu şöyle bir süreyim.',
