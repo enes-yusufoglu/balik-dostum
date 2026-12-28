@@ -8,19 +8,20 @@ const uygun = (x, z) => !gecit(x, z) && yerVar(x, z, 0.2) && kosesiz(x, z);
 const kovaliYer = (k) => k && !karada(k[0], k[1]); // iskelede kalan yer deftere yazılmaz: açılışta tekne denizde olabilir
 
 export function kovaKur({ konum, bakis, oda, bildir, S, titret, musait, eliBosalt }) {
+  let mic = null; // Cemil güverteyi silerken kenara alıyorsa kovanın anlık yeri
   let one = 0.66, yer = null, elde = false, sal = 0, salHiz = 0, adim = 0, sonX = 0, sonZ = 0, sonYaw = 0; // yer: [x, z, yön]; yoksa çantanın yanı
   try { const d = JSON.parse(localStorage.getItem(AD)); if (Array.isArray(d) && d.length === 3 && d.every(Number.isFinite) && Math.abs(d[0]) < genislik(d[1]) - 0.25 && !gecit(d[0], d[1])) yer = d; } catch { /* ilk yer */ }
   const sakla = () => { try { kovaliYer(yer) ? localStorage.setItem(AD, JSON.stringify(yer)) : localStorage.removeItem(AD); } catch { /* yer yok */ } };
-  const nerede = () => { if (yer) return yer; const no = oda()?.yerim ?? 0, k = KOVA_YERI(no); return [k.x, k.z, (no % 2 ? -1 : 1) * Math.PI / 2]; };
+  const nerede = () => { if (mic) return [mic[0], mic[2], mic[3]]; if (yer) return yer; const no = oda()?.yerim ?? 0, k = KOVA_YERI(no); return [k.x, k.z, (no % 2 ? -1 : 1) * Math.PI / 2]; };
   // kovaya bakıyor muyuz: küçük olan daha yakın, bakmıyorsak sonsuz
   function puan() {
-    if (elde || !musait() || kattaMi(konum) || kamarada(konum.x, konum.z) || bakis.pitch > -0.3) return Infinity;
+    if (elde || mic || !musait() || kattaMi(konum) || kamarada(konum.x, konum.z) || bakis.pitch > -0.3) return Infinity;
     const [x, z] = nerede(), dx = x - konum.x, dz = z - konum.z, u = Math.hypot(dx, dz), a = Math.abs(sar(Math.atan2(-dx, -dz) - bakis.yaw));
     return u > 1.15 || (u > 0.4 && a > 0.7) ? Infinity : u + a * 0.7;
   }
   return {
     get elde() { return elde; }, puan, nerede,
-    al() { if (elde || !eliBosalt()) return false; elde = true; sal = 0.25; salHiz = 0; sonX = konum.x; sonZ = konum.z; sonYaw = bakis.yaw; S.sandalye?.(0.3); titret([0.35, 0.25, 0.08]); return true; },
+    al() { if (elde || mic || !eliBosalt()) return false; elde = true; sal = 0.25; salHiz = 0; sonX = konum.x; sonZ = konum.z; sonYaw = bakis.yaw; S.sandalye?.(0.3); titret([0.35, 0.25, 0.08]); return true; },
     // önümüzdeki en yakın boş yere; zorla: yer yoksa çantanın yanına döner
     birak(zorla) {
       if (!elde) return true;
@@ -45,7 +46,17 @@ export function kovaKur({ konum, bakis, oda, bildir, S, titret, musait, eliBosal
     // kovaya uzanabiliyor muyuz: balık poşete buradan alınır
     get yakin() { if (elde) return true; const [x, z] = nerede(); return Math.hypot(x - konum.x, z - konum.z) < 2; },
     // güverte ekseninde [x, y, z, yön, sallanma]
-    elYeri() { const s = Math.sin(bakis.yaw), c = Math.cos(bakis.yaw), i = one, r = 0.3; return [konum.x - s * i + c * r, zemin(konum.x, konum.z)[0] + GOZ - 0.86, konum.z - c * i - s * r, bakis.yaw, sal]; },
+    elYeri() { if (mic) return mic; const s = Math.sin(bakis.yaw), c = Math.cos(bakis.yaw), i = one, r = 0.3; return [konum.x - s * i + c * r, zemin(konum.x, konum.z)[0] + GOZ - 0.86, konum.z - c * i - s * r, bakis.yaw, sal]; },
+    // Cemil'in eli: al() -> tut() -> koy(). Boş yer aranırken silinecek alan yasak(x, z) ile dışarıda bırakılır
+    cemil: {
+      nerede: () => { if (elde || mic) return null; const [x, z] = nerede(); return karada(x, z) || kattaMi({ x, z, kat: 0 }) ? null : [x, z]; },
+      al() { if (elde || mic) return false; const [x, z, r] = nerede(); mic = [x, zemin(x, z)[0], z, r, 0]; return true; },
+      tut(x, y, z, r, s) { if (mic) mic = [x, y, z, r, s]; },
+      koy(x, z, r) { if (!mic) return; mic = null; yer = [y2(x), y2(z), y2(sar(r))]; sakla(); S.sandalye?.(0.3); },
+      bos: (x, z) => uygun(x, z),
+    },
+    // yalnız kendi ekranımız: Cemil taşırken kova onun elinde görünür, herkese yeni yeri bırakınca gider
+    gorunen: () => (mic ? [0, 0, 0, 1] : elde ? [0, 0, 0, 1] : yer ? [...yer, 0] : null),
     durum: () => (elde ? [0, 0, 0, 1] : yer ? [...yer, 0] : null),
   };
 }
