@@ -33,6 +33,10 @@ function hazirla(gltf) { // ağ verisini bir kez çözer
     for (let tur = 0; tur < 14; tur++) { const e = q.pos.slice(); for (let i = 0; i < q.n; i++) { if (q.kay[i] !== i || !A[i] || kom[i].size < 3) continue; for (let j = 0; j < 3; j++) { let o = 0; for (const b of kom[i]) o += e[b * 3 + j]; q.pos[i * 3 + j] += (o / kom[i].size - e[i * 3 + j]) * .6 * A[i]; } } }
     for (let i = 0; i < q.n; i++) if (q.kay[i] === i && A[i] && kom[i].size >= 3) for (let j = 0; j < 3; j++) q.pos[i * 3 + j] += q.nor[i * 3 + j] * .006 * A[i];
     for (let i = 0; i < q.n; i++) { const b = q.kay[i]; if (b !== i) for (let j = 0; j < 3; j++) q.pos[i * 3 + j] = q.pos[b * 3 + j]; }
+    // yüzey düzeldi ama eski yönler ve pişmiş gölge parmakları yine gösteriyordu: ikisi de yeni biçimden alınır
+    const N = new Float32Array(q.n * 3), P3 = (i, j) => q.pos[i * 3 + j]; for (let t = 0; t < q.ix.length; t += 3) { const a = q.ix[t], b = q.ix[t + 1], d = q.ix[t + 2], u = [0, 1, 2].map((j) => P3(b, j) - P3(a, j)), v = [0, 1, 2].map((j) => P3(d, j) - P3(a, j)), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; for (const i of [a, b, d]) for (let j = 0; j < 3; j++) N[q.kay[i] * 3 + j] += n[j]; }
+    for (let tur = 0; tur < 10; tur++) { const e = q.renk.slice(); for (let i = 0; i < q.n; i++) if (q.kay[i] === i && A[i] && kom[i].size >= 3) for (let j = 0; j < 3; j++) { let o = 0; for (const b of kom[i]) o += e[b * 3 + j]; q.renk[i * 3 + j] += (Math.max(o / kom[i].size, e[i * 3 + j]) - e[i * 3 + j]) * A[i]; } }
+    for (let i = 0; i < q.n; i++) if (A[i]) { const k = q.kay[i] * 3, l = Math.hypot(N[k], N[k + 1], N[k + 2]) || 1; for (let j = 0; j < 3; j++) { q.nor[i * 3 + j] += (N[k + j] / l - q.nor[i * 3 + j]) * A[i]; q.renk[i * 3 + j] = q.renk[k + j]; } }
   }
   for (const [ad, q] of Object.entries(P)) if (/^(sakal|biyik|sac_(kisa|tepe|geri|uzun|yanlar|kut|dalgali))/.test(ad)) kenarla(ad, q);
   derindenKil(P); const kat = P.ten_bas?.n > 1800 ? 4 : 2; for (const ad of Object.keys(P)) if (/^sac_(kisa|tepe|geri|uzun|yanlar|kut|dalgali|daginik|kivircik)$/.test(ad)) telle(P[ad], kat, ad === 'sac_kivircik' ? .02 : .0085);

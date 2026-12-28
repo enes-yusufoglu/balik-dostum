@@ -2031,7 +2031,7 @@ function guncelle(dt, g) {
       if (!TAKIMLAR[secim.takim].yem.includes(igne.k)) { igneGeri(); yemGitti(true); }
       else if (igne.k === secim.yem) yemUyari = ''; else if (yemUyari !== secim.yem) { yemUyari = secim.yem; bildir(`İğnede hâlâ ${yemAdi(igne.k).toLocaleLowerCase('tr')} var. Değiştirmek için kutundan tak.`, 3.5); }
     } }
-  if (!seciciAcik) { if (g.kalama) kalamaDegis(Math.sign(g.kalama)); kalamaBasili(dt, g.kalTut); }
+  if (!seciciAcik && !(o.hal === 'tuttun' && !klavye.has('KeyE') && !klavye.has('KeyQ') && (g.yan || g.kalTut))) { if (g.kalama) kalamaDegis(Math.sign(g.kalama)); kalamaBasili(dt, g.kalTut); } // elde balık varken sağ/sol tartıyı çevirir, kalamaya dokunmaz
 
   switch (o.hal) {
     case 'hazir': {

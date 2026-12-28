@@ -18,7 +18,7 @@ const kc = kayit.getContext('2d', { willReadFrequently: false }), sutun = kc.cre
 const KADEME = [10, 15, 20, 30, 40, 60, 80, 120], CETVEL = { 10: 5, 15: 5, 20: 5, 30: 10, 40: 10, 60: 20, 80: 20, 120: 40 };
 let sonSutun = -1, kademe = 0, ilk = true, dipYazi = 0, dipAd = '', hedef = null;
 // ---------- kolay görünüm: koniden geçen balık küçük bir resimle çizilir, kayıtla birlikte sola akar ----------
-const OMUR = SUTUN * ADIM; let isaretler = [], gorulen = new WeakMap(), altta = 0, irisi = 0;
+const OMUR = SUTUN * ADIM; let isaretler = [], gorulen = new WeakMap(), altta = 0;
 export const balikSekli = (c, x, y, g) => { const b = g * 0.42; c.beginPath(); c.moveTo(x - g, y); c.quadraticCurveTo(x - g * 0.25, y - b * 1.5, x + g * 0.55, y - b * 0.12); c.lineTo(x + g, y - b * 0.85); c.lineTo(x + g * 0.86, y); c.lineTo(x + g, y + b * 0.85); c.lineTo(x + g * 0.55, y + b * 0.12); c.quadraticCurveTo(x - g * 0.25, y + b * 1.5, x - g, y); c.closePath(); };
 const boyPx = (cm) => 6 + Math.min(9, cm * 0.12); // 20 cm küçük, 70 cm ve üstü iri çizilir
 function isaretle(t, sx, sz, liste) {
@@ -29,7 +29,7 @@ function isaretle(t, sx, sz, liste) {
     const y = d * m, es = isaretler.find((q) => t - q.t < yz(46) / GEN * OMUR && Math.abs(q.d * m - y) < yz(24)); // yan yana geçenler tek işarette toplanır
     if (es) { es.n++; es.cm = Math.max(es.cm, b.uzunluk); } else isaretler.push({ t, d, n: 1, cm: b.uzunluk });
   }
-  isaretler = isaretler.filter((q) => t - q.t < OMUR); altta += (n - altta) * (n > altta ? 0.6 : 0.12); irisi = iri || (altta < 0.5 ? 0 : irisi);
+  isaretler = isaretler.filter((q) => t - q.t < OMUR); altta += (n - altta) * (n > altta ? 0.6 : 0.12);
 }
 function isaretCiz(t, en) {
   for (const q of isaretler) {
