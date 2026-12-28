@@ -159,9 +159,11 @@ export function filoKur({ sahne, isikNoktalari }) {
     const dt = Math.max(0, Math.min(0.1, t - sonT)); sonT = t;
     if (tekne && dt) { if (biz.px !== null) { biz.x += ((tekne.x - biz.px) / dt - biz.x) * 0.2; biz.z += ((tekne.z - biz.pz) / dt - biz.z) * 0.2; biz.v = Math.hypot(biz.x, biz.z); if (biz.v > 25) biz.x = biz.z = biz.v = 0; } biz.px = tekne.x; biz.pz = tekne.z; }
     for (const b of liste) {
-      if (b.duz) { const s = (an % b.duz.T) * b.duz.v; b.g.visible = s < b.duz.Y; b.x = b.duz.L[0] + b.duz.d[0] * s; b.z = b.duz.L[1] + b.duz.d[1] * s; b.h = b.duz.h; b.v = b.duz.v; }
+      if (b.el) { b.g.visible = true; b.x = b.el.x; b.z = b.el.z; b.h = b.el.h; b.v = b.el.v; b.kuruldu = true; } // baskın: yerini sahil.js verir
+      else if (b.duz) { const s = (an % b.duz.T) * b.duz.v; b.g.visible = s < b.duz.Y; b.x = b.duz.L[0] + b.duz.d[0] * s; b.z = b.duz.L[1] + b.duz.d[1] * s; b.h = b.duz.h; b.v = b.duz.v; }
       else {
         const y = yer(b.r, an); if (b.r.giz) { b.g.visible = !y.yok; const ad = SG_AD[(Math.floor(an / b.r.T) + b.kay) % SG_AD.length]; if (ad !== b.ad) { b.ad = ad; if (b.yazi) { b.g.remove(b.yazi); b.yazi.userData.birak(); b.yazi = null; } } if (y.yok) { b.x = y.x; b.z = y.z; b.v = 0; b.kac = null; b.kuruldu = false; continue; } }
+        if (b.elden) { b.elden = false; b.kac = { x: b.x - y.x, z: b.z - y.z, px: b.x, pz: b.z, ilk: false }; }
         if (tekne) yolVer(b, y, tekne, dt); b.v = y.v; if (Math.abs(y.v) > 0.3 || !b.kuruldu) { const f = Math.atan2(Math.sin(y.h - b.h), Math.cos(y.h - b.h)); b.h += b.kuruldu ? f * 0.03 : f; b.kuruldu = true; }
         b.x = y.x; b.z = y.z;
       }

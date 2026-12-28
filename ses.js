@@ -1,6 +1,6 @@
 // Tüm sesler kodla üretilir: su, rüzgâr, kuş, sıçrama, makara, kalama.
 // Üç kanal: deniz (su, rüzgâr), oyun (makara, balık, martı, motor), konuşma. Hepsi tek çıkışta birleşir.
-import { dudukCal } from './korna.js';
+import { dudukCal, sirenKur } from './korna.js';
 let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, disK, uzakK, cikis, gurultuTampon;
 const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false, ben: 0, kaptan: false, oyuncu: false };
 // biri konuşurken müzik ile televizyon en çok, deniz ve oyun sesi ardından çekilir; susunca yavaşça döner
@@ -360,4 +360,5 @@ export function motor(guc) {
 
 // geçen teknenin kornası ve pancar motorunun pat patı
 export function korna(m, pan = 0, tip = 'taka') { sesAc(); return ses?.state === 'running' ? dudukCal(ses, uzakK, tip, Math.max(0, m), pan) : 0; }
+let sirenS = null; export function siren(m, yan = 0) { if (m == null) { sirenS?.dur(); sirenS = null; return; } sesAc(); if (ses?.state !== 'running') return; (sirenS ??= sirenKur(ses, uzakK)).ayar(m, yan); } // m yoksa susar
 export function pancar(m, pan = 0, tok = 1) { m = Math.max(0, m); const k = 0.55 / (1 + (m / 16) ** 1.5); patla({ frekans: 190 / tok, son: 85, sure: 0.075, guc: k, q: 1.4, atak: 0.004, pan, kanal: uzakK }); patla({ frekans: 900, son: 400, sure: 0.035, guc: k * 0.16, q: 1, pan, kanal: uzakK }); }

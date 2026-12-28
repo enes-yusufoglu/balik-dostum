@@ -264,6 +264,7 @@ function eskiyiAt() {
 
 export const para = {
   get tl() { return P.tl; }, get liste() { return P.liste; }, get livar() { return P.livar; }, get livarSuda() { return !!P.livar && !yurur; }, get kutu() { return P.kutu; },
+  get borc() { try { return Math.max(0, +localStorage.getItem('balik-borc-' + kayit.id) || 0); } catch { return 0; } }, borclan(n) { try { localStorage.setItem('balik-borc-' + kayit.id, Math.max(0, Math.round(para.borc + n))); } catch { /* gizli pencere */ } haber(); },
   get buz() { return P.buz; }, get satis() { return P.satis; }, get x() { return P.x; }, get seviye() { return seviye(P.x); },
   // eski dönemden gelen oyuncu ilk kez açınca bir kez haber verilir
   eskidenMi() { const a = 'balik-donem2-' + kayit.id; try { if (localStorage.getItem(a)) return false; localStorage.setItem(a, '1'); } catch { return false; } return kayit.hepsi().length > 0; },

@@ -45,6 +45,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     yolda && (sefer.hedef || sefer.yol) ? ['hayir', 'Burada duralım', (b) => { sefer.dur(); cevap('vazgec', b); kapatirken(); }] : sefer.bagli ? ['capa', 'Hadi denize açılalım', don] : dumen || surucu ? ['dumen', 'Dümen nasıl gidiyor?', (b) => cevap(dumen ? 'dumendesin' : 'dumen2', b)] : ['capa', 'Şuraya gidelim, göstereyim', (b) => { cevap('gosterH', b); setTimeout(() => { kapat(); haritaAc(); }, 1500); }],
     ...(dumen || surucu || yolda ? [] : [['dumen', 'Dümene ben geçeyim mi?', dumenIste]]),
     ...(bilgi().demirli && !sefer.bagli && !yolda ? [['capa', cift() ? 'Tek demir yeter' : 'Çift demir at, tekne dönmesin', demirSec]] : []),
+    ...(bilgi().meraId === 'kazikli' && !sefer.bagli && !yolda && !dumen && !surucu && Math.hypot(bilgi().tekne.x + 22, bilgi().tekne.z + 108) > 40 ? [['balik', 'Çiftliğin dibine sokulalım', (b) => { yaz('n_kazikli1', b); de('n_kazikli1'); sefer.gotur(-22, -108); kapatirken(); }]] : []),
     ['balik', 'Burada ne çıkar?', (b) => cevap(neCikar(), b)],
     ['dalga', 'Altımız kaç metre?', (b) => cevap(derinlik(), b)],
     ['sohbet', 'Biraz muhabbet edelim', () => { yaz('buyur1'); de('buyur1', false); ciz(muhabbet); }],

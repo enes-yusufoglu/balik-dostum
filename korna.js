@@ -9,6 +9,12 @@ const TIP = {
   yuk:     { f: [73.5, 92.5], u: [[0, 4.8]], sert: 3.6, govde: [260, 720], hava: 0.04, kalk: 0.34, guc: 1.25 },
 };
 export const duduk = (tip, boy = 10) => (tip === 'yelken' ? 'yelken' : tip === 'feribot' ? 'feribot' : boy > 40 ? 'yuk' : boy < 8 ? 'kayik' : 'taka');
+// sahil güvenlik sireni: iki ton arasında yükselip alçalır; ayar(m, yan) uzaklığını verir, dur() keser
+export function sirenKur(c, cikis) {
+  const o = c.createOscillator(), o2 = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), k = c.createGain(), f = c.createBiquadFilter(), p = c.createStereoPanner(), g = c.createGain(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 860; o2.frequency.value = 863; l.type = 'triangle'; l.frequency.value = 0.42; lg.gain.value = 330;
+  l.connect(lg); lg.connect(o.frequency); lg.connect(o2.frequency); k.gain.value = 0.5; f.type = 'lowpass'; f.frequency.value = 2600; f.Q.value = 0.7; g.gain.value = 0; o.connect(k); o2.connect(k); k.connect(f).connect(p).connect(g).connect(cikis); o.start(); o2.start(); l.start();
+  return { ayar(m, yan) { const t = c.currentTime; g.gain.setTargetAtTime(0.1 / (1 + (m / 55) ** 1.35), t, 0.3); f.frequency.setTargetAtTime(Math.max(700, 3000 / (1 + m / 90)), t, 0.4); p.pan.setTargetAtTime(Math.max(-0.8, Math.min(0.8, yan)), t, 0.2); }, dur() { const t = c.currentTime; g.gain.setTargetAtTime(0, t, 0.35); for (const x of [o, o2, l]) x.stop(t + 2); o.onended = () => g.disconnect(); } };
+}
 const yankilar = new WeakMap();
 function yankiAl(c) { // açık su: önce boşluk, sonra kıyıdan dönen dağınık ses
   let b = yankilar.get(c); if (b) return b; const n = Math.floor(c.sampleRate * 2.6); b = c.createBuffer(2, n, c.sampleRate);
