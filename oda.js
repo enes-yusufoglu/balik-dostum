@@ -23,6 +23,7 @@ import { simge, cizim } from './simge.js';
 import { kayit } from './kayit.js';
 import { avKaydiAc } from './avkaydi.js';
 import { yonetimKur } from './yonetim.js';
+import { davetKur } from './davet.js';
 import { sohbetKur, durumTemiz, durumAdi, durumRengi, durumSimge, UZAK, DURUM_BOY } from './sohbet.js';
 
 const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk', gok: 'Hava' };
@@ -95,24 +96,25 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const renk = (yer) => '#' + RENKLER[yer % RENKLER.length].toString(16).padStart(6, '0');
   const hazir = () => ag.bagliHatlar && okundu && (Date.now() - okundu > 1200 || ag.aboneAn > 0 && Date.now() - ag.aboneAn > 600); // teknedekilerin kaydı abonelikle birlikte gelir
 
-  const ekle = el('div', { className: 'uyari' });
+  const ekle = el('div', { className: 'uyari' }), davetli = el('div', { className: 'uyari' });
   function canliYaz() {
     const l = hepsi(), var_ = hazir();
     const govde = el('div', {}, el('b', { textContent: 'Osman Kaptan’ın teknesi' }),
       el('span', {}, el('i', { className: 'nokta' + (var_ ? '' : ' yok') }), var_ ? `${l.length} / ${YERLER.length} kişi` : navigator.onLine === false ? 'İnternet yok, tek başına açılır' : koptu ? 'Bağlantı yok, yeniden deneniyor…' : 'Bağlanılıyor…'),
       el('small', { textContent: l.length ? l.map((k) => k.ad).join(', ') : var_ ? 'Şu an kimse yok, ilk sen bin.' : '' }));
     canli.innerHTML = simge('dumen'); canli.append(govde);
-    ekle.textContent = uyari; ekle.hidden = !uyari;
+    ekle.textContent = uyari; ekle.hidden = !uyari; davetli.textContent = davet.satir(); davetli.hidden = !davetli.textContent;
     odaDugme.textContent = var_ || ben ? `Oda · ${l.length} kişi` : 'Oda';
   }
   const adim = () => kayit.kisa || localStorage.getItem('balik-ad') || 'Balıkçı'; // tekneye yalnız kısa ad gider
   let grSayac = 0;
   gorunum.dinle(() => { if (ben && ben.gr !== gorunum.kod) { ben.gr = gorunum.kod; clearTimeout(grSayac); grSayac = setTimeout(() => ben && duyur(), 600); } }); // ard arda seçimde bir kez gönderilir
   kayit.dinle(() => { if (ben && ben.ad !== adim()) { ben.ad = adim(); duyur(); degisti(); } });
+  const davet = davetKur({ kimlik, acik: () => ayar.davet !== 0, teknede: () => !!ben, benim: adim, mera: () => secenekler().mera.find(([k]) => k === ayarlar().mera)?.[1] ?? '', kisi: () => hepsi().length, yolla: (v) => ag.kayit('davet', v), bildir, degisti: () => canliYaz() });
   const uyelik = yonetimKur({ bildir, degisti: () => girisi.zorunluBak() });
   function giris() {
     canliYaz();
-    girisCiz({ icerde: ben ? teknede : null, bekleyen, alt: [konus.izinSatiri, ekle] });
+    girisCiz({ icerde: ben ? teknede : null, bekleyen, alt: [davetli, konus.izinSatiri, ekle] });
   }
   // kişinin ses düzeyi: bu bilgisayarda hatırlanır
   function kisiSatiri(k) {
@@ -142,7 +144,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       el('div', { className: 'kol' }, ...odaSecimi(), el('h3', { textContent: 'Oyun ayarları (herkes değiştirebilir)' }), ...secimler),
       el('div', { className: 'alt' }, dugme('Ava dön', () => { perde.hidden = true; }),
         dugme(`Sohbet${sohbet.okunmamis ? ` (${sohbet.okunmamis})` : ''}`, () => { perde.hidden = true; sohbet.ac(true); }, 'ikinci'),
-        dugme('Bağlantıyı kopyala', (e) => { const d = e.target, b = location.origin + location.pathname; navigator.clipboard.writeText(b).then(() => { d.textContent = 'Kopyalandı ✓'; }, () => { d.textContent = b; }); }, 'ikinci'),
+        dugme('Arkadaşlarını çağır', () => { const s = uyari = davet.cagir(); canliYaz(); setTimeout(() => { if (uyari === s) { uyari = ''; canliYaz(); } }, 6000); }, 'ikinci'),
+        dugme('Mesajla davet et', async (e) => { const d = e.target, s = await davet.paylas(); if (s) { uyari = s; d.textContent = 'Kopyalandı ✓'; canliYaz(); } }, 'ikinci'),
         dugme('Ayarlar', () => ayarlarAc(), 'ikinci'),
         dugme('Saat', () => { perde.hidden = true; saat()?.ac(); }, 'ikinci'),
         dugme('Tekneden in', () => { in_(); }, 'ikinci')));
@@ -192,6 +195,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function geldi(konu, v, no, kalici) {
     if (konu.startsWith('u/')) return kayitGeldi(konu.slice(2), v, no, kalici);
     if (konu === 'ayar') return ayarGeldi(v, no);
+    if (konu === 'davet') return davet.geldi(v);
     if (konu === 'saat') return saat()?.kayitGeldi(v, no);
     if (!ben || !v || v.id === kimlik) return;
     const u = uyeler.get(v.id);
@@ -307,7 +311,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: dumende?.() && !dumenci() ? Date.now() : 0, bk: 1, dr: durumum, dz: durumYazi, pk: sohbet.anahtar, gr: gorunum.kod }; gorunum.yer = yer;
     if (odaAyari) odaAyariUygula(); else yay();
     if (!konumKoru) otur(YERLER[yer]);
-    ag.abone(['u/+', 'ayar', 'saat', 'o', 'd', 'm/' + kimlik]);
+    ag.abone(['u/+', 'ayar', 'saat', 'davet', 'o', 'd', 'm/' + kimlik]);
     duyur(); setTimeout(duyur, 1500);
     perde.hidden = true; liste.hidden = false; sonDurum = 0;
     if (!sessiz) bildir(digerleri().length ? `Tekneye bindin. Teknede ${hepsi().length} kişi var, rastgele!` : 'Tekneye bindin. Arkadaşların gelince burada görünür, rastgele!', 3);
@@ -318,7 +322,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (!ben) return;
     tek = false;
     if (!devir) { yolla('o', { y: { ne: 'cik' } }); ag.kayit('u/' + kimlik, null); }
-    ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar', 'saat']); liste.hidden = true; giris();
+    ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar', 'saat', 'davet']); liste.hidden = true; giris();
   }
   // yönetici kişiyi başka odaya aldıysa: balıkla uğraşmıyorken eski tekneden iner, yenisine olduğu yerde biner
   let odaT = 0;
@@ -527,7 +531,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (!m.canta) { if (!v) return; m.canta = sirtCanta(no, ad, renk); m.don.add(m.canta.g); }
     m.canta.g.visible = v; m.canta.dolu(dolu);
   }
-  ag.abone(['u/+', 'ayar', 'saat']);
+  ag.abone(['u/+', 'ayar', 'saat', 'davet']);
   ag.baslat();
   kapi.devral({ ciz: () => giris(), canliYaz, bildir, bin: () => bin(), tek: () => { bekleyen = false; tek = true; perde.hidden = true; }, ayar: () => ayarlarAc(), balik: () => avKaydiAc(), kapat: () => { if (ben) perde.hidden = true; else giris(); }, uyari: () => uyari });
 
@@ -539,7 +543,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     yenile() { for (const id of [...govdeler.keys()]) govdeSil(id); }, // grafik seviyesi değişince gövdeler yeni modelle kurulur
     // yem atma, torba, demir, limana dönüş: bir kez gönderilir, herkes kendi suyunda uygular
     olay: (y) => yolla('o', { y }), saatYolla: (sa) => yolla('o', { sa }), saatKayit: (v, no) => ag.kayit('saat', v, no), sandalyede, tus,
-    mikrofon: () => konus.mikDegistir(), sohbet, uyelik,
+    mikrofon: () => konus.mikDegistir(), sohbet, uyelik, davet,
     girisAc() { girisi.unut(); perde.hidden = false; giris(); }, siram,
     formAc(f) { document.exitPointerLock?.(); perde.hidden = false; girisi.ac(f); }, // 'sifre', 'getir', 'giris'
     get girisTamam() { return girisi.gecer(); },

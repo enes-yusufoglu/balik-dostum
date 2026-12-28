@@ -7,6 +7,7 @@ import { kol } from './dualsense.js';
 import { telKol } from './telkol.js';
 import { kolTanit } from './koltanit.js';
 import { yoneticiMi } from './yonetim.js';
+import { bildirimIzni } from './davet.js';
 import { saatYaz } from './saat.js';
 import { GECMIS } from './gecmis.js';
 import { okundu, okunmayan, isaretle, hepsiOkundu, tarih, okunmaDinle } from './okunan.js';
@@ -181,11 +182,16 @@ export function ayarlarKur(o) {
         { ad: 'Avın', tur: 'bilgi', al: () => `${oz.adet} balık · ${oz.kg.toFixed(1)} kg · ${oz.puan} puan`, not: 'Ayrıntısı Balıklarım ekranında.' },
         is('Balıklarım', () => 'Aç', () => avKaydiAc(), 'Tuttuğun türler, en büyükleri ve son avların.'),
         ...(bulut.acik ? [is('Balık yedeği', () => bulut.durum, () => { bulut.calis(); setTimeout(ciz, 2500); }, 'Her balık önce bu cihaza, sonra buluta yazılır. İnternet yoksa sırada bekler.')] : []),
+        ...(u ? [{ ad: 'Oyun kaydı', tur: 'bilgi', al: () => 'Açık', not: 'Teknenin yöneticisi ne zaman oynadığını, hangi merada kaldığını, ne tuttuğunu ve oyun paranı görür. Konuşma ve yazışma kaydedilmez. 90 gün sonra silinir.' }] : []),
         ...(u ? [is('Eski kaydımı getir', () => 'Getir', () => { ac(false); oda().formAc('getir'); }, 'Eskiden ad soyad ve PIN’le girdiysen o balıkları hesabına ekler.')] : []),
         ...(u ? [is('Çıkış yap', () => 'Çıkış', o.kisiDegis, 'Bu cihazda başkası oynayacaksa. Balıkların silinmez, kullanıcı adınla geri gelirsin.')] : []),
       ];
     },
     Oda: () => [
+      ...(oda().acik ? [is('Arkadaşlarını çağır', () => 'Çağır', () => { not.textContent = oda().davet.cagir(); }, 'Oyunu açık olup teknede olmayanlara “seni oyuna bekliyor” haberi gider.'),
+        is('Mesajla davet et', () => 'Gönder', async () => { not.textContent = await oda().davet.paylas(); }, 'Oyunu kapalı olanlara WhatsApp gibi bir uygulamadan bağlantıyla davet gönderir.')] : []),
+      acik('Davetleri göster', 'davet', 1, 'Arkadaşın çağırınca haber gelsin. Kapatırsan hiçbiri görünmez.'),
+      ...(bildirimIzni() === 'yok' ? [] : [is('Cihaz bildirimi', () => ({ granted: 'Açık', denied: 'Tarayıcı engelliyor' })[bildirimIzni()] ?? 'İzin ver', async () => { if (bildirimIzni() === 'default') await oda().davet.izinAl(); ciz(); }, 'Oyun arka plandayken davet ekranına bildirim olarak düşer. Oyun tümden kapalıyken gelmez. Engelliyse tarayıcının site ayarından aç.')]),
       ...oda().kisiler.filter((k) => k.id !== oda().kimlik).map((k) => ({ ad: `${k.ad} · sesi`, tur: 'kay', enaz: 0, encok: 2, adim: 0.1, vars: 1, goster: (v) => (v ? yuzde(v) : 'Susturuldu'), al: () => ayar.kisiSes?.[k.id] ?? 1, ver: (v) => { ayar.kisiSes = { ...ayar.kisiSes, [k.id]: v }; sakla(); }, not: 'Yalnız sende değişir.' })),
       is(oda().acik ? `Teknedesin · ${oda().kisiler.length} kişi` : `Teknede ${oda().kisiler.length} kişi var`, () => (oda().acik ? 'Tekneden in' : 'Tekneye bin'), () => { if (oda().acik) oda().in(); else { ac(false); oda().bin(); } }, 'Tekne hep açık: istediğin zaman biner, istediğin zaman inersin.'),
     ],

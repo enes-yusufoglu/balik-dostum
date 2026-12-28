@@ -2,6 +2,8 @@
 // Yetki ekranda değil veri tabanı kuralında: yalnız yönetici hesabı yazabilir (firestore.rules). Şifre cihazda saklanmaz, her açılışta sorulur.
 import { adDuzelt, adHatasi, kullaniciDuzelt, kullaniciHatasi, kullaniciKodu, sifreHatasi } from './kayit.js';
 import { ODALAR, odaDuzelt, odaAdi } from './onbag.js';
+import { sure, ozetle } from './etkinlik.js';
+import { MERALAR, TURLER } from './turler.js';
 import { YER, iste, kimlikIste, girisIzi, jetonYenile } from './bulut.js';
 
 const rasgele = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => (b % 36).toString(36)).join('');
@@ -22,12 +24,16 @@ export function yonetimKur({ bildir, degisti }) {
   #yonetim .odalar{display:inline-flex;gap:2px;padding:2px;border-radius:11px;background:rgba(0,0,0,.28)} #yonetim .odalar button{padding:7px 10px;background:none;color:#a9c6d3} #yonetim .odalar button.on{background:#ffd166;color:#10222c} #yonetim .yeniOda{grid-column:1/-1;display:flex;align-items:center;gap:10px}
   #yonetim .kisi{display:flex;flex-wrap:wrap;gap:7px;align-items:center;background:rgba(255,255,255,.055);border-radius:11px;padding:8px 10px} #yonetim .kisi>span{flex:1 1 170px;min-width:0} #yonetim .kisi b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #yonetim .kisi.kapali>span{opacity:.55}
   #yonetim .kural{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid rgba(150,205,228,.18);padding-top:10px} #yonetim .kural b{display:block} #yonetim .haber{color:#ffd166} #yonetim .haber:empty{display:none}
+  #yonetim .iz{display:flex;flex-direction:column;gap:6px;background:rgba(255,255,255,.055);border-radius:11px;padding:9px 11px} #yonetim .iz .bs{display:flex;align-items:baseline;gap:8px;width:100%;padding:0;background:none;text-align:left} #yonetim .iz .bs b{flex:1;font-size:15px} #yonetim .iz .bs i{font-style:normal;font-weight:500;color:#a9c6d3} #yonetim .iz .bs i.var{color:#7fe0a0}
+  #yonetim .iz .sy{display:flex;flex-wrap:wrap;gap:3px 14px;color:#cfe2ea;font-size:13px} #yonetim .iz .sy b{font-weight:650}
+  #yonetim .iz .st{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:26px} #yonetim .iz .st i{background:#ffd166;border-radius:2px 2px 0 0;min-height:2px} #yonetim .iz .st i.bos{background:rgba(255,255,255,.12)} #yonetim .iz .sa{display:flex;justify-content:space-between;font-size:11px;color:#a9c6d3}
+  #yonetim .iz .gr{border-top:1px solid rgba(150,205,228,.14);padding-top:6px;font-size:13px} #yonetim .iz .gr small{display:block}
   @media (max-width:560px){#yonetim .yeni,#yonetim .duzen{grid-template-columns:1fr 1fr}}`;
   document.head.append(stil);
   const kok = el('div', { id: 'yonetim', hidden: true }), pen = el('div', { className: 'pen' }); kok.append(pen); document.body.append(kok);
   for (const o of ['keydown', 'keyup']) kok.addEventListener(o, (e) => { if (o === 'keydown' && e.code === 'Escape') return panel(false); if (e.target.matches('input')) e.stopPropagation(); });
 
-  let o = null, haber = '', mesgul = false, kisiler = [], z = false, emin = '', duzen = null, sifreAcik = false; // o: açık yönetici oturumu, yalnız bellekte
+  let o = null, haber = '', mesgul = false, kisiler = [], z = false, emin = '', duzen = null, sifreAcik = false, izler = null, izAcik = ''; // izler: oyun kayıtları açıksa liste. o: açık yönetici oturumu, yalnız bellekte
   const bos = (s = '', oda = 'aile') => ({ oda, ad: '', u: '', s, uElle: false, sElle: !!s });
   let taslak = bos();
   const yeniSifre = () => { let p; do p = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0'); while (/^(\d)\1+$/.test(p) || kisiler.some((k) => k.ilk === p)); return p; };
@@ -45,6 +51,13 @@ export function yonetimKur({ bildir, degisti }) {
     do { const v = await iste(`${YER.veri}/${YER.uye}?pageSize=100${sayfa && '&pageToken=' + encodeURIComponent(sayfa)}`, null, await jeton()); l.push(...(v.documents ?? [])); sayfa = v.nextPageToken ?? ''; } while (sayfa);
     kisiler = l.map((d) => { const f = d.fields, m = (k) => f[k]?.stringValue ?? ''; return { uid: d.name.split('/').pop(), k: m('k'), u: m('u'), ad: m('ad'), e: m('e'), ilk: m('ilk'), oda: odaDuzelt(m('oda')), a: !!f.a?.booleanValue, oynadi: !!f.oynadi?.booleanValue || !m('ilk') }; }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
     try { z = !!(await iste(YER.veri + YER.genel)).fields?.z?.booleanValue; } catch (e) { if (e.kod !== 404) throw e; z = false; }
+  }
+  // oyun kayıtları (etkinlik.js): son 90 gün; daha eskisi burada silinir
+  async function izOku() {
+    const s = Date.now() - 90 * 86400000, sorgu = async (op, yon, limit) => ((await iste(YER.veri + ':runQuery', { structuredQuery: { from: [{ collectionId: YER.iz }], where: { fieldFilter: { field: { fieldPath: 'b' }, op, value: { doubleValue: s } } }, orderBy: [{ field: { fieldPath: 'b' }, direction: yon }], limit } }, await jeton())) ?? []).filter((x) => x.document).map((x) => x.document);
+    const j = (f, v) => { try { return JSON.parse(f?.stringValue) ?? v; } catch { return v; } };
+    izler = (await sorgu('GREATER_THAN_OR_EQUAL', 'DESCENDING', 600)).map((d) => { const f = d.fields, n = (a) => Number(f[a]?.doubleValue ?? f[a]?.integerValue ?? 0); return { k: f.k?.stringValue, u: f.u?.stringValue, c: f.c?.stringValue, e: !!f.e?.booleanValue, m: j(f.m, {}), y: j(f.y, {}), o: j(f.o, []), b: n('b'), s: n('s'), n: n('n'), a: n('a'), g: n('g'), kz: n('kz'), hr: n('hr'), v: n('v') }; });
+    const eski = await sorgu('LESS_THAN', 'ASCENDING', 200); if (eski.length) await yolla(eski.map((d) => ({ delete: d.name }))).catch(() => {});
   }
   const hesapAc = async (e, s) => (await kimlikIste('signUp', await girisIzi(e, s))).localId;
 
@@ -105,7 +118,25 @@ export function yonetimKur({ bildir, degisti }) {
 
   // ---------- görünüm ----------
   const dugme = (y, is, sinif = '', kapali = false) => el('button', { textContent: y, onclick: is, className: sinif, disabled: mesgul || kapali });
-  const ust = () => el('div', { className: 'ust' }, el('b', { textContent: 'Yönetici paneli' }), el('button', { textContent: 'Kapat', onclick: () => panel(false) }));
+  async function izAc() {
+    if (mesgul) return; mesgul = true; haber = 'Kayıtlar okunuyor…'; ciz();
+    try { await izOku(); haber = ''; } catch (e) { haber = e.kod === 403 ? 'Oyun kaydı için veri tabanı kuralı henüz yayınlanmamış.' : 'Okunamadı: sunucuya ulaşılamadı. Yeniden dene.'; }
+    mesgul = false; ciz();
+  }
+  const gun = (t) => { const a = new Date(), b = new Date(t); a.setHours(0, 0, 0, 0); const f = Math.ceil((a - b) / 86400000); return f <= 0 ? 'bugün' : f === 1 ? 'dün' : b.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); }, saatYaz = (t) => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  const meraAd = (m) => MERALAR[m]?.ad ?? m, YERDE = { tekne: 'teknede', kiyi: 'kıyıda', giris: 'giriş ekranında' };
+  const olayYaz = ([dk, kod, v], b) => `${saatYaz(b + dk * 60000)} ${kod === 'b' ? `${TURLER[v.split(' ')[0]]?.ad ?? v.split(' ')[0]} ${Math.round(Number(v.split(' ')[1]) * 1000)} g tuttu` : kod === 'm' ? `${meraAd(v)} merasına geçti` : kod === 'y' ? (v === 'tekne' ? 'tekneye çıktı' : v === 'kiyi' ? 'kıyıya indi' : 'tekneden ayrıldı') : kod === '+' ? `${v} TL kazandı` : `${v} TL harcadı`}`;
+  function izKisi(k, l) {
+    if (!l.length) return el('div', { className: 'iz' }, el('div', { className: 'bs' }, el('b', { textContent: k.u }), el('i', { textContent: 'kayıt yok' })));
+    const z = ozetle(l), enSaat = Math.max(1, ...z.saat), ac = izAcik === k.k, bil = (ad, v) => el('span', {}, `${ad} `, el('b', { textContent: v }));
+    return el('div', { className: 'iz' }, el('button', { className: 'bs', ariaExpanded: String(ac), onclick: () => { izAcik = ac ? '' : k.k; ciz(); } }, el('b', { textContent: k.u }), el('i', { className: z.oyunda ? 'var' : '', textContent: z.oyunda ? 'şu an oyunda' : `son ${gun(z.son)} ${saatYaz(z.son)}` })),
+      el('div', { className: 'sy' }, bil('Bugün', sure(z.bugun)), bil('7 gün', sure(z.hafta)), bil('30 gün', `${sure(z.ay)}, ${z.giris} giriş`), bil('Tuttuğu', `${z.balik} balık · ${z.kg.toFixed(1)} kg`), ...(z.mera.length ? [bil('En çok', z.mera.slice(0, 2).map(([m, n]) => `${meraAd(m)} ${sure(n)}`).join(', '))] : [])),
+      ...(ac ? [el('div', { className: 'st', title: 'Hangi saatlerde oynuyor (30 gün)' }, ...z.saat.map((n) => el('i', { className: n ? '' : 'bos', style: `height:${n ? Math.max(12, (n / enSaat) * 100) : 6}%` }))), el('div', { className: 'sa' }, ...['00', '06', '12', '18', '24'].map((t) => el('span', { textContent: t }))),
+        ...l.slice(0, 20).map((x) => el('div', { className: 'gr' }, el('b', { textContent: `${gun(x.b)} ${saatYaz(x.b)}–${saatYaz(x.s)} · ${sure(x.n)} · ${x.a ? `${x.a} balık, ${x.g.toFixed(1)} kg` : 'balık yok'}` }),
+          el('small', { textContent: [Object.entries(x.m).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${meraAd(m)} ${sure(n)}`).join(', '), Object.entries(x.y).filter(([y, n]) => y !== 'tekne' && n >= 60).map(([y, n]) => `${YERDE[y] ?? y} ${sure(n)}`).join(', '), x.kz || x.hr ? `+${x.kz} / -${x.hr} TL` : '', x.c === 't' ? 'telefon' : 'bilgisayar'].filter(Boolean).join(' · ') }),
+          ...(x.o.length ? [el('small', { textContent: x.o.slice(-14).map((o) => olayYaz(o, x.b)).join(' · ') })] : [])))] : []));
+  }
+  const ust = () => el('div', { className: 'ust' }, el('b', { textContent: izler ? 'Kim ne kadar oynadı' : 'Yönetici paneli' }), ...(o ? [izler ? dugme('Kişiler', () => { izler = null; haber = ''; ciz(); }) : dugme('Oyun kayıtları', izAc)] : []), el('button', { textContent: 'Kapat', onclick: () => panel(false) }));
   const haberSatiri = () => el('div', { className: 'haber', textContent: haber });
   const kutu = (yer, deger_, yaz, oz = {}) => { const k = el('input', { placeholder: yer, value: deger_, autocomplete: 'off', oninput: () => yaz(k), ...oz }); return k; };
   const emindir = (ad, y, is, sinif) => dugme(emin === ad ? 'Emin misin?' : y, () => { if (emin === ad) { emin = ''; is(); } else { emin = ad; ciz(); } }, sinif);
@@ -134,6 +165,8 @@ export function yonetimKur({ bildir, degisti }) {
       pen.replaceChildren(ust(), el('div', { className: 'sifre' }, s, dugme('Gir', () => gir(s.value), 'ana')), haberSatiri());
       return s.focus();
     }
+    if (izler) { const son = (k) => izler.find((x) => x.k === k.k)?.b ?? 0; // en son oynayan üstte
+      return void pen.replaceChildren(ust(), haberSatiri(), ...[...kisiler].sort((a, b) => son(b) - son(a)).map((k) => izKisi(k, izler.filter((x) => x.k === k.k))), el('small', { textContent: 'Süre yalnız oyun ekrandayken ve oyuncu kıpırdarken sayılır. Kayıtlar 90 gün durur. Konuşma ve yazışma tutulmaz, oyuncular kaydı Ayarlar > Profil’de görür.' })); }
     taslak.s ||= yeniSifre();
     const u = kutu('Kullanıcı adı', taslak.u, (n) => { taslak.u = n.value = kullaniciDuzelt(n.value); taslak.uElle = !!n.value; }, { maxLength: 12, spellcheck: false });
     const ad = kutu('Adı Soyadı', taslak.ad, (n) => { taslak.ad = n.value; if (!taslak.uElle) taslak.u = u.value = oner(n.value); }, { maxLength: 40 });
@@ -151,7 +184,7 @@ export function yonetimKur({ bildir, degisti }) {
   }
   function panel(v = true) {
     kok.hidden = !v; emin = ''; haber = ''; duzen = null; sifreAcik = false;
-    if (!v) { o = null; kisiler = []; taslak = bos(); pen.replaceChildren(); return; } // kapanınca şifre yeniden sorulur
+    if (!v) { o = null; izler = null; izAcik = ''; kisiler = []; taslak = bos(); pen.replaceChildren(); return; } // kapanınca şifre yeniden sorulur
     document.exitPointerLock?.();
     if (!crypto.subtle) { kok.hidden = true; return void bildir('Yönetici paneli yalnız güvenli (https) adreste açılır.', 4); }
     ciz();

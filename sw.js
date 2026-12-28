@@ -4,6 +4,8 @@ const DEPO = 'balik-1', KOK = self.registration.scope, LISTE = KOK + '_liste', S
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|esm\.sh)\/.*@\d+\.\d+\.\d+/;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+// oyun daveti bildirimine dokununca açık pencere öne gelir, yoksa oyun açılır
+self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil((async () => { const l = await self.clients.matchAll({ type: 'window', includeUncontrolled: true }), p = l.find((c) => c.url.startsWith(KOK)); if (p) try { return await p.focus(); } catch { /* yeni pencere */ } return self.clients.openWindow(KOK); })()); });
 
 const anahtar = (yol, oz) => KOK + '_d/' + oz + '/' + yol;
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));

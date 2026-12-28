@@ -45,7 +45,7 @@ async function oturumAc(ad, pin) {
 }
 
 // ---------- kullanıcı adıyla giriş ----------
-export const YER = { veri: VERI, belge: BELGE, uye: YEREL ? 'uyedeneme' : 'uye', giris: YEREL ? 'girisdeneme' : 'giris', genel: '/genel/' + KOK, on: YEREL ? 'd' : '' };
+export const YER = { veri: VERI, belge: BELGE, uye: YEREL ? 'uyedeneme' : 'uye', giris: YEREL ? 'girisdeneme' : 'giris', genel: '/genel/' + KOK, iz: YEREL ? 'izdeneme' : 'iz', on: YEREL ? 'd' : '' };
 // e: kullanıcının giriş kodu (şifre sıfırlanınca yenilenir). Şifre olduğu gibi gitmez, izi gider
 export async function girisIzi(e, sifre) {
   const k = await crypto.subtle.importKey('raw', yazi(e + '|' + sifre), 'PBKDF2', false, ['deriveBits']);
@@ -222,6 +222,14 @@ export const bulut = {
       oturum = null;
       return { rt };
     } catch (e) { return { hata: acikla(e) }; }
+  },
+  // oyun kaydı (etkinlik.js): her giriş bir belge, aynı giriş yeniden gönderilince üstüne yazılır. Yalnız yönetici okur
+  async etkinlikYolla(l) {
+    if (!acik || !kayit.uye) throw new Error('kapalı');
+    const k = kayit.uye.k, u = kayit.uye.u, o = await uyeOturumu(kayit.id), y = (s) => ({ stringValue: s });
+    await iste(`${VERI}:commit`, { writes: l.map((x) => ({
+      update: { name: `${BELGE}/${YER.iz}/${o.uid}_${Math.round(x.b).toString(36)}`, fields: { k: y(k), u: metin(u), c: metin(x.c), e: { booleanValue: !!x.e }, m: y(JSON.stringify(x.m)), y: y(JSON.stringify(x.y)), o: y(JSON.stringify(x.o)), ...Object.fromEntries(['b', 's', 'n', 'a', 'g', 'kz', 'hr', 'v'].map((a) => [a, sayi(x[a])])) } },
+      updateTransforms: [{ fieldPath: 'z', setToServerValue: 'REQUEST_TIME' }] })) }, o.jeton);
   },
   async adDegis(ad) {
     try { const o = await uyeOturumu(kayit.id); await uyeDegis(o.uid, { ad }, o.jeton); kayit.uyeYaz({}, ad); return ''; } catch { return 'Değiştirilemedi: sunucuya ulaşılamadı.'; }

@@ -41,6 +41,7 @@ import { odaKur, kepceSap } from './oda.js';
 import { ayarlarKur } from './ayarlar.js';
 import { acilisKur } from './acilis.js';
 import { bulut } from './bulut.js';
+import { etkinlikKur } from './etkinlik.js';
 import { baglantiKur } from './baglanti.js';
 import { guncelleKur, devamSakla, devamAl } from './guncelle.js';
 import { fotoDuzenle, fotoVer } from './foto.js';
@@ -3186,6 +3187,7 @@ const kiyiDurum = () => {
   if (oda.acik) for (const k of oda.kisiler) { if (k.id === oda.kimlik) continue; const d = oda.durumu(k.id); if (!d || d.ka || !karada(d.x, d.z)) hepsi = false; if (k.id < oda.kimlik) ilk = false; }
   return { m: Math.hypot(Math.max(0, Math.abs(konum.x) - 2.9), Math.max(0, konum.z - 10.3, -10.5 - konum.z)), hepsi, ilk };
 };
+const etkinlik = etkinlikKur({ durum: () => ({ mera: secim.mera, yer: !oda.acik && !$('oda').hidden ? 'giris' : sefer.bagli && karada(konum.x, konum.z) ? 'kiyi' : 'tekne', im: [konum.x, konum.z, bakis.yaw, bakis.pitch].map((x) => x.toFixed(2)).join() + o.hal, tl: para.tl, telefon: dokunda() }) });
 const yayin = yayinKur({ tekne: dunya.tekne, oda: () => oda, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, ayar, sakla, S, kol: () => kol.bagli, dokun: () => dokunda(), seviye: () => grafik.kat,
   olay: (n, k) => { if (n === 'r') kaptanDe2('radyo1', 0, { gec: 4, ara: 20, olas: 0.55 }); else if (n === 't') kaptanDe2(k.startsWith('spor') ? 'mac1' : 'tv1', 0, { gec: 5, ara: 20, olas: k.startsWith('spor') || k === 'haber' ? 0.9 : 0.2 }); } });
 const yunus = yunusKur({ sahne, dalgaY: dunya.dalgaY ?? dalgaY, sicrat: dunya.sicrat, sesi: (g, x, z) => S.sicrama(g / (1 + Math.hypot(x - konum.x, z - konum.z) / 9), sinirla(Math.sin(Math.atan2(x - konum.x, -(z - konum.z)) + bakis.yaw), -0.85, 0.85)),
