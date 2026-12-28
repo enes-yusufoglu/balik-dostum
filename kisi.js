@@ -70,8 +70,8 @@ function derindenKil(P) {
   const mk = (i, k) => { const u = Math.min(B - 1, Math.max(0, b.uv[i * 2] * B | 0)), v = Math.min(B - 1, Math.max(0, b.uv[i * 2 + 1] * B | 0)); return d[(v * B + u) * 4 + k] / 255; };
   let tam = 0; for (let i = 0; i < kay.n; i++) if (kay.ken[i] > kay.ken[tam]) tam = i;
   const cene = [9, -9]; for (let i = 0; i < P.sakal_2.n; i++) { cene[0] = Math.min(cene[0], P.sakal_2.pos[i * 3]); cene[1] = Math.max(cene[1], P.sakal_2.pos[i * 3]); }
-  const kur = (ad, kanal, boy, KAT, sec = () => 1) => {
-    const ag = new Float32Array(b.n); for (let i = 0; i < b.n; i++) ag[i] = Math.min(1, mk(i, kanal) * 1.35) * sec(i);
+  const kur = (ad, kanal, boy, KAT, sec = () => 1, bicimi = null) => {
+    const ag = new Float32Array(b.n); for (let i = 0; i < b.n; i++) ag[i] = bicimi ? bicimi(b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2]) : Math.min(1, mk(i, kanal) * 1.35) * sec(i);
     { const e = ag.slice(), top = new Float32Array(b.n), say = new Float32Array(b.n); for (let i = 0; i < b.n; i++) e[i] = e[b.kay[i]]; // kenar içe doğru yumuşar: önce seyrek, sonra dolu
       for (let r = 0; r < (b.n > 1800 ? 3 : 1); r++) { top.fill(0); say.fill(0); for (let t = 0; t < b.ix.length; t += 3) for (let j = 0; j < 3; j++) { const x = b.kay[b.ix[t + j]], y = b.kay[b.ix[t + (j + 1) % 3]]; top[x] += e[y]; top[y] += e[x]; say[x]++; say[y]++; } for (let i = 0; i < b.n; i++) { const k = b.kay[i]; if (say[k]) e[i] = .4 * e[i] + .6 * top[k] / say[k]; } for (let i = 0; i < b.n; i++) e[i] = e[b.kay[i]]; }
       if (ad.startsWith('sakal')) for (let i = 0; i < b.n; i++) ag[i] = Math.min(ag[i], yum(e[i], .08, .92)); }
@@ -92,12 +92,13 @@ function derindenKil(P) {
   const kulak = (i) => { const x = Math.abs(b.pos[i * 3]); return 1 - yum(x, kk[0] - .021, kk[0] - .015) * (1 - yum(Math.hypot(b.pos[i * 3 + 1] - kk[1] + .012, b.pos[i * 3 + 2] - kk[2]), .036, .046)); };
   const favori = (i) => kulak(i) * yum(Math.hypot(b.pos[i * 3 + 1] - kk[1] + .012, b.pos[i * 3 + 2] - kk[2]), .066, .088); // sakal kulağa varmadan incelir
   kur('sakal_2', 1, .009, K, (i) => 1 - yum(Math.abs(b.pos[i * 3]), yari * .8, yari * 1.15)); kur('sakal_3', 1, .007, K, favori); kur('sakal_4', 1, .016, K + 1, favori);
-  kur('sac_dip', 2, .005, K > 3 ? 4 : 2, kulak);
+  kur('sac_dip', 2, .005, K > 3 ? 4 : 2, (i) => (b.pos[i * 3 + 1] < 1.63 && b.pos[i * 3 + 2] < -.02 ? 0 : kulak(i))); // çeneye saç dibi inmez
   for (const ad of ['sac_kisa', 'sac_yanlar', 'sac_daginik', 'sac_tepe']) { const q = P[ad]; if (!q) continue; q.ken ??= new Uint8Array(q.n).fill(255); // kısa saç kulağın üstünden geçmez, çevresinden dolaşır
     for (let i = 0; i < q.n; i++) if (Math.abs(q.pos[i * 3]) > kk[0] * .62) q.ken[i] *= yum(Math.hypot((q.pos[i * 3 + 1] - kk[1] + .012) * .85, q.pos[i * 3 + 2] - kk[2] - .002), .026, .04) * yum(q.pos[i * 3 + 1], kk[1] - .062, kk[1] - .03); }
   for (const [t, boy] of [[1, .0035], [2, .006], [3, .0085]]) { // bıyık: eski parçanın kapladığı yer kadar
     const q = P['biyik_' + t], s = [9, -9, 9, -9]; for (let i = 0; i < q.n; i++) { s[0] = Math.min(s[0], q.pos[i * 3]); s[1] = Math.max(s[1], q.pos[i * 3]); s[2] = Math.min(s[2], q.pos[i * 3 + 1]); s[3] = Math.max(s[3], q.pos[i * 3 + 1]); }
-    const gx = (s[1] - s[0]) / 2; kur('biyik_' + t, 1, boy, K, (i) => (1 - yum(Math.abs(b.pos[i * 3]), gx * .85, gx * 1.1)) * yum(b.pos[i * 3 + 1], s[2] - .004, s[2] + .002) * (1 - yum(b.pos[i * 3 + 1], s[3] + .002, s[3] + .008)));
+    // dudağın üstünü boydan boya örter, uçlara doğru incelip hafifçe aşağı iner
+    kur('biyik_' + t, 1, boy, K, undefined, (x, y, z) => { x = Math.abs(x); const u = x / [, .025, .029, .033][t], alt = 1.6015 - .007 * u * u, ust = alt + [, .011, .0135, .0155][t] * (1 - .45 * u * u); return z > -.07 ? 0 : (1 - yum(u, .8, 1.08)) * yum(y, alt - .003, alt + .002) * (1 - yum(y, ust - .001, ust + .006)); });
     P['biyik_' + t].kutu = s;
   }
 }
@@ -135,6 +136,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
   if (parcalar.includes('sac_yanlar') || (parcalar.some((x) => SAPKA.test(x)) && parcalar.some((x) => /^(sac_|kuyruk|topuz|orgu)/.test(x)))) kazinmis = Math.max(kazinmis, .75); // saç dibi görünür
   if (parcalar.some((x) => /^sac_(kisa|tepe|geri|uzun|kut|dalgali|yanlar)/.test(x))) kazinmis = Math.max(kazinmis, .75); // seyrelen saç kenarının altı çıplak kalmaz
   if (parcalar.some((x) => /^sakal_[34]/.test(x))) kirli = Math.max(kirli, .85); else if (parcalar.includes('sakal_2')) kirli = Math.max(kirli, .5);
+  const gozU = { kirp: { value: 0 }, gul: { value: 0 }, gozM: { value: new THREE.Vector4(.0299, 1.6599, -.0998, .0151) }, bakU: { value: new THREE.Vector2() } }; // göz kırpma, gülümseme, bakış
   const ken = [], serbest = []; // serbest: bacağa değil bele asılı kumaşın köşe aralıkları
   const grup = {}; let top = 0; for (const a of sec) { (grup[P[a].mad] ??= []).push(a); top += P[a].n; }
   const pos = new Float32Array(top * 3), nor = new Float32Array(top * 3), uv = new Float32Array(top * 2), col = new Float32Array(top * 3), si = new Uint8Array(top * 4), sw = new Float32Array(top * 4), ds = new Uint8Array(top), ix = [], geo = new THREE.BufferGeometry(), malz = [], C = new THREE.Color(); let o = 0;
@@ -149,6 +151,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
         for (let i = 0; i < p.n * 3; i += 3) { const l = Math.hypot(nn[i], nn[i + 1], nn[i + 2]) || 1; nn[i] /= l; nn[i + 1] /= l; nn[i + 2] /= l; }
         if (a === 'ten_bas') for (let i = 0; i < p.n; i++) if (p.pos[i * 3 + 1] < 1.5) for (let j = 0; j < 3; j++) nn[i * 3 + j] = p.nor[i * 3 + j]; // boyun dikişi
       }
+      if (a === 'goz') { const lo = [9, 9, 9], hi = [-9, -9]; for (let i = 0; i < p.n; i++) if (v[i * 3] > 0) { for (let j = 0; j < 3; j++) lo[j] = Math.min(lo[j], v[i * 3 + j]); for (let j = 0; j < 2; j++) hi[j] = Math.max(hi[j], v[i * 3 + j]); } const r = (hi[0] - lo[0]) / 2; gozU.gozM.value.set((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2] + r, r); }
       if (desen && desenli.includes(a)) ds.fill(255, o, o + p.n);
       if (mad === 'sac') ken.push([o, p.ken, p.n]); if (p.etekli) serbest.push([o, o + p.n]);
       pos.set(v, o * 3); nor.set(nn, o * 3); uv.set(p.uv, o * 2); si.set(p.sj, o * 4); sw.set(p.sw, o * 4); if (/^(ten_bas|sakal_)/.test(a)) ceneAgirlik(p, a, o, si, sw, e.kemikler.indexOf('bas'), N);
@@ -161,9 +164,19 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
     const kivir = mad === 'sac' && parcalar.includes('sac_kivircik'), duz = mad !== 'ten' && mad !== 'goz' && !(mad === 'kumas' && desen), km = P[liste[0]], m = duz ? (km[kivir ? 'ortakK' : 'ortak'] ??= Object.assign(km.malz.clone(), { userData: { ortak: true } })) : km.malz.clone(); // düz kumaş, parlak ve saç herkeste ortak m.vertexColors = true; m.color.set(0xffffff);
     if (mad === 'ten') { // kıl maskesi: R kaş, G kirli sakal, B kazınmış saç
       const maske = m.emissiveMap, u = { sacR: { value: new THREE.Color(sac) }, kil: { value: new THREE.Vector3(.95 * kas, kirli, kazinmis) }, maske: { value: maske } }; m.emissiveMap = null;
-      m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 sacR, kil; uniform sampler2D maske;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n vec3 mk = texture2D(maske, vMapUv).rgb * kil; diffuseColor.rgb = mix(diffuseColor.rgb, sacR, clamp(mk.r + mk.g + mk.b, 0., 1.));'); }; m.customProgramCacheKey = () => 'insan-ten';
+      m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u, gozU);
+        // üst kapak göz küresinin çevresinde aşağı döner; gülünce ağız köşeleri kalkar
+        s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float kirp, gul; uniform vec4 gozM;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>
+        if (position.z < gozM.z && position.y > 1.5) {
+          vec3 gk = position - vec3(sign(position.x) * gozM.x, gozM.yz); float gd = length(gk) / gozM.w;
+          if (gd < 1.6) { float a = atan(gk.y, -gk.z), xn = gk.x / (gozM.w * 1.05), ro = length(gk.yz);
+            float kay = kirp * .6 * max(0., 1. - xn * xn * xn * xn) * smoothstep(-.29, -.17, a) * (1. - smoothstep(.09, .62, a)) * (1. - smoothstep(1.3, 1.6, gd));
+            transformed.yz = vec2(gozM.y + sin(a - kay) * ro, gozM.z - cos(a - kay) * ro); }
+          vec2 ag = vec2(abs(position.x) - .024, position.y - gozM.y + .0655); float gu = gul * exp(-dot(ag, ag) / .00022); transformed += gu * vec3(sign(position.x) * .0022, .0042, .001);
+        }`);
+        s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 sacR, kil; uniform sampler2D maske;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n vec3 mk = texture2D(maske, vMapUv).rgb * kil; diffuseColor.rgb = mix(diffuseColor.rgb, sacR, clamp(mk.r + mk.g + mk.b, 0., 1.));'); }; m.customProgramCacheKey = () => 'insan-ten';
     }
-    if (mad === 'goz') { m.onBeforeCompile = (s) => { s.uniforms.irisR = { value: new THREE.Color(goz) }; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 irisR;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n float ir = length(vMapUv * 2. - 1.); if (ir < .5) diffuseColor.rgb = mix(diffuseColor.rgb, irisR * (.35 + dot(diffuseColor.rgb, vec3(3.2))), (1. - smoothstep(.43, .5, ir)) * smoothstep(.17, .22, ir));'); }; m.customProgramCacheKey = () => 'insan-goz'; }
+    if (mad === 'goz') { m.onBeforeCompile = (s) => { s.uniforms.irisR = { value: new THREE.Color(goz) }; s.uniforms.bakU = gozU.bakU; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform vec2 bakU;\nvoid main() {').replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv += vec2(-bakU.x, bakU.y);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 irisR;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n float ir = length(vMapUv * 2. - 1.); if (ir < .5) diffuseColor.rgb = mix(diffuseColor.rgb, irisR * (.35 + dot(diffuseColor.rgb, vec3(3.2))), (1. - smoothstep(.43, .5, ir)) * smoothstep(.17, .22, ir));'); }; m.customProgramCacheKey = () => 'insan-goz'; }
     if (mad === 'kumas' && desen) desenle(m, desen, desenRenk);
     if (mad === 'sac' && !m.userData.killi) killa(m, kivir);
     if (!m.userData.dolgulu) dolgula(m);
@@ -177,7 +190,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
   { const b = new THREE.Bone(), a = e.kemikler.indexOf('bas'), j = new THREE.Vector3(0, CENE[0], CENE[1]), t0 = v(a), y = j.clone().sub(new THREE.Vector3(e.J[a * 3], e.J[a * 3 + 1], e.J[a * 3 + 2])).add(t0); b.name = 'cene'; b.position.copy(y).sub(t0).applyMatrix4(R(a)); K[a].add(b); K.push(b); p.cene = b; T.push(R(a).multiply(new THREE.Matrix4().makeTranslation(-y.x, -y.y, -y.z))); }
   const g = new THREE.Group(), ag = new THREE.SkinnedMesh(geo, malz), capa = {}; g.add(K[0], ag); g.updateMatrixWorld(true); ag.bind(new THREE.Skeleton(K, T), new THREE.Matrix4()); ag.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.5);
   for (const [ad, c] of Object.entries(e.capa)) { const d = new THREE.Object3D(); d.position.fromArray(c.p); for (const [b, k] of W) if (c.d[b]) { d.position.x += c.d[b][0] * k; d.position.y += c.d[b][1] * k; d.position.z += c.d[b][2] * k; } d.userData = c; p[c.kemik].add(d); capa[ad] = d; }
-  const kisi = { g, p, ag, capa, serbest }; for (const y of ['S', 'D']) tut(kisi, gltf, y, tutus[y] || 'gevsek'); return kisi;
+  const kisi = { g, p, ag, capa, serbest, yuz: gozU }; for (const y of ['S', 'D']) tut(kisi, gltf, y, tutus[y] || 'gevsek'); return kisi;
 }
 // gece kimsenin yüzü kapkara kalmasın: bakana dönük yerler lamba renginde hafifçe aydınlanır (ek ışık yok, bedava)
 export const geceDolgu = { value: 0 };
@@ -200,9 +213,11 @@ function desenle(m, tur, renk) {
   };
   m.customProgramCacheKey = () => 'insan-desen' + tur;
 }
-// el kapanması. ad: acik | gevsek | kamis | kol | yumruk
+// el kapanması. ad: acik | gevsek | kamis | kol | yumruk ya da [dört parmak, başparmak, [parmak parmak oynama]]
+export const tutus = (ad) => TUTUS[ad];
+const TX = new THREE.Vector3(), PARMAK = ['isaret', 'orta', 'yuzuk', 'serce'], BOGUM = [1.15, 1.5, .9];
 export function tut(kisi, gltf, yan, ad) {
-  const { e } = hazirla(gltf), [a, b] = TUTUS[ad], x = new THREE.Vector3();
-  for (const f of ['isaret', 'orta', 'yuzuk', 'serce']) [1.15, 1.5, .9].forEach((q, i) => kisi.p[`${f}${i + 1}${yan}`].quaternion.setFromAxisAngle(x.fromArray(e.eksen[f + yan]), -q * a * (f === 'isaret' ? .92 : f === 'serce' ? 1.08 : 1)));
+  const { e } = hazirla(gltf), [a, b, oy] = Array.isArray(ad) ? ad : TUTUS[ad], x = TX;
+  PARMAK.forEach((f, n) => BOGUM.forEach((q, i) => kisi.p[`${f}${i + 1}${yan}`].quaternion.setFromAxisAngle(x.fromArray(e.eksen[f + yan]), -q * (a + (oy ? oy[n] : 0)) * (n === 0 ? .92 : n === 3 ? 1.08 : 1))));
   [.35, .55, .6].forEach((q, i) => kisi.p[`bas${i + 1}${yan}`].quaternion.setFromAxisAngle(x.fromArray(e.eksen['bas' + yan]), q * b));
 }

@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { grafik } from './grafik.js';
 import { sandalyeler } from './tekne.js';
 const OTURUS = -0.04; // kalça, oturağın ortasının biraz gerisinde
-import { kisiYap, tut } from './kisi.js';
+import { kisiYap, tut, tutus } from './kisi.js';
 import { boyali } from './birlestir.js';
 import { AVUC, kolUzat, bacakKoy, govdeAl, govdeden, adimEgrisi, cevrimBoyu } from './el.js';
 import { kaptanKur } from './kaptan.js';
@@ -21,7 +21,7 @@ const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // giysi ve görünüş: ten, saç, üst, alt, ayakkabı; baş: sapka | hasir | sac | uzunsac
 export const TIPLER = {
-  kaptan: { ten: 0xb98262, sac: 0xc9c6c0, tisort: 0x1d2f4a, sort: 0x3a3f45, ayakkabi: 0x2a211b, sapka: 0xf1efe8, bas: ['sapka', 'sac'], biyik: true, sakal: false, yasli: 0.35, yuz: 1, sisman: 0.4, boy: 1 },
+  kaptan: { ten: 0xb98262, sac: 0xd8ccb8, tisort: 0x1d2f4a, sort: 0x3a3f45, ayakkabi: 0x2a211b, sapka: 0xf1efe8, bas: ['sapka', 'sac'], biyik: true, biyikTur: 3, sakal: false, yasli: 0.35, yuz: 1, sisman: 0.4, boy: 1 },
   tayfa: { ten: 0xa9714f, sac: 0x17120f, tisort: 0xe9e5da, sort: 0x2e4258, ayakkabi: 0xd8d8d4, bas: ['sac'], biyik: false, sakal: true, yuz: 3, boy: 1.01 },
   dede: { ten: 0xc49272, sac: 0xe2dfd8, tisort: 0x7f9aa6, sort: 0x6d6250, ayakkabi: 0x4a3626, bas: ['hasir', 'sac'], biyik: true, sakal: false, yasli: 1, yuz: 4, sisman: 0.25, boy: 0.96 },
   abla: { ten: 0xd2a183, sac: 0x3b2417, tisort: 0xb8483e, sort: 0x26394d, ayakkabi: 0xe8e4dc, bas: [], giyim: ['tunik', 'pantolon', 'basortu'], basortuRenk: 0xe6d9c3, kadin: 1, yuz: 2, zayif: 0.3, boy: 0.94 },
@@ -116,10 +116,27 @@ export async function insanYap(tip, golge = true) {
   let elde = '';
   const TUT = { olta: ['kol', 'kamis'], cek: ['kol', 'kamis'], kepce: ['kamis', 'kamis'], goster: ['yumruk', 'kamis'], dumen: ['kamis', 'kamis'], otur: ['gevsek', 'bardak'], tasi: ['kamis', 'kamis'], tezgah: ['gevsek', 'gevsek'], kova: ['gevsek', 'kamis'] }, SERBEST = ['gevsek', 'gevsek'];
   const elAl = (y) => { // parmaklar tutulan şeye göre kapanır
-    if (y[0] + y[1] === elde) return; elde = y[0] + y[1]; tut(kisi, gltf, 'S', y[0]); tut(kisi, gltf, 'D', y[1]);
+    if (y[0] + y[1] === elde) return; elde = y[0] + y[1];
+    for (const k of [0, 1]) { const h = tutus(y[k]); EL[k].a1 = h[0]; EL[k].b1 = h[1]; EL[k].bos = y[k] === 'gevsek'; if (EL[k].a < 0) { EL[k].a = h[0]; EL[k].b = h[1]; } EL[k].oynar = true; }
   };
+  const EL = [0, 1].map(() => ({ a: -1, b: 0, a1: 0, b1: 0, bos: false, oynar: false, o: [0, 0, 0, 0] }));
+  const parmaklar = (t, gt) => EL.forEach((h, k) => { // tutuş akarak değişir; boş elde parmaklar arada tek tek kıpırdar
+    if (h.a < 0 || (!h.oynar && !h.bos)) return;
+    const q = Math.min(1, gt * 9); h.a += (h.a1 - h.a) * q; h.b += (h.b1 - h.b) * q; let var_ = Math.abs(h.a1 - h.a) + Math.abs(h.b1 - h.b) > 0.004;
+    const can = h.bos ? sinirla(Math.sin((t + faz) * 0.31 + k * 2) * 3 - 1.2, 0.12, 1) : 0;
+    for (let i = 0; i < 4; i++) { const w = can * 0.13 * Math.sin((t + faz) * (1.1 + i * 0.17) + i * 0.9 + k); h.o[i] += (w - h.o[i]) * q; if (Math.abs(h.o[i]) > 0.002) var_ = true; }
+    tut(kisi, gltf, k ? 'D' : 'S', [h.a, h.b, h.o]); h.oynar = var_;
+  });
   const faz = Math.random() * 20;
-  let bakis = 0, hedef = 0, sonra = 0;
+  let bakis = 0, hedef = 0, sonra = 0, kirpAn = Math.random() * 4, sek = 0, sekX = 0, sekY = 0;
+  // gözler: 2-6 saniyede bir kırpar (arada çift), bakış küçük sıçramalarla gezer, baş dönerken göz önden gider
+  const gozler = (t, gt, sevinc, asagi) => {
+    const Y = kisi.yuz; if (t < kirpAn - 8 || t > kirpAn + 20) kirpAn = t + 1; const d = t - kirpAn;
+    const kapa = d < 0 || d > 0.2 ? 0 : d < 0.07 ? d / 0.07 : d < 0.1 ? 1 : (0.2 - d) / 0.1; if (d > 0.2) kirpAn = t + (Math.random() < 0.15 ? 0.12 : 2 + Math.random() * 4);
+    Y.gul.value += (sevinc - Y.gul.value) * Math.min(1, gt * 5); Y.kirp.value = Math.max(kapa, Y.gul.value * 0.3, asagi * 0.35);
+    if (t > sek || t < sek - 6) { sek = t + 0.6 + Math.random() * 2.2; sekX = (Math.random() - 0.5) * 0.09; sekY = (Math.random() - 0.5) * 0.04; }
+    const k = Math.min(1, gt * 22), B = Y.bakU.value; B.x += (sinirla(sekX - (hedef - bakis) * 0.16, -0.12, 0.12) - B.x) * k; B.y += (sekY - asagi * 0.06 - B.y) * k;
+  };
   const BY = 0.95 + p.uylukS.position.y + p.dizS.position.y + p.ayakS.position.y;
 
   // durus: 'ayakta' | 'olta' | 'cek' (balıkla mücadele) | 'goster' (balığı kaldırır) | 'kepce' | 'otur' | 'dumen' | 'tezgah'; yuru: 0..1, adim: faz; cevir: makine kolunun açısı
@@ -197,12 +214,13 @@ export async function insanYap(tip, golge = true) {
     else if (t > sonra) { sonra = t + 2.5 + Math.random() * 5; hedef = (Math.random() - 0.5) * (durus === 'olta' ? 0.5 : 1); }
     bakis += (hedef - bakis) * Math.min(1, gt * (av && durus === 'cek' ? 5 : 2.2));
     p.bas.rotation.set((ek?.basX ?? 0) + (av?.husran ?? 0) * -0.35 + (durus === 'cek' ? (av ? -0.3 + P * 0.16 + KOS * 0.12 : -0.3) : durus === 'goster' ? 0.02 : durus === 'olta' ? -0.16 : durus === 'tezgah' ? -0.3 : 0.02 * n), bakis + (av?.husran ?? 0) * Math.sin(t * 5.5) * 0.3 - p.kalca.rotation.y * -0.9, 0);
+    parmaklar(t, gt); gozler(t, gt, Math.max(alkis, durus === 'goster' ? 0.9 : 0, ek?.gul ?? 0), durus === 'tezgah' || durus === 'cek' ? 1 : 0);
   }
   const agizAc = (v) => { if (!p.cene) return; agizA += (Math.min(1, v * 1.35) - agizA) * (v > agizA ? 0.6 : 0.3); p.cene.rotation.x = agizA * -0.16; if (agizA > 0.01) { soyT += agizA; p.bas.rotation.x += Math.sin(soyT * 0.42) * 0.025 * agizA; } }; // sesle birlikte ağız açılır, baş hafif oynar
   let agizA = 0, soyT = 0;
   const cay = (t) => sinirla(Math.sin((t + faz) * 0.22) * 6 - 5, 0, 1); // arada çayından yudum alır
   const birak = () => { g.removeFromParent(); g.traverse((n) => { if (n.isSkinnedMesh) { n.geometry.dispose(); n.skeleton.dispose(); for (const m of [n.material].flat()) if (!m.userData.ortak && m !== TAKI) m.dispose(); } }); }; // ekran kartı belleğini geri verir
-  return { g, p, poz, birak, agizAc };
+  return { g, p, poz, birak, agizAc, yuz: kisi.yuz };
 }
 
 // takıları iskelete bağlı tek ağda toplar
