@@ -7,7 +7,7 @@ const sar = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const say = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : null);
 const yaz = (s, d) => { const x = say(d?.[0], -EN, EN), z = say(d?.[1], -8, KIC + 1), y = say(d?.[2], -1000, 1000); if (s && x !== null && z !== null && y !== null && !merdivenOnu(x, z, 0.25)) Object.assign(s, { x, z, y }); };
 
-export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova }) {
+export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova, uyuyan = () => -1 }) {
   let otur = -1, tut = -1, basAn = null, tuttuk = false, hedefY = 0, surt = 0, uyari = 0, boy = 0; // boy: 1 oturmuş göz, 0 ayakta
   const kay = [0, 0]; // otururken, kalkarken göz yerine kayarak gelir
   const gel = (x, z) => { kay[0] += konum.x - x; kay[1] += konum.z - z; konum.x = x; konum.z = z; };
@@ -16,7 +16,7 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova
   const sakla = () => { try { localStorage.setItem(AD, JSON.stringify(sandalyeler.map(yuv))); } catch { /* yer yok */ } };
   const bildirYer = (no) => { sakla(); oda()?.olay({ ne: 'san', l: [[no, ...yuv(sandalyeler[no])]] }); };
   // başkası oturuyor ya da taşıyor mu; yalnızken misafirlerin sandalyesi de doludur
-  const dolu = (no) => (oda()?.sandalyede?.(no) ?? null) || (engeller.some(([a, b, r]) => r === 0.5 && Math.hypot(a - sandalyeler[no].x, b - sandalyeler[no].z) < 0.3) ? 'Misafir' : null);
+  const dolu = (no) => (uyuyan() === no ? 'Osman Kaptan' : null) || (oda()?.sandalyede?.(no) ?? null) || (engeller.some(([a, b, r]) => r === 0.5 && Math.hypot(a - sandalyeler[no].x, b - sandalyeler[no].z) < 0.3) ? 'Misafir' : null);
 
   // önümüzdeki en yakın sandalye
   function yakin(genis = 9) {

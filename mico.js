@@ -5,7 +5,7 @@ import { oyunAn } from './saat.js';
 import { cizim } from './simge.js';
 
 const BAGIRIR = 20, DUYAR = 9, YAKIN = 5, AYNI = 900; // demir ve halat başında bağırır, iş ve sevinç sözü, kendi kendine laf (m), aynı söz (sn)
-export function micoKur({ govde, konum, karada, ses, kaptanSes, ayar, bildir, gonder, mesgul, acik, kaptan, saat }) {
+export function micoKur({ govde, konum, karada, ses, kaptanSes, ayar, bildir, gonder, mesgul, acik, kaptan, saat, kirli, uyandirGit }) {
   let t = 0, son = -99, lafSon = 0, bekleyen = null, e = null, bagT = -99; const soylendi = {}, sayac = {};
   const uzak = () => { const k = govde()?.yer; return k ? Math.hypot(k.x - konum.x, k.z - konum.z) : 99; };
   const duyulur = (m = DUYAR) => ayar.kaptan !== 0 && uzak() < (karada() ? Math.min(3.5, m) : m);
@@ -40,9 +40,12 @@ export function micoKur({ govde, konum, karada, ses, kaptanSes, ayar, bildir, go
     kisi: { ad: 'Cemil', simge: cizim('capa') ?? cizim('kisi'), metin, de, ses, selam: () => sirayla('mselam'), veda: () => sirayla('mson'), hoscakal: 'Kolay gelsin Cemil',
       ana({ bilgi, cevap, ciz, kapatirken }) {
         const d = () => bilgi(), demirSoz = () => (d().sefer.bagli ? 'mbagli' : d().zincir ? 'mdemiris' : d().demirli ? 'mdemirvar' : 'mdemiryok');
+        const uyandir = (b) => { const k = kaptan(); if (!k?.uyuyor) { cevap(sirayla('muyanik'), b); return; } cevap(sirayla('mgidip'), b); setTimeout(() => uyandirGit?.(), 700); kapatirken(2600); };
+        const temiz = (ad, soz) => (b) => { if (kirli?.() === false) { cevap(sirayla('mtemizdi'), b); return; } is(ad, soz)(b); };
         const is = (ad, soz) => (b) => { cevap(soz ?? sirayla('mtemiz'), b); setTimeout(() => govde()?.dene(ad, saat()), 900); kapatirken(3200); };
         const ana = () => [
-          ['kova', 'Güverteye su döker misin?', is('kova')], ['el', 'Ortalığı süpürüver', is('supur')],
+          ...(kaptan()?.uyuyor ? [['kisi', 'Kaptanı uyandırır mısın?', uyandir]] : []),
+          ['kova', 'Güverteye su döker misin?', temiz('kova')], ['el', 'Ortalığı süpürüver', temiz('supur')],
           ['capa', d().sefer.bagli ? 'Halatlar sağlam mı?' : 'Demir ne durumda?', (b) => cevap(demirSoz(), b)], ['olta', 'Bana bir püf noktası söyle', (b) => cevap(sirayla('mipucu'), b)],
           ['cay', 'Bize çay var mı?', (b) => { cevap('mcayiste', b); kaptan()?.dene('cay', saat()); kapatirken(4200); }], ['balik', 'En büyük balığın neydi?', (b) => cevap('mbuyuk1', b)],
           ['sohbet', 'Biraz laflayalım', () => { ciz(laf); }],
@@ -53,7 +56,7 @@ export function micoKur({ govde, konum, karada, ses, kaptanSes, ayar, bildir, go
           ['yukari', 'Başka bir şey soracağım', () => { cevap(sirayla('mselam')); ciz(ana); }],
         ];
         // sesli söylenen: ilk uyan geçerlidir
-        const L = [[/su dök|yıka|kova|temizle/, is('kova')], [/süpür|pis|kırıntı/, is('supur')], [/halat|cıvata|kontrol|bakım/, is('kontrol')], [/demir|zincir|çapa|iskele/, demirSoz], [/çay/, () => { kaptan()?.dene('cay', saat()); return 'mcayiste'; }], [/vurmuyor|gelmiyor|öğret|nasıl tut|püf|tavsiye|ne yap/, () => sirayla('mipucu')],
+        const L = [[/uyandır|uyan|uyuyor|kaldır/, uyandir], [/su dök|yıka|kova|temizle/, temiz('kova')], [/süpür|pis|kırıntı/, temiz('supur')], [/halat|cıvata|kontrol|bakım/, is('kontrol')], [/demir|zincir|çapa|iskele/, demirSoz], [/çay/, () => { kaptan()?.dene('cay', saat()); return 'mcayiste'; }], [/vurmuyor|gelmiyor|öğret|nasıl tut|püf|tavsiye|ne yap/, () => sirayla('mipucu')],
           [/en büyük|kaç kilo|rekor/, () => 'mbuyuk1'], [/kaptan|osman/, () => sirayla('mkaptan')], [/nereli|memleket|baban|aile/, () => sirayla('mnereli')], [/ileride|hayal|büyüyünce|teknen/, () => sirayla('mhayal')], [/fırtına|kork/, () => 'mkorku1'], [/şaka|fıkra|güldür|komik/, () => sirayla('msaka')],
           [/teşekkür|sağ ol|eline sağlık|kolay gelsin/, () => sirayla('mkolay')], [/nasılsın|naber|ne haber|iyi misin/, () => sirayla('mnasil')], [/görüşürüz|hoşça|rastgele|eyvallah/, () => { kapatirken(2600); return sirayla('mson'); }]];
         return { ana, anla(s, ben) { for (const [r, f] of L) if (r.test(s)) { const l = f(ben); return typeof l === 'string' ? cevap(l, ben) : undefined; } cevap(sirayla('mselam'), ben); } };

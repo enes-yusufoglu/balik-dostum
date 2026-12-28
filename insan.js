@@ -131,10 +131,10 @@ export async function insanYap(tip, golge = true) {
   const faz = Math.random() * 20;
   let bakis = 0, hedef = 0, sonra = 0, kirpAn = Math.random() * 4, sek = 0, sekX = 0, sekY = 0;
   // gözler: 2-6 saniyede bir kırpar (arada çift), bakış küçük sıçramalarla gezer, baş dönerken göz önden gider
-  const gozler = (t, gt, sevinc, asagi) => {
+  const gozler = (t, gt, sevinc, asagi, uyku = 0) => {
     const Y = kisi.yuz; if (t < kirpAn - 8 || t > kirpAn + 20) kirpAn = t + 1; const d = t - kirpAn;
     const kapa = d < 0 || d > 0.2 ? 0 : d < 0.07 ? d / 0.07 : d < 0.1 ? 1 : (0.2 - d) / 0.1; if (d > 0.2) kirpAn = t + (Math.random() < 0.15 ? 0.12 : 2 + Math.random() * 4);
-    Y.gul.value += (sevinc - Y.gul.value) * Math.min(1, gt * 5); Y.kirp.value = Math.max(kapa, Y.gul.value * 0.3, asagi * 0.35);
+    Y.gul.value += (sevinc - Y.gul.value) * Math.min(1, gt * 5); Y.kirp.value = Math.max(kapa, Y.gul.value * 0.3, asagi * 0.35, uyku);
     if (t > sek || t < sek - 6) { sek = t + 0.6 + Math.random() * 2.2; sekX = (Math.random() - 0.5) * 0.09; sekY = (Math.random() - 0.5) * 0.04; }
     const k = Math.min(1, gt * 22), B = Y.bakU.value; B.x += (sinirla(sekX - (hedef - bakis) * 0.16, -0.12, 0.12) - B.x) * k; B.y += (sekY - asagi * 0.06 - B.y) * k;
   };
@@ -223,7 +223,7 @@ export async function insanYap(tip, golge = true) {
     else if (t > sonra) { sonra = t + 2.5 + Math.random() * 5; hedef = (Math.random() - 0.5) * (durus === 'olta' ? 0.5 : 1); }
     bakis += (hedef - bakis) * Math.min(1, gt * (av && durus === 'cek' ? 5 : 2.2));
     p.bas.rotation.set((ek?.basX ?? 0) + (av?.husran ?? 0) * -0.35 + (durus === 'cek' ? (av ? -0.3 + P * 0.16 + KOS * 0.12 : -0.3) : durus === 'goster' ? 0.02 : durus === 'olta' ? -0.16 : durus === 'tezgah' ? -0.3 : 0.02 * n), bakis + (av?.husran ?? 0) * Math.sin(t * 5.5) * 0.3 - p.kalca.rotation.y * -0.9, 0);
-    parmaklar(t, gt); gozler(t, gt, Math.max(alkis, durus === 'goster' ? 0.9 : 0, ek?.gul ?? 0), durus === 'tezgah' || durus === 'cek' ? 1 : 0);
+    parmaklar(t, gt); gozler(t, gt, Math.max(alkis, durus === 'goster' ? 0.9 : 0, ek?.gul ?? 0), durus === 'tezgah' || durus === 'cek' ? 1 : 0, ek?.uyku ?? 0);
   }
   const agizAc = (v) => { if (!p.cene) return; agizA += (Math.min(1, v * 1.35) - agizA) * (v > agizA ? 0.6 : 0.3); p.cene.rotation.x = agizA * -0.16; if (agizA > 0.01) { soyT += agizA; p.bas.rotation.x += Math.sin(soyT * 0.42) * 0.025 * agizA; } }; // sesle birlikte ağız açılır, baş hafif oynar
   let agizA = 0, soyT = 0;

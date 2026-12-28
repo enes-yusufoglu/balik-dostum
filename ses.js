@@ -158,6 +158,12 @@ export function sicrama(guc, pan = 0) {
   patla({ frekans: 500, son: 90, sure: 0.25 + guc * 0.3, guc: guc * 0.45, tip: 'lowpass', pan, kanal: su });
   for (let i = 0; i < 14 * guc; i++) nota(r(500, 1500), r(900, 2400), 0.05, 0.025, 'sine', r(0.1, 0.7), pan, su); // damlalar
 }
+// uyuyanın horultusu: boğazdan gelen pürüzlü nefes, ardından yumuşak üfleyiş. m: uzaklık
+export function horul(m = 1, pan = 0) {
+  const g = Math.max(0, 1 - m / 7) ** 1.6; if (g < 0.03) return;
+  for (let i = 0; i < 9; i++) patla({ frekans: r(210, 270), son: r(150, 180), sure: 0.1, guc: g * 0.075 * Math.sin((i + 1) / 10 * Math.PI), q: 2.2, tip: 'bandpass', atak: 0.012, pan, gecikme: i * 0.085 });
+  patla({ frekans: 900, son: 420, sure: 0.8, guc: g * 0.018, q: 0.6, atak: 0.2, pan, gecikme: 1.7 });
+}
 // kurşun ya da kamış ucu suya girer: hafifse tek "bıp", hızlıysa çarpma ve kapanan hava boşluğunun yükselen "gulp"u. v: m/sn, gram: ağırlık, m: uzaklık
 export function suGir(v, gram = 100, pan = 0, m = 0) {
   const k = Math.cbrt(Math.max(3, gram) / 100), g = Math.min(1, v * k / 13) / (1 + m * 0.03), f = r(300, 370) / k;
