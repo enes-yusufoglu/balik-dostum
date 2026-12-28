@@ -18,7 +18,7 @@ const BITER = { servis: 5.5, masa: 14.5, halat: 22.5, kupeste: 16.5 }, kupesteY 
 export const KONTAK = { x: 0.3, y: 0.93, z: -5.51 };
 export function kaptanKur(tekne, golge, mico = false) {
   const engel = mico ? [-1.2, 1.6, 0.34] : [0, -4.4, 0.34], yer = { x: engel[0], z: engel[1], yaw: 0, hiz: 0 }, sira = mico ? MICO_SIRA : SIRA, biter = mico ? MICO_BITER : BITER;
-  let yol = [], hedef = null, is = '', isT = 0, vardi = false, slot = -1, adim = 0, yuru = 0, sonT = 0, bekle = 0, sonSoz = -60, sonDumen = false, sonYol = false, izT = 0, doluluk = 0, kapaliPot = false, bardakta = false;
+  let yol = [], hedef = null, is = '', isT = 0, vardi = false, slot = -1, adim = 0, yuru = 0, sonT = 0, bekle = 0, sonSoz = -60, sonDumen = false, sonYol = false, izT = 0, doluluk = 0, kapaliPot = false, bardakta = false, denge = 0.7, yasT = 0, yasli = false;
   const durum = { suruyor: false, dumende: false, surucu: '', oteki: null, oyuncu: null, bakis: 0, oltada: false, konus: false, sesli: false, cekim: false, sevinc: false, kirli: null, yika: null, soyle: null, sabit: '' };
 
   // --- eşyaları
@@ -177,20 +177,28 @@ export function kaptanKur(tekne, golge, mico = false) {
     const donus = sar(yon - yer.yaw); yer.yaw = sar(yer.yaw + donus * (1 - Math.exp(-dt * (yer.hiz > 0.1 ? 6 : 4))));
     const doner = Math.abs(donus) > 0.35 && yer.hiz < 0.15; // yerinde dönerken küçük adımlar atar
     yuru += ((yer.hiz > 0.08 ? 1 : doner ? 0.35 : 0) - yuru) * (1 - Math.exp(-dt * 8)); adim += Math.PI * 2 * dt * (doner ? 1.1 : yer.hiz / cevrimBoyu(yer.hiz));
-    k.g.position.set(yer.x, ZEMIN, yer.z); k.g.rotation.y = k.yaw = yer.yaw; engel[0] = yer.x; engel[1] = yer.z;
+    // tekne yatınca kişi dik durmaya çalışır; küpeşteye dayanan tekneyle yatar
+    const dayali = vardi && ['kupeste', 'kontrol', 'demir', 'masa'].includes(is); denge += ((dayali ? 0.2 : 0.75) - denge) * Math.min(1, dt * 2); yasT += ((yasli ? 1 : 0) - yasT) * Math.min(1, dt * 2.2);
+    { const c = Math.cos(yer.yaw), s = Math.sin(yer.yaw), rx = tekne.rotation.x, rz = tekne.rotation.z; k.g.rotation.order = 'YXZ'; k.g.rotation.x = -denge * (rx * c - rz * s) + yasT * 0.05; k.g.rotation.z = -denge * (rx * s + rz * c); }
+    k.g.position.set(yer.x + Math.sin(yer.yaw) * 0.27 * yasT, ZEMIN, yer.z + Math.cos(yer.yaw) * 0.27 * yasT); k.g.rotation.y = k.yaw = yer.yaw; engel[0] = yer.x; engel[1] = yer.z;
 
     // --- eller
-    const w = vardi && yer.hiz < 0.2, ek = { yur: { hiz: Math.max(0.35, yer.hiz), x: 0, z: -1 }, is: is + (w ? 1 : 0) }; let durus = 'ayakta', bak = null; gizle();
+    const w = vardi && yer.hiz < 0.2, ek = { yur: { hiz: Math.max(0.35, yer.hiz), x: 0, z: -1 }, is: is + (w ? 1 : 0) }; let durus = 'ayakta', bak = null; gizle(); yasli = false; if (yol.length && Math.abs(donus) > 0.12) bak = sinirla(donus, -0.9, 0.9); // baş gideceği yöne önce döner
     if (o && !durum.dumende) { const u = Math.hypot(o.x - yer.x, o.z - yer.z), q = sar(Math.atan2(yer.x - o.x, yer.z - o.z) - yer.yaw); if (u < 3.2 && Math.abs(q) < 1.6 && (['sohbet', 'izle', 'konus', 'cekil'].includes(is))) bak = q; }
     const bardakD = () => ({ p: V(0.15, 0.98 + Math.sin(t * 1.5) * 0.003, -0.34), r: V(0, 1, 0), f: V(-0.75, 0, -0.65), tut: 'bardak' });
     let dok = 0, pt = 0;
     if (is === 'mola') ek.el = { D: bardakD() };
+    const tasir = V(0.33, 0.65, -0.05); // işe giderken aleti elindedir
+    if (is === 'kova' && !w) ek.kova = [tasir, 0, 0, false];
+    if (is === 'kontrol' && !w) ek.somun = 0;
+    if (is === 'supur' && !w) { const y = V(0.05, 1, 0.2).normalize(), p = V(0.27, 0.2, -0.16); ek.el = { D: { p: p.clone().addScaledVector(y, 0.6), r: y, f: V(-0.15, -0.25, -0.95), tut: 'kamis' } }; ek.firca = [p, y]; }
     if (is === 'mola' && w) { const d = isT % 8, u = yum((d - 4) / 0.8) * (1 - yum((d - 5.8) / 0.8)); ek.el.D.p.lerp(V(0.035, 1.43, -0.2), u); ek.basX = 0.12 * u; doluluk = sinirla(1 - isT / 55, 0.1, 1); bak ??= Math.sin(t * 0.3) * 0.4; }
     else if (is === 'kova' && w) { // kovayı iple denize salar, el değiştirerek çeker, dönüp güverteye döker
       const d = isT, ic = yum((d - 7.6) / 0.9), don = d > 8.4, bos = yum((d - 10.4) / 0.6) * (1 - yum((d - 12.2) / 0.8)), sal = yum((d - 0.6) / 1.8), cek = yum((d - 3.2) / 4.2), ky = hedef.y - ZEMIN;
       if (don && !hedef.dondu) { hedef.dondu = true; hedef.yaw += Math.PI * 0.86 * hedef.yan; }
-      if (d < 8.4) { const y = ky + 0.05 - 0.95 * sal * (1 - cek), a = d * 4.4, c = d > 3.2 && d < 7.4 ? Math.sin(a) : 0; ek.kova = [V(0, y + 0.22 * ic, -0.76 + 0.36 * ic), 0, d > 2.8 ? 1 : 0, ic < 0.5]; ek.el = { D: { p: V(0.04, ky + 0.3 + c * 0.11, -0.44), r: V(-0.75, 0.35, -0.4), f: V(-0.25, -0.35, -0.9), tut: 'kamis' }, S: { p: V(-0.04, ky + 0.3 - c * 0.11, -0.44), r: V(0.75, 0.35, -0.4), f: V(0.25, -0.35, -0.9), tut: 'kamis' } }; ek.egil = -0.32 * (1 - ic) + c * 0.03; ek.basX = -0.3; bak = 0; if (d > 2.5 && !hedef.sap) { hedef.sap = true; durum.dal?.(yer.x + hedef.yan * 0.8, yer.z); } }
-      else if (d < 13.4) { ek.kova = [V(0, 0.9 - 0.12 * bos, -0.42), bos * 1.75, bos > 0.7 ? 0 : 1, false]; ek.el = { D: { p: V(0.13, 0.86, -0.4), r: V(-0.95, 0.1, -0.2), f: V(-0.1, 0.1, -1), tut: 'gevsek' }, S: { p: V(-0.13, 0.86, -0.4), r: V(0.95, 0.1, -0.2), f: V(0.1, 0.1, -1), tut: 'gevsek' } }; ek.egil = -0.2 - 0.25 * bos; ek.cok = 0.3 * bos; ek.basX = -0.3; bak = 0; ek.dok = d > 10.8 && d < 12; if (ek.dok && !hedef.dok) { hedef.dok = true; durum.islat?.(yer.x - Math.sin(yer.yaw) * 0.85, yer.z - Math.cos(yer.yaw) * 0.85); } }
+      if (d < 8.4) { const y = ky + 0.05 - 0.95 * sal * (1 - cek), a = d * 4.4, c = d > 3.2 && d < 7.4 ? Math.sin(a) : 0; ek.kova = [V(0, y + 0.22 * ic, -0.76 + 0.36 * ic).lerp(tasir, 1 - yum(d / 0.6)), 0, d > 2.8 ? 1 : 0, ic < 0.5]; ek.el = { D: { p: V(0.04, ky + 0.3 + c * 0.11, -0.44), r: V(-0.75, 0.35, -0.4), f: V(-0.25, -0.35, -0.9), tut: 'kamis' }, S: { p: V(-0.04, ky + 0.3 - c * 0.11, -0.44), r: V(0.75, 0.35, -0.4), f: V(0.25, -0.35, -0.9), tut: 'kamis' } }; ek.egil = -0.32 * (1 - ic) + c * 0.03; ek.basX = -0.3; bak = 0; if (d > 2.5 && !hedef.sap) { hedef.sap = true; durum.dal?.(yer.x + hedef.yan * 0.8, yer.z); } }
+      else if (d >= 13.4) ek.kova = [V(0, 0.9, -0.42).lerp(tasir, yum((d - 13.4) / 0.7)), 0, 0, false];
+      else { ek.kova = [V(0, 0.9 - 0.12 * bos, -0.42), bos * 1.75, bos > 0.7 ? 0 : 1, false]; ek.el = { D: { p: V(0.13, 0.86, -0.4), r: V(-0.95, 0.1, -0.2), f: V(-0.1, 0.1, -1), tut: 'gevsek' }, S: { p: V(-0.13, 0.86, -0.4), r: V(0.95, 0.1, -0.2), f: V(0.1, 0.1, -1), tut: 'gevsek' } }; ek.egil = -0.2 - 0.25 * bos; ek.cok = 0.3 * bos; ek.basX = -0.3; bak = 0; ek.dok = d > 10.8 && d < 12; if (ek.dok && !hedef.dok) { hedef.dok = true; durum.islat?.(yer.x - Math.sin(yer.yaw) * 0.85, yer.z - Math.cos(yer.yaw) * 0.85); } }
     }
     else if (is === 'kontrol' && w) { // küpeştenin cıvatasını sıkar
       const d = isT % 2.4, c = yum(d / 1.1) * (1 - yum((d - 1.5) / 0.7)), ky = hedef.y - ZEMIN; ek.somun = c; ek.el = { D: { p: V(0.12 + 0.1 * c, ky - 0.02 - 0.1 * c, -0.42), r: V(-0.6, 0.6, -0.2), f: V(-0.5, 0.1, -0.85), tut: 'kamis' }, S: { p: V(-0.2, ky + 0.035, -0.45), r: V(0.9, 0.1, -0.3), f: V(0.1, -0.2, -1), tut: 'acik' } }; ek.egil = -0.55; ek.cok = 1; ek.basX = -0.25; bak = 0.05;
@@ -220,7 +228,10 @@ export function kaptanKur(tekne, golge, mico = false) {
       const d = isT % 3.2, g = yum(d / 0.7) * (1 - yum((d - 0.9) / 0.5)), c = yum((d - 1.5) / 0.6) * (1 - yum((d - 2.5) / 0.6)), kay = Math.floor(isT / 3.2) % 5 * 0.02; agParca.visible = mekik.visible = true;
       ek.el = { S: { p: V(-0.13, 1.06 + c * 0.015, -0.33), r: V(0.75, 0.55, -0.2), f: V(0.4, 0.1, -0.9), tut: 'kamis' }, D: { p: V(0.09 - kay - g * 0.09 + c * 0.2, 1.0 - g * 0.03 + c * 0.17, -0.36 - g * 0.05 + c * 0.05), r: V(-0.7, 0.55, -0.35), f: V(-0.6, 0.1, -0.8), tut: 'kamis' } }; ek.egil = -0.12; ek.basX = -0.42; bak = 0.03 * g;
     } else if (is === 'bak' && w) { // elini siper edip ufka bakar, sonra küpeşteye yaslanır
-      const d = isT % 24; bak ??= Math.sin(t * 0.35) * 0.6; if (d > 3 && d < 9) ek.el = { D: { p: V(0.1, 1.6, -0.17), r: V(0.25, -0.35, 0.9), f: V(-0.95, 0.12, -0.2), tut: 'acik', ac: 0.5 } }; else if (d > 12) { ek.el = { S: { p: V(-0.21, 0.685, -0.455), r: V(0.95, 0.05, -0.2), f: V(-0.05, -0.3, -0.9), tut: 'gevsek' }, D: { p: V(0.21, 0.685, -0.455), r: V(-0.95, 0.05, -0.2), f: V(0.05, -0.3, -0.9), tut: 'gevsek' } }; ek.egil = -0.34; ek.basX = 0.2; }
+      const d = isT % 24, sirt = d > 12.5 && d < 23 && (slot + tur + Math.floor(isT / 24)) % 2 === 0; bak ??= Math.sin(t * 0.35) * 0.6;
+      if (sirt !== !!hedef.sirt) { hedef.sirt = sirt; hedef.yaw = sar(hedef.yaw + Math.PI); }
+      if (sirt) { yasli = true; const h = hedef.y - ZEMIN + 0.012; ek.is = 'baksirt'; ek.egil = -0.03; ek.cok = 0.22; ek.el = { S: { p: V(-0.32, h, 0.18), r: V(0.2, 0.05, 0.95), f: V(-0.1, -0.97, 0), tut: 'gevsek' }, D: { p: V(0.32, h, 0.18), r: V(-0.2, 0.05, 0.95), f: V(0.1, -0.97, 0), tut: 'gevsek' } }; } // kalçasını küpeşteye verip iki elini yanına dayar
+      else if (d > 3 && d < 9) ek.el = { D: { p: V(0.1, 1.6, -0.17), r: V(0.25, -0.35, 0.9), f: V(-0.95, 0.12, -0.2), tut: 'acik', ac: 0.5 } }; else if (d > 12) { ek.el = { S: { p: V(-0.21, hedef.y - ZEMIN + 0.012, -0.455), r: V(0.95, 0.05, -0.2), f: V(-0.05, -0.3, -0.9), tut: 'gevsek' }, D: { p: V(0.21, hedef.y - ZEMIN + 0.012, -0.455), r: V(-0.95, 0.05, -0.2), f: V(0.05, -0.3, -0.9), tut: 'gevsek' } }; ek.egil = -0.34; ek.basX = 0.2; }
     } else if ((is === 'yika' || is === 'supur') && w) { // uzun saplı fırça
       const d = isT % 9, dur = yum((d - 7.4) / 0.4) * (1 - yum((d - 8.6) / 0.4)), a = isT * 4.1, it = (Math.sin(a) + Math.sin(a * 2) * 0.12) * 0.24 * (1 - dur), yanSu = Math.sin(isT * 0.8) * 0.2 * (1 - dur), bas = V(yanSu, 0.02, -0.82 + it * 1.1), ucu = V(0.12, 1.12, -0.12 + it * 0.4), y = ucu.clone().sub(bas).normalize(); ek.el = { D: { p: bas.clone().addScaledVector(y, 1.12), r: y, f: V(-0.4, -0.3, -0.85), tut: 'kamis' }, S: { p: bas.clone().addScaledVector(y, 0.72), r: y, f: V(0.55, -0.35, -0.75), tut: 'kamis' } }; ek.egil = -0.3 + it * 0.22 + dur * 0.12; ek.cok = 0.6; ek.basX = -0.3; bak = -yanSu * 0.6; ek.firca = [bas, y];
       if (isT > 0.8 && !dur) { const c = Math.cos(yer.yaw), s = Math.sin(yer.yaw), fx = yer.x + bas.x * c + bas.z * s, fz = yer.z - bas.x * s + bas.z * c; durum.kopuk?.(fx, fz, dt); if ((durum.sonYika ?? -9) < t - 1.3) { durum.sonYika = t; if (is === 'yika') durum.yika?.(fx, fz); } }
