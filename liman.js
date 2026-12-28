@@ -2,12 +2,11 @@
 // Yerler iskelenin kendi ekseninde. Zayıf cihazda insanlar sade çizilir.
 import * as THREE from 'three';
 import { usta, YAP } from './filo.js';
-import { dokula, tekneInsan } from './tekneler.js';
+import { dokula, donukMalzeme, tekneInsan } from './tekneler.js';
 import { insanYap, TIPLER } from './insan.js';
 import { grafik } from './grafik.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dondur } from './heykel.js';
-import { dolgula } from './kisi.js';
 import { carsiKur, MARKET } from './carsi.js';
 import { bakkalKur } from './bakkal.js';
 import { kiyiya } from './tekne.js';
@@ -142,7 +141,7 @@ export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
     for (let i = 0; i < 20; i++) { const a = i * 2.4, k = 0.35 + (i % 5) * 0.06; const px = 24 + (i * 37 % 150), py = 26 + (i * 23 % 70); x.fillStyle = i % 2 ? '#fff4d8' : '#c8322c'; x.fillRect(px + (tx - px) * k * 0.5 + Math.sin(f + a) * 4, py + (ty - py) * k * 0.5 + Math.cos(f * 1.2 + a) * 3, 3, 5); }
     x.fillStyle = '#fff'; x.beginPath(); x.arc(tx, ty, 1.8, 0, 7); x.fill(); x.fillStyle = 'rgba(12,20,30,.8)'; x.fillRect(4, 3, 84, 12); x.fillStyle = '#fff'; x.font = 'bold 9px system-ui'; x.fillText(`KÖRFEZ 1-0 EGE  ${20 + Math.floor(t / 60) % 70}'`, 7, 12); tv.d.needsUpdate = true;
   }
-  let bakkal = null, donukMat = null;
+  let bakkal = null;
   function insanKur(n) {
     isteklim = n; for (const i of insanlar) i?.birak?.(); insanlar.length = 0; sade?.geometry.dispose(); sade?.removeFromParent(); sade = null;
     if (n < KISI.length) { const u = usta(); KISI.slice(n).forEach((k) => u.kisi(k.x, 0, k.z, k.y, k.r, k.d === 'otur')); sade = new THREE.Mesh(u.bitir(), mat); sade.position.y = DY; kok.add(sade); }
@@ -150,7 +149,7 @@ export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
     // canlı çizilmeyenler: sade biçim hemen görünür, arkasından gerçek kişinin donmuş hali gelir (kare başına bir kişi, takılma olmasın)
     (async () => {
       const l = []; for (const k of KISI.slice(n)) { const i = await insanYap(k.t, false); if (!i) return; if (isteklim !== n) { i.birak(); return; } yerles(i, k); for (let t = 0; t < 40; t++) i.poz(t * 0.05, k.d, 0, 0, Math.sin(k.x * 7) * 0.3, 0, 0); l.push(dondur(i)); i.birak(); await new Promise((r) => setTimeout(r, 30)); if (isteklim !== n) return; }
-      if (!l.length || !sade) return; sade.geometry.dispose(); sade.geometry = mergeGeometries(l); sade.material = donukMat ??= (() => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide }); dolgula(m); return m; })(); sade.position.y = 0;
+      if (!l.length || !sade) return; sade.geometry.dispose(); sade.geometry = mergeGeometries(l); sade.material = donukMalzeme(); sade.position.y = 0;
     })().catch(() => {}); // olmazsa sade biçim kalır
     KISI.slice(0, n).forEach((k) => insanYap(k.t, false).then((i) => { if (!i) return; if (isteklim !== n) return i.birak(); yerles(i, k); kok.add(i.g); insanlar.push({ ...i, k }); sadelestir(i.g); }));
   }

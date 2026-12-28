@@ -18,6 +18,9 @@ totalEmissiveRadiance = mix(vec3(.007, .0091, .0097), vec3(.62, .745, .82), vHal
 const malzeme = {};
 const malzemeAl = (sade) => malzeme[sade ? 1 : 0] ??= Object.assign(new (sade ? THREE.MeshLambertMaterial : THREE.MeshStandardMaterial)({ map: atlas(), vertexColors: true, transparent: true, depthWrite: false, ...(sade ? {} : { roughness: 0.36, metalness: 0.3 }) }), { onBeforeCompile: isle, customProgramCacheKey: () => 'suru' + (sade ? 1 : 0) });
 
+// tekneye binerken önceden derlenecek örnek
+export const suruOrnek = () => [true, false].map((sade) => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12), 3)); g.setAttribute('hal', new THREE.InstancedBufferAttribute(new Float32Array(4), 4)); return new THREE.InstancedMesh(g, malzemeAl(sade), 1); });
+
 export function suruKur(sahne) {
   const turler = new Map();
   function ag(id) {

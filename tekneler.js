@@ -149,12 +149,16 @@ const T0 = TIPLER, TAYFA = [
 ];
 const donmus = new Map(); let sira = Promise.resolve(), mat = null; const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 const birOl = (no, durus) => { const k = no + durus; if (!donmus.has(k)) donmus.set(k, sira = sira.then(async () => { const i = await insanYap(TAYFA[no], false); if (!i) return null; for (let t = 0; t < 40; t++) i.poz(t * .05, durus, 0, 0, no * .13 - .3, 0, 0); const g = dondur(i, .03); i.birak(); await bekle(60); return g; }).catch(() => null)); return donmus.get(k); };
+const insanMat = () => { if (!mat) { mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); dolgula(mat); } return mat; };
+let donukMat = null;
+export const donukMalzeme = () => { if (!donukMat) { donukMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side: THREE.DoubleSide }); dolgula(donukMat); } return donukMat; };
+// tekneye binerken önceden derlenecek örnekler: insanlar sonradan gelince kare takılmasın
+export const insanOrnek = () => { const g = new THREE.PlaneGeometry(1, 1); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12), 3)); return [insanMat(), donukMalzeme()].map((m) => new THREE.Mesh(g, m)); };
 export async function tekneInsan(kisiler, gecerli = () => true) { // -> ağ ya da null
   const l = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), bir = new THREE.Vector3(1, 1, 1);
   for (const k of kisiler) { const g = await birOl(k.no, k.durus); if (!gecerli()) return null; if (g) l.push(g.clone().applyMatrix4(m.compose(new THREE.Vector3(k.x, k.y, k.z), q.setFromAxisAngle(Y, k.ry), bir))); }
   if (!l.length) return null; const g = mergeGeometries(l); l.forEach((x) => x.dispose());
-  if (!mat) { mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); dolgula(mat); }
-  return new THREE.Mesh(g, mat);
+  return new THREE.Mesh(g, insanMat());
 }
 // sahil güvenlik bordası: eğik kırmızı kuşak, kurum yazısı, botun adı. Üst yarı sancak (baş sağda), alt yarı iskele (baş solda)
 export function kurumYaz(ad, yuzeyler) {

@@ -69,6 +69,8 @@ const zarDoku = () => {
   yuzgecZari = new THREE.CanvasTexture(k); yuzgecZari.wrapS = yuzgecZari.wrapT = THREE.RepeatWrapping; yuzgecZari.repeat.set(42, 1); return yuzgecZari;
 };
 
+// önceden derlenecek örnekler: sudaki balık saydam, eldeki opak çizilir; ikisinin gölgelendiricisi ayrıdır
+export const balikOrnek = (t) => [false, true].map((saydam) => { const g = balikModeli(t); if (saydam) g.traverse((n) => { if (n.material) n.material.transparent = true; }); return g; });
 export function balikModeli(t) {
   const g = new THREE.Group();
   const N = 44, M = 24, bas = burun(t), p = [], uv = [], idx = [];

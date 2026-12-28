@@ -36,6 +36,7 @@ export function kirKur(tekne, martiYap) {
     kirinti: tur(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ roughness: 0.85 }), 200),
     pul: tur(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xdfe8ee, roughness: 0.18, metalness: 0.7, side: THREE.DoubleSide }), 120),
   };
+  for (const ad of ['kan', 'kirinti']) T[ad].m.setColorAt(0, R.set(0xffffff)); // renk sonradan eklenirse program baştan derlenir, ilk balıkta oyun takılırdı
   function ekle(ad, x, z, boy, ek = {}) {
     if (!tekneIci(x, z) || kamarada(x, z) || inisAgzi(x, z, -0.1) || (Math.abs(x) < MASA.en / 2 && Math.abs(z - MASA.z) < MASA.boy / 2)) return;
     const t = T[ad]; if (t.dizi.length >= t.en) t.dizi.shift();

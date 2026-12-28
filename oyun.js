@@ -9,7 +9,9 @@ import { suY, denizCabuk, deniz } from './deniz.js';
 import { isaretKur } from './isaret.js';
 import { kamisKolOku, kamisKol, sarKol } from './kamiskol.js';
 import { yemlemeKur, kovaKg } from './yemleme.js';
-import { balikDunyasi, agirlikliSec } from './balik.js';
+import { balikDunyasi, agirlikliSec, balikModeli, balikOrnek } from './balik.js';
+import { insanOrnek } from './tekneler.js';
+import { suruOrnek } from './baliksuru.js';
 import { tetikYuku, kafaYuku, agirlikYuku } from './tetikyuk.js';
 import { oltaKur } from './olta.js';
 import { kamisBicim, EK_ADI, huyu } from './kamisbicim.js';
@@ -3169,7 +3171,7 @@ const yunus = yunusKur({ sahne, dalgaY: dunya.dalgaY ?? dalgaY, sicrat: dunya.si
   uygun: () => !sefer.bagli && dunya.vakit() !== 'gece' && hava.yagmur < 0.2 && sefer.uzak > 130 && dipDerin() > 14 && dipDerin(12, 0) > 6 && dipDerin(-12, 0) > 6, geldi: (yon) => { if (!kaptanDe2('yunus' + (yon > 0 ? 1 : 2), 0, { gec: 3, ara: 6 })) bildir('Yunuslar!', 3); } });
 const gokDeniz = gokDenizKur({ sahne, gok: dunya.gok, gunes: dunya.gunes, dalgaY, genislik, cak: dunya.cak, sicrat: dunya.sicrat, ses: (g, p, s) => S.gokGurle(g, p, s), seviye: () => grafik.kat, bildir, yuva: () => ['didim', 'bodrum'].includes(secim.mera) && dunya.vakit() !== 'gece' && ruzgar.g < 0.5 && hava.yagmur < 0.1 && dipDerin() < 22, // güneyin kumsal önleri, sakin ve sığ su
   sakin: () => !sefer.bagli && sefer.uzak > 60 && Math.abs(gemiHiz) < 1.2 && dipDerin() > 4 });
-dunya.isilBagla(gokDeniz.isilti);
+dunya.isilBagla(gokDeniz.isilti); dunya.isitBagla(() => [...insanOrnek(), ...suruOrnek(), ...balikOrnek(TURLER.cipura), ...balikOrnek(TURLER.loligo), new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(document.createElement('canvas')), transparent: true, depthWrite: false }))]);
 // bulut ve yağmur
 const hava = deneme ? (deneme.hava = {}) : {}; Object.assign(hava, { bulut: 0, yagmur: 0, sis: 0, once: 0, dene: null, kapali: 0 });
 const icerideyim = () => konum.kat === -1 || !konum.kat && kamarada(konum.x, konum.z);
@@ -3579,7 +3581,7 @@ cizici.setAnimationLoop(kareAdimi);
 let kayip = 0;
 cizici.domElement.addEventListener('webglcontextlost', () => { clearTimeout(kayip); kayip = setTimeout(() => window.oyunHata?.('Görüntü durdu. Yenileyince kaldığın yerden devam edersin.'), 4000); });
 cizici.domElement.addEventListener('webglcontextrestored', () => { clearTimeout(kayip); if (!acilis.acik) window.oyunAcildi?.(); });
-acilis = acilisKur({ oda, modeller: () => Promise.all([dunya.model, dunya.insanlar.hazir, dunya.kiyi.hazir, dunya.gokHazir]).then(() => kira.baslat()), olcum: ilkOlcum, olcuyor: () => olcuyor, kareler: () => kareSayisi, derle: () => cizici.compileAsync(sahne, kamera), giriste: () => !$('oda').hidden && !$('oda').classList.contains('icerde'), saatBak: () => saat.tahminBak(), sakin: (v) => dunya.anlik(v), bitti: () => { klavye.clear(); } });
+acilis = acilisKur({ oda, modeller: () => Promise.all([dunya.model, dunya.insanlar.hazir, dunya.kiyi.hazir, dunya.gokHazir]).then(() => kira.baslat()), olcum: ilkOlcum, olcuyor: () => olcuyor, kareler: () => kareSayisi, derle: () => dunya.binerken(), giriste: () => !$('oda').hidden && !$('oda').classList.contains('icerde'), saatBak: () => saat.tahminBak(), sakin: (v) => dunya.anlik(v), bitti: () => { klavye.clear(); } });
 acilis.basla(!!devam?.bindi);
 // yalnız yerel denemede: dışarıdan bakış ve durum okuma
 const ayrinti = ayrintiKur({ uyarilar: (git) => { ekran.yol.gordum(); return ekran.yol.uyarilar(git); }, hasar: () => hasar, dh: denizAn, kol: () => kol.bagli, rozet: () => { const r = document.querySelector('#ayarlarAc .guncRozet'); return !!r && !r.hidden; }, mevsim() {
