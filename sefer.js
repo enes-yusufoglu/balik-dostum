@@ -16,7 +16,7 @@ export const KARA_YER = (no = 0) => kiyiya((kara.ters ? 5.3 : 2) + (no % 5) * 0.
 const TERS_SURUM = 282; // burundan yanaşmayı bilen ilk sürüm
 const GUVERTE_YER = [0.5, 2.5];
 
-export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oynat, hiz, dumende, dumenBirak, demir, oltaBos, oltaTopla, otur, ayaga, kol, degisti, kaptan, hizK = () => 1, dumenci = () => true, meraDegis = () => true }) {
+export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oynat, hiz, dumende, dumenBirak, demir, oltaBos, oltaTopla, otur, ayaga, kol, degisti, kaptan, hizK = () => 1, carpti, dumenci = () => true, meraDegis = () => true }) {
   let yol = null; // başka yöreye gidiş: { m: varılacak, n: çıkılan }. Eski sürümler bunu bilmez, meranın ortasına gider
   let bagli = true, rota = '', yer = null, // yer: kaptana haritada gösterilen nokta; rota 'mera' kalır, eski sürümler de anlar
      bacak = null, kalkis = null, oylama = null, topla = null, zaman = 0, sayac = 0, rotaDe = 0, yolBak = 0, yolSap = 0, tikandi = 0, otoYol = null, sonBag = -10, takildi = 0, bekler = 0;
@@ -136,7 +136,7 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
     donH += (sinirla(e * 0.9, -0.3, 0.3) - donH) * Math.min(1, dt * 2.4); // dümen kırılınca burun ağır ağır döner
     const dh = donH * dt * sinirla(yeni / 1.5, 0.2, 1), a = T.h + dh;
     hiz(yeni, dh / dt);
-    if (oynat(-Math.sin(a) * yeni * dt, -Math.cos(a) * yeni * dt, dh)) tikandi = 0; else { hiz(0); gemi.a = 0; yolBak = 0; }
+    if (oynat(-Math.sin(a) * yeni * dt, -Math.cos(a) * yeni * dt, dh)) tikandi = 0; else { if (yeni > 1.2) carpti?.(-Math.sin(a) * yeni * dt, -Math.cos(a) * yeni * dt, dh, yeni); hiz(0); gemi.a = 0; yolBak = 0; }
     return false;
   }
   // ---------- burundan yanaşma ----------

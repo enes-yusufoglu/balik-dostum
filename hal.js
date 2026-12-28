@@ -67,7 +67,7 @@ export const saglikHTML = (s) => `<span class="saglik" style="--w:${Math.round(s
 const kgYaz = (kg) => kg.toFixed(kg < 10 ? 2 : 1).replace('.', ',') + '\u00a0kg';
 
 const CAY = '<svg class="cizim" viewBox="0 0 24 24"><path d="M8 4h8l-1.2 6 1.4 7H7.8l1.4-7zM5 20h14"/><path d="M8.6 8h6.8"/></svg>';
-export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez, önce topla.', haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, yemStok, besle, birak, takili, tak, bagli, sefer, kira, gorev, gezi, esnaf }) {
+export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez, önce topla.', haber, baba, esya, takimAc, konum, bakis, bildir: bildirDis, S, kol, dokun, yemYap, yemYer, yemStok, besle, birak, takili, tak, bagli, sefer, kira, hasar, gorev, gezi, esnaf }) {
   const pen = el('div', { id: 'halPen', hidden: true }), kutu = el('div', { className: 'pen' }); pen.append(kutu); document.body.append(pen);
   const serit = el('div', { id: 'kasa' }); document.getElementById('sol').prepend(serit);
   let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', bolme = {}, seritSon = '', sure = 0, an = 0, genis = 0;
@@ -287,6 +287,7 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
       }
     } else if (mod === 'tekne') {
       ic.append(el('h4', { textContent: 'Hangi tekneyle çıkalım? Seçim bütün oda için geçerli, kira 3 saat.' }));
+      { const h = Math.round(hasar.d), b = el('button', { className: 'urun es', innerHTML: `${cizim('dumen')}<b>Teknenin durumu: %${h}</b><small>${h >= 100 ? 'Bordası sağlam, boyası temiz.' : hasar.tamirde ? 'Usta çalışıyor.' : `Bordada ${hasar.iz} iz var. Ücretini çarpan ödedi.`}</small><span class="tl">${h >= 100 ? 'Sağlam' : hasar.tamirde ? 'Tamirde' : 'Tamir ettir'}</span>`, onclick: () => { const n = hasar.tamirEt(); if (n) return bildir(n, 2.5); S.secim(); bildir('Usta işe başladı.', 2.5); ciz(); } }); b.dataset.k = 'tamirT'; b.setAttribute('aria-disabled', h >= 100 || hasar.tamirde); ic.append(b); }
       for (const [k, u] of Object.entries(TEKNELER)) {
         const on = kira.k === k, kl = para.seviye < u.sev, cub = (a, o) => `<span>${a}</span><i style="--w:${Math.round(Math.min(1, o) * 100)}%"></i><span></span>`;
         const b = el('button', { className: 'urun raf tkn' + (on ? ' on' : '') + (kl ? ' kilitli' : ''), innerHTML: `${tekneResmi(u)}<b>${u.ad}</b><span class="kn">${cub('Hız', u.hiz / 1.55)}${cub('Denge', 0.5 / u.sal)}${cub('Sessizlik', 0.7 / u.ses * 0.85)}</span><small>＋ ${u.arti}<br>－ ${u.eksi}</small><span class="${on ? 'rozet sv' : 'tl'}">${on ? (kira.kalan ? `Sende · ${Math.ceil(kira.kalan / 60000)} dk` : 'Bununla çıkıyoruz') : kl ? `Seviye ${u.sev}` : u.tl ? tl(u.tl) : 'Bedava'}</span>`, onclick: () => tekneSor(k) });
