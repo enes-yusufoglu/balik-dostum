@@ -8,7 +8,7 @@ import { gizli, kesifSay } from './kesif.js';
 import { MERALAR } from './turler.js';
 import { YORE, KIYI, ADA, KENT, kisaAd, yolSuresi, sureYaz } from './yolculuk.js';
 
-const GEN = 290, E = 900, DIP = { kum: 'kum', kaya: 'taşlık', ot: 'erişte', camur: 'çamur' };
+const GEN = 290, E = 900, DIP = { kum: 'kum', kaya: 'taşlık', ot: 'otluk', camur: 'çamur' };
 const stil = document.createElement('style');
 stil.textContent = `#haritaPen{position:fixed;inset:0;margin:auto;width:min(94vw,calc(100dvh - 116px),760px);height:max-content;z-index:30;background:#0b2230f7;border:1px solid #ffd16655;border-radius:18px;box-shadow:0 14px 50px #000a;padding:8px;box-sizing:border-box;color:#eef6fa}
 #haritaPen[hidden]{display:none} #haritaPen .kap{position:relative;border-radius:12px;overflow:hidden} #haritaPen canvas{display:block;width:100%;aspect-ratio:1;cursor:crosshair;touch-action:manipulation}

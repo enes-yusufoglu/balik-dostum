@@ -453,7 +453,7 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
 // menü kümeleri: soldaki düğmeler
 const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Deniz', 'bayrak', ['Rüzgâr', 'Akıntı', 'Zorluk']], ['Teknede', 'dumen', ['Çantam', 'Harita', 'Kaptanla konuş', 'Paylaş', 'Çuval yem', 'Tekne süsü', 'Radyo ve televizyon', 'Su altı kamerası', 'Av yarışması', 'Denize açıl', 'İskeleye dön']], ['Oyun', 'simit', ['Oyun şekli', 'Balıklarım', 'Sohbet', 'Oda', 'Ayarlar']]];
 let bakilan = secim.mera; // menüde bakılan mera; tekne ancak "Bu meraya git" deyince gider
-const DIP_YAZI = { ot: 'erişte', kum: 'kum', kaya: 'kaya' }, resimler = {};
+const DIP_YAZI = { ot: 'otluk', kum: 'kum', kaya: 'kaya' }, resimler = {};
 const turResmi = (id) => { // kılavuzdaki çizimin küçüğü, bir kez çizilir
   if (!resimler[id]) { const c = document.createElement('canvas'); c.width = 132; c.height = 64; balikCiz(c.getContext('2d'), TURLER[id], 61, 33, 112, {}); resimler[id] = c.toDataURL(); }
   return resimler[id];
@@ -710,7 +710,7 @@ const tusYaz = () => {
   if (kol.duz?.yabanci && !kolTanit.tanimli(kol.duz.id) && yabanciAd !== kol.duz.id) { yabanciAd = kol.duz.id; kolSoz = true; bildir('Kol bağlandı. Tuşlar karışıksa: Ayarlar, Kol ve kontrol, Tuşları tanıt.', 7); }
   if (tusTuru && dokunda() && !kolSoz) { kolSoz = true; bildir(kol.yalin ? 'Kol bağlandı. Jiroskop ve titreşim: Ayarlar, Kol ve kontrol.' : 'Kol bağlandı, jiroskop açık.', 5); }
   { const dz = kol.duz, bs = $('baglan'); if (dz) $('durum').textContent = dz.ad + ' bağlı'; else if (!tusTuru && / kolu bağlı$/.test($('durum').textContent)) $('durum').textContent = 'Kol bağlı değil'; if (dz) bs.hidden = dz.marka !== 'ps'; else if (!tusTuru) bs.hidden = false; }
-  tuslar.innerHTML = `<header><b>Tuşlar</b><button>Gizle ${kol.duz ? '' : tusCiz(tusTuru ? 'Pad' : 'H')}</button></header>` + (kol.yalin ? TUS_DUZ : tusTuru ? TUS_KOL : TUS_KLAVYE).map(([k, a]) => `<span class="tk">${tusDizi(k)}</span><span>${a}</span>`).join('');
+  tuslar.innerHTML = `<header><b>Tuşlar</b><button>Gizle ${kol.duz ? '' : tusCiz(tusTuru ? 'Pad' : 'H')}</button></header>` + (kol.yalin ? TUS_DUZ : tusTuru ? TUS_KOL : TUS_KLAVYE).map(([k, a]) => `<span class="tk">${tusDizi(k)}</span><span>${a.replace(/(^|· )(\p{Ll})/gu, (_, x, y) => x + y.toLocaleUpperCase('tr'))}</span>`).join('');
   tuslar.querySelector('button').onclick = () => tusCevir(); tusDugme.innerHTML = `${kol.duz ? '' : tusCiz(tusTuru ? 'Pad' : 'H')}Tuşlar`;
 };
 document.body.append(tuslar);
@@ -974,7 +974,7 @@ const tetikTitre = (frekans, guc) => (ayar.tetik ? tetik.titre(Math.round(frekan
 // ---------- oyun durumu ----------
 const o = { hal: 'hazir', t: 0, balik: null, tepe: 0, gerilim: 0, tasma: 0, acik: false };
 const dipTuru = () => nokta(yem.x, yem.z)?.dip ?? 'kum';
-const DIP_AD = { kum: 'kum', kaya: 'kaya', ot: 'erişte' };
+const DIP_AD = { kum: 'kum', kaya: 'kaya', ot: 'otluk' };
 // kurşunun dibe değişi: kumda tok, kayada sert çift, eriştede yumuşak
 // kurşunun dibe değişi: tek, ufak "tık"; ağır kurşun biraz daha belli, aynı yere yeniden konunca daha hafif
 const dipVur = (tur, k = 1) => { k *= sinirla(Math.sqrt(secim.kursun / 80), 0.7, 1.25); titret(tur === 'kaya' ? [0.06 * k, 0.2 * k, 0.05] : tur === 'ot' ? [0.07 * k, 0, 0.12] : [0.09 * k, 0.05 * k, 0.05]); };
@@ -996,7 +996,7 @@ function suKamDegis() {
 function telAyarla(acik) {
   if (o.acik === acik) return;
   o.acik = acik; S.tel(acik); titret([0.55, 0.8, 0.045], [0.25, 0.4, 0.04, 0.09]);
-  bildir(acik ? 'Tel açık: misina boşalıyor' : 'Tel kapandı: misina tutuldu', 1.6);
+  bildir(acik ? 'Misina boşalıyor' : 'Misina tutuldu', 1.6);
 }
 const GUVERTE = 0.22;
 const ASKI_BOY = 0.55; // karabina kamış ucuna dayanınca takım bu kadar sarkar: daha fazla sarılamaz
@@ -1034,11 +1034,13 @@ function gec(hal, ek = {}) { Object.assign(o, { hal, t: 0, vurT: null, vurTepe: 
 const yem = V(0, 0, -10);
 kayit.uyariKur((m) => bildir(m, 6));
 let bildirimSure = 0;
-const DUZ_YAZI = [['R2: tut, savur', 'R2: tut, dolunca bırak'], ['Vurunca kolu kaldır', 'Vurunca R1'], ['vurunca kaldır', 'vurunca R1'], ['Kamışı kaldır indir', 'R1: kaldır indir'], ['Kolu kaldır, zıplat', 'R1: zıplat'], ['R2’yi sıkıp kolu sertçe kaldır', 'R1'], ['kamışı indir, sonra yukarı çek', 'R1'], ['kamışı yukarı çek', 'R1'], ['Kamışı sertçe silkele', 'R1 ile silkele']];
+const DUZ_YAZI = [['R2: tut, savur', 'R2: tut, dolunca bırak'], ['vurunca kolu yukarı kaldır', 'vurunca R1: Kamışı kaldır'], ['Kolu kaldırıp indir, yem oynasın', 'R1: Kamışı kaldır, bırak, yem oynasın'], ['Kolu kaldır, yemi zıplat', 'R1: Yemi zıplat'], ['R2’yi sıkıp kolu sertçe kaldır', 'R1'], ['kamışı indir, sonra yukarı çek', 'R1'], ['kamışı yukarı çek', 'R1'], ['Kamışı sertçe silkele', 'R1 ile silkele']];
 const telefonca = (m) => (kol.yalin && !document.body.classList.contains('dokun') ? DUZ_YAZI.reduce((y, [a, b]) => y.replace(a, b), String(m)) : document.body.classList.contains('dokun') ? m
   .replace(/R2’y[ei]/g, 'SAR’ı').replace(/R2/g, 'SAR').replace(/L2/g, 'Tel aç').replace(/✕ \/ Enter|✕|Enter/g, 'AT').replace(/Boşluk/g, 'SAR')
   .replace(/▢|\bF(?=:)/g, 'Yemle').replace(/◯( \/ T)?/g, 'Dümen').replace(/ \/ WASD/g, '').replace('↑↓ / R V', 'Derin +/−').replace('↑ tuşu', 'Kamış kolunu yukarı çekmek') : m);
-function bildir(m, sure = 2.5) { $('bildirim').innerHTML = tusla(telefonca(m)); bildirimSure = sure; }
+// ekrandaki kısa yazılar: her parça ve tuştan sonraki iş büyük harfle başlar ("L2: Misinayı sal · Dipte")
+const basHarf = (m) => String(m).replace(/(^|· |[\p{L}\d✕◯▢△↑↓]: )(\p{Ll})/gu, (_, a, b) => a + b.toLocaleUpperCase('tr'));
+function bildir(m, sure = 2.5) { $('bildirim').innerHTML = tusla(telefonca(String(m).replace(/(^|· )(\p{Ll})/gu, (_, a, b) => a + b.toLocaleUpperCase('tr')))); bildirimSure = sure; }
 
 const pan = () => sinirla(Math.sin(Math.atan2(yem.x, -yem.z) + bakis.yaw), -1, 1);
 function su(guc) { dunya.sicrat(yem.x, yem.z, guc); S.sicrama(guc, pan()); }
@@ -1321,7 +1323,8 @@ function yanas(b, hizli, dt) {
   if (y.hal === 'bak') {
     const a = Math.atan2(b.z - yem.z, b.x - yem.x) + y.yon * 0.7, r = 0.35 + L * 0.8;
     balik.yuzdur(b, yem.x + Math.cos(a) * r, yem.z + Math.sin(a) * r, Math.max(0.12, 0.6 * L), dt);
-    if (y.t > y.bak * (oynat.cazip ? 0.5 : 1)) {
+    if (y.t > y.bak * (oynat.cazip ? 1.5 : 1)) {
+      if (oynat.kimildi && y.t < y.bak * 3) return false; // oynayan yeme bakar ama ağzına almaz; durulunca atlar
       const kacar = b.kilo < 0.15 ? 0.05 + oynat.fazla * 0.3 : oynat.fazla * 0.45 + (oynat.cazip ? 0.55 : 1) * sinirla(0.1 + 0.3 * b.urkek + 0.25 * kostek().urkme * b.urkek + 0.4 * ((b.tok ?? 0.3) - 0.2) - 0.12 * balik.bereket(yem.x, yem.z), 0.05, 0.36);
       if (Math.random() < kacar) return vazgec(), false;
       y.hal = 'al'; y.t = 0;
@@ -2145,7 +2148,7 @@ function guncelle(dt, g) {
         if (!tekneIci(yem.x, yem.z)) { if (yem.y <= dalgaY(yem.x, yem.z, zaman)) { suyaDegdi(); break; } }
         else if (D.hiz < 0.25 && o.t > 0.4 && yem.y < 1.3) {
           S.guverte(); titret([0.7, 0.3, 0.09]); gec('hazir', { tepe: 0, dolum: 0 });
-          bildir('Takım güverteye indi, tel kapandı. R2 ile topla ya da kamışı dışarı uzat.', 4); break;
+          bildir('Takım güverteye indi, misina tutuldu. R2 ile topla ya da kamışı dışarı uzat.', 4); break;
         }
       }
       if (g.tel < 0 || g.r2 > 0.3) { // teli kapat ya da sar: takım uca geri döner
@@ -2161,7 +2164,7 @@ function guncelle(dt, g) {
       yem.y = o.bas.y * (1 - p * p) + Math.sin(p * Math.PI) * o.son.length() * 0.14;
       if (p >= 1) {
         yem.y = 0; su(dipli() ? 0.7 : 0.45); titret([0.35, 0.4, 0.1]);
-        bildir(`${o.son.length().toFixed(0)} metre` + (balik.kaynamaya(yem.x, yem.z) ? ' · kaynamanın içine!' : ''), 2);
+        if (balik.kaynamaya(yem.x, yem.z)) bildir('Kaynamanın içine düştü!', 2);
         yeniBekleme();
         const dipM = dipDerin(yem.x, yem.z);
         if (secim.takim === 'samandira' && dipM - secim.derinlik > 10) bildir(`Yem ${secim.derinlik} m’de, dip ${dipM.toFixed(0)} m. Çupra, mırmır dipte gezer: dip takımı seç ya da yemi derinleştir.`, 5);
@@ -2258,7 +2261,7 @@ function guncelle(dt, g) {
       if (dipte && !o.dipte) {
         const ara = o.t - (o.dipT ?? -9), yeni = ara > 4; // kurşunu hafif kaldırıp koyunca yazı yinelenmez
         if (ara > 0.9) { dipVur(tur, yeni ? 1 : 0.5); S.dip(tur, yeni ? 0.7 : 0.25); o.dipSes = 1.6; } // dalga oynattıkça yeniden vurmaz
-        if (yeni) bildir(`Dibe değdi: ${DIP_AD[tur] ?? tur}, ${dip.toFixed(0)} m`, 2);
+        if (yeni) bildir('Dibe değdi', 1.6);
       }
       if (dipte) o.dipT = o.t;
       o.asili = (o.asili ?? 0) + ((!dipte && !o.acik ? 1 : 0) - (o.asili ?? 0)) * Math.min(1, dt * 7); // ağırlık elden birden kesilmez, yumuşak iner
@@ -2375,7 +2378,7 @@ function guncelle(dt, g) {
       else if (kol.bagli && g.yukari > ayar.cekEsik * 0.7) { o.vurBos = zaman; o.vurTepe = Math.max(o.vurTepe ?? 0, g.yukari); }
       if (o.vurBos && o.vurT == null) { if (zaman - o.vurBos < 0.3 && zaman - r2An < 0.3) o.vurT = o.t; else if (zaman - o.vurBos > 0.3) { o.vurBos = 0; o.vurTepe = 0; bildir('R2 sıkılmadı, misina elden kaydı. Kolu kaldırırken R2’yi de sık.', 2); } } // R2 azıcık geç geldiyse de sayılır
       const vur = o.vurT != null && (g.yukari < o.vurTepe * 0.7 || o.t - o.vurT > 0.1); // savuruşun tepesi beklenir: vuruş gerçek hızıyla ölçülür
-      if (o.acik && (vur || g.onay)) { o.vurT = null; o.vurTepe = 0; bildir('Tel açık! Önce kapat (L2), sonra tasmala.', 2); }
+      if (o.acik && (vur || g.onay)) { o.vurT = null; o.vurTepe = 0; bildir('Misina boşta! Önce L2 ile tut, sonra tasmala.', 2); }
       else if (vur || g.onay) {
         const ilk = o.t; if (o.vurT != null) o.t = o.vurT; // zamanlama, elin kalktığı andır
         tasmala(vur ? o.vurTepe / (ayar.cekEsik * 1.6) : 0.8); if (o.hal === 'vurdu') { o.t = ilk; o.vurT = null; o.vurTepe = 0; }
@@ -2507,21 +2510,19 @@ function hud(dt) {
     if (seciciAcik) alt = '';
     else if (!yemHazir() && !dumen) { baslik = 'Yem tak'; alt = !masada() ? 'Masadaki yem kutuna git' : kl ? 'Enter: yem kutusu' : '✕: yem kutusu'; }
   } else if (o.hal === 'bekle') {
+      const L2 = kl ? 'B' : 'L2', vurunca = kl ? 'Balık vurunca ↑: Kamışı kaldır' : 'Balık vurunca kolu yukarı kaldır';
+      const dipG = o.dipte || (o.t - (o.dipT ?? -9) < 2 && o.derin > dipDerin(yem.x, yem.z) - 1.2); // dalga kaldırdıkça yazı gidip gelmez
+      const dipIpucu = o.acik ? `${L2}: Misinayı ${dipG ? 'tut' : 'durdur'}` : dipG ? vurunca : `${L2}: Misinayı dibe sal`; // o an ne yapılacaksa yalnız o yazar
       const ipucu = {
-        samandira: kl ? 'Vurunca ↑' : 'Vurunca kolu kaldır',
-        dip: kl ? 'B: tel · vurunca ↑' : 'L2: tel · vurunca kaldır',
-        daldirma: kl ? 'B: tel · R/V: kurşun' : 'L2: tel · ↑↓: kurşun',
-        spin: kl ? 'Boşluk: sabit sar' : 'R2 yarım: sabit sar',
-        uclu: kl ? 'B: tel · vurunca ↑' : 'L2: tel · vurunca kaldır',
-        yayli: kl ? 'B: tel · vurunca ↑' : 'L2: tel · vurunca kaldır',
-        yaylitek: kl ? 'B: tel · vurunca ↑' : 'L2: tel · vurunca kaldır',
-        surgulu: kl ? 'B: tel · vurunca ↑' : 'L2: tel · vurunca kaldır',
-        capari: kl ? '↑: kaldır indir' : 'Kamışı kaldır indir',
-        atcek: (kl ? '↑: zıplat, bekle' : 'Kolu kaldır, zıplat') + (o.ipSon && !o.dipte ? kl ? ' · B: daha derine' : ' · L2: daha derine' : ''),
+        samandira: vurunca,
+        daldirma: `${L2}: Misinayı ${o.acik ? 'durdur' : 'sal'} · ${kl ? 'R/V' : '↑↓'}: Derinlik`,
+        spin: kl ? 'Boşluk: Aynı hızda sar' : 'R2: Yarım bas, aynı hızda sar',
+        capari: kl ? '↑↓: Kamışı kaldır, indir' : 'Kolu kaldırıp indir, yem oynasın',
+        atcek: (kl ? '↑: Yemi zıplat' : 'Kolu kaldır, yemi zıplat') + (o.ipSon && !o.dipte ? ` · ${L2}: Daha derine sal` : ''),
       };
-      alt = ipucu[secim.takim];
+      alt = o.takili ? 'Kamışı sertçe silkele' : ipucu[secim.takim] ?? dipIpucu;
       const dd = dipDerin(yem.x, yem.z);
-      baslik = `${o.derin.toFixed(0)} / ${dd.toFixed(0)} m` + (o.takili ? ' · TAKILDI' : o.dipte ? dokunda() ? ' · dipte' : ` · dipte (${DIP_AD[dipTuru()] ?? dipTuru()})` : o.acik ? ' · iniyor' : '') + (o.acik && !dokunda() ? ' · tel açık' : '');
+      baslik = `${o.derin.toFixed(0)} / ${dd.toFixed(0)} m` + (o.takili ? ' · TAKILDI' : dipG ? ' · Dipte' : o.acik ? ' · İniyor' : '');
   } else if (o.hal === 'vurdu') { baslik = 'TASMALA!'; alt = kl ? '↑ tuşu' : 'R2’yi sıkıp kolu sertçe kaldır'; }
   else if (o.hal === 'cekim') {
     if (o.kepceT != null) { baslik = 'Yüzeyde tut…'; alt = 'Misinayı gergin tut, kepçe altından giriyor'; }
@@ -2574,8 +2575,8 @@ function hud(dt) {
   }
   if (yemleme.nisan) { baslik = 'Yem at'; alt = `Basılı tut: halka uzar · bırak: at${dokunda() ? '' : ` · ${kl ? 'Esc' : '◯'}: vazgeç`}`; }
   if (menuAcik) baslik = alt = '';
-  yazHtml('baslik', tusla(telefonca(baslik)).replace(/^Kamışı (kaldır|indir)$/, (_, a) => kamisOk(a === 'kaldır')));
-  yazHtml('alt', tusla(telefonca(alt)));
+  yazHtml('baslik', tusla(basHarf(telefonca(baslik))).replace(/^Kamışı (kaldır|indir)$/, (_, a) => kamisOk(a === 'kaldır')));
+  yazHtml('alt', tusla(basHarf(telefonca(alt))));
   $('durumKart').hidden = !baslik; $('durumKart').classList.toggle('dokunur', dokunda() && alt.startsWith('Dokun, '));
   const torba = yemleme.torba;
   skorCiz({ kova: yemleme.hak, torba: torba && Math.round(torba.kalan / torba.miktar * 100), siram: oda.siram });
@@ -2630,10 +2631,10 @@ function hud(dt) {
   izdusum.copy(yem).setY(Math.max(0, yem.y) + 0.45).project(kamera);
   const gorunur = (o.hal === 'bekle' || o.hal === 'vurdu' || o.hal === 'ucus' || o.hal === 'cekim') && izdusum.z < 1 && Math.abs(izdusum.x) < 1 && izdusum.y < 0.45;
   const yakin = o.hal === 'cekim' && o.yer && o.dik < 1.6 && Math.hypot(yem.x, yem.z) < 8;
-  $('etiket').hidden = !gorunur || (o.hal === 'cekim' && !yakin); // çekerken uzaklık alttaki göstergede
+  $('etiket').hidden = !gorunur || !yakin; // suya atınca yazı çıkmaz; yalnız balık yanaşınca iğnenin yeri yazar
   if (gorunur) {
     $('etiket').style.transform = `translate(-50%,-100%) translate(${(izdusum.x + 1) * innerWidth / 2}px, ${(1 - izdusum.y) * innerHeight / 2}px)`;
-    yazdir('etiket', Math.hypot(yem.x, yem.z).toFixed(0) + ' m' + (yakin ? ` · iğne ${IGNE_YERI[o.yer].ad} (${IGNE_YERI[o.yer].durum})` : ''));
+    if (yakin) yazdir('etiket', `İğne ${IGNE_YERI[o.yer].ad} (${IGNE_YERI[o.yer].durum})`);
   }
   const v = kol.veri;
   yazdir('ham', hamAcik && v ? `jiroskop ${v.gx.toFixed(0)} ${v.gy.toFixed(0)} ${v.gz.toFixed(0)} · ivme ${v.ax.toFixed(2)} ${v.ay.toFixed(2)} ${v.az.toFixed(2)} · eğim ${egim.toFixed(0)} yatış ${yatis.toFixed(0)}` : '');
@@ -3094,7 +3095,6 @@ const hesapAdimi = (dt) => {
   // tekne takımın üstüne gelirse takım bordanın dışında kalır
   if (suda1 && !fz && yakin(yem)) { cepheKisit(yem, cepheSec(yem.x, yem.z), 0.35); samandiraYer.x = yem.x; samandiraYer.z = yem.z; }
   if (o.hal === 'cekim' && D.su) samandiraYer.set(D.giris[0], dalgaY(yem.x, yem.z, zaman), D.giris[2]);
-  if (o.hal === 'bekle' && (o.halkaSure = (o.halkaSure ?? 0) - dt) < 0) { o.halkaSure = 0.8; dunya.halkaEkle(samandiraYer.x, samandiraYer.z, 0.16, 0.9); } // misinanın suya girdiği yer seçilsin
   if (o.hal === 'vurdu' && !fz) { samandiraYer.y = -0.14 + Math.sin(zaman * 22) * 0.06; yatma = Math.sin(zaman * 17) * 0.7; }
   const cizimHal = o.hal === 'kaldir' ? 'cekim' : o.hal === 'guverte' ? 'tuttun' : o.hal;
   makineSes();

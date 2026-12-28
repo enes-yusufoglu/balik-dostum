@@ -9,10 +9,11 @@ const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // Kamış ucunun sertliği: atabildiği en ağır kurşun asılıyken uç, boyunun yaklaşık sekizde biri kadar eğilir (gerçek uç çapı 1-2 mm).
 // Dip sertliği değişmez; balıkla uğraşırken kamışın beli aynı kalır.
-export function ucSertligi(boy, sap, uc, enAgir, aksiyon) {
-  const F = (enAgir ?? 100) / 1000 * 9.81, hedef = boy * ({ hizli: 0.11, yavas: 0.15 }[aksiyon] ?? 0.13), N = 40;
+// Hassas kamışın ucu daha ince ve yumuşaktır: aynı kurşunda daha çok eğilir, kaba kamış az oynar.
+export function ucSertligi(boy, sap, uc, enAgir, aksiyon, hassas = 1) {
+  const F = (enAgir ?? 100) / 1000 * 9.81, hedef = boy * ({ hizli: 0.11, yavas: 0.15 }[aksiyon] ?? 0.13) * (0.55 + 0.75 * Math.min(1.5, hassas)), N = 40;
   const egilme = (B) => { let s = 0; for (let i = 0; i < N; i++) { const t = (i + 0.5) / N, d = 1 + (Math.pow(B / sap, 0.25) - 1) * t; s += (boy * (1 - t)) ** 2 / (sap * d ** 4); } return F * s * boy / N; };
-  let k = 1; while (k > 0.15 && egilme(uc * k) < hedef) k *= 0.93;
+  let k = 1; while (k > 0.06 && egilme(uc * k) < hedef) k *= 0.93;
   return uc * k;
 }
 
@@ -26,7 +27,7 @@ export function hatKur() {
     const [sapK, ucK] = { hizli: [1.2, 0.75], yavas: [0.72, 1.35] }[K.aksiyon] ?? [1, 1], tur = IPLER[d.ipMi ? 'orgu' : 'misina'];
     const ipVeri = d.misina?.mm ? { ...tur, cap: Math.max(0.16, d.misina.mm) / 1000 } : tur;
     const L = sifir || !f || d.hal === 'hazir' ? d.fiz.aski : f.L; // eldeyken takım değişirse yeni takım uca toplu gelir
-    f = new Olta({ kamisBoy: K.boy, EIsap: 60 * g * b * sapK, EIuc: ucSertligi(K.boy, 60 * g * b * sapK, 1.5 * g * b * ucK, K.agirlik?.[1], K.aksiyon), ip: d.ipMi ? 'orgu' : 'misina', ipVeri, ipParca: PARCA, sondur: [2.7, 3.2, 3.9][(K.kalite ?? 2) - 1], kostek: d.fiz.kostek, kursun: d.fiz.kursun, igneKg: d.fiz.igneKg, L,
+    f = new Olta({ kamisBoy: K.boy, EIsap: 60 * g * b * sapK, EIuc: ucSertligi(K.boy, 60 * g * b * sapK, 1.5 * g * b * ucK, K.agirlik?.[1], K.aksiyon, K.hassas), ip: d.ipMi ? 'orgu' : 'misina', ipVeri, ipParca: PARCA, sondur: [2.7, 3.2, 3.9][(K.kalite ?? 2) - 1], kostek: d.fiz.kostek, kursun: d.fiz.kursun, igneKg: d.fiz.igneKg, L,
       el: { x: kok.x, y: kok.y, z: kok.z, yon: [yon.x, yon.y, yon.z] } });
     Object.assign(son, { x: kok.x, y: kok.y, z: kok.z, yon: [yon.x, yon.y, yon.z] });
     sifir = false;

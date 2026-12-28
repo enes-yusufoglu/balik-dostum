@@ -174,7 +174,7 @@ export const KOVA = {
 export const TURLER = {
   cipura: { ad: 'Çupra', kg: [0.09, 3.5], cm: [17, 58], guc: 1.15, derin: 0.93, vurus: 'cupra', huy: 'kafaci', urkek: 1,
     yem: { yengec: 1, midye: 1, sulunez: 1, mamun: 0.8, karides: 0.55, kurt: 0.6 }, sirt: '#5b6a78', yan: '#c3ccd2', karin: '#f1f3f2', yuzgec: '#6f7d88', sekil: 'cipura', en: 0.29, kuyruk: 'catal',
-    not: 'Alnında gözlerin arasında altın bant, solungaç üstünde koyu leke. Yemi ağzında ezer: önce ufak tıkırtılar, sonra ağır çekiş. Yarım kilonun altındakine lidaki denir; sürüyle, daha sığda ve eriştelikte gezer.' },
+    not: 'Alnında gözlerin arasında altın bant, solungaç üstünde koyu leke. Yemi ağzında ezer: önce ufak tıkırtılar, sonra ağır çekiş. Yarım kilonun altındakine lidaki denir; sürüyle, daha sığda ve otlukta gezer.' },
   levrek: { ad: 'Levrek', kg: [0.33, 6], cm: [30, 80], guc: 1.15, derin: 0.3, vurus: 'emme', huy: 'sicrayan', urkek: 0.7,
     yem: { mamun: 1, rapala: 0.9, silikon: 0.8, karides: 0.7, kurt: 0.6, sardalya: 0.4, kasik: 0.4 }, sirt: '#56666a', yan: '#c2ccca', karin: '#f4f4ee', yuzgec: '#7d8986', sekil: 'levrek', en: 0.48, kuyruk: 'duz',
     not: 'Uzun gümüş gövde, iri ağız, iki ayrı sırt yüzgeci. Yemi emer, sonra yürür; sudan sıçrar.' },
@@ -269,7 +269,7 @@ export const TURLER = {
     not: 'Palamuttan tombul, sırtının arkasında koyu dalgalı desen. Boyuna göre çok hızlıdır; eti koyu, fiyatı düşüktür.' },
   izmarit: { ad: 'İzmarit', kg: [0.04, 0.2], cm: [14, 23], guc: 0.45, derin: 0.7, vurus: 'kucuk', huy: 'duz', urkek: 0,
     yem: { kurt: 1, hamur: 0.8, karides: 0.8, tuy: 0.5, midye: 0.5 }, sirt: '#6d7f8c', yan: '#c0ccd0', karin: '#eef1ee', yuzgec: '#7f9aa8', sekil: 'melanur', en: 0.5, kuyruk: 'catal',
-    not: 'Yanında tek koyu dikdörtgen leke. Erişte ve taş üstünde sürüyle gezer, küçük ağzıyla yemi soyar.' },
+    not: 'Yanında tek koyu dikdörtgen leke. Otluk ve taş üstünde sürüyle gezer, küçük ağzıyla yemi soyar.' },
   sarpa: { ad: 'Sarpa', kg: [0.12, 1.3], cm: [20, 43], guc: 0.9, derin: 0.5, vurus: 'emme', huy: 'kosucu', urkek: 0.5, sever: 'ot kaya',
     yem: { hamur: 1, kurt: 0.3 }, sirt: '#5f7d74', yan: '#c9d2c6', karin: '#eef0e6', yuzgec: '#8f9668', sekil: 'oval', en: 0.34, kuyruk: 'catal',
     not: 'Boydan boya on kadar altın çizgi. Ot yer, bu yüzden hamura gelir. Küt burunlu, beklenmedik kadar hızlıdır.' },
@@ -289,7 +289,7 @@ export const MERALAR = {
     noktalar: [
       { ad: 'Kafes açığı', x: -5, z: -6, r: 20, derin: 46, dip: 'ot', ciftlik: true, carpan: { cipura: 2.2, levrek: 1.8, kefal: 1.5, akya: 2, kupes: 2 } },
       { ad: 'Kafes kenarı', x: -22, z: -132, r: 34, derin: 44, dip: 'ot', ciftlik: true, carpan: { cipura: 2.4, levrek: 2.2, kefal: 1.6, akya: 2.5, kupes: 2 } },
-      { ad: 'Eriştelik sığlık', x: 55, z: 20, r: 22, derin: 8, dip: 'ot', carpan: { cipura: 1.6, isparoz: 3, sargoz: 1.6, melanur: 2, levrek: 0.7, akya: 0 } },
+      { ad: 'Otluk sığlık', x: 55, z: 20, r: 22, derin: 8, dip: 'ot', carpan: { cipura: 1.6, isparoz: 3, sargoz: 1.6, melanur: 2, levrek: 0.7, akya: 0 } },
       { ad: 'Açık su', x: 10, z: 70, r: 25, derin: 52, dip: 'kum', carpan: { kolyoz: 3, istavrit: 2.5, lufer: 2, kefal: 0.3, cipura: 0.5 } },
       { ad: 'Derin çukur', uzak: true, x: -150, z: 40, r: 30, derin: 70, dip: 'kum', carpan: { kolyoz: 2.5, akya: 2.5, lufer: 2, tombik: 2.5, cipura: 0.4, isparoz: 0.2 } },
       { ad: 'Batık mavna', uzak: true, x: 120, z: -150, r: 20, derin: 38, dip: 'kaya', carpan: { sargoz: 3, melanur: 2, levrek: 1.8, iskorpit: 3, akya: 2 } },

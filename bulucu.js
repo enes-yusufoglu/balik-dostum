@@ -45,7 +45,7 @@ function yankiEkle(menzil, siddet, kalin) {
 function sutunHesapla({ mera, balik, konum, tekne, yem, suda, yemDerin }) {
   const sx = (Math.sign(konum.x) || 1) * 2.9, sz = Math.max(-6, Math.min(7.5, konum.z)); // dönüştürücü oyuncunun bordasında
   const [WX, WZ] = dunyaya(tekne, sx, sz), dip = derinlikAl(mera, WX, WZ), tur = noktaBul(mera, WX, WZ)?.dip ?? 'kum';
-  dipAd = { kaya: 'kayalık', ot: 'erişte', kum: 'kum' }[tur] ?? tur; hedef = null;
+  dipAd = { kaya: 'kayalık', ot: 'otluk', kum: 'kum' }[tur] ?? tur; hedef = null;
   dipYazi += (dip - dipYazi) * (ilk ? 1 : 0.3); ilk = false;
   const iste = KADEME.find((k) => k >= dip * 1.12) ?? 120;
   if (iste > kademe || iste < kademe * 0.8) kademe = iste;
@@ -65,7 +65,7 @@ function sutunHesapla({ mera, balik, konum, tekne, yem, suda, yemDerin }) {
     for (let i = 0; i < 9 * kalan * Math.min(1, 0.25 + y.miktar); i++) { const a = Math.random() * 6.3, r = Math.sqrt(Math.random()) * y.yay; gor(y.x + Math.cos(a) * r, y.z + Math.sin(a) * r, Math.min(dip - 0.05, y.inis * (0.62 + Math.random() * 0.76)), 0.34 * Math.random() + 0.12, 0.07); }
   }
   if (suda && yemDerin != null) gor(yem.x, yem.z, yemDerin, 0.55, 0.1 + kademe * 0.002); // kurşunun izi
-  // dip: sert zemin kalın ve kırmızı, ardından ikinci yankı; kum orta; erişte tüylü
+  // dip: sert zemin kalın ve kırmızı, ardından ikinci yankı; kum orta; otluk tüylü
   const sert = tur === 'kaya' ? 1 : tur === 'ot' ? 0.72 : 0.84, kuyruk = (tur === 'kaya' ? 0.11 : tur === 'ot' ? 0.05 : 0.065) * dip + 0.5;
   const pd = dip + (tur === 'kaya' ? (Math.random() - 0.5) * 0.35 : 0);
   if (tur === 'ot') for (let y = Math.floor((dip - 0.9) * m); y < dip * m; y++) if (y >= 0 && y < ALT && Math.random() < 0.6) guc[y] = Math.max(guc[y], 0.3 + Math.random() * 0.25);
