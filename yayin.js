@@ -225,11 +225,11 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   let atla = 0; function sirada() { if (izin !== n + k || (n !== 'r' && n !== 't') || atla >= 3) return false; const l = KUME[n].flatMap((x) => x[1]), y = l[(l.indexOf(k) + 1) % l.length], nn = n, eski = ac; atla++; setTimeout(() => { if (ac === eski) sec(nn, y); }, 1500); return true; }
   const ad = () => (n === 'r' ? RADYO[k][0] : n === 't' ? TV[k][0] : n === 'y' ? 'YouTube' : 'Kapalı');
   // YouTube kendi oynatıcısıyla televizyonun camında oynar; herkeste aynı yerden gider
-  const yt = Object.assign(document.createElement('div'), { id: 'ytKutu', hidden: true }); document.querySelector('canvas').before(yt); let tvYakin = false, tvUyu = false, ytSon = false, gozAn = -1e9, durduS = null;
+  const yt = Object.assign(document.createElement('div'), { id: 'ytKutu', hidden: true }); document.querySelector('canvas').before(yt); let kisik = 1, uzT = null, kiyiUyu = false, hepT = null, binT = null, otoDur = false, ozBekle = false, sesizDe = false, tvYakin = false, tvUyu = false, ytSon = false, gozAn = -1e9, durduS = null;
   // mobil veride ve bağlantı türünü söylemeyen telefonlarda düşük kalite
   const azVeri = () => { const v = ayar.gVideo ?? 2, c = navigator.connection; return v === 1 || (v === 2 && (!!c?.saveData || c?.type === 'cellular' || (dokun() && !c?.type))); };
-  const oyn = ytOynat({ kutu: yt, ortak: () => ({ s: durduS ?? Math.max(0, (simdi() - b) / 1000), durdu: durduS != null }), elde: () => kumElde && !p.hidden, dusuk: azVeri, yaz(s, durdu) { b = Math.round(simdi() - s * 1000); durduS = durdu ? Math.round(s * 10) / 10 : null; an = Math.max(Date.now(), an + 1); gonder(ytHaber()); } });
-  const ytHaber = () => ({ ne: 'sefer', t: 'yayin', n, k, b, an, ...(durduS != null && n === 'y' ? { d: durduS } : {}) });
+  const oyn = ytOynat({ kutu: yt, ortak: () => ({ s: durduS ?? Math.max(0, (simdi() - b) / 1000), durdu: durduS != null }), elde: () => kumElde && !p.hidden, dusuk: azVeri, yaz(s, durdu) { b = Math.round(simdi() - s * 1000); durduS = durdu ? Math.round(s * 10) / 10 : null; otoDur = false; an = Math.max(Date.now(), an + 1); gonder(ytHaber()); } });
+  const ytHaber = () => ({ ne: 'sefer', t: 'yayin', n, k, b, an, ...(durduS != null && n === 'y' ? { d: durduS, ...(otoDur ? { o: 1 } : {}) } : {}) });
   // video oynamazken camda kapağı durur
   const kapakT = document.createElement('canvas'); kapakT.width = 512; kapakT.height = 288; const kartD = new THREE.CanvasTexture(kapakT); kartD.colorSpace = THREE.SRGBColorSpace; let kartNe = '';
   function kartCiz() {
@@ -293,7 +293,7 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
 
   function sec(nn, kk) { // bu oyuncu seçti
     usbCek(); izin = nn + kk; if (nn && ayar.yayinBende === 0) { ayar.yayinBende = 1; sakla(); }
-    if (nn === n && kk === k && ac) { if (calan || nn === 'y') return; ac = ''; } else { n = nn; k = kk; if (nn === 't') try { localStorage.setItem('balik-tvson', kk); } catch { /* gizli pencere */ } an = Math.max(Date.now(), an + 1); b = nn === 'y' ? Math.round(simdi()) : an; durduS = null; gonder(ytHaber()); }
+    if (nn === n && kk === k && ac) { if (calan || nn === 'y') return; ac = ''; } else { n = nn; k = kk; if (nn === 't') try { localStorage.setItem('balik-tvson', kk); } catch { /* gizli pencere */ } an = Math.max(Date.now(), an + 1); b = nn === 'y' ? Math.round(simdi()) : an; durduS = null; otoDur = false; gonder(ytHaber()); }
     hataSay = 0; cal(); teypCiz(); ciz(false); olay?.(n, k, true); if (nn && agYok()) bildir('İnternet yok. Bağlantı gelince kendiliğinden açılır.', 4); else if (nn === 'y') bildir(ayar.gVideo === 0 ? 'Televizyon görüntüsü sende kapalı. Ayarlar, Ses bölümünden açabilirsin.' : 'YouTube televizyonda açıldı. Reklam çıkarsa ekrandaki “Reklamı geç” düğmesine bas.', 4);
   }
 
@@ -355,25 +355,36 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   const kapat = () => { p.hidden = true; kumElde = false; p.classList.remove('ev'); sc.style.transform = sc.style.opacity = ''; };
   addEventListener('keydown', (e) => { if (!p.hidden && e.code === 'Escape') kapat(); }, true);
 
+  // tekneden inen duymaz: iki buçuk adımda söner. Teknede kimse kalmayınca video ve USB durur, biri binince kaldığı yerden sürer.
+  function kiyiBak(t, kiyi, giriste) {
+    const uzakta = !!kiyi && kiyi.m > 2.5, sahipsiz = !!kiyi?.hepsi;
+    if (!uzakta) { uzT = null; if (kiyiUyu) { kiyiUyu = false; if (!calan) { ac = ''; cal(); } } } else { uzT ??= t; if (t - uzT > 6 && calan && !usbda()) { dur(); kiyiUyu = true; } }
+    if (!sahipsiz) { hepT = null; binT ??= t; } else { hepT ??= t; binT = null; } const dursun = sahipsiz && t - hepT > 3;
+    if (ozNo < 0) ozBekle = false; else if (dursun && !ozBekle) { ozBekle = true; oynuyor = false; sesOz.pause(); sesPay?.pause(); } else if (ozBekle && !sahipsiz) { ozBekle = false; dene(); sesPay?.play().catch(() => {}); }
+    if (n !== 'y' || giriste) return uzakta; const s = Math.max(0, (simdi() - b) / 1000), { sure, canli } = oyn.durum;
+    if (dursun && (kiyi.ilk || t - hepT > 5) && durduS == null && !ytSon && !canli && !(sure && s > sure - 2)) { durduS = Math.round(s * 10) / 10; otoDur = true; an = Math.max(Date.now(), an + 1); gonder(ytHaber()); }
+    else if (!sahipsiz && otoDur && durduS != null && (!kiyi || kiyi.ilk || t - binT > 2)) { b = Math.round(simdi() - durduS * 1000); durduS = null; otoDur = false; an = Math.max(Date.now(), an + 1); gonder(ytHaber()); }
+    return uzakta;
+  }
   return {
     ac(s) { if (!p.hidden) return kapat(); nerede = s ?? ''; kumElde = nerede === 't'; p.classList.toggle('tv', kumElde); liste(true); if (kumElde) kumandaCiz(); sekme = s === 't' && n === 'y' ? 'y' : nerede; if (sekme === 'y') liste(false); p.hidden = false; ciz(); }, kapat, ekranaKoy, get bakiyor() { return yak > 0.25; }, get acik() { return !p.hidden; }, get durum() { return { n, k, oynuyor, calan: !!calan, gur: calan ? yol.get(calan)?.acik() ?? null : 0 }; }, video, ses, sec, usb: { l: ozL, cal: ozCal, sec: ozSec, get no() { return ozNo; } }, get yuksek() { return !!calan && oynuyor && duzey > 0.3; },
     haber: () => ytHaber(), usbHaber, get yt() { return { ...oyn.durum, d: durduS, son: ytSon, hedef: durduS ?? (simdi() - b) / 1000, az: yt.classList.contains('az') }; }, usbGeldi, muzik,
-    geldi(v, kim) { if (!gecerli(v) || v.an <= an) return; if (ozNo >= 0 && v.n && v.an > uAn) ozKapat(); /* eski sürümdeki arkadaş kanal açtı: USB çıkar */ const e = n + k; n = v.n; k = v.k; b = v.b; an = v.an; hataSay = 0; durduS = n === 'y' && Number.isFinite(v.d) && v.d >= 0 ? v.d : null; if (e === n + k) { if (n === 'y' && ytSon) { ac = ''; cal(); ciz(false); } return; } cal(); teypCiz(); ciz(false); if (kim) bildir(n ? `${kim} ${n === 'r' ? 'teypte' : n === 't' ? 'televizyonda' : ''} ${ad()} açtı.${(n === 't' || n === 'y') && dokun() ? ' İzlemek için televizyona yaklaş.' : ''}`.replace('  ', ' ') : `${kim} yayını kapattı.`, 3.5); olay?.(n, k, false); },
+    geldi(v, kim) { if (!gecerli(v) || v.an <= an) return; if (ozNo >= 0 && v.n && v.an > uAn) ozKapat(); /* eski sürümdeki arkadaş kanal açtı: USB çıkar */ const e = n + k; n = v.n; k = v.k; b = v.b; an = v.an; hataSay = 0; durduS = n === 'y' && Number.isFinite(v.d) && v.d >= 0 ? v.d : null; otoDur = durduS != null && v.o === 1; if (e === n + k) { if (n === 'y' && ytSon) { ac = ''; cal(); ciz(false); } return; } cal(); teypCiz(); ciz(false); if (kim) bildir(n ? `${kim} ${n === 'r' ? 'teypte' : n === 't' ? 'televizyonda' : ''} ${ad()} açtı.${(n === 't' || n === 'y') && dokun() ? ' İzlemek için televizyona yaklaş.' : ''}`.replace('  ', ' ') : `${kim} yayını kapattı.`, 3.5); olay?.(n, k, false); },
     // yer: oyuncunun yeri; baktığı eşya: 'r' teyp, 't' televizyon
     yakin(yer, yaw) { let en = 0.8, kim = null; for (const [s, e] of [['r', TEYP], ['t', EKRAN]]) { const dx = e.x - yer.x, dz = e.z - yer.z, m = Math.hypot(dx, dz); const k = (dx * -Math.sin(yaw) + dz * -Math.cos(yaw)) / m; if (m < 2.2 && yer.z > -2.95 && k > en) { en = k; kim = s; } } return kim; },
-    guncelle(t, yer, giriste) { // giriş ekranında susar
+    guncelle(t, yer, giriste, kiyi = null) { // giriş ekranında susar; kiyi: { m: tekneye uzaklık, hepsi: herkes kıyıda, ilk }
       if (yeniKare && ekran.material.map === vd) { yeniKare = false; if (yakinMi && performance.now() - gorAn < 150 && (seviye() > 3 || kareSay++ % 2)) vd.needsUpdate = true; }
-      if (Math.abs(t - son) < 0.066) return; son = t;
+      if (Math.abs(t - son) < 0.066) return; const adim = Math.min(0.3, Math.abs(t - son)); son = t; const uzakta = kiyiBak(t, kiyi, giriste), kisH = yayinKis(); kisik += (kisH - kisik) * (1 - Math.exp(-adim / (kisH < kisik ? 0.12 : 0.9))); // konuşma başlayınca çabuk kısılır, bitince yavaşça döner
       if (t - usbT > 0.5) { usbT = t; usbBak(); if (uz && !p.hidden && muzik.bagli !== uzB) { uzB = muzik.bagli; ciz(false); } }
-      const e = (n === 't' || n === 'y') && !usbda() ? EKRAN : TEYP, m = Math.hypot(yer.x - e.x, yer.z - e.z), v0 = (giriste ? 0 : yayinKis()) * (ayar.sesYayin ?? 1) * 0.5, v = v0 / (1 + (m / 6) ** 1.4), yl = calan && yol.get(calan);
+      const e = (n === 't' || n === 'y') && !usbda() ? EKRAN : TEYP, m = Math.hypot(yer.x - e.x, yer.z - e.z), v0 = (giriste || uzakta ? 0 : kisik * (kiyi ? 1 - kiyi.m / 2.5 : 1)) * (ayar.sesYayin ?? 1) * 0.5, v = v0 / (1 + (m / 6) ** 1.4), yl = calan && yol.get(calan);
       duzey = calan ? Math.min(1, v * 1.15) : 0;
       if (calan) { if (yl) { if (oynuyor) { yl.acik(); if (yl.rms > 0.004) ort += (yl.rms - ort) * 0.012; } yl.kat = v0 * 1.2 * Math.min(2.4, Math.max(0.55, 0.15 / ort)); } else calan.volume = duzey; if (!usbda() && !oynuyor && ac && hataSay < 3 && t > tara) { tara = t + 0.24; cizirti(v * 0.5); } }
       const gor = yer.z > -3.1 && m < 13;
       // başından ayrılınca video durur ve inmez, dönünce herkesin olduğu yerden sürer
-      if (n === 'y' && !usbda() && ac && ayar.yayinBende !== 0) { const ya = !giriste && !yer.kat && (performance.now() - gozAn < 5000 || (m < 3.5 && yer.z > -3.1)); kartCiz(); if (ayar.gVideo === 0) { if (!yt.hidden) ytKapat(); } else if (yt.hidden) { if (ya && !ytSon) oyn.ac(k); } else { oyn.kare(ya, Math.round(v * 100)); if (oyn.bitti) { ytSon = true; ac = ''; ytKapat(); kartCiz(); } } }
+      if (n === 'y' && !usbda() && ac && ayar.yayinBende !== 0) { const ya = !giriste && !uzakta && !yer.kat && (performance.now() - gozAn < 5000 || (m < 3.5 && yer.z > -3.1)); kartCiz(); if (ayar.gVideo === 0) { if (!yt.hidden) ytKapat(); } else if (yt.hidden) { if (ya && !ytSon) oyn.ac(k); } else { oyn.kare(ya, Math.round(v * 100)); if (oyn.durum.sessiz && ya && oyn.durum.hal === 1 && !sesizDe) { sesizDe = true; bildir(dokun() ? 'Videonun sesi için ekrana bir kez dokun.' : 'Videonun sesi için klavyede bir tuşa ya da fareye bir kez bas.', 5); } if (oyn.hata) { bildir('Bu video oyunda açılmıyor. Başka bir video seç.', 4); ytSon = true; ytKapat(); kartCiz(); } else if (oyn.bitti) { ytSon = true; ac = ''; ytKapat(); kartCiz(); } } }
       tvYakin = !giriste && !yer.kat && yer.z > -3.1 && m < (tvYakin ? 8 : 7); if (n === 't' && dokun() && !usbda() && ayar.yayinBende !== 0) { if (tvYakin) { uzakAn = t; if (tvUyu) { ac = ''; cal(); } } else if (calan === video && t - uzakAn > 8) { dur(); tvUyu = true; ac = n + k; } }
       if (n === 't' && ayar.gVideo === 0 && calan === video) { ac = ''; dur(); cal(); }
-      if (n === 't' && !usbda() && ayar.yayinBende !== 0) { if (oynuyor && calan === video && video.videoWidth) { ekranMalz(vd); yakinMi = gor; if (!kareli && gor && t - cizAn > (seviye() <= 3 ? 0.13 : 0.066)) { cizAn = t; vd.needsUpdate = true; } } else { ekranMalz(kd); if (gor && t - cizAn > 0.09) { cizAn = t; karla(); } } } else ekranMalz(n === 'y' && !usbda() && ayar.yayinBende !== 0 ? kartD : null);
+      if (n === 't' && !usbda() && !kiyiUyu && ayar.yayinBende !== 0) { if (oynuyor && calan === video && video.videoWidth) { ekranMalz(vd); yakinMi = gor; if (!kareli && gor && t - cizAn > (seviye() <= 3 ? 0.13 : 0.066)) { cizAn = t; vd.needsUpdate = true; } } else { ekranMalz(kd); if (gor && t - cizAn > 0.09) { cizAn = t; karla(); } } } else ekranMalz(n === 'y' && !usbda() && ayar.yayinBende !== 0 ? kartD : null);
       isik.visible = n !== 't' && n !== 'y'; if ((n === 'r' || usbda()) && oynuyor && gor && m < 5 && seviye() > 3 && t - cizAn > 0.2) { cizAn = t; teypCiz(yl ? Math.min(1, yl.acik() * 1.6) : Math.abs(Math.sin(t * 11)) * (0.4 + Math.random() * 0.6)); } // hoparlör gerçek müzikle titrer
       const gc = Math.min(1, geceDolgu.value / 0.3); on.emissiveIntensity = n === 'r' || n === 'y' || usbda() ? 0.25 + gc * 0.9 : 0; yazi.visible = ekran.material.map !== null && t < yaziAn;
       hale.visible = n === 't' && gc > 0.1 && ekran.material.map !== null && gor;

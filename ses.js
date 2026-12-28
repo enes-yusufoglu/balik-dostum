@@ -19,6 +19,8 @@ function karistir() {
 export const duzeyVer = (d) => { Object.assign(duzey, d); karistir(); };
 export const yayinKis = () => (duzey.acik ? duzey.genel * Math.max(0.05, 1 - soz() * 1.25) : 0); // teyp ve televizyon: konuşma varken kısılır
 export const cizirti = (g) => patla({ frekans: 1800 + Math.random() * 2600, sure: 0.3, guc: g * 0.3, q: 0.8 }); // kanal ararken
+export const insanKonusuyor = () => duzey.biri || duzey.ben > 0; // mikrofondan gerçek ses
+export const sozVar = () => duzey.biri || duzey.ben > 0 || duzey.oyuncu;
 export const biriKonusuyor = (v) => { if (v !== duzey.biri) { duzey.biri = v; karistir(); } };
 export const benKonusuyorum = (v) => { if (v !== duzey.ben) { duzey.ben = v; karistir(); } };
 export const konusmaKanali = () => { sesAc(); return konusma; };
