@@ -11,7 +11,7 @@ const zar = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5; return x -
 // Kutuda gerçek hacim: 1 kilo balık 1 litredir, üst üste yığılınca aralar boş kalır. Yükseklik toplam kilodan gelir.
 const TABAN = 0.075; // buz yatağının üstü
 const yigin = (kg, U) => Math.min(U.tav, TABAN + kg / 1000 / 0.6 / U.alan);
-const icYuz = (kg, buz, U) => [kg > 0 || buz ? Math.max(0.055, yigin(Math.min(kg, U.kg), U) - (buz ? 0.03 : 0.05)) : 0, !!buz];
+const icYuz = (kg, buz, U, su) => [kg > 0 || buz || su ? Math.max(su && !buz ? 0.13 : 0.055, yigin(Math.min(kg, U.kg), U) - (buz ? 0.03 : su ? 0.035 : 0.05)) : 0, !!buz, !!su && !buz];
 const q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X1 = new THREE.Vector3(1, 0, 0), Y1 = new THREE.Vector3(0, 1, 0), Z1 = new THREE.Vector3(0, 0, 1);
 // alt: bu balığın altındaki kilo. Sığan boylu boyunca yan yatar; uzun olan burnu dipte, kuyruğu kenardan dışarıda durur
 function kovaya(n, i, L, kg, alt, U) { const BOYU = U.boyu;
@@ -60,7 +60,7 @@ export function kasaKur(tekne) {
     return cik;
   }
   // odaya giden özet: buzluğumuzdaki son balıklar ve doluluk
-  function ozet() { const y = para.yerler(), l = para.liste.filter((f, i) => y[i] === 'kova'); const k = l.reduce((t, f) => t + f.kg, 0); return { ne: 'kovam', b: l.slice(-DOST).map((f) => [f.t, Math.round(boy(f) * 100)]), d: Math.round(Math.min(1, k / 8) * 10) / 10, k: Math.round(k), z: para.buz > 0 ? 1 : 0, q: para.kutular }; }
+  function ozet() { const y = para.yerler(), l = para.liste.filter((f, i) => y[i] === 'kova'); const k = l.reduce((t, f) => t + f.kg, 0); return { ne: 'kovam', b: l.slice(-DOST).map((f) => [f.t, Math.round(boy(f) * 100)]), d: Math.round(Math.min(1, k / 8) * 10) / 10, k: Math.round(k), z: para.buz > 0 ? 1 : 0, s: para.su > 0 ? 1 : 0, q: para.kutular }; }
   // üç beş dakikada bir, bir saniyelik hafif çırpınış; ses(uzaklık için yer) yalnız çırpınırken
   function canlan(dt, ses) {
     if (cT < 0) { if (!diri || diri.s < 94) return; if ((bekle -= dt) > 0) return; bekle = 180 + Math.random() * 120; cT = 0; ses(kg.position); }
@@ -69,5 +69,5 @@ export function kasaKur(tekne) {
   }
   para.dinle(guncelle); setInterval(guncelle, 5000); guncelle();
   const asa = new THREE.Vector3();
-  return { get ic() { return icYuz(kutuKg, para.buz > 0, U); }, dostIc: (d) => icYuz(kilo(d), d.z, ustKutu(d.q ?? ESKI)), get uzun() { return uzun; }, dolu: (d) => kilo(d) > 0 || !!d.z, goster(v) { kg.visible = v; }, guncelle, canlan, cirpinsin() { bekle = 0; }, dostlar, ozet, tasi(k) { if (k) { kg.position.copy(asa.set(0, U.y, 0).applyQuaternion(k.quaternion)).add(k.position); kg.quaternion.copy(k.quaternion); } } };
+  return { get ic() { return icYuz(kutuKg, para.buz > 0, U, para.su > 0); }, dostIc: (d) => icYuz(kilo(d), d.z, ustKutu(d.q ?? ESKI), d.s), get uzun() { return uzun; }, dolu: (d) => kilo(d) > 0 || !!d.z, goster(v) { kg.visible = v; }, guncelle, canlan, cirpinsin() { bekle = 0; }, dostlar, ozet, tasi(k) { if (k) { kg.position.copy(asa.set(0, U.y, 0).applyQuaternion(k.quaternion)).add(k.position); kg.quaternion.copy(k.quaternion); } } };
 }

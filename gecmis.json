@@ -1,5 +1,16 @@
 [
  {
+  "no": 350,
+  "surum": "350",
+  "an": "2026-12-28T21:34:09.832Z",
+  "notlar": [
+   "Buzluğun kapağı artık kapalı durur. Yanına gelip içine bakınca açılır.",
+   "Buzluğa bakıp X ya da ✕ ile deniz suyu doldurabilir, torba buz koyabilirsin. Su biraz, buz daha uzun süre taze tutar.",
+   "Buz artık torbayla alınır, buzluğun başında koyulur. Eriyince suya döner.",
+   "Açlık yalnız gerçekten oynarken artar. Giriş ekranında ya da başında değilken acıkmazsın."
+  ]
+ },
+ {
   "no": 349,
   "surum": "349",
   "an": "2026-12-28T21:22:45.743Z",

@@ -10,7 +10,7 @@ const oku = (id) => { try { const v = JSON.parse(localStorage.getItem(anahtar(id
 
 // durum(): { mera, yer: 'tekne'|'kiyi'|'giris', im (kıpırtı izi), tl, telefon }
 export function etkinlikKur({ durum }) {
-  let id = null, l = [], su = null, sonIm = '', imT = 0, sonTl = null, sonYer = '', sonMera = '', gor = null, gonT = 0, gidiyor = false, dur = 0, yazT = 0;
+  let id = null, l = [], su = null, sonIm = '', imT = 0, sonTl = null, sonYer = '', sonMera = '', gor = null, gonT = 0, gidiyor = false, dur = 0, yazT = 0, bosIm = '', bosT = 0;
   const yaz = () => { if (id) try { localStorage.setItem(anahtar(id), JSON.stringify(l.slice(-SIRA_EN))); } catch { /* yer yok: bu giriş yalnız buluta gider */ } };
   const olay = (kod, deger) => { if (!su) return; su.o.push([Math.round((Date.now() - su.b) / 60000), kod, String(deger).slice(0, 24)]); if (su.o.length > OLAY_EN) su.o.shift(); };
   function basla() {
@@ -26,6 +26,7 @@ export function etkinlikKur({ durum }) {
     return id;
   }
   function bak() {
+    { const d = durum(); if (d.im !== bosIm) { bosIm = d.im; bosT = 0; } else bosT += ARA; if (d.yer === 'giris') bosT = BOSTA; }
     if (!kisi()) return;
     if (document.hidden) { if (su && Date.now() - su.s > KOPUK) { bitir(); yolla(); } return; }
     const d = durum();
@@ -58,7 +59,7 @@ export function etkinlikKur({ durum }) {
   setInterval(bak, ARA * 1000);
   addEventListener('pagehide', () => { yaz(); });
   addEventListener('visibilitychange', () => { if (document.hidden && su) { yaz(); yolla(); } });
-  return { yolla, get simdi() { return su; }, get sirada() { return l; } };
+  return { get oynuyor() { return bosT < BOSTA; }, yolla, get simdi() { return su; }, get sirada() { return l; } };
 }
 
 // ---------- yöneticinin ekranı için özet ----------

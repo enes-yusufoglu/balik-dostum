@@ -39,21 +39,21 @@ function cantaYap(no) {
   const k = new THREE.Group(), kutu = new THREE.Group(); k.add(kutu);
   const bz = new THREE.Mesh(buzSekli().geometry, buzSekli().material), er = new THREE.Mesh(erimisG ??= new THREE.PlaneGeometry(0.51, 0.33).rotateX(-Math.PI / 2), erimis); bz.userData.ortak = er.userData.ortak = true; bz.visible = er.visible = false; k.add(bz, er);
   const ke = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.07), yaziMat); k.add(ke);
-  let boylar = null, U = null, kKapak = null, kAci = 1.9, icH = 0, icB = false;
+  let boylar = null, U = null, kKapak = null, kAci = 1.9, icH = 0, icB = false, icS = false;
   function kutuKur(l) {
     if (boylar && (l === boylar || l.join() === boylar.join())) return; boylar = l; U = ustKutu(l);
     for (const n of [...kutu.children]) { n.removeFromParent(); n.traverse((x) => { if (x.isMesh) x.geometry.dispose(); }); }
     const gv = kutuGovde(l); birlestir(gv, { kaba: true }); kKapak = kutuKapak(l); birlestir(kKapak.children[0], { kaba: true }); kKapak.rotation.x = -kAci; kutu.add(gv, kKapak);
     ke.position.set(0, U.y + U.h * 0.5, U.d / 2 + 0.004); bz.scale.set(U.boyu / 0.5, 1, U.en / 0.33); er.scale.copy(bz.scale); icCiz();
   }
-  function icCiz() { const g = kAci > 0.05; bz.visible = g && icH > 0 && icB; er.visible = g && icH > 0 && !icB; bz.position.y = er.position.y = U.y + icH; }
+  function icCiz() { const g = kAci > 0.05; bz.visible = g && icH > 0 && icB; er.visible = g && icH > 0 && icS; bz.position.y = er.position.y = U.y + icH; }
   kutuKur(ESKI);
   const c = CANTA_YERI(no), v = KOVA_YERI(no); at(g, c.x, c.z, no); at(k, v.x, v.z, no);
   let adi = null, aci = 0, ilkYer = true; const asa = new THREE.Vector3();
   return {
     g, k,
-    // içi: h yükseklik (0: boş), b: buz var mı; buz yoksa dipte eriyik su kalır
-    icKoy(h, b) { if (h === icH && b === icB) return; icH = h; icB = b; icCiz(); },
+    // içi: h yükseklik (0: boş), b: buz var mı, s: su var mı
+    icKoy(h, b, s) { if (h === icH && b === icB && s === icS) return; icH = h; icB = b; icS = s; icCiz(); },
     kutuKur, kapakAcik: () => kAci > 0.05,
     // buzluğun kapağı: açıkken arkaya yaslanır
     kapak(d, dt) { const h = d ? 1.9 : 0; if (kAci === h) return; kAci += (h - kAci) * Math.min(1, dt * 7); if (Math.abs(h - kAci) < 0.01) kAci = h; kKapak.rotation.x = -kAci; icCiz(); },
@@ -98,7 +98,7 @@ export function malzemeKur(tekne) {
     // el(id): kovası elinde olanın o anki eli
     guncelle(dt, el, benim) { for (const [id, k] of l) { k.ac(k.acik, dt); const kv = id === 'ben' ? benim : k.kv; k.kovaKoy(kv, kv?.[3] ? el(id) : null, dt, id === 'ben'); } },
     kova: (id) => l.get(id)?.k,
-    ic: (id, [h, b]) => l.get(id)?.icKoy(h, b),
+    ic: (id, [h, b, s]) => l.get(id)?.icKoy(h, b, s),
     kapakAcik: (id) => !!l.get(id)?.kapakAcik(),
     kutu(id, boylar, acik, dt) { const k = l.get(id); if (k) { k.kutuKur(boylar); k.kapak(acik, dt); } },
   };

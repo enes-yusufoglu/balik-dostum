@@ -44,6 +44,8 @@ export function kovaKur({ konum, bakis, oda, bildir, S, titret, musait, eliBosal
       const it = Math.min(1, yol / Math.max(dt, 0.001) / 1.8); salHiz += (-sal * 34 - salHiz * 3.2 + Math.cos(adim * 2) * it * 2.6 - don * 14) * dt; sal = Math.max(-0.4, Math.min(0.4, sal + salHiz * dt));
     },
     // kovaya uzanabiliyor muyuz: balık poşete buradan alınır
+    // üstüne eğilip bakıyor muyuz: kapağı açılır, buz ve su konur
+    get bakar() { if (elde || !musait() || kattaMi(konum) || bakis.pitch > -0.3) return false; const [x, z] = nerede(), dx = x - konum.x, dz = z - konum.z, u = Math.hypot(dx, dz); return u < 1.25 && (u < 0.3 || Math.abs(sar(Math.atan2(-dx, -dz) - bakis.yaw)) < 0.4); },
     get uzak() { if (elde) return 0; const [x, z] = nerede(); return Math.hypot(x - konum.x, z - konum.z); },
     get yakin() { if (elde) return true; const [x, z] = nerede(); return Math.hypot(x - konum.x, z - konum.z) < 2; },
     // güverte ekseninde [x, y, z, yön, sallanma]
