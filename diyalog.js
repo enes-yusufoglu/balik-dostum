@@ -40,7 +40,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
   function demirSec(ben) { const v = !cift(); cevap(sirayla(v ? 'cift' : 'tek', ...(v ? ['cift1', 'cift2'] : ['tek1', 'tek2'])), ben); ciftDemir(v); kapatirken(); }
 
   // ---------- seçenekler: [simge, yazı, iş] ----------
-  const geri = ['yukari', 'Başka bir şey soracağım', () => { yaz(rast('buyur', 4)); ciz(ana); }];
+  const geri = ['yukari', 'Başka bir şey soracağım', () => { yaz(rast('buyur', 8)); ciz(ana); }];
   const ana = () => { const { sefer, dumen, surucu } = bilgi(), yolda = sefer.suruyor || sefer.gidecek; return [
     yolda && (sefer.hedef || sefer.yol) ? ['hayir', 'Burada duralım', (b) => { sefer.dur(); cevap('vazgec', b); kapatirken(); }] : sefer.bagli ? ['capa', 'Hadi denize açılalım', don] : dumen || surucu ? ['dumen', 'Dümen nasıl gidiyor?', (b) => cevap(dumen ? 'dumendesin' : 'dumen2', b)] : ['capa', 'Şuraya gidelim, göstereyim', (b) => { cevap('gosterH', b); setTimeout(() => { kapat(); haritaAc(); }, 1500); }],
     ...(dumen || surucu || yolda ? [] : [['dumen', 'Dümene ben geçeyim mi?', dumenIste]]),
@@ -53,13 +53,13 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     ...(sefer.bagli || sefer.donuyor ? [] : [['capa', 'İskeleye dönelim', don]]),
   ]; };
   const muhabbet = () => [
-    ['sohbet', 'Nasılsın kaptan?', (b) => { cevap('m_nasil', b); sorulan = 'nasil'; ciz(() => [['evet', 'İyiyim, sağ ol', (y) => nasil('m_nasil_iyi', y)], ['hayir', 'Pek keyfim yok', (y) => nasil('m_nasil_kotu', y)]]); }],
-    ['olta', 'En büyük balığın neydi?', (b) => cevap(sirayla('buyuk', 'm_buyuk', 'm_buyuk2'), b)],
-    ['dumen', 'Bu tekne kaç yıllık?', (b) => cevap(sirayla('tekne', 'm_tekne', 'm_tekne2'), b)],
+    ['sohbet', 'Nasılsın kaptan?', (b) => { cevap(sirayla('nasil', 'm_nasil', 'm_nasil2', 'm_nasil3'), b); sorulan = 'nasil'; ciz(() => [['evet', 'İyiyim, sağ ol', (y) => nasil('m_nasil_iyi', y)], ['hayir', 'Pek keyfim yok', (y) => nasil('m_nasil_kotu', y)]]); }],
+    ['olta', 'En büyük balığın neydi?', (b) => cevap(sirayla('buyuk', 'm_buyuk', 'm_buyuk2', 'm_buyuk3'), b)],
+    ['dumen', 'Bu tekne kaç yıllık?', (b) => cevap(sirayla('tekne', 'm_tekne', 'm_tekne2', 'm_tekne3'), b)],
     ['capa', 'Nerelisin sen?', (b) => cevap(sirayla('nereli', 'm_nereli', 'm_nereli2'), b)],
-    ['balik', 'Bir fıkra anlat', (b) => cevap(sirayla('fikra', 'm_fikra', 'm_fikra2'), b)],
-    ['dalga', 'Fırtınaya yakalandın mı?', (b) => cevap(sirayla('firtina', 'm_firtina', 'm_firtina2'), b)],
-    ['kisi', 'Çoluk çocuk var mı?', (b) => cevap(sirayla('aile', 'm_aile', 'm_aile2'), b)],
+    ['balik', 'Bir fıkra anlat', (b) => cevap(sirayla('fikra', 'm_fikra', 'm_fikra2', 'm_fikra3', 'm_fikra4'), b)],
+    ['dalga', 'Fırtınaya yakalandın mı?', (b) => cevap(sirayla('firtina', 'm_firtina', 'm_firtina2', 'm_firtina3'), b)],
+    ['kisi', 'Çoluk çocuk var mı?', (b) => cevap(sirayla('aile', 'm_aile', 'm_aile2', 'm_aile3'), b)],
     geri,
   ];
   function nasil(id, ben) { sorulan = ''; cevap(id, ben); ciz(muhabbet); }
@@ -97,21 +97,21 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     if (var_(/götür|gidelim|yer değiş|başka yer|harita|şuraya|oraya/)) { if (var_(/öner|güzel|iyi|sen seç|bildiğin|balıklı/)) { const e = enIyi(); if (e) return yereGit(e.n); } cevap('gosterH', ben); return void setTimeout(() => { kapat(); haritaAc(); }, 1500); }
     const L = [
       [/çay/, () => { cay(); return 'm_cay'; }], [/dümen/, () => (d.dumen ? 'dumendesin' : 'al')],
-      [/vurmuyor|gelmiyor|tutamı|çıkmıyor|yok balık|balık yok/, () => sirayla('vur', 'm_gelmiyor', 'm_gelmiyor2', 'm_akinti')], [/en büyük|kaç kilo|rekor/, () => sirayla('buyuk', 'm_buyuk', 'm_buyuk2')],
+      [/vurmuyor|gelmiyor|tutamı|çıkmıyor|yok balık|balık yok/, () => sirayla('vur', 'm_gelmiyor', 'm_gelmiyor2', 'm_akinti')], [/en büyük|kaç kilo|rekor/, () => sirayla('buyuk', 'm_buyuk', 'm_buyuk2', 'm_buyuk3')],
       [/kaç metre|derin|dip|altımız/, derinlik], [/nasıl pişir|yemek|ızgara|tava|yenir|çorba|acık/, () => sirayla('yemek', 'm_yemek', 'm_yemek2')],
       [/ne çıkar|ne var|hangi balık|balık var|ne tut|çupra|levrek|lüfer|sinarit|palamut/, neCikar],
       [/saat|ne zaman|hangi vakit/, () => 'm_saat'], [/akıntı/, () => 'm_akinti'], [/hava|rüzgar|rüzgâr|deniz nasıl/, () => (d.yagmur > 0.2 ? 'lodos1' : d.bulut > 0.6 ? 'bak3' : 'm_hava')],
-      [/fırtına|lodos|korktu|korkar/, () => sirayla('firtina', 'm_firtina', 'm_firtina2')], [/fıkra|güldür|espri|komik/, () => sirayla('fikra', 'm_fikra', 'm_fikra2')], [/hahaha|güldüm|ha ha/, () => 'm_gul'],
-      [/şarkı|türkü|söyle bir/, () => 'm_sarki'], [/evli|çocuk|aile|eşin|hanım|kız|karın/, () => sirayla('aile', 'm_aile', 'm_aile2')], [/nereli|memleket|nerede doğ/, () => sirayla('nereli', 'm_nereli', 'm_nereli2')],
-      [/kaç yaş|kaç yıl|ne zamandır|kaç sene/, () => (/tekne/.test(s) ? 'm_tekne' : 'm_genc')], [/tekne|motor/, () => sirayla('tekne', 'm_tekne', 'm_tekne2')], [/öğüt|tavsiye|öğret|nasıl tut|ne yap/, () => sirayla('vur2', 'm_ogut', 'm_gelmiyor2', 'b_derin')],
-      [/nasılsın|naber|ne haber|nasıl gidiyor|iyi misin/, () => { sorulan = 'nasil'; return 'm_nasil'; }], [/teşekkür|sağ ol|eyvallah|eline sağlık/, () => 'm_tesekkur'], [/görüşürüz|hoşça|rastgele|kolay gelsin/, () => { kapatirken(3200); return rast('eyv', 3); }],
-      [/merhaba|selam|kaptan|reis|günaydın/, () => rast('buyur', 4)],
+      [/fırtına|lodos|korktu|korkar/, () => sirayla('firtina', 'm_firtina', 'm_firtina2', 'm_firtina3')], [/fıkra|güldür|espri|komik/, () => sirayla('fikra', 'm_fikra', 'm_fikra2', 'm_fikra3', 'm_fikra4')], [/hahaha|güldüm|ha ha/, () => 'm_gul'],
+      [/şarkı|türkü|söyle bir/, () => 'm_sarki'], [/evli|çocuk|aile|eşin|hanım|kız|karın/, () => sirayla('aile', 'm_aile', 'm_aile2', 'm_aile3')], [/nereli|memleket|nerede doğ/, () => sirayla('nereli', 'm_nereli', 'm_nereli2')],
+      [/kaç yaş|kaç yıl|ne zamandır|kaç sene/, () => (/tekne/.test(s) ? 'm_tekne' : 'm_genc')], [/tekne|motor/, () => sirayla('tekne', 'm_tekne', 'm_tekne2', 'm_tekne3')], [/öğüt|tavsiye|öğret|nasıl tut|ne yap/, () => sirayla('vur2', 'm_ogut', 'm_gelmiyor2', 'b_derin')],
+      [/nasılsın|naber|ne haber|nasıl gidiyor|iyi misin/, () => { sorulan = 'nasil'; return sirayla('nasil', 'm_nasil', 'm_nasil2', 'm_nasil3'); }], [/teşekkür|sağ ol|eyvallah|eline sağlık/, () => 'm_tesekkur'], [/görüşürüz|hoşça|rastgele|kolay gelsin/, () => { kapatirken(3200); return rast('eyv', 3); }],
+      [/merhaba|selam|kaptan|reis|günaydın/, () => rast('buyur', 8)],
     ];
     for (const [r, f] of L) if (var_(r)) return cevap(f(), ben);
     cevap(sirayla('anlamadi', 'anla3', 'anla1', 'anla2'), ben);
   }
 
-  function ac(kisi = null) { if (!p.hidden) return; clearTimeout(kapanir); p.hidden = false; sorulan = ''; K = kisi; if (K) { kSayfa = K.ana({ bilgi, cevap, ciz, kapatirken }); const b = K.selam(); yaz(b); K.de(b, false); return ciz(kSayfa.ana); } const b = rast('buyur', 4); yaz(b); de(b, false); ciz(ana); }
+  function ac(kisi = null) { if (!p.hidden) return; clearTimeout(kapanir); p.hidden = false; sorulan = ''; K = kisi; if (K) { kSayfa = K.ana({ bilgi, cevap, ciz, kapatirken }); const b = K.selam(); yaz(b); K.de(b, false); return ciz(kSayfa.ana); } const b = rast('buyur', 8); yaz(b); de(b, false); ciz(ana); }
   function kapat() { clearTimeout(kapanir); if (p.hidden) return; p.hidden = true; const t = tani; tani = null; try { t?.abort(); } catch {} }
   addEventListener('keydown', (e) => { if (p.hidden || e.repeat || e.target.closest?.('input')) return; if (e.code === 'Escape') return kapat(); const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (n) dugmeler[n[1] - 1]?.click(); });
   return { ac, kapat, dinle, anla, get kisi() { return p.hidden ? null : K; }, get acik() { return !p.hidden; } };

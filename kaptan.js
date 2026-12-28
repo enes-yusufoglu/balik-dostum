@@ -4,12 +4,14 @@
 import * as THREE from 'three';
 import { KIC, basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kamarada } from './tekne.js';
 import { oyunAn } from './saat.js';
+import { kacTane } from './micosoz.js';
 import { cevrimBoyu, AVUC } from './el.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sinirla = (x, a, b) => Math.max(a, Math.min(b, x)), sar = (a) => Math.atan2(Math.sin(a), Math.cos(a)), yum = (x) => { x = sinirla(x, 0, 1); return x * x * (3 - 2 * x); };
 const ZEMIN = 0.2, KARE = 0.2, SLOT = 48000 * 6; // SLOT: bir işin payı, 48 gerçek saniye
 const SIRA = ['cay', 'kupeste', 'masa', 'ag', 'sohbet', 'halat', 'cay', 'ag', 'kupeste', 'sohbet'];
-const MICO_SIRA = ['kova', 'halat', 'supur', 'bak', 'kontrol', 'supur', 'mola', 'kova', 'halat', 'bak', 'kontrol'], MICO_SOZ = { kova: ['mkova', 2], supur: ['msupur', 2], yika: ['myika', 2], halat: ['mhalat', 1], kontrol: ['mkontrol', 2], mola: ['mcayic', 1], bak: ['mbak', 3] };
+const MICO_AD = { kova: 'mkova', supur: 'msupur', yika: 'myika', halat: 'mhalat', kontrol: 'mkontrol', mola: 'mcayic', bak: 'mbak' };
+const MICO_SIRA = ['kova', 'halat', 'supur', 'bak', 'kontrol', 'supur', 'mola', 'kova', 'halat', 'bak', 'kontrol'];
 const MICO_BITER = { kova: 16, supur: 13, kontrol: 15, halat: 22.5 }, GUVERTE = [[-1.25, 1.5], [1.2, 3.1], [-1.2, 4.6], [1.15, 5.8], [-1.1, 6.9], [0.95, -0.7], [-0.95, 2.6]], KENAR_ISI = ['kupeste', 'ag', 'halat', 'kova', 'kontrol', 'bak', 'mola'];
 const POT = V(-0.9, 1.24, -4.86), KENARLAR = [[2.6, 1], [3.4, -1], [-0.6, 1], [-0.9, -1], [4.1, 1], [2, -1], [6.9, 1], [7.2, -1]].map(([z, y]) => [y * (genislik(z) - 0.5), z, y]); // borda dibi: x, z, yan
 const SOZ = { cay: 3, servis: 3, bak: 5, sohbet: 8, masa: 1, halat: 2, dumen: 2, birak: 2, yol: 2, yika: 5, kedi: 2, cila: 2, ag: 2 }; // söz sayısı; yazısı kaptansoz.js, sesi ses/
@@ -18,8 +20,8 @@ const BITER = { servis: 5.5, masa: 14.5, halat: 22.5, kupeste: 16.5 }, kupesteY 
 export const KONTAK = { x: 0.3, y: 0.93, z: -5.51 };
 export function kaptanKur(tekne, golge, mico = false) {
   const engel = mico ? [-1.2, 1.6, 0.34] : [0, -4.4, 0.34], yer = { x: engel[0], z: engel[1], yaw: 0, hiz: 0 }, sira = mico ? MICO_SIRA : SIRA, biter = mico ? MICO_BITER : BITER;
-  let yol = [], hedef = null, is = '', isT = 0, vardi = false, slot = -1, adim = 0, yuru = 0, sonT = 0, bekle = 0, sonSoz = -60, sonDumen = false, sonYol = false, izT = 0, doluluk = 0, kapaliPot = false, bardakta = false, denge = 0.7, yasT = 0, yasli = false;
-  const durum = { suruyor: false, dumende: false, surucu: '', oteki: null, oyuncu: null, bakis: 0, oltada: false, konus: false, sesli: false, cekim: false, sevinc: false, kirli: null, yika: null, soyle: null, sabit: '' };
+  let yol = [], hedef = null, is = '', isT = 0, vardi = false, slot = -1, adim = 0, yuru = 0, sonT = 0, bekle = 0, sonSoz = -60, sonDumen = false, sonYol = false, izT = 0, doluluk = 0, kapaliPot = false, bardakta = false, denge = 0.7, jest = 0, yasT = 0, yasli = false;
+  const durum = { suruyor: false, dumende: false, surucu: '', oteki: null, oyuncu: null, bakis: 0, oltada: false, konus: false, sesli: false, cekim: false, sevinc: false, kirli: null, yika: null, soyle: null, sabit: '', muhatap: null };
 
   // --- eşyaları
   const st = (c, r = 0.3, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -101,7 +103,7 @@ export function kaptanKur(tekne, golge, mico = false) {
   }
 
   let gecT = 0, sikisik = 0, engelT = 0, kesT = 0, sonSevinc = false, tur = 0;
-  const soyle = (ad, t, ara = 90) => { if (t - sonSoz < ara || !durum.soyle) return; if (mico) { const [k, n] = MICO_SOZ[ad] ?? []; if (k && durum.soyle(k + (1 + Math.floor(oyunAn() / SLOT) % n))) sonSoz = t; return; } const n = SOZ[ad]; if (durum.soyle(ad + (1 + (Math.floor(oyunAn() / SLOT) + Math.floor(t / 16)) % n))) sonSoz = t; };
+  const soyle = (ad, t, ara = 90) => { if (t - sonSoz < ara || !durum.soyle) return; if (mico) { const k = MICO_AD[ad]; if (k && durum.soyle(k + (1 + Math.floor(oyunAn() / SLOT) % (kacTane(k) || 1)))) sonSoz = t; return; } const n = SOZ[ad]; if (durum.soyle(ad + (1 + (Math.floor(oyunAn() / SLOT) + Math.floor(t / 16)) % n))) sonSoz = t; };
   // oyuncunun önü (baktığı ve olta attığı yer) boş kalır
   const onunde = (x, z, uz = 2.4) => { const o = durum.oyuncu; if (!o || durum.dumende) return false; const u = Math.hypot(x - o.x, z - o.z); return u < uz && Math.abs(sar(Math.atan2(o.x - x, o.z - z) - durum.bakis)) < 0.75; };
   const bosYer = (l, uz = 0.95) => { const k = insanlar(), bos = l.filter(([x, z]) => gecer(x, z, k)), ac = bos.filter(([x, z]) => k.every((e) => Math.hypot(e[0] - x, e[1] - z) > uz)); return ac.find(([x, z]) => !onunde(x, z)) ?? ac[0] ?? bos[0] ?? l[0]; };
@@ -185,6 +187,8 @@ export function kaptanKur(tekne, golge, mico = false) {
     // --- eller
     const w = vardi && yer.hiz < 0.2, ek = { yur: { hiz: Math.max(0.35, yer.hiz), x: 0, z: -1 }, is: is + (w ? 1 : 0) }; let durus = 'ayakta', bak = null; gizle(); yasli = false; if (yol.length && Math.abs(donus) > 0.12) bak = sinirla(donus, -0.9, 0.9); // baş gideceği yöne önce döner
     if (o && !durum.dumende) { const u = Math.hypot(o.x - yer.x, o.z - yer.z), q = sar(Math.atan2(yer.x - o.x, yer.z - o.z) - yer.yaw); if (u < 3.2 && Math.abs(q) < 1.6 && (['sohbet', 'izle', 'konus', 'cekil'].includes(is))) bak = q; }
+    // birbiriyle konuşurken başını ötekine çevirir
+    if (durum.muhatap && !durum.konus) { const m = durum.muhatap, q = sar(Math.atan2(yer.x - m.x, yer.z - m.z) - yer.yaw); if (Math.abs(q) < 2.1) bak = sinirla(q, -1.1, 1.1); }
     const bardakD = () => ({ p: V(0.15, 0.98 + Math.sin(t * 1.5) * 0.003, -0.34), r: V(0, 1, 0), f: V(-0.75, 0, -0.65), tut: 'bardak' });
     let dok = 0, pt = 0;
     if (is === 'mola') ek.el = { D: bardakD() };
@@ -239,6 +243,9 @@ export function kaptanKur(tekne, golge, mico = false) {
     } else if ((is === 'sohbet' || is === 'konus') && w) { const d = is === 'konus' ? t % 5.5 : isT % 9; // konuşurken eliyle anlatır
       if (d < 4.2) { const u = yum(d / 0.7) * (1 - yum((d - 3.4) / 0.8)); ek.el = { D: { p: V(0.22, 0.78, -0.12).lerp(V(0.2 + Math.sin(t * 2.3) * 0.04, 1.08 + Math.sin(t * 3.1) * 0.035, -0.36), u), r: V(0.5, 0.75, -0.2), f: V(-0.25, 0.2 * u - 0.5 * (1 - u), -0.9), tut: 'acik' } }; }
     } else if (is === 'izle' && w && !alkis) { const d = isT % 7; if (d < 2.6) { const u = yum(d / 0.4) * (1 - yum((d - 2) / 0.6)); ek.el = { D: { p: V(0.24, 0.8, -0.14).lerp(V(0.2, 1.24 + Math.sin(t * 9) * 0.05, -0.34), u), r: V(-0.7, 0.35, -0.2), f: V(0, 0.9 * u - 0.4 * (1 - u), -0.6), tut: 'yumruk' } }; } }
+    // söz sırası ondaysa ve eli boşsa eliyle de anlatır; kızgınken kolunu sallar
+    jest += ((durum.muhatap && durum.sesli && w && !durum.konus ? 1 : 0) - jest) * Math.min(1, dt * 5);
+    if (jest > 0.02 && !ek.el && !ek.kova && ek.somun == null && !alkis && durus === 'ayakta') { const z = durum.muhatap?.kizgin ? 1 : 0, s = Math.sin(t * (z ? 6.5 : 2.6)); ek.el = { D: { p: V(0.22, 0.78, -0.12).lerp(V(0.22 + s * 0.05, 1.1 + z * 0.16 + Math.sin(t * (z ? 5.1 : 3.3)) * (0.03 + z * 0.05), -0.36), yum(jest)), r: V(0.5, 0.75, -0.2), f: V(-0.25, 0.2 * jest - 0.5 * (1 - jest), -0.9), tut: 'acik' } }; }
     k.poz(t, durus, yuru, adim, bak ?? 0, alkis, 0, ek); k.agizAc(durum.agiz?.() ?? 0);
 
     // --- eşyalar ele oturur

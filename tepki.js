@@ -90,7 +90,7 @@ export function tepkiKur({ soyle, an = () => Date.now(), taze = () => true }) {
       if (v === 'gece' && d.bulut < 0.35 && !gun.yildiz) return birKez('yildiz', 'yildiz', 1, { ara: 25 });
       if (!d.yayin && Math.random() < 0.12) return void de('radyo', 1, { ara: 25 });
       const sakinMi = !d.yayin && d.yagmur < 0.05 && d.ruzgar < 0.45 && !d.yol;
-      const s2 = torba(['sohbet1', 'sohbet2', 'sohbet3', 'sohbet6', 'sohbet8', 'lak1', 'lak2', 'lak3', 'lak4', 'lak6', 'lak7', 'lak11', 'lak12', ...(d.hal === 'bekle' ? ['lak8'] : []), ...(bosT > 300 ? ['sohbet4', 'sohbet5'] : []), ...(d.bulut > 0.5 && d.yagmur < 0.05 ? ['sohbet7'] : []), ...(d.yol ? ['lak5'] : []), ...(sakinMi ? ['lak9', 'lak10'] : [])]);
+      const s2 = torba(['sohbet1', 'sohbet2', 'sohbet3', 'sohbet6', 'sohbet8', 'lak1', 'lak2', 'lak3', 'lak4', 'lak6', 'lak7', 'lak11', 'lak12', 'lak13', 'lak15', 'lak16', 'lak17', 'lak18', 'lak19', 'lak20', 'lak21', 'lak22', ...(d.hal === 'bekle' ? ['lak8'] : []), ...(bosT > 300 ? ['sohbet4', 'sohbet5'] : []), ...(d.bulut > 0.5 && d.yagmur < 0.05 ? ['sohbet7'] : []), ...(d.yol ? ['lak5'] : []), ...(sakinMi ? ['lak9', 'lak10'] : [])]);
       if (s2 && de('sohbet', [s2.x], { ara: 25 })) s2.yaz();
     },
   };

@@ -7,7 +7,7 @@ import { agiz } from './uzam.js';
 
 function sesKur(klasor, metin, kim) {
 const HIZ = 1, kasa = new Map(), sessiz = klasor === 'y' ? kayitsiz : kaptanKayitsiz;
-let ag = null, giris = null, nerede = () => null, calan = null, sira = [], no = 0, konusuyor = false;
+let ag = null, giris = null, nerede = () => null, calan = null, sira = [], no = 0, konusuyor = false, yazi = false; /* yazi: sesi çıkmayan söz, ağzı yine oynar */
 
 function hat() {
   const c = baglam(); if (ag) return c;
@@ -32,12 +32,12 @@ return {
   // l: söz anahtarı ya da listesi; kes: süren sözü kesip bunu söyler
   soyle(l, kes = false) {
     l = [].concat(l).filter(metin); if (!l.length || (konusuyor && !kes)) return false;
-    if (kes) this.sus(); sira = l; konusuyor = true;
-    if (baglam().state !== 'running' || ayar.sesKaptan === 0 || ayar.sesAcik === 0 || sessiz.has(l[0])) { const k = no; setTimeout(() => { if (k === no) konusuyor = false; }, 700 + metin(l[0]).length * 55); return true; } // ses kapalıysa yalnız yazı
+    if (kes) this.sus(); sira = l; konusuyor = true; yazi = false;
+    if (baglam().state !== 'running' || ayar.sesKaptan === 0 || ayar.sesAcik === 0 || sessiz.has(l[0])) { yazi = true; const k = no; setTimeout(() => { if (k === no) konusuyor = false; }, 700 + metin(l[0]).length * 55); return true; } // ses kapalıysa yalnız yazı
     sonraki(no); return true;
   },
   sus() { no++; sira = []; try { calan?.stop(); } catch {} calan = null; if (konusuyor) bitir(); },
-  acik: () => (konusuyor && ag ? ag.acik() : 0),
+  acik: () => { if (!konusuyor) return 0; if (yazi) { const s = performance.now() / 1000; return Math.max(0, 0.3 + 0.3 * Math.sin(s * 17) + 0.2 * Math.sin(s * 7.3)); } return ag ? ag.acik() : 0; },
   // yer: kaptanın o anki yeri ve yönü
   guncelle(yer) {
     nerede = yer; if (ag) ag.kat = ((ayar.sesAcik === 0 ? 0 : 1) * (ayar.sesGenel ?? 1) * (ayar.sesKaptan ?? 1) * 1.6);
