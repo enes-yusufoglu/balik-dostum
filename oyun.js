@@ -214,8 +214,8 @@ const yemYuttu = (b, hepsi) => { if (b && !sahte() && yemli) balik.yedi(b, yemGr
 // çuvaldan takımına uyan yem çıkar: karides, sardalya ya da midye
 const cuvalYem = () => ['karides', 'sardalya', 'midye'].find((k) => TAKIMLAR[secim.takim].yem.includes(k)) ?? 'karides';
 function cuvalAl() {
-  const k = cuvalYem(), n = para.cuval(k); if (n && n !== 'borc') { S.carpma(0.05); return bildir(n + '.', 3); }
-  S.para(); bildir(`Kaptan çuvaldan ${CUVAL.adet} ${yemAdi(k).toLocaleLowerCase('tr')} verdi, dünkü yem.${n ? ` Paran yetmedi, deftere yazdı: borcun ${tl(para.borc)}. İlk satışta kesilir.` : ''}`, 4.5); menuCiz();
+  const k = cuvalYem(), n = para.cuval(k); if (n) { S.carpma(0.05); return bildir(n + '.', 3); }
+  S.para(); bildir(`Kaptan çuvaldan ${CUVAL.adet} ${yemAdi(k).toLocaleLowerCase('tr')} verdi, dünkü yem.`, 4.5); menuCiz();
 }
 const yemAdi = (k = secim.yem) => YEMLER[k].replace(/ \(.*/, '');
 // dolapta hiç doğal yem kalmadıysa kaptan kendi yeminden verir: denizde kimse eli boş kalmaz
@@ -435,8 +435,8 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Harita', () => 'İşaretle, kaptan götürsün', () => { menuAc(false); haritaAc(); }, null, true, 'capa'],
   ['Kaptanla konuş', () => 'Sor, söyle, muhabbet et', () => { menuAc(false); kaptanlaKonus(); }, null, true, 'dumen'],
   ['Radyo ve televizyon', () => 'TRT Türkü, TRT Spor, YouTube', () => { menuAc(false); yayinAc(); }, null, true, 'kitap'],
-  ['Yem paylaş', () => (oda.acik && oda.kisiler.length > 1 ? 'Arkadaşından iste, ona ver' : 'Odada başka kimse yok'), () => { menuAc(false); birakFare(); yemPay.ac(); }, null, true, 'kutu'],
-  ['Çuval yem', () => `Kaptandan ${CUVAL.adet} ${yemAdi(cuvalYem()).toLocaleLowerCase('tr')}, dünkü · ${para.borc ? 'borcun ' + tl(para.borc) : tl(CUVAL.tl)}`, () => cuvalAl(), null, true, 'kova'],
+  ['Paylaş', () => (oda.acik && oda.kisiler.length > 1 ? 'Yem, yiyecek, para iste ya da ver' : 'Odada başka kimse yok'), () => { menuAc(false); birakFare(); yemPay.ac(); }, null, true, 'kutu'],
+  ['Çuval yem', () => `Kaptandan ${CUVAL.adet} ${yemAdi(cuvalYem()).toLocaleLowerCase('tr')}, dünkü · ${tl(CUVAL.tl)}`, () => cuvalAl(), null, true, 'kova'],
   ['Su altı kamerası', () => (!para.sahip('alet', 'sukam') ? 'Mağazada, seviye 4' : ayar.sukam === 0 ? 'Kapalı' : 'Açık'), () => suKamDegis(), null, false, 'sukam'],
   ['Av yarışması', () => 'Yarım saatte bir, ilk üçe ödül', () => { menuAc(false); birakFare(); yarisma.ac(); }, null, true, 'kupa'],
   ['Çantam', () => `${para.liste.length} balık · ${para.tl.toLocaleString('tr-TR')} TL`, () => { menuAc(false); hal.ac(); }, null, true, 'balik'],
@@ -445,7 +445,7 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Ayarlar', () => 'Görüntü, ses, kol', () => ayarlarAc(true), null, true, 'disli'],
 ];
 // menü kümeleri: soldaki düğmeler
-const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Deniz', 'bayrak', ['Rüzgâr', 'Akıntı', 'Zorluk']], ['Teknede', 'dumen', ['Çantam', 'Harita', 'Kaptanla konuş', 'Yem paylaş', 'Çuval yem', 'Radyo ve televizyon', 'Su altı kamerası', 'Av yarışması', 'Denize açıl', 'İskeleye dön']], ['Oyun', 'simit', ['Oyun şekli', 'Balıklarım', 'Sohbet', 'Oda', 'Ayarlar']]];
+const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Deniz', 'bayrak', ['Rüzgâr', 'Akıntı', 'Zorluk']], ['Teknede', 'dumen', ['Çantam', 'Harita', 'Kaptanla konuş', 'Paylaş', 'Çuval yem', 'Radyo ve televizyon', 'Su altı kamerası', 'Av yarışması', 'Denize açıl', 'İskeleye dön']], ['Oyun', 'simit', ['Oyun şekli', 'Balıklarım', 'Sohbet', 'Oda', 'Ayarlar']]];
 let bakilan = secim.mera; // menüde bakılan mera; tekne ancak "Bu meraya git" deyince gider
 const DIP_YAZI = { ot: 'erişte', kum: 'kum', kaya: 'kaya' }, resimler = {};
 const turResmi = (id) => { // kılavuzdaki çizimin küçüğü, bir kez çizilir
@@ -2945,7 +2945,7 @@ function kovaPaylas() {
   if (zaman < kovaBek) return; const y = kasa3d.ozet(), oz = JSON.stringify(y) + [...var_].sort(); if (oz === kovaOz) return;
   kovaOz = oz; kovaBek = zaman + 3 + Math.random() * 2; oda.olay(y);
 }
-const yemek = yemekKur({ tekne: dunya.tekne, bildir, S });
+const yemek = yemekKur({ tekne: dunya.tekne, bildir, S, paylas: () => (oda.acik && oda.kisiler.length > 1 ? () => yemPay.ac('ye') : null) });
 const dolapYakin = () => o.hal === 'hazir' && !dumen && !yuksekte() && yemek.yakin(konum, bakis.yaw);
 function dolapAc() { if (menuAcik || balikta() || (!yemek.acik && arayuzAcik())) return; birakFare(); yemek.ac(); }
 const mangal = mangalKur({ tekne: dunya.tekne, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, liste: () => para.liste, cikar: (no) => para.cikar(no), seviye: () => grafik.seviye, doyur: (kg, iyi) => yemek.balik(kg, iyi),

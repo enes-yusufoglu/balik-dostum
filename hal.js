@@ -94,9 +94,8 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
   function donBak(x, z) { let n = 24; const h = Math.atan2(-(x - konum.x), -(z - konum.z)) - Math.atan(0.577 * innerWidth / innerHeight * Math.min(0.56, 740 / innerWidth)), don = () => { if (pen.hidden || !n--) return; bakis.yaw += Math.atan2(Math.sin(h - bakis.yaw), Math.cos(h - bakis.yaw)) * 0.2; bakis.pitch += (-0.12 - bakis.pitch) * 0.2; requestAnimationFrame(don); }; don(); }
   function sat(nolar) {
     const r = para.sat(nolar); if (r.toplam) gorev.olay('sat', { n: r.toplam }); if (!r.fis.length) { fis = null; ciz(); return bildir('Hal bunu almıyor.', 2.5); }
-    fis = r; S.para(); lafDe('satti', { toplam: r.toplam }); borcSoyle(r); ciz();
+    fis = r; S.para(); lafDe('satti', { toplam: r.toplam }); ciz();
   }
-  const borcSoyle = (r) => { if (r.borc) setTimeout(() => bildir(`Kaptana yem borcundan ${tl(r.borc)} kesildi.${para.borc ? ` Kalan borcun ${tl(para.borc)}.` : ' Borcun kalmadı.'}`, 4), 1200); };
   // mezat: tek balık, tezgâhta, balık başına günde bir kez
   function mezatSor(f) {
     const c = el('canvas', { width: 300, height: 125 }); balikCiz(c.getContext('2d'), TURLER[f.t], 162, 60, 215, {});
@@ -105,7 +104,7 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
   function mezatBasla(f) {
     const m = mezatAc(f, { el, S, baba: Object.values(BABALAR).find((b) => b.tur === f.t && Math.abs(b.kilo - f.kg) < 0.02)?.ad, cekildi: kapat, bitti: ({ tl: ucret, kim }) => {
       const r = para.sat([f.no], ucret); if (!r.fis.length) { fis = null; ciz(); return bildir('Balık kasanda yok.', 2.5); }
-      gorev.olay('sat', { n: r.toplam }); fis = { ...r, kim }; S.para(); lafDe('satti', { toplam: r.toplam }); borcSoyle(r); ciz(); haber?.({ b: f.t, kg: f.kg, tl: ucret });
+      gorev.olay('sat', { n: r.toplam }); fis = { ...r, kim }; S.para(); lafDe('satti', { toplam: r.toplam }); ciz(); haber?.({ b: f.t, kg: f.kg, tl: ucret });
     } });
     fis = { mezat: m }; S.secim(); ciz();
   }

@@ -50,7 +50,7 @@ export const DERSLER = [
   ] },
   { id: 'arkadas', ad: 'Arkadaşlarla', simge: 'sohbet', soz: 'Konuş, yem paylaş, yardım et', son: 'Rastgele olsun.', adim: [
     { b: 'Konuş', k: 'C: basılı tut, konuş. Y: yazış', p: 'L1: basılı tut, konuş', t: 'Mikrofona basılı tut, konuş. Üstteki balondan yazış', ek: 'Sesin yakındakine yüksek, uzaktakine kısık gider.', sn: 11 },
-    { b: 'Yem paylaş', k: 'Menüde Yem paylaş: arkadaşından yem iste ya da ver', sn: 9 },
+    { b: 'Paylaş', k: 'Menüde Paylaş: arkadaşından yem, yiyecek, para iste ya da ver', sn: 9 },
     { b: 'Kepçe tut', k: 'Arkadaşın balığı yanaştırınca yanına git, G: kepçesini tut', p: 'Arkadaşın balığı yanaştırınca yanına git, R3: kepçesini tut', t: 'Arkadaşın balığı yanaştırınca yanına git, Kepçe tut’a bas', sn: 10 },
     { b: 'Oltalar dolaşırsa', k: 'Yan yana atınca misinalar dolaşabilir. Yanına gidip birlikte çözün ya da oltanı topla', sn: 10 },
   ] },

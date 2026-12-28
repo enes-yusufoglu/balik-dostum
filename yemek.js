@@ -77,7 +77,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 @media (min-width:1000px){#dolapPen{left:auto;right:24px;transform:none;bottom:50%;translate:0 50%;width:380px}}
 @media (max-height:520px){#dolapPen{padding:9px} #dolapPen svg.yk{width:36px;height:40px}}` }));
 
-export function yemekKur({ tekne, bildir, S }) {
+export function yemekKur({ tekne, bildir, S, paylas }) {
   // ---------- tezgâh altı buzdolabı: kapak açılınca içi görünür ----------
   const g = new THREE.Group(), D = DOLAP, mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.1 }); g.name = 'buzdolabi'; g.position.set(D.x, D.alt, D.z); tekne.add(g);
   const cv = document.createElement('canvas'); cv.width = 400; cv.height = 528; const doku = new THREE.CanvasTexture(cv); doku.colorSpace = THREE.SRGBColorSpace;
@@ -108,7 +108,7 @@ export function yemekKur({ tekne, bildir, S }) {
   function ciz(odak) {
     const t = para.tok, l = dolu(), kap = el('button', { innerHTML: cizim('carpi'), title: 'Kapat', onclick: kapat }); kap.dataset.k = 'tamam';
     const ls = el('div', { className: 'l' }, ...l.map((k) => { const y = YEMEK[k], b = el('button', { innerHTML: `${paketCiz(k)}<span>${tamAdi(k)}</span><small>${y.rahat ? 'rahatlatır' : `+%${y.tok}`} · ${para.yemekVar(k)} tane</small>`, onclick: () => ye(k) }); b.dataset.y = k; return b; }));
-    pen.replaceChildren(el('div', { className: 'bas' }, el('b', { textContent: 'Buzdolabı' }), kap), el('div', { className: 'dur', innerHTML: `<span>${tokAd(t)} · %${Math.round(t)}</span><small>${t < TOK.cokAc ? 'Kolun tutmuyor, bir şeyler ye' : t > TOK.fazla ? 'Ağırlaştın, soda iyi gelir' : 'Yeşil aralık iyi'}</small>` }), Object.assign(el('div', { innerHTML: tokCubuk(t) })), l.length ? ls : el('p', { textContent: 'Dolap boş. İskeledeki Çarşı Market ile doldur ya da mangalda balık pişir.' }));
+    pen.replaceChildren(el('div', { className: 'bas' }, el('b', { textContent: 'Buzdolabı' }), kap), el('div', { className: 'dur', innerHTML: `<span>${tokAd(t)} · %${Math.round(t)}</span><small>${t < TOK.cokAc ? 'Kolun tutmuyor, bir şeyler ye' : t > TOK.fazla ? 'Ağırlaştın, soda iyi gelir' : 'Yeşil aralık iyi'}</small>` }), Object.assign(el('div', { innerHTML: tokCubuk(t) })), l.length ? ls : el('p', { textContent: 'Dolap boş. İskeledeki Çarşı Market ile doldur ya da mangalda balık pişir.' }), ...(paylas?.() ? [el('button', { textContent: 'Arkadaşına ver ya da iste', style: 'width:100%;margin-top:9px', onclick: () => { const f = paylas(); kapat(); f?.(); } })] : []));
     pen.odak = pen.querySelector(`[data-y="${odak}"]`) ?? pen.querySelector('.l button') ?? kap; if (odak) pen.odak.focus({ preventScroll: true });
   }
   function ye(k) {
@@ -134,3 +134,4 @@ export function yemekKur({ tekne, bildir, S }) {
 }
 const AC = { guc: 1.12, pencere: 0.84, dinc: 0.86 }, FAZLA = { guc: 1.05, pencere: 0.87, dinc: 0.93 };
 export const tamAdi = (k) => { const y = YEMEK[k]; return `${y.marka} ${y.ad}`.trim(); };
+
