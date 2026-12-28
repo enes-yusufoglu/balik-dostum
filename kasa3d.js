@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { para } from './para.js';
 import { TURLER } from './turler.js';
-import { KOVA_YERI, KIC, STRAF, strafVar, genislik } from './tekne.js';
+import { KOVA_YERI, KIC, STRAF, strafVar, genislik, karada } from './tekne.js';
 import { yiginKur } from './balikyigin.js';
 import { kovaYari } from './malzeme.js';
 const EN_COK = 26, KUTU = [STRAF[0], 0.205, STRAF[1]];
@@ -57,10 +57,11 @@ export function kasaKur(tekne) {
   }
   // arkadaşların kovası: odadan gelen son birkaç balık. Hepsi tek çizimde
   const DOST = 6, dost = yiginKur(tekne); let dostSon = '';
+  const ayri = (k) => k && (k[3] || karada(k[0], k[1])); // elde ya da iskelede: kovası tekneyle sallanmaz
   const eldeki = new Map(); // arkadaşın elindeki kova: balıkları kovaya bağlı durur
   function dostlar(l, kovaAl) { // [{ id, yer, b: [[tür, cm]…], d: doluluk 0-1, kv }]
-    for (const [id, m] of eldeki) if (m.parent !== kovaAl(id) || !l.some((x) => x.id === id && x.kv?.[3])) { m.removeFromParent(); m.userData.doldur([]); eldeki.delete(id); }
-    for (const x of l) if (x.kv?.[3] && !eldeki.has(x.id) && kovaAl(x.id)) { const m = yiginKur(kovaAl(x.id)); eldeki.set(x.id, m); m.userData.doldur(dizi(x, 0, 0, 0)); }
+    for (const [id, m] of eldeki) if (m.parent !== kovaAl(id) || !l.some((x) => x.id === id && ayri(x.kv))) { m.removeFromParent(); m.userData.doldur([]); eldeki.delete(id); }
+    for (const x of l) if (ayri(x.kv) && !eldeki.has(x.id) && kovaAl(x.id)) { const m = yiginKur(kovaAl(x.id)); eldeki.set(x.id, m); m.userData.doldur(dizi(x, 0, 0, 0)); }
     l = l.filter((x) => !eldeki.has(x.id)); const oz = JSON.stringify(l); if (oz === dostSon) return; dostSon = oz; const cik = [];
     for (const x of l.slice(0, 9)) { const Y = KOVA_YERI(x.yer); cik.push(...dizi(x, x.kv?.[0] ?? Y.x, 0.205, x.kv?.[1] ?? Y.z)); }
     dost.userData.doldur(cik);

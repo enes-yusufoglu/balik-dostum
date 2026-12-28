@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { birlestir } from './birlestir.js';
 import { etiket, GOVDE } from './yemkutusu.js';
-import { CANTA_YERI, KOVA_YERI, BALIK_MASASI, KOVA_DIZI, kosede } from './tekne.js';
+import { CANTA_YERI, KOVA_YERI, BALIK_MASASI, KOVA_DIZI, kosede, karada } from './tekne.js';
+import { karaYuksek } from './iskele.js';
 
 const mat = (renk, ek) => new THREE.MeshLambertMaterial({ color: renk, ...ek });
 const koyu = mat(0x23292d), ic = mat(0xcfd4cf), metal = mat(0xa9b4ba), kurs = mat(0x5d666c), turuncu = mat(0xe0762f), beyaz = mat(0xe9ebe6), tahta = mat(0x9a6a3c), su = new THREE.MeshStandardMaterial({ color: 0x4c8497, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.62, depthWrite: false });
@@ -45,7 +46,7 @@ function cantaYap(no) {
     kovaKoy(yer, el, dt, kesin) {
       const h = el ? 0 : -1.35; if (sapH !== h) { sapH += (h - sapH) * Math.min(1, dt * 10); if (Math.abs(h - sapH) < 0.01) sapH = h; sap.rotation.x = sapH; }
       if (el && kesin) { k.rotation.set(el[4] * 0.6, el[3], el[4], 'YXZ'); asa.set(0, -0.48, 0).applyQuaternion(k.quaternion); k.position.set(el[0] + asa.x, el[1] + 0.48 + asa.y, el[2] + asa.z); ilkYer = false; return; }
-      const [x, y, z, r] = el ?? (yer ? [yer[0], 0.205, yer[1], yer[2]] : [v.x, 0.205, v.z, (no % 2 ? -1 : 1) * Math.PI / 2]), t = ilkYer ? 1 : Math.min(1, dt * (el ? 10 : 9)); ilkYer = false;
+      const [x, y, z, r] = el ?? (yer ? [yer[0], 0.205 + (karada(yer[0], yer[1]) ? karaYuksek(yer[0], yer[1]) : 0), yer[1], yer[2]] : [v.x, 0.205, v.z, (no % 2 ? -1 : 1) * Math.PI / 2]), t = ilkYer ? 1 : Math.min(1, dt * (el ? 10 : 9)); ilkYer = false;
       if (t < 1 && !el && k.position.x === x && k.position.y === y && k.position.z === z && !k.rotation.x && !k.rotation.z) return;
       k.position.lerp(asa.set(x, y, z), t); if (!el && k.position.distanceToSquared(asa) < 4e-6) { k.position.copy(asa); k.rotation.set(0, r, 0, 'YXZ'); return; }
       k.rotation.set(k.rotation.x * (1 - t), k.rotation.y + Math.atan2(Math.sin(r - k.rotation.y), Math.cos(r - k.rotation.y)) * t, k.rotation.z * (1 - t), 'YXZ');

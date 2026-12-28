@@ -94,6 +94,7 @@ export const YER = {
   livar: { ad: 'File livar', simge: 'livar', kayip: 1, kg: 15 },
   buz: { ad: 'Buzlu kutu', simge: 'buz', kayip: 1.5, kg: 12 },
   kova: { ad: 'Su kovası', simge: 'kova', kayip: 5, kg: 8 },
+  poset: { ad: 'Poşet', simge: 'canta', kayip: 8, kg: 5 },
   guverte: { ad: 'Güverte', simge: 'gunes', kayip: 12, kg: Infinity },
 };
 export const SU_SAAT = 3, SU_TAZE = 0.5; // kovaya konan deniz suyu 3 oyun saati (30 dakika) taze kalır; o sürede balık yarı hızla bozulur
@@ -203,6 +204,10 @@ const Y = () => (P.ye ??= yemekYerel() ?? { tok: TOK.basla, v: {} });
 let P = bos(), kisi, yurur = false, sayac = 0;
 const dinleyen = new Set(), haber = () => dinleyen.forEach((f) => f());
 const ANAHTAR = () => 'balik-para2-' + kayit.id;
+// poşetteki balıkların numaraları: yalnız bu cihazda durur, balığın kendisi defterdedir
+let posKim = null, pos = new Set();
+const posetSet = () => { if (posKim !== kayit.id) { posKim = kayit.id; try { pos = new Set((localStorage.getItem('balik-poset-' + kayit.id) ?? '').split(',').filter(Boolean)); } catch { pos = new Set(); } } return pos; };
+const posetYaz = () => { try { pos.size ? localStorage.setItem('balik-poset-' + kayit.id, [...pos].join()) : localStorage.removeItem('balik-poset-' + kayit.id); } catch { /* yer yok */ } };
 
 // bulutta kişi kaydı en çok 5000 harf: her balık kısa bir satır (tür.köken.gram.binde sağlık.no)
 // h: yazan sürümün bildiği tür sayısı. Eski sürüm tanımadığı türü atıp defteri onsuz yazar; o balıklar cihazdaki yedekten geri konur (h yoksa 34 tür biliyordu).
@@ -321,8 +326,17 @@ export const para = {
   // balıklar sırayla en iyi yere konur; sığmayan bir sonrakine, en sonda güverteye
   yerler() {
     const sira = [P.livar && !yurur && 'livar', P.kutu && P.buz > 0 && 'buz', 'kova', 'guverte'].filter(Boolean), bos_ = sira.map((y) => YER[y].kg);
-    return P.liste.map((f) => { const i = bos_.findIndex((b) => b >= f.kg); const k = i < 0 ? sira.length - 1 : i; bos_[k] -= f.kg; return sira[k]; });
+    const s = posetSet(); return P.liste.map((f) => { if (s.has(f.no)) return 'poset'; const i = bos_.findIndex((b) => b >= f.kg); const k = i < 0 ? sira.length - 1 : i; bos_[k] -= f.kg; return sira[k]; });
   },
+  posette: (no) => posetSet().has(no), posetteki: () => { const s = posetSet(); return s.size ? P.liste.filter((f) => s.has(f.no)) : []; },
+  // sığanı poşete koyar, kaçını koyduğunu söyler. Tek iri balık boş poşete her zaman girer
+  poseteKoy(nolar) {
+    const s = posetSet(); for (const n of [...s]) if (!P.liste.some((f) => f.no === n)) s.delete(n);
+    let kg = para.posetteki().reduce((t, f) => t + f.kg, 0), k = 0;
+    for (const f of P.liste) if (nolar.includes(f.no) && !s.has(f.no) && (kg + f.kg <= YER.poset.kg || !s.size)) { s.add(f.no); kg += f.kg; k++; }
+    if (k) { posetYaz(); haber(); } return k;
+  },
+  posettenAl(nolar) { const s = posetSet(); for (const n of nolar) s.delete(n); posetYaz(); haber(); },
   yer() { const y = para.yerler(); return ['guverte', 'kova', 'buz', 'livar'].find((k) => y.includes(k)) ?? (P.livar && !yurur ? 'livar' : P.kutu && P.buz > 0 ? 'buz' : 'kova'); },
   // saniye: gerçek süre; tekne yol alırken livar suya bırakılamaz
   guncelle(saniye, yuruyor) {

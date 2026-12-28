@@ -141,6 +141,8 @@ const dolu = (x, z, ex, ez, kat) => {
 };
 // (x, z) noktasında r yarıçaplı bir şeye yer var mı: borda, masa, kamara, eşya, öbür sandalyeler, insanlar
 export const ustunde = (no) => kosede.some((e) => e[4] && gomulu(e, sandalyeler[no].x, sandalyeler[no].z, 0.24) > 0.01);
+// iskelede ve kıyıda eşya konacak düz yer; geçit tahtasının ucu açık kalır
+export const kiyidaYer = (x, z, r) => { if (!kara.acik || !karada(x, z) || zemin(x, z)[1] || !kara.alan(x, z) || (x < KAPI + 2.2 && Math.abs(z - 2.5) < 0.75)) return false; const a = kiyiya(x, z); return !kara.engel.some((e) => gomulu(e, ...a, r) > 0) && !oyuncular.some(([p, q]) => Math.hypot(x - p, z - q) < r + 0.16); };
 export const kosesiz = (x, z) => !kosede.some((e) => gomulu(e, x, z, 0.24) > 0);
 export function yerVar(x, z, r, haric = -1) {
   if (r >= 0.2 && kosede.some((e) => { const y = gomulu(e, x, z, r), s = sandalyeler[haric]; return y > 0 && !(s && gomulu(e, s.x, s.z, r) > y); })) return false; // üstünde kalmış sandalye uzağa çekilebilir
