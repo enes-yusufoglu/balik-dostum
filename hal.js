@@ -109,7 +109,7 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
     if (para.sahip('alet', k)) return bildir('Sende var. ' + ALET[k].soz, 3);
     if (!bagli()) return bildir('Dükkân iskelede: dönünce alırsın.', 2.5);
     const n = para.takimAl('alet', k); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); }
-    S.para(); bildir(`${ALET[k].ad} artık senin. ${ALET[k].soz}`, 4); ciz();
+    S.para(); bildir(`${ALET[k].ad} artık senin. ${ALET[k].kutu ? `Buzlukların şimdi ${para.sigar()} kilo alıyor.` : ALET[k].soz}`, 4); ciz();
   }
   function al(u) { if (!bagli()) return bildir('Dükkân iskelede: dönünce alırsın.', 2.5); const n = para.al(u); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); bildir(`${URUN[u].ad} artık senin.`, 2.5); ciz(); }
   let yBoy = 1, yTaze = 0, yKova = 0; // yemcide seçilen boy ve tazelik
@@ -273,7 +273,8 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
     if (mod === 'al') { if (rafi === 'saklama') for (const [k, u] of Object.entries(URUN)) {
       const var_ = k !== 'buz' && para[k], b = el('button', { className: 'urun', innerHTML: `${cizim(u.simge)}<b>${u.ad}</b><span class="tl">${var_ ? 'Sende var' : tl(u.tl)}</span><small>${u.not}</small>${k === 'buz' ? `<small>Kalan: ${Math.round(para.buz * 10)} dk</small>` : ''}`, onclick: () => al(k) });
       b.setAttribute('aria-disabled', !!var_ || para.tl < u.tl); b.dataset.k = k; ic.append(b);
-    } if (rafi === 'alet') for (const [k, u] of Object.entries(ALET)) {
+    } if (rafi === 'alet' || rafi === 'saklama') for (const [k, u] of Object.entries(ALET)) {
+      if (!!u.kutu !== (rafi === 'saklama')) continue;
       const var_ = para.sahip('alet', k), kl = kilit('alet', k), acik = var_ || para.seviye >= kl, f = para.takimFiyat('alet', k);
       const b = el('button', { className: 'urun' + (acik ? '' : ' kilitli'), innerHTML: `${cizim(u.simge)}<b>${u.ad}</b><span class="tl">${var_ ? 'Sende var' : acik ? tl(f) : `Seviye ${kl}`}</span><small>${u.not}</small>`, onclick: () => aletAl(k) });
       b.setAttribute('aria-disabled', var_ || !acik || para.tl < f); b.dataset.k = k; ic.append(b);
@@ -327,7 +328,8 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
       };
       const saklama = (k, var_, not, is) => kart(k, YER[k].simge, YER[k].ad, var_ ? `${kgYaz(yuk[k] ?? 0)} / ${YER[k].kg} kg` : 'Yok', var_ ? not : `Yok`, var_ ? (yuk[k] ?? 0) / YER[k].kg : null, '#4cc777', !var_, is);
       ic.append(el('h4', { textContent: 'Balık saklama' }));
-      saklama('kova', true, para.buz > 0 ? `Buz: ${Math.ceil(para.buz * 10)} dakika` : 'Buz bitti: halden buz al');
+      saklama('kova', true, (para.kutular.length > 1 ? `${para.kutular.length} kutu · ` : '') + (para.buz > 0 ? `Buz: ${Math.ceil(para.buz * 10)} dakika` : 'Buz bitti: halden buz al'));
+      saklama('sukova', true, 'Kıçta, balık masasının altında. Buzluk dolunca');
       saklama('poset', true, 'Yanında taşırsın. Balığı seç, poşete koy');
       const s = para.seviye; ic.append(el('h4', { textContent: 'Ustalık' })); kart('sv', 'kupa', `Seviye ${s} · ${unvan(s)}`, `${para.x} / ${esik(s + 1)}`, 'Balık tuttukça artar; mağazada yeni ürün açar, kaptan harçlık verir', doluluk(para.x), '#ffd166', false);
       { const t = para.tok, n = para.yemekSay(); ic.append(el('h4', { textContent: 'Karnın' })); kart('tok', 'kisi', tokAd(t), `%${Math.round(t)}`, `İyi aralık %${TOK.ac} ile %${TOK.fazla} · Buzdolabında ${n} parça, kamarada`, t / TOK.en, tokRenk(t), false, () => bildir(n ? 'Kamaradaki buzdolabına bak, oradan ye.' : 'Marketten bir şeyler al ya da mangalda balık pişir.', 3)); }

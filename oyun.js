@@ -35,6 +35,7 @@ import { katarKur } from './katar.js';
 import { oynatmaKur } from './oynat.js';
 import { tahtaKur } from './tahta.js';
 import { kasaKur } from './kasa3d.js';
+import { kutuOku } from './kutu.js';
 import { posetKur } from './poset.js';
 import { odaKur, kepceSap } from './oda.js';
 import { ayarlarKur } from './ayarlar.js';
@@ -2828,7 +2829,7 @@ function hud(dt) {
   if (kart) {
     yazdir('kartAd', o.kasa ? tamAd(o.kasa) : o.balik.ad); {
       const f = o.kasa, ufak = f && kucuk(f), en = ENAZ_CM[o.balik.id], sg = para.sigar(), kg = para.toplamKg();
-      yazHtml('kartDeger', `${f ? ufak ? `<span class="rz kotu">Küçük, hal almaz<i>yasal boy ${en} cm · bırakırsan +6 puan</i></span>` : `<span class="rz iyi">Hal alır<i>bugünkü tezgâh fiyatı</i></span>` : ''}<span class="kvd${kg > sg ? ' tas' : ''}"><i style="width:${Math.min(100, kg / sg * 100).toFixed(0)}%"></i></span>Elinde <b>${para.liste.length} balık · ${kesir(kg)} / ${sg} kg</b>${kg > sg ? '<br>Buzluk doldu, artan balık güvertede çabuk bozulur. İskeleye dönüp sat.' : ''}`);
+      yazHtml('kartDeger', `${f ? ufak ? `<span class="rz kotu">Küçük, hal almaz<i>yasal boy ${en} cm · bırakırsan +6 puan</i></span>` : `<span class="rz iyi">Hal alır<i>bugünkü tezgâh fiyatı</i></span>` : ''}<span class="kvd${kg > sg ? ' tas' : ''}"><i style="width:${Math.min(100, kg / sg * 100).toFixed(0)}%"></i></span>Elinde <b>${para.liste.length} balık · ${kesir(kg)} / ${sg} kg</b>${kg > sg ? '<br>Buzluk doldu, artan balık çabuk bozulur. İskelede sat ya da halden daha büyük buzluk al.' : ''}`);
     }
     const tur = TURLER[o.balik.id];
     yazHtml('kartOlcu', [['Ağırlık', kesir(o.balik.kilo, 2) + ' kg'], ['Boy', o.balik.uzunluk + ' cm'], ...(o.kasa ? kucuk(o.kasa) ? [] : [['Kilosu', tl(alisKilo(o.kasa))], ['Tutar', tl(deger(o.kasa))]] : [['Tür', tur.ad]])].map(([a, b]) => `<span><small>${a}</small>${b}</span>`).join(''));
@@ -3047,7 +3048,7 @@ const oda = odaKur({
     if (y.ne === 'san') return sandalye.geldi(y.l);
     if (y.ne === 'kepceTut') return yardim.geldi(kim, y, ad);
     if (y.ne === 'dolas' || y.ne === 'cozul') return dolas.geldi(kim, y, ad);
-    if (y.ne === 'kovam') return void (Array.isArray(y.b) && dostKova.set(kim, { b: y.b.slice(0, 6).filter((f) => Array.isArray(f) && Object.hasOwn(TURLER, f[0]) && Number.isFinite(f[1])).map(([t, c]) => [t, Math.max(3, Math.min(200, c))]), d: Math.max(0, Math.min(1, +y.d || 0)), ...(Number.isFinite(y.k) ? { k: Math.max(0, Math.min(200, y.k)), z: y.z ? 1 : 0 } : {}) }));
+    if (y.ne === 'kovam') return void (Array.isArray(y.b) && dostKova.set(kim, { b: y.b.slice(0, 6).filter((f) => Array.isArray(f) && Object.hasOwn(TURLER, f[0]) && Number.isFinite(f[1])).map(([t, c]) => [t, Math.max(3, Math.min(200, c))]), d: Math.max(0, Math.min(1, +y.d || 0)), ...(Number.isFinite(y.k) ? { k: Math.max(0, Math.min(200, y.k)), z: y.z ? 1 : 0 } : {}), q: kutuOku(y.q) }));
     if (y.ne === 'sefer') return y.t === 'cift' ? undefined /* eski sürümün ikinci demiri: yok sayılır */ : y.t === 'kira' ? kira.geldi(y, ad) : y.t === 'izin' ? izin.geldi(y, ad) : y.t === 'sahil' ? sahil.geldi(y, ad) : y.t === 'uyku' ? void (y.c || kaptaniUyandir('', false)) : y.t === 'kapi' ? kapiVer(!!y.v, false, ad ?? 'Biri') : y.t === 'hasar' ? hasar.geldi(y, ad) : y.t === 'yayin' ? yayin.geldi(y, ad ?? 'Biri') : y.t === 'usb' ? yayin.usbGeldi(y) : y.t === 'mangal' ? mangal.geldi(y, ad ?? 'Biri') : y.t === 'yaris' ? yarisma.geldi(kim, y, ad) : y.t === 'mezat' ? mezatHaber(y, ad ?? 'Biri') : y.t === 'sus' ? sus.geldi(y, ad ?? 'Biri') : y.t === 'yem' ? yemPay.geldi(kim, y, ad) : sefer.geldi(kim, y, ad);
     if (y.ne === 'kaptan') { const l = (Array.isArray(y.s) ? y.s : []).filter((i) => typeof i === 'string' && metin(i)).slice(0, 3); if (l.length && !diyalog.acik && ayar.kaptan !== 0 && kaptanDuyulur(atismaMi(l[0]) ? 3 : 1) && !balikta() && kaptanSes.soyle(l)) { kural.cevap(l[0]); bildir('Kaptan: ' + metin(l[0]), 4.5); } return; }
     if (y.ne === 'temas') { const s = temas.disaridan(y, bakis.yaw, ad ?? 'Biri'); return s ? bildir(s, 2) : undefined; }
@@ -3214,7 +3215,7 @@ const sus = susKur({ uygula: (l) => dunya.sus(l), oda: () => oda, bildir, S });
 const yemPay = yemPaylasKur({ para, oda: () => oda, bildir, S, bagliMi: () => oda.acik, kolVar: () => kol.bagli });
 const poset = posetKur({ tekne: dunya.tekne, konum, bakis, kovam, yerim: () => oda.yerim ?? 0 }), kasa3d = kasaKur(dunya.tekne), oltaliklar = oltalikKur(dunya.tekne);
 // kovadaki balıklar odaya yalnız değişince ya da biri gelince gider
-const dostKova = new Map(); let kovaOz = '', kovaBek = 0;
+let kutuAcik = true; const dostKova = new Map(); let kovaOz = '', kovaBek = 0;
 function kovaPaylas() {
   const l = oda.balikcilar.filter((k) => k.id !== oda.kimlik), var_ = new Set(l.map((k) => k.id)); for (const id of dostKova.keys()) if (!var_.has(id)) dostKova.delete(id);
   kasa3d.dostlar(l.filter((k) => dostKova.has(k.id)).map((k) => ({ id: k.id, yer: k.yer, ...dostKova.get(k.id), kv: oda.durumu(k.id)?.kv ?? null })), dunya.malzeme.kova);
@@ -3534,7 +3535,8 @@ const ciz = (dt) => {
   havaAdimi(dt); dunya.altGoster(dumen ? { x: 0, z: -5, kat: 0 } : konum, balik.tekne.h); dunya.guncelle(dt, zaman, akintiGucu(), demirli || sefer.bagli); dunya.konsol(zaman, { mera: mera(), yer: balik.tekne, hiz: gemiHiz });
   kutuT = (kutuT + 1) % 12; if (!kutuT) { dunya.yemKutusu.sahip(oda.yerim ?? 0, oda.adim || kayit.kisa || 'Yem kutum', konum.x < 0 ? -1 : 1); dunya.yemKutusu.digerleri(oda.kutular());
     const no = oda.yerim ?? 0; kovaPaylas(); dunya.malzeme.diz([{ id: 'ben', ad: oda.adim || kayit.kisa || 'Çantam', yer: no, kv: kovam.gorunen(), sirtta: karada(konum.x, konum.z), acik: (menuAcik && menuCanta) || (o.hal === 'hazir' && !elBos && cantaUzak() < 1.1 && cantada()) }, ...oda.cantalar()]); }
-  kovam.guncelle(dt, sefer.bagli); poset.guncelle(dt); dunya.malzeme.guncelle(dt, (id) => (id === 'ben' ? kovam.elYeri() : oda.kovaEli(id)), kovam.gorunen()); kasa3d.tasi(dunya.malzeme.kova('ben')); dunya.malzeme.ic('ben', kasa3d.ic); for (const [id, k] of dostKova) dunya.malzeme.ic(id, kasa3d.dostIc(k));
+  kovam.guncelle(dt, sefer.bagli); poset.guncelle(dt); dunya.malzeme.guncelle(dt, (id) => (id === 'ben' ? kovam.elYeri() : oda.kovaEli(id)), kovam.gorunen()); kasa3d.tasi(dunya.malzeme.kova('ben')); dunya.malzeme.ic('ben', kasa3d.ic); { const v = kasa3d.uzun || (!kovam.elde && kovam.uzak < (kutuAcik ? 2.6 : 2.1)); if (v !== kutuAcik) kutuAcik = v; dunya.malzeme.kutu('ben', para.kutular, v, dt); kasa3d.goster(v || dunya.malzeme.kapakAcik('ben')); }
+  for (const [id, k] of dostKova) { dunya.malzeme.ic(id, kasa3d.dostIc(k)); dunya.malzeme.kutu(id, k.q, kasa3d.dolu(k), dt); }
   kasa3d.canlan(dt, (k) => { const u = Math.hypot(konum.x - k.x, konum.z - k.z); if (u < 5 && !karada(konum.x, konum.z)) S.cirpinti(0.16 * (1 - u / 5), sinirla(Math.sin(Math.atan2(k.x - konum.x, konum.z - k.z) + bakis.yaw), -1, 1)); });
   dunya.yemKutusu.goster({ liste: TAKIMLAR[secim.takim].yem, stok: (k) => (YEM_PAKET[k]?.sahte ? para.yem(k) : para.yemBoy(k)), secili: seciciAcik ? secim.yem : null, boy: secim.yemBoy, t: zaman, dt, bosIgne: !yemHazir(), acik: seciciAcik || (o.hal === 'hazir' && !elBos && masada() && masaUzak() < 1.35) });
   const suda = o.hal === 'bekle' || o.hal === 'vurdu' || o.hal === 'cekim';

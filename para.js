@@ -6,6 +6,7 @@ import { boyAdi } from './bilgi.js';
 import { oyunGunu } from './saat.js';
 import { GIYIM } from './gorunum.js';
 import { kayit, BASLANGIC_AN } from './kayit.js';
+import { KUTU, kutuOku, kutuKg } from './kutu.js';
 import { yeni as yeniParca, STOK_BASLA, STOK_PAKET, STOK_EN, yaz as ekipYaz, oku as ekipOku, DEDE, tamirTl, bakimTl } from './ekipman.js';
 
 export const BASLANGIC = 250;
@@ -91,7 +92,8 @@ export function ciftlikMi(t, mera, X, Z) {
 
 // saklama: kayıp yüzde / oyun saati (10 gerçek dakika), sığa kg
 export const YER = {
-  kova: { ad: 'Buzluk', simge: 'kutu', kayip: 4, kg: 35 }, // büyük strafor kutu, herkeste bir tane var; içinde buz olunca BUZLU kadar bozulur
+  kova: { ad: 'Buzluk', simge: 'kutu', kayip: 4, get kg() { return kutuKg(kutularim()); } }, // mavi kapaklı kutular; içinde buz olunca BUZLU kadar bozulur
+  sukova: { ad: 'Su kovası', simge: 'kova', kayip: 6, kg: 5 }, // içi deniz suyu: buzluk dolunca taşan ilk balıklar
   poset: { ad: 'Poşet', simge: 'canta', kayip: 8, kg: 5 },
   guverte: { ad: 'Güverte', simge: 'gunes', kayip: 12, kg: Infinity },
 };
@@ -101,7 +103,15 @@ export const URUN = {
 };
 // tek seferlik aletler: takım gibi saklanır, eski sürüm silmesin
 export const ALET = { sukam: { ad: 'Su altı kamerası', simge: 'sukam', not: 'Misinaya takılır: yemi ve balığı canlı izlersin', soz: 'Misina suya inince ekranda açılır.' },
-  poset: { ad: 'Kilitli yem poşeti', simge: 'canta', not: 'Kutundaki yem hava almaz: dörtte bir daha uzun taze kalır', soz: 'Kutundaki yem artık daha uzun taze kalır.' } };
+  poset: { ad: 'Kilitli yem poşeti', simge: 'canta', not: 'Kutundaki yem hava almaz: dörtte bir daha uzun taze kalır', soz: 'Kutundaki yem artık daha uzun taze kalır.' },
+  buzluk1: { ad: 'Orta buzluk · 45 litre', simge: 'kutu', kutu: 1, not: '20 kilo balık alır', soz: 'Teknede öbür kutunun altına kondu.' },
+  buzluk2: { ad: 'Büyük buzluk · 70 litre', simge: 'kutu', kutu: 2, not: '35 kilo balık alır', soz: 'Teknede öbür kutunun altına kondu.' },
+  buzluk3: { ad: 'Dev buzluk · 100 litre', simge: 'kutu', kutu: 3, not: '55 kilo balık alır', soz: 'Teknede öbür kutunun altına kondu.' } };
+// kutularımız, büyükten küçüğe. Küçük kutu yeni başlayanındır; eskiden oynayanın 35 kiloluk kutusu büyük buzluk oldu
+const YENI_K = 'iade.kutu', ESKI_K = 'iade.eskikutu';
+let kutuT = null, kutuN = 0, kutuL = [0];
+const kutularim = () => { const t = P.takim; if (t !== kutuT || t.length !== kutuN) { kutuT = t; kutuN = t.length; kutuL = kutuOku([...KUTU.keys()].filter((n) => (n ? t.includes('alet.' + KUTU[n].id) : !t.includes(ESKI_K)))); } return kutuL; };
+function kutuEt() { const t = P.takim; if (t.includes(YENI_K) || t.includes(ESKI_K)) return; t.push(ESKI_K, ...(t.includes('alet.buzluk2') ? [] : ['alet.buzluk2'])); sakla(true); }
 // kaptanın çuval yemi: ucuz ama dünkü. Borç yazılmaz; parası yetmeyen arkadaşından ister
 export const CUVAL = { adet: 10, tl: 45, taze: 50 };
 const BUZ_SAAT = 8, EN_COK = 250;
@@ -158,7 +168,7 @@ export const MAGAZA = {
   misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, winx: 480, kalin: 750, jig: 1200, jb13: 700, jb18: 820, jb24: 1050, invizi: 190 },
   kostek: { orta: 90, kalin: 160, kalin60: 280, kalin80: 420 },
   igne: { cinu4u: 15, sode10: 25, aber6: 30, beak1: 45, cinu4c: 60, daire30: 70, oshau50: 95, maruto16: 40, mustad1: 65, owner10: 80, mustad30: 55, mutu10: 75, beak20: 60 }, // paketi
-  alet: { sukam: 3800, poset: 40 },
+  alet: { sukam: 3800, poset: 40, buzluk1: 900, buzluk2: 2400, buzluk3: 5200 },
   takim: { uclu: 90, capari: 90, surgulu: 120, samandira: 130, yayli: 140, spin: 260, atcek: 320 },
 };
 MAGAZA.giysi = Object.fromEntries(Object.entries(GIYIM).flatMap(([k, o]) => Object.entries(o).map(([v, f]) => [k + v, f])));
@@ -182,7 +192,7 @@ const tzAc = (m) => { const z = {}; for (const p of String(m ?? '').split(',')) 
 // yemleme kovası da defterde durur (avuç): yengec:8,hamur:4… Alanı olmayan eski deftere dolu kova verilir
 export const KOVA_DOLU = 24, KOVA_BAS = { yengec: 8, hamur: 4, karides: 4, sardalya: 4, ekmek: 4 };
 const kovaAc = (m) => { if (m == null) return { ...KOVA_BAS }; const z = {}; let yer = KOVA_DOLU; const e = Object.fromEntries(String(m).split(',').map((p) => p.split(':'))); for (const k in KOVA_BAS) yer -= z[k] = Math.round(sayi(e[k], 0, yer) * 4) / 4; return z; };
-const bos = () => esitle({ kova: { ...KOVA_BAS }, n: TABAN, z: 0, tl: BASLANGIC, x: 0, yem: { ...YEM_BASLA }, buz: 0, satis: 0, takim: [], liste: [] });
+const bos = () => esitle({ kova: { ...KOVA_BAS }, n: TABAN, z: 0, tl: BASLANGIC, x: 0, yem: { ...YEM_BASLA }, buz: 0, satis: 0, takim: [YENI_K], liste: [] });
 const yemAc = (m) => { const y = {}; for (const p of String(m ?? '').split(',')) { const [k, n] = p.split(':'); if (YEM_PAKET[k] && +n > 0) y[k] = Math.min(YEM_EN_COK, Math.round(+n)); } return y; };
 const sayi = (v, a, b) => (Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : a);
 // yemek defterde de cihazda da durur: eski sürüm defteri yazınca bilmediğini siler, buradan geri gelir
@@ -221,11 +231,12 @@ function ac(v) {
     const [a, g, s, no] = y.split('.'), t = TUR_AD[turNo(y)], kg = parseInt(g, 36) / 1000;
     return t && kg > 0 ? { t, c: a.at(-1) === '1' ? 1 : 0, kg: Math.min(kg, TURLER[t].kg[1] * 1.3), s: sayi(parseInt(s, 36) / 10, 0, 100), no: String(no) } : null;
   }).filter(Boolean);
-  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)) + (v.l ? 400 : 0), buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter((x) => parcaVar(x) || x === IADE), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste, yabanci });
+  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)) + (v.l ? 400 : 0), buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter((x) => parcaVar(x) || x === IADE || x === YENI_K || x === ESKI_K), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste, yabanci });
 }
 // kapanan parçaların (kaşık, spin…) alış parası bir kez geri verilir; parça defterde durur, yeniden açılırsa sahibinindir
 const IADE = 'iade.sahte'; let iadeTl = 0;
 function iadeEt() {
+  kutuEt();
   if (P.takim.includes(IADE)) return;
   let tl = 0;
   for (const x of P.takim) { const [k, id] = x.split('.'); if (kapali(k, id) && !kirik(k, id)) tl += MAGAZA[k]?.[id] ?? 0; }
@@ -332,7 +343,7 @@ export const para = {
   toplamTl: () => P.liste.reduce((t, f) => t + deger(f), 0),
   // balıklar sırayla en iyi yere konur; sığmayan bir sonrakine, en sonda güverteye
   yerler() {
-    const sira = ['kova', 'guverte'], bos_ = sira.map((y) => YER[y].kg);
+    const sira = ['kova', 'sukova', 'guverte'], bos_ = sira.map((y) => YER[y].kg);
     const s = posetSet(); return P.liste.map((f) => { if (s.has(f.no)) return 'poset'; const i = bos_.findIndex((b) => b >= f.kg); const k = i < 0 ? sira.length - 1 : i; bos_[k] -= f.kg; return sira[k]; });
   },
   posette: (no) => posetSet().has(no), posetteki: () => { const s = posetSet(); return s.size ? P.liste.filter((f) => s.has(f.no)) : []; },
@@ -344,7 +355,7 @@ export const para = {
     if (k) { posetYaz(); haber(); } return k;
   },
   posettenAl(nolar) { const s = posetSet(); for (const n of nolar) s.delete(n); posetYaz(); haber(); },
-  yer() { const y = para.yerler(); return y.includes('guverte') ? 'guverte' : 'kova'; },
+  yer() { const y = para.yerler(); return y.includes('guverte') ? 'guverte' : y.includes('sukova') ? 'sukova' : 'kova'; }, get kutular() { return kutularim(); },
   // saniye: gerçek süre; tekne yol alırken livar suya bırakılamaz
   guncelle(saniye, yuruyor) {
     yurur = yuruyor; const saat = saniye / 600; { const y = Y(); y.tok = Math.max(0, y.tok - TOK.dk * (y.tok > 100 ? 2 : 1) * saniye / 60); }

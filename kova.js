@@ -1,4 +1,4 @@
-// Buzluğumuz (büyük strafor balık kutusu): güvertedeyken eline alınır, istenen yere taşınıp bırakılır. Yeri odada herkese görünür.
+// Buzluğumuz (mavi kapaklı kutular): güvertedeyken eline alınır, istenen yere taşınıp bırakılır. Yeri odada herkese görünür.
 import { KAPI, KOVA_YERI, KAMARA, genislik, yerVar, kosesiz, karada, kamarada, zemin, GOZ, merdivenOnu, kattaMi, kiyidaYer } from './tekne.js';
 
 const AD = 'balik-kova', sar = (a) => Math.atan2(Math.sin(a), Math.cos(a)), y2 = (v) => Math.round(v * 100) / 100;
@@ -44,6 +44,7 @@ export function kovaKur({ konum, bakis, oda, bildir, S, titret, musait, eliBosal
       const it = Math.min(1, yol / Math.max(dt, 0.001) / 1.8); salHiz += (-sal * 34 - salHiz * 3.2 + Math.cos(adim * 2) * it * 2.6 - don * 14) * dt; sal = Math.max(-0.4, Math.min(0.4, sal + salHiz * dt));
     },
     // kovaya uzanabiliyor muyuz: balık poşete buradan alınır
+    get uzak() { if (elde) return 0; const [x, z] = nerede(); return Math.hypot(x - konum.x, z - konum.z); },
     get yakin() { if (elde) return true; const [x, z] = nerede(); return Math.hypot(x - konum.x, z - konum.z) < 2; },
     // güverte ekseninde [x, y, z, yön, sallanma]
     elYeri() { const s = Math.sin(bakis.yaw), c = Math.cos(bakis.yaw), i = one; return [konum.x - s * i, zemin(konum.x, konum.z)[0] + GOZ - 1.12 + Math.abs(sal) * 0.03, konum.z - c * i, bakis.yaw, sal]; },
