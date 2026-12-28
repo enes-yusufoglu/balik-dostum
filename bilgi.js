@@ -54,7 +54,7 @@ export const BILGI = {
     vurus: 'Uyarmadan kapar, yana koşar.', saat: 'Sabah ve öğleden sonra.' },
   lufer: { latin: 'Pomatomus saltatrix', aile: 'pomatomidae', olcu: 'cm',
     boylar: [[10, 'Defne yaprağı'], [13, 'Çinekop'], [16, 'Kaba çinekop'], [20, 'Sarıkanat'], [30, 'Lüfer'], [35, 'Kaba lüfer'], [999, 'Kofana']],
-    yer: 'Akıntılı burunlar, sürü üstü.', teknik: 'Kaşık, sardalya; kalın köstek (dişli).',
+    yer: 'Akıntılı burunlar, sürü üstü.', teknik: 'Sardalya şeridi; kalın köstek (dişli).',
     vurus: 'Hiddetle saldırır, havaya sıçrar.', saat: 'Sonbahar akşamları.' },
   palamut: { latin: 'Sarda sarda', aile: 'scombridae', olcu: 'cm',
     boylar: [[20, 'Vonoz'], [30, 'Çingene palamudu'], [50, 'Palamut'], [60, 'Torik'], [65, 'Sivri'], [70, 'Altıparmak'], [999, 'Peçuta']],
