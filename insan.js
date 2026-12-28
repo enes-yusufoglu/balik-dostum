@@ -21,9 +21,9 @@ const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // giysi ve görünüş: ten, saç, üst, alt, ayakkabı; baş: sapka | hasir | sac | uzunsac
 export const TIPLER = {
-  kaptan: { ten: 0xb98262, sac: 0xd8ccb8, tisort: 0x1d2f4a, sort: 0x3a3f45, ayakkabi: 0x2a211b, sapka: 0xf1efe8, bas: ['sapka', 'sac'], biyik: true, biyikTur: 3, sakal: false, yasli: 0.35, yuz: 1, sisman: 0.4, boy: 1 },
+  kaptan: { ten: 0xb98262, sac: 0xb3aa9d, kirli: 0.3, tisort: 0x1d2f4a, sort: 0x3a3f45, ayakkabi: 0x2a211b, sapka: 0xf1efe8, bas: ['sapka', 'sac'], biyik: true, biyikTur: 3, sakal: false, yasli: 0.35, yuz: 1, sisman: 0.4, boy: 1 },
   tayfa: { ten: 0xa9714f, sac: 0x17120f, tisort: 0xe9e5da, sort: 0x2e4258, ayakkabi: 0xd8d8d4, bas: ['sac'], biyik: false, sakal: true, yuz: 3, boy: 1.01 },
-  mico: { ten: 0xb47e58, sac: 0x1d1510, tisort: 0x35607a, sort: 0x2f3a45, ayakkabi: 0x23282b, bereRenk: 0xb5502e, yelek: 0x3c4a3a, cizmeRenk: 0x20302c, giyim: ['bere', 'yelek', 'uzunkol', 'pantolon', 'cizme'], bas: ['sac'], biyik: false, sakal: false, genc: 0.6, yuz: 3, zayif: 0.25, boy: 0.99 },
+  mico: { ten: 0xb47e58, sac: 0x1d1510, tisort: 0x35607a, sort: 0x2f3a45, ayakkabi: 0x23282b, bereRenk: 0xb5502e, yelek: 0x3c4a3a, cizmeRenk: 0x20302c, giyim: ['bere', 'yelek', 'uzunkol', 'pantolon', 'cizme'], bas: ['sac'], biyik: true, biyikTur: 1, sakal: false, kirli: 0.55, genc: 0.6, yuz: 5, zayif: 0.25, boy: 0.99 },
   dede: { ten: 0xc49272, sac: 0xe2dfd8, tisort: 0x7f9aa6, sort: 0x6d6250, ayakkabi: 0x4a3626, bas: ['hasir', 'sac'], biyik: true, sakal: false, yasli: 1, yuz: 4, sisman: 0.25, boy: 0.96 },
   abla: { ten: 0xd2a183, sac: 0x3b2417, tisort: 0xb8483e, sort: 0x26394d, ayakkabi: 0xe8e4dc, bas: [], giyim: ['tunik', 'pantolon', 'basortu'], basortuRenk: 0xe6d9c3, kadin: 1, yuz: 2, zayif: 0.3, boy: 0.94 },
   genc: { ten: 0xba8260, sac: 0x2a1a10, tisort: 0xd9a441, sort: 0x55604a, ayakkabi: 0x2b2f36, sapka: 0x274a63, bas: ['sapka', 'sac'], genc: 1, yuz: 5, zayif: 0.4, boy: 0.98 },
@@ -67,7 +67,7 @@ export function parcala(tip, varMi) {
   if (bas && !v('basortu')) koy(bas, { bere: tip.bereRenk, kova: tip.kovaRenk, bandana: tip.bereRenk, kep: tip.sapka }[bas] ?? 0xffffff);
   const biyik = tip.biyikTur ?? (tip.biyik ? 2 : 0), sakal = tip.sakalTur ?? (tip.sakal ? 3 : 0);
   if (biyik) koy('biyik_' + biyik); if (sakal > 1) koy('sakal_' + sakal);
-  return { parcalar: sec, renk, kazinmis: st === 'kazinmis' ? 1 : 0, kirli: sakal === 1 ? 1 : 0, desenli: [ust] };
+  return { parcalar: sec, renk, kazinmis: st === 'kazinmis' ? 1 : 0, kirli: tip.kirli ?? (sakal === 1 ? 1 : 0), desenli: [ust] };
 }
 const adimAt = () => new Promise((r) => setTimeout(r)); // kişiler arka arkaya aynı karede kurulmaz
 

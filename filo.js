@@ -6,16 +6,17 @@ import { don, dunyaya } from './yon.js';
 import { iskelePozu } from './iskele.js';
 import { dalgaY, gecenDalga } from './deniz.js';
 import { grafik } from './grafik.js';
+import { YAPI, dokula, tekneInsan, adYaz } from './tekneler.js';
 
 const C = new THREE.Color(), M = new THREE.Matrix4(), E = new THREE.Euler(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), BIR = new THREE.Vector3(1, 1, 1);
 // parça toplayıcı: hepsi tek ağ, renk köşelerde
-export function usta() {
+export function usta(dokulu = false) { // dokulu: yüzey türü köşede taşınır, insanlar ayrı toplanır
   const l = [];
   const koy = (g, renk, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
     g = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
     g.applyMatrix4(M.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), BIR)); C.set(renk);
     const n = g.attributes.position.count, r = new Float32Array(n * 3); for (let i = 0; i < n; i++) C.toArray(r, i * 3);
-    g.setAttribute('color', new THREE.BufferAttribute(r, 3)); l.push(g);
+    g.setAttribute('color', new THREE.BufferAttribute(r, 3)); if (dokulu) g.setAttribute('dk', new THREE.BufferAttribute(new Float32Array(n).fill(u.dk), 1)); l.push(g);
   };
   const u = {
     koy, kutu: (w, h, d, r, x, y, z, ry = 0, rx = 0) => koy(new THREE.BoxGeometry(w, h, d), r, x, y, z, rx, ry),
@@ -51,35 +52,12 @@ export function usta() {
     },
     bitir: () => { const g = mergeGeometries(l); for (const x of l) x.dispose(); return g; },
   };
+  u.dk = 0; u.kisiler = []; if (dokulu) u.kisi = (x, y, z, ry, no, durus) => u.kisiler.push({ x, y, z, ry, no, durus });
   return u;
 }
 const TAHTA = '#8a5a33', BEYAZ = '#f1eee4';
 export const YAP = {
-  kayik(r) { // 5,5 m ahşap kayık: arkada dıştan motor, içinde oltacı
-    const u = usta(), g = u.govde(5.6, 0.95, 0.62, 0.35, 0.42, ['#7e2f25', BEYAZ, r, TAHTA, '#a8794a']);
-    for (const z of [-0.9, 0.4, 1.6]) u.kutu(1.6, 0.05, 0.3, '#b98a55', 0, 0.5, z); u.kutu(0.24, 0.5, 0.34, '#2b2f33', 0, 0.85, 2.95); u.kutu(0.1, 0.8, 0.14, '#444', 0, 0.2, 2.98);
-    u.kisi(0.05, 0.12, 0.45, 1.2, '#7a3b2e', true); u.boru([0.35, 1.0, 0.3], [2.4, 2.3, -0.3], 5, 0.022, '#223'); u.kutu(0.45, 0.3, 0.3, '#e8e3d2', -0.3, 0.45, -0.9); u.kisi(-0.1, 0.12, 1.65, 2.9, '#2f5d50', true); return [u.bitir(), 5.6, [[0, 1.6, 2.6]]];
-  },
-  taka(r) { // 9 m balıkçı takası: yüksek baş, arkada kamara, direkte ağ
-    const u = usta(); u.govde(9.4, 1.6, 0.95, 0.7, 0.95, ['#7e2f25', r, '#f2c230', TAHTA, '#a8794a']);
-    u.kutu(1.7, 1.55, 2.1, BEYAZ, 0, 1.3, 1.7); u.kutu(1.95, 0.09, 2.5, r, 0, 2.12, 1.65); u.kutu(1.72, 0.5, 1.5, '#24404f', 0, 1.6, 1.6); u.kutu(1.3, 0.5, 2.12, '#24404f', 0, 1.62, 1.7);
-    u.boru([0, 0.7, -1.5], [0, 4.6, -1.35], 7, 0.08, TAHTA); u.boru([0, 1.6, -1.4], [0, 3.7, 1.8], 6, 0.05, TAHTA); for (const k of [-1, 1]) u.boru([k * 1.35, 1, -1], [0, 4.4, -1.35], 4, 0.014, '#333');
-    u.koy(new THREE.SphereGeometry(0.62, 9, 6, 0, 6.3, 0, 1.6), '#b5482e', 0.25, 0.55, -2.6); u.koy(new THREE.SphereGeometry(0.5, 9, 6, 0, 6.3, 0, 1.6), '#2f7f6a', -0.45, 0.55, -2.1); for (const [x, z] of [[-0.8, -0.6], [0.7, -0.7], [0.6, 0]]) u.kutu(0.5, 0.3, 0.36, '#e9e6da', x, 0.72, z);
-    for (const k of [-1, 1]) for (const z of [-1.5, 0.3, 2.2]) u.koy(new THREE.TorusGeometry(0.24, 0.09, 6, 12), '#1d1f22', k * 1.66, 0.62, z, 0, Math.PI / 2);
-    u.kisi(-0.5, 0.55, -0.2, 0.4, '#c88a2a'); u.kisi(0.55, 0.55, -1.7, -1.4, '#3a5a7c'); return [u.bitir(), 9.4, [[0, 4.7, -1.35], [0, 2.4, 1.7]]];
-  },
-  girgir(r) { // 19 m gırgır: önde köprüüstü, arkada ağ yığını, vinç ve yedek bot
-    const u = usta(); u.govde(19, 2.9, 1.7, 1.2, 1.5, ['#6f2a22', r, BEYAZ, BEYAZ, '#7d8a86']);
-    u.kutu(3.6, 2.2, 4.6, BEYAZ, 0, 2.1, -3.1); u.kutu(3, 1.9, 2.8, BEYAZ, 0, 4.1, -3.4); u.kutu(3.04, 0.8, 2.6, '#1d3a48', 0, 4.4, -3.5); u.kutu(3.5, 0.12, 3.4, r, 0, 5.1, -3.3); u.boru([0, 5, -2.4], [0, 9, -2.2], 7, 0.1, '#e8e8e8'); u.kutu(1.5, 0.12, 0.3, '#ddd', 0, 7.4, -2.3); u.kutu(0.9, 0.35, 0.35, '#e4e6e8', 0, 6.2, -2.7);
-    u.boru([0, 1.4, 1], [0, 5.4, 3.6], 7, 0.16, '#e2a32a'); u.koy(new THREE.CylinderGeometry(0.42, 0.42, 0.5, 12), '#333', 0, 5.4, 3.8, 0, 0, Math.PI / 2);
-    u.koy(new THREE.SphereGeometry(1.9, 12, 6, 0, 6.3, 0, 1.6), '#25455c', 0, 0.95, 5.2); u.koy(new THREE.SphereGeometry(1.4, 12, 6, 0, 6.3, 0, 1.6), '#7a3a2c', 0.7, 0.95, 6.6); for (let i = 0; i < 12; i++) u.koy(new THREE.SphereGeometry(0.17, 6, 5), '#e8c43a', -1.8 + (i % 6) * 0.35, 1.6 + (i % 3) * 0.2, 3.9 + i * 0.27);
-    for (const [x, z, k] of [[-1.6, 2, '#d9772b'], [1.7, 2.7, '#3a5a7c'], [-0.5, 0.2, '#d9772b'], [1.9, 7, '#d9772b']]) u.kisi(x, 1, z, x, k); return [u.bitir(), 19, [[0, 9.1, -2.2], [1.6, 5.3, -2], [-1.6, 5.3, -2]]];
-  },
-  yelken(r) { // 11 m yelkenli
-    const u = usta(); u.govde(11, 1.7, 1, 0.6, 0.35, ['#27425c', BEYAZ, r, BEYAZ, '#c9a36c']); u.kutu(1.8, 0.45, 3.6, BEYAZ, 0, 1.05, -0.8); u.kutu(1.82, 0.18, 2.6, '#1d3a48', 0, 1.1, -0.8);
-    u.boru([0, 0.8, -1.1], [0, 14, -1], 7, 0.09, '#cfd4d8'); u.boru([0, 1.9, -1], [0, 1.8, 3.7], 6, 0.07, '#cfd4d8'); u.ucgen([0, 2.1, -0.9, 0.35, 13.4, -0.9, 0.75, 2.1, 3.6], '#fbfaf5'); u.ucgen([0, 1.4, -5.2, 0.5, 12, -1.2, 1.1, 1.8, -0.7], '#f3efe2');
-    u.kisi(0.5, 0.7, 3.4, 1.2, '#e8e4da', true); u.kisi(-0.6, 0.7, 2.6, -0.6, '#c4453a', true); return [u.bitir(), 11, [[0, 14.1, -1]]];
-  },
+  kayik: (r) => YAPI.kayik(r), taka: (r) => YAPI.taka(r), girgir: (r) => YAPI.girgir(r), yelken: (r) => YAPI.yelken(r),
   gulet(r) { // 24 m Bodrum guleti
     const u = usta(); u.govde(24, 3.2, 1.7, 1.3, 1.7, ['#5a1f18', '#7b4a27', BEYAZ, '#a8703c', '#c08c55']); u.kutu(3.6, 1, 8.5, '#a8703c', 0, 1.8, -0.4); u.kutu(3.64, 0.4, 7.8, '#203540', 0, 1.9, -0.4); u.kutu(4.6, 0.1, 5.4, '#f4efe2', 0, 3.7, 7); for (const x of [-2, 2]) for (const z of [4.6, 9.3]) u.boru([x, 1.2, z], [x, 3.7, z], 5, 0.05, '#ddd');
     u.boru([0, 1, -5], [0, 16, -4.6], 8, 0.16, '#9a6a3a'); u.boru([0, 1, 3], [0, 14, 3.4], 8, 0.15, '#9a6a3a'); u.boru([0, 2.6, -4.8], [0, 2.8, 2], 6, 0.1, '#9a6a3a'); u.boru([0, 2.4, -11.4], [0, 3.4, -15], 7, 0.12, '#9a6a3a'); u.boru([0, 2.8, -4.4], [0, 3, 1.6], 7, 0.22, '#f1ead8'); u.ucgen([0, 3.2, -14.4, 0.4, 14.5, -4.9, 1.2, 3, -5.6], '#f6f1e3');
@@ -103,9 +81,9 @@ const zar = (n) => { const x = Math.sin(n * 91.7 + 3.1) * 43758.5453; return x -
 
 export function filoKur({ sahne, isikNoktalari }) {
   const grup = new THREE.Group(); sahne.add(grup);
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const mat = dokula(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   let liste = [], pozlar = { x: 0, z: 0, h: 0 }, geceMi = false;
-  const temizle = () => { for (const t of liste) { grup.remove(t.g); t.ag.geometry.dispose(); t.isik.geometry.dispose(); t.isik.material.dispose(); t.kopuk.geometry.dispose(); } liste = []; };
+  const temizle = () => { for (const t of liste) { t.gitti = true; t.insan?.geometry.dispose(); t.yazi?.userData.birak(); grup.remove(t.g); t.ag.geometry.dispose(); t.isik.geometry.dispose(); t.isik.material.dispose(); t.kopuk.geometry.dispose(); } liste = []; };
   // düz yol adaya ya da kafese giriyorsa kenarından dolaşır
   function yol(a, b, engel, d = 0) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1 || d > 5) return [b];
@@ -131,11 +109,11 @@ export function filoKur({ sahne, isikNoktalari }) {
     return { x: (x0 * 2 + x1 + x2) / 4, z: (z0 * 2 + z1 + z2) / 4, h: Math.hypot(x2 - x1, z2 - z1) > 1 ? Math.atan2(-(x2 - x1), -(z2 - z1)) : 0, v };
   }
   function ekle(tip, renk, ad, veri) {
-    const [geo, boy, lamba] = YAP[tip](renk), g = new THREE.Group(), ag = new THREE.Mesh(geo, mat); g.add(ag);
+    const [geo, boy, lamba, kisiler, yaziYer] = YAP[tip](renk), g = new THREE.Group(), ag = new THREE.Mesh(geo, mat); g.add(ag);
     const isik = isikNoktalari([...lamba.map((l) => [...l, 0xfff0c8]), [-boy * 0.12, 1.6, -boy * 0.3, 0xff4030], [boy * 0.12, 1.6, -boy * 0.3, 0x40ff70]], boy > 40 ? 11 : 3.4); isik.visible = geceMi; g.add(isik);
     const kg = new THREE.PlaneGeometry(1, 1, 1, 6).rotateX(-Math.PI / 2), p = kg.attributes.position, r = []; for (let i = 0; i < p.count; i++) { const u = p.getZ(i) + 0.5; p.setX(i, p.getX(i) * (0.5 + u * 1.6)); r.push(1, 1, 1, (1 - u) ** 1.5); } kg.setAttribute('color', new THREE.Float32BufferAttribute(r, 4));
     const kopuk = new THREE.Mesh(kg, new THREE.MeshBasicMaterial({ color: 0xe6f3f5, vertexColors: true, transparent: true, opacity: 0.4, depthWrite: false })); kopuk.scale.set(boy * 0.26, 1, boy * 1.5); kopuk.position.set(0, 0.12, boy * 1.15); g.add(kopuk);
-    grup.add(g); const t = { g, ag, isik, kopuk, boy, tip, ad, x: 0, z: 0, h: 0, v: 0, faz: zar(boy + liste.length) * 7, ...veri }; liste.push(t); return t;
+    grup.add(g); const t = { g, ag, isik, kopuk, boy, tip, ad, kisiler, yaziYer, x: 0, z: 0, h: 0, v: 0, faz: zar(boy + liste.length) * 7, ...veri }; liste.push(t); return t;
   }
   function kur(id, mera, engel) {
     temizle(); adalar = engel; const say = Math.round(Math.max(3, Math.min(KADRO.length, KADRO.length * grafik.d.ada + 1.5))), kay = [...id].reduce((t, k) => t + k.charCodeAt(0), 0);
@@ -179,6 +157,10 @@ export function filoKur({ sahne, isikNoktalari }) {
         b.icinde = icinde;
       }
       const k = Math.min(1, 7 / b.boy); b.g.position.set(b.x, Math.sin(t * 0.9 + b.faz) * 0.12 * k + (b.boy < 12 ? 0.02 : 0), b.z); b.g.rotation.set(Math.sin(t * 0.8 + b.faz * 2) * 0.035 * k, b.h, Math.sin(t * 1.1 + b.faz) * 0.05 * k + (b.tip === 'yelken' ? 0.09 : 0), 'YXZ');
+      if (tekne) { // yaklaşınca tayfası ve borda yazısı gelir
+        const m = Math.hypot(b.x - tekne.x, b.z - tekne.z); if (m < 80 + 170 * grafik.d.ada && b.kisiler?.length && !b.istendi) { b.istendi = true; tekneInsan(b.kisiler, () => !b.gitti).then((a) => { if (a && !b.gitti) b.g.add(b.insan = a); }).catch(() => {}); }
+        if (m < 90 && b.yaziYer && !b.yazi) b.g.add(b.yazi = adYaz(b.ad, b.yaziYer, b.tip === 'kayik')); if (b.insan) b.insan.visible = m < 300; if (b.yazi) b.yazi.visible = m < 120;
+      }
       b.kopuk.visible = b.v > 0.8; b.kopuk.material.opacity = Math.min(0.42, b.v * 0.11);
     }
   }

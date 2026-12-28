@@ -106,6 +106,33 @@ function derindenKil(P) {
     P['biyik_' + t].kutu = s;
   }
 }
+// yüzün çizgileri: tel tel kaş, göz çukuru, gülme çizgisi, yaşa göre alın ve göz kenarı kırışığı, yanak ve burun kızarıklığı, bıyığın altı
+const YUZ_CIZ = `
+float yzR(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }
+float yzG(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(yzR(i), yzR(i + vec2(1., 0.)), f.x), mix(yzR(i + vec2(0., 1.)), yzR(i + vec2(1.)), f.x), f.y); }
+float yzD(vec2 p, vec2 a, vec2 b) { vec2 d = b - a; return length(p - a - d * clamp(dot(p - a, d) / dot(d, d), 0., 1.)); }
+float yzB(vec2 p, vec2 m, vec2 r) { p = (p - m) / r; return exp(-dot(p, p)); }
+void yuzCiz(inout vec3 c) {
+  float yas = yuzU.x, erk = yuzU.w; vec2 q = vec2(abs(vYuz.x), vYuz.y - gozM.y), h = q + (vec2(yzG(vYuz.xy * 260.), yzG(vYuz.yx * 240.)) - .5) * .0016;
+  c *= .95 + .1 * yzG(vYuz.xy * 700.) * (1. - smoothstep(.0008, .003, fwidth(vYuz.y))) + .06 * (yzG(vYuz.xy * 90.) - .5);
+  float al = yzB(q, vec2(.040, -.034), vec2(.016, .013)) + .8 * yzB(q, vec2(0., -.043), vec2(.012, .010)) + .35 * yzB(q, vec2(.012, .05), vec2(.03, .012));
+  c *= mix(vec3(1.), vec3(1.12, .91, .88), min(al, 1.) * .75);
+  float g = .26 * yzB(q, vec2(gozM.x - .004, .0135), vec2(.017, .0055)) + (.12 + .14 * yas) * yzB(q, vec2(gozM.x - .002, -.0135), vec2(.013, .0035));
+  g += (.13 + .2 * yas) * erk * (1. - smoothstep(.0004, .0036, yzD(h, vec2(.0175, -.037), vec2(.0305, -.060))));
+  g += .16 * yzB(q, vec2(0., -.0745), vec2(.013, .0022)) + .1 * yzB(q, vec2(.0, -.053), vec2(.0028, .005));
+  if (yas > .05) { float sn = h.y - .0015 * sin(q.x * 95.), al2 = 0.; for (int i = 0; i < 3; i++) al2 += 1. - smoothstep(.0003, .0014, abs(sn - .043 - .0085 * float(i)));
+    g += .24 * yas * al2 * (1. - smoothstep(.022, .042, q.x));
+    vec2 k = h - vec2(gozM.x + .0165, .001); float a = atan(k.y, k.x), r = length(k); g += .26 * yas * step(0., k.x) * (1. - smoothstep(.1, .3, abs(fract(a * 1.9 + .5) - .5))) * smoothstep(.002, .005, r) * (1. - smoothstep(.009, .016, r)) * (1. - smoothstep(.5, .8, abs(a))); }
+  c *= 1. - min(g, .5) * vec3(.82, 1., 1.02);
+  float lm = dot(sacR, vec3(.3, .55, .15)); vec3 kr = sacR * mix(1., .62, smoothstep(.1, .5, lm));
+  float u = (q.x - .0105) / .0405, ud = clamp(u, 0., 1.), ort = .0175 + .0085 * sin(ud * 2.25) + .0006 * sign(vYuz.x), kal = mix(.0043, .0013, ud * ud) * yuzU.y * (.8 + .35 * kil.x);
+  float eg = mix(1.5, .25, ud), yk = fwidth(q.x) * 700., t = mix(yzG(vec2((q.x - q.y / eg * .55) * 1150., q.y * 130. + 7.)), .55, smoothstep(.6, 1.6, yk));
+  float ks2 = (1. - smoothstep(.55, 1.25, abs(q.y - ort) / kal + (t - .5) * .7)) * smoothstep(-.06, .1, u) * (1. - smoothstep(.86, 1.05, u));
+  c = mix(c, kr, clamp(ks2 * (.62 + .5 * t), 0., .94));
+  if (yuzU.z > 0.) { float x = q.x / yuzU.z, alt = -.0584 - .007 * x * x, ust = alt + .0135 * (1. - .45 * x * x);
+    c = mix(c, kr * .8, .85 * (1. - smoothstep(.78, 1.05, x)) * smoothstep(alt - .002, alt + .0015, q.y) * (1. - smoothstep(ust - .001, ust + .003, q.y))); }
+}
+`;
 function killa(m, kivir) { // kivir: kıvırcık saçta tel düz inmez, bukle bukle kıvrılır
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader.replace('void main() {', 'attribute float ken; varying float vKen; varying vec3 vDur;\nvoid main() { vKen = ken; vDur = position;');
@@ -168,26 +195,27 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
     }
     const kivir = mad === 'sac' && parcalar.includes('sac_kivircik'), duz = mad !== 'ten' && mad !== 'goz' && !(mad === 'kumas' && desen), km = P[liste[0]], m = duz ? (km[kivir ? 'ortakK' : 'ortak'] ??= Object.assign(km.malz.clone(), { userData: { ortak: true } })) : km.malz.clone(); // düz kumaş, parlak ve saç herkeste ortak m.vertexColors = true; m.color.set(0xffffff);
     if (mad === 'ten') { // kıl maskesi: R kaş, G kirli sakal, B kazınmış saç
-      const maske = m.emissiveMap, u = { sacR: { value: new THREE.Color(sac) }, kil: { value: new THREE.Vector3(.95 * kas, kirli, kazinmis) }, maske: { value: maske }, dudak: { value: bicim.kadin ? .5 : .85 } }; m.emissiveMap = null; pisir.tenM = m; pisir.u = u; pisir.ten = ten;
+      const maske = m.emissiveMap, u = { sacR: { value: new THREE.Color(sac) }, kil: { value: new THREE.Vector3(.95 * kas, kirli, kazinmis) }, maske: { value: maske }, dudak: { value: bicim.kadin ? .5 : .85 }, yuzU: { value: new THREE.Vector4(Math.max(0, w.yasli || 0), bicim.kadin ? .62 : 1, [0, .025, .029, .033][+(parcalar.find((x) => /^biyik_/.test(x)) ?? 'x0').slice(-1)] ?? 0, bicim.kadin ? 0 : 1) } }; m.emissiveMap = null; pisir.tenM = m; pisir.u = u; pisir.ten = ten;
       m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u, gozU);
         // üst kapak göz küresinin çevresinde aşağı döner; gülünce ağız köşeleri kalkar
-        s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float kirp, gul; uniform vec4 gozM;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>
+        s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float kirp, gul; uniform vec4 gozM; varying vec3 vYuz;\nvoid main() { vYuz = position;').replace('#include <begin_vertex>', `#include <begin_vertex>
         if (position.z < gozM.z && position.y > 1.5) {
           vec3 gk = position - vec3(sign(position.x) * gozM.x, gozM.yz); float gd = length(gk) / gozM.w;
           if (gd < 1.6) { float a = atan(gk.y, -gk.z), xn = gk.x / (gozM.w * 1.05), ro = length(gk.yz);
             float kay = kirp * .6 * max(0., 1. - xn * xn * xn * xn) * smoothstep(-.29, -.17, a) * (1. - smoothstep(.09, .62, a)) * (1. - smoothstep(1.3, 1.6, gd));
             transformed.yz = vec2(gozM.y + sin(a - kay) * ro, gozM.z - cos(a - kay) * ro); }
-          vec2 ag = vec2(abs(position.x) - .024, position.y - gozM.y + .0655); float gu = max(gul, .45) * exp(-dot(ag, ag) / .00022); transformed += gu * vec3(sign(position.x) * .0022, .0042, .001);
+          vec2 ag = vec2(abs(position.x) - .029, position.y - gozM.y + .0640); float gu = max(gul, .55) * exp(-dot(ag, ag) / .00024); transformed += gu * vec3(sign(position.x) * .0026, .0078, .0018);
         }`);
-        s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 sacR, kil; uniform sampler2D maske; uniform float dudak;\nvoid main() {').replace('#include <color_fragment>', `
+        s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 sacR, kil; uniform sampler2D maske; uniform float dudak; uniform vec4 yuzU, gozM; varying vec3 vYuz;\n' + YUZ_CIZ + 'void main() {').replace('#include <color_fragment>', `
  // deri: leke doku yumuşar; dudak boyalı değil tenin kendi tonunda durur; kaş seyrek kılların arası dolarak bütünleşir
  vec3 yum = texture2D(map, vMapUv, 3.).rgb;
  diffuseColor.rgb *= mix(vec3(1.), clamp(yum / max(sampledDiffuseColor.rgb, vec3(.08)), .7, 1.4), .62 * smoothstep(.55, .75, sampledDiffuseColor.g));
  float dk = 1. - smoothstep(.75, 1.12, length((vMapUv - vec2(.503, .130)) / vec2(.031, .0225)));
- float dl = dot(diffuseColor.rgb, vec3(.3, .55, .15)); diffuseColor.rgb = mix(diffuseColor.rgb, dl * vec3(1.02, .86, .88), dk * dudak);
+ float dl = dot(diffuseColor.rgb, vec3(.3, .55, .15)); diffuseColor.rgb = mix(diffuseColor.rgb, dl * vec3(1.16, .93, .92), dk * dudak);
  #include <color_fragment>
- vec3 mk = texture2D(maske, vMapUv).rgb; float ks = texture2D(maske, vMapUv, 2.).r; mk.r = max(mk.r, smoothstep(.12, .62, ks) * .8); mk *= kil;
- diffuseColor.rgb = mix(diffuseColor.rgb, sacR, clamp(mk.r + mk.g + mk.b, 0., 1.));`); }; m.customProgramCacheKey = () => 'insan-ten';
+ vec3 mk = texture2D(maske, vMapUv).rgb; float ks = texture2D(maske, vMapUv, 2.).r; mk.r = max(mk.r, smoothstep(.12, .62, ks) * .8) * .22; mk *= kil;
+ diffuseColor.rgb = mix(diffuseColor.rgb, sacR, clamp(mk.r + mk.g + mk.b, 0., 1.));
+ if (vYuz.y > 1.5 && vYuz.z < gozM.z + .07) yuzCiz(diffuseColor.rgb);`); }; m.customProgramCacheKey = () => 'insan-ten';
     }
     if (mad === 'goz') { pisir.gozM = m; pisir.goz = goz; m.onBeforeCompile = (s) => { s.uniforms.irisR = { value: new THREE.Color(goz) }; s.uniforms.bakU = gozU.bakU; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform vec2 bakU;\nvoid main() {').replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv += vec2(-bakU.x, bakU.y);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 irisR;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n float ir = length(vMapUv * 2. - 1.); if (ir < .5) diffuseColor.rgb = mix(diffuseColor.rgb, irisR * (.9 + dot(diffuseColor.rgb, vec3(5.5))), (1. - smoothstep(.43, .5, ir)) * smoothstep(.17, .22, ir));'); }; m.customProgramCacheKey = () => 'insan-goz'; }
     if (mad === 'kumas' && desen) desenle(m, desen, desenRenk);

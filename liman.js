@@ -2,6 +2,7 @@
 // Yerler iskelenin kendi ekseninde. Zayıf cihazda insanlar sade çizilir.
 import * as THREE from 'three';
 import { usta, YAP } from './filo.js';
+import { dokula, tekneInsan } from './tekneler.js';
 import { insanYap, TIPLER } from './insan.js';
 import { grafik } from './grafik.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -108,7 +109,7 @@ LIMAN_ENGEL.push([26.9, 22.5, 1.28, 0.42], [27.1, 23.8, 1.75, 0.22], [25.35, 22,
 const EK_ENGEL = [[MARKET.x, 25.5, 2, 1.7], [MARKET.x - 1.75, 23.6, 0.75, 0.45], [MARKET.x + 1.75, 23.6, 0.75, 0.45], [24.7, 23.6, 0.4], [25.3, 23, 0.4]]; LIMAN_ENGEL.push(...EK_ENGEL);
 
 export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), kok = new THREE.Group(), insanlar = [];
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tekMat = dokula(mat.clone()), kok = new THREE.Group(), insanlar = [];
   ayrinti.add(kok); let kurulu = false, isteklim = -1, sade = null, gece = false, tekneler = [], maTv = 0, tv = null;
   const isik = isikNoktalari([[-17.6, DY + 2.35, 24.6, 0xffc070], [-15.9, DY + 2.35, 24.6, 0xff8f60], [-14.3, DY + 2.35, 24.6, 0xffc070], [-15.4, DY + 1.6, 26.1, 0xffd9a0], [-24.5, 9, 9, 0xfff2d0], [16.5, 4.5, 14.1, 0xfff2d0], [26.2, DY + 2.2, 22.6, 0xffd9a0], [28, DY + 2.2, 22.6, 0xffd9a0]], 1.7); isik.visible = false; kok.add(isik);
   // gece: çardakta ampul dizisi, yere ve duvara vuran sıcak ışık, pencere
@@ -128,7 +129,7 @@ export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
     const t = tabela('ÇINARALTI KAHVESİ', 3.6, 0.5, '#7a2f22', '#fff3cf'); t.position.set(KX, DY + 2.92, 24.28); kok.add(t);
     const m = tabela('ÇAY 5 TL', 0.8, 0.42, '#22302a', '#f4efdc', 'oralet · tost'); m.position.set(-12.75, DY + 1.5, KZ - 1.84); kok.add(m);
     const b2 = tabela('ÇARŞI MARKET', 2.7, 0.46, '#2f5d50', '#fff3cf', 'bakkal · manav · soğuk içecek'); b2.position.set(MARKET.x, DY + 2.86, MARKET.on - 0.42); kok.add(b2);
-    for (const [tip, renk, x, z, h] of TEKNE) { const b = new THREE.Mesh(YAP[tip](renk)[0], mat); b.position.set(x, 0, z); b.rotation.y = h; b.castShadow = tip !== 'gulet'; kok.add(b); tekneler.push(b); }
+    for (const [tip, renk, x, z, h] of TEKNE) { const [geo, , , kisiler] = YAP[tip](renk), b = new THREE.Mesh(geo, tekMat); if (tip === 'girgir') tekneInsan(kisiler, () => !!b.parent).then((a) => { if (a) b.add(a); }).catch(() => {}); b.position.set(x, 0, z); b.rotation.y = h; b.castShadow = tip !== 'gulet'; kok.add(b); tekneler.push(b); }
     const c = document.createElement('canvas'); c.width = 192; c.height = 108; const d = new THREE.CanvasTexture(c); d.colorSpace = THREE.SRGBColorSpace;
     tv = { x: c.getContext('2d'), d, an: -9 }; const e = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.53), new THREE.MeshBasicMaterial({ map: d, toneMapped: false })); e.rotation.y = Math.PI; e.position.set(KX - 0.68, DY + 2.05, KZ - 1.97); kok.add(e);
     sadelestir(kok);
