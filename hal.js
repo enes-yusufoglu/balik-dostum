@@ -12,7 +12,7 @@ import { YEMLER, YEM_BOY, KOVA, KURSUNLAR } from './turler.js';
 import { YEM_PAKET, YEM_TAZE, yemFiyat, tazeAd, kilit, unvan, doluluk, esik } from './ilerleme.js';
 import { bulten } from './halfiyat.js';
 import { RAF, BOLME, raf, parcaAdi, kunye, turu, parcaTuval } from './magaza.js';
-import { karada } from './tekne.js';
+import { karada, kiyiya } from './tekne.js';
 import { tezgahta, buzda, dukkanda, patide } from './iskele.js';
 import { mezatAc, mezatlik } from './mezat.js';
 import { kahvede } from './liman.js';
@@ -91,7 +91,7 @@ export function halKur({ goster, nedenTakilmaz = () => 'Olta sudayken değişmez
   function kapat() { if (fis?.mezat) { fis.mezat.dur(); fis = null; ciz(); return bildir('Balığını geri aldın. Bugün bir daha mezata çıkmaz.', 3); } if (fis) { fis = null; return ciz(); } kabin?.kapat(); pen.hidden = true; soz.hidden = true; }
   function ac(m = satabilir() ? 'sat' : 'kasa') { if (!pen.hidden) return; document.activeElement?.blur?.(); mod = m; fis = null; if (m === 'al') rafi = dukkan() ? (dukkan()[3].includes(rafi) ? rafi : dukkan()[3][0]) : ['saklama', 'yem', 'giyim', 'market', 'alet'].includes(rafi) ? 'kamis' : rafi; laf = esnaf.de(yerK(), 'gel'); pen.hidden = false; if (yakin() === 'market') donBak(MARKET.x + 0.2, MARKET.on + 1.3); else if (m === 'ocak') donBak(-13.9, 25.5); S.secim(); ciz(); }
   // bakkal pencerenin solunda görünsün diye bakış yavaşça ona ve biraz sağına döner
-  function donBak(x, z) { let n = 24; const h = Math.atan2(-(x - konum.x), -(z - konum.z)) - Math.atan(0.577 * innerWidth / innerHeight * Math.min(0.56, 740 / innerWidth)), don = () => { if (pen.hidden || !n--) return; bakis.yaw += Math.atan2(Math.sin(h - bakis.yaw), Math.cos(h - bakis.yaw)) * 0.2; bakis.pitch += (-0.12 - bakis.pitch) * 0.2; requestAnimationFrame(don); }; don(); }
+  function donBak(kx, kz) { const [x, z] = kiyiya(kx, kz); let n = 24; const h = Math.atan2(-(x - konum.x), -(z - konum.z)) - Math.atan(0.577 * innerWidth / innerHeight * Math.min(0.56, 740 / innerWidth)), don = () => { if (pen.hidden || !n--) return; bakis.yaw += Math.atan2(Math.sin(h - bakis.yaw), Math.cos(h - bakis.yaw)) * 0.2; bakis.pitch += (-0.12 - bakis.pitch) * 0.2; requestAnimationFrame(don); }; don(); }
   function sat(nolar) {
     const r = para.sat(nolar); if (r.toplam) gorev.olay('sat', { n: r.toplam }); if (!r.fis.length) { fis = null; ciz(); return bildir('Hal bunu almıyor.', 2.5); }
     fis = r; S.para(); lafDe('satti', { toplam: r.toplam }); ciz();

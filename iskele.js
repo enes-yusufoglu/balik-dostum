@@ -4,7 +4,7 @@ import { duzBirles } from './birlestir.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { dunyaya, yerele } from './yon.js';
-import { kara, zemin, KIC } from './tekne.js';
+import { kara, zemin, KIC, TERS, kiyiya } from './tekne.js';
 import { guverteY } from './deniz.js';
 import { balikCiz } from './balikcizim.js';
 import { TURLER } from './turler.js';
@@ -23,6 +23,8 @@ export const UZAK = 320; // meradan iskeleye yol, metre
 const YON = { foca: 55, tasburun: 15, kazikli: 110, didim: -20, bodrum: 135 }; // önü açık yön (derece, 0 = kuzey)
 // bağlı teknenin dünyadaki yeri: baş denize, meraya bakar
 export function iskelePozu(mera) { const a = (YON[mera] ?? 0) * Math.PI / 180; return { x: Math.sin(a) * UZAK, z: -Math.cos(a) * UZAK, h: Math.PI - a }; }
+// bağlanacak yerin dünyadaki hâli. ters: burun rıhtıma dönük, iskelenin doğu yanında; düz: eski yer, burun denize
+export function yanasmaPozu(mera, ters) { const p = iskelePozu(mera); if (!ters) return p; const [x, z] = dunyaya(p, ...TERS); return { x, z, h: Math.atan2(Math.sin(p.h + Math.PI), Math.cos(p.h + Math.PI)) }; }
 export const iskeleden = (mera, X, Z) => { const [x, z] = yerele(iskelePozu(mera), X, Z); return { x, z }; };
 // yolun dışına taşma: mera çevresi ile iskele arasındaki kuşaktan kaç metre çıkıldı (eksi: içeride)
 export function yolDisi(mera, x, z, yolAcik) {
@@ -33,30 +35,37 @@ export function yolDisi(mera, x, z, yolAcik) {
 
 const DY = 0.8;
 // ---------- yürüme ----------
-kara.alan = (x, z) => (Math.abs(z - 2.5) < 0.26 && x > 1.2 && x < 4) || (x > 3.58 && x < 5.3 && z > -7.75 && z < 16.4) || (x > -21.6 && x < 29.6 && z > 16.25 && z < 30.6);
+export const kiyiAlani = (x, z) => (x > 3.58 && x < 5.3 && z > -7.75 && z < 16.4) || (x > -21.6 && x < 29.6 && z > 16.25 && z < 30.6); // kıyı ekseninde
+kara.alan = (x, z) => (Math.abs(z - 2.5) < 0.26 && x > 1.2 && x < 4) || kiyiAlani(...kiyiya(x, z)); // güverte ekseninde
 const K = (x, z, w, h) => [x, z, w, h];
 kara.engel = [
   K(4, 23.6, 3.85, 1.95), K(8.62, 22.95, 0.3, 0.55), K(-0.7, 23.05, 0.32, 0.5), K(-5.4, 23.4, 1.75, 1.15), [-6.3, 22, 0.05], [-3.7, 22, 0.05],
   K(13, 25.4, 2.6, 2.1), K(20.5, 25.4, 3.6, 2.1), [-9.5, 18.6, 0.9], [-10.7, 19.2, 0.65], [9.6, 17.8, 0.65], [-12.4, 21, 0.3], [-11.7, 21.3, 0.3], [16.4, 22.4, 0.3],
-  [9.4, 20.6, 0.18], [10.3, 21.2, 0.18], [8.9, 21.5, 0.18], [9.6, 21.15, 0.3], [4.95, -7.1, 0.3], [3.6, -7.3, 0.12], [3.6, -3.2, 0.12], [3.6, 7.4, 0.12],
+  [9.4, 20.6, 0.18], [10.3, 21.2, 0.18], [8.9, 21.5, 0.18], [9.6, 21.15, 0.3], [4.95, -7.1, 0.3], [3.6, -7.3, 0.12], [3.6, -3.2, 0.12], [3.6, 7.4, 0.12], [5.12, -3.4, 0.12],
   ...[-6.6, 4.6, 14.6].map((z) => [5.41, z, 0.05]), ...[-16, -6, 15, 24].map((x) => [x, 17.4, 0.06]), ...[-19, -14, -9, -4, 8.5, 13, 18, 23, 28].map((x) => [x, 16.55, 0.13]),
   ...HAYVAN, ...LIMAN_ENGEL, // kedi ile köpek gezer: yerleri canlı
   [-12.5, 26, 0.2], [-17.5, 24, 0.2], [9, 28.6, 0.2], [27, 24.5, 0.2], [-2.2, 29.8, 0.2],
 ];
 export const TEZGAH = [4, 21.1], BUZ_YERI = [-5, 21.9], BAS_YER = [3.3, 18.2];
-export const tezgahta = (x, z) => Math.abs(x - 4) < 4.2 && z > 19.4 && z < 21.9;
-export const buzda = (x, z) => Math.abs(x + 5) < 1.7 && z > 20.6 && z < 22.6;
-export const patide = (x, z) => HAYVAN.some(([a, b]) => Math.hypot(x - a, z - b) < 1.45);
-export const dukkanda = (x, z) => (z > 20.3 && z < 23.4 ? (Math.abs(x - 13) < 2.4 ? 'yemci' : Math.abs(x - 20.5) < 3.4 ? 'magaza' : Math.abs(x - 27.1) < 2.3 ? 'giyim' : Math.abs(x - MARKET.x) < 2 && z > 20.7 ? 'market' : '') : '');
+// buradan aşağısı oyuncunun güverte eksenindeki yerini alır
+const ek = (f) => (x, z) => f(...kiyiya(x, z));
+export const tezgahta = ek((x, z) => Math.abs(x - 4) < 4.2 && z > 19.4 && z < 21.9);
+export const buzda = ek((x, z) => Math.abs(x + 5) < 1.7 && z > 20.6 && z < 22.6);
+export const patide = ek((x, z) => HAYVAN.some(([a, b]) => Math.hypot(x - a, z - b) < 1.45));
+export const dukkanda = ek((x, z) => (z > 20.3 && z < 23.4 ? (Math.abs(x - 13) < 2.4 ? 'yemci' : Math.abs(x - 20.5) < 3.4 ? 'magaza' : Math.abs(x - 27.1) < 2.3 ? 'giyim' : Math.abs(x - MARKET.x) < 2 && z > 20.7 ? 'market' : '') : ''));
 // tekneye dönüş yolu: rıhtım → iskele → geçit → güverte
-export function donusYolu(x, z) { const y = []; if (z > 15.6) { if (Math.abs(x - 4.5) > 1.4) y.push([x, x > 0 ? 19.4 : 20.1], [4.5 + Math.sign(x - 4.5) * 0.6, 19.4]); y.push([4.45, 15.4]); } if (z > 2.9 || z < 2.1 || x > 3.8) y.push([4.45, 2.5]); y.push([0.55, 2.5]); return y; }
+export function donusYolu(kx, kz) {
+  if (kara.ters) {
+    const [x, z] = kiyiya(kx, kz), y = [], g = TERS[1] - 2.5; if (z > 15.6) { if (Math.abs(x - 4.5) > 1.4) y.push([x, x > 0 ? 19.4 : 20.1], [4.5 + Math.sign(x - 4.5) * 0.6, 19.4]); y.push([4.45, 15.4]); }
+    if (Math.abs(z - g) > 0.4 || x < TERS[0] - 3.8) y.push([4.45, g]); return [...y.map((n) => kiyiya(...n)), [0.55, 2.5]];
+  }
+  const x = kx, z = kz, y = []; if (z > 15.6) { if (Math.abs(x - 4.5) > 1.4) y.push([x, x > 0 ? 19.4 : 20.1], [4.5 + Math.sign(x - 4.5) * 0.6, 19.4]); y.push([4.45, 15.4]); } if (z > 2.9 || z < 2.1 || x > 3.8) y.push([4.45, 2.5]); y.push([0.55, 2.5]); return y; }
 
 // dünyadaki çarpışma halkaları [x, z, yarıçap]: iskele ve rıhtım
 export function iskeleEngeli(mera) {
   const p = iskelePozu(mera), l = [];
   for (let z = -7.2; z < 16; z += 1.5) l.push([4.45, z, 1.1]);
   for (let x = -60; x <= 68; x += 4) l.push([x, 20.4, 4.4]);
-  for (const [x, z] of [[6.75, -3.2], [6.85, 3.6], [6.7, 10.2]]) l.push([x, z, 1]);
   l.push(...LIMAN_TEKNE);
   return l.map(([x, z, r]) => [...dunyaya(p, x, z), r]);
 }
@@ -169,7 +178,7 @@ function tasDolgu(x0, x1) {
 export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   const kok = new THREE.Group(); kok.name = 'kiyi'; sahne.add(kok);
   let yakin = null, uzak = null, gecit = null, satici = null, saticiIstendi = false, mera = null, poz = iskelePozu(null), bagli = false, gece = false, uzaklik = 1e9, tablo = null, tabloGun = -1, lamba = null, duvarlar = null;
-  const ayrinti = new THREE.Group(), ipler = new THREE.Group(), tepe = new THREE.Group(); kok.add(ayrinti, ipler, tepe); ipler.visible = false;
+  const ayrinti = new THREE.Group(), ipler = new THREE.Group(), tepe = new THREE.Group(), ipDuz = new THREE.Group(), ipTers = new THREE.Group(), gecitYeri = new THREE.Group(); kok.add(ayrinti, ipler, tepe); ipler.add(ipDuz, ipTers, gecitYeri); ipler.visible = false; ipTers.visible = false;
   const toprak = new THREE.Mesh(new THREE.BoxGeometry(136, 2.6, 60), new THREE.MeshLambertMaterial({ color: 0xa89c78 })); toprak.position.set(4, DY - 1.36, 68); tepe.add(toprak);
   for (const [x, w] of [[-43, 42], [49, 38]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, 26), toprak.material); m.position.set(x, DY - 1.5, 33); tepe.add(m); }
   for (const [x, z, y, h] of [[-75, 170, 90, 46], [62, 205, 112, 64], [165, 150, 78, 34], [-190, 150, 85, 30], [-2, 135, 60, 22]]) tepe.add(ada(x, z, y, h, 0.9));
@@ -195,7 +204,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     const agaclar = []; for (const g of [yakin, uzak]) g?.traverse((m) => { if (m.isMesh && m.material.name === 'yaprak') agaclar.push(m); }); agaclar.forEach((m) => yaprakla(m, grafik.d.sadeMalzeme ? 2000 : 3000));
     // mağaza açık: kepengi yukarı sarılı dursun 
     yakin.traverse((m) => { if (m.material?.name !== 'kepenk') return; const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 2.94 - (2.94 - p.getY(i)) * 0.1); p.needsUpdate = true; m.geometry.computeBoundingSphere(); });
-    kok.add(uzak); ayrinti.add(yakin); ipler.add(gecit); sadelestir(kok); birles(); vakit(gece);
+    kok.add(uzak); ayrinti.add(yakin); gecitYeri.add(gecit); sadelestir(kok); birles(); vakit(gece);
   }).catch((e) => console.warn('iskele yüklenemedi', e));
 
   const DOKULU = ['tahta', 'kazik', 'tas', 'beton', 'asfalt', 'siva', 'sivab', 'lamba', 'buzz'];
@@ -219,11 +228,17 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     for (let j = 0; j < 5; j++) { x.save(); x.translate(128, 32 + j * 48); x.rotate(r(-0.09, 0.09)); x.shadowColor = 'rgba(30,50,60,.5)'; x.shadowBlur = 6; x.shadowOffsetY = 3; balikCiz(x, TURLER[t], r(-8, 8), 0, 205, { sola: (i + j) % 2 === 0 }); x.restore(); }
     const m = resim(c, 0.82, 0.92, { transparent: true, alphaTest: 0.2, roughness: 0.35 }); m.rotation.set(-Math.PI / 2 - 0.2, 0, Math.PI, 'XYZ'); koy(m, 1 + i, DY + 0.985, 22.25);
   });
+  // teknenin yaslandığı doğu kenar: lastikler ve kıç halatının babası
+  const kara_ = new THREE.MeshStandardMaterial({ color: 0x1b1d1f, roughness: 0.95 });
+  for (const z of [-4.6, -1.6, 2.6, 5.6]) { const m = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.085, 8, 18).rotateY(Math.PI / 2), kara_); m.castShadow = true; koy(m, 5.42, 0.42, z); }
+  { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.34, 12), kara_); m.castShadow = true; koy(m, 5.12, DY + 0.17, -3.4); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 12), kara_); koy(t, 5.12, DY + 0.34, -3.4); }
   { // bağlama halatları
     const mat = new THREE.MeshStandardMaterial({ color: 0xcfc3a2, roughness: 0.9 });
-    for (const [a, b] of [[[3.59, DY + 0.28, -7.3], [2, 1.13, -6.9]], [[3.59, DY + 0.28, 7.4], [2.98, 0.98, KIC - 0.7]], [[3.59, DY + 0.28, -3.2], [2.02, 1.13, -6.8]]]) {
-      const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), o = p.clone().lerp(q, 0.5); o.y -= 0.22;
-      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p, o, q), 14, 0.016, 6), mat); m.castShadow = true; ipler.add(m);
+    const T = ([x, y, z]) => [TERS[0] - x, y, TERS[1] - z];
+    for (const [a, b, ters] of [[[3.59, DY + 0.28, -7.3], [2, 1.13, -6.9]], [[3.59, DY + 0.28, 7.4], [2.98, 0.98, KIC - 0.7]], [[3.59, DY + 0.28, -3.2], [2.02, 1.13, -6.8]],
+      [[5.12, DY + 0.28, -3.4], T([2.98, 0.98, KIC - 0.7]), 1], [[8.5, DY + 0.28, 16.55], T([2.02, 1.13, -6.8]), 1], [[13, DY + 0.28, 16.55], T([-2.02, 1.13, -6.8]), 1]]) {
+      const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), o = p.clone().lerp(q, 0.5); o.y -= Math.max(0.22, p.distanceTo(q) * 0.07);
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p, o, q), 14, 0.016, 6), mat); m.castShadow = true; (ters ? ipTers : ipDuz).add(m);
     }
   }
   const lambalar = [...[-6.6, 4.6, 14.6].map((z) => [4.93, DY + 3.32, z, 0xffc878]), ...[-16, -6, 15, 24].map((x) => [x - 0.48, DY + 3.32, 17.4, 0xffc878]), ...[1.8, 4, 6.2].map((x) => [x, DY + 2.1, 22.1, 0xfff0c8])];
@@ -249,6 +264,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     for (const k of duvarlar ?? []) for (const m of [k, k.userData.sade]) if (m) m.emissiveIntensity = isikG; } // gündüz yerden ve denizden yansıyan ışık
   let isikG = 0.2; function isik(g) { isikG = 0.2 - 0.185 * g; for (const k of duvarlar ?? []) for (const m of [k, k.userData.sade]) if (m) m.emissiveIntensity = isikG; }
   function kaydir(t) {
+    const ters = Math.cos(t.h - poz.h) < 0; if (ters !== kara.ters) { kara.ters = ters; ipDuz.visible = !ters; ipTers.visible = ters; gecitYeri.position.set(ters ? TERS[0] : 0, 0, ters ? TERS[1] : 0); gecitYeri.rotation.y = ters ? Math.PI : 0; }
     const [x, z] = yerele(t, poz.x, poz.z); kok.position.set(x, 0, z); kok.rotation.y = poz.h - t.h;
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;
     const s = uzaklik > (tasSade ? 82 : 90); if (s !== tasSade) { tasSade = s; for (const m of taslar) m.geometry = s ? tasUzak : m.userData.tas; } // uzakta taş 80 yerine 20 üçgen

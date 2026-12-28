@@ -1,18 +1,19 @@
 // Sefer: iskeleden kalkış, meraya gidiş, oylamayla dönüş ve yanaşma. Işınlanma yok; dümende kimse yoksa kaptan sürer.
 // Teknenin yerini odada tek kişi hesaplar (oda.yonetir); kararlar olay olarak herkese gider, bağlı bilgisi tekne haberiyle de yayılır.
-import { karada, adim, KAPI } from './tekne.js';
+import { karada, adim, KAPI, kara, kiyiya, TERS } from './tekne.js';
 import { dunyaya, yerele } from './yon.js';
 import { gemi, kaptanHiz, varisHizi, yumusakYol } from './gemi.js';
 import { SURUM } from './surum.js';
 import { tusCiz } from './tus.js';
-import { UZAK, SAHA, iskelePozu, donusYolu } from './iskele.js';
+import { UZAK, SAHA, iskelePozu, yanasmaPozu, donusYolu } from './iskele.js';
 import { cizim } from './simge.js';
 import { MERALAR } from './turler.js';
 import { menzil, acikYon, nokta, pusOrani, kisaAd } from './yolculuk.js';
 
 const ILK_SURUM = 125, SURE = 40, KALKIS = 35, HIZ = 11;
 const aci = (a) => Math.atan2(Math.sin(a), Math.cos(a)), sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
-export const KARA_YER = (no = 0) => [3.4 + (no % 5) * 0.75 - 1.4, 18.3 + Math.floor(no / 5) * 0.9];
+export const KARA_YER = (no = 0) => kiyiya((kara.ters ? 5.3 : 2) + (no % 5) * 0.75, 18.3 + Math.floor(no / 5) * 0.9); // güverte ekseninde
+const TERS_SURUM = 282; // burundan yanaşmayı bilen ilk sürüm
 const GUVERTE_YER = [0.5, 2.5];
 
 export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oynat, hiz, dumende, dumenBirak, demir, oltaBos, oltaTopla, otur, ayaga, kol, degisti, kaptan, hizK = () => 1, dumenci = () => true, meraDegis = () => true }) {
@@ -21,13 +22,15 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
      bacak = null, kalkis = null, oylama = null, topla = null, zaman = 0, sayac = 0, rotaDe = 0, yolBak = 0, yolSap = 0, tikandi = 0, otoYol = null, sonBag = -10, takildi = 0, bekler = 0;
   const T = balik.tekne, poz = () => iskelePozu(mera());
   const gonder = (y) => { if (oda().acik) oda().olay({ ne: 'sefer', ...y }); };
+  // odada eski sürüm varsa tekne eski yerine, eski usulle bağlanır: onun ekranında rıhtım yerinde kalsın
+  const eskiVar = () => oda().acik && oda().kisiler.some((k) => k.id !== oda().kimlik && !k.yenile && !((k.s ?? 0) >= Math.min(TERS_SURUM, SURUM.no)));
   const bilen = (k) => k.id === oda().kimlik || (!k.gizli && !k.yenile && k.s >= Math.min(ILK_SURUM, SURUM.no));
   const oyVeren = () => (oda().acik ? oda().kisiler.filter(bilen) : []);
   const yalniz = () => oyVeren().length < 2;
 
-  function bagla(v) { if (bagli === v) return; bagli = v; sonBag = zaman; dunya.kiyi.bagla(v); otoYol = null; if (v) { rota = ''; yer = null; yol = null; bacak = null; kalkis = null; topla = null; } degisti?.(); }
+  function bagla(v) { if (bagli === v) return; bagli = v; sonBag = zaman; dunya.kiyi.bagla(v); otoYol = null; if (v) { rota = ''; yer = null; yol = null; bacak = null; kalkis = null; topla = null; cikti = false; } degisti?.(); }
   // mera kurulunca tekne iskeledeyse yeni iskeleye geçer (yeri zaten değişmez: aynı iskele, başka deniz)
-  function yerles() { if (!bagli) return; const p = poz(); oynat(p.x - T.x, p.z - T.z, aci(p.h - T.h), true); hiz(0); }
+  function yerles() { if (!bagli) return; const p = yanasmaPozu(mera(), oda()?.acik && !oda().yonetir ? kara.ters : !eskiVar()); oynat(p.x - T.x, p.z - T.z, aci(p.h - T.h), true); hiz(0); }
   const yerMi = (y) => (Number.isFinite(y?.x) && Number.isFinite(y?.z) && Math.abs(y.x) < 330 && Math.abs(y.z) < 330 ? [y.x, y.z] : null);
   const yore = (m, n) => (Object.hasOwn(MERALAR, m ?? '') && Object.hasOwn(MERALAR, n ?? '') && m !== n ? { m, n } : null);
   function rotaYaz(r, h = null, y = null) { const yolda = rota === 'iskele' && r === 'yanas'; rota = bagli ? '' : r; yer = rota === 'mera' && !y ? h : null; yol = rota === 'mera' || !rota ? y : null; yolYon = {}; bacak = null; tikandi = 0; yolSap = 0; bekler = r && !yolda ? 14 : 0; if (r) demir(false); }
@@ -136,7 +139,32 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
     if (oynat(-Math.sin(a) * yeni * dt, -Math.cos(a) * yeni * dt, dh)) tikandi = 0; else { hiz(0); gemi.a = 0; yolBak = 0; }
     return false;
   }
-  // yanaşma: önce iskelenin ucunda döner, sonra geri geri yerine girer
+  // ---------- burundan yanaşma ----------
+  // Kıyı ekseninde: x yerin ortasından kaç metre yana, k rıhtıma kalan yol, e burnun rıhtımdan sapması
+  let cikti = false, duruldu = 0;
+  const burun = () => { const p = poz(), [x, z] = yerele(p, T.x, T.z); return { x: x - TERS[0], k: TERS[1] - z, e: aci(T.h - p.h - Math.PI) }; };
+  // Pervane iter, dümen çevirir: tekne yana kaymaz, hep burnunun gittiği yere gider. Yol azaldıkça ağırlaşır.
+  function burunAdim(dt) {
+    const b = burun();
+    if (b.k < 26 && !(Math.abs(b.x) < 0.8 + Math.max(0, b.k - 6) * 0.3 && Math.abs(b.e) < 0.7)) bacak = 'acil'; // yanlış yerden girilmez, önce açılıp hizaya gelinir
+    if (bacak === 'acil') { const [hx, hz] = dunyaya(poz(), TERS[0], -46); if (Math.hypot(hx - T.x, hz - T.z) < 9 || b.k > 40) bacak = null; else return void git(hx, hz, dt, 0); }
+    const bak = sinirla(b.k * 0.5, 4, 15), hata = aci(Math.atan2(-b.x, bak) - b.e);
+    let istek = b.k < 0.03 ? 0 : Math.min(3.2, 0.2 + b.k * 0.09); if (Math.abs(hata) > 0.5) istek = Math.min(istek, 1.3);
+    const v = kaptanHiz(hiz(), istek, dt, 1, 0.5); donH += (sinirla(hata * 0.8, -0.24, 0.24) - donH) * Math.min(1, dt * 1.8);
+    const dh = donH * dt * sinirla(Math.abs(v) / 1.1, 0.25, 1), a = T.h + dh; hiz(v, dh / dt); oynat(-Math.sin(a) * v * dt, -Math.cos(a) * v * dt, dh, true);
+    if (b.k > 0.06) { duruldu = 0; return; }
+    hiz(0); gemi.a = 0; if ((duruldu += dt) < 1.4) return; // durur, sonra halat verilir
+    duruldu = 0; bagla(true); yerles(); gonder({ t: 'bagla' }); baglandi();
+  }
+  // kalkış: ağır ağır geri çıkar, açılınca kıçını savurup burnunu yola verir. Bitince false
+  function geriCik(dt) {
+    const b = burun(); if (!cikti && !(b.k < 18 && Math.abs(b.x) < 5 && Math.abs(b.e) < 0.6)) return false;
+    const [hx, hz] = yer ?? [0, 0], fark = aci(Math.atan2(T.x - hx, T.z - hz) - T.h);
+    cikti = b.k < 42 && !(b.k > 20 && (Math.abs(fark) < 0.8 || Math.abs(b.e) > 1.65)) && Math.abs(b.x) < 22; // kıyıya yan dönünce ileri yola geçer if (!cikti) return false;
+    const v = kaptanHiz(hiz(), b.k < 2.5 ? -0.6 : -2.1, dt, 1, 0.5); donH += ((b.k > 17 ? sinirla(fark, -0.2, 0.2) : sinirla(-b.e * 0.6, -0.1, 0.1)) - donH) * Math.min(1, dt * 1.2);
+    const dh = donH * dt, a = T.h + dh; hiz(v, donH); oynat(-Math.sin(a) * v * dt, -Math.cos(a) * v * dt, dh, true); return true;
+  }
+  // eski yanaşma (odada eski sürüm varken): önce iskelenin ucunda döner, sonra geri geri yerine girer
   function yanasAdim(dt) {
     const p = poz();
     if (!bacak) {
@@ -154,7 +182,7 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
   }
   const baglandi = () => { S.carpma?.(0.12); bildir('⚓ Bağlandık. Hal rıhtımda.', 4); };
   function yanas() { // dümendeki iskeleye yaklaşınca
-    const [x, z] = yerele(poz(), T.x, T.z); if (x > 0 && z > -11) return bildir('Önce iskelenin ucuna geç.', 3);
+    const [x, z] = yerele(poz(), T.x, T.z), b = burun(); if (eskiVar() ? x > 0 && z > -11 : z > -11 && !(Math.abs(b.x) < 3 && Math.abs(b.e) < 0.7)) return bildir('Önce biraz açıl, burnunu rıhtıma ver.', 3);
     dumenBirak(); rotaVer('yanas'); bildir('⚓ Yanaşıyoruz.', 3);
   }
   const uzak = () => { const p = poz(); return Math.hypot(T.x - p.x, T.z - p.z); };
@@ -233,12 +261,14 @@ body.dokun #seferOy{bottom:auto;top:calc(var(--ust) + 52px)} #oylama:not([hidden
       if (rota && bekler > 0 && oda().yonetir) { bekler -= dt; if (dumenci()) bekler = 0; if (bekler <= 0) { bekler = 0; if (hiz() < 0.3) S.motor?.(0.4); } else { let v = hiz() * Math.exp(-dt * 0.7); if (Math.abs(v) < 0.08 || !oynat(-Math.sin(T.h) * v * dt, -Math.cos(T.h) * v * dt, 0)) v = 0; hiz(v, 0); } } // kaptan dümene geçmeden tekne kıpırdamaz
       else if (rota && oda().yonetir) {
         const p = poz();
-        if (rota === 'mera') { const [x, z] = yerele(p, T.x, T.z); if (z > -26 && Math.abs(x) < 6) { const yeni = kaptanHiz(hiz(), 3.4, dt, 1, 0.5); hiz(yeni, 0); /* limanda ağır yol */ const h = p.h; oynat(-Math.sin(h) * yeni * dt, -Math.cos(h) * yeni * dt, 0, true); } else if (yol ? yolAdim(dt) : git(yer?.[0] ?? 0, yer?.[1] ?? 0, dt, yer ? 3 : 5)) { const s = !!yer; rotaYaz(''); demir(true); gonder({ t: 'vardi' }); vardik(s); } }
+        if (rota === 'mera') { const [x, z] = yerele(p, T.x, T.z); if (geriCik(dt)); else if (z > -26 && Math.abs(x) < 6 && Math.abs(aci(T.h - p.h)) < 0.6) { const yeni = kaptanHiz(hiz(), 3.4, dt, 1, 0.5); hiz(yeni, 0); /* limanda ağır yol */ const h = p.h; oynat(-Math.sin(h) * yeni * dt, -Math.cos(h) * yeni * dt, 0, true); } else if (yol ? yolAdim(dt) : git(yer?.[0] ?? 0, yer?.[1] ?? 0, dt, yer ? 3 : 5)) { const s = !!yer; rotaYaz(''); demir(true); gonder({ t: 'vardi' }); vardik(s); } }
+        else if (rota === 'iskele' && !eskiVar()) { const [hx, hz] = dunyaya(p, TERS[0], -48); git(hx, hz, dt, 0); if (Math.hypot(hx - T.x, hz - T.z) < 14) rotaVer('yanas'); }
         else if (rota === 'iskele') { const [hx, hz] = dunyaya(p, -4, -42); if (git(hx, hz, dt, 12)) rotaVer('yanas'); }
-        else if (rota === 'yanas') yanasAdim(dt);
+        else if (rota === 'yanas') { if (eskiVar()) { if (typeof bacak === 'string') bacak = null; yanasAdim(dt); } else burunAdim(dt); }
       }
       if ((sayac -= dt) > 0) return; sayac = 0.25;
       if (kalkis && !bagli) kalkis = null;
+      if (bagli && kara.ters && oda().yonetir && eskiVar()) yerles(); // eski sürümden biri bindi: rıhtım onda da yerinde dursun
       if (yol && !rota && !bagli && oda().yonetir) { // yolu dümendeki sürüyor
         const r = Math.hypot(T.x, T.z);
         if (!dumende()) { rotaVer('mera', null, yol); bildir('Yolun kalanını kaptan götürüyor.', 3.5); }

@@ -9,6 +9,7 @@ import { dondur } from './heykel.js';
 import { dolgula } from './kisi.js';
 import { carsiKur, MARKET } from './carsi.js';
 import { bakkalKur } from './bakkal.js';
+import { kiyiya } from './tekne.js';
 
 const DY = 0.8, KX = -16, KZ = 28; // kahvenin ortası
 const MASA = [[-15, 24.1], [-19.3, 22.4], [-12.9, 23.1]];
@@ -32,7 +33,7 @@ export const LIMAN_ENGEL = [
   [KX, KZ, 2.75, 1.85], ...MASA.map(([x, z]) => [x, z, 0.42]), ...KISI.map((k) => [k.x, k.z, k.d === 'otur' ? 0.42 : 0.3]), [-18.35, 22.4, 0.24], [-12.9, 22.15, 0.24], [-12, 23.4, 0.24], [-18.6, 24.4, 0.06], [-13.35, 24.4, 0.06],
 ];
 export const LIMAN_TEKNE = [[-32, 12.6, 3.6], [-28, 12.6, 3.6], [-24, 12.6, 3.6], [-20, 12.6, 3.6], [-17, 12.6, 3.2], [13.6, 14.1, 2.2], [16.5, 14.1, 2.2], [19.4, 14.1, 2.2], [24.4, 14.9, 2.6], ...[37, 40, 43].map((x) => [x, 13.9, 2.2]), [60, 13.6, 5]];
-export const kahvede = (x, z) => x > -20.4 && x < -11.6 && z > 21.4 && z < 26.2;
+export const kahvede = (gx, gz) => { const [x, z] = kiyiya(gx, gz); return x > -20.4 && x < -11.6 && z > 21.4 && z < 26.2; };
 
 const dam = '#b9603c', mavi = '#2b6ea3', badana = '#f3efe4', agac = '#8a5a33';
 function sandalye(u, x, z, y) { // tahta kahve sandalyesi

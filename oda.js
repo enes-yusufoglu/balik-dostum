@@ -34,7 +34,7 @@ const rastgele = () => Math.random().toString(36).slice(2, 10);
 // satılan sayılmaz: yalnız elde duran balık. Eski sürüm bunu göndermez, o zaman bugün tuttuğu yazar
 const eldeki = (d) => { const a = d?.ea ?? (+d?.adet || 0), k = d?.ea == null ? +d?.kg || 0 : d.ek; return `<b>${a}</b>${k ? `<small>${k.toFixed(1).replace('.', ',')} kg</small>` : ''}`; };
 const temizDurum = (d) => ({
-  x: sayi(d?.x, -30, 30), z: sayi(d?.z, -12, 45), yaw: sayi(d?.yaw, -1000, 1000),
+  x: sayi(d?.x, -32, 32), z: sayi(d?.z, -45, 45), yaw: sayi(d?.yaw, -1000, 1000),
   uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), ea: d?.ea == null ? null : sayi(d.ea, 0, 999), ek: sayi(d?.ek, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2), mik: sayi(d?.mik, 0, 1),
   // eski sürümler bunları göndermez: o zaman kamış ve düz misina çizilir
   h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0, bo: d?.bo ? 1 : 0,

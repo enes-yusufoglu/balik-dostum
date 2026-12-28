@@ -47,7 +47,7 @@ export function patiKur(DY) {
   }
   const hazir = import('./hayvan.js').then(({ HAYVANLAR }) => { for (const [ad, ne, mil, n] of bekleyen) { n.geometry = govde(HAYVANLAR[ad][ne], mil); n.visible = true; } geldi = true; }).catch(() => {});
   let son = 0, geldi = false;
-  const bos = (x, z, r, i) => karaYol.alan(x, z) && z > 17 && !karaYol.engel.some((e) => e !== HAYVAN[i] && (e.length === 3 ? Math.hypot(x - e[0], z - e[1]) < e[2] + r : Math.abs(x - e[0]) < e[2] + r && Math.abs(z - e[1]) < e[3] + r));
+  const bos = (x, z, r, i) => x > -21.6 && x < 29.6 && z > 17 && z < 30.6 && !karaYol.engel.some((e) => e !== HAYVAN[i] && (e.length === 3 ? Math.hypot(x - e[0], z - e[1]) < e[2] + r : Math.abs(x - e[0]) < e[2] + r && Math.abs(z - e[1]) < e[3] + r));
   // gezme: arada başka köşeye gider, oyuncu yaklaşınca köpek karşılar, kedi yalnız balığa gelir
   function gez(k, i, dt, o) {
     const kopek = i === 1, y = HAYVAN[i], oy = o && Math.hypot(o.x - y[0], o.z - y[1]), pesinde = o && k.ye <= 0 && k.sev <= 0 && (kopek ? oy < 7 && k.bikti <= 0 : o.balik && oy < 9), dur = kopek ? 1.25 : 0.95;
