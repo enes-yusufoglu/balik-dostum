@@ -1,6 +1,8 @@
 // Sahnenin yer hesabı: gizli nesneler (öbür kat, kullanılmayan takım, uzak yapı) her karede boşuna hesaplanmaz.
 // Yalnız çizimden gelen çağrı hızlanır; elle istenen updateMatrixWorld(true) eskisi gibi her şeyi hesaplar.
-import { Object3D } from 'three';
+import { Object3D, Material } from 'three';
+// iki yüzü de görünen saydam parça tek seferde çizilir: iki geçişte three her karede malzemeyi yeniden kurar (karede 10-15 kurma)
+Object.defineProperty(Material.prototype, 'forceSinglePass', { get: () => true, set() {} });
 const temel = Object3D.prototype.updateMatrixWorld;
 function yuru(n, zorla) {
   if (n.updateMatrixWorld !== temel) { n.updateMatrixWorld(zorla); return; } // kamera, ışık, kemikli gövde kendi yolunu bilir

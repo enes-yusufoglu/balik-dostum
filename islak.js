@@ -16,9 +16,11 @@ float ortu1(vec2 k, float y, bool tek) { float c = cati(k); return tek && y > -0
 float ortu(vec2 k, float y, bool tek) { float a = (alan.y - alan.x) / 256.0; vec2 g = (k - alan.xz) / a - 0.5, i = floor(g), f = g - i; i = (i + 0.5) * a + alan.xz;
   return mix(mix(ortu1(i, y, tek), ortu1(i + vec2(a, 0.0), y, tek), f.x), mix(ortu1(i + vec2(0.0, a), y, tek), ortu1(i + vec2(a), y, tek), f.x), f.y); }
 `;
+// hafif kademede (30 kare sınırlı telefon) ıslaklık hiç eklenmez: ekran kartı programları kısa kalır, çabuk derlenir
+export const kuru = { v: false };
 function islat(s) {
-  if (!s.fragmentShader.includes('#include <opaque_fragment>') || !s.vertexShader.includes('#include <project_vertex>')) return;
-  Object.assign(s.uniforms, { islak: U.islak, harita: U.harita, alan: U.alan, gok: U.gok, ters: U.ters, islakT: U.islakT, yagU: U.yag });
+  if (kuru.v || !s.fragmentShader.includes('#include <opaque_fragment>') || !s.vertexShader.includes('#include <project_vertex>')) return;
+  Object.assign(s.uniforms, { islak: { get value() { return kuru.v ? 0 : U.islak.value; } }, harita: U.harita, alan: U.alan, gok: U.gok, ters: U.ters, islakT: U.islakT, yagU: U.yag });
   s.vertexShader = 'varying vec3 vIsl;\n' + s.vertexShader.replace('#include <project_vertex>', `vec4 islP = vec4(transformed, 1.0);
     #ifdef USE_INSTANCING
       islP = instanceMatrix * islP;
@@ -56,4 +58,5 @@ function islat(s) {
     #endif
     #include <opaque_fragment>`);
 }
+THREE.MeshLambertMaterial.prototype.customProgramCacheKey = THREE.MeshStandardMaterial.prototype.customProgramCacheKey = function () { return this.onBeforeCompile.toString() + (kuru.v ? 'kuru' : ''); };
 THREE.MeshLambertMaterial.prototype.onBeforeCompile = islat; THREE.MeshStandardMaterial.prototype.onBeforeCompile = islat;

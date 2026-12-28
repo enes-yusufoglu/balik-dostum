@@ -43,7 +43,7 @@ import { guncelleKur, devamSakla, devamAl } from './guncelle.js';
 import { fotoDuzenle, fotoVer } from './foto.js';
 import { saatKur, vakitAdi, saatIstahi, oyunGunu, oyunAn, oyunSaati } from './saat.js';
 import { havaKur, havaBak, havaSec, ruzgarBak } from './hava.js';
-import { U as islakU } from './islak.js';
+import { U as islakU, kuru as islakYok } from './islak.js';
 import { tenteKur, tenteVar } from './tente.js';
 import { YER as MANGAL_YER } from './mangal.js';
 import { kolArayuz, arayuzAcik, klavyeAc } from './kolarayuz.js';
@@ -125,6 +125,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const cizici = new THREE.WebGLRenderer({ alpha: true, /* televizyon camı delik olabilsin: YouTube tuvalin arkasında oynar */ antialias: grafik.kat >= 6 && !/[?&]puruz\b/.test(location.search), powerPreference: 'high-performance' }); // kenar yumuşatma yalnız sayfa açılırken seçilir
 cizici.setClearAlpha(1); // yalnız televizyon camı delik; başka hiçbir yerden sayfa görünmez
 const golgelik = golgelikKur(cizici);
+islakYok.v = !!grafik.d.sinir && document.body.classList.contains('dokun');
 cizici.debug.checkShaderErrors = /[?&]golgehata\b/.test(location.search); // denetim her malzemede ekran kartını bekletir: yalnız istenince
 grafik.tani(cizici.getContext());
 let olcek = 1;
@@ -2869,7 +2870,9 @@ meraKur();
 let once = performance.now(), zaman = 0, kare = 0, olcum = once;
 let isSure = 0, yavasNeden = ''; // kare başına işlemcide geçen süre: yavaşlığın sebebini ayırır
 let kisSay = 0, kisBek = 0, azKare = false, dusuk = 0, uyardi = false;
+let isinSon = once + 8000; // kademe değişince programlar derlenir: o birkaç saniyenin yavaşlığı cihazın hızı sayılmaz
 function akicilik(simdi) {
+  if (simdi < isinSon) { olcum = simdi; kare = isSure = 0; return; }
   if (simdi - olcum > 5000) { olcum = simdi; kare = isSure = 0; return; } // sekme arkadaydı
   if (++kare < 2 || simdi - olcum < 2000) return;
   const fps = kare * 1000 / (simdi - olcum);
@@ -2885,7 +2888,7 @@ function akicilik(simdi) {
   // önce çözünürlük geçici olarak iner, rahatlayınca geri çıkar
   if (ayar.otoCoz !== 0 && !menuAcik) {
     const hedef = Math.min(60, cizSinir || 60);
-    kisSay = fps < hedef * 0.75 ? Math.max(1, kisSay + 1) : fps > hedef * 0.95 ? Math.min(-1, kisSay - 1) : 0;
+    kisSay = fps < hedef * 0.75 ? Math.max(1, kisSay + 1) : fps > hedef * 0.93 ? Math.min(-1, kisSay - 1) : Math.min(0, kisSay + 2);
     if (kisSay >= 3 && grafik.kis > 0.7) { grafik.kis = grafik.kis > 0.9 ? 0.85 : 0.7; kisSay = 0; kisBek = simdi + 60000; boyutla(); return; }
     if (kisSay <= -15 && grafik.kis < 1 && simdi > kisBek) { grafik.kis = grafik.kis < 0.8 ? 0.85 : 1; kisSay = 0; boyutla(); return; }
     if (grafik.kis > 0.7 && fps < hedef * 0.75) return;
@@ -2901,7 +2904,7 @@ function akicilik(simdi) {
 const AT_SIMGE = { SAT: 'balik', BUZ: 'kova', 'MAĞAZA': 'makara', 'GİYİM': 'canta', BESLE: 'sardalya', KAHVE: 'kupa', 'AÇIL': 'dumen', 'YANAŞ': 'capa', 'KEPÇE': 'kepce', 'TEKNEYE AL': 'kaldir', TUT: 'balik', 'YEM TAK': 'kurt' };
 function grafikUygula(n, modelDe = true, yumusak = false) {
   if (yumusak) grafik.tutar(); else grafik.tut = null;
-  grafik.seviye = n; grafik.yenile();
+  isinSon = performance.now() + 8000; grafik.seviye = n; grafik.yenile(); islakYok.v = !!grafik.d.sinir && dokunur();
   boyutla(); dunya.grafikUygula();
   if (modelDe && dunya.insanlar.yenile()) oda.yenile();
 }
@@ -3522,8 +3525,9 @@ const ciz = (dt) => {
   const suda = o.hal === 'bekle' || o.hal === 'vurdu' || o.hal === 'cekim';
   if (!suda) capa = null; else capa ??= { x: yem.x, z: yem.z };
   if (capa && Math.hypot(yem.x - capa.x, yem.z - capa.z) > 11) capa = { x: yem.x, z: yem.z };
-  if (ayar.gCihaz !== 0) yankiCiz({ cekim: o.hal === 'cekim', isaret: ayar.bulucu === 3, su: kesir(denizAn().su), konum, suda, t: zaman, mera: mera(), balik, yaw: bakis.yaw, yem, merkez: capa ?? atisNoktasi(), yemDerin: o.hal === 'cekim' ? o.derin : suda ? yemDerinligi() : null, tekne: balik.tekne });
-  radarCiz({ acik: ayar.radar !== 0 && !menuAcik, konum, yaw: bakis.yaw, balik, yem, suda, resimli: ayar.bulucu === 3, fov: 2 * Math.atan(Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect), meraId: secim.mera, mera: mera(), dumen, yolda: sefer.suruyor, hedef: sefer.hedef, filo: dunya.filo.liste, iskele: iskelePozu(secim.mera) });
+  const cihazSira = grafik.d.sinir ? (cihazNo = (cihazNo + 1) % 3) : 0; // kare sınırlı kademede radar ve sonar saniyede on kez tazelenir
+  if (ayar.gCihaz !== 0 && (!grafik.d.sinir || cihazSira === 1)) yankiCiz({ cekim: o.hal === 'cekim', isaret: ayar.bulucu === 3, su: kesir(denizAn().su), konum, suda, t: zaman, mera: mera(), balik, yaw: bakis.yaw, yem, merkez: capa ?? atisNoktasi(), yemDerin: o.hal === 'cekim' ? o.derin : suda ? yemDerinligi() : null, tekne: balik.tekne });
+  if (cihazSira === 0) radarCiz({ acik: ayar.radar !== 0 && !menuAcik, konum, yaw: bakis.yaw, balik, yem, suda, resimli: ayar.bulucu === 3, fov: 2 * Math.atan(Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect), meraId: secim.mera, mera: mera(), dumen, yolda: sefer.suruyor, hedef: sefer.hedef, filo: dunya.filo.liste, iskele: iskelePozu(secim.mera) });
   { const kp = dunya.insanlar.kaptan.yer, bx = dumen ? 0 : konum.x, bz = dumen ? DUMEN.goz : konum.z; kaptanSes.guncelle(() => ({ x: kp.x, z: kp.z, yaw: kp.yaw, kam: kamarada(kp.x, kp.z) })); const my = dunya.insanlar.mico.yer; micoSes.guncelle(() => ({ x: my.x, z: my.z, yaw: my.yaw, kam: kamarada(my.x, my.z) })); kulakVer({ x: bx, z: bz, yaw: bakis.yaw, pitch: bakis.pitch, kam: !dumen && konum.kat === -1 ? 2 : kamarada(bx, bz) }); }
   hudSn += dt; if (grafik.kat > 3 || !['hazir', 'bekle'].includes(o.hal) || (hudNo ^= 1) || o.hal !== hudHal) { hud(hudSn); hudSn = 0; hudHal = o.hal; } // hafif ayarda yazılar iki karede bir tazelenir
   if (deneme?.kamera) { kamera.position.set(...deneme.kamera[0]); kamera.lookAt(...deneme.kamera[1]); }
@@ -3538,11 +3542,14 @@ const pil = pilKur({ ayar, menu: () => menuAcik, imza: () => [bakis.yaw, bakis.p
   mesgul: () => !['hazir', 'bekle'].includes(o.hal) || o.tik > 0 || !!dumen || Math.abs(gemiHiz) > 0.3 });
 let cizSinir = 0;
 let kareSayisi = 0, sonCiz = 0, cizVakti = 0, sonCizZaman = 0, durdu = false;
+let cihazNo = 0;
+const hafifMi = () => cizSinir > 0 && cizSinir <= 40 && dokunur(); // kare sınırlı telefon: her çizime bir hesap (misina kendi içinde yine ince adımla yürür)
 function ilerlet(simdi) {
-  const ara = Math.min(simdi - once, 250); // uzun donmada oyun ileri sıçramasın
+  // yavaş telefonda geciken kare daha çok hesap, o da daha geç kare demekti: adım uzar, çok gecikince oyun hızlanmaya çalışmaz
+  const hafif = hafifMi(), ara = Math.min(simdi - once, hafif ? 140 : 250); // uzun donmada oyun ileri sıçramasın
   if (ara < 5) return;
   once = simdi;
-  for (let i = 0, n = Math.ceil(ara / 20); i < n; i++) hesapAdimi(ara / n / 1000);
+  for (let i = 0, n = Math.ceil(ara / (hafif ? 36 : 20)); i < n; i++) hesapAdimi(ara / n / 1000);
 }
 // Çizim döngüsünde çıkan tek bir hata oyunu dondurmasın: kare atlanır. Üst üste sürerse oyuncuya yenileme önerilir.
 let hataSay = 0;
@@ -3553,7 +3560,7 @@ const kare1 = (simdi) => {
   const sinir = pil.sinir(grafik.d.sinir, simdi); if (sinir !== cizSinir) { cizSinir = sinir; olcum = simdi; kare = isSure = 0; }
   // çizime yalnız çizimin kendi saati karar verir. Hesabın saatine (once) bakılırsa geciken karede aşağıdaki yedek döngü araya girer, çizim hep atlanır
   const cizme = sinir && simdi < cizVakti - 4;
-  if (!cizme || !pil.acik || simdi - once >= 13) ilerlet(simdi); // hızlı ekranlı telefonda çizimsiz karede hesap da saniyede 60'ı geçmez
+  if (!cizme || (hafifMi() ? simdi - once >= 30 : !pil.acik || simdi - once >= 13)) ilerlet(simdi); // hızlı ekranlı telefonda çizimsiz karede hesap da saniyede 60'ı geçmez
   if (cizme) return;
   sonCiz = simdi; cizVakti = sinir ? Math.max(cizVakti + 1000 / sinir, simdi) : simdi; // kareler düzensiz gelse de ortalama sınırı tutar
   if (olcuyor || !acilis || acilis.bosta) return; // perde arkasında modeller inerken çizim yapılmaz: yükleme hızlanır
@@ -3565,7 +3572,7 @@ setInterval(() => {
   const simdi = performance.now();
   if (durdu) return;
   if (document.hidden || simdi - sonCiz > 1500) { once = simdi; return; }
-  if (simdi - once > (pil.acik && cizSinir ? 45 : azKare ? 13 : 20)) try { ilerlet(simdi); } catch (e) { if (hataSay < 3) console.error(e); }
+  if (simdi - once > (hafifMi() ? 60 : pil.acik && cizSinir ? 45 : azKare ? 13 : 20)) try { ilerlet(simdi); } catch (e) { if (hataSay < 3) console.error(e); }
 }, 4);
 cizici.setAnimationLoop(kareAdimi);
 // ekran kartı bağlantısı düşerse (telefonda uygulama değiştirince olur) 4 sn içinde dönmezse yenileme önerilir
