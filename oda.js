@@ -538,6 +538,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
           let bak = oturan ? dy * 0.6 : null;
           if (isli(d)) bak = durus === 'cek' ? av.yana * 0.7 : bak;
           else if (odak && odak[0] !== id && !m.yuru) { const a = Math.atan2(-(odak[1].x - m.kisi.position.x), -(odak[1].z - m.kisi.position.z)) - by, q = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(q) < 1.9) bak = q; }
+          if (m.kisi.position.y < -0.5) { const f = Math.max(0, Math.min(1.5, (m.insan.g.scale.y * 1.76 - 1.73) / 0.11)); if (f > 0) { ek.cok = f * 1.1; ek.egil = -0.24 * f; } } // alt katta tavan alçak: uzun boylu eğilir
           m.insan.poz(performance.now() / 1000, durus, m.yuru, m.adim, bak, 0, d.mk === 1 ? m.cevir : 0, ek); m.insan.agizAc(Math.max(sozAgzi.get(id)?.acik() ?? 0, konus.acik(sesKim(o))));
           m.g.updateWorldMatrix(true, true);
           m.g.worldToLocal(m.insan.p.elD.localToWorld(elYer.copy(AVUC.D))); // avucun içi

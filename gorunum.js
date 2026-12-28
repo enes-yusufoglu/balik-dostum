@@ -27,8 +27,8 @@ export const ALANLAR = [
   { k: 'ayakRenk', ad: 'Ayakkabı rengi', renk: 1, liste: KUMAS, var_: (g) => g.ayak !== 2 },
   // 27 Ara: ayrıntılı beden, yüz ve aksesuar. 0 hep "eskisi gibi" demektir
   { k: 'cins', ad: 'Cinsiyet', liste: ['Erkek', 'Kadın'] },
-  { k: 'kilo', ad: 'Kilo', kay: [45, 147, 3, 'kg'], liste: sirali(35, (i) => 45 + i * 3) },
-  { k: 'cm', ad: 'Boy', kay: [150, 200, 2, 'cm'], liste: sirali(26, (i) => 150 + i * 2) },
+  { k: 'kilo', ad: 'Kilo', kay: [45, 126, 3, 'kg'], liste: sirali(35, (i) => 45 + i * 3) },
+  { k: 'cm', ad: 'Boy', kay: [152, 190, 2, 'cm'], liste: sirali(26, (i) => 150 + i * 2) },
   { k: 'kasli', ad: 'Kas', liste: ['Normal', 'Az', 'Sporcu', 'Çok kaslı'] },
   { k: 'yas', ad: 'Yaş', liste: ['Orta yaş', 'Genç', 'Yaşlı'] },
   { k: 'yuz', ad: 'Yüz', liste: ['1', '2', '3', '4', '5', '6'] },
@@ -64,8 +64,9 @@ export const GIYIM = {
 };
 export const KISISEL = [...BOLUMLER[0][1], ...BOLUMLER[1][1], ...BOLUMLER[4][1], 'yapi', 'boy']; // kombin değişince aynı kalanlar
 const BOYLAR = { 0: [168, 176, 184], 1: [158, 165, 172] }, YAPI_VKE = [19.5, 23.5, 26.5, 31];
-export const boyu = (g) => ALANLAR.find((a) => a.k === 'cm').liste[g.cm] || BOYLAR[g.cins][g.boy];
-export const kilosu = (g) => ALANLAR.find((a) => a.k === 'kilo').liste[g.kilo] || Math.round(YAPI_VKE[g.yapi] * (boyu(g) / 100) ** 2);
+// Sınırlar: boy 152-190 cm, kilo boya göre (beden ölçüsü 17-35). Eski kayıttaki aşırı değer çizerken sınıra çekilir, kod değişmez.
+export const boyu = (g) => { const v = ALANLAR.find((a) => a.k === 'cm').liste[g.cm]; return v ? Math.max(152, Math.min(190, v)) : BOYLAR[g.cins][g.boy]; };
+export const kilosu = (g) => { const v = ALANLAR.find((a) => a.k === 'kilo').liste[g.kilo], m2 = (boyu(g) / 100) ** 2; return v ? Math.round(Math.max(17 * m2, Math.min(35 * m2, v))) : Math.round(YAPI_VKE[g.yapi] * m2); };
 export const vke = (g) => kilosu(g) / (boyu(g) / 100) ** 2;
 // eski sürümdeki arkadaş yeni haneleri okuyamaz: ona en yakın yapı ve boy da yazılır
 export function eskiyeUydur(g) {
