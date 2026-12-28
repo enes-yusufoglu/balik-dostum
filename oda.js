@@ -60,7 +60,7 @@ const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce
 
 // kepçe sapını tutan sol el (kendi ekranımda gövdem olmadığı için hesaplanır)
 export const kepceSap = (x, z, yaw, h) => h.set(x - Math.cos(yaw) * 0.4 - Math.sin(yaw) * 0.25, 1.1, z + Math.sin(yaw) * 0.4 - Math.cos(yaw) * 0.25);
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi, internet, bekleyenBalik = () => 0, mesgul = () => false }) {
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi, internet, bekleyenBalik = () => 0, mesgul = () => false, dumende }) {
   let oturum = rastgele(), koptuAn = 0; // her sayfa açılışında ve uzun kopukluktan sonra ayrı
   let ben = null;            // teknedeysem kaydım
   let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
@@ -360,7 +360,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
     tekneT = olanT = 0; bindi?.(sessiz);
     const yer = bosYer();
-    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: 0, bk: 1, dr: durumum, dz: durumYazi, pk: sohbet.anahtar, gr: gorunum.kod };
+    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: dumende?.() && !dumenci() ? Date.now() : 0, bk: 1, dr: durumum, dz: durumYazi, pk: sohbet.anahtar, gr: gorunum.kod };
     if (odaAyari) odaAyariUygula(); else yay();
     if (!konumKoru) otur(YERLER[yer]);
     ag.abone(['u/+', 'ayar', 'saat', 'o', 'd', 'm/' + kimlik]);

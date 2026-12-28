@@ -2728,14 +2728,14 @@ async function otoDene() {
 let meraBekle = null; // balıktayken gelen mera değişikliği, balık alınınca uygulanır
 let ayarPen = null; // ayarlar penceresi, oda kurulduktan sonra dolar
 // oda kaydı silinmeden önce saklansın diye odadan önce dinler
-const devamYaz = () => devamSakla({ hak: 16, kayit: 1, kat: konum.kat || 0, x: konum.x, z: konum.z, yaw: bakis.yaw, bindi: oda.acik, tek: !oda.acik && $('oda').hidden, tekne: [balik.tekne.x, balik.tekne.z, balik.tekne.h], demirli, bagli: sefer.bagli, rota: oda.acik && oda.kisiler.length > 1 ? '' : sefer.rota, yore: sefer.yore });
+const devamYaz = () => devamSakla({ hak: 16, kayit: 1, kat: konum.kat || 0, x: konum.x, z: konum.z, yaw: bakis.yaw, pitch: bakis.pitch, dumen: dumen && (!oda.acik || oda.kisiler.length < 2) ? 1 : 0, bindi: oda.acik, tek: !oda.acik && $('oda').hidden, tekne: [balik.tekne.x, balik.tekne.z, balik.tekne.h], demirli, bagli: sefer.bagli, rota: oda.acik && oda.kisiler.length > 1 ? '' : sefer.rota, yore: sefer.yore });
 addEventListener('pagehide', devamYaz);
 setInterval(() => { if (meraBekle && !balikta()) { meraBekle = null; oda.meraYakala(); } }, 500);
 const guncel = guncelleKur({ mesgul: () => balikta() || olcuyor || o.hal === 'ucus', hazirlan: () => { devamYaz(); removeEventListener('pagehide', devamYaz); oda.yenilemeyeHazirlan(); }, degisti: () => ayarPen?.ciz(), kol: () => kol.bagli });
 // ---------- çok oyunculu oda ----------
 let saat = null;
 const oda = odaKur({
-  sozSoyle: (id) => sozSoyle(id), bindi: (sessiz) => acilis?.biniyor(sessiz), internet: (v) => baglanti.haber(v), bekleyenBalik: () => bulut.sirada, mesgul: () => balikta() || o.hal === 'ucus',
+  sozSoyle: (id) => sozSoyle(id), bindi: (sessiz) => acilis?.biniyor(sessiz), internet: (v) => baglanti.haber(v), bekleyenBalik: () => bulut.sirada, dumende: () => dumen, mesgul: () => balikta() || o.hal === 'ucus',
   saat: () => saat,
   sesDegisti: () => ayarPen?.ciz(), ayarlarAc: () => ayarlarAc(true), yeniSurum: () => guncel.haber(),
   sahne, bildir, tekne: dunya.tekne,
@@ -2994,8 +2994,8 @@ if (devam) {
   const s = (v, a, b, y = 0) => (Number.isFinite(v) ? sinirla(v, a, b) : y);
   if (!devam.kayit) kayit.oturumDevral(s(devam.adet, 0, 9999), s(devam.toplam, 0, 9999));
   if (devam.tekne && devam.bagli === false) sefer.baslat(false);
-  if (devam.x !== undefined && (devam.bagli !== undefined || !sefer.bagli)) { konum.x = s(devam.x, -30, 30); konum.z = s(devam.z, -12, 45); konum.kat = devam.kat === 1 || devam.kat === -1 ? devam.kat : 0; if (!basilir(konum.x, konum.z, konum.kat)) { konum.x = 0; konum.z = 4.5; konum.kat = 0; } } bakis.yaw = s(devam.yaw, -1000, 1000);
-  if (devam.tekne && !sefer.bagli) { tekneOynat(s(devam.tekne[0], -900, 900) - balik.tekne.x, s(devam.tekne[1], -900, 900) - balik.tekne.z, s(devam.tekne[2], -99, 99) - balik.tekne.h, true); demirli = devam.demirli !== false; if (devam.rota) sefer._.rotaVer(devam.rota, null, sefer.yoreMi(devam.yore)); }
+  if (devam.x !== undefined && (devam.bagli !== undefined || !sefer.bagli)) { konum.x = s(devam.x, -30, 30); konum.z = s(devam.z, -12, 45); konum.kat = devam.kat === 1 || devam.kat === -1 ? devam.kat : 0; if (!basilir(konum.x, konum.z, konum.kat)) { konum.x = 0; konum.z = 4.5; konum.kat = 0; } } bakis.yaw = s(devam.yaw, -1000, 1000); if (Number.isFinite(devam.pitch)) bakis.pitch = s(devam.pitch, -1.2, 1.2);
+  if (devam.tekne && !sefer.bagli) { tekneOynat(s(devam.tekne[0], -900, 900) - balik.tekne.x, s(devam.tekne[1], -900, 900) - balik.tekne.z, s(devam.tekne[2], -99, 99) - balik.tekne.h, true); demirli = devam.demirli !== false; if (devam.dumen && !konum.kat && dumende()) { dumen = true; izin.gecti(); } if (devam.rota || (dumen && devam.yore)) sefer._.rotaVer(devam.rota, null, sefer.yoreMi(devam.yore)); } // kendin sürerken yenileyince de dümendesin
   if (devam.bindi) { oda.kapat(); oda.bin({ sessiz: true, konumKoru: true }); } else if (devam.tek && oda.girisTamam) oda.kapat();
 }
 const samandiraYer = V(), altYer = V();

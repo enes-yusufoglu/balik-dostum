@@ -11,6 +11,7 @@ import { yemKutusuKur } from './yemkutusu.js';
 import { malzemeKur } from './malzeme.js';
 import { capaBagla } from './capa.js';
 import { donatKur } from './donat.js';
+import { telsizYap } from './telsiz.js';
 import { altKat } from './altkat.js';
 import { filoKur } from './filo.js';
 import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, kesitS, engeller } from './tekne.js';
@@ -687,7 +688,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   let golgeNo = 0;
   const model = tekneModeli(tekne).catch((h) => console.warn('tekne modeli yüklenemedi, eski tekne kullanılıyor', h)); // konsol ekranı modelden sonra: model eski parçaları söker
   let donat = null, alt = null;
-  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); try { alt = altKat(tekne); donat = donatKur(tekne); donat.vakit(lambaAcik ? 'gece' : 'gunduz'); if (grafik.d.sadeMalzeme) sadelestir(tekne); tekneBirles(); } catch (h) { console.warn('donanım kurulamadı', h); } });
+  model.then(() => { konsol = konsolKur(tekne, DUMEN.z); try { alt = altKat(tekne); donat = donatKur(tekne); { const t = telsizYap(); t.position.set(0.4, 2.44, -5.9); t.rotation.set(0.3, -0.25, 0, 'YXZ'); tekne.add(t); } donat.vakit(lambaAcik ? 'gece' : 'gunduz'); if (grafik.d.sadeMalzeme) sadelestir(tekne); tekneBirles(); } catch (h) { console.warn('donanım kurulamadı', h); } });
   const yemKutusu = yemKutusuKur(tekne), malzeme = malzemeKur(tekne);
   const insanlar = murettebat(tekne, engeller, true);
   sahne.add(tekne);
