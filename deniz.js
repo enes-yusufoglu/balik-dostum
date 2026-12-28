@@ -82,7 +82,7 @@ export const GVD = `float gvd(float z){ float s=clamp((z-${f(BAS + 0.5)})/${f(KI
 export const suDisi = (x, z) => `if (${z}>${f(BAS + 0.5)} && ${z}<${f(KIC - 0.05)} && abs(${x}) < gvd(${z})-.12) discard;`;
 // Water gölgelendiricisine dünya dalgası, köpük, akıntı izi ve dümen suyu ekler
 export function suBagla(mat, izDoku) {
-  Object.assign(mat.uniforms, { tkn: { value: new THREE.Vector3() }, dz: { value: 0 }, kabar: { value: 0.3 }, tekHiz: { value: 0 }, iz: { value: izDoku }, izGuc: { value: 0 }, kopukIsi: { value: 1 }, lamba: { value: 0 }, demir: { value: 0 }, akT: { value: 0 }, akG: { value: 0 }, ayr: { value: 1 }, ruz: { value: 0.3 }, gurD: { value: gurDoku } });
+  Object.assign(mat.uniforms, { tkn: { value: new THREE.Vector3() }, dz: { value: 0 }, kabar: { value: 0.3 }, tekHiz: { value: 0 }, iz: { value: izDoku }, izGuc: { value: 0 }, kopukIsi: { value: 1 }, lamba: { value: 0 }, hlk: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, hlkN: { value: 0 }, demir: { value: 0 }, akT: { value: 0 }, akG: { value: 0 }, ayr: { value: 1 }, ruz: { value: 0.3 }, gurD: { value: gurDoku } });
   const dalgalar = DALGA.map((d) => `{ float a=(${f(d.g0)}+${f(d.g1)}*kabar)*(1.-smoothstep(${f(d.boy * 2.5)},${f(d.boy * 7)},r)); float q=${f(d.kx)}*W.x+${f(d.kz)}*W.y-${f(d.w)}*dz+${f(d.faz)}; float s=sin(q); h+=a*(s+sv*(s*s-.5)); e+=a*cos(q)*(1.+2.*sv*s)*vec2(${f(d.kx)},${f(d.kz)}); }`).join('\n');
   const v0 = mat.vertexShader, f0 = mat.fragmentShader;
   mat.vertexShader = v0
@@ -99,7 +99,7 @@ export function suBagla(mat, izDoku) {
     .replace('worldPosition = mirrorCoord.xyzw;', 'worldPosition = modelMatrix * vec4( yp, 1.0 );')
     .replace('vec4 mvPosition =  modelViewMatrix * vec4( position, 1.0 );', 'vec4 mvPosition = modelViewMatrix * vec4( yp, 1.0 );');
   mat.fragmentShader = f0
-    .replace('void main() {', `${ORTAK} varying vec3 dlg; uniform sampler2D iz; uniform float izGuc, akT, akG, ayr, ruz, kopukIsi, lamba, demir;
+    .replace('void main() {', `${ORTAK} varying vec3 dlg; uniform sampler2D iz; uniform float izGuc, akT, akG, ayr, ruz, kopukIsi, lamba, demir; uniform vec4 hlk[12]; uniform int hlkN;
       uniform sampler2D gurD;
       float gn(vec2 p){ vec2 i=floor(p),k=fract(p); k=k*k*(3.-2.*k); return texture2D(gurD,(i+k+.5)/256.).r; }
       // su kesimindeki gövde yarı genişliği (baş sivri)
@@ -122,6 +122,14 @@ export function suBagla(mat, izDoku) {
       vec4 izr = izGuc>.01 ? texture2D(iz, (lp-vec2(${f(IZ.x0)},${f(IZ.z0)}))/${f(IZ.boy)}) : vec4(.5,.5,0.,0.); vec2 izk=abs((lp-vec2(${f(IZ.x0 + IZ.boy / 2)},${f(IZ.z0 + IZ.boy / 2)}))/${f(IZ.boy / 2)});
       float izs = izGuc*(1.-smoothstep(.85,1.,max(izk.x,izk.y)));
       nx = mix(nx + (izr.rg-.5)*2.2*izs, nx*.55, izr.b*izs*.5);
+      // suya düşenin halkası: çizgi değil, yüzeyin eğimi. hlk = yer x, yer z, yarıçap, güç
+      vec2 hg = vec2(0.);
+      if (r < 45.) for (int i = 0; i < 12; i++) {
+        if (i >= hlkN) break;
+        vec4 q = hlk[i]; vec2 d = lp-q.xy; float en = .05+q.z*.42, m2 = dot(d,d); if (m2 > (q.z+en)*(q.z+en)) continue;
+        float m = sqrt(m2)+1e-4, u = (m-q.z)/en, z = max(0.,1.-u*u); hg += d/m*q.w*z*z*cos((m-q.z)*6.283/(.06+q.z*.24));
+      }
+      nx += hg;
       vec3 surfaceNormal = normalize(vec3(nx.x, noise.z, nx.y));`)
     .replace('vec3 outgoingLight = albedo;', `// köpük: bordada, dümen suyunda ve kırılan dalga tepelerinde
       float kp = 0.;
@@ -141,7 +149,7 @@ export function suBagla(mat, izDoku) {
       albedo += vec3(.0,.05,.05)*kopukIsi*clamp(dlg.z*2.2,0.,1.)*(1.-smoothstep(40.,160.,r)); // ışık dalga tepesinden süzülür
       if (lamba > .01 && r < 26.) { vec2 lq = vec2(max(0.,abs(lp.x)-1.4), max(0.,abs(lp.y+1.)-4.)); albedo += vec3(.075,.17,.12)*lamba*exp(-dot(lq,lq)/22.)*(.75+dlg.z*.8+.35*gn(W*1.3+vec2(dz*.1,0.))); } // güverte lambası suyu içinden aydınlatır
       // dalganın güneşe bakan yüzü aydınlık, arkası koyu: kabartı uzaktan da okunur
-      albedo *= 1.+clamp(dot(-dlg.xy*1.3+(izr.rg-.5)*2.6*izs, normalize(sunDirection.xz)),-.45,.7)*(1.-smoothstep(120.,500.,r));
+      albedo *= 1.+clamp(dot(-dlg.xy*1.3+(izr.rg-.5)*2.6*izs+hg*.8, normalize(sunDirection.xz)),-.45,.7)*(1.-smoothstep(120.,500.,r));
       vec3 outgoingLight = mix(albedo, vec3(.8,.86,.88)*kopukIsi, clamp(kp,0.,1.));`);
   for (const [ad, s] of [['getNoise( W', mat.fragmentShader], ['float esinti', mat.fragmentShader], ['float kp', mat.fragmentShader], ['vec4( yp, 1.0 );\n', mat.vertexShader]]) if (!s.includes(ad)) console.warn('deniz: gölgelendirici eşleşmedi', ad);
 }
@@ -243,29 +251,33 @@ export function sicramaKur(sahne) {
   const N = 280, yer = new Float32Array(N * 3).fill(-9), hiz = new Float32Array(N * 3), boy = new Float32Array(N), g = new THREE.BufferGeometry(), renk = new THREE.Color(1, 1, 1);
   g.setAttribute('position', new THREE.BufferAttribute(yer, 3)); g.setAttribute('hiz', new THREE.BufferAttribute(hiz, 3)); g.setAttribute('boy', new THREE.BufferAttribute(boy, 1));
   const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { renk: { value: renk } },
-    vertexShader: 'attribute vec3 hiz; attribute float boy; varying float uz; void main(){ vec4 m = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * m; uz = 1. + min(1.6, length(hiz) * .32); gl_PointSize = clamp(boy * uz * projectionMatrix[1][1] * 420. / -m.z, 1., 26.); }',
+    vertexShader: 'attribute vec3 hiz; attribute float boy; varying float uz; void main(){ vec4 m = modelViewMatrix * vec4(position,1.); gl_Position = projectionMatrix * m; uz = 1. + min(1.6, length(hiz) * .32); gl_PointSize = clamp(boy * uz * projectionMatrix[1][1] * 420. / -m.z, 1., 11.); }',
     fragmentShader: 'uniform vec3 renk; varying float uz; void main(){ vec2 q = (gl_PointCoord - .5) * 2.; q.x *= uz; float r = dot(q,q); if (r > 1.) discard; float kenar = smoothstep(1., .45, r); gl_FragColor = vec4(renk * mix(.62, 1.12, smoothstep(.5, -.6, q.y + q.x * .4)), kenar * .72); }' });
   const o = new THREE.Points(g, mat); o.frustumCulled = false; o.visible = false; sahne.add(o);
-  let sira = 0, canli = 0, zaman = 0, bekleyen = [], izler = [];
+  let sira = 0, canli = 0, zaman = 0, bekleyen = [], izler = [], halkalar = [];
   const at = (x, y, z, vx, vy, vz, b) => { const i = (sira = (sira + 1) % N), j = i * 3; yer[j] = x; yer[j + 1] = y; yer[j + 2] = z; hiz[j] = vx; hiz[j + 1] = vy; hiz[j + 2] = vz; boy[i] = b; canli = 3; };
-  // halka: sırtı açık, çukuru koyu üç dalga; köpük: delikli, düzensiz leke
+  // köpük: delikli, düzensiz leke
   const doku = (ciz) => { const t = document.createElement('canvas'); t.width = t.height = 256; const c = t.getContext('2d'), d = c.createImageData(256, 256); for (let i = 0; i < 65536; i++) { const x = (i % 256 - 127.5) / 127.5, y = ((i >> 8) - 127.5) / 127.5, [a, k] = ciz(Math.hypot(x, y), Math.atan2(y, x), x, y); d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = k; d.data[i * 4 + 3] = Math.max(0, Math.min(1, a)) * 255; } c.putImageData(d, 0, 0); return new THREE.CanvasTexture(t); };
-  const halkaDoku = doku((r, a) => { r += 0.012 * Math.sin(a * 3 + 1) + 0.008 * Math.sin(a * 7); const u = (0.93 - r) / 0.8, d = Math.cos((0.86 - r) * 24), z = u > 0 && r < 0.97 ? Math.exp(-u * 3.2) * Math.min(1, (0.97 - r) * 14) : 0; return [Math.abs(d) ** 1.5 * z * (d > 0 ? 0.55 : 0.4) * (0.75 + 0.25 * Math.sin(a * 2 + 0.6)), d > 0 ? 235 : 18]; });
   const tohum = Float32Array.from({ length: 4096 }, () => Math.random()), gur = (x, y) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, w = y - b, U = u * u * (3 - 2 * u), V = w * w * (3 - 2 * w), h = (m, n) => tohum[((n & 63) << 6) | (m & 63)]; return (h(a, b) * (1 - U) + h(a + 1, b) * U) * (1 - V) + (h(a, b + 1) * (1 - U) + h(a + 1, b + 1) * U) * V; };
   const kopukDoku = doku((r, a, x, y) => { // delikli köpük: ince damarlar, kenarı saçaklı
     const e = gur(x * 3 + 9, y * 3 + 9) - 0.5, X = x + e * 0.3, Y = y - e * 0.25, d = 1 - Math.abs(gur(X * 7 + 20, Y * 7 + 20) * 2 - 1), k = 1 - Math.abs(gur(X * 15 + 5, Y * 15 + 40) * 2 - 1), n = d ** 3 * 0.6 + k ** 4 * 0.5 + gur(x * 34, y * 34 + 7) * 0.12;
     return [Math.max(0, n - 0.12 - Math.max(0, r + e * 0.5 - 0.35) * 1.1) * Math.min(1, Math.max(0, 0.97 - r) * 5) * 1.1, 240];
   });
-  const duz = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
+  const duz = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), o2 = { sinir: 12 };
   const iz = (x, z, b, omur, kopuk, bas = 0) => {
-    const m = new THREE.Mesh(duz, new THREE.MeshBasicMaterial({ map: kopuk ? kopukDoku : halkaDoku, color: renk, transparent: true, depthWrite: false, opacity: 0 }));
+    if (!kopuk) { // halka yüzeyin kendi eğimidir (suBagla, hlk); yer kalmadıysa en sönüğünün yerini alır
+      const h = { x, z, b, omur, t: -bas, guc: Math.min(0.75, 0.2 + b * 0.35), a: 0 };
+      if (halkalar.length < o2.sinir) halkalar.push(h); else { const e = halkalar.reduce((m, q) => (q.t / q.omur > m.t / m.omur ? q : m)); if (e.t / e.omur > 0.45) Object.assign(e, h); }
+      return;
+    }
+    const m = new THREE.Mesh(duz, new THREE.MeshBasicMaterial({ map: kopukDoku, color: renk, transparent: true, depthWrite: false, opacity: 0 }));
     m.rotation.order = 'ZXY'; m.position.set(x, 0.035, z); m.userData.don = Math.random() * 6.3; m.renderOrder = 1; sahne.add(m); izler.push({ m, t: -bas, omur, boy: b, kopuk });
   };
   return {
-    renk,
+    renk, halkaVer(u) { u.hlkN.value = halkalar.length; halkalar.forEach((h, i) => u.hlk.value[i].set(h.x, h.z, h.r ?? 0, h.a)); }, set sinir(n) { o2.sinir = n; if (halkalar.length > n) halkalar.length = n; },
     halka(x, z, b, omur = 2) { // giden şeyin ardında halkalar üst üste yığılmasın
       const en = Math.max(0.35, b * 0.55);
-      if (!izler.some((h) => !h.kopuk && h.t < 0.75 && Math.hypot(h.m.position.x - x, h.m.position.z - z) < en)) iz(x, z, b * 1.15, omur * 1.25, false);
+      if (!halkalar.some((h) => h.t < 0.75 && Math.hypot(h.x - x, h.z - z) < en)) iz(x, z, b * 1.15, omur * 1.25, false);
     },
     sicrat(x, z, guc) {
       const k = Math.sqrt(guc), r0 = 0.03 + guc * 0.22, y = dalgaY(x, z, zaman);
@@ -273,7 +285,7 @@ export function sicramaKur(sahne) {
       if (guc > 0.08) { bekleyen.push([0.13, x, z, k]); iz(x, z, 0.12 + guc * 1.5, 1.3 + guc * 2.5, true); }
       iz(x, z, 0.25 + guc * 2.6, 1.5 + guc * 1.6, false); if (guc > 0.15) iz(x, z, 0.2 + guc * 1.7, 1.6 + guc, false, 0.35);
     },
-    kay(f) { for (let j = 0; j < N * 3; j += 3) if (yer[j + 1] > -5) [yer[j], yer[j + 2]] = f(yer[j], yer[j + 2]); for (const { m } of izler) [m.position.x, m.position.z] = f(m.position.x, m.position.z); },
+    kay(f) { for (const h of halkalar) [h.x, h.z] = f(h.x, h.z); for (let j = 0; j < N * 3; j += 3) if (yer[j + 1] > -5) [yer[j], yer[j + 2]] = f(yer[j], yer[j + 2]); for (const { m } of izler) [m.position.x, m.position.z] = f(m.position.x, m.position.z); },
     guncelle(dt, t) {
       zaman = t;
       if (bekleyen.length) bekleyen = bekleyen.filter((b) => { if ((b[0] -= dt) > 0) return true; const [, x, z, k] = b; for (let i = 0; i < 6 + k * 14; i++) at(x + (Math.random() - 0.5) * 0.03, dalgaY(x, z, t), z + (Math.random() - 0.5) * 0.03, (Math.random() - 0.5) * 0.35 * k, (1.6 + Math.random() * 2.6) * k, (Math.random() - 0.5) * 0.35 * k, 0.012 + Math.random() * 0.02); return false; });
@@ -283,13 +295,14 @@ export function sicramaKur(sahne) {
         for (let j = 0; j < N * 3; j += 3) if (yer[j + 1] > -5) { hiz[j + 1] -= 9.8 * dt; const s = 1 - dt * 0.9; hiz[j] *= s; hiz[j + 2] *= s; yer[j] += hiz[j] * dt; yer[j + 1] += hiz[j + 1] * dt; yer[j + 2] += hiz[j + 2] * dt; if (hiz[j + 1] < 0 && yer[j + 1] < dalgaY(yer[j], yer[j + 2], t) - 0.02) yer[j + 1] = -9; }
         for (const a of ['position', 'hiz', 'boy']) g.attributes[a].needsUpdate = true;
       }
+      halkalar = halkalar.filter((h) => { h.t += dt; const p = Math.max(0, h.t / h.omur); h.r = 0.04 + h.b * (1 - (1 - p) ** 1.6); h.a = h.guc * Math.min(1, p * 9) * Math.max(0, 1 - p) ** 1.5; return p < 1; });
       izler = izler.filter((h) => {
         h.t += dt; if (h.t < 0) return true;
         const p = h.t / h.omur, q = h.m.position, [ex, ez] = dalgaEgim(q.x, q.z, t);
         if (p >= 1) { h.m.removeFromParent(); h.m.material.dispose(); return false; }
-        h.m.scale.setScalar(h.kopuk ? h.boy * (0.55 + 0.45 * Math.sqrt(p)) : 0.06 + h.boy * (1 - (1 - p) ** 1.6));
+        h.m.scale.setScalar(h.boy * (0.45 + 0.45 * Math.sqrt(p)));
         q.y = dalgaY(q.x, q.z, t) + 0.03; h.m.rotation.set(ez, h.m.userData.don, -ex); // dalganın eğimine yatar
-        h.m.material.color.copy(renk); h.m.material.opacity = (h.kopuk ? 0.85 : 0.62) * Math.min(1, p * 9) * (1 - p) ** 1.3;
+        h.m.material.color.copy(renk); h.m.material.opacity = 0.5 * Math.min(1, p * 9) * (1 - p) ** 2;
         return true;
       });
     },

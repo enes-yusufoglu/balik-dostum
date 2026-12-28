@@ -1869,7 +1869,7 @@ function mucadele(dt, g) {
   ipSabit(dt, cek && !tutuk, Math.max(0, radyal), disari);
   const toplanan = cek ? Math.max(sarilan, (uzOnce ?? o.ipUz) - o.ipUz) / dt : 0; // kol, gerçekten toplanan misina kadar döner
   cepheKisit(b, o.cephe);
-  b.aci = f === 'yorgun' && cek ? Math.atan2(uz, -ux) : Math.atan2(-vz, vx || ux);
+  { const y = f === 'yorgun' && cek ? Math.atan2(uz, -ux) : Math.atan2(-vz, vx || ux), k = Math.atan2(Math.sin(y - b.aci), Math.cos(y - b.aci)); b.aci += k * Math.min(1, dt * 7); } // gövde bir anda değil dönerek yön değiştirir
   b.hiz = f === 'kos' ? 3 : 1;
   if (toplanan > 0.02) sar(toplanan, dt);
   o.dinc = Math.max(0, o.dinc - dt * (f === 'yorgun' ? 0.004 : 0.011 + o.gerilim * 0.032) * z.dinc * yorma(yuk, KG(b)) * Math.max(0.92, Math.sqrt(kamis().guc)) / (b.guc * (1 + 0.12 * katar.n) * (0.5 + 0.75 * iriKilo(KG(b)))));
@@ -1878,7 +1878,7 @@ function mucadele(dt, g) {
   const yuzey = f === 'zipla' ? -0.2 : -o.dik;
   b.y += (yuzey - b.y) * Math.min(1, dt * 4);
   const model = balik.modelAl(b);
-  model.rotation.x += ((b.y > -0.2 && o.dinc < 0.2 ? 1.1 : 0) - model.rotation.x) * Math.min(1, dt * 2); // yan yatar
+  model.rotation.order = 'YZX'; model.rotation.x += ((b.y > -0.2 && o.dinc < 0.12 ? 0.9 : 0) - model.rotation.x) * Math.min(1, dt * 2); // yan yatar
   if (o.zip >= 0) {
     o.zip += dt;
     const p = o.zip / 0.9;
@@ -3254,7 +3254,7 @@ const ciz = (dt) => {
   { const [ax, az] = akisYonu();
     suKam.guncelle({ acik: suda && ayar.sukam !== 0 && para.sahip('alet', 'sukam') && !menuAcik && !arayuzAcik() && !fotoIste && !document.body.classList.contains('perde') && !document.body.classList.contains('kiyi') && !!o.balik + yemDerinligi() > 0.3,
       dt, t: zaman, tekne: balik.tekne, yem, derin: o.hal === 'cekim' ? Math.max(0.1, o.derin) : yemDerinligi(), dipDerin: dipDerin(yem.x, yem.z), dipTur: nokta(yem.x, yem.z)?.dip ?? 'kum', batik: /batık/i.test(nokta(yem.x, yem.z)?.ad ?? ''), dipte: !!o.dipte && dipli(), balik: o.balik, liste: balik.liste, yemAd: igneK(), yemVar: yemHazir(), hal: o.hal, tik: o.tik > 0, vakit: vakitAdi(), akis: [ax, az] }); }
-  tahtaKoy(); yayin.ekranaKoy(kamera);
+  tahtaKoy(); balik.ekranaKoy(kamera); yayin.ekranaKoy(kamera);
   cizici.render(sahne, kamera); suKam.ciz(sahne.environment);
   if (fotoIste) fotoAl();
 };

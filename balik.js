@@ -150,25 +150,28 @@ function bulutDokusu() {
 // sudan balık görmek: sığdakiler yüzeyde soluk siluet, yan dönünce gümüş parlar (aynalama)
 const AYNA = new THREE.Color(0xcfe0ea), KOYU = new THREE.Color(0x141819);
 function suGorunumu(b, gorus, dt) {
-  const m = b.model, derin = -b.y, suAlti = derin > 0.12 && b.mesgul !== 'elde' && !b.zipla;
-  const saydam = suAlti ? sinirla(1 - derin / gorus, 0, 1) * 0.55 + 0.35 : 1;
+  const m = b.model, derin = -b.y, suAlti = derin > 0.12 && b.mesgul !== 'elde';
+  const saydam = suAlti ? Math.exp(-derin / (gorus * 0.42)) * sinirla((1 - derin / gorus) * 5, 0, 1) : 1; // ışık derinle söner, balık suyun rengine karışır
   b.ayna = Math.max(0, (b.ayna ?? 0) - dt);
-  if (suAlti && !b.ayna && Math.random() < dt * 0.22) b.ayna = 0.45;
-  const p = suAlti && b.ayna ? Math.sin((b.ayna / 0.45) * Math.PI) : 0;
+  if (suAlti && !b.ayna && !b.mesgul && Math.random() < dt * 0.06) b.ayna = 0.9;
+  const p = suAlti && b.ayna ? Math.sin((b.ayna / 0.9) * Math.PI) : 0;
+  b.suAlti = suAlti;
   m.traverse((n) => {
     if (!n.material) return;
     const a = n.material;
     a.userData.saydam ??= a.opacity;
     if (!a.transparent) { a.transparent = true; a.needsUpdate = true; }
-    a.opacity = a.userData.saydam * Math.min(1, saydam + p * 0.3);
+    a.opacity = a.userData.saydam * Math.min(1, saydam + p * 0.12) * (suAlti ? b.egik ?? 1 : 1);
+    n.layers.mask = suAlti ? 2 : 1; // su altındaki balık suyun aynasında görünmez
     a.depthWrite = !suAlti;
   });
-  m.children[0].material.emissive.copy(KOYU).lerp(AYNA, p);
+  m.children[0].material.emissive.copy(KOYU).lerp(AYNA, p * 0.45);
   m.scale.setScalar(b.olcek);
-  if (!suAlti) return;
-  m.position.y = 0.07 + ruzgar.g * 0.07; // dalga tepesinin üstünde kalsın
-  m.scale.y *= p > 0.1 ? 1 : 0.4;
-  if (!b.mesgul) m.rotation.x = p * 1.35;
+  if (b.mesgul || b.zipla) return;
+  // burun gidişe, gövde dönüşe hafifçe yatar; yem didikleyen balık arada bir az yanlar, parlar
+  const k = Math.min(1, dt * 3), egim = sinirla(Math.atan2(b.vy ?? 0, Math.max(0.15, b.hiz)), -0.45, 0.45), don = Math.atan2(Math.sin(b.aci - (b.aciE ?? b.aci)), Math.cos(b.aci - (b.aciE ?? b.aci))) / Math.max(dt, 1e-3);
+  b.aciE = b.aci; b.yunus = (b.yunus ?? 0) + (egim - (b.yunus ?? 0)) * k; b.yatis = (b.yatis ?? 0) + (sinirla(don * 0.12, -0.22, 0.22) - (b.yatis ?? 0)) * k;
+  m.rotation.order = 'YZX'; m.rotation.z = b.yunus; m.rotation.x = b.yatis + p * 0.3;
 }
 
 // türün geldiği aşama: 1 ufaklar, 2 sürü balığı, 3 seçici dip balığı, 4 iri ve tek gezen
@@ -676,6 +679,18 @@ export function balikDunyasi(sahne, dunya) {
     return { yer: y?.p ?? null, uzak: y?.d ?? 99, say, yemVar: yemler.length > 0, tok: yk.length ? yk.reduce((t, f) => t + f.tok, 0) / yk.length : 0 };
   }
 
+  // su saydam çizilmez; balık gözden çıkan ışın boyunca yüzeyin hemen üstüne taşınıp aynı oranda küçültülür: ekranda tam derindeki yerinde,
+  // kırılmayla biraz sığda görünür, tekne ve olta önünü kapatır. Yatık bakışta su ayna gibidir, balık seçilmez
+  const goz = new THREE.Vector3();
+  function ekranaKoy(kam) {
+    kam.getWorldPosition(goz);
+    for (const b of liste) {
+      const m = b.model; if (!m?.visible || !b.suAlti) continue;
+      const s = suY(b.x, b.z), ust = s + 0.05 + (ruzgar.g ?? 0) * 0.07 + b.olcek * 0.1, y = Math.min(ust - 0.01, s + b.y * 0.74); if (goz.y < ust + 0.25) continue;
+      const t = (goz.y - ust) / (goz.y - y); b.egik = sinirla(((goz.y - y) / Math.hypot(b.x - goz.x, y - goz.y, b.z - goz.z) - 0.07) / 0.3, 0, 1);
+      m.position.set(goz.x + (b.x - goz.x) * t, ust, goz.z + (b.z - goz.z) * t); m.scale.setScalar(b.olcek * t);
+    }
+  }
   function birBalik(b, dt) {
     const dip = dipte(b.x, b.z), o = b.obek, L = b.olcek;
     b.kac = Math.max(0, b.kac - dt); b.sakin = Math.max(0, b.sakin - dt);
@@ -715,7 +730,8 @@ export function balikDunyasi(sahne, dunya) {
     if (b.lokmaT > 0 && b.dipPay == null) { const y = b.lokma; hd = y.derin + b.ky * 0.6 * (1 + Math.min(2, y.derin * 0.1)); }
     if (b.dipPay == null) { const sp = bant(b, dip); hd = sinirla(hd, b.derinlik - sp, b.derinlik + sp); } // hiçbir balık kendi katından kopup dibe dalmaz, yüzeye fırlamaz
     if (o?.yuksel) hd = 0.6 + Math.abs(b.ky);
-    hd = sinirla(hd, 0.4, Math.max(0.5, dip - 0.12));
+    const ustS = o?.yuksel ? 0.5 : b.derin <= 0.15 ? 0.45 + L * 0.7 : 1.3 + L; // sırtı sudan çıkacak kadar yukarıda gezmez; yüzey balığı bile bir karış altındadır
+    hd = sinirla(hd, Math.min(ustS, dip * 0.6), Math.max(0.5, dip - 0.12));
     const eski = b.y;
     if (!b.zipla) { derinGit(b, -hd, dt, o?.yuksel ? 0.4 : b.kac ? 0.35 : 0.18 + (b.dipPay != null ? b.hiz * 0.9 : 0)); // dip balığı yamacı izler
       if (b.y < -dip + 0.08) b.y = -dip + 0.08; }
@@ -774,18 +790,21 @@ export function balikDunyasi(sahne, dunya) {
     if ((zipSayac -= dt) < 0) {
       zipSayac = rastgele(10, 35);
       const b = liste.find((f) => !f.mesgul && !f.zipla && f.huy === 'sicrayan' && f.y > -1.3 && Math.hypot(f.x, f.z) > 6);
-      if (b) { b.zipla = 0.001; b.zipY = b.y; modelAl(b); dunya.sicrat(b.x, b.z, 0.3); liste.push(...liste.splice(liste.indexOf(b), 1)); }
+      if (b) { b.zipla = 0.001; b.zipY = b.y; b.zipH = 0.22 + b.olcek * 0.6; b.zipC = 0; modelAl(b); liste.push(...liste.splice(liste.indexOf(b), 1)); }
     }
     for (const b of liste) {
       if (!b.zipla || b.mesgul) continue;
       b.zipla += dt;
-      const p = b.zipla / 0.8;
-      b.y = Math.sin(Math.min(1, p) * Math.PI) * 0.7 - 0.15;
+      // hız alıp yükselir, sudan çıkınca yalnız yerçekimi işler: atılan taş gibi yay çizer, burnu gidişini izler, başıyla dalar
+      const v0 = Math.sqrt(19.6 * b.zipH), cikis = -2 * b.zipY / v0, h = b.zipla - cikis, yan = v0 * 0.55;
+      let dikey;
+      if (h < 0) { const q = b.zipla / cikis; b.y = b.zipY * (1 - q * q); dikey = v0 * q; b.hiz = Math.max(b.hiz, yan * q); }
+      else { if (!b.zipC) { b.zipC = 1; dunya.sicrat(b.x, b.z, 0.1 + b.olcek * 0.35); } b.y = v0 * h - 4.9 * h * h; dikey = v0 - 9.8 * h; b.hiz = yan; }
       b.model.visible = true;
-      b.model.position.set(b.x, b.y + yuzeyPayi(b), b.z);
-      b.model.rotation.set(0, b.aci, (0.5 - p) * 1.7);
+      b.model.position.set(b.x, b.y + yuzeyPayi(b), b.z); b.model.rotation.order = 'YZX';
+      b.model.rotation.set(0, b.aci, Math.atan2(dikey, yan)); b.model.userData.yuz(b.faz += dt * 26, 0.8);
       suGorunumu(b, gorus, dt);
-      if (p >= 1) { b.zipla = 0; b.y = -0.3; b.model.rotation.z = 0; b.model.visible = false; dunya.sicrat(b.x, b.z, 0.4); }
+      if (h > 0 && b.y < -0.12) { b.zipla = 0; b.vy = dikey * 0.3; b.yunus = -0.5; dunya.sicrat(b.x, b.z, 0.12 + b.olcek * 0.4); }
     }
 
     // kaynama: yakında gerçekten yırtıcı sürüsü varsa yüzeye çıkar, martılar dalar
@@ -877,7 +896,7 @@ export function balikDunyasi(sahne, dunya) {
     get kaynama() { return kaynama; },
     set kir(k) { kirli = k; },
     torbaKalite, yemliYerler: () => yerler.filter((p) => !p.taban && p.koku > 0.02).sort((a, b) => b.koku - a.koku).slice(0, 4).map((p) => { const [x, z] = yerele(tekne, p.X, p.Z); return { no: p.no, x, z, guc: Math.min(1, p.koku / 0.8) }; }),
-    babaKoy, babaAl, meraSec, guncelle, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, cagir, bereket, cekiyor, durum, yakinYer, kacir, modelAl,
+    babaKoy, babaAl, meraSec, guncelle, ekranaKoy, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, cagir, bereket, cekiyor, durum, yakinYer, kacir, modelAl,
     korkut(b, sure) { korkut(b, sure); if (b.obek) ortak.gonder({ t: 'kork', f: kim(b), s: Math.round(sure / kolay) }); },
     // kovadan alınıp gösterilen balık: denizdekilerden değildir, bir süreye yayılmaz
     goster(id, kilo, uzunluk, ad) { const b = { ...TURLER[id], ad, id, kilo, uzunluk, olcek: uzunluk / 100, x: 0, y: 1, z: 0, derinlik: 0, aci: 0, hiz: 0, faz: 0, tok: 1, mesgul: 'elde', gosteri: true, model: null, kac: 0, sakin: 0, kx: 0, ky: 0, kz: 0, bekle: 0, dur: 0 }; liste.push(b); modelAl(b); return b; },

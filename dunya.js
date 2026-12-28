@@ -568,10 +568,12 @@ export function dunyaKur(sahne, cizici, kamera) {
     // en hafif seviyede ayna çizilmez: yansıyan yöne göre gök rengi
     .replace('void main() {', 'uniform float duz, aynaG; uniform vec3 duzA, duzB, aynaR;\nvoid main() {')
     // dalgalı deniz ufka doğru tam ayna olmaz: yansıma kısılır, sabit beyaz pus kalkar
+    // yakın suda ince parlak çizginin (direk, misina, yağmur) yansıması kapalı baloncuklara bükülüyordu: gerçek sudaki gibi yakında yumuşar, uzakta keskin kalır
+    .replace('mirrorCoord.xy / mirrorCoord.w + distortion )', 'mirrorCoord.xy / mirrorCoord.w + distortion, 3.6 * smoothstep(70., 6., distance) )')
     .replace('( 1.0 - rf0 ) * pow(', '( aynaG - rf0 ) * pow(').replace('vec3( 0.1 ) + reflectionSample * 0.9', 'reflectionSample * aynaR')
     .replace(/vec3 reflectionSample = vec3\([^;]*;/, (m) => m + ' if (duz > 0.5) reflectionSample = mix(duzA, duzB, clamp(reflect(-eyeDirection, surfaceNormal).y * 1.5, 0.0, 1.0));');
   Object.assign(su.material.uniforms, { duz: { value: 0 }, duzA: { value: new THREE.Color() }, duzB: { value: new THREE.Color() }, aynaG: { value: 0.75 }, aynaR: { value: new THREE.Color(0.66, 0.86, 1) } });
-  if (!su.material.fragmentShader.includes('* aynaR') || !su.material.fragmentShader.includes('aynaG - rf0')) console.warn('su: ayna ayarı eşleşmedi');
+  if (!su.material.fragmentShader.includes('smoothstep(70.') || !su.material.fragmentShader.includes('* aynaR') || !su.material.fragmentShader.includes('aynaG - rf0')) console.warn('su: ayna ayarı eşleşmedi');
   const iz = izKur(cizici), serpinti = serpintiKur(sahne), suU = su.material.uniforms;
   suBagla(su.material, iz.doku); su.frustumCulled = false; su.renderOrder = 5; // tekneden sonra: arkada kalan su hesaplanmaz
   sahne.add(su);
@@ -586,7 +588,7 @@ export function dunyaKur(sahne, cizici, kamera) {
     if (kareNo++ % yansimaKare && !dondu) return;
     sonBak[0] = m[8]; sonBak[1] = m[9]; sonBak[2] = m[10];
     const asil = r.setRenderTarget;
-    if (!ayna) r.setRenderTarget = function (h, ...a) { if (h && !ayna) { ayna = h; yansiBoy(); } return asil.call(r, h, ...a); }; // Water hedefini dışarı vermiyor
+    if (!ayna) r.setRenderTarget = function (h, ...a) { if (h && !ayna) { ayna = h; h.texture.generateMipmaps = true; h.texture.minFilter = THREE.LinearMipmapLinearFilter; yansiBoy(); } return asil.call(r, h, ...a); }; // Water hedefini dışarı vermiyor
     tekne.visible = false; // tekne yansıması suda leke gibi görünüyor
     const l = cevre?.userData.lamba?.material; // ev ışığı küçük aynada kocaman leke olmasın
     if (l) { l.size = 1; l.color.setHex(0x3a2c14); }
@@ -771,7 +773,7 @@ export function dunyaKur(sahne, cizici, kamera) {
       otusBekle = av ? rastgele(3, 9) : rastgele(18, 70) / (0.6 + l.length * 0.12);
       if (k) otus?.(k.kus.position, av);
     }
-    sicrama.guncelle(dt, t);
+    sicrama.sinir = grafik.seviye > 5 ? 12 : grafik.seviye > 2 ? 8 : 4; sicrama.guncelle(dt, t); sicrama.halkaVer(suU);
   }
   tekne.add(fener);
   // seyir ışıkları: iskele kırmızı, sancak yeşil, direk tepesi beyaz (dünya koordinatı değil, tekneye bağlı)
