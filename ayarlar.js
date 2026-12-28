@@ -19,6 +19,7 @@ import { sozCal } from './sozler.js';
 import { gorunum as kilik } from './gorunum.js';
 import { SATIRLAR, GORUNUM, gorunum as skorGorunum, gorunumSec, satirAcik, satirSec, skorYerlestir } from './skor.js';
 import { SEHIR } from './namaz.js';
+import { cizim } from './simge.js';
 
 const yuzde = (v) => '%' + Math.round(v * 100);
 const kirp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -30,6 +31,7 @@ const HAREKET = {
 };
 const VAR = { 0: 'Kapalı', 1: 'Açık' };
 
+const BOLUM_SIMGE = { Karakterim: 'kisi', 'Görüntü': 'tv', Ses: 'ses', Mikrofon: 'mik', 'Kol ve kontrol': 'dumen', Oyun: 'olta', 'Skor ve kayıt': 'kupa', Profil: 'kasa', Oda: 'sohbet', 'Güncellemeler': 'yukari' };
 export function ayarlarKur(o) {
   const { grafik, SEVIYELER, S, titret } = o;
   const oda = () => o.oda(), konus = () => oda().konus, mik = () => konus().mik;
@@ -42,7 +44,6 @@ export function ayarlarKur(o) {
   const ozel = (ad, k, liste, not) => sec(ad, liste, () => grafik.d[k], (v) => { grafik.ozel[k] = v; grafik.sakla(); o.grafikUygula(grafik.seviye); }, undefined, not);
 
   const BOLUM = {
-    'Menü': () => o.kisayol().map(([ad, yazi, yap]) => is(ad, () => yazi, () => { o.menusuz(); ac(false); yap(); })),
     'Güncellemeler': () => [
       is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { sonTik = sonTik.filter((t) => Date.now() - t < 4000).concat(Date.now()); if (sonTik.length >= 5) { sonTik = []; return yonetici(); } if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca ekranda hatırlatılır, ne zaman güncelleyeceğini sen seçersin. Oyunu kapatıp açınca da yeni sürüm gelir.'),
       ...(okunmayan() ? [is(`${okunmayan()} okunmamış güncelleme`, () => 'Hepsini okudum', hepsiOkundu, 'Okuduğunun üstüne dokun (kolda X): işareti kalkar. En yenisi üstte.')] : []),
@@ -189,7 +190,7 @@ export function ayarlarKur(o) {
   let sonTik = [];
   const yonetici = () => { ac(false); oda().uyelik.panel(); };
   yukleme.dinle(() => { if (acikMi) ciz(); });
-  const ADLAR = Object.keys(BOLUM);
+  const ADLAR = Object.keys(BOLUM_SIMGE);
   let tanitti = false; // okunmamış varsa Ayarlar ilk açılışta o sayfadan başlar
   okunmaDinle(() => { for (const d of document.querySelectorAll('.guncRozet')) { d.textContent = okunmayan() > 9 ? '9+' : okunmayan(); d.hidden = !okunmayan(); } });
   let bolum = 'Görüntü', sira = 0, satirlar = [], acikMi = false, tutma = 0, sonTut = 0, bakti = '';
@@ -207,7 +208,7 @@ export function ayarlarKur(o) {
 #ayarlar header b{font-size:19px}
 #ayarlar button{font:600 13.5px system-ui;border:0;border-radius:9px;padding:8px 12px;background:#24465a;color:#eef6fa;cursor:pointer}
 #ayarlar nav{grid-row:2/5;display:flex;flex-direction:column;gap:5px;padding:12px 10px;background:#00000026;overflow:auto}
-#ayarlar nav button{text-align:left;background:none;padding:11px 13px}
+#ayarlar nav button{display:flex;align-items:center;gap:10px;text-align:left;background:none;padding:10px 12px;white-space:nowrap}#ayarlar nav .cizim{width:18px;height:18px;flex:none;opacity:.85}#ayarlar nav .rozet{margin-left:auto}
 #ayarlar nav button.on{background:#ffd166;color:#10222c}
 #ayarlar .liste{overflow:auto;padding:10px 14px}
 #ayarlar .sat{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;min-height:44px;padding:5px 10px;border-radius:10px;border:2px solid transparent}
@@ -299,7 +300,7 @@ body.dokun #ayarlar .ipucu{display:none}
   function ciz() {
     if (!acikMi || document.activeElement?.type === 'text' && kok.contains(document.activeElement)) return;
     const y = liste.scrollTop;
-    nav.replaceChildren(...ADLAR.map((a) => el('button', { textContent: a, tabIndex: -1, className: a === bolum ? 'on' : '', onclick: () => gec(a) }, ...(a === 'Güncellemeler' && okunmayan() ? [el('span', { className: 'rozet', textContent: okunmayan() })] : []))));
+    nav.replaceChildren(...ADLAR.map((a) => el('button', { innerHTML: cizim(BOLUM_SIMGE[a]) + a, tabIndex: -1, className: a === bolum ? 'on' : '', onclick: () => gec(a) }, ...(a === 'Güncellemeler' && okunmayan() ? [el('span', { className: 'rozet', textContent: okunmayan() })] : []))));
     satirlar = BOLUM[bolum](); sira = kirp(sira, 0, satirlar.length - 1);
     liste.replaceChildren(...satirlar.map((s, i) => s.tur === 'gunc' ? notKarti(s, i) : el('div', { className: 'sat' + (i === sira ? ' on' : ''), onpointerdown: () => isaret(i), onpointerenter: (e) => { if (e.pointerType === 'mouse' && !e.buttons) isaret(i); } }, el('span', { textContent: s.ad }), el('div', { className: 'deg' }, ...kontrol(s, i)))));
     liste.scrollTop = y; notYaz();

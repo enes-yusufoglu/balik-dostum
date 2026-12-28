@@ -23,8 +23,9 @@ stil.textContent = `#ayrinti{position:fixed;inset:0;margin:auto;z-index:30;box-s
 #ayrinti .ek{display:grid;grid-template-columns:10px 1fr;gap:2px 9px;margin-bottom:11px} #ayrinti .ek i{width:9px;height:9px;margin-top:5px;border-radius:50%} #ayrinti .ek small{grid-column:2} #ayrinti .kagit{width:100%;display:block;border-radius:5px;margin:6px 0 8px}
 #ayrinti .oz{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin-bottom:14px} #ayrinti .oz>div{padding:9px 12px;border-radius:9px;background:#ffffff0d} #ayrinti .oz b{display:block;font:600 19px system-ui;color:#fff} 
 #ayrinti table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} #ayrinti th{font:500 12.5px system-ui;color:#93aab6;text-align:right;padding:4px 8px 6px} #ayrinti td{padding:6px 8px;text-align:right;border-top:1px solid #ffffff12} #ayrinti :is(th,td):first-child{text-align:left;padding-left:0} #ayrinti td i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px} #ayrinti tr.top td{font-weight:700;color:#fff}
-#ayrinti .ln{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px} #ayrinti .ln button{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#ffffff0f;font-weight:600} #ayrinti .ln .sim{font-size:20px} #ayrinti .ln .cizim{width:20px;height:20px} #ayrinti .ln button span{margin-left:auto;color:#93aab6;font-weight:500} #ayrinti .ln button.on span{color:#7be08a} #ayrinti .bosluk{height:16px}
+#ayrinti .ln{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px} #ayrinti .ln button{display:flex;align-items:center;gap:10px;padding:11px 13px;background:#ffffff0f;font-weight:600} #ayrinti .ln .sim{font-size:20px} #ayrinti .ln .cizim{width:20px;height:20px} #ayrinti .ln button span{margin-left:auto;color:#93aab6;font-weight:500} #ayrinti .ln button.on span{color:#7be08a} #ayrinti:has(.mn){height:min(660px,92vh);height:min(660px,92dvh)} #ayrinti .mn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px} #ayrinti .mn button{display:flex;align-items:center;gap:11px;min-height:58px;padding:8px 12px;background:#ffffff0f} #ayrinti .mn button:hover{background:#ffffff1f} #ayrinti .mn .sim{font-size:24px;flex:none} #ayrinti .mn .cizim{width:24px;height:24px;flex:none;color:#ffd166} #ayrinti .mn span{flex:1;min-width:0;display:grid} #ayrinti .mn b{font-weight:600;color:#fff;line-height:1.2} #ayrinti .mn small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis} #ayrinti .mn .yeni small{color:#ffb35c} #ayrinti kbd{font:600 11.5px system-ui;color:#93aab6;padding:2px 6px;border-radius:5px;background:#ffffff12}
 body.dokun #ayrinti{width:auto;height:auto;inset:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));margin:0;font-size:13px} body.dokun #ayrinti header{overflow-x:auto;padding:6px 56px 6px 8px} body.dokun #ayrinti header .t{display:none} body.dokun #ayrinti header button{padding:8px 11px;white-space:nowrap} body.dokun #ayrinti main{padding:10px 12px} body.dokun #ayrinti footer{padding:6px 10px} body.dokun #ayrinti .uc{grid-template-columns:150px 1fr 1.2fr;gap:14px} body.dokun #ayrinti .kd{width:140px;height:140px}
+body.dokun #ayrinti .mn{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-bottom:10px} body.dokun #ayrinti .mn button{flex-direction:column;justify-content:center;gap:5px;min-height:68px;padding:7px 5px;text-align:center} body.dokun #ayrinti .mn span{flex:none;width:100%} body.dokun #ayrinti .mn small{display:none} body.dokun #ayrinti .mn b{font-size:12px} body.dokun #ayrinti .mn .yeni small{display:block;font-size:11px}
 @media (orientation:portrait){body.dokun #ayrinti td{white-space:nowrap;padding:6px 5px;font-size:12.5px} body.dokun #ayrinti td small{display:none} body.dokun #ayrinti :is(.uc,.iki){grid-template-columns:1fr} body.dokun #ayrinti .kd{margin:auto}}`;
 document.head.append(stil);
 
@@ -38,7 +39,7 @@ function kagit(v) { // barograf kâğıdı: son 12 saat
   for (let h = Math.ceil(en / a) * a; h <= cok; h += a) s += `<path d="M0 ${y(h)}H${W}" stroke="#c9a98f" stroke-width=".6"/><text x="4" y="${y(h) - 2}" font-size="9" fill="#7a5c45">${h}</text>`;
   return s + `<path d="M${v.map((h, i) => `${(i * W / (v.length - 1)).toFixed(1)} ${y(h).toFixed(1)}`).join('L')}" fill="none" stroke="#23408c" stroke-width="2"/><text x="4" y="${H - 3}" font-size="9" fill="#7a5c45">12 saat önce</text><text x="${W - 4}" y="${H - 3}" font-size="9" text-anchor="end" fill="#7a5c45">şimdi</text></svg>`;
 }
-const SEK = ['Deniz', 'Takım', 'Kova', 'Harita', 'Ekran'], GOS = { Deniz: 'gHava', Takım: 'gTakim', Kova: 'gKova', Harita: 'radar' }, SEC = new Set(['gKova', 'gSkor', 'gYaris']), gorunur = (k) => (SEC.has(k) ? ayar[k] === 1 : ayar[k] !== 0); // SEC: istenirse açılanlar
+const SEK = ['Menü', 'Deniz', 'Takım', 'Kova', 'Harita', 'Ekran'], GOS = { Deniz: 'gHava', Takım: 'gTakim', Kova: 'gKova', Harita: 'radar' }, SEC = new Set(['gKova', 'gSkor', 'gYaris']), gorunur = (k) => (SEC.has(k) ? ayar[k] === 1 : ayar[k] !== 0); // SEC: istenirse açılanlar
 // g: { dh(), oyun() → anlık değerler, ac: { menu, harita, oda, ayarlar, envanter, balik, tuslar, saat, yayin }, rozet, kol(), acildi() }
 export function ayrintiKur(g) {
   let sek = 'Deniz', imza = '', zam = 0; const dial = kadranKur('ruzgar', 200, 1);
@@ -68,13 +69,22 @@ export function ayrintiKur(g) {
         k.l.length ? el('table', { innerHTML: '<tr><th>Kovadaki balık</th><th>Kilo</th><th>Tazelik</th><th>Hal</th><th>Tutar</th></tr>' + l.map((f) => `<tr><td>${tamAd(f)}${f === k.son ? ' <small>son tutulan</small>' : ''}</td><td>${kg(f.kg)}</td><td><i style="background:${SAGLIK_RENK[saglikDuzey(f.s)]}"></i>%${Math.round(f.s)}</td><td>${kucuk(f) ? '<small>boyu küçük</small>' : tl(alisKilo(f)) + '/kg'}</td><td>${kucuk(f) ? '–' : tl(deger(f))}</td></tr>`).join('') + `<tr class="top"><td>Toplam</td><td>${kg(k.kg)}</td><td></td><td></td><td>${tl(para.toplamTl())}</td></tr>` }) : el('p', { className: 's', textContent: 'Kova boş. Tuttuğun balık burada kilosu, tazeliği ve hal değeriyle listelenir.' })];
     },
     Harita() { const o = g.oyun(); return [el('div', { className: 'iki' }, el('div', { innerHTML: '<h4>Bulunduğun yer</h4>' + o.yer.map((x) => st(...x)).join('') }), el('div', { innerHTML: '<h4>Merada ne var</h4>' + o.meraBalik.map((x) => st(...x)).join('') }))]; },
+    'Menü'() {
+      const kol = g.kol(), tel = g.dokunda(), c = [];
+      for (const [baslik, l] of g.ana()) {
+        const iz = el('div', { className: 'mn' });
+        for (const [ic, ad, alt, yap, tus, e = {}] of l) {
+          const b = el('button', { innerHTML: simge(ic) + `<span><b>${ad}</b><small></small></span>` + (tus && !kol && !tel ? `<kbd>${tus}</kbd>` : ''), onclick: () => { if (e.kal) { yap(); return ciz(); } kapat(); yap(); if (e.don) g.don(); } });
+          b.querySelector('small').textContent = ad === 'Ayarlar' && g.rozet() ? 'Yenilik var' : alt; if (ad === 'Ayarlar' && g.rozet()) b.classList.add('yeni'); iz.append(b);
+        }
+        c.push(el('h4', { textContent: baslik }), iz);
+      }
+      return c;
+    },
     Ekran() {
-      const T = [['gHava', 'Hava şeridi'], ['gCihaz', 'Balık bulucu'], ['radar', 'Çevre sonarı'], ['gTakim', 'Yem ve kurşun'], ['gKova', 'Kova ayrıntısı', 1], ['gHal', 'Açlık ve takım uyarısı'], ['gSkor', 'Skor kutusu', 1], ['gYaris', 'Av yarışması', 1]], A = g.ac, k = (t) => (g.kol() ? '' : t);
-      const L = [[simge('canta'), 'Mera ve takım', A.menu, k('Tab')], [cizim('capa'), 'Harita', A.harita, k('P')], [cizim('kasa'), 'Envanter', A.envanter, k('I')], [simge('kitap'), 'Balıklarım', A.balik, ''], [simge('simit'), 'Oda', A.oda, k('O')], [cizim('tv'), 'Radyo, televizyon', A.yayin, k('0')], [cizim('gunes'), 'Saati değiştir', A.saat, k('Z')], [simge('kitap'), 'Öğretici', A.ogretici, ''], [cizim('oynat'), 'Tuşlar', A.tuslar, k('H')], [simge('disli'), 'Ayarlar', A.ayarlar, '']];
-      const s1 = el('div', { className: 'ln' }), s2 = el('div', { className: 'ln' });
-      for (const [i, a, f, t] of L) { const b = el('button', { innerHTML: `${i}${a}<span>${t}</span>`, onclick: git(f) }); if (a === 'Ayarlar' && g.rozet()) b.lastChild.textContent = 'Yenilik var'; s1.append(b); }
+      const T = [['gHava', 'Hava şeridi'], ['gCihaz', 'Balık bulucu'], ['radar', 'Çevre sonarı'], ['gTakim', 'Yem ve kurşun'], ['gKova', 'Kova ayrıntısı', 1], ['gHal', 'Açlık ve takım uyarısı'], ['gSkor', 'Skor kutusu', 1], ['gYaris', 'Av yarışması', 1]], s2 = el('div', { className: 'ln' });
       for (const [i, a, gizli] of T) { const v = gizli ? ayar[i] === 1 : ayar[i] !== 0; s2.append(el('button', { className: v ? 'on' : '', innerHTML: `${a}<span>${v ? 'Görünür' : 'Gizli'}</span>`, onclick: () => { ayar[i] = v ? 0 : 1; sakla(); ciz(); } })); }
-      return [el('h4', { textContent: 'Git' }), s1, el('div', { className: 'bosluk' }), el('h4', { textContent: 'Ana ekranda görünsün' }), s2];
+      return [el('h4', { textContent: 'Ana ekranda görünsün' }), s2];
     },
   };
   const ALT = { Takım: ['Takımı değiştir', 'menu', simge('canta')], Kova: ['Envanteri aç', 'envanter', cizim('kasa')], Harita: ['Haritayı aç', 'harita', cizim('capa')], Deniz: ['Saati değiştir', 'saat', cizim('gunes')] };
@@ -87,8 +97,8 @@ export function ayrintiKur(g) {
     if (a) alt.replaceChildren(dug(a[2], a[0], git(g.ac[a[1]])), el('span', { className: 'bos' }), dug(kol ? tusCiz('▢') : cizim(v ? 'evet' : 'hayir'), v ? 'Ana ekranda görünüyor' : 'Ana ekranda gizli', goster, 'an' + (v ? ' on' : '')));
     if (od >= 0) { const b = pen.querySelectorAll('button')[od]; if (b) pen.odak = b; }
   }
-  function ac(s) { const yeni = pen.hidden || s !== sek; if (s) sek = s; if (yeni) ana.scrollTop = 0; if (pen.hidden) { document.exitPointerLock?.(); pen.hidden = false; } ciz(); if (yeni) pen.odak = bas.querySelector('.on'); zam = performance.now(); }
+  function ac(s) { const yeni = pen.hidden || s !== sek; if (s) sek = s; else if (sek === 'Menü') sek = 'Deniz'; if (yeni) ana.scrollTop = 0; if (pen.hidden) { document.exitPointerLock?.(); pen.hidden = false; } ciz(); if (yeni) pen.odak = (sek === 'Menü' && ana.querySelector('.mn button')) || bas.querySelector('.on'); zam = performance.now(); }
   function kapat() { pen.hidden = true; }
   pen.sekme = (y) => ac(SEK[(SEK.indexOf(sek) + y + SEK.length) % SEK.length]); pen.goster = goster;
-  return { ac, kapat, get acik() { return !pen.hidden; }, guncelle() { if (pen.hidden || sek === 'Ekran' || performance.now() - zam < 2000) return; zam = performance.now(); ciz(); } };
+  return { ac, kapat, get acik() { return !pen.hidden; }, guncelle() { if (pen.hidden || sek === 'Ekran' || sek === 'Menü' || performance.now() - zam < 2000) return; zam = performance.now(); ciz(); } };
 }

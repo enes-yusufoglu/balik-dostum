@@ -68,7 +68,7 @@ export function ekranKur({ ayrinti, git = {} }) {
   const serit = yap('havaSerit', 'button'), hap = yap('kovaHap', 'button'), ip = yap('ayrintiIp', 'button'), ac = yap('ayrintiAc', 'button'), veri = yap('dVeri'), kad = yap('kadranlar'), cihaz = $('cihaz');
   $('sol').prepend(serit); document.body.append(hap, ip, kad); cihaz.prepend(veri);
   ac.title = 'Menü'; ac.setAttribute('aria-label', 'Menü'); ac.innerHTML = cizim('menu') + '<span class="rozet guncRozet" hidden></span>'; $('ust').append(ac);
-  for (const [e, s] of [[serit, 'Deniz'], [hap, 'Kova'], [ip, ''], [ac, 'Ekran']]) e.onclick = (o) => { e.blur(); const g = document.body.classList.contains('dokun') && git[o.target.closest?.('[data-git]')?.dataset.git]; if (g) g(); else ayrinti(s); }; // telefonda parçaya dokun: yem → takım, kova → envanter
+  for (const [e, s] of [[serit, 'Deniz'], [hap, 'Kova'], [ip, ''], [ac, 'Menü']]) e.onclick = (o) => { e.blur(); const g = document.body.classList.contains('dokun') && git[o.target.closest?.('[data-git]')?.dataset.git]; if (g) g(); else ayrinti(s); }; // telefonda parçaya dokun: yem → takım, kova → envanter
   serit.title = 'Deniz ve hava'; hap.title = 'Takım ve kova';
   $('gerilimCubuk').parentElement.dataset.ad = 'Misina'; $('dinc').parentElement.parentElement.dataset.ad = 'Balık';
   const K = { pusula: kadranKur('pusula', 100), ruzgar: kadranKur('ruzgar', 100), baro: kadranKur('baro', 100) }; kad.append(K.pusula.kok, K.ruzgar.kok, K.baro.kok);

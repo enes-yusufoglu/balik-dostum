@@ -437,24 +437,9 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Akıntı', () => AKINTI[ayar.akinti ?? 0], (y) => { ayar.akinti = sinirla((ayar.akinti ?? 0) + y, 0, AKINTI.length - 1); }, null, false, 'capa'],
   ['Zorluk', () => ZORLUK[ayar.zorluk], (y) => { ayar.zorluk = sinirla(ayar.zorluk + y, 0, 2); }, null, false, 'kupa'],
   ['Oyun şekli', () => (sade() ? 'Kolay' : 'Detaylı'), () => { ayar.sade = !sade(); }, null, false, 'simit'],
-  ['Balıklarım', () => 'Türlerin ve son avların', () => avKaydiAc(), null, true, 'kitap'],
-  ['Denize açıl', () => `${mera().ad.split(' ·')[0]} merasına, ${UZAK} m`, () => { menuAc(false); sefer.kalk(); }, () => sefer?.bagli, true, 'capa'],
-  ['İskeleye dön', () => (oda.acik && oda.kisiler.length > 1 ? 'Teknede oylanır' : 'Kaptan götürür'), () => { menuAc(false); sefer.don(); }, () => sefer && !sefer.bagli, true, 'capa'],
-  ['Harita', () => 'İşaretle, kaptan götürsün', () => { menuAc(false); haritaAc(); }, null, true, 'capa'],
-  ['Kaptanla konuş', () => 'Sor, söyle, muhabbet et', () => { menuAc(false); kaptanlaKonus(); }, null, true, 'dumen'],
-  ['Tekne süsü', () => [...new Set(sus.secili)].map((n) => SUS_AD[n]).join(', '), () => { menuAc(false); birakFare(); sus.ac(); }, null, true, 'tekne'],
-  ['Radyo ve televizyon', () => 'TRT Türkü, TRT Spor, YouTube', () => { menuAc(false); yayinAc(); }, null, true, 'kitap'],
-  ['Paylaş', () => (oda.acik && oda.kisiler.length > 1 ? 'Yem, yiyecek, para iste ya da ver' : 'Odada başka kimse yok'), () => { menuAc(false); birakFare(); yemPay.ac(); }, null, true, 'kutu'],
-  ['Çuval yem', () => `Kaptandan ${CUVAL.adet} ${yemAdi(cuvalYem()).toLocaleLowerCase('tr')}, dünkü · ${tl(CUVAL.tl)}`, () => cuvalAl(), null, true, 'kova'],
-  ['Su altı kamerası', () => (!para.sahip('alet', 'sukam') ? 'Mağazada, seviye 4' : ayar.sukam === 0 ? 'Kapalı' : 'Açık'), () => suKamDegis(), null, false, 'sukam'],
-  ['Av yarışması', () => 'Yarım saatte bir, ilk üçe ödül', () => { menuAc(false); birakFare(); yarisma.ac(); }, null, true, 'kupa'],
-  ['Çantam', () => `${para.liste.length} balık · ${para.tl.toLocaleString('tr-TR')} TL`, () => { menuAc(false); hal.ac(); }, null, true, 'balik'],
-  ['Sohbet', () => (oda.acik ? 'Teknedekiler, durumun, yazışma' : 'Önce tekneye bin'), () => { if (!oda.acik) return; menuAc(false); oda.sohbet.ac(true); }, null, true, 'sohbet'],
-  ['Oda', () => 'Birlikte oyna', () => { menuAc(false); [...$('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click(); }, null, true, 'kisi'],
-  ['Ayarlar', () => 'Görüntü, ses, kol', () => ayarlarAc(true), null, true, 'disli'],
 ];
 // menü kümeleri: soldaki düğmeler
-const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Deniz', 'bayrak', ['Rüzgâr', 'Akıntı', 'Zorluk']], ['Teknede', 'dumen', ['Çantam', 'Harita', 'Kaptanla konuş', 'Paylaş', 'Çuval yem', 'Tekne süsü', 'Radyo ve televizyon', 'Su altı kamerası', 'Av yarışması', 'Denize açıl', 'İskeleye dön']], ['Oyun', 'simit', ['Oyun şekli', 'Balıklarım', 'Sohbet', 'Oda', 'Ayarlar']]];
+const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Zorluk', 'bayrak', ['Oyun şekli', 'Zorluk', 'Rüzgâr', 'Akıntı']]];
 let bakilan = secim.mera; // menüde bakılan mera; tekne ancak "Bu meraya git" deyince gider
 const DIP_YAZI = { ot: 'otluk', kum: 'kum', kaya: 'kaya' }, resimler = {};
 const turResmi = (id) => { // kılavuzdaki çizimin küçüğü, bir kez çizilir
@@ -578,13 +563,13 @@ function ayarlarAc(acik, bolum) {
   menudenGeldi = menuAcik && menuTur === 'av'; menuTur = 'ayar'; menuAcik = true;
   kilavuzAc(false); $('menu').hidden = true; ayarPen.ac(true, bolum);
 }
-// kolun Start tuşu: her yerden ayarları açar, açık pencereyi kapatır; olta neredeyse orada kalır
+// kolun Start tuşu: her yerden ana menüyü açar, açık pencereyi kapatır; olta neredeyse orada kalır
 function startBas() {
   S.sesAc(); if (ayarAcik()) return;
   if (menuTur === 'ayar') { menudenGeldi = false; return ayarlarAc(false); }
   if (menuAcik) return menuAc(false);
   if (pencereAcik() && $('oda').hidden) return void pencereGeri();
-  ayarlarAc(true, 'Menü');
+  if ($('oda').hidden) ayrintiAc('Menü'); else ayarlarAc(true);
 }
 const balikta = () => ['vurdu', 'cekim', 'kaldir', 'guverte', 'tuttun'].includes(o.hal);
 $('ayarlarAc').onclick = () => { S.sesAc(); $('ayarlarAc').blur(); if (menuTur === 'ayar') ayarlarAc(false); else { if (menuAcik) menuAc(false); ayarlarAc(true); } };
@@ -722,7 +707,44 @@ let tusAcik = localStorage.getItem('balik-tuslar2') === '1';
 let gerDurum = 0, gerSure = 0;
 function gerilimUyari(dt) { if ((gerSure -= dt) < 0) { const y = o.gerilim > 0.87 ? 1 : !o.alis && ((o.bos ?? 0) > 0.12 || o.gerilim < 0.17) ? -1 : 0; if (y !== gerDurum) { gerDurum = y; gerSure = 0.6; } } return gerDurum; }
 const denizAn = () => denizHava({ ruzgar: ruzgar.g, akinti: akintiGucu(), hava, mera: secim.mera });
-function ayrintiAc(s) { if (ayrinti.acik) return ayrinti.kapat(); if (menuAcik || arayuzAcik() || balikta()) return; ayrinti.ac(s); }
+function ayrintiAc(s) { if (ayrinti.acik) return ayrinti.kapat(); if (s === 'Menü' && menuAcik && menuTur === 'av') menuAc(false); if (menuAcik || arayuzAcik()) return; if (balikta()) return void (s === 'Menü' && bildir('Önce balığı al, sonra menüyü aç.', 2.5)); ayrinti.ac(s); }
+// Ana menü (ayrinti.js Menü sekmesi): bütün cihazlarda aynı ad ve sıra, en çok kullanılan önde. [simge, ad, açıklama, iş, klavye tuşu, { gor: görünür mü, kal: basınca açık kalır, don: geri tuşu menüye döner }]
+const kisaTus = (k) => { tus('keydown', k); setTimeout(() => tus('keyup', k), 80); };
+const kalabalik = () => oda.acik && oda.kisiler.length > 1, DONER = { don: 1 };
+const anaMenu = () => [
+  ['Sık kullanılan', [
+    ['canta', 'Mera ve takım', 'Nerede, hangi olta ve yemle', () => menuAc(true), 'Tab'],
+    ['kasa', 'Çantam', `${para.liste.length} balık, ${tl(para.tl)}`, () => hal.ac(), 'I', DONER],
+    ['pusula', 'Harita', 'Yer seç, kaptan götürsün', haritaAc, 'P', DONER],
+    sefer?.bagli ? ['tekne', 'Denize açıl', mera().ad.split(' ·')[0] + ' merasına', () => sefer.kalk(), ''] : ['tekne', 'İskeleye dön', kalabalik() ? 'Teknede oylanır' : 'Kaptan götürür', () => sefer.don(), ''],
+    ['dumen', 'Kaptanla konuş', 'Sor, söyle, muhabbet et', kaptanlaKonus, 'X'],
+    ['tv', 'Radyo ve televizyon', 'Kanal seç, birlikte dinle', () => yayinAc(), '0', DONER],
+    ['sohbet', 'Sohbet', 'Yazış, teknedekileri gör', () => (oda.acik ? oda.sohbet.ac(true) : bildir('Önce tekneye bin.', 2)), 'Y'],
+    ['disli', 'Ayarlar', 'Görüntü, ses, kol, karakterin', () => ayarlarAc(true), ''],
+  ]],
+  ['Teknede', [
+    ['capa', demirli ? 'Demiri al' : 'Demir at', demirli ? 'Tekne serbest kalsın' : 'Tekne merada dursun', () => kisaTus('KeyN'), 'N', { gor: !sefer?.bagli }],
+    ['tel', 'Oltayı küpeşteye tak', 'Elin boş kalsın', () => { const v = elBos; kisaTus('KeyV'); if (!v) setTimeout(() => kisaTus('KeyV'), 260); }, '', { gor: dokunda() }],
+    ['kisi', 'Eğil, doğrul', 'Alçak yerden geç', () => kisaTus('Digit2'), '2'],
+    ['kutu', 'Paylaş', kalabalik() ? 'Yem, yiyecek, para iste ya da ver' : 'Teknede başka kimse yok', () => { birakFare(); yemPay.ac(); }, '', DONER],
+    ['kova', 'Çuval yem', `${CUVAL.adet} ${yemAdi(cuvalYem()).toLocaleLowerCase('tr')}, dünkü, ${tl(CUVAL.tl)}`, () => cuvalAl(), '', { kal: 1 }],
+    ['sukam', 'Su altı kamerası', !para.sahip('alet', 'sukam') ? 'Mağazada, seviye 4' : ayar.sukam === 0 ? 'Kapalı' : 'Açık', () => suKamDegis(), '9', { kal: 1 }],
+    ['gunes', 'Saati değiştir', 'Teknedekiler onaylar', () => $('saatAc').click(), 'Z', DONER],
+    ['ses', 'Hazır söz', 'Sesli söyle, herkes duysun', () => kisaTus('KeyU'), 'U'],
+    ['kupa', 'Av yarışması', 'Yarım saatte bir, ilk üçe ödül', () => { birakFare(); yarisma.ac(); }, '', DONER],
+    ['bayrak', 'Tekne süsü', [...new Set(sus.secili)].map((n) => SUS_AD[n]).join(', '), () => { birakFare(); sus.ac(); }, '', DONER],
+  ]],
+  ['Oyun', [
+    ['simit', 'Oda', 'Arkadaşlarınla oyna', () => document.querySelector('.odaDugme').click(), 'O'],
+    ['balik', 'Balıklarım', 'Türlerin ve son avların', () => avKaydiAc(), '', DONER],
+    ['kitap', 'Balık kılavuzu', 'Hangi balık, hangi yem', () => { menuAc(true); if (menuAcik) kilavuzAc(true); }, 'K'],
+    ['oynat', 'Öğretici', 'Adım adım göstersin', () => ogretici.ac(), '', DONER],
+    ['menu', 'Tuşlar', tusAcik ? 'Ekranda açık' : 'Ekranda göster', () => tusCevir(), 'H', { gor: !dokunda() }],
+    ['ses', 'Teknenin sesi', 'Aç ya da kapat', () => $('sesAcKapa')?.click(), '', { gor: dokunda(), kal: 1 }],
+    ['tam', 'Tam ekran', 'Aç ya da kapat', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => screen.orientation?.lock?.('landscape'))).catch(() => {}), '', { gor: dokunda() && !!document.documentElement.requestFullscreen }],
+  ]],
+].map(([ad, l]) => [ad, l.filter((x) => x[5]?.gor !== false)]);
+document.addEventListener('anamenu', () => ayrintiAc('Menü'));
 function tusCevir(v = !tusAcik) { tusAcik = v; koy('balik-tuslar2', v ? '1' : '0'); }
 addEventListener('keydown', (e) => { if (e.repeat || e.target.closest?.('input,textarea')) return; if (e.code === 'KeyJ') bildir('Skor: ' + skorSirala(), 1.5); if (e.code === 'KeyH') tusCevir(); if (e.code === 'Escape' && tusAcik && !pencereAcik()) tusCevir(false); });
 // kısa ekranda sol sütun sığacak kadar küçülür, alttaki düğmeye binmez
@@ -3034,11 +3056,6 @@ ayarPen = ayarlarKur({
   sandalyeDiz: () => sandalye.duzelt(),
   kolBagla: () => { S.sesAc(); return baglan(true); },
   kolAyari: () => { menudenGeldi = false; ayarlarAc(false); ayarBaslat(); },
-  kisayol: () => [
-    ['Oyuna dön', 'Devam', () => {}], ['Sohbet', 'Yazışma, durumun, teknedekiler', () => { if (oda.acik) oda.sohbet.ac(true); else bildir('Önce tekneye bin.', 2); }], ['Mera ve takım', 'Yem, kurşun, kamış', () => menuAc(true)],
-    ['Harita', 'Kaptan götürsün', haritaAc], ['Çantam ve mağaza', 'Balıkların, para, alışveriş', () => hal.ac()], ['Kaptanla konuş', 'Sor, söyle', kaptanlaKonus], ['Radyo ve televizyon', 'Kanal seç', () => yayinAc()], ['Balık kılavuzu', 'Türler ve teknikler', () => { menuAc(true); if (menuAcik) kilavuzAc(true); }], ['Öğretici', 'Adım adım göstersin', () => ogretici.ac()], ['Tuşlar', 'Ekranda göster', () => tusCevir(true)], ['Ayrıntılar', 'Deniz, takım, kova, harita', () => ayrintiAc()],
-  ],
-  menusuz: () => { menudenGeldi = false; },
   kapandi: () => { menuAcik = false; menuTur = 'av'; if (menudenGeldi) menuAc(true); },
 });
 pencereKur({
@@ -3070,7 +3087,7 @@ const hesapAdimi = (dt) => {
   const g = sonG = girdiOku(dt);
   if (g.dumen && arayuzAcik()) geriAn.t = performance.now();
   kolArayuz(g, dt, kol.bagli);
-  if (menuDon && !menuAcik && !arayuzAcik()) { const d = menuDon; menuDon = null; if (d.acildi && performance.now() - geriAn.t < 400 && !balikta()) { menuAc(true); if (menuAcik) { menuCanta = d.canta; menuSira = Math.max(0, menuSatirlari().findIndex((m) => m[0] === d.ad)); menuDuzeyVer(1); } g.dumen = false; klavye.delete('bas:Escape'); } } // menüden açılan pencere geri tuşuyla kapandı: menüde kalınan yere dönülür
+  if (menuDon && !menuAcik && !arayuzAcik()) { const d = menuDon; menuDon = null; if (d.acildi && performance.now() - geriAn.t < 400 && !balikta()) { if (d.ana) ayrintiAc('Menü'); else menuAc(true); if (menuAcik && !d.ana) { menuCanta = d.canta; menuSira = Math.max(0, menuSatirlari().findIndex((m) => m[0] === d.ad)); menuDuzeyVer(1); } g.dumen = false; klavye.delete('bas:Escape'); } } // menüden açılan pencere geri tuşuyla kapandı: menüde kalınan yere dönülür
   else if (menuDon) menuDon.acildi = true;
   ruzgarYuru(dt);
   const sl = dunya.sallan(dt, zaman, (ayar.sallanti ?? 1) * kira.t.sal * (yatis_ += ((sefer.bagli ? 0.3 : 1) - yatis_) * Math.min(1, dt)));
@@ -3365,6 +3382,6 @@ const ayrinti = ayrintiKur({ hasar: () => hasar, dh: denizAn, kol: () => kol.bag
     seven: Object.keys(m.balik).filter((k) => TURLER[k].yem[secim.yem] >= 0.5).map((k) => TURLER[k].ad).join(', '),
     yer: [['Mera', m.ad.split(' ·')[0]], ['Nokta', n?.ad ?? 'Açık su'], ['Derinlik', Math.round(d) + ' m'], ['Dip', DIP_AD[n?.dip ?? 'kum']], ['Tekne', demirli ? 'Demirde' : sefer.bagli ? 'İskelede' : 'Serbest'], ...(sefer.hedef ? [['Hedefe', Math.round(Math.hypot(balik.tekne.x - sefer.hedef[0], balik.tekne.z - sefer.hedef[1])) + ' m']] : [])],
     meraBalik: Object.entries(m.balik).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [TURLER[k].ad, v / top > 0.18 ? 'bol' : v / top > 0.08 ? 'var' : 'az']) };
-}, ac: { menu: () => menuAc(true), harita: haritaAc, oda: () => document.querySelector('.odaDugme').click(), ayarlar: () => ayarlarAc(true), envanter: () => hal.ac('kasa'), balik: () => avKaydiAc(), tuslar: () => tusCevir(), ogretici: () => ogretici.ac(), saat: () => $('saatAc').click(), yayin: () => yayinAc() } });
+}, ana: anaMenu, dokunda, don: () => { menuDon = { ana: true, acildi: arayuzAcik() }; }, ac: { menu: () => menuAc(true), harita: haritaAc, envanter: () => hal.ac('kasa'), saat: () => $('saatAc').click() } });
 const ekran = ekranKur({ ayrinti: ayrintiAc, git: { takim: () => { if (!menuAcik && !arayuzAcik() && !balikta()) menuAc(true); }, kova: () => { if (!menuAcik && !arayuzAcik() && !balikta()) hal.ac('kasa'); } } });
 if (deneme) Object.assign(deneme, { hasar, hal, tekneOynat, dumenYap: (v) => (dumen = v), sus, ogretici, katar, oynat, capa: zincir, izin, demirde, dumende, demirli: () => demirli, gemiHizi: (v) => (v === undefined ? gemiHiz : (gemiHiz = v)), yayin, yardim, dolas, kovam, dostKova, kasa3d, palaDurum: () => [igGor(), eksik(), yemli], yemTakT: yemTak, kactiT: (m, h) => kacti(m, h), laf, selamla, yemek, zorluk, yemPay, para, secim, sozOneri, bosluk, ayrinti, suKam, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, mico, micoSes, micoYakin, micoylaKonus, harita, kaptanSes, kural, tepki, kaptanDuyulur, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, ig: (l) => { if (l) { ig = l; yemli = true; isirik = null; igHesap(); } return { ig, yemKalan, yemli, igne }; }, yemEksil, yemYuttu, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, kalama: (v) => (v == null ? kalamaAyari : (kalamaAyari = v)), sesDeger: () => ({ sesKos, sesSar, bekAk }), durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });

@@ -1,5 +1,5 @@
 // Telefon/tablet: her tuş klavyedeki karşılığını basar, oyun aynı yoldan okur.
-// Ekranda yalnız o an işe yarayan düğmeler durur (body[data-hal]); gerisi ☰ çekmecesinde.
+// Ekranda yalnız o an işe yarayan düğmeler durur (body[data-hal]); gerisi ☰ menüsünde.
 import { simge, cizim } from './simge.js';
 import { avKaydiAc } from './avkaydi.js';
 import { okunmaYaz } from './okunan.js';
@@ -66,10 +66,6 @@ if (dokunmatik) {
   #cubuk{position:absolute;left:var(--sol);bottom:var(--alt);width:var(--cubuk);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(9,30,45,.15),rgba(9,30,45,.5));border:1.5px solid rgba(190,225,240,.3);pointer-events:auto;touch-action:none}
   #cubuk i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:rgba(238,246,250,.8);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 
-  /* çekmece */
-  #cekmece{position:fixed;inset:0;z-index:5;background:rgba(4,16,26,.45)}
-  #cekmece div{position:absolute;top:calc(var(--ust) + 50px);right:var(--sag);display:grid;grid-template-columns:repeat(3,92px);gap:8px;padding:10px;border-radius:18px;background:var(--panel);border:1px solid var(--cizgi)}
-  #cekmece button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:74px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08);color:#eef6fa;font:700 12px/1.15 system-ui} #cekmece .sim{font-size:20px} #cekmece .cizim{width:28px;height:28px;margin:3px}
 
   body.dokun :is(#tusDugme,#baglan,#durum,#menuAc,#takim,#ham,#tuslar,#ust .mikYazi,#ayarlarAc){display:none!important}
   body.dokun #ust>button:not(.sesDugme):not(#cekmeceAc),body.dokun #ust #sesAcKapa:not(.kapali){display:none}
@@ -121,7 +117,6 @@ if (dokunmatik) {
     body.dokun #durumKart[hidden] + #bildirim{margin-top:88px}
     body.dokun #orta{top:var(--ust);width:auto;left:calc(var(--sol) + 190px);right:calc(var(--sag) + 180px)}
     body.dokun #etiket{margin-top:0}
-    #cekmece div{grid-template-columns:repeat(5,minmax(0,92px));gap:6px;max-height:calc(100dvh - var(--ust) - 66px);overflow-y:auto} #cekmece button{height:66px;font-size:11.5px}
     body.dokun #odaListe{min-width:0;padding:4px 9px} body.dokun #odaListe .odBas:not(:has(em)){display:none} body.dokun #odaListe:not(:has(.od:nth-of-type(3),em)){display:none}
     body.dokun :is(#mucadele,#guc){transform:none;width:auto;left:calc(var(--sol) + var(--cubuk) + 16px);right:calc(var(--sag) + 176px);max-width:380px;margin:0 auto;bottom:var(--alt)}
     body.dokun:not(.sade) #mucadele{right:calc(var(--sag) + 372px)}
@@ -179,33 +174,9 @@ if (dokunmatik) {
   tus(ana, simge('makara'), 'SAR', 'Space', 'sar');
   tus(ana, simge('igne'), 'AT', 'Enter', 'at');
 
-  // ☰ çekmecesi: seyrek kullanılanlar
-  const cek = document.createElement('div'); cek.id = 'cekmece'; cek.hidden = true;
-  const ic = document.createElement('div'); cek.append(ic); document.body.append(cek);
-  cek.onclick = () => { cek.hidden = true; };
-  addEventListener('keydown', (e) => { if (e.code === 'Escape' && !cek.hidden) { cek.hidden = true; e.stopImmediatePropagation(); } }, true);
-  const kisa = (kod) => { bas(kod); setTimeout(() => birak(kod), 80); };
-  const satir = (resim, yazi, is) => { dugme(ic, resim, yazi, '').onclick = is; };
-  satir(cizim('dalga'), 'Deniz, kova, ayrıntılar', () => kisa('Digit1'));
-  satir(simge('canta'), 'Mera ve takım', () => kisa('Tab'));
-  satir(cizim('sohbet'), 'Kaptanla konuş', () => kisa('KeyX'));
-  satir(cizim('ses'), 'Sesli hazır söz', () => kisa('KeyU'));
-  satir(cizim('tv'), 'Radyo ve televizyon', () => kisa('Digit0'));
-  satir(cizim('capa'), 'Harita', () => kisa('KeyP'));
-  satir(cizim('kasa'), 'Envanter', () => kisa('KeyI'));
-  satir(simge('canta'), 'Oltayı küpeşteye tak', () => { const v = document.body.classList.contains('elbos'); kisa('KeyV'); if (!v) setTimeout(() => kisa('KeyV'), 260); });
-  satir(cizim('capa'), 'Eğil, doğrul', () => kisa('Digit2'));
-  satir(simge('kitap'), 'Balıklarım', () => avKaydiAc());
-  satir(cizim('ses'), 'Teknenin sesi', () => document.getElementById('sesAcKapa')?.click());
-  satir(cizim('sohbet'), 'Sohbet', () => document.getElementById('sohbetAc').click());
-  satir(simge('simit'), 'Oda', () => [...document.getElementById('ust').children].find((d) => d.textContent.startsWith('Oda'))?.click());
-  satir(simge('kitap'), 'Öğretici', () => document.dispatchEvent(new Event('ogretici')));
-  satir(simge('disli'), 'Ayarlar', () => document.getElementById('ayarlarAc').click());
-  ic.lastChild.insertAdjacentHTML('beforeend', '<span class="rozet guncRozet" hidden></span>');
-  satir(simge('capa'), 'Demir', () => kisa('KeyN'));
-  if (document.documentElement.requestFullscreen) satir(cizim('tam'), 'Tam ekran', () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => screen.orientation?.lock?.('landscape'))).catch(() => {}); });
+  // ☰: ana menü (ayrinti.js); telefonda ve bilgisayarda aynı
   const ac = document.createElement('button'); ac.id = 'cekmeceAc'; ac.setAttribute('aria-label', 'Menü'); ac.innerHTML = cizim('menu') + '<span class="rozet guncRozet" hidden></span>';
-  ac.onclick = () => { cek.hidden = !cek.hidden; ac.blur(); };
+  ac.onclick = () => { document.dispatchEvent(new Event('anamenu')); ac.blur(); };
   document.getElementById('ust').append(ac);
   okunmaYaz(); // okunmamış güncelleme sayısı yeni düğmelerde de görünsün
 
