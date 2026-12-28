@@ -26,7 +26,7 @@ export const DERSLER = [
     { b: 'Kamaraya gir', k: 'Radyo, televizyon, dolap ve çay burada', yer: () => [0, -4], bitti: (d) => d.kamara },
     { b: 'Üst kata çık', k: 'Merdiven kamaranın solunda, dibine gidip yürü', yer: (d) => (d.kat > 0 ? null : d.z < -1.2 && d.x > -1.7 ? [-1.4, -0.4] : [-2, -0.6]), bitti: (d) => d.kat > 0 },
     { b: 'Aşağı in, bir yere otur', k: 'Sandalyenin yanında G: otur, bir daha G: kalk', p: 'Sandalyenin yanında R3: otur, bir daha R3: kalk', t: 'Sandalyenin yanında Otur’a bas', isik: '.koltuk', bitti: (d) => d.otur },
-    { b: 'Radyoyu aç', k: '0: radyo ve televizyon', p: 'Options: menü, Radyo ve televizyon', t: 'Sağ üstteki menüden Radyo ve televizyon', isik: '#cekmeceAc', ek: 'Çalan kanalı teknedeki herkes duyar.', sn: 14, bitti: (d) => d.yayin },
+    { b: 'Radyoyu aç', k: 'Kamaranın solundaki radyoya dön, X: kanal seç', p: 'Kamaranın solundaki radyoya dön, ✕: kanal seç', t: 'Kamaranın solundaki radyoya dön, ekrandaki yazıya dokun', yer: (d) => (d.kamara ? null : [0, -4]), ek: 'Çalan kanalı teknedeki herkes duyar.', sn: 14, bitti: (d) => d.yayin },
   ] },
   { id: 'carsi', ad: 'Hal ve çarşı', simge: 'kasa', soz: 'Balığını sat, takım ve yem al', son: 'Hepsi bu. Kaptan haritadan seni yine balığa götürür.', adim: [
     { b: 'İskeleye dön', k: 'P: harita, İskele’yi seç. Kaptan götürür', p: 'Options: menü, Harita. İskele’yi seç, kaptan götürür', t: 'Menüden Harita’yı aç, İskele’yi seç. Kaptan götürür', isik: '#cekmeceAc', bitti: (d) => d.bagli },
