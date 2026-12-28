@@ -52,7 +52,7 @@ function enYakin(ogeler, el, dx, dy) {
     if (n === el) continue;
     const q = n.getBoundingClientRect(), x = q.left + q.width / 2 - ox, y = q.top + q.height / 2 - oy;
     const ileri = x * dx + y * dy, yana = dy ? Math.max(0, q.left - ox, ox - q.right) : Math.max(0, q.top - oy, oy - q.bottom);
-    if (ileri < 6 || (dx && yana && !(yana <= ileri && el.closest('#haritaPen')))) continue; // haritada yerler hizalı değil: çaprazdaki de komşudur
+    if (ileri < 6 || (dx && yana && !(yana <= ileri && (el.closest('#haritaPen') || n.closest('.kmd') !== el.closest('.kmd'))))) continue; // haritada yerler hizalı değil: çaprazdaki de komşudur
     const p = ileri + yana * (el.closest('#yayinPen') ? 0.5 : 3); // teypte önce bir alt sıra: şarkılar atlanmasın
     if (p < puan) { puan = p; en = n; }
   }
@@ -117,7 +117,7 @@ export function kolArayuz(g, dt, bagli) {
     if (donus && !tus) { sira = Math.max(0, ogeler.indexOf(donus)); donus = null; }
     if (ilk && p.id === 'halPen') sira = kaldigi > 0 ? Math.min(kaldigi, ogeler.length - 1) : Math.max(0, ogeler.findIndex((e) => e.closest('.ic'))); // ilk balıkta başlar
     if (ilk && p.id === 'ayar') sira = Math.max(0, ogeler.findIndex((e) => e.id === 'ayarKaydet'));
-    if (p.odak) { sira = Math.max(0, ogeler.indexOf(p.odak)); p.odak = null; }
+    if (p.odak) { const i = ogeler.indexOf(p.odak); if (i >= 0 || !p.classList.contains('sade')) sira = Math.max(0, i); p.odak = null; }
     let el = ogeler[Math.min(sira, ogeler.length - 1)];
     const ayarli = el.tagName === 'SELECT' || el.type === 'range';
     let adim = 0;

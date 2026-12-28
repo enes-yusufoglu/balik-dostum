@@ -2634,7 +2634,7 @@ function hud(dt) {
     else if (mescitte(konum)) { baslik = 'Mescit'; alt = 'Kıble ' + kibleYonu(balik.tekne.h, bakis.yaw); }
     else if (!sefer.kalkiyor && mangalYakin()) { const y = mangal.yazi(); baslik = y[0]; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + y[1]; }
     else if (!sefer.kalkiyor && dolapYakin()) { baslik = 'Buzdolabı'; alt = x ? (kl ? 'X: aç' : '✕: aç') : 'Dokun, aç'; }
-    else if (!sefer.kalkiyor && yayinYakin()) { const r = yayinYakin() === 'r'; baslik = r ? 'Radyo' : 'Televizyon'; const ne = r ? 'radyo kanalı seç' : 'kanal seç, YouTube aç'; alt = x ? (kl ? 'X: ' : '✕: ') + ne : 'Dokun, ' + ne; }
+    else if (!sefer.kalkiyor && yayinYakin()) { const r = yayinYakin() === 'r'; baslik = r ? 'Radyo' : 'Televizyon'; const ne = r ? 'radyo kanalı seç' : 'kumandayı al'; alt = x ? (kl ? 'X: ' : '✕: ') + ne : 'Dokun, ' + ne; }
     else if (sefer.bagli) { baslik = sefer.kalkiyor ? 'Kalkıyoruz' : 'Tekne bağlı'; alt = sefer.kalkiyor ? '' : x + 'denize açıl'; }
     else if (sefer.donuyor) { baslik = 'İskeleye dönüyoruz'; alt = Math.round(sefer.uzak) + ' m'; }
     else if (sefer.yol && !dumen) { const y = sefer.yol; baslik = y.ad + ' yolunda'; alt = sureYaz(y.kalan / Math.max(6, gemiHiz) + 5); }
