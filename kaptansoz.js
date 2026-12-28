@@ -89,6 +89,7 @@ export const SOZ = {
   //# isler | Alone with his chores, grumbling under his breath.
   yika3: 'Şuraya bak! Pul içinde kaldık.', yika4: 'Kim temizleyecek bunu? Ben temizleyecem tabii.', yika5: 'Balığı sen tut, pisliğini ben yıkıyım. Oh ne güzel!', cila1: 'Tuz yer bu küpeşteyi. Silmezsen çürür gider.', cila2: 'Otuz senedir siliyorum, gene parlamadı.', ag1: 'Kim düğümledi bunu? Ben düğümledim heralde.', ag2: 'Ağın yırtığı bitmez, balıkçının derdi bitmez.', halat2: 'Halatı toplamazsan, halat seni toplar.', pis1: 'Güverte leş gibi oldu, haberin olsun.', ezan1: 'Vakit girdi evlat. Bi nefeslenelim.', ezan2: 'Ezan vakti. Kısalım sesi.',
   //# izin | A young angler asked him to hand over the boat. He agrees in his gruff way: short, practical, on the move, a hint of pride about his boat. Medium volume.
+  cift1: 'Olur, kıçtan da bi demir atıyom. Kıpırdamaz artık.', cift2: 'İki demir mi? Peki. Ama yandan dalga gelirse sallanırız, söylemedi deme.', tek1: 'Tamam, kıçtakini topluyom. Tekne kendi yolunu bulsun.', tek2: 'İyi, baştaki yeter. Başını akıntıya verir, rahat ederiz.',
   izin1: 'Olur. Dur, önce demiri çekeyim.', izin2: 'Tamam, geç bakalım. Demir gelsin, öyle.', izin3: 'Olur. Anahtar bende, geliyom.', izin4: 'Bekle, motoru çalıştırıp vereyim.', acildi1: 'Hadi, çalıştı. Dümen sende.', acildi2: 'Tamamdır, motor çalışıyo. Yavaş git ha!', geri1: 'Tamam, burda kalalım. Demiri atıyom.', geri2: 'Ver bakıyım anahtarı. Demirleyelim.', geri3: 'Motoru kapatıyom, anahtar bende.',
   //# kizgin | He handed over the boat and nobody drove it, or they keep asking again and again. Truly annoyed: scolding, voice rising, loud, short temper, but not hateful.
   oyala1: 'Eee? Gidiyo muyuz, gitmiyo muyuz?', oyala2: 'Motor boşa çalışıyo, haberin olsun!', kizdi1: 'Gitmiyosan motoru kapatıyom! Mazot bedava mı?', kizdi2: 'Yeter bu kadar beklediğimiz! Kalıyoruz burda!', saka1: 'Şaka mı yapıyonuz siz? Oyun mu oynuyoz burda!', saka2: 'Gideceksek gidelim, kalacaksak kalalım! Hadi!', saka3: 'Bi çek, bi at! Kolum koptu be! Bu sefer gidiyoz, ona göre!',
@@ -96,3 +97,5 @@ export const SOZ = {
 // öbür teknelerin kaptanları (ses/k)
 export const LAF = { lo1: 'Selamünaleyküm kaptan! Rastgele!', lo2: 'Kaptan! Boş dönüyosun gene, belli!', lo3: 'Deniz senin tapulu malın mı kaptan?', lo4: 'İstavrit bol! Gel, sana da yeter!', lo5: 'Çayın var mı kaptan, çayın?', lo6: 'Dışarısı sert kaptan! Geç kalma!', lo7: 'Sağ ol kaptan! Balığın bol olsun!', lo9: 'Motorun sesi kötü geliyor kaptan!' };
 export const metin = (a) => SOZ[a] ?? '';
+// henüz ses kaydı olmayanlar: yalnız yazıyla çıkar
+export const kayitsiz = new Set('cift1 cift2 tek1 tek2'.split(' '));
