@@ -725,7 +725,7 @@ export function dunyaKur(sahne, cizici, kamera) {
     if (golgeNo % 30 === 1 && grafik.d.sadeMalzeme) sadelestir(tekne); // sonradan yüklenen model de sadeleşir
     // yeni gelen parçalar görüş dışındayken bir kez çizilir: ilk dönüşte takılma olmasın
     if (golgeNo % 30 === 0) tekne.traverse((n) => { if (!n.isMesh) return; if (!n.userData.isindi) { n.userData.isindi = 1; n.userData.kes = n.frustumCulled; n.frustumCulled = false; } else if (n.userData.isindi === 1) { n.userData.isindi = 2; n.frustumCulled = n.userData.kes; } });
-    koltukCiz(tekne); tekne.userData.bayrak?.(t); donat?.guncelle(t, ruzgar.g, [salinim.rz, salinim.rx]); if (golgeNo % grafik.d.insanKare === 0) { insanlar.guncelle(t); kiyi.guncelle(t); }
+    koltukCiz(tekne); tekne.userData.bayrak?.(t); donat?.guncelle(t, ruzgar.g, [salinim.rz, salinim.rx]); if (golgeNo % grafik.d.insanKare === 0) { insanlar.guncelle(t); kiyi.guncelle(t); } filo.guncelle(t);
     if ((martiBak -= dt) < 0) { martiBak = 3; const n = martiKalabalik(); martiSayi += Math.sign(n - martiSayi); } // birer birer gelir, birer birer gider
     martilar.forEach((k, i) => {
       const kal = i < martiSayi;
