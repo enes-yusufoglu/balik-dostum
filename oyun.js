@@ -3303,7 +3303,7 @@ pencereKur({
   menu: () => menuAc(false), kilavuz: () => kilavuzAc(false), kova: () => yemleme.kapat(), ayar: ayarKapat, ayarlar: () => ayarlarAc(false),
   oda: () => oda.kapat(), sohbet: () => oda.sohbet.ac(false), yonetim: () => oda.uyelik.panel(false), avKaydi: () => avKaydiAc(false),
   halPen: () => hal.kapat(), haritaPen: () => harita.kapat(), diyalog: () => diyalog.kapat(), sozPen: () => sozPen.kapat(), yayinPen: () => yayin.kapat(),
-  ayrinti: () => ayrinti.kapat(), mangalPen: () => mangal.kapat(), yemPen: () => yemPay.kapat(), susPen: () => sus.kapat(), ogrPen: () => ogretici.kapat(), dolapPen: () => yemek.kapat(), yarisPen: () => yarisma.kapat(), saatPen: () => saat.kapat(),
+  ayrinti: () => ayrinti.kapat(), mangalPen: () => mangal.kapat(), yemPen: () => yemPay.kapat(), susPen: () => sus.kapat(), ogrPen: () => ogretici.kapat(), dolapPen: () => yemek.kapat(), masaPen: () => salon.masaKapat(), yarisPen: () => yarisma.kapat(), saatPen: () => saat.kapat(),
 }, (id) => id !== 'oda' || oda.kapanir);
 // yenilemeden dönüş: kova, tuttukların, yerin ve oda sürer
 const devam = devamAl();

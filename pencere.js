@@ -2,7 +2,7 @@
 // Yeni açılan pencere öncekini kapatır; yalnız UST'te yazanlar altta bekler.
 import { cizim } from './simge.js';
 const $ = (id) => document.getElementById(id);
-const UST = { kilavuz: ['menu'], ayarlar: ['oda'], ayar: ['ayarlar', 'oda'], yonetim: ['ayarlar', 'oda'], avKaydi: ['oda', 'ayarlar'] };
+const UST = { sohbet: ['masaPen'], kilavuz: ['menu'], ayarlar: ['oda'], ayar: ['ayarlar', 'oda'], yonetim: ['ayarlar', 'oda'], avKaydi: ['oda', 'ayarlar'] };
 const TUS = { menu: 'Tab', kilavuz: 'KeyK', kova: 'KeyF', oda: 'KeyO', halPen: 'KeyI', haritaPen: 'KeyP', sozPen: 'KeyU', yayinPen: 'Digit0', saatPen: 'KeyZ', sohbet: 'KeyY', ayrinti: 'Digit1' };
 const KUTU = { oda: '.kutu', ayarlar: '.pen', avKaydi: '.pen', halPen: '.pen', yonetim: '.pen' };
 const KENDI = ['menu', 'ayarlar', 'kova', 'kilavuz', 'ayar']; // tuşlarını oyun döngüsünden okuyanlar

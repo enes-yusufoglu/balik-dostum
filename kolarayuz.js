@@ -20,7 +20,7 @@ function pencere() {
   if (gorunur(av)) return av;
   const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
   if (gorunur(ayar)) return ayar;
-  for (const id of ['ayrinti', 'haritaPen', 'yayinPen', 'mangalPen', 'yemPen', 'susPen', 'ogrPen', 'dolapPen', 'yarisPen', 'sozPen', 'diyalog']) { const e = document.getElementById(id); if (gorunur(e)) return e; }
+  for (const id of ['ayrinti', 'haritaPen', 'yayinPen', 'mangalPen', 'yemPen', 'susPen', 'ogrPen', 'dolapPen', 'masaPen', 'yarisPen', 'sozPen', 'diyalog']) { const e = document.getElementById(id); if (gorunur(e)) return e; }
   const hal = document.getElementById('halPen');
   if (gorunur(hal)) return hal;
   const saat = document.getElementById('saatPen');
@@ -121,7 +121,7 @@ export function kolArayuz(g, dt, bagli) {
     let el = ogeler[Math.min(sira, ogeler.length - 1)];
     const ayarli = el.tagName === 'SELECT' || el.type === 'range';
     let adim = 0;
-    if ((p.id === 'ayrinti' || p.id === 'haritaPen' || p.id === 'mangalPen' || p.id === 'yemPen' || p.id === 'susPen' || p.id === 'ogrPen' || p.id === 'dolapPen' || p.id === 'yarisPen' || p.id === 'diyalog' || p.id === 'sozPen' || (p.id === 'yayinPen' && !(yatay && ayarli)) || p.id === 'avKaydi' || p.id === 'saatPen' || p.id === 'halPen' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
+    if ((p.id === 'ayrinti' || p.id === 'haritaPen' || p.id === 'mangalPen' || p.id === 'yemPen' || p.id === 'susPen' || p.id === 'ogrPen' || p.id === 'dolapPen' || p.id === 'masaPen' || p.id === 'yarisPen' || p.id === 'diyalog' || p.id === 'sozPen' || (p.id === 'yayinPen' && !(yatay && ayarli)) || p.id === 'avKaydi' || p.id === 'saatPen' || p.id === 'halPen' || p.id === 'yonetim' || (p.id === 'sohbet' && !(yatay && ayarli))) && (dikey || yatay)) adim = ogeler.indexOf(komsu(ogeler, el, dikey ? 0 : yatay, dikey)) - ogeler.indexOf(el);
     else if (dikey) adim = dikey * (tus ? Number(p.dataset.sutun) : 1);
     else if (yatay && ayarli) degistir(el, yatay);
     else if (yatay) adim = yatay;
@@ -141,6 +141,7 @@ export function kolArayuz(g, dt, bagli) {
     if (!p.geri?.() && !pencereGeri()) geri?.click();
   }
   if (p.id === 'ayrinti') { if (g.l1) p.sekme(-1); if (g.r1) p.sekme(1); if (g.yemle) p.goster(); }
+  else if (p.id === 'masaPen') { if (g.yemle) p.at?.(); }
   else if (p.id === 'sohbet') { if (g.l1) p.sekme(-1); if (g.r1) p.sekme(1); }
   else if ((g.l1 || g.r1) && !tus && (p.id === 'halPen' || p.id === 'yayinPen') && !gorunur(p.querySelector('.fis'))) { // L1/R1: komşu sekme
     const on = p.querySelector('button.on'), l = on ? [...on.parentElement.children].filter((b) => b.tagName === 'BUTTON' && !b.disabled && !kapatDugmesi(b)) : [];
