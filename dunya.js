@@ -23,6 +23,7 @@ import { gunHesapla, gokYap, bulutHazir, palet as V, durum as gunD, gunesYon, ay
 import { MERALAR } from './turler.js';
 import { yapilarKur } from './yapilar.js';
 import { pasarelKur } from './pasarel.js';
+import { guverteKot } from './guvertesu.js';
 import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur, sicramaKur } from './deniz.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -490,6 +491,8 @@ async function tekneModeli(tekne) {
       for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.8495 && p.getY(i) < 0.9 && Math.abs(p.getX(i)) < 0.33 && p.getZ(i) > 1.06 && p.getZ(i) < 1.34 && false) { p.setXYZ(i, 0, 0.82, 1.2); say++; }
       if (say) p.needsUpdate = true;
     }
+    if (a === 'guverte') { // güverte ortadan bordalara doğru çok hafif eğimli: su kenara, tahliye deliklerine akar
+      const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - 0.2) < 0.004) p.setY(i, 0.2 + guverteKot(p.getX(i), p.getZ(i))); p.needsUpdate = true; m.geometry.computeVertexNormals(); }
     if (a === 'guverte') { k.map = guverte; k.color.setHex(0xffffff); k.roughness = 0.72; }
     if (a === 'ahsap') { k.map = cila; k.color.setHex(0xffffff); k.roughness = 0.38; }
     if (a === 'beyaz' || a === 'lacivert' || a === 'zehir') k.map = puruz;

@@ -18,7 +18,7 @@ const sureYaz = (s) => { if (s < 90) return Math.round(s) + ' sn'; const o = Mat
 const asilir = (k) => k === 'torba' || k === 'file';
 const RESIM = { ekmek: 'hamur', avuc: 'kova', torba: 'canta', file: 'canta', dogra: 'balik', yika: 'simit' };
 
-export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir, paylas = () => {}, kutu, bildir, bosMu, S, titret, konum, mera, bakisYonu, dipDerin, akisHizi, dalga, kolay }) {
+export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir, suDok, paylas = () => {}, kutu, bildir, bosMu, S, titret, konum, mera, bakisYonu, dipDerin, akisHizi, dalga, kolay }) {
   const stokta = (k) => para.kova[k] ?? 0, say = () => Object.values(para.kova).reduce((t, n) => t + n, 0), koy = (k, n) => { n = Math.max(0, Math.min(Math.floor(n * 4) / 4, DOLU - say())); para.kovaDegis(k, n); return n; };
   const sakli = (() => { try { return JSON.parse(localStorage.getItem('balik-yemleme')) || {}; } catch { return {}; } })();
   let tur = Object.hasOwn(KOVA, sakli.tur) ? sakli.tur : 'yengec', yol = KOVA[tur].yol.includes(sakli.yol) ? sakli.yol : KOVA[tur].yol.includes('kepce') ? 'kepce' : KOVA[tur].yol[0];
@@ -88,7 +88,7 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
     S.guverte(); titret([0.4, 0.2, 0.08], [0.4, 0.2, 0.08, 0.25]);
   }
   function yika() {
-    const n = kir.yika(konum.x * 0.85, konum.z, 2);
+    const n = kir.yika(konum.x * 0.85, konum.z, 2); suDok?.(konum.x * 0.85, konum.z);
     S.sicrama(0.6); titret([0.3, 0.5, 0.25]); bildir(n ? 'Güverteyi yıkadın.' : 'Güverte ıslandı.', 2);
   }
   function ciz() {

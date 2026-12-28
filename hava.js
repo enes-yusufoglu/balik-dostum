@@ -52,11 +52,17 @@ export function havaKur({ sahne, cizici, ustler, damla, seviye }) {
     try { sahne.background = null; sahne.overrideMaterial = derin; cizici.setClearColor(0, 1); cizici.setRenderTarget(harita); cizici.clear(); cizici.render(sahne, kam); }
     finally { sahne.overrideMaterial = null; sahne.background = ar; cizici.setRenderTarget(h); cizici.setClearColor(sil, a); for (const c of gizli) c.visible = true; }
   }
+  // güvertenin üstü örtülü mü: çatı haritasından okunur (yağmur başlarken bir kez)
+  let ort = null; const OX = 108, OY = 148, OW = 40, OH = 96;
+  const ortulu = (x, z) => {
+    if (!ort) return false; const i = Math.floor((x - ALAN[0]) / (ALAN[1] - ALAN[0]) * 256) - OX, j = Math.floor((ALAN[3] - z) / (ALAN[3] - ALAN[2]) * 256) - OY;
+    return i >= 0 && j >= 0 && i < OW && j < OH && ort[(j * OW + i) * 4] / 255 * BOY + UST - BOY > 1.6;
+  };
   return {
-    cizgi, harita, catiCiz,
+    ortulu, cizgi, harita, catiCiz,
     guncelle(dt, yagmur, ruz, goz, isik) {
-      cizgi.visible = yagmur > 0.02; if (!cizgi.visible) { bak = 0; return; }
-      if ((bak -= dt) < 0) { bak = 4; catiCiz(); }
+      cizgi.visible = yagmur > 0.02; if (!cizgi.visible) { bak = 0; ort = null; return; }
+      if ((bak -= dt) < 0) { bak = 4; catiCiz(); if (!ort) { ort = new Uint8Array(OW * OH * 4); try { cizici.readRenderTargetPixels(harita, OX, OY, OW, OH, ort); } catch { ort = null; } } }
       const n = Math.round((700 + seviye() * 290) * (0.35 + 0.65 * yagmur)); g.setDrawRange(0, Math.min(EN, n) * 2);
       U.t.value = (U.t.value + dt) % 600; U.ruz.value += (ruz - U.ruz.value) * 0.004; U.goz.value.copy(goz); U.guc.value = 0.75 * isik * Math.min(1, yagmur * 3);
       for (say += dt * yagmur * (6 + seviye() * 3); say > 1; say--) { const a = Math.random() * 6.283, m = 3 + Math.random() * 9; damla(Math.cos(a) * m, Math.sin(a) * m); }

@@ -127,7 +127,7 @@ export function gercekMakine() {
     if (once === m) return; once = m;
     govde.color.setHex(m.govde ?? 0x2a2d33); altin.color.setHex(m.sus ?? 0xd9a93a); govde.roughness = m.puruz ?? 0.28; altin.roughness = m.puruz ? 0.6 : 0.2;
     const y = yazi(m.yazi ?? 'ARES X', m.yaziRenk ?? '#e8c068'); isim.map.dispose(); isim.map = y.map; isim.needsUpdate = true; y.dispose(); metal.roughness = m.puruz ?? 0.28;
-    kur(bicim(Object.keys(MAKINELER).find((k) => MAKINELER[k] === m) ?? 'ares')); for (const f of taze) f();
+    kur(bicim(Object.keys(MAKINELER).find((k) => MAKINELER[k] === m) ?? Object.keys(MAKINELER).find((k) => MAKINELER[k].ad === m?.ad) ?? 'ares')); for (const f of taze) f();
   };
   return { g, kol, rotor, kafa, tel, ip, giy, dolu, klips };
 }
