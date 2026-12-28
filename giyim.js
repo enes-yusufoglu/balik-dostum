@@ -42,7 +42,7 @@ export const giysiResim = (k, v) => `<svg viewBox="0 0 64 56" class="gr" aria-hi
 // kabin: solda sen, sağda raf. Parçaya dokununca üstünde görürsün, ikinci dokunuş satın alır ya da giydirir
 export function giyimKur({ el, ciz, sor, bitti, bildir, bagli, S, kapat }) {
   let bolum = 'ust', den = null; const kabin = el('div', { className: 'kabin' }), oniz = onizleme(kabin, () => (['bas', 'gozluk'].includes(bolum) || ['kupe', 'kolye'].includes(den?.[0]) ? 0.85 : 0));
-  const simdi = () => gorunum.kod || TAKIMLAR[0][1];
+  const simdi = () => gorunum.simdi;
   const giyilmis = (k, v) => { const g = coz(simdi()); g[k] = v; if ((k === 'alt' && g.dis === 2) || (k === 'ust' && g.dis === 3)) g.dis = 0; return kodla(eskiyeUydur(g)); };
   const goster = () => { dene(den ? giyilmis(...den) : null); oniz.goster(); };
   const giy = (k, v) => { gorunum.yaz(giyilmis(k, v)); den = null; S.secim(); };

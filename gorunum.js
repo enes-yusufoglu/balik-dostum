@@ -106,6 +106,10 @@ export const TAKIMLAR = [
   ['Kaptan hanım', K({ sac: 9, ust: 6, ustRenk: 1, alt: 1, altRenk: 0, ayakRenk: 16, dis: 1, disRenk: 0, kupe: 2, gozluk: 3, saat: 1 })],
 ];
 
+// İlk giren: erkek, tıraşlı, düz tişört, pantolon, spor ayakkabı. Kılığını kendi seçince (kod dolunca) bu hiç kullanılmaz.
+// Aynı odadaki yeniler karışmasın diye tişört rengi oturduğu yere göre değişir.
+const ILK_RENK = [2, 6, 5, 0, 1, 12, 9, 3, 4, 7];
+export const ilkKod = (yer = 0) => T({ ten: 1, sacRenk: 1, ust: 0, ustRenk: ILK_RENK[yer % ILK_RENK.length], alt: 1, altRenk: 3, ayak: 0, ayakRenk: 1 });
 // insan.js'in anladığı kılık
 export function gorunumTipi(kod) {
   const g = coz(kod), kisit = (x) => Math.max(0, Math.min(1, x)), v = vke(g), renk = (k) => { const a = ALANLAR.find((x) => x.k === k); return a.liste[g[k]][1]; };
@@ -131,6 +135,8 @@ export function gorunumTipi(kod) {
 const YEREL = 'balik-gorunum' + (location.port === '8084' ? '-' + (new URLSearchParams(location.search).get('kim') ?? '') : '');
 const dinleyen = new Set();
 export const gorunum = {
+  yer: 0, // odada oturduğun yer: ilk kılığın rengi (oda.js yazar)
+  get simdi() { return gorunum.kod || ilkKod(gorunum.yer); },
   get kod() { return gecerliKod(kayit.eski.gor?.k) || (kayit.var ? '' : gecerliKod(localStorage.getItem(YEREL))); },
   yaz(kod) {
     if (kayit.var) kayit.gorunumYaz(kod); else try { localStorage.setItem(YEREL, kod); } catch { /* yer yok */ }

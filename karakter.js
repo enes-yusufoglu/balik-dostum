@@ -5,7 +5,7 @@ import { GRUPLAR, sozCal } from './sozler.js';
 import { giysiVar, eksikler, giysiAdi } from './giyim.js';
 import { uygun, GIYIM, ALANLAR, BOLUMLER, KISISEL, TAKIMLAR, coz, kodla, gorunum, gorunumTipi, gecerliKod, kilosu, boyu, eskiyeUydur } from './gorunum.js';
 
-const simdiki = () => gorunum.kod || TAKIMLAR[0][1];
+const simdiki = () => gorunum.simdi;
 const DOLAP = 'balik-kombin' + (location.port === '8084' ? '-deneme' : ''); // kendi kombinlerin bu cihazda durur
 export const dolapOku = () => { try { const d = JSON.parse(localStorage.getItem(DOLAP)); return [0, 1, 2].map((i) => gecerliKod(d?.[i])); } catch { return ['', '', '']; } };
 let bolum = 0, bekle = 0, taslak = null, kilitNot = '', kilitAn = 0; // taslak: kaydırırken henüz yazılmamış kod

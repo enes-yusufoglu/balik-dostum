@@ -2,9 +2,9 @@
 // Kişi kayıtları ve oda ayarları aktarma sunucusunda durur (ag.js). Herkesin balığı kendi bilgisayarında hesaplanır.
 // Sürümler karışık olabilir: bilinmeyen alan ve mesaj yok sayılır, kimse sayfa yenilemeye zorlanmaz.
 import * as THREE from 'three';
-import { insanYap, oyuncuTipi, havaTipi } from './insan.js';
+import { insanYap, havaTipi } from './insan.js';
 import { AVUC, cevrimBoyu } from './el.js';
-import { gorunum, gorunumTipi, gecerliKod } from './gorunum.js';
+import { gorunum, gorunumTipi, gecerliKod, ilkKod } from './gorunum.js';
 import { sozCal } from './sozler.js';
 import { avHali, uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR, MAKINELER } from './turler.js';
@@ -305,7 +305,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function yerDenetle() {
     if (!ben) return;
     if (hepsi().findIndex((k) => k.id === kimlik) >= YERLER.length) { in_(); uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; return giris(); }
-    if (digerleri().some((k) => k.yer === ben.yer && once(k, ben) < 0)) { const y = bosYer(); if (y >= 0) { ben.yer = y; otur(YERLER[y]); duyur(); } }
+    if (digerleri().some((k) => k.yer === ben.yer && once(k, ben) < 0)) { const y = bosYer(); if (y >= 0) { ben.yer = gorunum.yer = y; otur(YERLER[y]); duyur(); } }
     // aynı anda iki kişi dümene geçtiyse ilk geçen kalır
     if (ben.dm && dumenci().id !== kimlik) { ben.dm = 0; duyur(); }
   }
@@ -360,7 +360,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (digerleri().length >= YERLER.length) { uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; perde.hidden = false; return giris(); }
     tekneT = olanT = 0; bindi?.(sessiz);
     const yer = bosYer();
-    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: dumende?.() && !dumenci() ? Date.now() : 0, bk: 1, dr: durumum, dz: durumYazi, pk: sohbet.anahtar, gr: gorunum.kod };
+    ben = { id: kimlik, ad: adim(), yer, g: Date.now(), n: oturum, dm: dumende?.() && !dumenci() ? Date.now() : 0, bk: 1, dr: durumum, dz: durumYazi, pk: sohbet.anahtar, gr: gorunum.kod }; gorunum.yer = yer;
     if (odaAyari) odaAyariUygula(); else yay();
     if (!konumKoru) otur(YERLER[yer]);
     ag.abone(['u/+', 'ayar', 'saat', 'o', 'd', 'm/' + kimlik]);
@@ -461,7 +461,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     kisi.add(don, yazi);
     // model yüklenince eklemli insan gelir, basit gövde kalkar
     const m = { insan: null };
-    m.giy = () => { const ys = m.ys = yagmurda; insanYap(havaTipi(o.gr ? gorunumTipi(o.gr) : oyuncuTipi(o.yer, RENKLER[o.yer % RENKLER.length]), ys, o.yer)).then((i) => { if (!i) return; if (m.yok || m.ys !== ys) { i.birak(); return; } m.insan?.birak(); m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); if (m.canta) don.add(m.canta.g); }); };
+    m.giy = () => { const ys = m.ys = yagmurda; insanYap(havaTipi(gorunumTipi(o.gr || ilkKod(o.yer)), ys, o.yer)).then((i) => { if (!i) return; if (m.yok || m.ys !== ys) { i.birak(); return; } m.insan?.birak(); m.insan = i; don.clear(); i.g.position.y = 0.2; don.add(i.g); if (m.canta) don.add(m.canta.g); }); };
     m.giy();
     g.add(kisi); (tekne ?? sahne).add(g);
     return Object.assign(m, { g, kisi, don, bacaklar, takim: uzakTakim(g, sahne), av: avHali(), adim: 0, yuru: 0, cevir: 0, hal: 0 });
