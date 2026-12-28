@@ -138,7 +138,7 @@ export function filoKur({ sahne, isikNoktalari }) {
     grup.add(g); const t = { g, ag, isik, kopuk, boy, tip, ad, x: 0, z: 0, h: 0, v: 0, faz: zar(boy + liste.length) * 7, ...veri }; liste.push(t); return t;
   }
   function kur(id, mera, engel) {
-    temizle(); const say = Math.round(Math.max(3, Math.min(KADRO.length, KADRO.length * grafik.d.ada + 1.5))), kay = [...id].reduce((t, k) => t + k.charCodeAt(0), 0);
+    temizle(); adalar = engel; const say = Math.round(Math.max(3, Math.min(KADRO.length, KADRO.length * grafik.d.ada + 1.5))), kay = [...id].reduce((t, k) => t + k.charCodeAt(0), 0);
     for (let i = 0; i < say; i++) { const [tip, renk, ad, hiz] = KADRO[i], r = rota(i + kay % 5, hiz, tip, id, mera, engel); if (r) ekle(tip, renk, ad, { r }); }
     // ufuktan geçen gemiler: adalara değmeyen bir doğru seçilir
     for (const [tip, renk, ad, v, uz, T] of BUYUK) for (let k = 0; k < 24; k++) {
@@ -146,15 +146,32 @@ export function filoKur({ sahne, isikNoktalari }) {
       const p = iskelePozu(id), u = (p.x - L[0]) * d[0] + (p.z - L[1]) * d[1]; if (!bul || Math.abs((p.x - m[0]) * Math.sin(a) - (p.z - m[1]) * Math.cos(a)) < 170 && u > -60 && u < 2 * Y + 60) continue;
       ekle(tip, renk, ad, { duz: { L, d, Y: 2 * Y, v, T: T * 1.35, h: Math.atan2(-d[0], -d[1]) } }); break;
     }
-    yerlestir(Date.now() / 1000, 0, { x: 0, z: 0 });
+    yerlestir(Date.now() / 1000, 0, null);
   }
+  // Bizim tekneye yol verir. Kaçış payı (b.kac) göründüğü yerden sürer; rotasının üstünden geçsek de karşı yana sıçramaz.
+  function yolVer(b, y, tekne, dt) {
+    const k = b.kac ||= { x: 0, z: 0, px: y.x, pz: y.z, ilk: true }, en = 20 + b.boy * 0.6, adim = (m, h) => (m > 1e-6 ? Math.min(1, h * dt / m) : 0);
+    { const n = adim(Math.hypot(k.x, k.z), 2.2); k.x -= k.x * n; k.z -= k.z * n; } // yol açılınca rotasına döner
+    let X = y.x + k.x, Z = y.z + k.z, dx = X - tekne.x, dz = Z - tekne.z, m = Math.hypot(dx, dz);
+    if (m < en + 45 && biz.v > 1) { // üstüne geliyorsak yolumuzun dışına çekilir
+      const ux = biz.x / biz.v, uz = biz.z / biz.v, boyuna = dx * ux + dz * uz, yan = dx * -uz + dz * ux;
+      if (boyuna > 0 && Math.abs(yan) < en) { const s = (yan < 0 ? -1 : 1) * 3.4 * dt * Math.min(1, (en + 45 - m) / 25); X -= uz * s; Z += ux * s; dx = X - tekne.x; dz = Z - tekne.z; m = Math.hypot(dx, dz); }
+    }
+    if (m < en) { const it = en / Math.max(0.5, m); X = tekne.x + dx * it; Z = tekne.z + dz * it; }
+    for (const [x, z, r] of adalar) { const ax = X - x, az = Z - z, u = Math.hypot(ax, az), sinir = Math.min(r + 6, Math.hypot(y.x - x, y.z - z)); if (u < sinir) { X = x + ax / Math.max(0.5, u) * sinir; Z = z + az / Math.max(0.5, u) * sinir; } } // karaya itilmez
+    k.x = X - y.x; k.z = Z - y.z; y.x = X; y.z = Z;
+    if (dt && !k.ilk && Math.hypot(k.x, k.z) > 1) { const hx = X - k.px, hz = Z - k.pz, v = Math.hypot(hx, hz) / dt; y.v = v; if (v > 0.8) y.h = Math.atan2(-hx, -hz); } // burnu gittiği yöne döner
+    k.px = X; k.pz = Z; k.ilk = false;
+  }
+  let sonT = 0, adalar = []; const biz = { x: 0, z: 0, v: 0, px: null, pz: 0 };
   function yerlestir(an, t, tekne) {
+    const dt = Math.max(0, Math.min(0.1, t - sonT)); sonT = t;
+    if (tekne && dt) { if (biz.px !== null) { biz.x += ((tekne.x - biz.px) / dt - biz.x) * 0.2; biz.z += ((tekne.z - biz.pz) / dt - biz.z) * 0.2; biz.v = Math.hypot(biz.x, biz.z); if (biz.v > 25) biz.x = biz.z = biz.v = 0; } biz.px = tekne.x; biz.pz = tekne.z; }
     for (const b of liste) {
       if (b.duz) { const s = (an % b.duz.T) * b.duz.v; b.g.visible = s < b.duz.Y; b.x = b.duz.L[0] + b.duz.d[0] * s; b.z = b.duz.L[1] + b.duz.d[1] * s; b.h = b.duz.h; b.v = b.duz.v; }
       else {
-        const y = yer(b.r, an); b.v = y.v; if (Math.abs(y.v) > 0.3 || !b.kuruldu) { const f = Math.atan2(Math.sin(y.h - b.h), Math.cos(y.h - b.h)); b.h += b.kuruldu ? f * 0.03 : f; b.kuruldu = true; }
-        // bizim tekneye yol verir
-        const dx = y.x - tekne.x, dz = y.z - tekne.z, m = Math.hypot(dx, dz), en = 20 + b.boy * 0.6; if (m < en) { const it = (en - m) / Math.max(0.5, m); y.x += dx * it; y.z += dz * it; } b.x = y.x; b.z = y.z;
+        const y = yer(b.r, an); if (tekne) yolVer(b, y, tekne, dt); b.v = y.v; if (Math.abs(y.v) > 0.3 || !b.kuruldu) { const f = Math.atan2(Math.sin(y.h - b.h), Math.cos(y.h - b.h)); b.h += b.kuruldu ? f * 0.03 : f; b.kuruldu = true; }
+        b.x = y.x; b.z = y.z;
       }
       const k = Math.min(1, 7 / b.boy); b.g.position.set(b.x, Math.sin(t * 0.9 + b.faz) * 0.12 * k + (b.boy < 12 ? 0.02 : 0), b.z); b.g.rotation.set(Math.sin(t * 0.8 + b.faz * 2) * 0.035 * k, b.h, Math.sin(t * 1.1 + b.faz) * 0.05 * k + (b.tip === 'yelken' ? 0.09 : 0), 'YXZ');
       b.kopuk.visible = b.v > 0.8; b.kopuk.material.opacity = Math.min(0.42, b.v * 0.11);

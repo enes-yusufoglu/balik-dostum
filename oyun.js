@@ -1971,6 +1971,7 @@ function irgatAdimi(dt, g) {
   if (ne === 'su') { dunya.sicrat(0.26, -9.24, 0.5); S.sicrama(0.4 * yakin, 0); }
   if (ne === 'dip' || ne === 'yerinde') { if (demirBen) bildir(ne === 'dip' ? 'Demir tuttu, tekne sabit.' : 'Demir yukarıda: tekne akıntı ve rüzgârla sürüklenir.', 3); demirBen = false; }
 }
+let dayali = 0; // önü kapalıyken gaza basılan süre
 function tekneSur(dt, g) {
   // gerçek sürüş: ileri/geri gaz, dümen yalnız tekne yol alırken döndürür, durmak zaman alır
   const [x, y] = g.git, surus = dumen && o.hal === 'hazir';
@@ -1990,10 +1991,11 @@ function tekneSur(dt, g) {
   gemiHiz *= 1 - Math.min(0.5, Math.abs(donHizi) * 0.5 * dt);
   if (!gemiHiz) { donHizi = 0; return; }
   const dh = donHizi * dt, [dX, dZ] = don(0, -gemiHiz * dt, balik.tekne.h + dh);
-  if (tekneOynat(dX, dZ, dh)) return;
+  if (tekneOynat(dX, dZ, dh)) { dayali = Math.max(0, dayali - dt * 0.5); return; }
+  if (Math.abs(gaz) > 0.2 && (dayali += dt * 2) > 5) { dayali = 0; bildir(gaz > 0 ? 'Önün kapalı. Önce geri al, sonra dümeni kır.' : 'Arkan kapalı, ileri git.', 3); }
   const sert = Math.min(1, Math.abs(gemiHiz) / 4);
   gemiHiz = -gemiHiz * 0.25;
-  if (sert > 0.08) { S.carpma(sert); titret([sert, sert, 0.3]); bildir('Çarptın! Geri al ya da dümeni kır.', 2); }
+  if (sert > 0.08) { S.carpma(sert); titret([sert, sert, 0.3]); bildir('Çarptın! Geri al, sonra dümeni kır.', 2); }
 }
 
 function guncelle(dt, g) {
