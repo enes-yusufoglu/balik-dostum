@@ -6,6 +6,7 @@ const YOL = {
   mikDolu: '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
   mikSes: '<rect x="9" y="4" width="6" height="10" rx="3" fill="currentColor"/><path d="M7 12a5 5 0 0 0 10 0M12 17v3"/><path class="dalga" d="M4.5 6.5a7 7 0 0 0 0 8M19.5 6.5a7 7 0 0 1 0 8"/><path class="dalga d2" d="M1.8 4.5a11 11 0 0 0 0 12M22.2 4.5a11 11 0 0 1 0 12"/>',
   mik: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  pusula: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   tv: '<path d="M3 7h18v12H3zM8 3l4 4 4-4M7 22h10"/>',
   oynat: '<path d="M7 4.500v15l12-7.500z"/>',
   ses: '<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',

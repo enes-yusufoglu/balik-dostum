@@ -38,7 +38,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
   // ---------- seçenekler: [simge, yazı, iş] ----------
   const geri = ['yukari', 'Başka bir şey soracağım', () => { yaz(rast('buyur', 4)); ciz(ana); }];
   const ana = () => { const { sefer, dumen, surucu } = bilgi(), yolda = sefer.suruyor || sefer.gidecek; return [
-    yolda && sefer.hedef ? ['hayir', 'Burada duralım', (b) => { sefer.dur(); cevap('vazgec', b); kapatirken(); }] : sefer.bagli ? ['capa', 'Hadi denize açılalım', don] : dumen || surucu ? ['dumen', 'Dümen nasıl gidiyor?', (b) => cevap(dumen ? 'dumendesin' : 'dumen2', b)] : ['capa', 'Şuraya gidelim, göstereyim', (b) => { cevap('gosterH', b); setTimeout(() => { kapat(); haritaAc(); }, 1500); }],
+    yolda && (sefer.hedef || sefer.yol) ? ['hayir', 'Burada duralım', (b) => { sefer.dur(); cevap('vazgec', b); kapatirken(); }] : sefer.bagli ? ['capa', 'Hadi denize açılalım', don] : dumen || surucu ? ['dumen', 'Dümen nasıl gidiyor?', (b) => cevap(dumen ? 'dumendesin' : 'dumen2', b)] : ['capa', 'Şuraya gidelim, göstereyim', (b) => { cevap('gosterH', b); setTimeout(() => { kapat(); haritaAc(); }, 1500); }],
     ...(dumen || surucu || yolda ? [] : [['dumen', 'Dümene ben geçeyim mi?', dumenIste]]),
     ['balik', 'Burada ne çıkar?', (b) => cevap(neCikar(), b)],
     ['dalga', 'Altımız kaç metre?', (b) => cevap(derinlik(), b)],

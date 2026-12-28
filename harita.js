@@ -5,6 +5,8 @@ import { yolDisi, iskelePozu, SAHA } from './iskele.js';
 import { tarananDip, kaptanIsareti, hedefBayragi } from './radar.js';
 import { cizim } from './simge.js';
 import { gizli, kesifSay } from './kesif.js';
+import { MERALAR } from './turler.js';
+import { YORE, KIYI, ADA, KENT, kisaAd, yolSuresi, sureYaz } from './yolculuk.js';
 
 const GEN = 290, E = 900, DIP = { kum: 'kum', kaya: 'taşlık', ot: 'erişte', camur: 'çamur' };
 const stil = document.createElement('style');
@@ -12,7 +14,7 @@ stil.textContent = `#haritaPen{position:fixed;inset:0;margin:auto;width:min(94vw
 #haritaPen[hidden]{display:none} #haritaPen .kap{position:relative;border-radius:12px;overflow:hidden} #haritaPen canvas{display:block;width:100%;aspect-ratio:1;cursor:crosshair;touch-action:manipulation}
 #haritaPen .nk{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:44px;padding:26px 8px 2px;background:none;border:2px solid transparent;border-radius:12px;color:#fff4dc;font:700 12.5px "Segoe Print","Bradley Hand",cursive;text-shadow:0 1px 3px #000,0 0 6px #000;line-height:1.15;white-space:nowrap;cursor:pointer} #haritaPen .nk small{display:block;font:600 11.5px system-ui;color:#cfe4ec} #haritaPen .nk.sec{border-color:#ffd166} #haritaPen .nk.dar:not(.sec) b,#haritaPen .nk.yok:not(.sec) small{visibility:hidden;width:0;height:0;display:block;overflow:hidden} #haritaPen .nk b{font:inherit} #haritaPen .nk.sec{z-index:2;background:#0b2230aa} #haritaPen .nk.giz{color:#ffd166;font-size:20px;padding-top:20px}
 #haritaPen .alt{display:flex;gap:8px;align-items:center;padding:8px 2px 0} #haritaPen .alt span{flex:1;font-size:15px;font-weight:600} #haritaPen .alt button{min-height:46px;padding:0 16px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:7px;background:#2a4a5e;color:#eef6fa;border-radius:12px} #haritaPen .alt button svg{width:22px;height:22px} #haritaPen .alt .git{background:var(--altin);color:var(--koyu)} #haritaPen .alt .git:disabled{opacity:.4}
-@media (max-height:520px){#haritaPen{display:flex;width:max-content;max-width:96vw;gap:8px;height:calc(100dvh - 20px)} #haritaPen[hidden]{display:none} #haritaPen .kap{height:100%;aspect-ratio:1} #haritaPen .alt{flex-direction:column;align-items:stretch;justify-content:flex-end;width:150px} #haritaPen .nk{font-size:11px;padding-top:20px}}
+@media (max-height:520px){#haritaPen{display:flex;width:max-content;max-width:96vw;gap:8px;height:calc(100dvh - 20px)} #haritaPen[hidden]{display:none} #haritaPen .kap{height:100%;aspect-ratio:1} #haritaPen .alt{flex-direction:column;align-items:stretch;justify-content:flex-end;width:150px} #haritaPen .alt button{padding:0 10px;font-size:14px} #haritaPen .alt button span{white-space:nowrap;flex:none} #haritaPen .alt button svg{flex:none;width:18px;height:18px} #haritaPen .nk{font-size:11px;padding-top:20px}}
 @media (max-width:520px){#haritaPen .alt{flex-wrap:wrap} #haritaPen .alt>span{flex:1 0 100%} #haritaPen .alt button{flex:1;justify-content:center;white-space:nowrap}}`;
 document.head.append(stil);
 
@@ -36,20 +38,50 @@ function kerterizCiz(c, tur, x, z, s) {
   else { yol([-8, 8], [-8, 0], [-4, -4], [0, 0], [0, 8]); yol([2, 8], [2, -7], [3.4, -10], [4.8, -7], [4.8, 8]); }
   c.restore();
 }
-export function haritaKur({ bilgi, git, S, kol, kapandi }) {
+export function haritaKur({ bilgi, git, gec, S, kol, kapandi }) {
   const p = Object.assign(document.createElement('div'), { id: 'haritaPen', hidden: true }), kap = document.createElement('div'), t = document.createElement('canvas'), alt = document.createElement('div'), yazi = document.createElement('span');
   kap.className = 'kap'; alt.className = 'alt'; t.width = t.height = E; const c = t.getContext('2d');
   const dg = (sinif, simge, ad, f) => { const b = document.createElement('button'); b.className = sinif; b.innerHTML = cizim(simge) + `<span>${ad}</span>`; b.onclick = () => { b.blur(); f(); }; return b; };
-  const gitD = dg('git', 'capa', 'Oraya gidelim', () => { if (!imlec) return; const [x, z] = imlec; kapat(); git(x, z); }), kapD = dg('hk', 'carpi', 'Kapat', () => kapat());
-  alt.append(yazi, gitD, kapD); kap.append(t); p.append(kap, alt); document.body.append(p);
+  const gitD = dg('git', 'capa', 'Oraya gidelim', () => { if (bolge) { const m = yoreSec; if (m) { kapat(); gec(m); } return; } if (!imlec) return; const [x, z] = imlec; kapat(); git(x, z); }), kapD = dg('hk', 'carpi', 'Kapat', () => kapat());
+  let bolge = false, yoreSec = '';
+  const gecisD = dg('', 'pusula', 'Tüm harita', () => { S.secim?.(); goster(!bolge); });
+  alt.append(yazi, gecisD, gitD, kapD); kap.append(t); p.append(kap, alt); document.body.append(p);
   let imlec = null, dugmeler = [], secili = -1, no = 0;
   const px = (v) => (v / GEN + 1) / 2 * E, sig = (v) => Math.max(-GEN + 4, Math.min(GEN - 4, v));
+  // ---------- tüm harita: yöreler krokideki yerinde ----------
+  const by = (v) => v / 100 * E, ID = Object.keys(YORE);
+  function yoreSecildi(m) {
+    const d = bilgi(); yoreSec = m === d.meraId || d.yol ? '' : m; secili = ID.indexOf(m); imlec = YORE[m].slice(); gitD.disabled = !yoreSec; dugmeler.forEach((b, k) => b.classList.toggle('sec', k === secili));
+    yazi.textContent = d.yol ? d.yol.ad + ' yolundayız' : m === d.meraId ? kisaAd(m) + ': buradayız' : `${kisaAd(m)} · yol ${sureYaz(yolSuresi(d.meraId, m, d.hiz))}`;
+  }
+  function bolgeKur() {
+    const d = bilgi(); dugmeler.forEach((b) => b.remove());
+    dugmeler = ID.map((m) => { const b = document.createElement('button'), y = document.createElement('b'), s = document.createElement('small'); b.className = 'nk'; y.textContent = kisaAd(m).split(' ')[0]; s.textContent = m === d.meraId ? 'buradayız' : sureYaz(yolSuresi(d.meraId, m, d.hiz)); b.append(y, s); b.style.left = Math.max(11, YORE[m][0]) + '%'; b.style.top = YORE[m][1] + '%'; b.style.marginTop = '9px'; b.onclick = () => { S.secim?.(); yoreSecildi(m); if (kol()) p.odak = gitD; }; kap.append(b); return b; });
+  }
+  function bolgeCiz(d, s) {
+    const an = performance.now(); c.lineJoin = 'round';
+    c.strokeStyle = '#7dffdc12'; c.lineWidth = 1.5; for (let i = 1; i < 10; i++) { c.beginPath(); c.moveTo(by(i * 10), 0); c.lineTo(by(i * 10), E); c.moveTo(0, by(i * 10)); c.lineTo(E, by(i * 10)); c.stroke(); }
+    const kara = () => { c.beginPath(); KIYI.forEach(([x, y], i) => { const [u, v] = KIYI[(i + 1) % KIYI.length]; c.quadraticCurveTo(by(x), by(y), by((x + u) / 2), by((y + v) / 2)); }); c.closePath(); for (const [x, y, a, b] of ADA) { c.moveTo(by(x + a), by(y)); c.ellipse(by(x), by(y), by(a), by(b), 0.15, 0, 6.29); } };
+    kara(); c.strokeStyle = '#1c5a6e55'; c.lineWidth = 34; c.stroke(); c.strokeStyle = '#2b7a8c55'; c.lineWidth = 16; c.stroke(); c.fillStyle = '#c9b27f'; c.fill(); c.strokeStyle = '#6f5d38'; c.lineWidth = 3; c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${11 * s}px system-ui`; for (const [ad, x, y] of KENT) { c.fillStyle = '#4a3c1f'; c.beginPath(); c.arc(by(x), by(y), 3 * s, 0, 7); c.fill(); c.fillText(ad, by(x), by(y) - 10 * s); }
+    const [bx, bz] = YORE[d.meraId], h = d.yol ? ID.find((m) => kisaAd(m) === d.yol.ad) : yoreSec;
+    if (h && h !== d.meraId) { const [x, y] = YORE[h]; c.strokeStyle = '#ffd166'; c.lineWidth = 2.4 * s; c.setLineDash([7 * s, 6 * s]); c.lineDashOffset = -(an / 40) % (13 * s); c.beginPath(); c.moveTo(by(bx), by(bz)); c.quadraticCurveTo(by(Math.min(bx, x) - Math.hypot(x - bx, y - bz) * 0.28), by((bz + y) / 2), by(x), by(y)); c.stroke(); c.setLineDash([]); }
+    for (const m of ID) { const [x, y] = YORE[m]; c.fillStyle = m === d.meraId ? '#ffd166' : '#d8362a'; c.strokeStyle = '#fff4dc'; c.lineWidth = 1.6 * s; c.beginPath(); c.arc(by(x), by(y), 6 * s, 0, 7); c.fill(); c.stroke(); }
+    const n = (an % 2200) / 2200; c.strokeStyle = `rgba(255,209,102,${1 - n})`; c.lineWidth = 2 * s; c.beginPath(); c.arc(by(bx), by(bz), (7 + n * 16) * s, 0, 7); c.stroke();
+    c.font = `500 ${9.5 * s}px system-ui`; c.textAlign = 'left'; c.fillStyle = '#9ddcffaa'; c.fillText('Kroki, ölçekli değil', 10 * s, E - 12 * s);
+  }
+  function goster(b) {
+    bolge = b; imlec = null; secili = -1; yoreSec = ''; imk = null; gitD.disabled = true; gecisD.lastChild.textContent = b ? 'Bu mera' : 'Tüm harita';
+    if (b) { bolgeKur(); const d = bilgi(); yazi.textContent = d.yol ? d.yol.ad + ' yolundayız' : (kol() ? 'Yöreyi ✕ ile seç' : 'Gideceğin yöreye dokun'); return; }
+    kur(); ayikla(); const d = bilgi(), [a, k] = kesifSay(d.meraId, d.mera); yazi.textContent = (kol() ? 'Sağ çubukla ya da ✕ ile yer seç' : 'Gitmek istediğin yere dokun') + (k ? ` · Keşif ${a}/${k}` : ''); if (d.hedef) sec(...d.hedef);
+  }
+  const yakinYore = (x, y) => ID.reduce((a, m) => (Math.hypot(YORE[m][0] - x, YORE[m][1] - y) < Math.hypot(YORE[a][0] - x, YORE[a][1] - y) ? m : a));
   function sec(x, z, i = -1) {
     const d = bilgi(); imlec = [sig(x), sig(z)]; secili = i; const [X, Z] = imlec, yok = yerDenetle(d, X, Z), n = noktaBul(d.mera, X, Z), m = Math.round(Math.hypot(X - d.tekne.x, Z - d.tekne.z));
     dugmeler.forEach((b, k) => b.classList.toggle('sec', k === i)); gitD.disabled = !!yok;
     yazi.textContent = yok ? { oradayiz: 'Zaten buradasın', yasak: 'Kafeslere çok yakın, avlanmak yasak', kara: 'Taşlık, tekne girmez', uzak: 'Av sahasının dışı' }[yok] : `${n ? (gizli(d.meraId, n) ? 'Bilinmeyen mera' : n.ad) + ' · ' : ''}${Math.round(derinlikAl(d.mera, X, Z))} m ${DIP[n?.dip ?? 'kum'] ?? ''} · ${m} m ötede`;
   }
-  t.onclick = (e) => { const r = t.getBoundingClientRect(); S.secim?.(); sec(((e.clientX - r.left) / r.width * 2 - 1) * GEN, ((e.clientY - r.top) / r.height * 2 - 1) * GEN); };
+  t.onclick = (e) => { const r = t.getBoundingClientRect(); S.secim?.(); if (bolge) return yoreSecildi(yakinYore((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100)); sec(((e.clientX - r.left) / r.width * 2 - 1) * GEN, ((e.clientY - r.top) / r.height * 2 - 1) * GEN); };
   function kur() {
     const d = bilgi(); dugmeler.forEach((b) => b.remove());
     dugmeler = d.mera.noktalar.map((n, i) => { const b = document.createElement('button'), s = document.createElement('small'); b.className = 'nk'; const g = gizli(d.meraId, n); { const y = document.createElement('b'); y.textContent = g ? '?' : n.ad; b.append(y); } s.textContent = g ? 'keşfet' : `${n.derin} m`; if (g) b.classList.add('giz'); b.append(s); b.style.left = Math.max(9, Math.min(91, px(n.x) / E * 100)) + '%'; b.style.top = Math.max(5, Math.min(93, px(n.z) / E * 100)) + '%'; b.onclick = () => { S.secim?.(); sec(...isaretYeri(d, n), i); if (kol()) p.odak = gitD; }; kap.append(b); return b; });
@@ -68,7 +100,7 @@ export function haritaKur({ bilgi, git, S, kol, kapandi }) {
   }
   function ciz() {
     if (p.hidden) return; const d = bilgi(), an = performance.now(), { resim, yarim } = tarananDip();
-    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#06222d'; c.fillRect(0, 0, E, E);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = bolge ? '#0c3a4b' : '#06222d'; c.fillRect(0, 0, E, E); if (bolge) { bolgeCiz(d, E / kap.offsetWidth); return void setTimeout(ciz, 40); }
     c.strokeStyle = '#7dffdc14'; c.lineWidth = 1.5; for (let i = 0; i <= 10; i++) { const a = i * E / 10; c.beginPath(); c.moveTo(a, 0); c.lineTo(a, E); c.moveTo(0, a); c.lineTo(E, a); c.stroke(); }
     if (resim) c.drawImage(resim, yarim - GEN, yarim - GEN, GEN * 2, GEN * 2, 0, 0, E, E);
     // kara ve kayalıklar
@@ -88,10 +120,11 @@ export function haritaKur({ bilgi, git, S, kol, kapandi }) {
     if (imlec) { const x = px(imlec[0]), z = px(imlec[1]), b = s * 15; c.strokeStyle = '#ffd166'; c.setLineDash([8, 8]); c.lineWidth = 2.5 * s * 0.7; c.beginPath(); c.moveTo(tx, tz); c.lineTo(x, z); c.stroke(); c.setLineDash([]); c.lineWidth = 2 * s; c.beginPath(); c.arc(x, z, b, 0, 7); for (const [a, e] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(x + a * b * 0.6, z + e * b * 0.6); c.lineTo(x + a * b * 1.5, z + e * b * 1.5); } c.stroke(); }
     if (++no % 3) return void requestAnimationFrame(ciz); setTimeout(ciz, 30);
   }
-  function ac() { if (!p.hidden) return; p.hidden = false; imlec = null; secili = -1; kur(); ayikla(); gitD.disabled = true; { const d = bilgi(), [a, b] = kesifSay(d.meraId, d.mera); yazi.textContent = (kol() ? 'Sağ çubukla ya da ✕ ile yer seç' : 'Gitmek istediğin yere dokun') + (b ? ` · Keşif ${a}/${b}` : ''); } const h = bilgi().hedef; if (h) sec(...h); ciz(); }
+  function ac() { if (!p.hidden) return; p.hidden = false; const d = bilgi(); goster(!!(d.bagli || d.yol)); ciz(); }
   function kapat() { if (p.hidden) return; p.hidden = true; kapandi?.(); }
+  let imk = null; // tüm haritada çubuğun gezdiği yer
   // kolda sağ çubuk imleci gezdirir
-  p.imlec = ([x, y], dt) => { if (!x && !y) return; const b = imlec ?? [bilgi().tekne.x, bilgi().tekne.z]; sec(b[0] + x * dt * 200, b[1] + y * dt * 200); p.odak = gitD; };
+  p.imlec = ([x, y], dt) => { if (!x && !y) return; if (bolge) { const b = imk ?? imlec ?? YORE[bilgi().meraId]; imk = [Math.max(0, Math.min(100, b[0] + x * dt * 45)), Math.max(0, Math.min(100, b[1] + y * dt * 45))]; yoreSecildi(yakinYore(...imk)); p.odak = gitD; return; } const b = imlec ?? [bilgi().tekne.x, bilgi().tekne.z]; sec(b[0] + x * dt * 200, b[1] + y * dt * 200); p.odak = gitD; };
   addEventListener('keydown', (e) => { if (e.code === 'Escape' && !p.hidden) kapat(); });
   return { ac, kapat, get acik() { return !p.hidden; } };
 }

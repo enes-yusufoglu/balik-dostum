@@ -815,7 +815,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   // bulut ve yağmur: saatin renklerinin üstüne biner
   const hr = new THREE.Color(), gr = new THREE.Color();
   function havaBoya() {
-    const ss = hava.sis, k = Math.max(hava.bulut, ss * 0.8), y = hava.yagmur, sade = grafik.d.sadeMalzeme, grile = (c, renk, m) => { c.copy(renk); const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.lerp(gr.setRGB(l * 0.9, l * 0.96, l * 1.03).multiplyScalar(m), k * 0.9); };
+    const ss = Math.max(hava.sis, pusV), k = Math.max(hava.bulut, ss * 0.8), y = hava.yagmur, sade = grafik.d.sadeMalzeme, grile = (c, renk, m) => { c.copy(renk); const l = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; return c.lerp(gr.setRGB(l * 0.9, l * 0.96, l * 1.03).multiplyScalar(m), k * 0.9); };
     grile(hr, V.sis, 0.82 - y * 0.12); havaU.kap.value = k; havaU.orta.value = (hr.r + hr.g + hr.b) / 3; sahne.fog.color.copy(hr); havaU.sisG.value = ss * ss; havaU.sisR.value.copy(hr);
     sahne.fog.near = (220 - y * 190) * (1 - ss * 0.97); sahne.fog.far = (1600 - k * 300 - y * 650) * (1 - ss) ** 2 + 105 * ss;
     grile(isik.color, V.isik, 1); isik.intensity = V.guc * (1 - k * 0.74); gokIsik.intensity = V.gokG * (sade ? 1.9 : 1) * (1 + k * (sade ? 0.12 : 0.75) - y * 0.15); sahne.environmentIntensity = V.cevre * (1 - k * 0.55);
@@ -850,6 +850,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   }
   // şimşek: ortalık bir an aydınlanır
   let isil = null, cakma = 0; function cak(v) { gokIsik.intensity += (v - cakma) * 2.4; cakma = v; gok.material.color.setScalar(1 + v * 0.8); }
+  let pusV = 0; function pusVer(v) { if (Math.abs(v - pusV) < (v ? 0.004 : 1e-6)) return; pusV = v; havaBoya(); } // açık denizde çöken pus
   function havaVer(h) { if (Math.abs(h.bulut - hava.bulut) + Math.abs(h.yagmur - hava.yagmur) + Math.abs((h.sis ?? 0) - hava.sis) < 0.008) return; hava = { bulut: h.bulut, yagmur: h.yagmur, sis: h.sis ?? 0 }; havaBoya(); }
   function vakitSec() { gunBak = 0; }
   function grafikUygula() {
@@ -874,5 +875,5 @@ export function dunyaKur(sahne, cizici, kamera) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
     tekne.getObjectByName('tekne')?.userData.duzTek?.tazele();
   }
-  return { malzeme, gokHazir: bulutHazir, anlik: (v) => { if (anlik && !v) isit(4000); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k, h) => alt?.goster(k.x, k.z, k.kat, h), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { pusVer, malzeme, gokHazir: bulutHazir, anlik: (v) => { if (anlik && !v) isit(4000); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k, h) => alt?.goster(k.x, k.z, k.kat, h), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran) => sallan(dt, t, iz.hiz, iz.donus, oran), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }
