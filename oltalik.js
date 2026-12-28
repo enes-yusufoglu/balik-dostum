@@ -37,8 +37,8 @@ export function oltalikKur(tekne) {
       for (const [id, g] of liste) if (!l.some((y) => y.id === id)) { sil(g.userData.levha); tekne.remove(g); liste.delete(id); }
       for (const y of l) {
         let g = liste.get(y.id); if (g && (g.userData.renk !== y.renk || g.userData.ad !== y.ad)) { sil(g.userData.levha); tekne.remove(g); g = null; }
-        if (!g) { g = kur(y.renk); liste.set(y.id, g); g.userData.ad = y.ad; g.userData.levha = levha(y.ad || '?'); tekne.add(g, g.userData.levha); }
-        g.position.set(y.x, kupeste(y.z) + 0.06, y.z); g.rotation.set(0, 0, -y.yon * 0.42);
+        if (!g) { g = kur(y.renk); liste.set(y.id, g); g.userData.ad = y.ad; g.userData.levha = levha(y.ad || '?'); g.userData.an = performance.now(); tekne.add(g, g.userData.levha); }
+        const i = Math.max(0, 1 - (performance.now() - g.userData.an) / 450), us = i * i * 0.45; g.position.set(y.x - y.yon * us * 0.8, kupeste(y.z) + 0.06 + us, y.z); g.rotation.set(0, 0, -y.yon * 0.42);
         const e = g.userData.levha; e.position.set(y.x - y.yon * 0.085, kupeste(y.z) - 0.125, y.z); e.rotation.y = -y.yon * Math.PI / 2;
       }
     },

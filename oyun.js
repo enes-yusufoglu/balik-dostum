@@ -777,6 +777,10 @@ let otoYurur = false; // kalkışta kıyıda kalan, tekneye kendi yürür
 let oltalik = null, elOto = false, yurM = 0, durT = 0, yurX = 0, yurZ = 0;
 const oltaUzak = () => (oltalik ? Math.hypot(konum.x - oltalik.x, konum.z - oltalik.z) : 0), oltalikta = () => !!oltalik && !dumen && !yuksekte() && oltaUzak() < 1.7, oltaYeri = () => `Oltan ${oltalik.yon < 0 ? 'iskele' : 'sancak'} küpeştesinde duruyor. Yanına git, al.`;
 const elVer = (v) => { if (!v) { oltalik = null; elOto = false; } if (elBos !== v) { elBos = v; document.body.classList.toggle('elbos', v); } };
+// elde: 1 olta elde, 0 çantada. Olta aniden kaybolmaz: omuz üstünden çantaya gider, oradan gelir
+let elde = 1, tutucudan = false;
+const oltaGizli = () => o.hal === 'hazir' && (dumen || (yuksekte() ? !ustAvda() : kamarada(konum.x, konum.z)) || (sefer.bagli && konum.x > KAPI && Math.abs(konum.z - 2.5) < 0.5) || karada(konum.x, konum.z) || elBos);
+const eldeAdim = (dt) => { const h = oltaGizli() ? 0 : 1; elde = o.hal !== 'hazir' ? Math.min(1, elde + dt * 8) : sinirla(elde + Math.sign(h - elde) * dt / 0.6, 0, 1); if (elde === 1) tutucudan = false; };
 let elBos = false, kosu = false, kosuK = 0, kosuT = 0, elAn = -9;
 function oltaKoy(v, soyle = true) {
   if (elBos && v && soyle) { // olta zaten elde değil: ikinci basış küpeştedeki tutucuyla çanta arasında taşır
@@ -787,6 +791,7 @@ function oltaKoy(v, soyle = true) {
   }
   if (elBos && !v && oltalik && !oltalikta()) { if (zaman - elAn > 1.5) { elAn = zaman; bildir(oltaYeri(), 2.5); } return; }
   if (elBos === v || (v && o.hal !== 'hazir') || (!v && kovam.elde && !kovam.birak())) return;
+  if (!v) tutucudan = !!oltalik;
   elVer(v); elAn = zaman; S.secim(); titret([0.3, 0.2, 0.06]);
   if (v) { elOto = !soyle; oltalik = null; }
   if (soyle) bildir(v ? (!sandalye.oturuyor && !yuksekte() && kupesteYeri(konum) ? `Olta çantanda. ${dokunda() ? 'Menüden' : kol.bagli ? 'Bir daha ↓:' : 'Bir daha V:'} küpeşteye tak.` : 'Olta çantanda, elin boş.') : 'Oltanı aldın.', 1.8);
@@ -2565,8 +2570,8 @@ function hud(dt) {
   let baslik = '', alt = '';
   if (o.hal === 'hazir') {
     baslik = seciciAcik ? 'Yem seç' : yemHazir() ? 'Oltayı at' : 'Yem tak';
-    alt = kl ? 'Sol tık: basılı tut, bırak'
-      : 'R2: tut, savur · L2: dibe bırak';
+    alt = kl ? 'Sol tık: basılı tut, bırak · V: Oltayı bırak'
+      : 'R2: tut, savur · L2: dibe bırak · ↓: Oltayı bırak';
     if (dikeyAt()) { baslik = secim.takim === 'capari' ? 'Çapariyi bırak' : 'Yemi dibe bırak'; alt = kl ? 'B: küpeşteden bırak' : 'L2: küpeşteden bırak'; }
     if (dumen) { baslik = `${Math.round(Math.abs(gemiHiz) * 1.944)} knot`; alt = kl ? 'T: bırak' : '◯: bırak'; }
     if (balik.kaynama) alt += ' · Martıların altında balık kaynıyor!';
@@ -2616,6 +2621,7 @@ function hud(dt) {
     else if (o.hal === 'kaldir' && o.yol === 'el' && !o.iceride) alt = 'SAR ile kısalt, TEKNEYE AL’a bas';
   }
   if (o.hal === 'hazir' && !dumen && ((yuksekte() && !(ustAvda() && yemHazir())) || oltalik)) baslik = alt = '';
+  else if (o.hal === 'hazir' && elBos && !dumen && !seciciAcik) { baslik = 'Elin boş'; alt = dokunda() ? 'Oltayı al düğmesine bas' : (kl ? 'R' : '↑') + ': Oltayı al'; }
   if (o.hal === 'hazir' && !seciciAcik && !yemleme.nisan) { // iskele ve yol
     const x = dokunda() ? '' : kl ? 'Enter: ' : '✕: ', kr = sefer.bagli && karada(konum.x, konum.z), y = hal.yakin();
     if (dumen) { if (sefer.yanasir) { baslik = 'İskeleye geldik'; alt = x + 'yanaş'; } else if (sefer.bagli) alt = sefer.kalkiyor ? 'Kalkıyoruz' : 'Gaz ver: kalk'; else if (sefer.yol) alt = `${sefer.yol.ad} yolu, oku izle · ${sureYaz(sefer.yol.kalan / 9 + 5)}`; }
@@ -3162,8 +3168,8 @@ const hesapAdimi = (dt) => {
   if (o.hal === 'cekim' && D.su) samandiraYer.set(D.giris[0], dalgaY(yem.x, yem.z, zaman), D.giris[2]);
   if (o.hal === 'vurdu' && !fz) { samandiraYer.y = -0.14 + Math.sin(zaman * 22) * 0.06; yatma = Math.sin(zaman * 17) * 0.7; }
   const cizimHal = o.hal === 'kaldir' ? 'cekim' : o.hal === 'guverte' ? 'tuttun' : o.hal;
-  makineSes();
-  olta.guncelle({ kalkHiz: o.hal === 'cekim' && o.faz === 'tasma' ? 26 * (0.6 + 0.4 * (o.vurGuc ?? 1)) / (1 + o.balik.kilo * 0.3) * sinirla(1.15 - (o.ipAra ?? 0) * 0.5, 0.15, 1) : o.hal === 'cekim' && o.ipUz != null ? 4.2 / (1 + o.balik.kilo * 0.12) * sinirla(1 - (o.ipAra ?? 0) * 3, 0, 1) + Math.max(0, -(o.ipAra ?? 0)) * 12 : null,
+  makineSes(); eldeAdim(dt);
+  olta.guncelle({ elde, tutucu: tutucudan, kalkHiz: o.hal === 'cekim' && o.faz === 'tasma' ? 26 * (0.6 + 0.4 * (o.vurGuc ?? 1)) / (1 + o.balik.kilo * 0.3) * sinirla(1.15 - (o.ipAra ?? 0) * 0.5, 0.15, 1) : o.hal === 'cekim' && o.ipUz != null ? 4.2 / (1 + o.balik.kilo * 0.12) * sinirla(1 - (o.ipAra ?? 0) * 3, 0, 1) + Math.max(0, -(o.ipAra ?? 0)) * 12 : null,
     acik: o.acik, ipMi: ipMi(), fiz: fizikIste(g), yuzer: yuzer && suda1, suY: dalgaY(yem.x, yem.z, zaman),
     havada: ['hazir', 'ucus', 'suzul'].includes(o.hal), kursunGor: o.hal === 'kaldir' && dipli() && D.y > 0,
     kamera, yaw: bakis.yaw, egim: g.egim, yan: g.kamisYan, hal: cizimHal, gerilim: o.gerilim, sariyor: o.sariyor, tasma: o.tasma,
@@ -3324,7 +3330,7 @@ const ciz = (dt) => {
   olta.ciz(grafik.d.ipKalin, cizici.getPixelRatio());
   olta.samandiraKoy(samandiraYer, samGorunur, samYatma);
   oltaliklar.diz([...(oltalik ? [{ id: 'ben', ...oltalik, renk: kamis().blank, ad: oda.adim || kayit.kisa || 'Oltam' }] : []), ...oda.kisiler.flatMap((k) => { const d = k.id === oda.kimlik ? null : oda.durumu(k.id); return d?.ol ? [{ id: k.id, x: d.ol[0], z: d.ol[1], yon: d.ol[2], renk: d.kr, ad: k.ad }] : []; })]);
-  olta.goster(oltaGor = !(o.hal === 'hazir' && (dumen || (yuksekte() ? !ustAvda() : kamarada(konum.x, konum.z)) || (sefer.bagli && konum.x > KAPI && Math.abs(konum.z - 2.5) < 0.5) || karada(konum.x, konum.z) || elBos)));
+  olta.goster(oltaGor = elde > 0);
 
   nisan.visible = !menuAcik && !dumen && !dikeyAt() && o.hal === 'hazir' && (g.r2 > 0.6 || (klavye.has('Enter') && o.dolum > 0));
   if (nisan.visible) { nisan.position.copy(bakisYonu()).multiplyScalar(18).setY(0.08); nisan.scale.setScalar(1.4 + Math.sin(zaman * 6) * 0.15); }

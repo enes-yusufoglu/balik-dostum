@@ -529,13 +529,19 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         elYer.set(m.kisi.position.x - Math.sin(d.yaw) * 0.25, 1.05, m.kisi.position.z - Math.cos(d.yaw) * 0.25);
         if (m.insan && m.ys !== yagmurda && performance.now() - giyAn > 2000) { giyAn = performance.now(); m.giy(); } // yağmurda sırayla yağmurluk giyerler
         if (m.insan) {
-          const durus = kiyida || d.bo ? 'ayakta' : d.h === HAL.dumen ? 'dumen' : d.h === HAL.tuttun ? 'goster' : kepceci.has(id) || d.kp && !d.ky ? 'kepce' : d.h === HAL.cekim || d.h === HAL.kaldir ? 'cek' : 'olta';
+          { const h = kiyida || d.bo ? 1 : 0; m.boV = m.boV == null || oturan ? h : Math.max(0, Math.min(1, m.boV + Math.sign(h - m.boV) * m.avDt / 0.6)); } // 0: olta elde, 1: çantada
+          const gecis = m.boV > 0 && m.boV < 1 && !kiyida;
+          const durus = kiyida || d.bo || gecis ? 'ayakta' : d.h === HAL.dumen ? 'dumen' : d.h === HAL.tuttun ? 'goster' : kepceci.has(id) || d.kp && !d.ky ? 'kepce' : d.h === HAL.cekim || d.h === HAL.kaldir ? 'cek' : 'olta';
           const av = m.av(d, m.kisi.position.x, m.kisi.position.z, d.yaw, m.avDt), ek = { av }; m.avDt = 0;
           { const c = Math.cos(m.don.rotation.y), s = Math.sin(m.don.rotation.y), yer = (x, z, y, h) => h.set(x * c - z * s, y, x * s + z * c).normalize(); // dünyadan kişinin uzayına
             if (hiz > 0.15) { const v = yer(fx, fz, 0, m.yonV ??= new THREE.Vector3()); ek.yur = { hiz: Math.min(2, m.hiz), x: v.x, z: v.z }; } else ek.yur = m.yurS; m.yurS = ek.yur;
             if (bsm) { const o = m.insan.g.scale.y, px = m.kisi.position.x, pz = m.kisi.position.z; ek.basamak = (x, z) => { const [h, k] = bsm(pz + (z * c - x * s) * o); return [h / o, -k * s / o, k * c / o]; }; ek.basamak.y = m.kisi.position.y / o; if (ek.yur) ek.yur = { ...ek.yur, cb: 0.63 }; if (m.yuru > 0.5 && durus !== 'cek') ek.egil = -0.1; }
             if (m.elY && durus !== 'dumen') { ek.kamis = yer(d.uc[0] - m.elY.x, d.uc[2] - m.elY.z, d.uc[1] - m.elY.y, m.kamV ??= new THREE.Vector3()); if (durus === 'cek') { ek.kamis.y += 0.1 * d.ge; ek.kamis.normalize(); } } }
           if (oturan) ek.don = dy * 0.6 + av.yana * 0.6; else if (sn) ek.tasi = true; else if (d.kv?.[3] && durus === 'ayakta') ek.kova = true;
+          if (gecis) { // sağ el oltayı omuz üstünden sırttaki çantaya götürür, oradan alır
+            const u = m.boV * m.boV * (3 - 2 * m.boV), a = 0.5 + u * 1.75, G = m.gecis ??= { p: new THREE.Vector3(), r: new THREE.Vector3(), f: new THREE.Vector3(0, 0, -1) };
+            G.p.set(0.16 + Math.sin(u * Math.PI) * 0.14, 1.1 + u * 0.42 + Math.sin(u * Math.PI) * 0.08, -0.36 + u * 0.4); G.r.set(0, Math.sin(a), -Math.cos(a)); G.f.set(0, Math.cos(a) * 0.6, Math.sin(a) * -0.8); ek.el = { D: G };
+          }
           if (d.eg && !oturan) { ek.com = 1; ek.egil = -0.42; }
           let bak = oturan ? dy * 0.6 : null;
           if (isli(d)) bak = durus === 'cek' ? av.yana * 0.7 : bak;
@@ -548,8 +554,10 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
         } else m.bacaklar.forEach((x, i) => (x.rotation.x = hiz > 0.15 ? Math.sin(m.adim + i * Math.PI) * 0.6 : 0));
         m.elY = (m.elY ?? new THREE.Vector3()).copy(elYer);
       }
-      canta(m, !oturan && d.h !== HAL.dumen, (kiyida || !!d.bo) && !d.ol, d.kr, o.ad, o.yer); const sapY = !d.kp || !d.ky ? null : d.ky === kimlik ? kepceSap(b.x, b.z, b.yaw, sapYer) : govdeler.get(d.ky)?.solY;
-      m.takim.guncelle(kiyida || d.bo ? { ...d, h: HAL.dumen } : d, elYer, sapY ?? m.solY ?? solYer.set(elYer.x, 1.2, elYer.z), m.don.rotation.y, dt, performance.now() / 1000, m.cevir);
+      canta(m, !oturan && d.h !== HAL.dumen, (kiyida || !!d.bo) && !d.ol && !(m.boV < 1), d.kr, o.ad, o.yer); const sapY = !d.kp || !d.ky ? null : d.ky === kimlik ? kepceSap(b.x, b.z, b.yaw, sapYer) : govdeler.get(d.ky)?.solY;
+      let td = kiyida || d.bo ? { ...d, h: HAL.dumen } : d;
+      if (m.gecis && m.boV > 0 && m.boV < 1 && !kiyida) { const r = m.gecis.r, y = m.don.rotation.y, c = Math.cos(y), s = Math.sin(y), uc = [elYer.x + (r.x * c + r.z * s) * 2.3, elYer.y + r.y * 2.3, elYer.z + (r.z * c - r.x * s) * 2.3]; td = { ...d, h: HAL.hazir, uc, ye: [uc[0], uc[1] - 0.5, uc[2]] }; }
+      m.takim.guncelle(td, elYer, sapY ?? m.solY ?? solYer.set(elYer.x, 1.2, elYer.z), m.don.rotation.y, dt, performance.now() / 1000, m.cevir);
     }
   }
 

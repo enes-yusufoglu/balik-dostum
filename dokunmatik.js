@@ -148,13 +148,14 @@ if (dokunmatik) {
     d.onpointerup = d.onpointercancel = son;
     d.onlostpointercapture = son; // düğme basılıyken gizlenirse tuş takılı kalmasın
   };
+  const kisa = (kod) => { bas(kod); setTimeout(() => birak(kod), 90); }; // dokun-bırak düğmeler
   const kutu = (ana, sinif) => { const n = document.createElement('div'); n.className = sinif; ana.append(n); return n; };
 
   const yan = kutu(kok, 'yan');
   tus(yan, simge('kova'), 'Yemle', 'KeyF', 'yemle');
   tus(yan, simge('dumen'), 'Dümen', 'KeyT', 'dumen');
   tus(yan, simge('canta'), 'Takım', 'Tab', 'takimTus');
-  { const d = dugme(yan, simge('makara'), '', 'cantaTus'); d.insertAdjacentHTML('beforeend', '<span class="koy">Çantaya</span><span class="al">Oltayı al</span>'); d.onclick = () => kisa(document.body.classList.contains('elbos') ? 'KeyR' : 'KeyV'); }
+  { const d = dugme(yan, simge('makara'), '', 'cantaTus'); d.insertAdjacentHTML('beforeend', '<span class="koy">Oltayı bırak</span><span class="al">Oltayı al</span>'); d.onclick = () => kisa(document.body.classList.contains('elbos') ? 'KeyR' : 'KeyV'); }
   tus(yan, simge('makara'), 'Hızlı sar', 'Enter', 'hsar');
   tus(yan, simge('capa'), 'Demir', 'KeyN', 'demir');
   tus(yan, `<i class="kvs">${simge('kova')}</i><i class="kps">${simge('kepce')}</i><i class="czs">${simge('dugum')}</i>` + '<svg class="ots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');

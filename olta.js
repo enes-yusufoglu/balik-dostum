@@ -291,8 +291,10 @@ export function oltaKur(sahne) {
     // başını çevirince kamış bir an geriden gelir
     { const f = Math.atan2(Math.sin(d.yaw - kamisYaw), Math.cos(d.yaw - kamisYaw)); kamisYaw = d.yaw - sinirla(f * (1 - Math.min(1, dt * 14)), -0.3, 0.3); }
 
-    kok.set(0.17 + el * 0.34 + sapma * 0.13, -0.3 + Math.max(-0.05, (yukseklik - 0.52) * 0.08) - el * 0.3, -0.5 - el * 0.2).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
-    yon.set(Math.sin(sapma) * Math.cos(yukseklik), Math.sin(yukseklik), -Math.cos(sapma) * Math.cos(yukseklik)).applyAxisAngle(yukari, kamisYaw);
+    // çantaya girip çıkarken: el omuz üstünden sırta gider, kamış ucu arkaya yatar. Küpeştedeki tutucudan ise önden, aşağıdan gelir
+    const c0 = 1 - sinirla(d.elde ?? 1, 0, 1), c = c0 * c0 * (3 - 2 * c0), ks = d.tutucu ? [-0.08, -0.32, -0.3] : [0.14, 0.12 + Math.sin(c0 * Math.PI) * 0.06, 0.72], kd = yukseklik + c * (d.tutucu ? 0.75 : 1.75);
+    kok.set(0.17 + el * 0.34 + sapma * 0.13 + ks[0] * c, -0.3 + Math.max(-0.05, (yukseklik - 0.52) * 0.08) - el * 0.3 + ks[1] * c, -0.5 - el * 0.2 + ks[2] * c).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
+    yon.set(Math.sin(sapma) * Math.cos(kd), Math.sin(kd), -Math.cos(sapma) * Math.cos(kd)).applyAxisAngle(yukari, kamisYaw);
     hat.guncelle(d, kok, yon, dt);
     egri(1, uc);
     { const adim = Math.min(donBek * Math.min(1, dt * 16), 27 * dt); donus += adim; donBek = Math.min(donBek - adim, 2.2); donHiz += (adim / Math.max(dt, 1e-4) * (d.makineSecimi.oran ?? 5.2) - donHiz) * Math.min(1, dt * 10); } // kol yumuşak kalkar, yumuşak durur
