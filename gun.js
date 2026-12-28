@@ -10,9 +10,20 @@ const P = {
   gunduz: { ufuk: [200, 223, 238], orta: [112, 176, 226], tepe: [36, 98, 176], ates: [200, 223, 238], kiz: 0, hale: 1, haleRenk: [1, 0.93, 0.78], bulut: [252, 250, 246], golge: 0.76, bk: 0.92, sis: 0x9fbdd6, isik: 0xfff0d8, guc: 3, gokR: 0xcfe6ff, yerR: 0x4a6a70, gokG: 1, cevre: 0.9, gunesSu: 0xfff2d8, su: 0x0a5a86, kopuk: 1, duzA: 0x9ebddb, duzB: 0x29549e, aynaG: 0.8, ayna: [0.34, 0.68, 1], g: 0, y: 0 },
   batim: { ufuk: [240, 170, 122], orta: [150, 130, 168], tepe: [44, 62, 120], ates: [255, 116, 44], kiz: 1, hale: 0.95, haleRenk: [1, 0.72, 0.38], bulut: [255, 168, 118], golge: 0.55, bk: 0.92, sis: 0xb58f86, isik: 0xffa460, guc: 2.5, gokR: 0xc8b4cc, yerR: 0x56525a, gokG: 1, cevre: 0.85, gunesSu: 0xff9a4c, su: 0x123c58, kopuk: 0.78, duzA: 0xc08a74, duzB: 0x3a4a7c, aynaG: 0.9, ayna: [1, 0.62, 0.4], g: 0.12, y: 0 },
 };
-const DIZI = [[0, 'gece'], [4.1, 'gece'], [5.25, 'alaca'], [6.5, 'sabah'], [9, 'gunduz'], [17.3, 'gunduz'], [19.7, 'batim'], [20.9, 'alaca'], [22.1, 'gece'], [24, 'gece']];
+// gün hiç durmadan akar: kuşlukta ışık hâlâ yumuşak, öğlen en beyaz, ikindide sararır
+const DIZI = [[0, 'gece'], [3.4, 'gece'], [4.9, 'alaca'], [6.3, 'sabah'], [9, 'kusluk'], [13, 'gunduz'], [16.6, 'ikindi'], [18.4, 'altin'], [19.8, 'batim'], [21, 'alaca'], [22.6, 'gece'], [24, 'gece']];
 const RENK = new Set(['sis', 'isik', 'gokR', 'yerR', 'gunesSu', 'su']), DUZ = new Set(['duzA', 'duzB']);
 for (const p of Object.values(P)) for (const k in p) if (RENK.has(k)) p[k] = new THREE.Color(p[k]); else if (DUZ.has(k)) p[k] = new THREE.Color().setHex(p[k], THREE.LinearSRGBColorSpace); else if (k === 'ayna') p[k] = new THREE.Color().setRGB(...p[k]); else if (Array.isArray(p[k])) p[k] = new THREE.Vector3(...p[k]).multiplyScalar(k === 'haleRenk' ? 1 : 1 / 255);
+
+const kar = (a, b, f, ek = {}) => { const s = {}; for (const k in a) s[k] = a[k].clone ? a[k].clone().lerp(b[k], f) : a[k] + (b[k] - a[k]) * f; return Object.assign(s, ek); };
+P.kusluk = kar(P.gunduz, P.sabah, 0.32); P.ikindi = kar(P.gunduz, P.batim, 0.24); P.altin = kar(P.gunduz, P.batim, 0.62);
+// duraklar arasında hız sürer (duraklarda yavaşlayıp yeniden hızlanan renk "birden değişti" gibi görünüyordu); eğri komşu renkleri aşmaz
+const kanallar = [];
+{ const n = DIZI.length - 1, T = DIZI.map((d) => d[0]), oku = (v) => v.isColor ? [v.r, v.g, v.b] : v.isVector3 ? [v.x, v.y, v.z] : [v];
+  for (const k in P.gunduz) for (let c = 0; c < oku(P.gunduz[k]).length; c++) {
+    const y = DIZI.map((d) => oku(P[d[1]][k])[c]), e = y.slice(1).map((v, i) => (v - y[i]) / (T[i + 1] - T[i])), m = y.map((_, i) => { const a = e[(i - 1 + n) % n], b = e[i % n]; return a * b <= 0 ? 0 : 2 * a * b / (a + b); });
+    kanallar.push([k, c, y, m]);
+  } }
 
 const yum = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // yön: derece pusula (0 kuzey, 90 doğu), y: yükseklik açısı
@@ -24,15 +35,15 @@ export const gunesYon = new THREE.Vector3(), ayYon = new THREE.Vector3(), isikYo
 export const durum = { gunes: 1, ay: 0, saat: 12 };
 export function gunHesapla(s) {
   durum.saat = s = ((s % 24) + 24) % 24;
-  let i = 0; while (DIZI[i + 1][0] <= s) i++; const a = P[DIZI[i][1]], b = P[DIZI[i + 1][1]], f = yum(DIZI[i][0], DIZI[i + 1][0], s);
-  for (const k in palet) { const q = palet[k]; if (q.isColor) q.lerpColors(a[k], b[k], f); else if (q.isVector3) q.lerpVectors(a[k], b[k], f); else palet[k] = a[k] + (b[k] - a[k]) * f; }
+  let i = 0; while (DIZI[i + 1][0] <= s) i++; const en = DIZI[i + 1][0] - DIZI[i][0], f = (s - DIZI[i][0]) / en, f2 = f * f, f3 = f2 * f, h1 = 2 * f3 - 3 * f2 + 1, h2 = (f3 - 2 * f2 + f) * en, h3 = 3 * f2 - 2 * f3, h4 = (f3 - f2) * en;
+  for (const [k, c, y, m] of kanallar) { const v = y[i] * h1 + m[i] * h2 + y[i + 1] * h3 + m[i + 1] * h4, q = palet[k]; if (q.isColor) q[c === 0 ? 'r' : c === 1 ? 'g' : 'b'] = v; else if (q.isVector3) q.setComponent(c, v); else palet[k] = v; }
   // güneş doğudan çıkar, güneyden geçer, batıda batar; ay geceyi aynı yoldan dolaşır
   const g = (s - DOGUS) / (BATIS - DOGUS), n = ((s - BATIS + 24) % 24) / (24 - BATIS + DOGUS), gy = g >= 0 && g <= 1 ? 58 * Math.sin(Math.PI * g) : -34 * Math.sin(Math.PI * (g < 0 ? g + (24 / (BATIS - DOGUS)) - 1 : g - 1) / ((24 / (BATIS - DOGUS)) - 1));
   yonu(gunesYon, 62 + (g < -0.2 ? g + 24 / (BATIS - DOGUS) : g) * 236, gy);
   yonu(ayYon, 78 + n * 204, n <= 1 ? 6 + 40 * Math.sin(Math.PI * n) : 6 - 60 * Math.min(n - 1, 0.5));
   durum.gunes = yum(-3, 0.5, gy); durum.ay = n <= 1 ? yum(0.03, 0.16, n) * (1 - yum(0.86, 0.98, n)) : 0;
   // ışığı veren: güneş ufka inince söner, ay yükselince onun ışığı gelir; değişim ışık sıfırken olur
-  const gi = yum(-0.5, 9, gy), ai = durum.ay, gunduzMu = gi > 0 || gy > -0.5;
+  const gi = yum(-0.5, 14, gy), ai = durum.ay, gunduzMu = gi > 0 || gy > -0.5;
   palet.guc *= gunduzMu ? 0.12 + 0.88 * gi : 0.12 + 0.88 * ai;
   isikYonu.copy(gunduzMu ? gunesYon : ayYon); if (isikYonu.y < 0.09) { const h = Math.hypot(isikYonu.x, isikYonu.z) || 1, c = Math.sqrt(1 - 0.0081) / h; isikYonu.set(isikYonu.x * c, 0.09, isikYonu.z * c); }
   return durum;
