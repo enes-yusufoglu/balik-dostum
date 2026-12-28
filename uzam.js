@@ -36,9 +36,9 @@ export function agiz(nerede, { kat = 1, hedef } = {}) {
 }
 // teyp ve televizyon: küçük hoparlör sesi eşyanın kendisinden gelir. yer: { x, y, z }; alt ve ust: hoparlörün çalabildiği aralık
 export function hoparlor(eleman, yer, { alt = 140, ust = 8000, govde = 700, guc = 3 } = {}) {
-  const c = baglam(), k = c.createMediaElementSource(eleman), h = c.createBiquadFilter(), o = c.createBiquadFilter(), t = c.createBiquadFilter(), a = agiz(() => yer, { kat: 0 });
+  const c = baglam(), k = eleman.connect ? eleman : c.createMediaElementSource(eleman), h = c.createBiquadFilter(), o = c.createBiquadFilter(), t = c.createBiquadFilter(), a = agiz(() => yer, { kat: 0 });
   h.type = 'highpass'; h.frequency.value = alt; o.type = 'peaking'; o.frequency.value = govde; o.Q.value = 0.8; o.gain.value = guc; t.type = 'lowpass'; t.frequency.value = ust;
-  k.connect(h).connect(o).connect(t).connect(a.giris); return a;
+  k.connect(h).connect(o).connect(t).connect(a.giris); a.kaynak = k; return a;
 }
 // her karede: dinleyenin başı; açık bütün ağızlar buna göre yerleşir
 export function kulakVer({ x, y = 1.7, z, yaw, pitch = 0, kam = false }) {

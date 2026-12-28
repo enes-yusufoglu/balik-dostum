@@ -60,7 +60,7 @@ const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce
 
 // kepçe sapını tutan sol el (kendi ekranımda gövdem olmadığı için hesaplanır)
 export const kepceSap = (x, z, yaw, h) => h.set(x - Math.cos(yaw) * 0.4 - Math.sin(yaw) * 0.25, 1.1, z + Math.sin(yaw) * 0.4 - Math.cos(yaw) * 0.25);
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi, internet, bekleyenBalik = () => 0, mesgul = () => false, dumende }) {
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, muzikGeldi, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi, internet, bekleyenBalik = () => 0, mesgul = () => false, dumende }) {
   let oturum = rastgele(), koptuAn = 0; // her sayfa açılışında ve uzun kopukluktan sonra ayrı
   let ben = null;            // teknedeysem kaydım
   let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
@@ -257,7 +257,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const anahtar = v.id + v.n + v.s;
     if (gorulen.has(anahtar)) return;
     gorulen.add(anahtar); if (gorulen.size > 400) gorulen.delete(gorulen.values().next().value);
-    if (konu === 'm/' + kimlik) { if (v.olanlar) olanT = 1; if (v.olanlar) for (const [kim, y] of v.olanlar.slice(0, 20)) olayGeldi(kim === 'k' ? v.id : kim, y); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); else if (v.oz) sohbet.ozelGeldi(u.kayit, v.oz); }
+    if (konu === 'm/' + kimlik) { if (v.olanlar) olanT = 1; if (v.olanlar) for (const [kim, y] of v.olanlar.slice(0, 20)) olayGeldi(kim === 'k' ? v.id : kim, y); else if (v.veri?.muz && v.hn === oturum) muzikGeldi?.(v.id, v.veri.muz); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); else if (v.oz) sohbet.ozelGeldi(u.kayit, v.oz); }
     else if (konu === 'o' && v.sa) saat()?.geldi(u.kayit, v.sa);
     else if (konu === 'o' && typeof v.yz === 'string') { if (sohbet.odadan(u.kayit, v.yz, typeof v.hs === 'string') && typeof v.hs === 'string') sozGeldi(u.kayit, v.hs); }
     else if (konu === 'o' && v.y) { if (v.y.ne === 'cik') cikar(v.id); else olayGeldi(v.id, v.y, u.kayit.ad); }
@@ -580,6 +580,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     get acik() { return !!ben; }, get hazir() { return !!hazir(); }, get tekneAlindi() { return !!(tekneT && olanT); },
     get yonetir() { return yonetir(); }, get haberVar() { return durumlar.size > 0; },
     get kisiler() { return hepsi(); },
+    muzikYolla(id, muz) { const k = uyeler.get(id)?.kayit; if (ben && k) yolla('m/' + id, { hn: k.n, veri: { muz } }, [k]); }, // USB şarkısının el sıkışması
     get kimlik() { return kimlik; },
     get balikcilar() { return ben && koptu ? hepsi().filter((k) => k.id === kimlik && k.bk) : ben ? hepsi().filter((k) => k.bk && !k.yenile) : []; }, durumu: (id) => durumlar.get(id),
     get ad() { return adim(); },

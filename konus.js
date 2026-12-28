@@ -6,7 +6,7 @@ import { mikrofonKur } from './mikrofon.js';
 import { ayar, sakla } from './ayar.js';
 import { cizim } from './simge.js';
 
-const BUZ = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+export const BUZ = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
 
 // konuşma için Opus: 40 kbit, paket kaybına dayanıklı, susunca veri göndermez
 const konusmaAyari = (tanim) => ({ ...tanim, sdp: tanim.sdp.replace(/(a=fmtp:\d+ )(?=[^\r\n]*useinbandfec)[^\r\n]*/g, '$1minptime=10;useinbandfec=1;usedtx=1;stereo=0;maxaveragebitrate=40000') });
