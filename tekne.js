@@ -74,7 +74,7 @@ export const katta = (x, z, kat = 1) => (kat === -1 ? altAlan(x, z) || inisYolu(
 // üst kattaki eşya, ESYA ile aynı biçimde
 export const UST_ESYA = [[2.29, -3.6, 0.24, 1.35], [1.5, -3.6, 0.31], [0.9, -3.05, 0.17], [0.86, -4.15, 0.17], [0, -5.5, 0.56, 0.3], [-0.95, -5.3, 0.17], [-1.38, -2.02, 0.12], [2.2, -2.0, 0.14]];
 
-// ---- alt kat: sancaktaki ambar ağzından inilir; hol, tuvalet, yatak kamarası, mescit (model: altkat.js, delik: blender/tekne.py)
+// ---- alt kat: sancaktaki ambar ağzından inilir; başta mescit, ortada oyun salonu ve tuvalet, kıçta yatak kamarası (model: altkat.js, delik: blender/tekne.py)
 export const ALT = { y: -1.73, ek: -1.95, tavan: 0.12 };
 export const INIS = { x0: 1.1, x1: 1.8, ust: -2.5, alt: -0.7, son: -0.55, orta: 1.45 };
 const in_ = (z) => Math.max(0, Math.min(1, (z - INIS.ust) / (INIS.alt - INIS.ust)));
@@ -82,8 +82,9 @@ export const iniste = (x, z, kat = 0) => kat !== 1 && x > INIS.x0 && x < INIS.x1
 const inisYolu = (x, z) => x > INIS.x0 + 0.25 && x < INIS.x1 - 0.25 && z > INIS.ust - 0.2 && z < INIS.son + 0.1;
 // ambar ağzının güvertede kapladığı yer: kimse içine düşmez, eşya konmaz
 export const inisAgzi = (x, z, r = 0) => x > INIS.x0 - 0.18 - r && x < INIS.x1 + 0.18 + r && z > INIS.ust - 0.12 - r && z < INIS.son + 0.18 + r;
-// yürünen yerler [x0, x1, z0, z1]: hol, tuvalet kapısı, tuvalet, kamara kapısı, kamara, ranza arası, mescit kapısı, mescit
-const ALT_YER = [[-1.0, 1.55, -0.56, 0.78], [0.82, 1.24, 0.7, 1.35], [0.72, 1.16, 1.25, 2.2], [-0.74, -0.2, 0.7, 1.35], [-0.92, 0.2, 1.25, 2.95], [-0.62, 0.62, 2.8, 5.02], [-0.16, 0.16, 4.9, 5.75], [-0.66, 0.66, 5.56, 6.72]];
+// yürünen yerler [x0, x1, z0, z1]: hol, tuvalet kapısı, tuvalet, salonun önü, masa yanı, dart köşesi, kamara kapısı, kamara, mescit kapısı, mescit
+export const SALON = { arka: 4.95, kapi: [0, 0.62], bilardo: [-0.78, 3.55], dart: [1.15, -0.33] }; // salonun kıç perdesi, kamara kapısı, masanın ortası, tahtanın göbeği (x, y)
+const ALT_YER = [[-0.92, 1.55, -0.56, 0.78], [0.82, 1.24, 0.7, 1.35], [0.72, 1.16, 1.25, 2.2], [-0.92, 0.25, 0.7, 2.5], [-0.12, 0.25, 2.4, 4.72], [0.2, 1.45, 2.87, 4.72], [0.15, 0.47, 4.6, 5.35], [-0.46, 0.46, 5.2, 6.4], [-0.56, -0.24, -1.1, -0.5], [-1.5, 0.75, -2.15, -0.98]];
 const altAlan = (x, z) => ALT_YER.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
 // kişi güvertenin dışında, alt katta ya da merdivenlerden birinde mi
 export const kattaMi = (k) => !!k.kat || merdivende(k.x, k.z, k.kat) || iniste(k.x, k.z);
@@ -100,7 +101,7 @@ export const kiyiya = (x, z) => (kara.ters ? [TERS[0] - x, TERS[1] - z] : [x, z]
 export const karada = (x, z) => (x > YAN && z < KIC + 0.2) || z > PLAT.son + 0.2 || x > 3.4 || (kara.ters && z < BAS - 1.5);
 const rampa = (x) => { const u = Math.max(0, Math.min(1, (x - KAPI) / 0.62)); return u * 0.64 * kara.gecitO; }; // basamak ve geçit tahtası
 // ayağın bastığı yer güverteden ne kadar yüksek ve teknenin sallantısı ne kadar geçiyor
-export const zemin = (x, z, kat = 0) => (merdivende(x, z, kat) ? [cik(z) * UST.ek, 1] : kat === -1 || iniste(x, z, kat) ? [in_(z) * ALT.ek, 1] : kat === 1 && !karada(x, z) ? [UST.ek, 1] : !kara.acik ? [0, 1] : z > PLAT.son + 0.2 || x > KAPI + 1.5 || (kara.ters && z < BAS - 1.5) ? [0.6, 0] : x > KAPI && Math.abs(z - 2.5) < 0.42 ? [x > KAPI + 0.62 ? 0.64 - Math.max(0, x - KAPI - 0.62) * 0.033 : rampa(x), Math.max(0, Math.min(1, (KAPI + 1.5 - x) / 0.9))] : [0, 1]);
+export const zemin = (x, z, kat = 0) => (merdivende(x, z, kat) ? [cik(z) * UST.ek, 1] : kat === -1 || iniste(x, z, kat) ? [(kat === -1 && !iniste(x, z, kat) ? 1 : in_(z)) * ALT.ek, 1] : kat === 1 && !karada(x, z) ? [UST.ek, 1] : !kara.acik ? [0, 1] : z > PLAT.son + 0.2 || x > KAPI + 1.5 || (kara.ters && z < BAS - 1.5) ? [0.6, 0] : x > KAPI && Math.abs(z - 2.5) < 0.42 ? [x > KAPI + 0.62 ? 0.64 - Math.max(0, x - KAPI - 0.62) * 0.033 : rampa(x), Math.max(0, Math.min(1, (KAPI + 1.5 - x) / 0.9))] : [0, 1]);
 // kat verilmezse merdiven de kapalıdır (kaptan, sandalye)
 export const basilir = (x, z, kat) => {
   if (kat === 1 || kat === -1) return katta(x, z, kat);
@@ -210,8 +211,8 @@ export function adim(konum, yaw, sag, ileri, yol) {
     const x = konum.x + Math.max(-k, Math.min(k, INIS.orta - konum.x)); if (olur(x, konum.z)) { konum.x = x; return; }
   }
   // alt katta kapı pervazına takılan kapının ortasına kayar
-  if (kat === -1 && konum.x === ilk[0] && konum.z === ilk[1] && Math.abs(dz) > Math.abs(dx) && konum.z > 0.5 && konum.z < 1.6) {
-    const o = konum.x > 0.4 ? 1.03 : -0.47; if (Math.abs(konum.x - o) < 0.62) { const x = konum.x + Math.max(-k, Math.min(k, o - konum.x)); if (olur(x, konum.z)) { konum.x = x; return; } }
+  if (kat === -1 && konum.x === ilk[0] && konum.z === ilk[1] && Math.abs(dz) > Math.abs(dx) && (konum.z > 0.5 && konum.z < 1.6 && konum.x > 0.4 || konum.z < -0.3 || konum.z > 4.4)) {
+    const o = konum.z > 4.4 ? 0.31 : konum.z < 0 ? -0.4 : 1.03; if (Math.abs(konum.x - o) < 0.62) { const x = konum.x + Math.max(-k, Math.min(k, o - konum.x)); if (olur(x, konum.z)) { konum.x = x; return; } }
   }
   if (konum.x === ilk[0] && konum.z === ilk[1] && Math.abs(dz) > Math.abs(dx) && konum.z < KAMARA.arka + 1 && !karada(konum.x, konum.z) && kat === 0 && !yolda && Math.abs(konum.x) > (konum.z < KAMARA.on ? 0.05 : 0.6)) { // geçit ağzı: ortasına doğru kaydır
     const z = Math.max(KAMARA.on, Math.min(KAMARA.arka, konum.z + Math.sign(dz) * 0.3)), h = Math.sign(konum.x) * (dz < 0 && konum.z < KAMARA.on + 0.4 ? 0.6 : ((konum.x < 0 && konum.z > MERDIVEN.sahan - 0.6 ? 2.3 : kamaraYari(z)) + genislik(z)) / 2), x = konum.x + Math.max(-k, Math.min(k, h - konum.x)) * 0.7;
