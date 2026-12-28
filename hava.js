@@ -11,15 +11,19 @@ const HAZIR = [null, { bulut: 0.06, yagmur: 0, sis: 0 }, { bulut: 0.8, yagmur: 0
 const BANT = [[0, 0.03], [0.02, 0.5], [0.35, 0.75], [0.75, 1], [0, 1]], RDILIM = 1.2 * 3600e3;
 export function ruzgarBak(ms, duzey = 4) {
   const d = Math.floor(ms / RDILIM), v = rast(d + 500.5) + (rast(d + 501.5) - rast(d + 500.5)) * ara(0.1, 0.9, ms / RDILIM - d), sn = ms / 6000 % 1e5;
-  const s = Math.max(Math.min(1, Math.max(0, (v - 0.14) * 1.15)), havaBak(ms).yagmur * 0.5), [a, b] = BANT[duzey] ?? BANT[4];
+  // değişken: çoğu zaman süt limanla orta arası; pek seyrek (birkaç saatte bir) birkaç dakikalığına kabarır
+  const f = ms / RDILIM - d, kabar = duzey === 4 && rast(d + 1300.5) > 0.955 ? ara(0.12, 0.4, f) * (1 - ara(0.55, 0.85, f)) * (0.7 + 0.3 * rast(d + 77.5)) : 0;
+  const s0 = Math.min(1, Math.max(0, (v - 0.14) * 1.15)) * (duzey === 4 ? 0.45 : 1), s = Math.max(s0 + (1 - s0) * kabar * 0.85, havaBak(ms).yagmur * 0.45), [a, b] = BANT[duzey] ?? BANT[4];
   return Math.min(1, Math.max(0, a + (b - a) * s + (0.5 * Math.sin(sn / 19) + 0.5 * Math.sin(sn / 7.3 + 1)) * (b - a) * (0.02 + 0.08 * s)));
 }
 export function havaBak(ms) { // { bulut: 0-1, yagmur: 0-1 }
   if (HAZIR[havaSec.v]) return HAZIR[havaSec.v];
   const d = Math.floor(ms / DILIM), v = rast(d) + (rast(d + 1) - rast(d)) * ara(0.15, 0.85, ms / DILIM - d);
   // sis: bazı sabahlar 4.30-9 arası çöker, güneş yükselince dağılır; yağmurla birlikte olmaz
-  const s = (ms / 3600e3 + 3) % 24, g = Math.floor((ms / 3600e3 + 3) / 24), yag = ara(0.79, 0.93, v);
-  return { bulut: ara(0.46, 0.78, v), yagmur: yag, sis: rast(g * 3.3 + 9) > 0.7 ? ara(4, 5.5, s) * (1 - ara(7.5, 9.5, s)) * (1 - yag) : 0 };
+  // yağmur çok seyrektir: ortalama yarım günde bir, on dakika kadar; önce bulut toplar, sonra dağılır
+  const f = ms / DILIM - d, R = rast(d + 900.5) > 0.965, yag = R ? ara(0.28, 0.42, f) * (1 - ara(0.66, 0.84, f)) * (0.45 + 0.55 * rast(d + 41.5)) : 0;
+  const s = (ms / 3600e3 + 3) % 24, g = Math.floor((ms / 3600e3 + 3) / 24);
+  return { bulut: Math.max(ara(0.55, 0.95, v) * 0.75, R ? 0.95 * ara(0, 0.26, f) * (1 - ara(0.84, 1, f)) : 0), yagmur: yag, sis: rast(g * 3.3 + 9) > 0.7 ? ara(4, 5.5, s) * (1 - ara(7.5, 9.5, s)) * (1 - yag) : 0 };
 }
 
 import { ALAN, UST, BOY, CATI, U as I } from './islak.js';
@@ -80,8 +84,8 @@ export function havaKur({ sahne, cizici, ustler, damla, seviye, tekne }) {
   return {
     ortulu, cizgi, harita, catiCiz, sek, tazele() { ort = null; bak = 0; },
     guncelle(dt, yagmur, ruz, goz, isik) {
-      const once = I.islak.value; I.islak.value = ilk ? Math.min(1, yagmur * 1.4) : yagmur > 0.05 ? Math.min(1, once + dt * yagmur / 16) : Math.max(0, once - dt / 110); ilk = false;
-      if (I.islak.value > 0) { I.gok.value.setHex(0xaebcc6).multiplyScalar(isik); I.islakT.value = (I.islakT.value + dt * 2) % 6283; SU.duz.value.multiplyMatrices(tekne.matrixWorld, yatik); I.ters.value.copy(SU.duz.value).invert(); }
+      I.yag.value = yagmur; const once = I.islak.value; I.islak.value = ilk ? Math.min(1, yagmur * 1.4) : yagmur > 0.05 ? Math.min(1, once + dt * yagmur / 16) : Math.max(0, once - dt / 110); ilk = false;
+      if (I.islak.value > 0) { sahne.fog ? I.gok.value.copy(sahne.fog.color) : I.gok.value.setHex(0xaebcc6).multiplyScalar(isik); I.islakT.value = (I.islakT.value + dt * 2) % 6283; SU.duz.value.multiplyMatrices(tekne.matrixWorld, yatik); I.ters.value.copy(SU.duz.value).invert(); }
       cizgi.visible = yagmur > 0.02; sek.visible = yagmur > 0.05 && goz.y > -0.3; if (!cizgi.visible) { bak = 0; ort = null; return; }
       if (sek.visible) { sg.setDrawRange(0, Math.round((160 + seviye() * 54) * Math.min(1, 0.25 + yagmur))); SU.boy.value = cizici.getDrawingBufferSize(olcu).y; }
       if ((bak -= dt) < 0) { bak = 4; catiCiz(); if (!ort) { ort = new Uint8Array(OW * OH * 4); try { cizici.readRenderTargetPixels(harita, OX, OY, OW, OH, ort); } catch { ort = null; } } }

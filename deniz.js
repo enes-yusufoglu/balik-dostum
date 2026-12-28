@@ -17,6 +17,17 @@ const DALGA = [[23, 101, 0.006, 0.2, 0], [13.5, 76, 0.005, 0.13, 1.7], [7.6, 118
   const k = Math.PI * 2 / boy, r = a * Math.PI / 180;
   return { boy, kx: Math.sin(r) * k, kz: Math.cos(r) * k, w: Math.sqrt(9.81 * k), g0, g1, faz };
 });
+// geçen teknenin dalgası: burnundan iki yana açılan dalga kümesi. Boyu teknenin hızından, yüksekliği büyüklüğünden gelir.
+const GEC = []; export const gecU = { a: { value: [new THREE.Vector4(), new THREE.Vector4()] }, b: { value: [new THREE.Vector4(), new THREE.Vector4()] } };
+export function gecenDalga(x, z, nx, nz, hiz, A) { // x, z: bizim yerimiz; n: dalganın gidiş yönü
+  const k = 9.81 / (hiz * hiz), boy = Math.PI * 2 / k, sg = boy * 0.85 + 2; if (GEC.length > 1) GEC.sort((a, b) => a.A - b.A).shift();
+  GEC.push({ x: x - nx * sg * 2, z: z - nz * sg * 2, nx, nz, k, w: Math.sqrt(9.81 * k), sg, boy, A, yas: 0, gor: 0 });
+}
+function gecYuru(dt) {
+  for (let i = GEC.length - 1; i >= 0; i--) { const g = GEC[i], c = g.w / g.k / 2; g.yas += dt; g.x += g.nx * c * dt; g.z += g.nz * c * dt; if (g.yas > g.sg * 5 / c) GEC.splice(i, 1); }
+  for (let i = 0; i < 2; i++) { const g = GEC[i]; if (!g) { gecU.a.value[i].w = 0; continue; } g.gor = g.A * Math.min(1, g.yas / 4); g.faz = (-(g.k * (g.nx * g.x + g.nz * g.z)) - g.w * g.yas * 0.5) % (Math.PI * 2); gecU.a.value[i].set(g.nx * g.k, g.nz * g.k, g.faz, g.gor); gecU.b.value[i].set(g.x, g.z, g.sg, g.boy); }
+}
+const gecY = (X, Z) => { let y = 0; for (const g of GEC) if (g.gor) { const dx = X - g.x, dz = Z - g.z, s = (dx * g.nx + dz * g.nz) / g.sg, c = (dx * -g.nz + dz * g.nx) / 45; y += g.gor * Math.exp(-s * s - c * c) * Math.sin(g.k * (g.nx * X + g.nz * Z) + g.faz); } return y; };
 const genlik = (d) => d.g0 + d.g1 * deniz.g;
 // dalga takımı: deniz tekdüze gelmez, birkaç büyük dalganın ardından durgunlaşır. Takım, dalganın yarı hızıyla yürür. [kx, kz, w, faz, pay]
 const TAKIM = [[0.081, 0.02, 0.198, 0.4, 0.3], [0.05, -0.043, 0.131, 2.2, 0.22]];
@@ -27,7 +38,7 @@ const SIVRI = [0.12, 0.3];
 function ham(x, z, t, uzak) {
   const [X, Z] = don(x, z, yer.h), sv = SIVRI[0] + SIVRI[1] * deniz.g; let y = 0;
   for (const d of DALGA) { const s = Math.sin(d.kx * (X + yer.x) + d.kz * (Z + yer.z) - d.w * t + d.faz); y += (s + sv * (s * s - 0.5)) * genlik(d) * (uzak == null ? 1 : 1 - yumusak(d.boy * 2.5, d.boy * 7, uzak)); }
-  return y * takim(X + yer.x, Z + yer.z, t);
+  return y * takim(X + yer.x, Z + yer.z, t) + (GEC.length ? gecY(X + yer.x, Z + yer.z) : 0);
 }
 // bordaya yakın su tekneyle birlikte kalkar; açıldıkça dalga gerçek boyuna çıkar
 const kat = (x, z) => {
@@ -56,7 +67,7 @@ export const denizCabuk = (sn = 25) => { cabuk = sn; }; // ayar elle değişince
 const yumus = (v, s) => s * Math.tanh(v / s);
 // yuk: teknedekilerin ağırlığı [yan, boy] (kg·m); tekne ağırlığın olduğu yana hafifçe yatar
 export function sallan(dt, t, hiz, donus, oran, yuk = [0, 0]) {
-  dt = Math.min(dt, 0.05); simdi = t; oran *= 1 + 0.5 * deniz.g; // sert havada gövde dalgayı daha çok duyurur
+  dt = Math.min(dt, 0.05); simdi = t; gecYuru(dt); oran *= 1 + 0.5 * deniz.g; // sert havada gövde dalgayı daha çok duyurur
   if (ilk) { ilk = false; deniz.g = ruzgar.g; }
   cabuk = Math.max(0, cabuk - dt); deniz.g += (ruzgar.g - deniz.g) * (1 - Math.exp(-dt / (cabuk ? 7 : ruzgar.g > deniz.g ? 70 : 110)));
   const yan = don(1, 0, yer.h)[0] ** 2; // 1: ana dalga bordadan, 0: baştan ya da kıçtan geliyor
@@ -101,14 +112,15 @@ export const GVD = `float gvd(float z){ float s=clamp((z-${f(BAS + 0.5)})/${f(KI
 export const suDisi = (x, z) => `if (${z}>${f(BAS + 0.5)} && ${z}<${f(KIC - 0.05)} && abs(${x}) < gvd(${z})-.12) discard;`;
 // Water gölgelendiricisine dünya dalgası, köpük, akıntı izi ve dümen suyu ekler
 export function suBagla(mat, izDoku) {
-  Object.assign(mat.uniforms, { tkn: { value: new THREE.Vector3() }, slm: { value: new THREE.Vector3() }, dz: { value: 0 }, kabar: { value: 0.3 }, tekHiz: { value: 0 }, iz: { value: izDoku }, izGuc: { value: 0 }, kopukIsi: { value: 1 }, lamba: { value: 0 }, hlk: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, hlkN: { value: 0 }, demir: { value: 0 }, akT: { value: 0 }, akG: { value: 0 }, ayr: { value: 1 }, ruz: { value: 0.3 }, gurD: { value: gurDoku } });
+  Object.assign(mat.uniforms, { tkn: { value: new THREE.Vector3() }, slm: { value: new THREE.Vector3() }, dz: { value: 0 }, kabar: { value: 0.3 }, tekHiz: { value: 0 }, iz: { value: izDoku }, izGuc: { value: 0 }, kopukIsi: { value: 1 }, lamba: { value: 0 }, hlk: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, hlkN: { value: 0 }, demir: { value: 0 }, akT: { value: 0 }, akG: { value: 0 }, ayr: { value: 1 }, ruz: { value: 0.3 }, gurD: { value: gurDoku }, gecA: gecU.a, gecB: gecU.b });
   const dalgalar = DALGA.map((d) => `{ float a=(${f(d.g0)}+${f(d.g1)}*kabar)*(1.-smoothstep(${f(d.boy * 2.5)},${f(d.boy * 7)},r)); float q=${f(d.kx)}*W.x+${f(d.kz)}*W.y-${f(d.w)}*dz+${f(d.faz)}; float s=sin(q); h+=a*(s+sv*(s*s-.5)); e+=a*cos(q)*(1.+2.*sv*s)*vec2(${f(d.kx)},${f(d.kz)}); }`).join('\n');
   const v0 = mat.vertexShader, f0 = mat.fragmentShader;
   mat.vertexShader = v0
-    .replace('void main() {', `${ORTAK} uniform float dz; uniform vec3 slm; varying vec3 dlg;\nvoid main() {
+    .replace('void main() {', `${ORTAK} uniform float dz; uniform vec3 slm; uniform vec4 gecA[2], gecB[2]; varying vec3 dlg;\nvoid main() {
       vec3 yp = position; vec2 lp = vec2(position.x, -position.y); float r = length(lp); vec2 W = dny(lp); float h = 0., sv = ${f(SIVRI[0])}+${f(SIVRI[1])}*kabar; vec2 e = vec2(0.);
       ${dalgalar}
       { float tk = 1.${TAKIM.map(([a, b, w, f0, p]) => `+${f(p)}*sin(${f(a)}*W.x+${f(b)}*W.y-${f(w)}*dz+${f(f0)})`).join('')}; h *= tk; e *= tk; }
+      for (int i = 0; i < 2; i++) if (gecA[i].w > .0005) { vec2 gd = W-gecB[i].xy, gn2 = normalize(gecA[i].xy); float gs = dot(gd,gn2)/gecB[i].z, gc = dot(gd,vec2(-gn2.y,gn2.x))/45., ga = gecA[i].w*exp(-gs*gs-gc*gc)*(1.-smoothstep(gecB[i].w*2.5,gecB[i].w*7.,r)), gq = dot(gecA[i].xy,W)+gecA[i].z; h += ga*sin(gq); e += ga*cos(gq)*gecA[i].xy; }
       float du = length(vec2(max(0., abs(lp.x)-${f(EN - 0.5)}), max(0., max(lp.y-${f(KIC)}, ${f(BAS)}-lp.y))));
       float kt = .3+.7*smoothstep(.2,5.,du)+smoothstep(8.,40.,du);
       h *= kt; e = yrl(e)*kt;

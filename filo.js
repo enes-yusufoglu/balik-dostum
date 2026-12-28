@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { don, dunyaya } from './yon.js';
 import { iskelePozu } from './iskele.js';
-import { dalgaY } from './deniz.js';
+import { dalgaY, gecenDalga } from './deniz.js';
 import { grafik } from './grafik.js';
 
 const C = new THREE.Color(), M = new THREE.Matrix4(), E = new THREE.Euler(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), BIR = new THREE.Vector3(1, 1, 1);
@@ -172,6 +172,11 @@ export function filoKur({ sahne, isikNoktalari }) {
       else {
         const y = yer(b.r, an); if (tekne) yolVer(b, y, tekne, dt); b.v = y.v; if (Math.abs(y.v) > 0.3 || !b.kuruldu) { const f = Math.atan2(Math.sin(y.h - b.h), Math.cos(y.h - b.h)); b.h += b.kuruldu ? f * 0.03 : f; b.kuruldu = true; }
         b.x = y.x; b.z = y.z;
+      }
+      if (tekne && dt && b.v > 1.2 && b.v < 9 && b.g.visible) { // ardındaki dalga bize ulaştı mı: iz, arkaya doğru 19,5 derece açılır
+        const fx = -Math.sin(b.h), fz = -Math.cos(b.h), rx = tekne.x - b.x, rz = tekne.z - b.z, il = rx * fx + rz * fz, lx = rx - fx * il, lz = rz - fz * il, l = Math.hypot(lx, lz), icinde = -il > l * 2.83;
+        if (b.icinde === false && icinde && l < 110 && l > 4 && t - (b.dalAn ?? -99) > 25) { b.dalAn = t; gecenDalga(tekne.x, tekne.z, fx * 0.816 + lx / l * 0.578, fz * 0.816 + lz / l * 0.578, b.v, Math.min(0.16, 0.05 * (b.boy / 9.4) ** 1.1 * (b.v / 3.4) ** 2 * (15 / Math.max(15, l)) ** 0.4)); }
+        b.icinde = icinde;
       }
       const k = Math.min(1, 7 / b.boy); b.g.position.set(b.x, Math.sin(t * 0.9 + b.faz) * 0.12 * k + (b.boy < 12 ? 0.02 : 0), b.z); b.g.rotation.set(Math.sin(t * 0.8 + b.faz * 2) * 0.035 * k, b.h, Math.sin(t * 1.1 + b.faz) * 0.05 * k + (b.tip === 'yelken' ? 0.09 : 0), 'YXZ');
       b.kopuk.visible = b.v > 0.8; b.kopuk.material.opacity = Math.min(0.42, b.v * 0.11);
