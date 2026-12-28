@@ -18,6 +18,7 @@ import { karakterSatirlari, onizleme } from './karakter.js';
 import { sozCal } from './sozler.js';
 import { gorunum as kilik } from './gorunum.js';
 import { SATIRLAR, GORUNUM, gorunum as skorGorunum, gorunumSec, satirAcik, satirSec, skorYerlestir } from './skor.js';
+import { SEHIR } from './namaz.js';
 
 const yuzde = (v) => '%' + Math.round(v * 100);
 const kirp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -149,7 +150,7 @@ export function ayarlarKur(o) {
       kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
       sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 0, 'Sol alttaki tuş listesi açık dursun. Kol bağlıyken kolun tuşlarını gösterir. Kısayol: H ya da dokunmatik yüzeye basmak.'),
       is('Sandalyeler', () => 'Yerine diz', o.sandalyeDiz, 'Çekilen sandalyeleri ilk yerlerine koyar. Oturulan sandalyeye dokunmaz.'),
-      sec('Namaz vakti', [['izmir', 'İzmir'], ['ankara', 'Ankara'], [0, 'Kapalı']], () => ayar.namazSehir ?? 'izmir', (v) => { ayar.namazSehir = v; sakla(); }, 'izmir', 'Kamaranın yanındaki ışıklı tabela bu şehrin bugünkü vakitlerini gösterir. Gerçek saatle çalışır.'),
+      { ...sec('Namaz vakti', [[0, 'Kapalı'], ...Object.entries(SEHIR).map(([k, s]) => [k, s[0]])], () => ayar.namazSehir ?? 'izmir', (v) => { ayar.namazSehir = v; sakla(); }, 'izmir', 'İlini seç: ışıklı tabela oranın bugünkü vakitlerini gösterir, mescidin kıblesi de ona göre döner. Kolda sağ sol, basılı tutunca hızlanır.'), acilir: true },
       acik('Vakit girince haber ver', 'ezan', 1, 'İmsak, öğle, ikindi, akşam ve yatsıda bir kez yazar.'),
       sec('Kaptan ne kadar konuşsun', [[1, 'Gerektiğinde'], [2, 'Sohbeti bol'], [0, 'Yalnız sorunca']], () => ayar.kaptan ?? 1, (v) => { ayar.kaptan = v; sakla(); }, 1, 'Uzaktayken ve sen iskeledeyken susar. Aynı sözü üst üste söylemez.'),
       ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
@@ -213,6 +214,7 @@ export function ayarlarKur(o) {
 #ayarlar .sat.on{background:#ffffff12;border-color:#ffd166}#ayarlar.ust .sat.on{background:none;border-color:transparent}#ayarlar.ust .liste{opacity:.6}#ayarlar.ust nav button.on{box-shadow:0 0 0 3px #fff}
 #ayarlar .deg{display:flex;align-items:center;gap:10px;justify-content:flex-end;min-width:0}
 #ayarlar input[type=range]{flex:1;min-width:0;accent-color:#ffd166;height:26px}
+#ayarlar select{flex:1;min-width:0;min-height:40px;font:600 14px system-ui;padding:6px 10px;border:0;border-radius:9px;background:#24465a;color:#eef6fa}
 #ayarlar input[type=text]{flex:1;min-width:0;font:inherit;padding:8px 10px;border:0;border-radius:8px}
 #ayarlar output{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
 #ayarlar .grup{display:flex;flex:1;gap:4px;min-width:0}
@@ -277,6 +279,7 @@ body.dokun #ayarlar .ipucu{display:none}
       const r = el('input', { type: 'range', min: s.enaz, max: s.encok, step: s.adim, value: v, tabIndex: -1, oninput: () => { ver(s, +r.value); cikti.textContent = s.goster(+r.value); }, onpointerup: () => r.blur() });
       return [r, cikti];
     }
+    if (s.acilir) { const k = el('select', { tabIndex: -1, onpointerdown: () => { sira = i; }, onchange: () => { s.ver(s.liste[k.selectedIndex][0]); S.secim(); k.blur(); } }, ...s.liste.map(([, ad]) => el('option', { textContent: ad }))); k.selectedIndex = Math.max(0, s.liste.findIndex(([v]) => v === s.al())); return [k]; }
     if (s.tur === 'sec' && s.liste) return [el('div', { className: 'grup' + (s.renk ? ' renk' : s.liste.length > 5 ? ' cok' : '') }, ...s.liste.map(([v, ad], j) => el('button', { ...(s.renk ? { title: ad, ariaLabel: ad, style: `background:#${s.renk[j].toString(16).padStart(6, '0')}` } : { textContent: ad }), tabIndex: -1, className: v === s.al() ? 'on' : '', onclick: () => { s.ver(v); S.secim(); sira = i; ciz(); } })))];
     if (s.tur === 'sec') return [el('button', { textContent: '‹', onclick: () => { sira = i; degistir(i, -1); } }), el('span', { textContent: s.al(), style: 'flex:1;text-align:center' }), el('button', { textContent: '›', onclick: () => { sira = i; degistir(i, 1); } })];
     if (s.tur === 'is') return [el('button', { textContent: s.yazi(), tabIndex: -1, onclick: () => { sira = i; s.yap(); if (acikMi) ciz(); } })];
@@ -328,7 +331,7 @@ body.dokun #ayarlar .ipucu{display:none}
     if (g.ust) isaret((sira - Math.sign(g.ust) + satirlar.length) % satirlar.length, true);
     if (g.yan) degistir(sira, Math.sign(g.yan));
     // basılı tutunca kaydırma hızlanır
-    if (yatayTut && s?.tur === 'kay') { tutma += dt; if (tutma > 0.4 && (sonTut -= dt) < 0) { sonTut = 0.06; degistir(sira, yatayTut); } } else tutma = 0;
+    if (yatayTut && (s?.tur === 'kay' || s?.acilir)) { tutma += dt; if (tutma > 0.4 && (sonTut -= dt) < 0) { sonTut = 0.06; degistir(sira, yatayTut); } } else tutma = 0;
     if (g.onay && s) {
       if (s.tur === 'is') { s.yap(); if (acikMi) ciz(); }
       else if (s.tur === 'gunc') { const k = sira; oku(s); const n = satirlar.findIndex((x, j) => j >= Math.min(k, 1) && x.tur === 'gunc' && !okundu(x.g.no)); if (n >= 0) isaret(n, true); }

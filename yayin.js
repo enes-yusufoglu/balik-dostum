@@ -13,6 +13,7 @@ export const RADYO = {
   super: ['Süper FM', 'Türkçe pop', stw('SUPER_FM'), '#e08a1e', 90.8], alem: ['Alem FM', 'Türkçe pop', 'https://turkmedya.radyotvonline.net/alemfmaac', '#5a8f3a', 89.2], arabesk: ['Radyo Arabesk', 'arabesk', 'https://yayin.radyoarabesk.com.tr:8000/stream', '#8c2f4a', 104],
   turkuradyo: ['Türkü Radyo', 'türkü', 'https://yayin.turkhosted.com/4591/stream', '#9a6a2c', 106.2], izmir: ['Radyo İzmir', 'şehirden', 'https://usa4.fastcast4u.com/proxy/radyoizmirfm?mp=/mp3stream128', '#1f8a8a', 102.4], power: ['Power FM', 'yabancı', 'https://live.powerapp.com.tr/powerfmadver/mpeg/icecast.audio', '#4456c0', 100],
   dkuran: ['Kur’an Radyo', 'Kur’an-ı Kerim', 'https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3c14192aa92.smil/mt.m3u8', '#1f7a5a', 97.2], dradyo: ['Diyanet Radyo', 'sohbet, ilahi', 'https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3c1171d7d2a.smil/mt.m3u8', '#2f8f6c', 98.4], ilahi: ['Radyo İlahi', 'ilahi', 'https://anadolu.liderhost.com.tr:10994/;', '#8a7a2c', 100.4],
+  akra: ['Akra FM', 'sohbet, ilahi', 'https://cdn.akra.media/akracanli2/_definst_/livestream_aac/playlist.m3u8', '#3f6f9a', 107.4], risalet: ['Diyanet Risalet', 'siyer, hadis', 'https://eustr73.mediatriple.net/videoonlylive/mtikoimxnztxlive/broadcast_5e3c1520b2626.smil/playlist.m3u8', '#5a8f5c', 95], meal: ['Kur’an Meali', 'Türkçe meal', 'https://anadolu.liderhost.com.tr:10995/;', '#7a6a9a', 93.8],
   radyo3: ['TRT Radyo 3', 'klasik, caz', akis('trtradyo3'), '#4a5f9a', 88.2],
 };
 export const TV = {
@@ -22,7 +23,7 @@ export const TV = {
   cocuk: ['TRT Çocuk', 'çizgi film', tvAkis('trtcocuk'), '#f08a24'], dcocuk: ['Diyanet Çocuk', 'çizgi film, değerler', tvAkis('trtdiyanetcocuk'), '#46a5c9'], trt2: ['TRT 2', 'kültür, sinema', tvAkis('trt2'), '#6b6f76'], trtturk: ['TRT Türk', 'gurbet, gezi', tvAkis('trtturk'), '#b03a2e'], world: ['TRT World', 'İngilizce haber', tvAkis('trtworld'), '#28527a'],
 };
 // Penceredeki kümeler: yeni kanal eklenince buraya da yazılır, yazılmayan kanal son kümede görünür.
-export const KUME = { r: [['Dini', ['dkuran', 'dradyo', 'ilahi']], ['Türkü, sanat', ['turku', 'nagme', 'turkuradyo', 'arabesk', 'radyo3']], ['Pop', ['trtfm', 'powerturk', 'super', 'alem', 'joyturk', 'power']], ['Haber, yerel', ['radyo1', 'izmir']]],
+export const KUME = { r: [['Dini', ['dkuran', 'dradyo', 'risalet', 'akra', 'meal', 'ilahi']], ['Türkü, sanat', ['turku', 'nagme', 'turkuradyo', 'arabesk', 'radyo3']], ['Pop', ['trtfm', 'powerturk', 'super', 'alem', 'joyturk', 'power']], ['Haber, yerel', ['radyo1', 'izmir']]],
   t: [['Dini', ['diyanet', 'kabe', 'medine']], ['Çocuk', ['cocuk', 'dcocuk']], ['Haber', ['haber', 'trtturk', 'world']], ['Spor', ['spor', 'spor2']], ['Dizi, kültür', ['trt1', 'trt2', 'belgesel', 'muzik', 'avaz']]] };
 for (const [h, t] of [['r', RADYO], ['t', TV]]) for (const id in t) if (!KUME[h].some((x) => x[1].includes(id))) KUME[h].at(-1)[1].push(id);
 export const TEYP = { x: -0.87, y: 1.32, z: -2.98 }, EKRAN = { x: 0.87, y: 1.66, z: -3.04 };
