@@ -273,6 +273,13 @@ export function oltaKur(sahne) {
   // su altındaki misina: soluk görünür, yemin hangi yöne ve ne kadar indiğini gösterir
   const altMat = hatMat(0.7);
   altMat.opacity = 0.32; altMat.depthTest = false; altMat.depthWrite = false;
+  // derine indikçe suya karışıp gözden kaybolur
+  altMat.onBeforeCompile = (s) => {
+    const v = s.vertexShader, f = s.fragmentShader;
+    s.vertexShader = v.replace('void main() {', 'varying float inis;\nvoid main() {\n inis = position.y < 0.5 ? instanceStart.y : instanceEnd.y;');
+    s.fragmentShader = f.replace('void main() {', 'varying float inis;\nvoid main() {').replace('float alpha = opacity;', 'float alpha = opacity * exp(min(0., inis) * 1.35) * smoothstep(-2.8, -1.7, inis);');
+    if (s.vertexShader === v || !s.fragmentShader.includes('exp(min')) console.warn('misina: gölgelendirici eşleşmedi');
+  };
   const alt2 = hatYap(ALTN, altMat);
   const hat = hatKur();
 
@@ -423,9 +430,10 @@ export function oltaKur(sahne) {
     }
     misina.geo.setPositions(misina.dizi);
     alt2.l.visible = suda && gorunur(d.kamera.position, gecici.set(...D.giris));
-    if (alt2.l.visible) { // su altında yarım metre daha seçilir
+    if (alt2.l.visible) { // su altında üç metreye kadar, sönerek seçilir
+      hat.nokta(Math.min(hat.KUR, D.k + 1), hat.UC, hat.IGNE, nokta); const altBoy = gorunur(d.kamera.position, gecici.copy(nokta)) ? 3 : 0.6;
       const a = D.k, j = Math.min(hat.KUR - 1, Math.floor(a)), x = hat.f.x, q = 3 * j;
-      const boyu = Math.max(0.01, Math.hypot(x[q + 3] - x[q], x[q + 4] - x[q + 1], x[q + 5] - x[q + 2])), b = Math.min(hat.IGNE, a + 0.6 / boyu);
+      const boyu = Math.max(0.01, Math.hypot(x[q + 3] - x[q], x[q + 4] - x[q + 1], x[q + 5] - x[q + 2])), b = Math.min(hat.KUR, a + altBoy / boyu);
       for (let i = 0; i < ALTN; i++) hat.nokta(a + (b - a) * i / (ALTN - 1), hat.UC, hat.IGNE, nokta).toArray(alt2.dizi, i * 3);
       alt2.geo.setPositions(alt2.dizi);
     }
@@ -438,7 +446,7 @@ export function oltaKur(sahne) {
     // gerçek misina bir ekran noktasından incedir: ince ip soluk, kalın ip dolgun çizilir
     const en = (0.62 + mm * 2) * kalin, nokta1 = 1.25 / oran; // ekran noktasından ince çizgi kesik görünür: en sabit kalır, incelik saydamlığa geçer
     const cizgi = (m, e, s) => { m.linewidth = Math.max(e, nokta1); m.opacity = Math.min(1, s * Math.max(0.6, Math.min(1, e / nokta1))); };
-    cizgi(araMat, en * 0.95, say); cizgi(altMat, en * 0.7, 0.34 * say); cizgi(misinaMat, en * (1 + g1 * 0.25), say + g1 * (1 - say) * 0.9); // gergin misina ışığı yakalar
+    cizgi(araMat, en * 0.95, say); cizgi(altMat, en * 0.85, 0.62 * say); cizgi(misinaMat, en * (1 + g1 * 0.25), say + g1 * (1 - say) * 0.9); // gergin misina ışığı yakalar
     for (const m of [misinaMat, araMat, altMat]) m.resolution.set(innerWidth, innerHeight);
 
     { // karabina: takımın bir karış üstünde; sonuna kadar sarınca tam kamış ucuna gelir

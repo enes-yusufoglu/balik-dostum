@@ -47,7 +47,7 @@ import { YER as MANGAL_YER } from './mangal.js';
 import { kolArayuz, arayuzAcik, klavyeAc } from './kolarayuz.js';
 import { geriAn, pencereKur, pencereAcik, pencereGeri, tuslarPencerede } from './pencere.js';
 import { sandalyeKur } from './sandalye.js';
-import { oltalikKur, kupesteYeri } from './oltalik.js';
+import { oltalikKur, kupesteYeri, yuvaBul } from './oltalik.js';
 import { kovaKur } from './kova.js';
 import { UST, ustKenar, KAPI, BALIK_MASASI, CANTA_YERI, KUTU_YERI, tekneIci, DUMEN, GOZ, MASA, kamarada, BAS, KIC, genislik, basUstu, geciste, basilir, KAMARA, kamaraYari, kupeste, karada, zemin, YERLER, merdiven, bosMu, oyuncular, merdivende, alcak, iniste, kattaMi, katta, kara, kiyiya } from './tekne.js';
 import { yolDisi, UZAK, iskelePozu } from './iskele.js';
@@ -826,7 +826,7 @@ function oltaKoy(v, soyle = true) {
   if (elBos && v && soyle) { // olta zaten elde değil: ikinci basış küpeştedeki tutucuyla çanta arasında taşır
     if (oltalik) { if (oltalikta()) { oltalik = null; S.secim(); bildir('Oltanı küpeşteden alıp çantana koydun.', 1.8); } else if (zaman - elAn > 1.5) { elAn = zaman; bildir(oltaYeri(), 2.5); } return; }
     const k = !yuksekte() && (!elOto || !sandalye.oturuyor) ? kupesteYeri(konum) : null; elOto = false;
-    if (k && !sandalye.oturuyor && o.hal === 'hazir' && !dumen) { oltalik = k; S.disli?.(0.35); titret([0.3, 0.2, 0.06]); return bildir('Oltanı küpeşteye taktın. Altında adın yazıyor.', 1.8); }
+    if (k && !sandalye.oturuyor && o.hal === 'hazir' && !dumen) { oltalik = yuvaBul(k, oda.kisiler.flatMap((d) => { const ol = d.id === oda.kimlik ? null : oda.durumu(d.id)?.ol; return ol ? [{ z: ol[1], yon: ol[2] }] : []; })); S.disli?.(0.35); titret([0.3, 0.2, 0.06]); return bildir('Oltanı küpeşteye taktın. Altında adın yazıyor.', 1.8); }
     return bildir('Oltan çantanda. Almak için ' + (dokunda() ? 'Çıkar.' : kol.bagli ? '↑.' : 'R.'), 1.8);
   }
   if (elBos && !v && oltalik && !oltalikta()) { if (zaman - elAn > 1.5) { elAn = zaman; bildir(oltaYeri(), 2.5); } return; }

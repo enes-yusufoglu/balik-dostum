@@ -575,10 +575,10 @@ export function dunyaKur(sahne, cizici, kamera) {
     // yakın suda ince parlak çizginin (direk, misina, yağmur) yansıması kapalı baloncuklara bükülüyordu: gerçek sudaki gibi yakında yumuşar, uzakta keskin kalır
     .replace('mirrorCoord.xy / mirrorCoord.w + distortion )', 'mirrorCoord.xy / mirrorCoord.w + distortion, 3.6 * smoothstep(70., 6., distance) )')
     .replace('( 1.0 - rf0 ) * pow(', '( aynaG - rf0 ) * pow(').replace('vec3( 0.1 ) + reflectionSample * 0.9', 'reflectionSample * aynaR')
-    .replace(/vec3 reflectionSample = vec3\([^;]*;/, (m) => m + ' if (duz > 0.5) reflectionSample = mix(duzA, duzB, clamp(reflect(-eyeDirection, surfaceNormal).y * 1.5, 0.0, 1.0));');
+    .replace(/vec3 reflectionSample = vec3\([^;]*;/, (m) => m + ' if (duz > 0.5) reflectionSample = mix(duzA, duzB, clamp(reflect(-eyeDirection, surfaceNormal).y * 1.1 + 0.42, 0.0, 1.0)) * (0.62 + 0.38 * smoothstep(8.0, 90.0, distance));');
   // suya giren güneş ışığı renksiz eklenince yakın su gri-kahve leke oluyordu: su kırmızıyı yutar, geriye mavi-yeşil döner
   su.material.fragmentShader = su.material.fragmentShader.replace('sunColor * diffuseLight * 0.3', 'sunColor * diffuseLight * vec3( 0.022, 0.15, 0.2 )');
-  Object.assign(su.material.uniforms, { duz: { value: 0 }, duzA: { value: new THREE.Color() }, duzB: { value: new THREE.Color() }, aynaG: { value: 0.75 }, aynaR: { value: new THREE.Color(0.66, 0.86, 1) } });
+  Object.assign(su.material.uniforms, { duz: { value: 0 }, duzA: { value: new THREE.Color() }, duzB: { value: new THREE.Color() }, aynaG: { value: 0.75 }, aynaR: { value: new THREE.Color(0.7, 0.8, 0.84) } });
   if (!su.material.fragmentShader.includes('smoothstep(70.') || !su.material.fragmentShader.includes('* aynaR') || !su.material.fragmentShader.includes('aynaG - rf0') || !su.material.fragmentShader.includes('0.022, 0.15')) console.warn('su: ayna ayarı eşleşmedi');
   const iz = izKur(cizici), serpinti = serpintiKur(sahne), suU = su.material.uniforms;
   suBagla(su.material, iz.doku); su.frustumCulled = false; su.renderOrder = 5; // tekneden sonra: arkada kalan su hesaplanmaz
