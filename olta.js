@@ -1,6 +1,7 @@
 // Kamış (Ryuji Sparrow), makine (Ryuji Ares X), misina, şamandıra ve uçtaki takım.
 import { hatKur, kupeste } from './hat.js';
 import { BAS, KIC, genislik } from './tekne.js';
+import { carpismaKur } from './kamiscarp.js';
 import { ipRengi } from './turler.js';
 import * as THREE from 'three';
 import { birlestir, tekAg } from './birlestir.js';
@@ -259,6 +260,7 @@ export function oltaKur(sahne) {
   // guncelle: kamış ve misina hesabı (saniyede en az 50). ciz: görüntü (yalnız ekrana çizilirken)
   let sonD = null, sonT = 0, sonL = null;
   const egri = (s, v) => hat.nokta(s * hat.UC, 0, hat.UC, v);
+  const carp = carpismaKur();
   let el = 0, elHiz = 0, yukHiz = 0, yanHizi = 0, kamisYaw = 0;
   // kamışın inebileceği en alçak açı
   function enAlt(d) {
@@ -294,7 +296,8 @@ export function oltaKur(sahne) {
     // çantaya girip çıkarken: el omuz üstünden sırta gider, kamış ucu arkaya yatar. Küpeştedeki tutucudan ise önden, aşağıdan gelir
     const c0 = 1 - sinirla(d.elde ?? 1, 0, 1), c = c0 * c0 * (3 - 2 * c0), ks = d.tutucu ? [-0.08, -0.32, -0.3] : [0.14, 0.12 + Math.sin(c0 * Math.PI) * 0.06, 0.72], kd = yukseklik + c * (d.tutucu ? 0.75 : 1.75);
     kok.set(0.17 + el * 0.34 + sapma * 0.13 + ks[0] * c, -0.3 + Math.max(-0.05, (yukseklik - 0.52) * 0.08) - el * 0.3 + ks[1] * c, -0.5 - el * 0.2 + ks[2] * c).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
-    yon.set(Math.sin(sapma) * Math.cos(kd), Math.sin(kd), -Math.cos(sapma) * Math.cos(kd)).applyAxisAngle(yukari, kamisYaw);
+    { const b = carp.adim(kok, kamisYaw - sapma, kd, boy, dt, c0 > 0); // kamış tekneye girmez
+      yon.set(-Math.sin(b.yaw) * Math.cos(b.dik), Math.sin(b.dik), -Math.cos(b.yaw) * Math.cos(b.dik)); kok.addScaledVector(yon, -b.geri); }
     hat.guncelle(d, kok, yon, dt);
     egri(1, uc);
     { const adim = Math.min(donBek * Math.min(1, dt * 16), 27 * dt); donus += adim; donBek = Math.min(donBek - adim, 2.2); donHiz += (adim / Math.max(dt, 1e-4) * (d.makineSecimi.oran ?? 5.2) - donHiz) * Math.min(1, dt * 10); } // kol yumuşak kalkar, yumuşak durur
