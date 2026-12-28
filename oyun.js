@@ -709,8 +709,8 @@ cizici.domElement.addEventListener('wheel', (e) => {
 
 const koltukYazi = Object.assign(document.createElement('div'), { id: 'koltukYazi', hidden: true }); document.body.append(koltukYazi);
 const tuslar = Object.assign(document.createElement('div'), { id: 'tuslar' });
-const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantana koy, çıkar · küpeştede bir daha V: tutucuya tak'], ['↑|↓', 'kamışı kaldır, indir'], ['Enter', 'olta sudayken: hızlı sar, dur · orta tık da olur'], ['B', 'teli aç, kapat'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'baştaki ırgatın yanında: demiri bırak, çek'], ['T', 'dümenin yanında: geç, bırak'], ['G', 'otur, kalk · tut: sandalye çek, kovanı al'], ['2', 'eğil, doğrul'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'kaptanla konuş'], ['0', 'radyo ve televizyon: yanında kanal seç, uzakta ses'], ['9', 'su altı kamerası'], ['U', 'sesli hazır söz'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'fareyi bırak']];
-const TUS_KOL = [['Kol', 'kaldır: kamış kalkar · R2 ile birlikte sert kaldır: tasmala'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'oltayı çantana koy, çıkar · küpeştede bir daha ↓: tutucuya tak · suda: kurşunu kaldır, indir'], ['✕', 'yanındaki işi yap: demir, masa, çanta, kaptan · seç, kepçe · olta sudayken: hızlı sar, dur'], ['▢', 'kova · tut: yem at'], ['△', 'mera ve takım'], ['◯', 'eğil, doğrul · dümenin yanında: geç, bırak'], ['L1', 'bas konuş · sürekli açıkta: mikrofonu aç, kapat'], ['R1', 'karşıya bak'], ['R3', 'otur, kalk · tut: sandalye çek, kovanı al'], ['Create', 'envanter'], ['Options', 'menü ve ayarlar'], ['Mik tuşu', 'mikrofon']];
+const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantana koy, çıkar · küpeştede bir daha V: tutucuya tak'], ['↑|↓', 'kamışı kaldır, indir'], ['Enter', 'olta sudayken: hızlı sar, dur · orta tık da olur'], ['B', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'baştaki ırgatın yanında: demiri bırak, çek'], ['T', 'dümenin yanında: geç, bırak'], ['G', 'otur, kalk · tut: sandalye çek, kovanı al'], ['2', 'eğil, doğrul'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'kaptanla konuş'], ['0', 'radyo ve televizyon: yanında kanal seç, uzakta ses'], ['9', 'su altı kamerası'], ['U', 'sesli hazır söz'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'fareyi bırak']];
+const TUS_KOL = [['Kol', 'kaldır: kamış kalkar · R2 ile birlikte sert kaldır: tasmala'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'oltayı çantana koy, çıkar · küpeştede bir daha ↓: tutucuya tak · suda: kurşunu kaldır, indir'], ['✕', 'yanındaki işi yap: demir, masa, çanta, kaptan · seç, kepçe · olta sudayken: hızlı sar, dur'], ['▢', 'kova · tut: yem at'], ['△', 'mera ve takım'], ['◯', 'eğil, doğrul · dümenin yanında: geç, bırak'], ['L1', 'bas konuş · sürekli açıkta: mikrofonu aç, kapat'], ['R1', 'karşıya bak'], ['R3', 'otur, kalk · tut: sandalye çek, kovanı al'], ['Create', 'envanter'], ['Options', 'menü ve ayarlar'], ['Mik tuşu', 'mikrofon']];
 // jiroskopsuz kol: kamış R1 ve sağ çubukla, atış klavyedeki gibi tut-bırak
 const TUS_DUZ = [['R2', 'basılı tut, güç dolunca bırak: at · sonra sar'], ['R1', 'kamışı kaldır · balık vurunca: tasmala'], ['RS', 'bak · olta sudayken yukarı aşağı: kamışı kaldır, indir · hızlı yukarı: tasmala · balık çekerken yana: kamışı yatır'], ...TUS_KOL.filter(([k]) => !['Kol', 'R2', 'R1', 'RS', 'Mik tuşu'].includes(k))];
 let tusTuru, kolSoz = false, yabanciAd = '';
@@ -973,6 +973,7 @@ function girdiOku(dt) {
   kamisKolOku(g, ayar.cekEsik * 0.7);
   if (sarKol.hizli) { if (o.hal !== 'bekle') g.r2 = 1; } else if (klavye.has('Space') && dokunda() && ['vurdu', 'cekim'].includes(o.hal)) g.r2 = 0.75; // telefonda SAR ölçülü, HIZLI SAR tam güç: hızlı sarış misinayı daha çok gerer
   if (bas('KeyB') && !dumen) g.tel = o.acik && o.hal !== 'hazir' ? -1 : 1;
+  klipsTut(g.tel, !dumen && !menuAcik && !arayuzAcik() && ((v?.l2 ?? 0) > 0.45 || klavye.has('KeyB')), dt);
   { const b = !!v?.r3 || klavye.has('KeyG'); if (!b) yardim.yut = false; else if (!yardim.eski && dolas.kim) yardim.yut = true; else if (!yardim.eski && yardim.kim) { yardim.tut(); yardim.yut = true; } yardim.eski = b; dolas.tut = b && yardim.yut && !!dolas.kim;
     if (!menuAcik && !arayuzAcik() || sandalye.tasiyor) sandalye.guncelle(dt, b && !yardim.yut); }
   if (bas('KeyF')) g.yemle = true;
@@ -1049,6 +1050,30 @@ function telAyarla(acik) {
   if (o.acik === acik) return;
   o.acik = acik; S.tel(acik); titret([0.55, 0.8, 0.045], [0.25, 0.4, 0.04, 0.09]);
   bildir(acik ? 'Misina boşalıyor' : 'Misina tutuldu', 1.6);
+}
+// Misina klipsi: ip makaranın eteğindeki klipse takılır, tel açılınca en çok o boya kadar boşalır.
+// Teli kapatırken basılı tut: o boyda sabitle. Teli açarken basılı tut: klipsi çıkar.
+const klipsM = () => { const k = ayar.klips; return k && k.mk === secim.makine && k.ms === secim.misina && !balikta() ? k.m : 0; };
+const klipste = () => { const m = klipsM(); return m > 0 && D.L >= m - 0.06; };
+const metreYaz = (m) => m.toFixed(1).replace('.', ',') + ' m';
+const klipsEl = { yon: 0, t: 0 };
+function klipsTut(bas, basili, dt) {
+  if (bas) { klipsEl.yon = bas; klipsEl.t = 0; }
+  if (!basili) { klipsEl.yon = 0; return; }
+  if (!klipsEl.yon || (klipsEl.t += dt) < 0.7) return;
+  const yon = klipsEl.yon; klipsEl.yon = 0;
+  if (yon < 0 && o.hal === 'bekle' && !o.takili && !o.balik && D.L > 3) {
+    ayar.klips = { m: Math.round(D.L * 10) / 10, mk: secim.makine, ms: secim.misina }; ayar.klipsDe = 9; sakla();
+    S.tik(0.9); titret([0.7, 0.5, 0.05], [0, 0.5, 0.03, 0.05]); bildir(`Misina ${metreYaz(ayar.klips.m)} boyunda klipslendi. Bundan fazla açılmaz.`, 3);
+  } else if (yon > 0 && klipsM() && ['hazir', 'suzul', 'bekle'].includes(o.hal)) {
+    delete ayar.klips; sakla(); S.tik(0.7); titret([0.4, 0.5, 0.05]); bildir('Misina klipsten çıktı.', 2); if (o.hal === 'bekle' && !o.dipte) telAyarla(true);
+  }
+}
+// açılan ip klipse dayandı: makara tık diye tutar
+function klipsDur() {
+  if (o.hal !== 'bekle' || !o.acik || !klipste()) return;
+  telAyarla(false); o.tusTel = false; S.carpma(0.05); titret([0.7, 0.5, 0.06], [0, 0.6, 0.04, 0.06]);
+  bildir(`Klips tuttu: ${metreYaz(klipsM())}. Çıkarmak için teli açarken basılı tut.`, 2.6);
 }
 const GUVERTE = 0.22;
 const ASKI_BOY = 0.55; // karabina kamış ucuna dayanınca takım bu kadar sarkar: daha fazla sarılamaz
@@ -1161,7 +1186,7 @@ function fizikIste(g) {
   else if (hal === 'bekle' || hal === 'vurdu') {
     z.ucYuk = ((o.ucTik ?? 0) * 9 + (hal === 'vurdu' ? vurusBukumu(b, o.t) * 9 : o.dalis * 8)) * guc + (hal === 'bekle' && fizikli() && D.y < 0 ? (o.topla ?? 0) * kursun * 6 : 0);
     if (fizikli()) {
-      z.acik = o.acik; z.inis = o.acik && !o.dipte ? inisKat(g) : 1; if (!sade() && hal === 'bekle') z.gergin = Math.max(0.25, kalamaKg() * 9.81, (o.topla ?? 0) > 0 ? 12 + kursun * 40 : 0); /* sararken makara avuçla tutulur: gevşek kalamada da takım yukarı gelir */ if (hal === 'bekle') { z.topla = o.topla ?? 0; z.verme = o.verme ?? 0; } z.enUzun = Math.min(olta.uc.y + d0 + 8, ipM());
+      z.acik = o.acik; z.inis = o.acik && !o.dipte ? inisKat(g) : 1; if (!sade() && hal === 'bekle') z.gergin = Math.max(0.25, kalamaKg() * 9.81, (o.topla ?? 0) > 0 ? 12 + kursun * 40 : 0); /* sararken makara avuçla tutulur: gevşek kalamada da takım yukarı gelir */ if (hal === 'bekle' && klipste()) z.gergin = Infinity; /* klips ipi tutar, kalama dönmez */ if (hal === 'bekle') { z.topla = o.topla ?? 0; z.verme = o.verme ?? 0; } z.enUzun = Math.min(olta.uc.y + d0 + 8, ipM());
       if (o.takili) { o.takYer ??= [D.x, D.y, D.z]; pimle(...o.takYer, { acik: false, topla: (g.r2 ?? 0) * 0.5 }); } else o.takYer = null;
     } else if (secim.takim === 'samandira') { pimle(samandiraYer.x, samandiraYer.y, samandiraYer.z, { gergin: Infinity, boy: o.hatBoy, acik: o.acik }); z.ucYuk *= 0.4; }
     else pimle(yem.x, -Math.max(0.02, o.derin), yem.z, { gergin: o.takili ? 6 + (g.r2 + sinirla(g.egim, 0, 60) / 60) * 10 : Infinity, boy: o.takili ? null : o.hatBoy, acik: o.acik && !o.takili, topla: o.takili ? (g.r2 ?? 0) * 0.5 : 0 });
@@ -1240,7 +1265,11 @@ function suzul(hiz, dt) { // serbest iniş: makaradan akan misina
 }
 
 function at(guc) {
-  const m = Math.min(ipM() * 0.85, 1e3, (7 + guc * 30) * kamis().atis * kamisUyumu() * (0.85 + 0.15 * makine().boy) * (dipli() ? 0.85 + secim.kursun / 500 : 1));
+  let m = Math.min(ipM() * 0.85, 1e3, (7 + guc * 30) * kamis().atis * kamisUyumu() * (0.85 + 0.15 * makine().boy) * (dipli() ? 0.85 + secim.kursun / 500 : 1));
+  if (klipsM()) { // klipsli ip kamış ucundan en çok o kadar uzağa gider
+    const u = bakisYonu(), p = olta.uc, r = klipsM() * 0.985 - 0.35, ic = u.x * p.x + u.z * p.z, kok = r * r - p.y * p.y - (p.x * p.x + p.z * p.z - ic * ic), en = kok > 0 ? ic + Math.sqrt(kok) : 0;
+    if (en < m) { m = en; if (tekneIci(u.x * m, u.z * m) || m < 1) return bildir(`Misina ${metreYaz(klipsM())} boyunda klipsli, atışa yetmez. Teli açarken basılı tut, klipsten çıksın.`, 4); }
+  }
   if (guc > 0.85 && !sahte() && yemli && yemDayan() < 1 && Math.random() < 0.35) yemEksil(0.12, 0.2); // sert savrulan yumuşak yem parçalanır
   gec('ucus', { bas: yem.clone(), son: bakisYonu().multiplyScalar(m), sure: 0.7 + guc * 0.8, tepe: 0, dolum: 0, dipT: null });
   titret([0.3, 0.9, 0.12], [0.1, 0.35, 0.5, 0.12]); S.savurma(guc);
@@ -2269,7 +2298,8 @@ function guncelle(dt, g) {
       if (o.hizli && (cek || g.tel || o.takili || g.kaldir || dokundu)) o.hizli = false;
       if (o.hizli) cek = 1;
       const t = secim.takim, dikey = dikeyAt() || o.yandan, dip = dipDerin(yem.x, yem.z), dipTakimi = dipli();
-      if (g.tel) telAyarla(g.tel > 0);
+      if (g.tel) { telAyarla(g.tel > 0); if (g.tel < 0 && D.L > 3 && !klipsM() && !sade() && (ayar.klipsDe ?? 0) < 2) { ayar.klipsDe = (ayar.klipsDe ?? 0) + 1; sakla(); bildir('Bu boyu sabitlemek için teli kapatırken basılı tut.', 3); } }
+      klipsDur();
       if (cek && o.acik) telAyarla(false); // kol çevrilince tel kendiliğinden kapanır
 
       // takılma: kayada iğne ya da kurşun sıkışır
@@ -2327,7 +2357,7 @@ function guncelle(dt, g) {
       o.topla = cek ? hizCek : 0; o.verme = 0;
       if (fz && g.kaldir > 0 && !(o.acik && !o.dipte)) { o.topla += 1.15; sar(1.15, dt); o.sariyor = true; }
       // aşağı tuşu: tel kapalıyken misina uzamaz, tuş basılı kaldıkça tel açılır, bırakınca kapanır
-      if (g.kaldir < 0 && t !== 'samandira' && !o.acik && !o.dipte && !o.takili && !cek) { telAyarla(true); o.tusTel = true; }
+      if (g.kaldir < 0 && t !== 'samandira' && !o.acik && !o.dipte && !o.takili && !cek && !klipste()) { telAyarla(true); o.tusTel = true; }
       else if (o.tusTel && (!(g.kaldir < 0) || o.dipte)) { o.tusTel = false; telAyarla(false); }
       // tel kapalıyken misina uzamaz: kamış geri çekilince takım sürüklenip gelir
       if (!fz && !o.acik && !o.takili) {
@@ -2610,7 +2640,7 @@ function hud(dt) {
   } else if (o.hal === 'bekle') {
       const L2 = kl ? 'B' : 'L2', vurunca = kl ? 'Balık vurunca ↑: Kamışı kaldır' : 'Balık vurunca kolu yukarı kaldır';
       const dipG = o.dipte || (o.t - (o.dipT ?? -9) < 2 && o.derin > dipDerin(yem.x, yem.z) - 1.2); // dalga kaldırdıkça yazı gidip gelmez
-      const dipIpucu = o.acik ? `${L2}: Misinayı ${dipG ? 'tut' : 'durdur'}` : dipG ? vurunca : `${L2}: Misinayı dibe sal`; // o an ne yapılacaksa yalnız o yazar
+      const dipIpucu = o.acik ? `${L2}: Misinayı ${dipG ? 'tut' : 'durdur'}` : dipG || klipste() ? vurunca : `${L2}: Misinayı dibe sal`; // o an ne yapılacaksa yalnız o yazar
       const ipucu = {
         samandira: vurunca,
         daldirma: `${L2}: Misinayı ${o.acik ? 'durdur' : 'sal'} · ${kl ? 'R/V' : '↑↓'}: Derinlik`,
@@ -2620,7 +2650,7 @@ function hud(dt) {
       };
       alt = o.takili ? 'Kamışı sertçe silkele' : ipucu[secim.takim] ?? dipIpucu;
       const dd = dipDerin(yem.x, yem.z);
-      baslik = `${o.derin.toFixed(0)} / ${dd.toFixed(0)} m` + (o.takili ? ' · TAKILDI' : dipG ? ' · Dipte' : o.acik ? ' · İniyor' : '');
+      baslik = `${o.derin.toFixed(0)} / ${dd.toFixed(0)} m` + (o.takili ? ' · TAKILDI' : dipG ? ' · Dipte' : o.acik ? ' · İniyor' : '') + (klipsM() && (o.acik || klipste()) ? ` · Klips ${metreYaz(klipsM())}` : '');
   } else if (o.hal === 'vurdu') { baslik = 'TASMALA!'; alt = kl ? '↑ tuşu' : ayar.zorluk < 2 ? 'Kolu yukarı kaldır' : 'R2’yi sıkıp kolu sertçe kaldır'; }
   else if (o.hal === 'cekim') {
     if (o.kepceT != null) { baslik = 'Yüzeyde tut…'; alt = 'Misinayı gergin tut, kepçe altından giriyor'; }
@@ -3205,7 +3235,7 @@ const hesapAdimi = (dt) => {
   const cizimHal = o.hal === 'kaldir' ? 'cekim' : o.hal === 'guverte' ? 'tuttun' : o.hal;
   makineSes(); eldeAdim(dt);
   olta.guncelle({ elde, tutucu: tutucudan, kalkHiz: o.hal === 'cekim' && o.faz === 'tasma' ? 26 * (0.6 + 0.4 * (o.vurGuc ?? 1)) / (1 + o.balik.kilo * 0.3) * sinirla(1.15 - (o.ipAra ?? 0) * 0.5, 0.15, 1) : o.hal === 'cekim' && o.ipUz != null ? 4.2 / (1 + o.balik.kilo * 0.12) * sinirla(1 - (o.ipAra ?? 0) * 3, 0, 1) + Math.max(0, -(o.ipAra ?? 0)) * 12 : null,
-    acik: o.acik, ipMi: ipMi(), fiz: fizikIste(g), yuzer: yuzer && suda1, suY: dalgaY(yem.x, yem.z, zaman),
+    acik: o.acik, klips: !!klipsM(), ipMi: ipMi(), fiz: fizikIste(g), yuzer: yuzer && suda1, suY: dalgaY(yem.x, yem.z, zaman),
     havada: ['hazir', 'ucus', 'suzul'].includes(o.hal), kursunGor: o.hal === 'kaldir' && dipli() && D.y > 0,
     kamera, yaw: bakis.yaw, egim: g.egim, yan: g.kamisYan, hal: cizimHal, gerilim: o.gerilim, sariyor: o.sariyor, tasma: o.tasma,
     takim: secim.takim, yemTur: igneK(), yemli: yemHazir(), yemKalan: igGor(), hamurKalan: o.yay ?? 1, igneB: sahte() ? 1 : cengel().boy, kursunG: secim.kursun, yemBoy: igneBoy(), kamisSecimi: KAMISLAR[secim.kamis], makineSecimi: MAKINELER[secim.makine], misina: misina(), ipM: ipM(),

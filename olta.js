@@ -88,6 +88,8 @@ export function gercekMakine() {
   const topuz = ekle(new THREE.Mesh(new THREE.SphereGeometry(0.018, 24, 16), altin), -0.048, 0.06, 0, 0, 0, 0, kol);
   topuz.scale.set(0.82, 1, 1);
   ekle(halka(0.0176, 0.0013, siyah), -0.048, 0.06, 0, 0, Math.PI / 2, 0, kol);
+  ekle(kutu(0.0052, 0.0022, 0.0085, siyah), Math.cos(2.7) * 0.0312, Math.sin(2.7) * 0.0312, 0.0395, 0, 0, 2.7, kafa); // misina klipsi, oyuncuya bakan yanda
+  ekle(kutu(0.0016, 0.004, 0.0095, altin), Math.cos(2.7) * 0.0338, Math.sin(2.7) * 0.0338, 0.0395, 0, 0, 2.7, kafa);
   birlestir(kafa, { ayri: true });
   const sarili = kafa.children.find((x) => x.material === ip);
   // her kıpırdayan bölüm tek çizim: renkler köşelerde durur, makine değişince yenilenir
@@ -96,6 +98,7 @@ export function gercekMakine() {
     const t = tekAg(x, metal, haric); for (const n of t.liste) { n.removeFromParent(); n.geometry.dispose(); }
     x.add(t.m); taze.push(t.tazele);
   }
+  const klips = new THREE.Mesh(new THREE.TorusGeometry(0.0312, 0.0009, 5, 40, 2.6), ip); klips.position.z = 0.0405; klips.rotation.z = 2.7; klips.visible = false; kafa.add(klips); // eteğe inip klipse takılan ip
   const izM = new THREE.MeshBasicMaterial({ color: 0xdfe6ea, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), iz = new THREE.Mesh(new THREE.RingGeometry(0.0385, 0.0445, 40), izM);
   iz.position.z = 0.066; iz.visible = false; g.add(iz);
   const dolu = (d, hiz) => { const k = 0.8 + 0.2 * d; sarili?.scale.set(k, k, 1); izM.opacity = Math.min(0.34, Math.max(0, hiz - 9) * 0.012); iz.visible = izM.opacity > 0.01; };
@@ -105,7 +108,7 @@ export function gercekMakine() {
     govde.color.setHex(m.govde ?? 0x2a2d33); altin.color.setHex(m.sus ?? 0xd9a93a); govde.roughness = m.puruz ?? 0.28; altin.roughness = m.puruz ? 0.6 : 0.2;
     const y = yazi(m.yazi ?? 'ARES X', m.yaziRenk ?? '#e8c068'); isim.map.dispose(); isim.map = y.map; isim.needsUpdate = true; y.dispose(); metal.roughness = m.puruz ?? 0.28; for (const f of taze) f();
   };
-  return { g, kol, rotor, kafa, tel, ip, giy, dolu };
+  return { g, kol, rotor, kafa, tel, ip, giy, dolu, klips };
 }
 
 const tekneUstu = (x, z) => z > BAS - 0.05 && z < KIC + 0.05 && Math.abs(x) < genislik(z) + 0.05;
@@ -348,7 +351,7 @@ export function oltaKur(sahne) {
     makine.kol.rotation.x = donus + Math.sin(dayan * Math.PI) * 0.09; // karabina uca dayanınca kol azıcık esner, dönmez
     makine.rotor.rotation.z = donus * (d.makineSecimi.oran ?? 5.2);
     makine.kafa.position.z = Math.sin(donus * 0.55) * 0.007;
-    makine.tel.rotation.x = telAci;
+    makine.tel.rotation.x = telAci; makine.klips.visible = !!d.klips;
     makine.giy(d.makineSecimi);
     makine.ip.color.setHex(ipRengi(d.misina, hat.f.L));
     makine.dolu(Math.max(0, Math.min(1, ((d.ipM ?? 150) - hat.f.L) / Math.max(40, d.misina.boy ?? 150))), donHiz);

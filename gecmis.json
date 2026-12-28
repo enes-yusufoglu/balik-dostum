@@ -1,5 +1,16 @@
 [
  {
+  "no": 307,
+  "surum": "307",
+  "an": "2026-12-28T08:50:31.474Z",
+  "notlar": [
+   "Teli kapatırken basılı tut: misina o boyda klipslenir",
+   "Sonraki atışta ya da bırakışta en çok o boya kadar açılır",
+   "Teli açarken basılı tut: misina klipsten çıkar",
+   "Balık asılınca klips engel olmaz"
+  ]
+ },
+ {
   "no": 306,
   "surum": "306",
   "an": "2026-12-28T08:43:40.505Z",
