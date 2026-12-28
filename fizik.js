@@ -21,7 +21,7 @@ export const DIPLER = {
 
 const KAY_SURE = 0.1;    // sn: kalamanın makarası bu kadar süren yükten sonra dönmeye başlar
 const R = 12;            // kamış parça sayısı; R. düğüm kamış ucu
-const BW = 8, W = BW + 1; // bant yarı genişliği (iki düğüm öteye kadar bağ)
+const BW = 6, W = BW + 1; // bant yarı genişliği: komşu düğümde 5, iki ötede yalnız aynı eksen (eğilme) = 6; ötesi hep sıfır
 
 // ---- tekne: içi boş gövde. Artı = dışarıda. ----
 const egimZ = (z) => Math.max(-3, Math.min(3, (genislik(Math.min(KIC, z + 0.05)) - genislik(Math.max(BAS + 1e-4, z - 0.05))) / 0.1));
@@ -330,7 +330,9 @@ export class Olta {
     const { N, m, f, D, u, L0, xn, v, g, A, s, KUR, IGNE, NL } = this, ih = 1 / h, ih2 = ih * ih;
     let E = 0;
     if (tam) { g.fill(0, 0, 3 * N); A.fill(0, 0, 3 * N * W); }
+    // A[satır * W + BW + sütun - satır]; aşağıdaki sabitler bunun açılmış hâli (sıcak yol: her karede binlerce kez)
     const ekle = (i, j, val) => { A[i * W + j - i + BW] += val; }; // i >= j
+    const kosegen = (a, xx, yy, zz, xy, xz, yz) => { const p = 3 * a * W + BW; A[p] += xx; A[p + W] += yy; A[p + 2 * W] += zz; A[p + W - 1] += xy; A[p + 2 * W - 2] += xz; A[p + 2 * W - 1] += yz; };
     const blok = (a, b, xx, yy, zz, xy, xz, yz) => { // a >= b düğüm
       const i = 3 * a, j = 3 * b;
       ekle(i, j, xx); ekle(i + 1, j + 1, yy); ekle(i + 2, j + 2, zz); ekle(i + 1, j, xy); ekle(i + 2, j, xz); ekle(i + 2, j + 1, yz);
@@ -344,7 +346,7 @@ export class Olta {
       E += 0.5 * mi * (ax * ax + ay * ay + az * az) + 0.5 * h * (dx * wx + dy * wy + dz * wz) - f[j] * X[j] - f[j + 1] * X[j + 1] - f[j + 2] * X[j + 2];
       if (tam) {
         g[j] += mi * ax + dx - f[j]; g[j + 1] += mi * ay + dy - f[j + 1]; g[j + 2] += mi * az + dz - f[j + 2];
-        blok(i, i, mi + D[q] * ih, mi + D[q + 1] * ih, mi + D[q + 2] * ih, D[q + 3] * ih, D[q + 4] * ih, D[q + 5] * ih);
+        kosegen(i, mi + D[q] * ih, mi + D[q + 1] * ih, mi + D[q + 2] * ih, D[q + 3] * ih, D[q + 4] * ih, D[q + 5] * ih);
       }
     }
     if (this.pim) {
@@ -375,8 +377,12 @@ export class Olta {
       if (i > 1) { g[a] -= F * ux; g[a + 1] -= F * uy; g[a + 2] -= F * uz; }
       g[c] += F * ux; g[c + 1] += F * uy; g[c + 2] += F * uz;
       const xx = kg + q * ux * ux, yy = kg + q * uy * uy, zz = kg + q * uz * uz, xy = q * ux * uy, xz = q * ux * uz, yz = q * uy * uz;
-      if (i > 1) { blok(i, i, xx, yy, zz, xy, xz, yz); blok(i + 1, i, -xx, -yy, -zz, -xy, -xz, -yz); }
-      blok(i + 1, i + 1, xx, yy, zz, xy, xz, yz);
+      if (i > 1) {
+        kosegen(i, xx, yy, zz, xy, xz, yz);
+        const p = c * W + BW - 3; // komşu düğüm bloğu
+        A[p] -= xx; A[p + 1] -= xy; A[p + 2] -= xz; A[p + W - 1] -= xy; A[p + W] -= yy; A[p + W + 1] -= yz; A[p + 2 * W - 2] -= xz; A[p + 2 * W - 1] -= yz; A[p + 2 * W] -= zz;
+      }
+      kosegen(i + 1, xx, yy, zz, xy, xz, yz);
     }
     // eğilme: B/l^3 |x(i-1) - 2x(i) + x(i+1)|²
     const lp = this.L / NL, kIp = (s.ipVeri ?? IPLER[s.ip]).B / Math.max(lp, 0.01) ** 3;
@@ -394,8 +400,8 @@ export class Olta {
         if (!tam) continue;
         const q = K * d + K * bn * (d - d0);
         g[a + k] += q; g[b + k] -= 2 * q; g[c + k] += q;
-        const ia = a + k, ib = b + k, ic = c + k;
-        ekle(ia, ia, Kt); ekle(ib, ib, 4 * Kt); ekle(ic, ic, Kt); ekle(ib, ia, -2 * Kt); ekle(ic, ib, -2 * Kt); ekle(ic, ia, Kt);
+        const pa = (a + k) * W + BW, pb = pa + 3 * W, pc = pb + 3 * W;
+        A[pa] += Kt; A[pb] += 4 * Kt; A[pc] += Kt; A[pb - 3] -= 2 * Kt; A[pc - 3] -= 2 * Kt; A[pc - 6] += Kt;
       }
     }
     const tv = (this.tekneY - this.tekneYn);
@@ -422,18 +428,17 @@ export class Olta {
   _coz() { // bant Cholesky; sonuç dx
     const { A, g, dx, N } = this, n = 3 * N;
     for (let i = 6; i < n; i++) {
-      const j0 = Math.max(6, i - BW), si = i * W + BW - i;
-      for (let j = j0; j <= i; j++) {
+      const j0 = i - BW < 6 ? 6 : i - BW, si = i * W + BW - i; let gt = -g[i], kos = A[si + i];
+      for (let j = j0; j < i; j++) { // k her zaman j0'dan başlar: j - BW <= j0
         const sj = j * W + BW - j; let t = A[si + j];
-        for (let k = Math.max(j0, j - BW); k < j; k++) t -= A[si + k] * A[sj + k];
-        A[si + j] = i === j ? Math.sqrt(t > 1e-12 ? t : 1e-12) : t / A[sj + j];
+        for (let k = j0; k < j; k++) t -= A[si + k] * A[sj + k];
+        t /= A[sj + j]; A[si + j] = t; kos -= t * t; gt -= t * dx[j];
       }
-      let t = -g[i]; for (let k = j0; k < i; k++) t -= A[si + k] * dx[k];
-      dx[i] = t / A[si + i];
+      dx[i] = gt / (A[si + i] = Math.sqrt(kos > 1e-12 ? kos : 1e-12));
     }
     for (let i = n - 1; i >= 6; i--) {
       let t = dx[i]; const u = Math.min(n - 1, i + BW);
-      for (let k = i + 1; k <= u; k++) t -= A[k * W + BW - k + i] * dx[k];
+      for (let k = i + 1, p = k * W + BW - 1; k <= u; k++, p += W - 1) t -= A[p] * dx[k];
       dx[i] = t / A[i * W + BW];
     }
   }
@@ -464,19 +469,22 @@ export class Olta {
     let it = 0;
     for (let tur = 0; tur < 4; tur++) {
      if (tur && !this._delindi()) break;
+     let E0 = this._enerji(X, h, Tlim, true);
      for (let ic = 0; ic < s.iterasyon; ic++) {
       it++;
-      const E0 = this._enerji(X, h, Tlim, true);
       this._coz();
       let enb = 0, eg = 0; for (let i = 6; i < n; i++) { enb = Math.max(enb, Math.abs(dx[i])); eg += dx[i] * this.g[i]; }
-      let a = 1; den.set(X);
+      let a = 1, hazir = false; den.set(X);
       for (let q = 0; q < 8; q++) {
         for (let i = 6; i < n; i++) den[i] = X[i] + a * dx[i];
-        if (enb < 1e-5 || this._enerji(den, h, Tlim, false) <= E0 + 1e-4 * a * eg + 1e-10 * Math.abs(E0)) break;
-        a *= 0.5;
+        if (enb < 1e-5) { hazir = false; break; }
+        const E = this._enerji(den, h, Tlim, true); // kabul edilirse bir sonraki turun matrisi de budur: aynı nokta iki kez hesaplanmaz
+        if (E <= E0 + 1e-4 * a * eg + 1e-10 * Math.abs(E0)) { E0 = E; hazir = true; break; }
+        a *= 0.5; hazir = false;
       }
       for (let i = 6; i < n; i++) X[i] = den[i];
       if (enb * a < 2e-6) break;
+      if (!hazir && ic + 1 < s.iterasyon) E0 = this._enerji(X, h, Tlim, true);
      }
     }
     this.sonIt = it;
@@ -485,7 +493,7 @@ export class Olta {
     for (let i = R + 1; i < this.N; i++) { const j = 3 * i, q = Math.hypot(v[j], v[j + 1], v[j + 2]); if (q > this.hizSinir) { const k = this.hizSinir / q; v[j] *= k; v[j + 1] *= k; v[j + 2] *= k; } }
     // temas baskısını sakla
     this.yN.fill(0); this.segN.fill(0);
-    this._enerji(X, h, Tlim, false);
+    if (this.temaslar.length) this._enerji(X, h, Tlim, false);
     for (const c of this.temaslar) if (c.a === c.c) this.yN[c.a] = c.N; else { this.segN[c.id] = c.N; if (c.a > this.IGNE) this.yN[c.a] += c.N; }
     // kalama / açık tel: sınırı aşan uzama ip verme sayılır
     const a = 3 * R, l0 = this.L0[R], top = Math.hypot(x[a + 3] - x[a], x[a + 4] - x[a + 1], x[a + 5] - x[a + 2]);
