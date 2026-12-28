@@ -61,6 +61,10 @@ const ustAlan = (x, z) => z > UST.on + 0.25 && z < UST.arka - 0.25 && x < ustYar
 export const ustKenar = (x, z) => z > UST.on + 0.3 && z < UST.arka - 0.2 && Math.abs(x) > ustYari(z) - 0.8 && (x > 0 || z < MERDIVEN.ust - 0.28);
 // merdivenin güvertede kapladığı yer: kimse altına girmez, eşya konmaz
 export const merdivenAlti = (x, z, r = 0) => x > -2.5 - r && x < -1.4 + r && z > MERDIVEN.sahan - 0.2 - r && z < -0.8 + r;
+// merdivendeyken ayağın bastığı basamak: kişinin yerine göre bir işlev döner -> [güverteden yükseklik, basamağın ortasına kayma]; model: blender/tekne.py ve altkat.js
+const UST_BAS = (z) => { const i = Math.max(0, Math.min(10, Math.round((MERDIVEN.alt - 0.02 - z) / 0.21))); return [UST.ek * i / 10, i > 0 && i < 10 ? MERDIVEN.alt - 0.02 - i * 0.21 - z : 0]; };
+const ALT_BAS = (z) => { const i = Math.max(0, Math.min(9, Math.round((z - INIS.ust + 0.02) / 0.2))); return [ALT.ek * i / 9, i > 0 && i < 9 ? INIS.ust - 0.02 + i * 0.2 - z : 0]; };
+export const basamaklar = (x, z, kat = 0) => (kat !== -1 && x > MERDIVEN.x0 && x < MERDIVEN.x1 && z > MERDIVEN.sahan && z < MERDIVEN.alt + 0.35 ? UST_BAS : kat !== 1 && x > INIS.x0 && x < INIS.x1 && z > INIS.ust - 0.35 && z < INIS.son + 0.3 ? ALT_BAS : null);
 // merdivenin ağzı da açık kalır: sandalye ve kova buraya konmaz
 export const merdivenOnu = (x, z, r = 0) => merdivenAlti(x, z, r) || inisAgzi(x, z, r) || (x > 1.1 - r && x < 1.8 + r && z > -3.1 && z < -2.5) || (x > -2.65 - r && x < -1.35 + r && z < 0.1 + r && z > -1);
 export const katta = (x, z, kat = 1) => (kat === -1 ? altAlan(x, z) || inisYolu(x, z) : ustAlan(x, z) || merdivenYolu(x, z));

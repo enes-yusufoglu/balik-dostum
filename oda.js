@@ -11,7 +11,7 @@ import { TURLER, KAMISLAR, MISINALAR, MAKINELER } from './turler.js';
 import { agKur } from './ag.js';
 import { yerel, kimlik, KOK } from './onbag.js';
 import { sirtCanta } from './sirtcanta.js';
-import { CANTA_YERI, KUTU_YERI, YERLER, kamarada, karada, oyuncular, sandalyeler } from './tekne.js';
+import { basamaklar, CANTA_YERI, KUTU_YERI, YERLER, kamarada, karada, oyuncular, sandalyeler } from './tekne.js';
 import { karaYuksek } from './iskele.js';
 import { konusKur } from './konus.js';
 import { makineSesi, uzakOlay } from './ses.js';
@@ -521,7 +521,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
       m.kisi.position.y = karaYuksek(m.kisi.position.x, m.kisi.position.z, d.ka); const kiyida = karada(m.kisi.position.x, m.kisi.position.z);
       const hiz = dt ? Math.hypot(fx, fz) / dt : 0; m.avDt = (m.avDt ?? 0) + dt;
       sesler(m, d, b, dt, hiz > 0.15);
-      m.adim += hiz > 0.15 ? (Math.PI * 2 * hiz * dt) / cevrimBoyu(hiz) : 0; m.hiz = (m.hiz ?? 0) + (hiz - (m.hiz ?? 0)) * Math.min(1, dt * 6); m.cevir += d.mk === 1 ? dt * 11 : 0;
+      const bsm = oturan || kiyida ? null : basamaklar(m.kisi.position.x, m.kisi.position.z, d.ka); m.adim += hiz > 0.15 ? (Math.PI * 2 * hiz * dt) / (bsm ? 0.63 : cevrimBoyu(hiz)) : 0; m.hiz = (m.hiz ?? 0) + (hiz - (m.hiz ?? 0)) * Math.min(1, dt * 6); m.cevir += d.mk === 1 ? dt * 11 : 0;
       m.don.rotation.y += Math.atan2(Math.sin(by - m.don.rotation.y), Math.cos(by - m.don.rotation.y)) * k;
       m.yuru += ((hiz > 0.15 ? 1 : 0) - m.yuru) * Math.min(1, dt * 8);
       if ((kareNo + sirada++) % aralik && m.elY) elYer.copy(m.elY);
@@ -533,6 +533,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
           const av = m.av(d, m.kisi.position.x, m.kisi.position.z, d.yaw, m.avDt), ek = { av }; m.avDt = 0;
           { const c = Math.cos(m.don.rotation.y), s = Math.sin(m.don.rotation.y), yer = (x, z, y, h) => h.set(x * c - z * s, y, x * s + z * c).normalize(); // dünyadan kişinin uzayına
             if (hiz > 0.15) { const v = yer(fx, fz, 0, m.yonV ??= new THREE.Vector3()); ek.yur = { hiz: Math.min(2, m.hiz), x: v.x, z: v.z }; } else ek.yur = m.yurS; m.yurS = ek.yur;
+            if (bsm) { const o = m.insan.g.scale.y, px = m.kisi.position.x, pz = m.kisi.position.z; ek.basamak = (x, z) => { const [h, k] = bsm(pz + (z * c - x * s) * o); return [h / o, -k * s / o, k * c / o]; }; ek.basamak.y = m.kisi.position.y / o; if (ek.yur) ek.yur = { ...ek.yur, cb: 0.63 }; if (m.yuru > 0.5 && durus !== 'cek') ek.egil = -0.1; }
             if (m.elY && durus !== 'dumen') { ek.kamis = yer(d.uc[0] - m.elY.x, d.uc[2] - m.elY.z, d.uc[1] - m.elY.y, m.kamV ??= new THREE.Vector3()); if (durus === 'cek') { ek.kamis.y += 0.1 * d.ge; ek.kamis.normalize(); } } }
           if (oturan) ek.don = dy * 0.6 + av.yana * 0.6; else if (sn) ek.tasi = true; else if (d.kv?.[3] && durus === 'ayakta') ek.kova = true;
           let bak = oturan ? dy * 0.6 : null;

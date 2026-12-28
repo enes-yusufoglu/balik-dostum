@@ -140,6 +140,7 @@ export async function insanYap(tip, golge = true) {
   const BY = 0.95 + p.uylukS.position.y + p.dizS.position.y + p.ayakS.position.y;
 
   // durus: 'ayakta' | 'olta' | 'cek' (balıkla mücadele) | 'goster' (balığı kaldırır) | 'kepce' | 'otur' | 'dumen' | 'tezgah'; yuru: 0..1, adim: faz; cevir: makine kolunun açısı
+  const basH = { S: { h: 0, o: 0, x: 0, z: 0, v: 0 }, D: { h: 0, o: 0, x: 0, z: 0, v: 0 } }; let basIn = 0;
   let egil = 0, cok = 0, oturma = tip.oturur ? 1 : 0, sonT = 0, sonDurus = '', gecis = 0;
   const KOL = ['omuzS', 'dirsekS', 'elS', 'omuzD', 'dirsekD', 'elD'], kolSon = KOL.map(() => new THREE.Quaternion()), once = KOL.map(() => new THREE.Quaternion());
   const kp = new THREE.Vector3(), kr = new THREE.Vector3(), kf = new THREE.Vector3(), kn = new THREE.Vector3(), kk = new THREE.Vector3();
@@ -157,15 +158,21 @@ export async function insanYap(tip, golge = true) {
     cok += ((ek?.cok ?? (otur ? 0 : durus === 'cek' ? (av ? 0.55 + G * 0.6 + KOS * 0.25 : 1) : durus === 'kepce' ? 1.5 : ek?.tasi ? 0.5 : 0)) - cok) * hiz; oturma += ((otur ? 1 : 0) - oturma) * hiz * 1.2;
 
     // bacaklar: basan ayak yerde kalır, kalça onların üstünde gezer
-    const cv = adim / (Math.PI * 2), yx = ek?.yur?.x ?? 0, yz = ek?.yur?.z ?? -1, yari = cevrimBoyu(ek?.yur?.hiz ?? 1.2) * 0.3 / tip.boy, dal = Math.cos(adim * 2);
-    p.kalca.position.set(yuru * Math.sin(adim) * 0.02 + (otur ? 0 : agir * 0.024 * (1 - yuru)), 0.938 + 0.0085 * (1 - yuru) * Math.max(0, 1 - cok * 2) - cok * 0.062 - yuru * (0.026 + yari * 0.05 + 0.014 * dal) - oturma * (0.95 - 0.53 / tip.boy), 0);
+    const cv = adim / (Math.PI * 2), yx = ek?.yur?.x ?? 0, yz = ek?.yur?.z ?? -1, yari = (ek?.yur?.cb ?? cevrimBoyu(ek?.yur?.hiz ?? 1.2)) * 0.3 / tip.boy, dal = Math.cos(adim * 2), mrd = ek?.basamak; basIn += ((mrd ? 1 : 0) - basIn) * hiz;
+    p.kalca.position.set(yuru * Math.sin(adim) * 0.02 + (otur ? 0 : agir * 0.024 * (1 - yuru)), 0.938 + 0.0085 * (1 - yuru) * Math.max(0, 1 - cok * 2) - cok * 0.062 - yuru * (0.026 + yari * 0.05 + 0.014 * dal) - oturma * (0.95 - 0.53 / tip.boy) - basIn * 0.07, 0);
     p.kalca.rotation.set(0, yuru * Math.sin(adim) * 0.09 * -yz, otur ? 0 : agir * 0.02 * (1 - yuru) + yuru * Math.cos(adim) * 0.025);
     p.govde.rotation.set(egil * (otur ? 0.5 : 1) + (otur ? 0.1 + n * 0.008 : (durus === 'olta' ? 0.03 : -0.045 * yuru) + n * 0.008) + (av ? av.vurus * 0.2 - av.husran * 0.13 : 0), (otur ? ek?.don ?? 0 : av?.yana ?? 0) - p.kalca.rotation.y * 1.9, otur ? 0 : -agir * 0.032 * (1 - yuru) - yuru * Math.cos(adim) * 0.02);
     for (const [k, y] of [['S', 1], ['D', -1]]) {
       const u = p['uyluk' + k].position.x + p['diz' + k].position.x + p['ayak' + k].position.x, c = adimEgrisi(cv + (y > 0 ? 0 : 0.5)), o = 1 - oturma, ac = cok * 0.045;
       const dz = (cok * (y > 0 ? -0.16 : 0.13) + (y > 0 ? -0.025 : 0.02)) * (1 - yuru), dur = Math.max(0, y * agirY - 0.55) * (1 - yuru) * o;
-      const x = u * (0.8 + 0.2 * oturma - 0.24 * yuru) - y * ac * (1 - yuru) - y * dur * 0.02 + yuru * yari * c[0] * yx, z = o * (dz - dur * 0.05 + yuru * yari * c[0] * yz) - oturma * (0.4 + (y > 0 ? 0.03 : -0.02));
-      bacakKoy(p, k, x - y * 0.03 * oturma, BY + yuru * c[1], z + 0.01, yuru * c[2] * (yz < 0 ? 1 : -0.4), y * (0.17 - 0.09 * yuru), oturma * 0.8);
+      let x = u * (0.8 + 0.2 * oturma - 0.24 * yuru) - y * ac * (1 - yuru) - y * dur * 0.02 + yuru * yari * c[0] * yx, z = o * (dz - dur * 0.05 + yuru * yari * c[0] * yz) - oturma * (0.4 + (y > 0 ? 0.03 : -0.02));
+      const b = basH[k], f = 1 - Math.exp(-gt * 17); // merdiven: basan ayak basamağın ortasında durur, havadaki varacağı basamağa kalkar
+      if (mrd) {
+        const w = cv + (y > 0 ? 0 : 0.5), s = (w - Math.floor(w) - 0.6) / 0.4, hv = yuru > 0.4 && s > 0, il = yari * (1 + (1 - s) * 4 / 3), m = mrd(hv ? x - yuru * yari * c[0] * yx + il * yx : x, (hv ? z - yuru * yari * c[0] * yz + il * yz : z) - 0.06);
+        if (!b.v) { b.h = mrd.y; b.x = b.z = 0; b.v = 1; } if (!hv || m[0] > b.h || s > 0.5) { b.h += (m[0] - b.h) * f; b.x += (m[1] - b.x) * f; b.z += (m[2] - b.z) * f; } b.o = sinirla(b.h - mrd.y, -0.36, 0.29);
+      } else if (b.o || b.v) { b.v = 0; b.o = Math.abs(b.o) < 0.002 ? 0 : b.o * (1 - f); b.x *= 1 - f; b.z *= 1 - f; }
+      x += b.x; z += b.z;
+      bacakKoy(p, k, x - y * 0.03 * oturma, BY + yuru * c[1] + b.o, z + 0.01, yuru * c[2] * (yz < 0 ? 1 : -0.4), y * (0.17 - 0.09 * yuru), oturma * 0.8);
     }
 
     // kollar: tuttuğu şeye uzanır
