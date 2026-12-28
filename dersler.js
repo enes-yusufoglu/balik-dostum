@@ -31,10 +31,8 @@ export const DERSLER = [
   { id: 'carsi', ad: 'Hal ve çarşı', simge: 'kasa', soz: 'Balığını sat, takım ve yem al', son: 'Hepsi bu. Kaptan haritadan seni yine balığa götürür.', adim: [
     { b: 'İskeleye dön', k: 'P: harita, İskele’yi seç. Kaptan götürür', p: 'Options: menü, Harita. İskele’yi seç, kaptan götürür', t: 'Menüden Harita’yı aç, İskele’yi seç. Kaptan götürür', isik: '#cekmeceAc', bitti: (d) => d.bagli },
     { b: 'Hale git, balığını sat', k: 'Tezgâhın önünde Enter: sat', p: 'Tezgâhın önünde ✕: sat', t: 'Tezgâhın önünde SAT’a bas', isik: '.at', yer: () => [4, 21], ek: 'Taze ve iri balık daha çok eder. Buz da haldedir.', bitti: (d) => d.dukkan === 'sat' },
-    { b: 'Yemciye uğra', k: 'Enter: dükkâna bak', p: '✕: dükkâna bak', t: 'YEMCİ’ye bas', isik: '.at', yer: () => [13, 22], bitti: (d) => d.dukkan === 'yemci' },
-    { b: 'Mağazaya bak', k: 'Kamış, makine, misina, iğne burada. Üstteki kümelerden seç', yer: () => [20.5, 22], bitti: (d) => d.dukkan === 'magaza' },
+    { b: 'Yem ve av dükkânına uğra', k: 'Yem, kamış, makine, misina burada. Üstteki kümelerden seç', yer: () => [14.5, 22], bitti: (d) => d.dukkan === 'magaza' },
     { b: 'Çarşı Market', k: 'Yiyecek, içecek. İstediğini bakkal getirir', yer: () => [-9.2, 21], bitti: (d) => d.dukkan === 'market' },
-    { b: 'Kahvede çay', k: 'Kahvehane çarşının ucunda', yer: () => [-16.5, 22.3], bitti: (d) => d.dukkan === 'kahve' },
   ] },
   { id: 'dumen', ad: 'Dümene geç', simge: 'dumen', soz: 'Kaptandan izin al, tekneyi sür', son: 'Dümeni bıraktığında kaptan devralır.', adim: [
     { b: 'Kaptandan izin iste', k: 'Kaptanın yanında X: dümene geçmek istediğini söyle', p: 'Kaptanın yanında ✕: dümene geçmek istediğini söyle', t: 'Menüden Kaptanla konuş: dümene geçmek istediğini söyle', isik: '#cekmeceAc', yer: () => [0, -4.6], ek: 'Tekne iskeleye bağlıysa önce haritadan bir meraya gidin.', bitti: (d) => d.dumen || d.anahtar },

@@ -2260,7 +2260,7 @@ function guncelle(dt, g) {
       if (sefer.bagli && karada(konum.x, konum.z)) { // rıhtım: tezgâh, buz, dükkânlar
         o.dolum = 0; o.tepe = 0; const y = hal.yakin();
         if (g.onay && !y && !hal.acik && esnaf.yakin(...kiyiya(konum.x, konum.z))) { g.onay = false; klavye.delete('bas:Enter'); esnafDe(esnaf.de(esnaf.yakin(...kiyiya(konum.x, konum.z)), 'konus') ?? { ad: esnaf.kisi(esnaf.yakin(...kiyiya(konum.x, konum.z))).ad, soz: '' }); }
-        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat' || y === 'al') hal.ac(y); else if (y === 'giyim') hal.ac('al'); else if (y === 'magaza' || y === 'yemci' || y === 'market') hal.ac('al'); else if (y === 'kahve') hal.ac(gorev.hazir ? 'kahve' : 'ocak'); else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); if (Math.random() < 0.5) S.havla(1); else S.miyavla(1); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } }
+        if (g.onay && y && !hal.acik) { g.onay = false; klavye.delete('bas:Enter'); if (y === 'sat') hal.ac(y); else if (y === 'magaza' || y === 'market') hal.ac('al'); else if (y === 'kedi') { if (para.liste.length) hal.ac('kasa'); else { dunya.kiyi?.pati.sev(); if (Math.random() < 0.5) S.havla(1); else S.miyavla(1); bildir('Seni kokladılar. Balığın olunca getir.', 3); } } }
         break;
       }
       govdeDon(o.denizYaw, dt); // balıktan sonra yüzümüz yine denize döner
@@ -2695,7 +2695,7 @@ function hud(dt) {
   const atTus = document.querySelector('#dokun .at');
   if (atTus) {
     let yazi = o.hal === 'kaldir' && o.yol === 'el' ? 'TEKNEYE AL' : o.hal === 'cekim' && o.kepce && o.dinc <= 0.4 ? 'KEPÇE' : o.hal === 'guverte' ? 'TUT' : seciciAcik || (o.hal === 'hazir' && !yemHazir()) ? 'YEM TAK' : dikeyAt() ? 'BIRAK' : 'AT';
-    const iskelede = o.hal === 'hazir' && !dumen && sefer.bagli, hy = hal.yakin(); if (iskelede && !seciciAcik) yazi = hy === 'sat' ? 'SAT' : hy === 'al' ? 'BUZ' : hy === 'magaza' ? 'MAĞAZA' : hy === 'market' ? 'MARKET' : hy === 'yemci' ? 'YEMCİ' : hy === 'giyim' ? 'GİYİM' : hy === 'kedi' ? 'BESLE' : hy === 'kahve' ? 'KAHVE' : karada(konum.x, konum.z) || yuksekte() ? '' : 'AÇIL'; else if (o.hal === 'hazir' && !dumen && yuksekte() && !(ustAvda() && yemHazir())) yazi = ''; else if (dumen && sefer.yanasir) yazi = 'YANAŞ';
+    const iskelede = o.hal === 'hazir' && !dumen && sefer.bagli, hy = hal.yakin(); if (iskelede && !seciciAcik) yazi = hy === 'sat' ? 'SAT' : hy === 'magaza' ? 'DÜKKÂN' : hy === 'market' ? 'MARKET' : hy === 'kedi' ? 'BESLE' : karada(konum.x, konum.z) || yuksekte() ? '' : 'AÇIL'; else if (o.hal === 'hazir' && !dumen && yuksekte() && !(ustAvda() && yemHazir())) yazi = ''; else if (dumen && sefer.yanasir) yazi = 'YANAŞ';
     if (atTus.lastChild.textContent !== yazi) { atTus.lastChild.textContent = yazi; const s = atTus.querySelector('.sim'); if (s) s.outerHTML = simge(AT_SIMGE[yazi] ?? 'igne'); }
     atTus.classList.toggle('parla', yazi === 'KEPÇE' || yazi === 'TEKNEYE AL');
     atTus.classList.toggle('yok', o.hal === 'cekim' ? yazi !== 'KEPÇE' : o.hal === 'kaldir' ? yazi !== 'TEKNEYE AL' : !yazi || !['hazir', 'guverte'].includes(o.hal) || (dumen && yazi !== 'YANAŞ'));
@@ -2764,7 +2764,7 @@ function hud(dt) {
   if (o.hal === 'hazir' && !seciciAcik && !yemleme.nisan) { // iskele ve yol
     const x = dokunda() ? '' : kl ? 'Enter: ' : '✕: ', kr = sefer.bagli && karada(konum.x, konum.z), y = hal.yakin();
     if (dumen) { if (sefer.yanasir) { baslik = 'İskeleye geldik'; alt = x + 'yanaş'; } else if (sefer.bagli) alt = sefer.kalkiyor ? 'Kalkıyoruz' : 'Gaz ver: kalk'; else if (sefer.yol) alt = `${sefer.yol.ad} yolu, oku izle · ${sureYaz(sefer.yol.kalan / 9 + 5)}`; }
-    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'al' ? 'Buz al' : y === 'magaza' ? 'Deniz mağazası' : y === 'market' ? 'Çarşı Market' : y === 'giyim' ? 'Giyim tezgâhı' : y === 'kedi' ? 'Kedi ve köpek' : y === 'yemci' ? 'Yemci' : y === 'kahve' ? 'Çınaraltı kahvesi' : esnaf.yakin(...kiyiya(konum.x, konum.z)) ? esnaf.kisi(esnaf.yakin(...kiyiya(konum.x, konum.z))).ad : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'al' || y === 'magaza' || y === 'market' || y === 'giyim' || y === 'yemci' ? x + 'aç' : y === 'kahve' ? x + (gorev.hazir ? 'ödülünü al' : 'işlere bak') : esnaf.yakin(...kiyiya(konum.x, konum.z)) ? x + 'konuş' : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
+    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'magaza' ? 'Yem ve av dükkânı' : y === 'market' ? 'Çarşı Market' : y === 'kedi' ? 'Kedi ve köpek' : esnaf.yakin(...kiyiya(konum.x, konum.z)) ? esnaf.kisi(esnaf.yakin(...kiyiya(konum.x, konum.z))).ad : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'magaza' || y === 'market' ? x + 'aç' : esnaf.yakin(...kiyiya(konum.x, konum.z)) ? x + 'konuş' : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
     else if (oltalikta() && !demirde()) { baslik = 'Oltan burada'; alt = dokunda() ? 'Dokun, al' : (kl ? 'R' : '↑') + ': al'; }
     else if (demirde()) { baslik = zincir.h > 0 ? 'Demir iniyor' : zincir.h < 0 ? 'Demir çekiliyor' : demirli ? 'Demir dipte' : 'Demir yukarıda'; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + (demirli ? 'çek' : 'bırak'); }
     else if (!sefer.kalkiyor && balikMasasinda()) { baslik = 'Balık masası'; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + (para.liste.length ? `${para.liste.length} balığın` : 'balıklarına bak'); }
@@ -2903,7 +2903,7 @@ function akicilik(simdi) {
   uyardi = false; grafik.oto = Math.max(1, grafik.seviye - (fps < 25 ? 3 : fps < 35 ? 2 : 1)); grafik.olcum = OLCUM; grafik.otoGpu = grafik.gpu; grafik.sakla();
   grafikUygula(grafik.oto, true, true); bildir(`Oyun takılıyordu, grafik kalitesi ${grafik.d.ad} yapıldı. Ayarlar > Görüntü'den değiştirebilirsin.`, 4);
 }
-const AT_SIMGE = { SAT: 'balik', BUZ: 'kova', 'MAĞAZA': 'makara', 'GİYİM': 'canta', BESLE: 'sardalya', KAHVE: 'kupa', 'AÇIL': 'dumen', 'YANAŞ': 'capa', 'KEPÇE': 'kepce', 'TEKNEYE AL': 'kaldir', TUT: 'balik', 'YEM TAK': 'kurt' };
+const AT_SIMGE = { SAT: 'balik', BUZ: 'kova', 'DÜKKÂN': 'makara', 'GİYİM': 'canta', BESLE: 'sardalya', KAHVE: 'kupa', 'AÇIL': 'dumen', 'YANAŞ': 'capa', 'KEPÇE': 'kepce', 'TEKNEYE AL': 'kaldir', TUT: 'balik', 'YEM TAK': 'kurt' };
 function grafikUygula(n, modelDe = true, yumusak = false) {
   if (yumusak) grafik.tutar(); else grafik.tut = null;
   isinSon = performance.now() + 8000; grafik.seviye = n; grafik.yenile(); islakYok.v = !!grafik.d.sinir && dokunur();

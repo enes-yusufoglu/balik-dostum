@@ -78,7 +78,7 @@ export function carsiKur(u) {
   for (const k of [-1, 1]) u.boru([X + k * (en / 2 - 0.16), 2.27, on - 0.76], [X + k * (en / 2 - 0.16), 2.6, on], 5, 0.014, '#6d7478');
   fener(u, X - en / 2 - 0.02, 2.35, on - 0.12); fener(u, X + en / 2 + 0.02, 2.35, on - 0.12);
   // ---- yemci ile mağaza: düz dam yerine kiremit, kemerli çerçeve, çiçek
-  for (const [x, w, r] of [[13, 5, '#2d5b3a'], [20.5, 7, '#1d3f66']]) {
+  for (const [x, w, r] of [[14.5, 9, '#2d5b3a']]) {
     kiremit(u, x, 3.11, 25.45, w + 0.6, 4.7, 1.05);
     for (const k of [-1, 1]) {
       u.koy(new THREE.CylinderGeometry(0.13, 0.15, 2.75, 10), '#e9dfc8', x + k * (w / 2 - 0.12), 1.38, 23.3); u.koy(new THREE.CylinderGeometry(0.2, 0.2, 0.12, 10), '#d3c4a2', x + k * (w / 2 - 0.12), 0.06, 23.3); u.koy(new THREE.CylinderGeometry(0.21, 0.14, 0.16, 10), '#d3c4a2', x + k * (w / 2 - 0.12), 2.72, 23.3); // sütun

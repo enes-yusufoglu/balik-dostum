@@ -39,20 +39,19 @@ export const kiyiAlani = (x, z) => (x > 3.58 && x < 5.3 && z > -7.75 && z < 16.4
 kara.alan = (x, z) => (kara.gecit && Math.abs(z - 2.5) < 0.26 && x > 1.2 && x < 4) || kiyiAlani(...kiyiya(x, z)); // güverte ekseninde
 const K = (x, z, w, h) => [x, z, w, h];
 kara.engel = [
-  K(4, 23.6, 3.85, 1.95), K(8.62, 22.95, 0.3, 0.55), K(-0.7, 23.05, 0.32, 0.5), K(-5.4, 23.4, 1.75, 1.15), [-6.3, 22, 0.05], [-3.7, 22, 0.05],
-  K(13, 25.4, 2.6, 2.1), K(20.5, 25.4, 3.6, 2.1), [-9.5, 18.6, 0.9], [-10.7, 19.2, 0.65], [9.6, 17.8, 0.65], [-12.4, 21, 0.3], [-11.7, 21.3, 0.3], [16.4, 22.4, 0.3],
+  K(4, 23.6, 3.85, 1.95), K(8.62, 22.95, 0.3, 0.55), K(-0.7, 23.05, 0.32, 0.5), 
+  K(14.5, 25.4, 4.6, 2.1), [-9.5, 18.6, 0.9], [-12.4, 21, 0.3], [-11.7, 21.3, 0.3],
   [9.4, 20.6, 0.18], [10.3, 21.2, 0.18], [8.9, 21.5, 0.18], [9.6, 21.15, 0.3], [4.95, -7.1, 0.3], [3.6, -7.3, 0.12], [3.6, -3.2, 0.12], [3.6, 7.4, 0.12], [5.12, -3.4, 0.12],
   ...[-6.6, 4.6, 14.6].map((z) => [5.41, z, 0.05]), ...[-16, -6, 15, 24].map((x) => [x, 17.4, 0.06]), ...[-19, -14, -9, -4, 8.5, 13, 18, 23, 28].map((x) => [x, 16.55, 0.13]),
   ...HAYVAN, ...LIMAN_ENGEL, // kedi ile köpek gezer: yerleri canlı
   [-12.5, 26, 0.2], [-17.5, 24, 0.2], [9, 28.6, 0.2], [27, 24.5, 0.2], [-2.2, 29.8, 0.2],
 ];
-export const TEZGAH = [4, 21.1], BUZ_YERI = [-5, 21.9], BAS_YER = [3.3, 18.2];
+export const TEZGAH = [4, 21.1], BAS_YER = [3.3, 18.2];
 // buradan aşağısı oyuncunun güverte eksenindeki yerini alır
 const ek = (f) => (x, z) => f(...kiyiya(x, z));
 export const tezgahta = ek((x, z) => Math.abs(x - 4) < 4.2 && z > 19.4 && z < 21.9);
-export const buzda = ek((x, z) => Math.abs(x + 5) < 1.7 && z > 20.6 && z < 22.6);
 export const patide = ek((x, z) => HAYVAN.some(([a, b]) => Math.hypot(x - a, z - b) < 1.45));
-export const dukkanda = ek((x, z) => (z > 20.3 && z < 23.4 ? (Math.abs(x - 13) < 2.4 ? 'yemci' : Math.abs(x - 20.5) < 3.4 ? 'magaza' : Math.abs(x - 27.1) < 2.3 ? 'giyim' : Math.abs(x - MARKET.x) < 2 && z > 20.7 ? 'market' : '') : ''));
+export const dukkanda = ek((x, z) => (z > 20.3 && z < 23.4 ? (Math.abs(x - 14.5) < 4.2 ? 'magaza' : Math.abs(x - MARKET.x) < 2 && z > 20.7 ? 'market' : '') : ''));
 // tekneye dönüş yolu: rıhtım → iskele → geçit → güverte
 export function donusYolu(kx, kz) {
   if (kara.ters) {
@@ -157,6 +156,12 @@ function yemciCiz() {
   x.fillStyle = '#fff3cf'; x.font = 'bold 34px Georgia, serif'; x.textAlign = 'center'; x.fillText('Taze yem geldi', 384, 408); x.font = '24px Georgia, serif'; x.fillText('mamun · kurt · sülünez · yengeç', 384, 444);
   return c;
 }
+// tek dükkânın içi: solda yem dolabı, sağda kamış ve makine rafları
+function dukkanCiz() {
+  const c = document.createElement('canvas'); c.width = 1376; c.height = 364; const x = c.getContext('2d');
+  x.drawImage(vitrinCiz(), 352, 0); x.drawImage(yemciCiz(), 154, 0, 460, 476, 0, 0, 352, 364); x.fillStyle = '#5b4126'; x.fillRect(347, 0, 10, 364);
+  return c;
+}
 const TEZGAH_BALIK = ['cipura', 'levrek', 'barbun', 'sinarit', 'kupes', 'mercan', 'istavrit'];
 
 // Rıhtımın iki yanındaki taş dolgu: suya doğru inen iri kireç taşları, tek çizim. Yerleri sabittir, herkes aynısını görür.
@@ -183,7 +188,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   const kok = new THREE.Group(); kok.name = 'kiyi'; sahne.add(kok);
   let yakin = null, uzak = null, satici = null, saticiIstendi = false, mera = null, poz = iskelePozu(null), bagli = false, gece = false, uzaklik = 1e9, tablo = null, tabloGun = -1, lamba = null, duvarlar = null;
   const ayrinti = new THREE.Group(), ipler = new THREE.Group(), tepe = new THREE.Group(), ipDuz = new THREE.Group(), ipTers = new THREE.Group(); kok.add(ayrinti, ipler, tepe); ipler.add(ipDuz, ipTers); ipler.visible = false; ipTers.visible = false;
-  const toprak = new THREE.Mesh(new THREE.BoxGeometry(136, 2.6, 60), new THREE.MeshLambertMaterial({ color: 0xa89c78 })); toprak.position.set(4, DY - 1.36, 68); tepe.add(toprak);
+  const toprak = new THREE.Mesh(new THREE.BoxGeometry(136, 2.6, 66.8), new THREE.MeshLambertMaterial({ color: 0xa89c78 })); toprak.position.set(4, DY - 1.36, 64.6); tepe.add(toprak);
   for (const [x, w] of [[-43, 42], [49, 38]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, 26), toprak.material); m.position.set(x, DY - 1.5, 33); tepe.add(m); }
   for (const [x, z, y, h] of TEPELER) tepe.add(ada(x, z, y, h, 0.9));
   // kıyı kayaları: rıhtımın iki yanı düz bitmesin
@@ -217,12 +222,8 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   const pati = patiKur(DY); ayrinti.add(pati.kok);
   const liman = limanKur({ ayrinti, isikNoktalari, tabela, sadelestir });
   const sus = susKur({ kok: ayrinti, isikNoktalari, DY, sade: grafik.d.sadeMalzeme });
-  koy(tabela('BUZ', 1.5, 0.42, '#1f6fa8', '#ffffff'), -5, DY + 2.1, 22.77);
-  koy(tabela('YEMCİ', 3.6, 0.7, '#2d5b3a', '#fff3cf', 'canlı yem · sahte balık'), 13, DY + 3.5, 23.12);
-  koy(tabela('DENİZ MAĞAZASI', 5.4, 0.8, '#1d3f66', '#fff3cf'), 20.5, DY + 3.55, 23.12);
-  koy(tabela('GİYİM', 2.6, 0.5, '#8a2f3a', '#fff3cf', 'şapka · tulum · çizme'), 27.1, DY + 2.74, 21.92);
-  const vitrin = koy(resim(vitrinCiz(), 5.9, 2.09), 20.5, 1.895, 23.34); // ışıklı dükkân: güneşten etkilenmez, gece sıcak ışık
-  const yemVitrin = koy(resim(yemciCiz(), 3.3, 2.05), 13, 1.88, 23.34); yemVitrin.material = new THREE.MeshBasicMaterial({ map: yemVitrin.material.map });
+  koy(tabela('YEM VE AV DÜKKÂNI', 6.4, 0.85, '#2d5b3a', '#fff3cf', 'canlı yem · kamış · makine · misina'), 14.5, DY + 3.55, 23.12);
+  const vitrin = koy(resim(dukkanCiz(), 7.9, 2.09), 14.5, 1.895, 23.34); // ışıklı dükkân: güneşten etkilenmez, gece sıcak ışık
   vitrin.material = new THREE.MeshBasicMaterial({ map: vitrin.material.map });
   // buzun üstündeki balıklar: her göz ayrı tür
   TEZGAH_BALIK.forEach((t, i) => {
@@ -245,7 +246,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     }
   }
   const lambalar = [...[-6.6, 4.6, 14.6].map((z) => [4.93, DY + 3.32, z, 0xffc878]), ...[-16, -6, 15, 24].map((x) => [x - 0.48, DY + 3.32, 17.4, 0xffc878]), ...[1.8, 4, 6.2].map((x) => [x, DY + 2.1, 22.1, 0xfff0c8])];
-  const hale = isikNoktalari([...lambalar, ...[[-19, 3.4, 37.6], [-12.4, 6.3, 38], [0.6, 3.4, 38.5], [7.4, 6.2, 37.7], [14.4, 3.4, 38.5], [24.6, 6.3, 38]].map((l) => [...l, 0xffb45e])], 2.1); kok.add(hale);
+  const hale = isikNoktalari(lambalar, 2.1); kok.add(hale);
   // lambaların yere vuran ışığı: gerçek ışık yerine yerdeki parıltı, zayıf bilgisayarı yormaz
   const havuz = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,205,130,.75)'); g.addColorStop(0.5, 'rgba(255,190,110,.26)'); g.addColorStop(1, 'rgba(255,180,100,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
     const d = new THREE.CanvasTexture(c), m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: d, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }), lambalar.length), M = new THREE.Matrix4();
@@ -263,7 +264,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     if (tablo) { tablo.removeFromParent(); tablo.material.map.dispose(); tablo.geometry.dispose(); }
     tablo = koy(resim(c, 3.9, 1.95), 1.9, DY + 1.84, 25.1);
   }
-  function vakit(g) { gece = g; liman.vakit(g); sus.vakit(g); vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); yemVitrin.material.color.copy(vitrin.material.color); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; }
+  function vakit(g) { gece = g; liman.vakit(g); sus.vakit(g); vitrin.material.color.set(g ? 0xffd9a0 : 0xe6e2da); hale.visible = g; havuz.visible = g; for (const k of lamba ?? []) { k.emissiveIntensity = g ? 2.6 : 0; if (k.userData.sade) k.userData.sade.emissiveIntensity = g ? 2.6 : 0; }
     for (const k of duvarlar ?? []) for (const m of [k, k.userData.sade]) if (m) m.emissiveIntensity = isikG; } // gündüz yerden ve denizden yansıyan ışık
   let isikG = 0.2; function isik(g) { isikG = 0.2 - 0.185 * g; for (const k of duvarlar ?? []) for (const m of [k, k.userData.sade]) if (m) m.emissiveIntensity = isikG; }
   function kaydir(t) {

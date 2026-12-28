@@ -13,9 +13,9 @@ import { YEM_PAKET, YEM_TAZE, yemFiyat, tazeAd, kilit, unvan, doluluk, esik } fr
 import { bulten } from './halfiyat.js';
 import { RAF, BOLME, raf, parcaAdi, kunye, turu, parcaTuval } from './magaza.js';
 import { karada, kiyiya } from './tekne.js';
-import { tezgahta, buzda, dukkanda, patide } from './iskele.js';
+import { tezgahta, dukkanda, patide } from './iskele.js';
 import { mezatAc, mezatlik } from './mezat.js';
-import { kahvede } from './liman.js';
+
 import { giyimKur } from './giyim.js';
 import { DEFTER, isYazi, isBalik } from './gorev.js';
 import { DAMGALAR, damgaCiz, soz } from './gezi.js';
@@ -71,7 +71,7 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
   const pen = el('div', { id: 'halPen', hidden: true }), kutu = el('div', { className: 'pen' }); pen.append(kutu); document.body.append(pen);
   const serit = el('div', { id: 'kasa' }); document.getElementById('sol').prepend(serit);
   let mod = 'kasa', fis = null, sorAn = 0, rafi = 'kamis', bolme = {}, seritSon = '', sure = 0, an = 0, genis = 0;
-  const yakin = () => (!bagli() || !karada(konum.x, konum.z) ? '' : tezgahta(konum.x, konum.z) ? 'sat' : buzda(konum.x, konum.z) ? 'al' : dukkanda(konum.x, konum.z) || (patide(konum.x, konum.z) ? 'kedi' : kahvede(konum.x, konum.z) ? 'kahve' : ''));
+  const yakin = () => (!bagli() || !karada(konum.x, konum.z) ? '' : tezgahta(konum.x, konum.z) ? 'sat' : dukkanda(konum.x, konum.z) || (patide(konum.x, konum.z) ? 'kedi' : ''));
   // pencere açıkken oyunun bildirimi arkada kalır: aynı söz üstte de görünür
   const soz = el('div', { id: 'halSoz', hidden: true }); document.body.append(soz); let sozSaat = 0;
   const bildir = (m, s = 2.5) => { bildirDis(m, s); if (pen.hidden) return; soz.textContent = m; soz.hidden = false; clearTimeout(sozSaat); sozSaat = setTimeout(() => { soz.hidden = true; }, s * 1000); };
@@ -79,17 +79,14 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
   // her dükkânın kendi ekranı: [başlık, simge, sekmeler, raflar]
   const DUKKAN = {
     sat: ['Balık hali', 'terazi', ['sat', 'al', 'fiyat'], ['saklama']],
-    yemci: ['Yemci', 'balik', ['al'], ['yem']],
-    magaza: ['Deniz mağazası', 'canta', ['al'], [...Object.keys(RAF), 'kursun', 'bakim', 'alet']],
-    giyim: ['Giyim tezgâhı', 'kisi', ['al'], ['giyim']],
-    market: ['Çarşı Market', 'kasa', ['al'], ['market']],
-    kahve: ['Çınaraltı kahvesi', 'evet', ['ocak', 'kahve', 'tekne'], []],
+    magaza: ['Yem ve av dükkânı', 'canta', ['al'], ['yem', ...Object.keys(RAF), 'kursun', 'bakim', 'alet']],
+    market: ['Çarşı Market', 'kasa', ['al', 'ocak'], ['market']],
   };
   const yerK = () => (yakin() === 'al' ? 'sat' : yakin()), dukkan = () => { const y = DUKKAN[yerK()]; return y?.[2].includes(mod) ? y : null; };
 
   let kabin = null, laf = null; const lafDe = (ne, ek) => { laf = esnaf.de(yerK(), ne, ek) ?? laf; }; // tezgâhın başındaki kişinin sözü
   function kapat() { if (fis?.mezat) { fis.mezat.dur(); fis = null; ciz(); return bildir('Balığını geri aldın. Bugün bir daha mezata çıkmaz.', 3); } if (fis) { fis = null; return ciz(); } kabin?.kapat(); pen.hidden = true; soz.hidden = true; }
-  function ac(m = satabilir() ? 'sat' : 'kasa') { if (!pen.hidden) return; document.activeElement?.blur?.(); mod = m; fis = null; if (m === 'al') rafi = dukkan() ? (dukkan()[3].includes(rafi) ? rafi : dukkan()[3][0]) : ['saklama', 'yem', 'giyim', 'market', 'alet'].includes(rafi) ? 'kamis' : rafi; laf = esnaf.de(yerK(), 'gel'); pen.hidden = false; if (yakin() === 'market') donBak(MARKET.x + 0.2, MARKET.on + 1.3); else if (m === 'ocak') donBak(-13.9, 25.5); S.secim(); ciz(); }
+  function ac(m = satabilir() ? 'sat' : 'kasa') { if (!pen.hidden) return; document.activeElement?.blur?.(); mod = m; fis = null; if (m === 'al') rafi = dukkan() ? (dukkan()[3].includes(rafi) ? rafi : dukkan()[3][0]) : ['saklama', 'yem', 'giyim', 'market', 'alet'].includes(rafi) ? 'kamis' : rafi; laf = esnaf.de(yerK(), 'gel'); pen.hidden = false; if (yakin() === 'market') donBak(MARKET.x + 0.2, MARKET.on + 1.3); S.secim(); ciz(); }
   // bakkal pencerenin solunda görünsün diye bakış yavaşça ona ve biraz sağına döner
   function donBak(kx, kz) { const [x, z] = kiyiya(kx, kz); let n = 24; const h = Math.atan2(-(x - konum.x), -(z - konum.z)) - Math.atan(0.577 * innerWidth / innerHeight * Math.min(0.56, 740 / innerWidth)), don = () => { if (pen.hidden || !n--) return; bakis.yaw += Math.atan2(Math.sin(h - bakis.yaw), Math.cos(h - bakis.yaw)) * 0.2; bakis.pitch += (-0.12 - bakis.pitch) * 0.2; requestAnimationFrame(don); }; don(); }
   function sat(nolar) {
@@ -116,7 +113,7 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
   }
   function al(u) { if (!bagli()) return bildir('Dükkân iskelede: dönünce alırsın.', 2.5); const n = para.al(u); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); bildir(`${URUN[u].ad} artık senin.`, 2.5); ciz(); }
   let yBoy = 1, yTaze = 0, yKova = 0; // yemcide seçilen boy ve tazelik
-  function yemAl(k) { if (!bagli()) return bildir('Yemci iskelede: dönünce alırsın.', 2.5); const n = para.yemAl(k, yBoy, yTaze); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); if (yakin() === 'yemci') lafDe('aldi'); bildir(`${YEM_PAKET[k].adet} ${YEMLER[k].replace(/ \(.*/, '')} kutunda.`, 2.5); ciz(); }
+  function yemAl(k) { if (!bagli()) return bildir('Yemci iskelede: dönünce alırsın.', 2.5); const n = para.yemAl(k, yBoy, yTaze); if (n) { S.carpma(0.05); return bildir(n + '.', 2.5); } S.para(); if (yakin() === 'magaza') lafDe('aldi'); bildir(`${YEM_PAKET[k].adet} ${YEMLER[k].replace(/ \(.*/, '')} kutunda.`, 2.5); ciz(); }
   // soru penceresi: hiçbir balık tek dokunuşla gitmez. İlk düğme her zaman zararsız olan
   function sor(asama, ust, dugmeler) { fis = { sor: asama, ust, dugmeler }; sorAn = performance.now(); S.secim(); ciz(); }
   const bitti = (m) => { fis = null; ciz(); bildir(m, 3); };
@@ -210,8 +207,8 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
     const sek = (m, s, y) => el('button', { className: mod === m ? 'on' : '', innerHTML: cizim(s) + y, onclick: () => { mod = m; if (m === 'al' && dk && !dk[3].includes(rafi)) rafi = dk[3][0]; S.secim(); ciz(); } }), dk = dukkan();
     const kapatD = el('button', { textContent: 'Kapat' + kucukT, onclick: kapat }); kapatD.dataset.k = 'kapat';
     pen.classList.toggle('yan', (yakin() === 'market' && mod === 'al') || mod === 'ocak');
-    const bas = el('header', { innerHTML: cizim(dk ? dk[1] : 'kasa') + `<b>${dk ? dk[0] : mod === 'al' ? (rafi === 'yem' ? 'Yemci' : rafi === 'giyim' ? 'Giyim' : rafi === 'market' ? 'Market' : 'Deniz mağazası') : mod === 'tekne' ? 'Tekne kiralama' : mod === 'kahve' ? 'İşler' : 'Çantam'}</b>` });
-    if (dk) { if (dk[2].length > 1) for (const m of dk[2]) bas.append(m === 'sat' ? sek('sat', 'terazi', 'Sat') : m === 'al' ? sek('al', 'kutu', 'Buz ve kasa') : m === 'fiyat' ? sek('fiyat', 'para', 'Fiyatlar') : m === 'ocak' ? sek('ocak', 'cay', 'Ocak') : m === 'tekne' ? sek('tekne', 'dumen', 'Tekne kirala') : sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler')); }
+    const bas = el('header', { innerHTML: cizim(dk ? dk[1] : 'kasa') + `<b>${dk ? dk[0] : mod === 'al' ? (rafi === 'yem' ? 'Yem' : rafi === 'giyim' ? 'Giyim' : rafi === 'market' ? 'Market' : 'Av dükkânı') : mod === 'tekne' ? 'Tekne kiralama' : mod === 'kahve' ? 'İşler' : 'Çantam'}</b>` });
+    if (dk) { if (dk[2].length > 1) for (const m of dk[2]) bas.append(m === 'sat' ? sek('sat', 'terazi', 'Sat') : m === 'al' ? sek('al', dk[0] === 'Balık hali' ? 'kutu' : 'kasa', dk[0] === 'Balık hali' ? 'Buz ve kasa' : 'Raflar') : m === 'fiyat' ? sek('fiyat', 'para', 'Fiyatlar') : m === 'ocak' ? sek('ocak', 'cay', 'Çay ve tost') : m === 'tekne' ? sek('tekne', 'dumen', 'Tekne kirala') : sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler')); }
     else { bas.append(sek(tez ? 'sat' : 'kasa', tez ? 'terazi' : 'kasa', tez ? 'Sat' : `Balıklar<span class="say"> ${para.liste.length}</span>`)); bas.append(sek('al', 'canta', 'Mağaza')); bas.append(sek('fiyat', 'para', 'Fiyatlar'), sek('esya', 'livar', 'Eşyalar'), sek('tekne', 'dumen', 'Tekne'), sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler')); }
     bas.append(el('span', { className: 'cuzdan', innerHTML: cizim('para') + tl(para.tl) }), kapatD);
     const ic = el('div', { className: 'ic' }), alt = el('footer');
