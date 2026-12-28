@@ -121,15 +121,15 @@ export function kirKur(tekne, martiYap) {
       n.m.instanceMatrix.needsUpdate = true; if (n.m.instanceColor) n.m.instanceColor.needsUpdate = true;
     }
     martiYuru(dt, t, oyuncu);
-    // güverte iyice batınca kaptan fırçasını alır; gelemezse su yine dökülür
-    if (!mico && kirlilik() > 34) { mico = 30; odak = null; haber?.(); }
+    // güverte iyice batınca yıkama pompası kendiliğinden çalışır, kirli yerleri sırayla yıkar
+    if (!mico && kirlilik() > 26) { mico = 6; odak = null; haber?.(); }
     if (mico) {
       if ((mico -= dt) <= 0) firca();
     }
   }
   // havadan düşen yem nereye konar: 0 deniz, değilse güverte ya da küpeşte yüksekliği
   const zemin = (x, z) => (!tekneIci(x, z) ? 0 : kamarada(x, z) ? 2.76 : Math.abs(x) > genislik(z) - 0.12 ? KUPESTE : GUV);
-  // x, z: fırçanın yeri; yoksa kaptan gelemedi demektir, su dökülür
-  function firca(x, z) { if (x === undefined) { const k = kirliYer(); if (k) yika(k.x, k.z, 1.6); } else yika(x, z, 0.62, 2); mico = kirlilik() > 5 ? 30 : 0; }
+  // x, z: fırçanın yeri; yoksa en kirli yere su dökülür
+  function firca(x, z) { if (x === undefined) { const k = kirliYer(); if (k) yika(k.x, k.z, 1.6); } else yika(x, z, 0.62, 2); mico = kirlilik() > 5 ? 2.2 : 0; }
   return { kopuk, zemin, kirinti, pul, kan, murek, su, yika, kirlilik, guncelle, T, firca, get kirli() { return mico ? kirliYer() ?? null : null; } };
 }

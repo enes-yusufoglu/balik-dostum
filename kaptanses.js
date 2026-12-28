@@ -2,7 +2,6 @@
 import { baglam, duzeyVer } from './ses.js';
 import { ayar } from './ayar.js';
 import { metin as kaptanMetin, kayitsiz as kaptanKayitsiz } from './kaptansoz.js';
-import { metin as micoMetin, kayitsiz } from './micosoz.js';
 import { agiz } from './uzam.js';
 
 function sesKur(klasor, metin, kim) {
@@ -44,4 +43,4 @@ return {
   },
 };
 }
-export const kaptanSes = sesKur('o', kaptanMetin, 'kaptan'), micoSes = sesKur('y', micoMetin, 'mico');
+export const kaptanSes = sesKur('o', kaptanMetin, 'kaptan');

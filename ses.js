@@ -5,7 +5,7 @@ let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, disK, uzakK, 
 const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false, ben: 0, kaptan: false, oyuncu: false };
 // biri konuşurken müzik ile televizyon en çok, deniz ve oyun sesi ardından çekilir; susunca yavaşça döner
 // söz: arkadaş 1, kaptan ile oyuncu repliği 0,9, kendi sesim 0,5-0,8; ayardaki "Konuşunca oyunu kıs" ile çarpılır
-const soz = () => duzey.kisma * Math.max(duzey.biri ? 1 : 0, duzey.kaptan || duzey.mico || duzey.oyuncu ? 0.9 : 0, duzey.ben);
+const soz = () => duzey.kisma * Math.max(duzey.biri ? 1 : 0, duzey.kaptan || duzey.oyuncu ? 0.9 : 0, duzey.ben);
 let disari = [], altta = false;
 function karistir() {
   if (!ses) return;

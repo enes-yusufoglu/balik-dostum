@@ -121,7 +121,7 @@ export function guverteSuKur({ tekne, sahne, halka, ses }) {
     });
     film.instanceMatrix.needsUpdate = true; if (L.length) calis = true;
   }
-  // Cemil'in süpüreceği yer: suyun en çok toplandığı köşe
+  // tahliyenin çekeceği yer: suyun en çok toplandığı köşe
   let is = false; const miktar = () => L.reduce((a, k) => a + k.boy * k.boy, 0);
   const birikinti = () => { const m = miktar(); if (m > 1.8) is = true; else if (m < 0.5) is = false; if (!is) return null; let en = null, enP = 0; for (const k of L) { let p = 0; for (const n of L) if (Math.hypot(n.x - k.x, n.z - k.z) < 0.9) p += n.boy; if (p > enP) { enP = p; en = k; } } return en && { x: en.x * 0.86, z: en.z, su: true }; };
   return { ekle, dok, sil, serp, guncelle, birikinti, miktar, L, akis, film };

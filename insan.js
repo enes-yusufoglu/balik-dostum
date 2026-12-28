@@ -267,15 +267,14 @@ export function elKamisi(renk = 0x1c2226) { // iki nokta arasında incelen kamı
 export function murettebat(tekne, engeller, golge) {
   const KISI = [
     { tip: 'kaptan', x: 0, z: -4.4, yaw: 0, durus: 'ayakta', r: 0.34 },
-    { tip: 'mico', x: -1.2, z: 1.6, yaw: 0, durus: 'ayakta', r: 0.34 },
     { tip: 'dede', durus: 'otur', r: 0.5, koltuk: 2, misafir: true },
     { tip: 'genc', durus: 'otur', r: 0.5, koltuk: 3, misafir: true },
     { tip: 'abla', x: -1.8, z: 0.7, yaw: Math.PI / 2, durus: 'olta', r: 0.5, misafir: true },
   ];
-  const hepsi = [], kaptan = kaptanKur(tekne, golge), mico = kaptanKur(tekne, golge, true); kaptan.durum.oteki = mico.engel; mico.durum.oteki = kaptan.engel;
+  const hepsi = [], kaptan = kaptanKur(tekne, golge);
   let odada = false, izlenen = null, alkisla = false;
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), m1 = new THREE.Matrix4();
-  const engelle = () => { engeller.length = 0; for (const k of hepsi) if (k.tip !== 'kaptan' && k.tip !== 'mico' && k.g.visible) engeller.push([k.g.position.x, k.g.position.z, k.r]); };
+  const engelle = () => { engeller.length = 0; for (const k of hepsi) if (k.tip !== 'kaptan' && k.g.visible) engeller.push([k.g.position.x, k.g.position.z, k.r]); };
   let kurulu = null;
   let yagmurda = false, giyAn = 0;
   const kurBir = (k, bu, ys = yagmurda) => insanYap(havaTipi(TIPLER[k.tip], ys, KISI.indexOf(k) + 1), golge).then((i) => {
@@ -300,7 +299,7 @@ export function murettebat(tekne, engeller, golge) {
   const kur = () => { const bu = kurulu = model(); return Promise.all(KISI.map((k) => kurBir(k, bu))); };
   const hazir = kur();
   return {
-    hazir, kaptan, mico,
+    hazir, kaptan,
     yenile() { if (model() === kurulu) return false; kur(); return true; },
     izle(k, bak, alkis) { izlenen = bak || alkis ? k : null; alkisla = alkis; },
     odada(v) { if (v === odada) return; odada = v; for (const k of hepsi) if (k.misafir) { k.g.visible = !v; if (k.kamis) k.kamis.visible = k.ip.visible = !v; } engelle(); },
@@ -314,7 +313,6 @@ export function murettebat(tekne, engeller, golge) {
         if (izlenen) { const a = Math.atan2(-(izlenen.x - k.g.position.x), -(izlenen.z - k.g.position.z)) - k.yaw; bak = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(bak) > 2.1) bak = null; }
         k.alkis = (k.alkis ?? 0) + ((alkisla && (k.tip === 'kaptan' ? kaptan.is === 'izle' : k.misafir && k.durus === 'otur' && !k.cay) ? 1 : 0) - (k.alkis ?? 0)) * 0.08;
         if (k.tip === 'kaptan') { kaptan.guncelle(t, k, k.alkis); continue; }
-        if (k.tip === 'mico') { mico.guncelle(t, k, 0); continue; }
         k.poz(t, k.durus, 0, 0, bak, k.alkis, 0, k.ek);
         if (k.cay) { k.p.elD.updateWorldMatrix(true, false); k.cay.quaternion.setFromRotationMatrix(m1.extractRotation(k.p.elD.matrixWorld)).invert(); } // bardak hep dik
         if (!k.kamis) continue;

@@ -14,7 +14,7 @@ stil.textContent = `#gosPen{position:fixed;z-index:12;box-sizing:border-box;widt
 #yolHap{display:flex;align-items:center;gap:8px;width:max-content;margin:8px auto 0;padding:6px 12px 6px 10px;border-radius:9px;background:#0a1a24d9;color:#ffe08a;font:600 14px system-ui;font-variant-numeric:tabular-nums;pointer-events:auto;cursor:pointer} #yolHap[hidden]{display:none} body.dokun #yolHap{margin-left:0;font-size:13px;padding:5px 10px 5px 8px} #yolHap svg{transition:transform .12s linear}`;
 document.head.append(stil);
 
-const HAVA = { yagmur: ['Yağmurlu', 'Yağmurda vuruş biraz artar. Güverte ıslanır, Cemil siler.'], bulut: ['Bulutlu', 'Bulut güneşi kesti, kararırsa yağmur gelebilir.'], ay: ['Açık gece', 'Gece levrek, karagöz ve lüfer cesurlaşır.'], gunes: ['Açık hava', 'Gökyüzü açık, yağmur görünmüyor.'] };
+const HAVA = { yagmur: ['Yağmurlu', 'Yağmurda vuruş biraz artar. Güverte ıslanır, su kendiliğinden tahliye olur.'], bulut: ['Bulutlu', 'Bulut güneşi kesti, kararırsa yağmur gelebilir.'], ay: ['Açık gece', 'Gece levrek, karagöz ve lüfer cesurlaşır.'], gunes: ['Açık hava', 'Gökyüzü açık, yağmur görünmüyor.'] };
 const RUZGAR = { İmbat: 'İmbat, gündüz denizden karaya esen serin rüzgârdır.', Günbatısı: 'Günbatısı, batıdan esen rüzgârdır.' };
 const EKIP = { kamis: ['Kamışın yoruldu', 'Zorlarsan kırılır. Limana dönünce Nermin Abla tamir eder.'], makine: ['Makinen yoruldu', 'Frenin gücü düşer. Limana dönünce Nermin Abla tamir eder.'], yag: ['Makine yağsız kaldı', 'Yağsız makine çabuk aşınır. Limanda Nermin Abla yağlar.'], ip: ['İpin yıprandı', 'Büyük balıkta kopabilir. Limanda yeni ip sardır ya da çantandan başka ip seç.'], igne: ['İğnenin ucu köreldi', 'Balık zor takılır. Yem takarken yem kutunun başında yenisini bağla.'] };
 

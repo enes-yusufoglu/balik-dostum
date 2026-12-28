@@ -93,7 +93,7 @@ export const basUstu = (z) => z < KAMARA.on;
 export const geciste = (x, z) => z < KAMARA.arka && !kamarada(x, z);
 // ayakta durulabilir mi: açık güverte, kapı, kamaranın içi, yan geçitler, baş (masa, tezgâh, sedir, dümen, ırgat engel)
 // kara: tekne iskeleye bağlıyken yürünen yer (iskele.js doldurur). Ölçüler bağlı teknenin eksenindedir.
-export const kara = { acik: false, ters: false, gecit: true, gecitO: 1, alan: () => false, engel: [] };
+export const kara = { acik: false, kapali: false, ters: false, gecit: true, gecitO: 1, alan: () => false, engel: [] };
 // Tekne iskeleye burnuyla girince (kara.ters) güverte ile kıyının ekseni ayrılır: aradaki tek çevirme burasıdır, iki yöne de aynı işler.
 export const TERS = [8.9, 3];
 export const kiyiya = (x, z) => (kara.ters ? [TERS[0] - x, TERS[1] - z] : [x, z]);

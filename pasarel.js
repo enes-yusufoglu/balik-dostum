@@ -1,4 +1,4 @@
-// Pasarela: teknenin kendi iniş tahtası. Bağlanınca küpeşteden döner, uzar, rıhtıma oturur; halat çözülünce toplanıp bordaya yaslanır.
+// Pasarela: teknenin kendi iniş tahtası. Bağlanınca küpeşteden döner, uzar, rıhtıma oturur (kamaradan da açılıp kapanır: kara.kapali); halat çözülünce toplanıp bordaya yaslanır.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { kara } from './tekne.js';
@@ -42,7 +42,7 @@ export function pasarelKur(tekne) {
   return {
     kok, get k() { return k; },
     guncelle(t) {
-      const dt = Math.min(0.1, Math.max(0, t - son)); son = t; const h = kara.acik ? 1 : 0;
+      const dt = Math.min(0.1, Math.max(0, t - son)); son = t; const h = kara.acik && !kara.kapali ? 1 : 0;
       if (k === null) { k = h; koy(); return; } // oyuna bağlıyken giren onu inmiş bulur
       if (k === h && !h) return;
       if (k !== h) {
