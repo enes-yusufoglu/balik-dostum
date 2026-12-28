@@ -1,6 +1,8 @@
 // Arayüz simgeleri: simge.webp tablosundaki yer (sıra blender/simge.py'deki LISTE ile aynı)
 const LISTE = ['igne', 'makara', 'kaldir', 'kepce', 'balik', 'kova', 'dumen', 'capa', 'canta', 'tel', 'kursun', 'samandira', 'kupa', 'pusula', 'kitap', 'kurt', 'mamun', 'karides', 'midye', 'sulunez', 'yengec', 'hamur', 'sardalya', 'kalamar', 'kasik', 'rapala', 'silikon', 'jig', 'tuy', 'disli', 'simit', 'bayrak'];
-export const simge = (ad) => { if (!LISTE.includes(ad) && YOL[ad]) return cizim(ad); const n = Math.max(0, LISTE.indexOf(ad)); return `<i class="sim" style="--x:${n % 8};--y:${n >> 3}"></i>`; };
+// sonradan gelen yemler: simge2.webp (tek sıra; mamunun eski resmi karidesti, yenisi buradan)
+const EK = ['mamun', 'cimcim', 'hamsi', 'ahtapot'];
+export const simge = (ad) => { if (EK.includes(ad)) return `<i class="sim sim2" style="--x:${EK.indexOf(ad)}"></i>`; if (!LISTE.includes(ad) && YOL[ad]) return cizim(ad); const n = Math.max(0, LISTE.indexOf(ad)); return `<i class="sim" style="--x:${n % 8};--y:${n >> 3}"></i>`; };
 // ince çizgili düğme simgeleri
 const YOL = {
   mikDolu: '<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',

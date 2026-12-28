@@ -19,7 +19,10 @@ export const YEM_PAKET = {
   sulunez: { adet: 10, tl: 120, gr: 8, dayan: 1.2, not: 'Çupranın gözdesi, sert ve temiz yem.' },
   yengec: { adet: 6, tl: 90, gr: 15, dayan: 2.4, not: 'Ufak balık yiyemez, iri çupra kırar. Uzun durur.' },
   kalamar: { adet: 8, tl: 60, gr: 10, dayan: 2, not: 'Serttir, iğneden kolay çıkmaz. Derin su ve iri balık.' },
-  mamun: { adet: 10, tl: 100, gr: 5, dayan: 0.9, not: 'Canlıdır. Levrek, karagöz, çupra dayanamaz.' },
+  mamun: { adet: 10, tl: 100, gr: 5, dayan: 0.9, not: 'Çamurdan çıkar, canlı ve yumuşaktır. Çupra, karagöz, mırmır.' },
+  cimcim: { adet: 15, tl: 60, gr: 2, dayan: 0.7, not: 'Ufak canlı karides. Mercan, sargoz, karagöz, kırma.' },
+  hamsi: { adet: 12, tl: 35, gr: 9, dayan: 0.7, not: 'Bütün takılır. Kolyoz, istavrit, levrek, lüfer.' },
+  ahtapot: { adet: 8, tl: 100, gr: 12, dayan: 2.8, not: 'Çok serttir, ufak balık koparamaz. Sinarit, fangri, iri mercan.' },
   tuy: { adet: 2, tl: 60, sahte: 1, not: 'Çapari takımı. Sürüye denk gelince üçer beşer.' },
   silikon: { adet: 4, tl: 110, sahte: 1, not: 'Hafif silikon: levrek, iskorpit, istavrit.' },
   kasik: { adet: 1, tl: 140, sahte: 1, not: 'Parlar, döner. Lüfer, palamut, levrek.' },
@@ -32,7 +35,7 @@ export const YEM_BOY_TL = [0.7, 1, 1.5];
 export const YEM_TAZE = [['Bu sabahki', 100, 1], ['Dünkü', 70, 0.65], ['Bayat', 45, 0.4]];
 export const yemFiyat = (k, boy = 1, taze = 0) => { const p = YEM_PAKET[k]; return p.sahte ? p.tl : Math.max(5, Math.round(p.tl * YEM_BOY_TL[boy] * YEM_TAZE[taze][2] / 5) * 5); };
 // tazelik kaybı: yüzde / oyun saati (10 gerçek dakika). Canlı kurt ve yengeç ağır, sardalya çabuk bozulur; buzlu kutuda üçte bire iner
-export const YEM_KAYIP = { kurt: 3, mamun: 4, karides: 6, midye: 4, sulunez: 4, yengec: 3, hamur: 2, sardalya: 8, kalamar: 5 };
+export const YEM_KAYIP = { kurt: 3, mamun: 4, cimcim: 5, hamsi: 8, ahtapot: 3, karides: 6, midye: 4, sulunez: 4, yengec: 3, hamur: 2, sardalya: 8, kalamar: 5 };
 // tazelik → balığın iştahı
 export const tazeEtki = (s) => (s >= 80 ? 1 : s >= 50 ? 0.75 + (s - 50) / 30 * 0.25 : s >= 20 ? 0.45 + (s - 20) / 30 * 0.3 : 0.3 + s / 20 * 0.15);
 export const tazeAd = (s) => (s >= 80 ? 'taze' : s >= 50 ? 'dünkü' : s >= 25 ? 'bayat' : 'kokmuş');

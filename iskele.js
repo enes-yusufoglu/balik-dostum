@@ -154,7 +154,7 @@ function yemciCiz() {
   kutu('rgba(255,255,255,.16)', 430, 56, 44, 172); kutu('#8b6238', 0, 330, 768, 146); kutu('#c49a63', 0, 320, 768, 16);
   for (let i = 0; i < 5; i++) { const a = 74 + i * 156; x.fillStyle = ['#2f6fa3', '#e9e4d6', '#c8452f', '#e9e4d6', '#2f6fa3'][i]; x.beginPath(); x.moveTo(a - 52, 262); x.lineTo(a + 52, 262); x.lineTo(a + 40, 326); x.lineTo(a - 40, 326); x.fill(); x.fillStyle = '#1b3a44'; x.beginPath(); x.ellipse(a, 262, 52, 13, 0, 0, 7); x.fill();
     for (let j = 0; j < 14; j++) { x.fillStyle = ['#e8967a', '#6d5a50', '#b9c8d2', '#c9785a', '#dcb48a'][i]; x.beginPath(); x.ellipse(a + r(-40, 40), 261 + r(-7, 5), r(5, 10), 3.5, r(-1, 1), 0, 7); x.fill(); } }
-  x.fillStyle = '#fff3cf'; x.font = 'bold 34px Georgia, serif'; x.textAlign = 'center'; x.fillText('Taze yem geldi', 384, 408); x.font = '24px Georgia, serif'; x.fillText('mamun · kurt · sülünez · yengeç', 384, 444);
+  x.fillStyle = '#fff3cf'; x.font = 'bold 34px Georgia, serif'; x.textAlign = 'center'; x.fillText('Taze yem geldi', 384, 408); x.font = '24px Georgia, serif'; x.fillText('mamun · çimçim · kurt · sülünez', 384, 444);
   return c;
 }
 // tek dükkânın içi: solda yem dolabı, sağda kamış ve makine rafları

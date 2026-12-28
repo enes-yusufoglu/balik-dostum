@@ -21,7 +21,7 @@ export const parcaAdi = (tablo, id) => RAF[tablo][2][id].ad.replace(/^(İp|Misin
 import { RAHAT, KALITE, MAKINE_KALITE, IGNE_KALITE, kapasite } from './ekipman.js';
 export function kunye(tablo, id, sarili) {
   const p = RAF[tablo][2][id];
-  if (tablo === 'takim') return [['Yem', p.yem.length / 11, p.yem.length > 2 ? 'doğal' : p.yem.map((y) => YEMLER[y].replace(/ \(.*/, '')).join(', ')]];
+  if (tablo === 'takim') return [['Yem', p.yem.length / 12, p.yem.length > 2 ? 'doğal' : p.yem.map((y) => YEMLER[y].replace(/ \(.*/, '')).join(', ')]];
   if (tablo === 'kostek') return [['Çeker', p.kg / 36, `${virgul(p.kg)} kg`], ['Görünmez', 1 - p.urkme, '']];
   if (tablo === 'igne') return [['Çeker', p.kg / 40, `${virgul(p.kg)} kg`], ['Balık', Math.min(1, p.az / 1.5), p.az < 0.03 ? 'en ufağı' : p.az < 1 ? `${Math.round(p.az * 1000)} g üstü` : `${virgul(p.az)} kg üstü`], ['Kalite', p.k / 3, IGNE_KALITE[p.k]]];
   if (tablo === 'kamis') return [['Dayanım', RAHAT[p.kalite - 1] / 1.1, KALITE[p.kalite - 1]], ['Güç', p.guc / 1.9, `~${Math.round(5.9 * p.guc ** 2)} kg`], ['Hassas', (p.hassas - 0.4) / 1.1, ''], ['Atış', p.atis / 1.45, '']];

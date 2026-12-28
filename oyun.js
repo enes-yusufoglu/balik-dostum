@@ -209,7 +209,7 @@ const igneGeri = () => { const n = igne && yemli ? ig.filter((x) => x > 0.8).len
 const yemHazir = () => (sahte() ? para.yem(secim.yem) > 0 : yemli);
 // hepsi: takım koptu. Yoksa yalnız balığın ağzındaki iğne boşalır
 // yem ne kadar dayanır: türü, boyu, iğnenin tutuşu. Tazelikten ayrıdır
-const yemDayan = () => (YEM_PAKET[igneK()]?.dayan ?? 1) * [0.8, 1, 1.35][igneBoy()] * cengel().dayan * (['kurt', 'mamun', 'sulunez'].includes(igneK()) ? cengel().canli ?? 1 : 1);
+const yemDayan = () => (YEM_PAKET[igneK()]?.dayan ?? 1) * [0.8, 1, 1.35][igneBoy()] * cengel().dayan * (['kurt', 'mamun', 'cimcim', 'sulunez'].includes(igneK()) ? cengel().canli ?? 1 : 1);
 const artik = (b, i) => { // balığın ağzından kalan parça: yutan ve kıran bir şey bırakmaz
   if (!b || b.baba || b.id === 'sinarit' || ['kapma', 'saldiri', 'agir'].includes(b.vurus)) return 0;
   return Math.random() < Math.min(0.6, 0.35 * Math.sqrt(yemDayan())) ? Math.min(ig[i], rastgele(0.2, 0.5)) : 0;
@@ -1415,7 +1415,7 @@ function kacti(mesaj, halka) {
 // balığın yeme ilgisi: tür iştahı × derinlik uyumu × takımdan çekinmemesi
 // karnı boş balık hemen atlar (1,6), yarı tok olan nazlanır, doymuş olan neredeyse hiç bakmaz
 const aclik = (b) => 1.6 * (1 - sinirla(b.tok ?? 0.3, 0, 1)) ** 1.35, cokAc = (b) => (b.tok ?? 0.3) < 0.13;
-const CANLI = ['yengec', 'kurt', 'mamun', 'sulunez']; // kıpırdayan yem çeker
+const CANLI = ['yengec', 'kurt', 'mamun', 'cimcim', 'sulunez']; // kıpırdayan yem çeker
 // yıpranan yem: iri balık parçaya bakmaz, ufak balık yine de gelir. Üçlü takımda boş iğne ayrıca eksiltir
 function yemEtki(kilo) {
   const n = doluIgne(); if (!n) return 0.4;

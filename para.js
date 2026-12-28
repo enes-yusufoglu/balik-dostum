@@ -221,7 +221,10 @@ const posetYaz = () => { try { pos.size ? localStorage.setItem('balik-poset-' + 
 const satir = (f) => [TUR_AD.indexOf(f.t).toString(36) + f.c, Math.round(f.kg * 1000).toString(36), Math.round(f.s * 10).toString(36), f.no].join('.');
 const ILK_TUR = 34, YENITUR_ANAHTAR = () => 'balik-yenitur-' + kayit.id, turNo = (y) => parseInt(y.split('.')[0].slice(0, -1), 36);
 const yeniTurler = () => { try { return (localStorage.getItem(YENITUR_ANAHTAR()) ?? '').split(';').filter(Boolean); } catch { return []; } };
-const paket = () => ({ d: DONEM, h: TUR_AD.length, x: P.x, y: Object.entries(P.yem).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), t: tzYaz(P.tz), v: Object.entries(P.kova).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), n: P.n, z: P.z, tl: P.tl, l: 0, k: 1, b: Math.round(P.buz * 100) / 100, bs: Math.round(P.su * 100) / 100, bt: P.bt, s: P.satis, m: P.takim.join(','), a: yemekYaz(Y()), e: ekipYaz(E()), f: [...P.liste.map(satir), ...(P.yabanci ?? [])].join(';') });
+// 351'de gelen yemler: eski sürüm defteri yazınca siler (yv alanı da düşer), cihazdaki yedekten geri konur
+const YENI_YEM = ['cimcim', 'hamsi', 'ahtapot'], YENIYEM_ANAHTAR = () => 'balik-yeniyem-' + kayit.id;
+const yeniYem = () => { try { return Object.fromEntries(Object.entries(yemAc(localStorage.getItem(YENIYEM_ANAHTAR()))).filter(([k]) => YENI_YEM.includes(k))); } catch { return {}; } };
+const paket = () => ({ d: DONEM, yv: 1, h: TUR_AD.length, x: P.x, y: Object.entries(P.yem).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), t: tzYaz(P.tz), v: Object.entries(P.kova).filter(([, n]) => n > 0).map(([k, n]) => k + ':' + n).join(','), n: P.n, z: P.z, tl: P.tl, l: 0, k: 1, b: Math.round(P.buz * 100) / 100, bs: Math.round(P.su * 100) / 100, bt: P.bt, s: P.satis, m: P.takim.join(','), a: yemekYaz(Y()), e: ekipYaz(E()), f: [...P.liste.map(satir), ...(P.yabanci ?? [])].join(';') });
 function ac(v) {
   if (!v || typeof v !== 'object' || v.d !== DONEM) return null;
   const ham = String(v.f ?? '').split(';').filter(Boolean), bilen = Math.round(sayi(v.h ?? ILK_TUR, 1, 1e4));
@@ -232,7 +235,7 @@ function ac(v) {
     const [a, g, s, no] = y.split('.'), t = TUR_AD[turNo(y)], kg = parseInt(g, 36) / 1000;
     return t && kg > 0 ? { t, c: a.at(-1) === '1' ? 1 : 0, kg: Math.min(kg, TURLER[t].kg[1] * 1.3), s: sayi(parseInt(s, 36) / 10, 0, 100), no: String(no) } : null;
   }).filter(Boolean);
-  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)) + (v.l ? 400 : 0), buz: sayi(v.b, 0, BUZ_SAAT), su: sayi(v.bs ?? 0, 0, SU_SAAT), bt: Math.round(sayi(v.bt ?? 0, 0, TORBA_EN)), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter((x) => parcaVar(x) || x === IADE || x === YENI_K || x === ESKI_K), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste, yabanci });
+  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: { ...(v.yv ? {} : yeniYem()), ...yemAc(v.y) }, tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)) + (v.l ? 400 : 0), buz: sayi(v.b, 0, BUZ_SAAT), su: sayi(v.bs ?? 0, 0, SU_SAAT), bt: Math.round(sayi(v.bt ?? 0, 0, TORBA_EN)), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter((x) => parcaVar(x) || x === IADE || x === YENI_K || x === ESKI_K), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste, yabanci });
 }
 // kapanan parçaların (kaşık, spin…) alış parası bir kez geri verilir; parça defterde durur, yeniden açılırsa sahibinindir
 const IADE = 'iade.sahte'; let iadeTl = 0;
@@ -256,7 +259,7 @@ function takimBirlestir(...l) {
 function sakla(olay) {
   if (olay) { P.n++; P.z = Math.max(Date.now(), BASLANGIC_AN); }
   const p = paket();
-  try { localStorage.setItem(YENITUR_ANAHTAR(), P.liste.filter((f) => TUR_AD.indexOf(f.t) >= ILK_TUR).map(satir).join(';')); localStorage.setItem(YEMEK_ANAHTAR(), p.a); localStorage.setItem(EKIP_ANAHTAR(), p.e); localStorage.setItem(ANAHTAR(), JSON.stringify(p)); } catch { /* gizli pencere: açık kaldığı sürece sürer */ }
+  try { localStorage.setItem(YENITUR_ANAHTAR(), P.liste.filter((f) => TUR_AD.indexOf(f.t) >= ILK_TUR).map(satir).join(';')); localStorage.setItem(YEMEK_ANAHTAR(), p.a); localStorage.setItem(YENIYEM_ANAHTAR(), YENI_YEM.filter((k) => P.yem[k] > 0).map((k) => k + ':' + P.yem[k]).join(',')); localStorage.setItem(EKIP_ANAHTAR(), p.e); localStorage.setItem(ANAHTAR(), JSON.stringify(p)); } catch { /* gizli pencere: açık kaldığı sürece sürer */ }
   if (olay) { kayit.paraYaz?.(p); haber(); }
 }
 // kişi değişince ya da başka cihazdan yenisi gelince: en çok işlem görmüş defter geçerlidir
