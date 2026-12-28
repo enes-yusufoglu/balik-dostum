@@ -1,10 +1,11 @@
 {
-  "no": 300,
-  "surum": "300",
-  "ad": "28 Aralık · 300",
+  "no": 301,
+  "surum": "301",
+  "ad": "28 Aralık · 301",
   "notlar": [
-    "Televizyon artık Toshiba; kumandası yanındaki direkte asılı, kanalı onunla değiştiriyorsun",
-    "Kumandada numara, ses, kanal ve sessiz tuşları var; kanal seçince liste kapanıp ekran görünüyor",
-    "Radyo rafına sıkıştırıldı: önü çıtalı, yanları takozlu, üstü kayışlı"
+    "Tekne artık denizin şiddetine göre sallanıyor: süt limanda kıpırdamaz gibi, sert denizde iyice yatıyor. Dalga yandan gelirse yalpalar, baştan gelirse baş kıç oynar.",
+    "Rüzgâr ve dalga zamanla kendiliğinden değişiyor, teknedeki herkes aynı denizi görüyor.",
+    "Menüde Deniz ve zorluk bölümünden denizi ve havayı seçebilirsin: güneşli, bulutlu, yağmurlu ya da kendiliğinden.",
+    "Miden bulanırsa ayarlardaki Dalga sallantısı'nı azalt."
   ]
 }

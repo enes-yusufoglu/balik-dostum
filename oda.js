@@ -24,7 +24,7 @@ import { yonetimKur } from './yonetim.js';
 import { girisKur } from './giris.js';
 import { sohbetKur, durumTemiz, durumAdi, durumRengi, durumSimge, UZAK, DURUM_BOY } from './sohbet.js';
 
-const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk' };
+const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk', gok: 'Hava' };
 const SESSIZ = 20000, SESSIZ_GIZLI = 75000, SESSIZ_F5 = 15000; // bu kadar haber gelmezse kişi inmiş sayılır (arka plandaki sekme yavaş yazar)
 
 const sayi = (v, enAz = -200, enCok = 200) => (Number.isFinite(v) ? Math.min(enCok, Math.max(enAz, v)) : 0);
@@ -325,7 +325,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function ayarGeldi(v, no) {
     if (!v || !Number.isFinite(v.no)) return;
     ayarGorulen[no] = Math.max(ayarGorulen[no] ?? 0, v.no);
-    if (v.no < ayarNo || (v.no === ayarNo && (odaAyari ? JSON.stringify([v.mera, v.akinti, v.ruzgar, v.zorluk]) <= JSON.stringify([odaAyari.mera, odaAyari.akinti, odaAyari.ruzgar, odaAyari.zorluk]) : false))) return;
+    if (v.no < ayarNo || (v.no === ayarNo && (odaAyari ? JSON.stringify([v.mera, v.akinti, v.ruzgar, v.zorluk, v.gok ?? 0]) <= JSON.stringify([odaAyari.mera, odaAyari.akinti, odaAyari.ruzgar, odaAyari.zorluk, odaAyari.gok ?? 0]) : false))) return;
     const degisen = ben && odaAyari && Object.keys(AYAR_AD).find((k) => v[k] !== undefined && v[k] !== odaAyari[k]);
     odaAyari = v; ayarNo = v.no;
     if (!ben) return;
@@ -333,7 +333,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (degisen) { const ad = secenekler()[degisen].find(([d]) => d === v[degisen])?.[1]; bildir(`${metin(v.kim) || 'Biri'} değiştirdi: ${AYAR_AD[degisen]} ${ad ?? ''}`, 3); }
     degisti();
   }
-  const odaAyariUygula = () => { uygula({ ...ayarlar(), ...Object.fromEntries(Object.keys(AYAR_AD).filter((k) => odaAyari[k] !== undefined).map((k) => [k, odaAyari[k]])) }); sonAyar = JSON.stringify(ayarlar()); };
+  const odaAyariUygula = () => { uygula({ ...ayarlar(), ...Object.fromEntries(Object.keys(AYAR_AD).filter((k) => odaAyari[k] !== undefined).map((k) => [k, k === 'ruzgar' && odaAyari.gok === undefined && odaAyari[k] === 1 ? 4 : odaAyari[k]])) }); /* 300 ve öncesinin varsayılanı 1'di */ sonAyar = JSON.stringify(ayarlar()); };
 
   // teknede kiloya göre kaçıncıyım (yalnızken null)
   function siram(kg) { if (!ben || !digerleri().length) return null; return { no: 1 + digerleri().filter((k) => (durumlar.get(k.id)?.kg ?? 0) > kg + 0.005).length, kisi: hepsi().length }; }

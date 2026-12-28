@@ -13,7 +13,7 @@ export const yerAl = (t) => { yer.x = t.x; yer.z = t.z; yer.h = t.h; };
 
 // [dalga boyu m, yön (derece), sakin denizde genlik, sert denizde eklenen genlik, faz]. Yürüme hızı derin su bağıntısından.
 // Yön 90 = doğu: rüzgâr dünyada doğuya eser, deniz de onunla yürür.
-const DALGA = [[23, 101, 0.03, 0.09, 0], [13.5, 76, 0.016, 0.07, 1.7], [7.6, 118, 0.01, 0.052, 4.1], [4.7, 55, 0.007, 0.028, 2.6]].map(([boy, a, g0, g1, faz]) => {
+const DALGA = [[23, 101, 0.006, 0.2, 0], [13.5, 76, 0.005, 0.13, 1.7], [7.6, 118, 0.004, 0.072, 4.1], [4.7, 55, 0.004, 0.032, 2.6]].map(([boy, a, g0, g1, faz]) => {
   const k = Math.PI * 2 / boy, r = a * Math.PI / 180;
   return { boy, kx: Math.sin(r) * k, kz: Math.cos(r) * k, w: Math.sqrt(9.81 * k), g0, g1, faz };
 });
@@ -43,17 +43,21 @@ export const suY = (x, z) => dalgaY(x, z, simdi); // şu anki su yüzü
 // ---------- teknenin salınımı: baş, kıç ve bordalardaki sudan; ağır gövde gecikerek uyar ----------
 export const salinim = { y: 0, rx: 0, rz: 0 }; // yükselme, baş-kıç (artı: baş yukarı), yalpa (artı: sancak yukarı)
 const hizlar = { y: 0, rx: 0, rz: 0 }, yay = (ad, hedef, w, s, dt) => { hizlar[ad] += ((hedef - salinim[ad]) * w * w - hizlar[ad] * 2 * s * w) * dt; salinim[ad] += hizlar[ad] * dt; };
-let onceHiz = 0, ivme = 0;
+let onceHiz = 0, ivme = 0, ilk = true, cabuk = 0;
+export const denizCabuk = (sn = 25) => { cabuk = sn; }; // ayar elle değişince deniz dakikalarca beklemeden uyar
+// salınım sınırına yaklaştıkça sertleşir: deniz büyüdükçe tekne daha çok yatar ama duvara çarpmış gibi durmaz
+const yumus = (v, s) => s * Math.tanh(v / s);
 // yuk: teknedekilerin ağırlığı [yan, boy] (kg·m); tekne ağırlığın olduğu yana hafifçe yatar
 export function sallan(dt, t, hiz, donus, oran, yuk = [0, 0]) {
   dt = Math.min(dt, 0.05); simdi = t; oran *= 1 + 0.5 * deniz.g; // sert havada gövde dalgayı daha çok duyurur
-  deniz.g += (ruzgar.g - deniz.g) * (1 - Math.exp(-dt / (ruzgar.g > deniz.g ? 70 : 110)));
+  if (ilk) { ilk = false; deniz.g = ruzgar.g; }
+  cabuk = Math.max(0, cabuk - dt); deniz.g += (ruzgar.g - deniz.g) * (1 - Math.exp(-dt / (cabuk ? 7 : ruzgar.g > deniz.g ? 70 : 110)));
   const yan = don(1, 0, yer.h)[0] ** 2; // 1: ana dalga bordadan, 0: baştan ya da kıçtan geliyor
   const bas = ham(0, -6.5, t), kic = ham(0, KIC - 2, t), sag = ham(EN - 0.9, 0, t), sol = ham(0.9 - EN, 0, t), v = Math.abs(hiz);
   ivme += ((hiz - onceHiz) / Math.max(dt, 1e-3) - ivme) * Math.min(1, dt * 2); onceHiz = hiz;
   yay('y', (bas + kic + sag + sol) / 4 * 0.42 * oran + yumusak(1, 6, v) * 0.05, 3, 0.6, dt);
-  yay('rx', sinirla((bas - kic) / (KIC + 4.5) * (1.15 - 0.4 * yan) * (1 + v * 0.12) * oran + yumusak(1.5, 6, v) * 0.016 + sinirla(ivme * 0.011, -0.018, 0.02), -0.05, 0.058) + 0.02 * Math.tanh(yuk[1] / 90000 / 0.02), 2.4, 0.4, dt); // baştan gelen dalgada baş kalkar, kıç iner
-  yay('rz', sinirla((sag - sol) / (2 * EN - 1.8) * (0.3 + 0.45 * yan) * oran, -0.062, 0.062) + sinirla(-donus * v * 0.028, -0.05, 0.05) - 0.07 * Math.tanh(yuk[0] / 9000 / 0.07), 2, 0.27, dt); // yandan gelen dalgada ağır ağır yalpalar; // dönüşte dışa yatar
+  yay('rx', yumus((bas - kic) / (KIC + 4.5) * (1.15 - 0.4 * yan) * (1 + v * 0.12) * oran + yumusak(1.5, 6, v) * 0.016 + sinirla(ivme * 0.011, -0.018, 0.02), 0.1) + 0.02 * Math.tanh(yuk[1] / 90000 / 0.02), 2.4, 0.4, dt); // baştan gelen dalgada baş kalkar, kıç iner
+  yay('rz', yumus((sag - sol) / (2 * EN - 1.8) * (0.3 + 0.45 * yan) * oran, 0.13) + sinirla(-donus * v * 0.028, -0.05, 0.05) - 0.07 * Math.tanh(yuk[0] / 9000 / 0.07), 2, 0.27, dt); // yandan gelen dalgada ağır ağır yalpalar; // dönüşte dışa yatar
   return salinim;
 }
 // teknenin üstündeki bir noktanın salınımla oynaması
@@ -134,7 +138,7 @@ export function suBagla(mat, izDoku) {
         kaygan = max(kaygan, bo*(1.-smoothstep(ke-1.6,ke,l))*demir*min(1.,akG*1.4));
         if (ayr > .5) akI = bo*exp(-pow((l-ke)*1.7,2.))*demir*akG*smoothstep(.45,.75,gn(vec2(W.x*1.6-akT*3.2+gn(W*2.)*2.,W.y*8.)));
       }
-      float pur = (.85+ruz*1.0)*mix(1.,esinti,.7)*(1.-.6*kaygan);
+      float pur = (.5+ruz*2.05-ruz*ruz*.7)*mix(1.,esinti,.7)*(1.-.6*kaygan);
       vec2 nx = yrl(noise.xy)*pur - dlg.xy*1.25;
       vec4 izr = izGuc>.01 ? texture2D(iz, (lp-vec2(${f(IZ.x0)},${f(IZ.z0)}))/${f(IZ.boy)}) : vec4(.5,.5,0.,0.); vec2 izk=abs((lp-vec2(${f(IZ.x0 + IZ.boy / 2)},${f(IZ.z0 + IZ.boy / 2)}))/${f(IZ.boy / 2)});
       float izs = izGuc*(1.-smoothstep(.85,1.,max(izk.x,izk.y)));

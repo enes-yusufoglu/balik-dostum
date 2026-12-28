@@ -2,6 +2,7 @@
 // hesaplanır; teknedeki herkes aynı değeri görür, ağdan bir şey gitmez.
 import { oyunAn, oyunSaati, saatIstahi } from './saat.js';
 import { havaBak } from './hava.js';
+import { deniz } from './deniz.js';
 import { suIsisi } from './mevsim.js';
 const SAAT = 3600e3, dal = (t, gun, faz) => Math.sin(t / (gun * 24 * SAAT) * Math.PI * 2 + faz);
 // basınç önce düşer, bulut ve yağmur 3-6 saat sonra gelir
@@ -18,13 +19,13 @@ let son = null, sonAn = 0;
 export function denizHava({ ruzgar, akinti, hava, mera }) { // ruzgar 0-1, akinti 0-0.8; ikisi de dünyada doğuya (+x) iter
   const an = performance.now(); if (son && an - sonAn < 900 && son.mera === mera) return son; sonAn = an;
   const ms = oyunAn(), s = oyunSaati(), p = basincAl(ms), p3 = basincAl(ms - 3 * SAAT), egim = p - p3;
-  const gunes = Math.cos((s - 14.5) / 24 * Math.PI * 2), kn = 3 + ruzgar * 17;
+  const gunes = Math.cos((s - 14.5) / 24 * Math.PI * 2), kn = 1 + ruzgar * 21;
   const havaC = 20.5 + 1.8 * dal(ms, 6.3, 2) + gunes * 3.8 - hava.bulut * 1.6 - hava.yagmur * 2.2 - ruzgar * 0.8;
   const ay = ((ms / (24 * SAAT) - 6.7) / 29.53 % 1 + 1) % 1;
   son = { mera, saat: s, hava: Math.round(havaC), su: yuvar(suIsisi() + 0.6 * dal(ms, 9, 0) + gunes * 0.3, 10), basinc: Math.round(p), egim,
     donuyor: egim < -2.2 ? 'bozuyor' : egim > 2.2 ? 'açıyor' : 'sakin',
     ruzgar: Math.round(kn), ruzgarAd: s > 10 && s < 19.5 ? 'İmbat' : 'Günbatısı', ruzgarYon: 90, akinti: yuvar(akinti * 1.25, 10), akintiYon: 90,
-    dalga: yuvar(0.2 + ruzgar * 0.6, 10), bulut: hava.bulut, yagmur: hava.yagmur, gece: s < 5.7 || s > 20.8, istah: saatIstahi(s),
+    dalga: yuvar(0.05 + deniz.g * 0.85, 10), bulut: hava.bulut, yagmur: hava.yagmur, gece: s < 5.7 || s > 20.8, istah: saatIstahi(s),
     ay: AY[Math.round(ay * 8) % 8], ayOran: Math.round((1 - Math.cos(ay * Math.PI * 2)) * 50), gecmis: null };
   son.gecmis = () => Array.from({ length: 25 }, (_, i) => basincAl(ms - (24 - i) * 0.5 * SAAT));
   return son;

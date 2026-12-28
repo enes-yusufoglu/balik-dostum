@@ -3,7 +3,7 @@ import { kol, tetik } from './dualsense.js';
 import { dunyaKur, dalgaY, ruzgar, martiYap } from './dunya.js';
 import { kirKur } from './kir.js';
 import { murekkepKur } from './murekkep.js';
-import { suY } from './deniz.js';
+import { suY, denizCabuk } from './deniz.js';
 import { isaretKur } from './isaret.js';
 import { kamisKolOku, kamisKol } from './kamiskol.js';
 import { yemlemeKur, kovaKg } from './yemleme.js';
@@ -37,7 +37,7 @@ import { baglantiKur } from './baglanti.js';
 import { guncelleKur, devamSakla, devamAl } from './guncelle.js';
 import { fotoDuzenle, fotoVer } from './foto.js';
 import { saatKur, vakitAdi, saatIstahi, oyunGunu, oyunAn, oyunSaati } from './saat.js';
-import { havaKur, havaBak } from './hava.js';
+import { havaKur, havaBak, havaSec, ruzgarBak } from './hava.js';
 import { kolArayuz, arayuzAcik, klavyeAc } from './kolarayuz.js';
 import { geriAn, pencereKur, pencereAcik, pencereGeri, tuslarPencerede } from './pencere.js';
 import { sandalyeKur } from './sandalye.js';
@@ -435,13 +435,14 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['İp / misina', () => misina().ad, benimSira('misina', MISINALAR), null, false, 'tel'],
   ['Köstek', () => kostek().ad, benimSira('kostek', KOSTEKLER), null, false, 'igne'],
   ['İğne', () => `${cengel().ad} · ${para.stok('igne', secim.igne)} adet`, benimSira('igne', IGNELER), () => !sahte(), false, 'igne'],
-  ['Rüzgâr', () => RUZGAR[ayar.ruzgar ?? 1], (y) => { ayar.ruzgar = sinirla((ayar.ruzgar ?? 1) + y, 0, RUZGAR.length - 1); ruzgarSayac = 0; }, null, false, 'bayrak'],
+  ['Rüzgâr ve dalga', () => RUZGAR[ayar.ruzgar ?? 4], (y) => { ayar.ruzgar = sinirla((ayar.ruzgar ?? 4) + y, 0, RUZGAR.length - 1); }, null, false, 'bayrak'],
+  ['Hava', () => GOK[ayar.gok ?? 0], (y) => { ayar.gok = sinirla((ayar.gok ?? 0) + y, 0, GOK.length - 1); }, null, false, 'gunes'],
   ['Akıntı', () => AKINTI[ayar.akinti ?? 0], (y) => { ayar.akinti = sinirla((ayar.akinti ?? 0) + y, 0, AKINTI.length - 1); }, null, false, 'capa'],
   ['Zorluk', () => ZORLUK[ayar.zorluk], (y) => { ayar.zorluk = sinirla(ayar.zorluk + y, 0, 2); }, null, false, 'kupa'],
   ['Oyun şekli', () => (sade() ? 'Kolay' : 'Detaylı'), () => { ayar.sade = !sade(); }, null, false, 'simit'],
 ];
 // menü kümeleri: soldaki düğmeler
-const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Zorluk', 'bayrak', ['Oyun şekli', 'Zorluk', 'Rüzgâr', 'Akıntı']]];
+const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Deniz ve zorluk', 'bayrak', ['Oyun şekli', 'Zorluk', 'Rüzgâr ve dalga', 'Hava', 'Akıntı']]];
 let bakilan = secim.mera; // menüde bakılan mera; tekne ancak "Bu meraya git" deyince gider
 const DIP_YAZI = { ot: 'otluk', kum: 'kum', kaya: 'kaya' }, resimler = {};
 const turResmi = (id) => { // kılavuzdaki çizimin küçüğü, bir kez çizilir
@@ -489,14 +490,14 @@ const kumeNo = (ad) => KUME.findIndex((k) => k[2].includes(ad));
 const kaliteSec = (n) => { grafik.secili = n; grafik.coz = 0; grafik.kis = 1; grafik.ozelSil(); uyardi = false; grafik.sakla(); grafikUygula(n); };
 const cozListe = () => { const tam = Math.round(Math.min(innerWidth, innerHeight) * devicePixelRatio); return COZUNURLUK.filter((c) => !c || c === 9999 || c < tam); };
 let menuAcik = false, menuSira = 0, menuTur = 'av', menudenGeldi = false;
-const RUZGAR = ['Sakin', 'Hafif', 'Orta', 'Sert', 'Rastgele'];
-let ruzgarHedef = 0.3, ruzgarSayac = 0;
-// rastgelede rüzgâr yavaş yavaş döner, aniden sıçramaz
+const RUZGAR = ['Süt liman', 'Hafif', 'Orta', 'Sert', 'Değişken'], GOK = ['Kendiliğinden', 'Güneşli', 'Bulutlu', 'Yağmurlu'];
+if (!ayar.ruzgarYeni) { ayar.ruzgarYeni = 1; if ((ayar.ruzgar ?? 1) === 1) ayar.ruzgar = 4; } // eski varsayılan hep aynı esiyordu
+let ruzgarHedef = 0.3, ruzgarDuzey = -1;
+// rüzgâr saatten hesaplanır: teknedeki herkes aynı denizi görür, ağır ağır değişir
 function ruzgarYuru(dt) {
-  const s = ayar.ruzgar ?? 1;
-  if (s < 4) ruzgarHedef = [0, 0.3, 0.62, 1][s];
-  else if ((ruzgarSayac -= dt) < 0) { ruzgarSayac = rastgele(25, 60); ruzgarHedef = Math.random(); }
-  ruzgar.g += (ruzgarHedef - ruzgar.g) * Math.min(1, dt * (s < 4 ? 0.8 : 0.08));
+  const s = ayar.ruzgar ?? 4; havaSec.v = ayar.gok ?? 0; ruzgarHedef = deneme?.ruzgarDene ?? ruzgarBak(oyunAn(), s);
+  if (ruzgarDuzey !== s) { if (ruzgarDuzey < 0) ruzgar.g = ruzgarHedef; else denizCabuk(); ruzgarDuzey = s; }
+  ruzgar.g += (ruzgarHedef - ruzgar.g) * Math.min(1, dt * 0.35);
   S.ruzgarSiddeti(ruzgar.g);
 }
 const menuSatirlari = () => MENU.filter((m) => (!m[3] || m[3]()) && (!menuCanta || [1, 2].includes(kumeNo(m[0]))));
@@ -2841,13 +2842,12 @@ const oda = odaKur({
   sahne, bildir, tekne: dunya.tekne,
   secenekler: () => ({
     mera: Object.entries(MERALAR).map(([k, m]) => [k, m.ad]),
-    akinti: AKINTI.map((a, i) => [i, a]), ruzgar: RUZGAR.map((a, i) => [i, a]), zorluk: ZORLUK.map((a, i) => [i, a]),
+    akinti: AKINTI.map((a, i) => [i, a]), ruzgar: RUZGAR.map((a, i) => [i, a]), zorluk: ZORLUK.map((a, i) => [i, a]), gok: GOK.map((a, i) => [i, a]),
   }),
-  ayarlar: () => ({ mera: secim.mera, akinti: ayar.akinti ?? 0, ruzgar: ayar.ruzgar ?? 1, zorluk: ayar.zorluk }),
+  ayarlar: () => ({ mera: secim.mera, akinti: ayar.akinti ?? 0, ruzgar: ayar.ruzgar ?? 4, zorluk: ayar.zorluk, gok: ayar.gok ?? 0 }),
   uygula: (a) => {
     const n = (v, son) => sinirla(Math.round(Number(v)) || 0, 0, son);
-    Object.assign(ayar, { akinti: n(a.akinti, AKINTI.length - 1), ruzgar: n(a.ruzgar, RUZGAR.length - 1), zorluk: n(a.zorluk, 2) });
-    ruzgarSayac = 0;
+    Object.assign(ayar, { akinti: n(a.akinti, AKINTI.length - 1), ruzgar: n(a.ruzgar, RUZGAR.length - 1), zorluk: n(a.zorluk, 2), gok: n(a.gok, GOK.length - 1) });
     if (Object.hasOwn(MERALAR, a.mera) && a.mera !== secim.mera) {
       if (balikta()) { if (meraBekle !== a.mera) bildir(`Tekne ${MERALAR[a.mera].ad} merasına geçiyor. Balığını al, sonra sen de geçersin.`, 5); meraBekle = a.mera; return; }
       meraBekle = null; bakilan = a.mera;

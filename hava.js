@@ -3,7 +3,19 @@ import * as THREE from 'three';
 const DILIM = 2.5 * 3600e3; // 2,5 oyun saati = 25 dakika
 const rast = (n) => { const s = Math.sin(n * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 const ara = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+// oyuncunun seçtiği hava: 0 kendiliğinden, 1 güneşli, 2 bulutlu, 3 yağmurlu. Teknede ortaktır.
+export const havaSec = { v: 0 };
+const HAZIR = [null, { bulut: 0.06, yagmur: 0, sis: 0 }, { bulut: 0.8, yagmur: 0, sis: 0 }, { bulut: 0.95, yagmur: 0.85, sis: 0 }];
+// rüzgâr da saatten hesaplanır: 12 dakikalık dilimler arasında ağır ağır geçer, bazen süt liman bazen dalgalı; üstünde ufak esintiler oynar.
+// duzey: 0 süt liman, 1 hafif, 2 orta, 3 sert, 4 değişken
+const BANT = [[0, 0.03], [0.02, 0.5], [0.35, 0.75], [0.75, 1], [0, 1]], RDILIM = 1.2 * 3600e3;
+export function ruzgarBak(ms, duzey = 4) {
+  const d = Math.floor(ms / RDILIM), v = rast(d + 500.5) + (rast(d + 501.5) - rast(d + 500.5)) * ara(0.1, 0.9, ms / RDILIM - d), sn = ms / 6000 % 1e5;
+  const s = Math.max(Math.min(1, Math.max(0, (v - 0.14) * 1.15)), havaBak(ms).yagmur * 0.5), [a, b] = BANT[duzey] ?? BANT[4];
+  return Math.min(1, Math.max(0, a + (b - a) * s + (0.5 * Math.sin(sn / 19) + 0.5 * Math.sin(sn / 7.3 + 1)) * (b - a) * (0.02 + 0.08 * s)));
+}
 export function havaBak(ms) { // { bulut: 0-1, yagmur: 0-1 }
+  if (HAZIR[havaSec.v]) return HAZIR[havaSec.v];
   const d = Math.floor(ms / DILIM), v = rast(d) + (rast(d + 1) - rast(d)) * ara(0.15, 0.85, ms / DILIM - d);
   // sis: bazı sabahlar 4.30-9 arası çöker, güneş yükselince dağılır; yağmurla birlikte olmaz
   const s = (ms / 3600e3 + 3) % 24, g = Math.floor((ms / 3600e3 + 3) / 24), yag = ara(0.79, 0.93, v);
