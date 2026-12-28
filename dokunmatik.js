@@ -4,7 +4,7 @@ import { simge, cizim } from './simge.js';
 import { avKaydiAc } from './avkaydi.js';
 import { okunmaYaz } from './okunan.js';
 import { yatayKur } from './yatay.js';
-import { kamisKolKur } from './kamiskol.js';
+import { kamisKolKur, sarKol } from './kamiskol.js';
 const dokunmatik = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('dokun');
 
 if (dokunmatik) {
@@ -18,13 +18,20 @@ if (dokunmatik) {
 
   const stil = document.createElement('style');
   stil.textContent = `
-  body.dokun{--ust:max(8px,env(safe-area-inset-top));--sol:max(10px,env(safe-area-inset-left));--sag:max(10px,env(safe-area-inset-right));--alt:calc(26px + env(safe-area-inset-bottom));--cubuk:clamp(108px,30vmin,140px)}
-  #dokun{--b:calc(clamp(46px,14vmin,62px)*var(--tusBoy,1));position:fixed;inset:0;z-index:2;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  body.dokun{--ust:max(8px,env(safe-area-inset-top));--sol:max(10px,env(safe-area-inset-left));--sag:max(10px,env(safe-area-inset-right));--alt:calc(26px + env(safe-area-inset-bottom));--cubuk:clamp(108px,30vmin,150px);--b:calc(clamp(46px,14vmin,68px)*var(--tusBoy,1));--sarSol:calc(var(--sol) + var(--cubuk) + 12px)}
+  #dokun{position:fixed;inset:0;z-index:2;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   body.perde #dokun{display:none}
   #dokun button{pointer-events:auto;touch-action:none;box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:rgba(9,30,45,.68);border:1.5px solid rgba(190,225,240,.32);box-shadow:0 3px 10px rgba(0,0,0,.3);font:700 11px/1.1 system-ui;-webkit-tap-highlight-color:transparent}
   #dokun .sim{pointer-events:none}
   #dokun button.basili{background:#ffd166;color:#10222c;transform:scale(.94)}
-  /* sağ alt köşede iki yönlü kamış kolu, solunda SAR, onun üstünde KEPÇE */
+  /* iki başparmak: solda çubuk, hemen sağında SAR ve HIZLI SAR; sağ alt köşede iki yönlü kamış kolu, solunda TEL, onun üstünde KEPÇE */
+  #dokun .sarma{position:absolute;left:var(--sarSol);bottom:var(--alt);display:flex;flex-direction:column-reverse;align-items:center;gap:9px}
+  #dokun .sarma button{border-radius:50%;width:calc(var(--b)*1.36);height:calc(var(--b)*1.36);background:rgba(31,110,172,.88);font-size:12px}
+  #dokun .sarma .hsar{width:calc(var(--b)*1.2);height:calc(var(--b)*1.2);background:rgba(20,84,138,.88);font-size:10.5px}
+  #dokun .sarma .sim{font-size:calc(var(--b)*.42);margin-bottom:-2px} #dokun .sarma .hsar .sim{font-size:calc(var(--b)*.34)}
+  #dokun .sarma button.basili{background:#fff;color:#10222c}
+  #dokun .ana .tel{grid-column:1;grid-row:2;font-size:11px} #dokun .ana .tel svg{width:calc(var(--b)*.5);height:calc(var(--b)*.5);pointer-events:none;overflow:visible} #dokun .tel .yay{transform-origin:12px 9px;transition:transform .16s} #dokun .tel.acik .yay{transform:rotate(-105deg)}
+  #dokun .ana .tel.acik{background:#ffb347;color:#14212b;border-color:#fff}
   #dokun .ana{position:absolute;right:var(--sag);bottom:var(--alt);display:grid;grid-template-columns:auto auto;gap:9px;align-items:end;justify-items:center}
   #dokun .ana button{border-radius:50%;width:calc(var(--b)*1.32);height:calc(var(--b)*1.32);font-size:11.5px}
   #dokun .ana .sim{font-size:calc(var(--b)*.4);margin-bottom:-2px}
@@ -33,23 +40,23 @@ if (dokunmatik) {
   #dokun .kamis b{pointer-events:none;font:700 10.5px/1.15 system-ui} #dokun .kamis b::before,#dokun .kamis b.a::after{content:'▲';display:block;font-size:9px} #dokun .kamis b.a::before{content:none} #dokun .kamis b.a::after{content:'▼'}
   #dokun .kamis>i{pointer-events:none;position:absolute;left:50%;top:50%;width:calc(var(--b)*.92);height:calc(var(--b)*.92);margin:calc(var(--b)*-.46);border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef6fa;color:#10222c;box-shadow:0 3px 9px rgba(0,0,0,.4)} #dokun .kamis:not(.basili)>i{transition:transform .12s} #dokun .kamis>i .sim{font-size:calc(var(--b)*.46)!important;margin:0!important}
   #dokun .kamis[data-yon=ust]>i{background:#b8f29a} #dokun .kamis[data-yon=alt]>i{background:#ffd9a0}
-  #dokun .ana .sar{grid-column:1;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:rgba(31,110,172,.88)}
   #dokun .ana .at{grid-column:2;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:#ffd166;color:#10222c;border-color:#fff;font-size:12px;font-weight:800}
   #dokun .ana .at{padding:0 9px;text-align:center;line-height:1.02}
   #dokun .ana button.basili{background:#fff;color:#10222c}
   #dokun .ana .at.parla,body.dokun[data-hal=vurdu] #dokun .ana .kamis>i{animation:parla .5s ease-in-out infinite alternate}
   @keyframes parla{to{background:#fff;color:#10222c;box-shadow:0 0 0 7px rgba(255,209,102,.5)}}
   #dokun .yok{display:none!important}
-  /* mücadelede SAR ve kol yerinde kalır, KEPÇE SAR'ın üstünde çıkar */
+  /* mücadelede TEL ve kol yerinde kalır, KEPÇE TEL'in üstünde çıkar */
   body.dokun:is([data-hal=cekim],[data-hal=kaldir]) #dokun .ana .at{grid-column:1;grid-row:1;width:calc(var(--b)*1.32);height:calc(var(--b)*1.32);font-size:11px}
   body.dokun:has(#guc:not([hidden])) #dokun .yan{display:none}
-  body.dokun:is([data-hal=hazir],[data-hal=yem],[data-hal=guverte],[data-hal=nisan],[data-hal=dumen],[data-hal=ucus]) #dokun :is(.sar,.kamis){display:none}
+  body.dokun:is([data-hal=hazir],[data-hal=yem],[data-hal=guverte],[data-hal=nisan],[data-hal=dumen],[data-hal=ucus]) #dokun :is(.sarma,.kamis){display:none}
+  body.dokun:is([data-hal=yem],[data-hal=guverte],[data-hal=nisan],[data-hal=dumen],[data-hal=ucus]) #dokun .tel{display:none}
   body.dokun:is([data-hal=nisan],[data-hal=dumen]) #dokun .at{display:none}
   /* çubuğun yanındaki küçük düğmeler */
   #dokun .yan{position:absolute;left:var(--sol);bottom:calc(var(--alt) + var(--cubuk) + 10px);display:flex;gap:8px}
   #dokun .yan button{width:calc(var(--b)*1.02);height:calc(var(--b)*1.02);border-radius:16px;font-size:10.5px} #dokun .yan .sim{font-size:calc(var(--b)*.34)}
   #dokun .yan button{display:none}
-  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is(.dumende[data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=hazir]:not(.baskat):not(.dumende) #dokun .cantaTus,body.dokun.demirde[data-hal=hazir] #dokun .demir,body.dokun[data-hal=bekle] #dokun .hsar{display:flex}
+  body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is(.dumende[data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=hazir]:not(.baskat):not(.dumende) #dokun .cantaTus,body.dokun.demirde[data-hal=hazir] #dokun .demir{display:flex}
   body.dokun:not(.elbos) #dokun .cantaTus .al,body.dokun.elbos #dokun .cantaTus .koy{display:none} #dokun .cantaTus span{pointer-events:none}
   body.dokun:is(.egik,.alcakyer) #dokun .egilTus{display:flex} body.dokun.egik #dokun .egilTus{background:#ffd166;color:#14212b}
   body.dokun.hizlisar #dokun .hsar{background:#ffd166;color:#14212b}
@@ -60,9 +67,9 @@ if (dokunmatik) {
   body.dokun:not(.basKonus) #dokun .konus{display:none} body.dokun.sesGidiyor #dokun .konus{background:#1f8f57;color:#fff}
   /* ayrıntılı oyunda ek düğmeler */
   #dokun .ince{display:none}
-  body.dokun:not(.sade):is([data-hal=hazir],[data-hal=bekle],[data-hal=cekim],[data-hal=kaldir]) #dokun .ince{position:absolute;right:calc(var(--sag) + var(--b)*3.1 + 16px);bottom:var(--alt);display:grid;grid-template-columns:repeat(3,calc(var(--b)*.9));gap:7px}
+  body.dokun:not(.sade):is([data-hal=bekle],[data-hal=cekim],[data-hal=kaldir]) #dokun .ince{position:absolute;right:calc(var(--sag) + var(--b)*2.56 + 21px);bottom:var(--alt);display:grid;grid-template-columns:repeat(2,calc(var(--b)*.9));gap:7px}
   #dokun .ince button{height:calc(var(--b)*.78);border-radius:12px;font-size:12px}
-  body.dokun[data-hal=hazir] #dokun .ince :not(.tel),body.dokun:not([data-hal=bekle]) #dokun .ince .bk,body.dokun:not([data-hal=cekim]):not([data-hal=kaldir]) #dokun .ince .ck{display:none}
+  body.dokun:not([data-hal=bekle]) #dokun .ince .bk,body.dokun:not([data-hal=cekim]):not([data-hal=kaldir]) #dokun .ince .ck{display:none}
   #cubuk{position:absolute;left:var(--sol);bottom:var(--alt);width:var(--cubuk);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(9,30,45,.15),rgba(9,30,45,.5));border:1.5px solid rgba(190,225,240,.3);pointer-events:auto;touch-action:none}
   #cubuk i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:rgba(238,246,250,.8);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 
@@ -112,14 +119,17 @@ if (dokunmatik) {
   }
   @media (orientation:landscape){
     body.dokun{--alt:calc(14px + env(safe-area-inset-bottom));--cubuk:clamp(100px,31vmin,140px)}
-    #dokun .yan{left:calc(var(--sol) + var(--cubuk) + 12px);bottom:var(--alt)}
+    #dokun .yan{left:var(--sarSol);bottom:var(--alt)}
     #dokun .konus{left:var(--sol);bottom:calc(var(--alt) + var(--cubuk) + 8px)}
+    body.dokun:is([data-hal=bekle],[data-hal=vurdu],[data-hal=cekim],[data-hal=kaldir]) #dokun .yan{left:var(--sol);bottom:calc(var(--alt) + var(--cubuk) + 8px);width:calc(var(--cubuk) + 4px);flex-wrap:wrap-reverse;gap:7px} body.dokun:is([data-hal=bekle],[data-hal=vurdu],[data-hal=cekim],[data-hal=kaldir]) #dokun .yan button{width:calc(var(--b)*.94);height:calc(var(--b)*.94)}
+    body.dokun.basKonus:is([data-hal=bekle],[data-hal=vurdu],[data-hal=cekim],[data-hal=kaldir]) #dokun .yan{left:calc(var(--sol) + var(--b)*1.1 + 8px);width:calc(var(--b)*.95)} body.dokun.basKonus:not(.egik):is([data-hal=bekle],[data-hal=vurdu],[data-hal=cekim],[data-hal=kaldir]) #dokun .egilTus{display:none}
     body.dokun #durumKart[hidden] + #bildirim{margin-top:88px}
     body.dokun #orta{top:var(--ust);width:auto;left:calc(var(--sol) + 190px);right:calc(var(--sag) + 180px)}
     body.dokun #etiket{margin-top:0}
     body.dokun #odaListe{min-width:0;padding:4px 9px} body.dokun #odaListe .odBas:not(:has(em)){display:none} body.dokun #odaListe:not(:has(.od:nth-of-type(3),em)){display:none}
-    body.dokun :is(#mucadele,#guc){transform:none;width:auto;left:calc(var(--sol) + var(--cubuk) + 16px);right:calc(var(--sag) + 176px);max-width:380px;margin:0 auto;bottom:var(--alt)}
-    body.dokun:not(.sade) #mucadele{right:calc(var(--sag) + 372px)}
+    body.dokun :is(#mucadele,#guc){transform:none;width:auto;left:calc(var(--sarSol) + var(--b)*1.36 + 10px);right:calc(var(--sag) + var(--b)*2.56 + 19px);max-width:380px;margin:0 auto;bottom:var(--alt)}
+    body.dokun:not(.sade) #mucadele{right:calc(var(--sag) + var(--b)*4.36 + 38px)}
+    @media (min-height:560px){body.dokun{--alt:calc(6vh + env(safe-area-inset-bottom));--cubuk:clamp(100px,20vmin,150px)}}
     body.dokun #yemPanel{transform:none;width:auto;left:calc(var(--sol) + var(--cubuk) + 12px);right:calc(var(--sag) + 112px);bottom:8px}
     body.dokun #menu{grid-template:1fr auto auto/124px 1fr} body.dokun #menuBaslik{display:none}
     body.dokun #menuGrup{grid-row:1/4;padding:8px 6px;gap:4px} body.dokun #menuGrup button{font-size:13px;padding:7px 6px;gap:6px}
@@ -156,7 +166,6 @@ if (dokunmatik) {
   tus(yan, simge('dumen'), 'Dümen', 'KeyT', 'dumen');
   tus(yan, simge('canta'), 'Takım', 'Tab', 'takimTus');
   { const d = dugme(yan, simge('makara'), '', 'cantaTus'); d.insertAdjacentHTML('beforeend', '<span class="koy">Oltayı bırak</span><span class="al">Oltayı al</span>'); d.onclick = () => kisa(document.body.classList.contains('elbos') ? 'KeyR' : 'KeyV'); }
-  tus(yan, simge('makara'), 'Hızlı sar', 'Enter', 'hsar');
   tus(yan, simge('capa'), 'Demir', 'KeyN', 'demir');
   tus(yan, `<i class="kvs">${simge('kova')}</i><i class="kps">${simge('kepce')}</i><i class="czs">${simge('dugum')}</i>` + '<svg class="ots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
 
@@ -166,13 +175,21 @@ if (dokunmatik) {
 
   const ince = kutu(kok, 'ince');
   for (const [yazi, kod, sinif] of [
-    ['Tel aç', 'KeyB', 'tel'], ['Gevşet', 'KeyQ', ''], ['Sık', 'KeyE', ''],
+    ['Gevşet', 'KeyQ', ''], ['Sık', 'KeyE', ''],
     ['Derin', 'KeyV', 'bk'], ['Sığ', 'KeyR', 'bk'],
   ]) tus(ince, '', yazi, kod, sinif);
   const ana = kutu(kok, 'ana');
   const kamis = document.createElement('button'); kamis.className = 'kamis'; kamis.setAttribute('aria-label', 'Kamış: yukarı kaldır, aşağı indir'); kamis.oncontextmenu = (e) => e.preventDefault();
   kamis.innerHTML = `<b>Kaldır</b><b class="a">İndir</b><i>${simge('kaldir')}</i>`; ana.append(kamis); kamisKolKur(kamis, kamis.querySelector('i'));
-  tus(ana, simge('makara'), 'SAR', 'Space', 'sar');
+  tus(ana, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10M7 14h10M8.5 5c.8 3 .8 6 0 9M15.5 5c-.8 3-.8 6 0 9M12 14v6M8 20h8"/><path class="yay" d="M4 11.5C4 1 20 1 20 11.5"/></svg>', 'Teli aç', 'KeyB', 'tel');
+  const sarma = kutu(kok, 'sarma');
+  tus(sarma, simge('makara'), 'SAR', 'Space', 'sar');
+  { // basılı tutunca hızlı sarar; kısa dokunuş kendi kendine sarmayı başlatır, bir daha dokunmak durdurur
+    const d = dugme(sarma, simge('makara'), 'HIZLI SAR', 'hsar'); let t0 = 0, acikti = false;
+    const son = () => { if (!sarKol.hizli) return; sarKol.hizli = false; d.classList.remove('basili'); sarKol.dur = acikti || performance.now() - t0 > 250; };
+    d.onpointerdown = (e) => { e.preventDefault(); d.setPointerCapture(e.pointerId); acikti = document.body.classList.contains('hizlisar'); t0 = performance.now(); sarKol.hizli = true; sarKol.dur = false; d.classList.add('basili'); };
+    d.onpointerup = d.onpointercancel = d.onlostpointercapture = son;
+  }
   tus(ana, simge('igne'), 'AT', 'Enter', 'at');
 
   // ☰: ana menü (ayrinti.js); telefonda ve bilgisayarda aynı

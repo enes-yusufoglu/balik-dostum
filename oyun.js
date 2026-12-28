@@ -5,7 +5,7 @@ import { kirKur } from './kir.js';
 import { murekkepKur } from './murekkep.js';
 import { suY, denizCabuk } from './deniz.js';
 import { isaretKur } from './isaret.js';
-import { kamisKolOku, kamisKol } from './kamiskol.js';
+import { kamisKolOku, kamisKol, sarKol } from './kamiskol.js';
 import { yemlemeKur, kovaKg } from './yemleme.js';
 import { balikDunyasi, agirlikliSec } from './balik.js';
 import { tetikYuku, kafaYuku, agirlikYuku } from './tetikyuk.js';
@@ -952,7 +952,8 @@ function girdiOku(dt) {
   if (klavye.has('ArrowUp')) g.egim = 40;
   if (bas('Enter') && !duzEnter) g.onay = true; duzEnter = false;
   if (klavye.has('ArrowDown') && !menuAcik) g.egim = -40;
-  kamisKolOku(g);
+  kamisKolOku(g, ayar.cekEsik * 0.7);
+  if (sarKol.hizli) { if (o.hal !== 'bekle') g.r2 = 1; } else if (klavye.has('Space') && dokunda() && ['vurdu', 'cekim'].includes(o.hal)) g.r2 = 0.75; // telefonda SAR ölçülü, HIZLI SAR tam güç: hızlı sarış misinayı daha çok gerer
   if (bas('KeyB') && !dumen) g.tel = o.acik && o.hal !== 'hazir' ? -1 : 1;
   { const b = !!v?.r3 || klavye.has('KeyG'); if (!b) yardim.yut = false; else if (!yardim.eski && dolas.kim) yardim.yut = true; else if (!yardim.eski && yardim.kim) { yardim.tut(); yardim.yut = true; } yardim.eski = b; dolas.tut = b && yardim.yut && !!dolas.kim;
     if (!menuAcik && !arayuzAcik() || sandalye.tasiyor) sandalye.guncelle(dt, b && !yardim.yut); }
@@ -2246,6 +2247,7 @@ function guncelle(dt, g) {
       // hızlı sar: bir basış başlatır, ikinci basış, elle sarma, tel ya da balık durdurur
       const dokundu = o.balik && o.yak?.hal !== 'gel'; // uzaktan gelen balık sarmayı kesmez, yeme dokunan keser
       if (g.onay && !o.takili && !dokundu) { o.hizli = !o.hizli; S.secim(); }
+      if (sarKol.hizli) { if (o.takili || dokundu) cek = 1; else if (!g.tel) o.hizli = true; } else if (sarKol.dur) o.hizli = false; sarKol.dur = false;
       if (o.hizli && (cek || g.tel || o.takili || g.kaldir || dokundu)) o.hizli = false;
       if (o.hizli) cek = 1;
       const t = secim.takim, dikey = dikeyAt() || o.yandan, dip = dipDerin(yem.x, yem.z), dipTakimi = dipli();
@@ -2445,7 +2447,7 @@ function guncelle(dt, g) {
       if (o.t < dt * 1.5) { o.egB = g.egim; o.sarB = g.r2 > 0.2; o.sarT = 0; }
       o.egB = Math.min(o.egB ?? g.egim, g.egim); if (g.r2 < 0.1) o.sarB = false;
       o.sarT = !o.sarB && g.r2 > 0.4 ? (o.sarT ?? 0) + dt : 0;
-      if (ayar.zorluk < 2 && o.vurT == null && !o.vurBos && o.t > 0.18 && (g.egim - o.egB > 13 || o.sarT > 0.45)) o.yumusak = true;
+      if (ayar.zorluk < 2 && o.vurT == null && !o.vurBos && o.t > 0.18 && (!kamisKol.basili && g.egim - o.egB > 13 || o.sarT > 0.45)) o.yumusak = true;
       const vur = o.vurT != null && (g.yukari < o.vurTepe * 0.7 || o.t - o.vurT > 0.1); // savuruşun tepesi beklenir: vuruş gerçek hızıyla ölçülür
       if (o.acik && (vur || g.onay || o.yumusak)) telAyarla(false); // vuran elini misinaya da kapatır
       if (vur || g.onay || o.yumusak) {
@@ -2550,7 +2552,7 @@ function tahtaKoy() {
 }
 const yazHtml = (id, h) => { if (hazirHtml[id] !== h) $(id).innerHTML = hazirHtml[id] = h; };
 const acikMi = (id) => { const n = $(id); return !!n && !n.hidden; };
-let hudSn = 0, hudNo = 0, hudHal = '';
+let hudSn = 0, hudNo = 0, hudHal = '', telTus = null;
 function hud(dt) {
   ogretici.guncelle(dt);
   // tam ekran bir pencere açıksa göstergeler ve telefon düğmeleri çekilir
@@ -2567,6 +2569,11 @@ function hud(dt) {
     if (atTus.lastChild.textContent !== yazi) { atTus.lastChild.textContent = yazi; const s = atTus.querySelector('.sim'); if (s) s.outerHTML = simge(AT_SIMGE[yazi] ?? 'igne'); }
     atTus.classList.toggle('parla', yazi === 'KEPÇE' || yazi === 'TEKNEYE AL');
     atTus.classList.toggle('yok', o.hal === 'cekim' ? yazi !== 'KEPÇE' : o.hal === 'kaldir' ? yazi !== 'TEKNEYE AL' : !yazi || !['hazir', 'guverte'].includes(o.hal) || (dumen && yazi !== 'YANAŞ'));
+  }
+  if (telTus ??= document.querySelector('#dokun .tel')) {
+    const ac = !!o.acik && o.hal !== 'hazir', y = ac ? 'Teli kapat' : 'Teli aç';
+    if (telTus.lastChild.textContent !== y) { telTus.lastChild.textContent = y; telTus.classList.toggle('acik', ac); telTus.setAttribute('aria-pressed', ac); }
+    telTus.classList.toggle('yok', o.hal === 'hazir' && atTus?.lastChild.textContent !== 'AT');
   }
   const kl = !kol.bagli;
   let baslik = '', alt = '';
