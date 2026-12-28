@@ -54,12 +54,12 @@ const ahsap = (c, b) => {
   }
 };
 
-// Döşenebilir dalga normal haritası (dışarıdan resim indirmeden).
+// Döşenebilir dalgacık normal haritası (dışarıdan resim indirmeden). Dalgacıklar x yönünde yürür: tepeleri rüzgâra dik, yönleri ±50° yayılır.
 function suNormali() {
   const n = 256, veri = new Uint8Array(n * n * 4);
   const dalgalar = Array.from({ length: 60 }, () => {
-    const kx = Math.round(rastgele(-28, 28)), kz = Math.round(rastgele(-28, 28));
-    return { kx, kz, f: rastgele(0, 7), g: 0.8 / (2 + Math.hypot(kx, kz)) };
+    const k = 3 + 25 * Math.random() ** 1.4, a = (Math.random() + Math.random() - 1) * 0.95, kx = Math.max(1, Math.round(k * Math.cos(a))), kz = Math.round(k * Math.sin(a));
+    return { kx, kz, f: rastgele(0, 7), g: 0.72 / (2 + Math.hypot(kx, kz)) };
   });
   // dalgalar tam sayılı olduğundan her birinin değeri n basamaklı tablodan okunur: aynı sonuç, onda bir süre
   const X = new Float64Array(n * n), Y = new Float64Array(n * n), c = new Float64Array(n);
@@ -572,8 +572,10 @@ export function dunyaKur(sahne, cizici, kamera) {
     .replace('mirrorCoord.xy / mirrorCoord.w + distortion )', 'mirrorCoord.xy / mirrorCoord.w + distortion, 3.6 * smoothstep(70., 6., distance) )')
     .replace('( 1.0 - rf0 ) * pow(', '( aynaG - rf0 ) * pow(').replace('vec3( 0.1 ) + reflectionSample * 0.9', 'reflectionSample * aynaR')
     .replace(/vec3 reflectionSample = vec3\([^;]*;/, (m) => m + ' if (duz > 0.5) reflectionSample = mix(duzA, duzB, clamp(reflect(-eyeDirection, surfaceNormal).y * 1.5, 0.0, 1.0));');
+  // suya giren güneş ışığı renksiz eklenince yakın su gri-kahve leke oluyordu: su kırmızıyı yutar, geriye mavi-yeşil döner
+  su.material.fragmentShader = su.material.fragmentShader.replace('sunColor * diffuseLight * 0.3', 'sunColor * diffuseLight * vec3( 0.022, 0.15, 0.2 )');
   Object.assign(su.material.uniforms, { duz: { value: 0 }, duzA: { value: new THREE.Color() }, duzB: { value: new THREE.Color() }, aynaG: { value: 0.75 }, aynaR: { value: new THREE.Color(0.66, 0.86, 1) } });
-  if (!su.material.fragmentShader.includes('smoothstep(70.') || !su.material.fragmentShader.includes('* aynaR') || !su.material.fragmentShader.includes('aynaG - rf0')) console.warn('su: ayna ayarı eşleşmedi');
+  if (!su.material.fragmentShader.includes('smoothstep(70.') || !su.material.fragmentShader.includes('* aynaR') || !su.material.fragmentShader.includes('aynaG - rf0') || !su.material.fragmentShader.includes('0.022, 0.15')) console.warn('su: ayna ayarı eşleşmedi');
   const iz = izKur(cizici), serpinti = serpintiKur(sahne), suU = su.material.uniforms;
   suBagla(su.material, iz.doku); su.frustumCulled = false; su.renderOrder = 5; // tekneden sonra: arkada kalan su hesaplanmaz
   sahne.add(su);

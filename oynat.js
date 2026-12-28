@@ -20,7 +20,7 @@ export function oynatmaKur() {
       if (this.fazla > 0.35 && sus <= 0) { sus = 90; return true; }
       return false;
     },
-    get kimildi() { return hiz > 10; },
+    get kimildi() { return hiz > 25; },
     get cazip() { return cazip > 0 && say < 5; },
     get fazla() { return Math.max(0, Math.min(1, (say - 6) / 4)); },
     get kat() { return this.cazip ? 1.7 : 1 - 0.85 * this.fazla; },

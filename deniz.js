@@ -12,18 +12,22 @@ const yer = { x: 0, z: 0, h: 0 };
 export const yerAl = (t) => { yer.x = t.x; yer.z = t.z; yer.h = t.h; };
 
 // [dalga boyu m, yön (derece), sakin denizde genlik, sert denizde eklenen genlik, faz]. Yürüme hızı derin su bağıntısından.
-const DALGA = [[23, 12, 0.03, 0.09, 0], [13.5, -16, 0.014, 0.07, 1.7], [7.6, 34, 0.008, 0.052, 4.1], [4.7, -41, 0.006, 0.026, 2.6]].map(([boy, a, g0, g1, faz]) => {
+// Yön 90 = doğu: rüzgâr dünyada doğuya eser, deniz de onunla yürür.
+const DALGA = [[23, 101, 0.03, 0.09, 0], [13.5, 76, 0.016, 0.07, 1.7], [7.6, 118, 0.01, 0.052, 4.1], [4.7, 55, 0.007, 0.028, 2.6]].map(([boy, a, g0, g1, faz]) => {
   const k = Math.PI * 2 / boy, r = a * Math.PI / 180;
   return { boy, kx: Math.sin(r) * k, kz: Math.cos(r) * k, w: Math.sqrt(9.81 * k), g0, g1, faz };
 });
 const genlik = (d) => d.g0 + d.g1 * deniz.g;
+// dalga takımı: deniz tekdüze gelmez, birkaç büyük dalganın ardından durgunlaşır. Takım, dalganın yarı hızıyla yürür. [kx, kz, w, faz, pay]
+const TAKIM = [[0.081, 0.02, 0.198, 0.4, 0.3], [0.05, -0.043, 0.131, 2.2, 0.22]];
+const takim = (X, Z, t) => 1 + TAKIM.reduce((y, [a, b, w, f0, p]) => y + p * Math.sin(a * X + b * Z - w * t + f0), 0);
 // rüzgâr artınca tepe sivrilir, çukur yayvanlaşır (Stokes ikinci terimi); gölgelendirici aynı hesabı yapar
 const SIVRI = [0.12, 0.3];
 // kaydırılmamış dalga yüksekliği (tekne koordinatındaki nokta)
 function ham(x, z, t, uzak) {
   const [X, Z] = don(x, z, yer.h), sv = SIVRI[0] + SIVRI[1] * deniz.g; let y = 0;
   for (const d of DALGA) { const s = Math.sin(d.kx * (X + yer.x) + d.kz * (Z + yer.z) - d.w * t + d.faz); y += (s + sv * (s * s - 0.5)) * genlik(d) * (uzak == null ? 1 : 1 - yumusak(d.boy * 2.5, d.boy * 7, uzak)); }
-  return y;
+  return y * takim(X + yer.x, Z + yer.z, t);
 }
 // bordaya yakın su tekneyle birlikte kalkar; açıldıkça dalga gerçek boyuna çıkar
 const kat = (x, z) => {
@@ -74,7 +78,7 @@ const gurDoku = (() => {
 const ORTA = new THREE.Color().setRGB(0.5, 0.5, 0);
 const f = (n) => (n < 0 ? `(${n.toFixed(5)})` : n.toFixed(5)), IZ = { x0: -48, z0: -28, boy: 96 };
 const ORTAK = `
-uniform vec3 tkn; uniform float dz, kabar, tekHiz;
+uniform vec3 tkn; uniform float kabar, tekHiz;
 vec2 dny(vec2 p){ float c=cos(tkn.z), s=sin(tkn.z); return vec2(p.x*c+p.y*s, -p.x*s+p.y*c)+tkn.xy; }
 vec2 yrl(vec2 v){ float c=cos(tkn.z), s=sin(tkn.z); return vec2(v.x*c-v.y*s, v.x*s+v.y*c); }
 `;
@@ -86,9 +90,10 @@ export function suBagla(mat, izDoku) {
   const dalgalar = DALGA.map((d) => `{ float a=(${f(d.g0)}+${f(d.g1)}*kabar)*(1.-smoothstep(${f(d.boy * 2.5)},${f(d.boy * 7)},r)); float q=${f(d.kx)}*W.x+${f(d.kz)}*W.y-${f(d.w)}*dz+${f(d.faz)}; float s=sin(q); h+=a*(s+sv*(s*s-.5)); e+=a*cos(q)*(1.+2.*sv*s)*vec2(${f(d.kx)},${f(d.kz)}); }`).join('\n');
   const v0 = mat.vertexShader, f0 = mat.fragmentShader;
   mat.vertexShader = v0
-    .replace('void main() {', `${ORTAK} varying vec3 dlg;\nvoid main() {
+    .replace('void main() {', `${ORTAK} uniform float dz; varying vec3 dlg;\nvoid main() {
       vec3 yp = position; vec2 lp = vec2(position.x, -position.y); float r = length(lp); vec2 W = dny(lp); float h = 0., sv = ${f(SIVRI[0])}+${f(SIVRI[1])}*kabar; vec2 e = vec2(0.);
       ${dalgalar}
+      { float tk = 1.${TAKIM.map(([a, b, w, f0, p]) => `+${f(p)}*sin(${f(a)}*W.x+${f(b)}*W.y-${f(w)}*dz+${f(f0)})`).join('')}; h *= tk; e *= tk; }
       float du = length(vec2(max(0., abs(lp.x)-${f(EN - 0.5)}), max(0., max(lp.y-${f(KIC)}, ${f(BAS)}-lp.y))));
       float kt = .3+.7*smoothstep(.2,5.,du)+smoothstep(8.,40.,du);
       h *= kt; e = yrl(e)*kt;
@@ -108,8 +113,18 @@ export function suBagla(mat, izDoku) {
       vec2 lp = worldPosition.xz; float r = length(lp), gw = gvd(lp.y); bool boyda = lp.y>${f(BAS + 0.5)} && lp.y<${f(KIC - 0.05)};
       if (boyda && abs(lp.x) < gw-.12) discard; // teknenin içinde su olmaz
       vec2 W = dny(lp);`)
-    .replace('getNoise( worldPosition.xz * size )', 'getNoise( W * size )')
-    .replace(/vec3 surfaceNormal = normalize\([^;]*;/, `float esinti = .62+.76*gn(W*.028+vec2(dz*.02,-dz*.035));
+    // çırpıntı: dört boyda dalgacık (4 m, 1,7 m, 70 cm, 30 cm), her biri kendi boyunun gerçek hızıyla rüzgâr yönünde yürür; doku x ekseni rüzgâr yönüdür
+    .replace(/vec4 getNoise\( vec2 uv \) \{[^}]*\}/, `uniform float dz;
+      vec4 getNoise( vec2 p ) {
+        vec4 n = texture2D(normalSampler, vec2(p.x*.978+p.y*.208, p.y*.978-p.x*.208)/41. - vec2(dz*.0610,0.))*.30;
+        n += texture2D(normalSampler, p/17. - vec2(dz*.0960,0.))*.28;
+        vec4 b = texture2D(normalSampler, vec2(p.x*.906-p.y*.423, p.y*.906+p.x*.423)/7.3 - vec2(dz*.1466,0.));
+        vec4 c = texture2D(normalSampler, vec2(p.x*.94+p.y*.342, p.y*.94-p.x*.342)/3.1 - vec2(dz*.2260,0.));
+        n += b*.25 + c*.17;
+        return n*2. - 1.;
+      }`)
+    .replace('getNoise( worldPosition.xz * size )', 'getNoise( W )')
+    .replace(/vec3 surfaceNormal = normalize\([^;]*;/, `float esinti = .62+.76*gn(W*vec2(.02,.034)+vec2(-dz*.06,0.));
       float serit = gn(vec2(W.x*.03-akT*.03, W.y*.42+gn(W*.05)*2.)); float kaygan = smoothstep(.52,.8,serit)*akG, akI = 0.;
       if (demir*akG > .02 && r < 60.) { // demirli teknenin akıntı altında kalan tarafı: gövde boyunca durgun su, iki kenarında ince kıvrımlar
         vec2 ak = yrl(vec2(1.,0.)); float d = dot(lp,ak), l = abs(ak.x*lp.y-ak.y*lp.x) + (gn(vec2(W.x*.5-akT*.9,W.y*.5))-.5)*1.1, hw = ${f(EN - 0.9)}*abs(ak.y)+${f((KIC - BAS) * 0.35)}*abs(ak.x);
@@ -135,7 +150,7 @@ export function suBagla(mat, izDoku) {
       float kp = 0.;
       if (r < 260.) {
         float k = gn(W*2.6+vec2(dz*.12,0.))*.6+(ayr>.5 ? gn(W*7.3-vec2(0.,dz*.2)) : .5)*.4;
-        float gen = clamp(kabar*1.15-.28,0.,1.), tepe = gn(W*vec2(.13,.2)+vec2(dz*.05,-dz*.16));
+        float gen = clamp(kabar*1.15-.28,0.,1.), tepe = gn(W*vec2(.2,.13)+vec2(-dz*.3,dz*.02));
         kp = smoothstep(.6,.82, tepe*.55+dlg.z*1.5+k*.35-(1.-gen)*.36)*smoothstep(.4,.62,k)*gen*(1.-smoothstep(120.,260.,r))*.85;
         if (kp > .01) { float tel = gn(W*vec2(1.6,7.5)+vec2(gn(W*1.7)*3.,dz*.1))*.6+gn(W*vec2(5.,17.))*.4; kp *= mix(smoothstep(.42,.72,tel), .75, smoothstep(18.,60.,r)); } // tepe köpüğü tel tel dağılır, yakında beyaz leke olmaz
         float dant = ayr>.5 ? abs(gn(W*6.1+vec2(gn(W*2.3)*3.,dz*.15))*2.-1.)*.6+abs(gn(W*13.)*2.-1.)*.4 : .35, ik = gn(W*1.1+3.)*.45+gn(W*4.3)*.55; // köpük deliklidir, eskidikçe parçalanır
@@ -151,7 +166,7 @@ export function suBagla(mat, izDoku) {
       // dalganın güneşe bakan yüzü aydınlık, arkası koyu: kabartı uzaktan da okunur
       albedo *= 1.+clamp(dot(-dlg.xy*1.3+(izr.rg-.5)*2.6*izs+hg*.8, normalize(sunDirection.xz)),-.45,.7)*(1.-smoothstep(120.,500.,r));
       vec3 outgoingLight = mix(albedo, vec3(.8,.86,.88)*kopukIsi, clamp(kp,0.,1.));`);
-  for (const [ad, s] of [['getNoise( W', mat.fragmentShader], ['float esinti', mat.fragmentShader], ['float kp', mat.fragmentShader], ['vec4( yp, 1.0 );\n', mat.vertexShader]]) if (!s.includes(ad)) console.warn('deniz: gölgelendirici eşleşmedi', ad);
+  for (const [ad, s] of [['getNoise( W', mat.fragmentShader], ['vec2 p )', mat.fragmentShader], ['float esinti', mat.fragmentShader], ['float kp', mat.fragmentShader], ['vec4( yp, 1.0 );\n', mat.vertexShader]]) if (!s.includes(ad)) console.warn('deniz: gölgelendirici eşleşmedi', ad);
 }
 
 // ---------- dümen suyu ----------
