@@ -85,6 +85,7 @@ export class Olta {
     this.yukN = 0;               // balığın uca bindirdiği yük, N: ip o an gerilmese de eksiği uçtan balığa doğru biner, kamış boşa kalkmaz
     this.topla = 0; this.verme = 0; // m/sn: makineye sarılan / elle verilen misina
     this.enUzun = Infinity;      // tel açıkken boşalacak en uzun boy
+    this.T0 = 0;                 // kurşun suda: boşalan misinayı bile düz tutan en az gerginlik, N
     this.sinirN = null;          // verilirse kalamanın yerine geçen misina gerginliği
     this.akis = null; this.hava = [0, 0]; // [x, z] yüzey akıntısı ve rüzgâr
     this.duzlem = null;          // { x, z, y, ex, ez }: yakındaki dip düzlemi
@@ -208,12 +209,13 @@ export class Olta {
     f.fill(0); this.rot.fill(0);
     if (this.balik) this._balikDavran(h);
     const lp = this.L / this.NL, alan = Math.PI * ip.cap ** 2 / 4, inis = (this.inis || 1) ** 2; // oyunda zaman kısa: serbest inişte suyun direnci azalır
+    const agir = s.kursun * G * 0.91, gev = this.T0 ? kis((0.75 * agir - this.T) / (0.4 * agir), 0, 1) : 0; // boşluk: kurşun hızla iner, yukarı savrulmaz
     for (let i = 0; i < N; i++) {
       const j = 3 * i, y = x[j + 1];
       let kut, hac, cn, ct, w, boy;
       if (i < R || i === R) { kut = this.mr[i]; hac = 0; cn = 0.5 * 1.1 * 0.004 * this.lk; ct = 0; w = 0; boy = 0; }
       if (i > R && i < KUR) { kut = ip.yogunluk * alan * lp + 2e-6; hac = alan * lp; w = this._su(y, Math.max(0.02, lp / 2)); cn = 0.5 * 1.15 * ip.cap * lp / inis; ct = 0.5 * 0.02 * Math.PI * ip.cap * lp / inis; }
-      else if (i === KUR) { kut = s.kursun; hac = kut / 11340; const r = Math.cbrt(0.2387 * hac); w = this._su(y, r); cn = ct = 0.5 * 0.47 * Math.PI * r * r / (w > 0.5 ? inis : 1); }
+      else if (i === KUR) { kut = s.kursun; hac = kut / 11340; const r = Math.cbrt(0.2387 * hac); w = this._su(y, r); cn = ct = 0.5 * 0.47 * Math.PI * r * r / (w > 0.5 ? inis : 1); if (gev) { if (v[j + 1] < 0.2) { cn = ct = cn / (1 + 5 * gev * w); f[j + 1] -= gev * w * (this.T0 + 1.2 * agir); } else cn = ct = cn * (1 + 4 * gev); } }
       else if (i > KUR && i < IGNE) { kut = 5e-5; hac = 4.5e-8; w = this._su(y, 0.05); cn = 0.5 * 1.15 * 0.0003 * s.kostek / 4 / inis; ct = cn * 0.05; }
       else if (i === IGNE) { kut = s.igneKg; hac = kut / 1500; w = this._su(y, 0.01); cn = ct = 0.5 * 0.8 * 3e-4 / inis; }
       else if (i > IGNE) {
@@ -236,7 +238,7 @@ export class Olta {
       const vn = Math.sqrt(Math.max(0, rx * rx + ry * ry + rz * rz - vt * vt));
       this.xt[j] = Math.max(vn, this.xt[j] * 0.5 + vn * 0.5); this.xt[j + 1] = Math.max(Math.abs(vt), this.xt[j + 1] * 0.5 + Math.abs(vt) * 0.5); // artış anında, azalış yumuşak: titremeyi keser
       // havada asılı yük: elin farkında olmadan salınımı söndürmesi (gerçek hava direncinden fazlası, bilerek)
-      const el = i >= KUR && this.s.sondur ? this.s.sondur * m[i] * (1 - w) : 0;
+      const el = i >= KUR && this.s.sondur ? this.s.sondur * m[i] * (1 - w) * (v[j + 1] > 0 ? 1 + 5 * gev : 1) : 0;
       const kuresel = i === KUR || i === IGNE, vv = kuresel ? Math.hypot(vn, vt) : 0;
       const dn = ro * cn * (kuresel ? vv : this.xt[j]) + el, dt = ro * ct * (kuresel ? vv : this.xt[j + 1]) + el, q = 6 * i, e = dt - dn;
       D[q] = dn + e * tx * tx; D[q + 1] = dn + e * ty * ty; D[q + 2] = dn + e * tz * tz;
@@ -362,8 +364,9 @@ export class Olta {
       let F, K; // gerginlik ve boyuna sertlik
       if (i < R) { K = 4e5; F = K * e + this.Tuc; E += 0.5 * K * e * e + this.Tuc * l; } // Tuc: halkalardan geçen ip kamışı sıkıştırır
       else if (i < KUR) {
-        if (e <= 0) { /* boş kalan misina büzülmez, kıvrılır */ K = 12; F = K * e; } else { K = EA / l0; F = K * e; }
-        E += 0.5 * K * e * e;
+        const T0 = this.T0; // kurşunun ağırlığı misinayı hep çeker: boşluk kıvrılmaz, kurşun yetişene kadar düz durur
+        if (e <= 0) { if (T0) { K = 0.5 * T0 / l0; F = T0 + K * e; } else { K = 12; F = K * e; } } else { K = EA / l0; F = T0 + K * e; }
+        E += T0 * e + 0.5 * K * e * e;
         if (i === R && F > Tlim) { /* yalnız makineye en yakın parça kayar */ E -= 0.5 * (F - Tlim) ** 2 / K; F = Tlim; K *= 1e-4; }
       } else if (i <= IGNE) { if (e <= 0) continue; K = (i === IGNE ? 300 : 250) / l0; F = K * e; E += 0.5 * K * e * e; }
       else { K = 2e4; F = K * e; E += 0.5 * K * e * e; }
@@ -486,10 +489,10 @@ export class Olta {
     for (const c of this.temaslar) if (c.a === c.c) this.yN[c.a] = c.N; else { this.segN[c.id] = c.N; if (c.a > this.IGNE) this.yN[c.a] += c.N; }
     // kalama / açık tel: sınırı aşan uzama ip verme sayılır
     const a = 3 * R, l0 = this.L0[R], top = Math.hypot(x[a + 3] - x[a], x[a + 4] - x[a + 1], x[a + 5] - x[a + 2]);
-    const ver = Math.max(0, top / (1 + Tlim / this.EA) - l0);
+    const ver = Math.max(0, top / (1 + Math.max(0, Tlim - this.T0) / this.EA) - l0);
     this.L += ver; this.L0[R] += ver; this.verilen = ver; this.verHiz = (this.verHiz || 0) * 0.98 + ver / h * 0.02;
     if (ver > 0 || dL) this._yay();
-    const T = Math.min(Tlim, Math.max(0, (top - l0) / l0 * this.EA));
+    const T = Math.min(Tlim, Math.max(0, this.T0 + (top > l0 ? (top - l0) / l0 * this.EA : (top - l0) / l0 * this.T0 / 2)));
     this.Tuc += (Math.min(T, 60) - this.Tuc) * h / 0.5; // halkalardan kamışa binen yük; yavaş izlenir, yoksa titrer
     if (this.acik) this.kay = 0; else { const s = this.sinirN ?? kalamaN; this.ort = (this.ort ?? 0) + (Math.min(T, s * 3) - (this.ort ?? 0)) * Math.min(1, h / 0.06); this.kay = this.ort > s ? Math.min(KAY_SURE + 0.05, this.kay + h) : ver > 0 && this.kay >= KAY_SURE ? this.kay : Math.max(0, this.kay - h); }
     this.T += (T - this.T) * 0.1;     // gösterge ve kol

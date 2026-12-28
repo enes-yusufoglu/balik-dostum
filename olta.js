@@ -328,27 +328,28 @@ export function oltaKur(sahne) {
     }
     return ic ? Math.max(r, -Math.asin(sinirla((Y - 0.5) / boy, 0, 0.95))) : r;
   }
+  const inis = (derece, yol) => { const a = derece * 0.01745, k = sinirla((derece - 25) / 25, 0, 1); return -Math.min(yol, a + Math.max(0, yol - 0.8725) * k * k); }; // aşağı da bire bir; elin yetmediği son kısım hızlanır
   function guncelle(d, dt, t) {
     sonD = d; sonT = t;
     boy = d.kamisSecimi.boy;
     // aşağı eğince kamış ucu suya değecek kadar iner; el de alçalır. Küpeşteye ya da güverteye girmez
     const alt = enAlt(d), asagi = sinirla(-d.egim / 40, 0, 1);
     // gergin misinada kamış balıktan hızlı kalkamaz: misina esnemez, yük kamışa biner
-    const enKalk = d.kalkHiz == null ? 9 : d.kalkHiz / boy * dt;
+    const enKalk = d.kalkHiz == null ? 9 : d.kalkHiz * (d.canli ? 2.5 : 1) / boy * dt;
     // el ve kamış ağırlığı olan bir kütledir: yavaş hızlanır, yavaş durur; uçtaki yük arttıkça daha ağır davranır. Dip birden sıçramaz, uç esner
-    const yukU = Math.min(20, hat.f?.T ?? 0), vurus = d.tasma > 0.3, atis = d.savurma || d.hal === 'ucus', w = vurus ? 26 : atis ? 20 : 13 / (1 + yukU * 0.03), enIvme = vurus ? 400 : atis ? 160 : 45 / (1 + yukU * 0.05);
+    const yukU = Math.min(20, hat.f?.T ?? 0), vurus = d.tasma > 0.3, atis = d.savurma || d.hal === 'ucus', canli = d.canli, w = canli ? 75 / (1 + yukU * 0.012) : vurus ? 26 : atis ? 20 : 13 / (1 + yukU * 0.03), enIvme = canli ? 2500 : vurus ? 400 : atis ? 160 : 45 / (1 + yukU * 0.05); // canli: kamış elin hareketiyle aynı hızda, aynı açıda kalkar iner
     const kutle = (hiz, fark, asag, yuk) => { let y = (hiz + dt * w * w * fark) / (1 + 2 * w * dt + w * w * dt * dt); if (y * hiz >= 0 && Math.abs(y) > Math.abs(hiz)) y = hiz + sinirla(y - hiz, -enIvme * dt, enIvme * dt); return sinirla(y, asag, yuk); };
-    elHiz = kutle(elHiz, asagi - el, d.kalkHiz != null ? -Math.min(3, enKalk / dt) : -4, 4); el += elHiz * dt;
-    const hedefEl = 0.52 + d.tasma * 0.65 + (d.egim < 0 ? (alt - 0.52) * asagi : Math.min(70, d.egim) * 0.014) + (d.savurma ? 0.55 : 0) - (d.hal === 'ucus' ? 0.3 : 0);
-    yukHiz = kutle(yukHiz, sinirla(hedefEl, alt, 1.5) - yukseklik, d.hal === 'cekim' ? -1.7 : -5, Math.min(12, enKalk / dt)); yukseklik += yukHiz * dt;
+    elHiz = kutle(elHiz, asagi - el, d.kalkHiz != null ? -Math.min(3, enKalk / dt) : canli ? -9 : -4, canli ? 9 : 4); el += elHiz * dt;
+    const hedefEl = 0.52 + (canli ? 0 : d.tasma * 0.65) + (d.egim < 0 ? (canli ? inis(-d.egim, 0.52 - alt) : (alt - 0.52) * asagi) : Math.min(70, d.egim) * (canli ? 0.01745 : 0.014)) + (d.savurma ? 0.55 : 0) - (d.hal === 'ucus' ? 0.3 : 0);
+    yukHiz = kutle(yukHiz, sinirla(hedefEl, alt, 1.5) - yukseklik, canli ? (d.hal === 'cekim' ? -5 : -14) : d.hal === 'cekim' ? -1.7 : -5, Math.min(canli ? 14 : 12, enKalk / dt)); yukseklik += yukHiz * dt;
     if (yukseklik < alt) { yukseklik += (alt - yukseklik) * Math.min(1, dt * 18); yukHiz = Math.max(0, yukHiz); }
-    yanHizi = kutle(yanHizi, sinirla(d.yan, -70, 70) * 0.0165 - sapma, -4, 4); sapma += yanHizi * dt;
+    yanHizi = kutle(yanHizi, sinirla(d.yan, -70, 70) * 0.0165 - sapma, canli ? -10 : -4, canli ? 10 : 4); sapma += yanHizi * dt;
     // başını çevirince kamış bir an geriden gelir
-    { const f = Math.atan2(Math.sin(d.yaw - kamisYaw), Math.cos(d.yaw - kamisYaw)); kamisYaw = d.yaw - sinirla(f * (1 - Math.min(1, dt * 14)), -0.3, 0.3); }
+    { const f = Math.atan2(Math.sin(d.yaw - kamisYaw), Math.cos(d.yaw - kamisYaw)); kamisYaw = d.yaw - sinirla(f * (1 - Math.min(1, dt * (canli ? 32 : 14))), -0.3, 0.3); }
 
     // çantaya girip çıkarken: el omuz üstünden sırta gider, kamış ucu arkaya yatar. Küpeştedeki tutucudan ise önden, aşağıdan gelir
     const c0 = 1 - sinirla(d.elde ?? 1, 0, 1), c = c0 * c0 * (3 - 2 * c0), ks = d.tutucu ? [-0.08, -0.32, -0.3] : [0.14, 0.12 + Math.sin(c0 * Math.PI) * 0.06, 0.72], kd = yukseklik + c * (d.tutucu ? 0.75 : 1.75);
-    kok.set(0.17 + el * 0.34 + sapma * 0.13 + ks[0] * c, -0.3 + Math.max(-0.05, (yukseklik - 0.52) * 0.08) - el * 0.3 + ks[1] * c, -0.5 - el * 0.2 + ks[2] * c).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
+    kok.set(el * 0.12 + sapma * 0.1 + ks[0] * c, -0.3 + Math.max(-0.05, (yukseklik - 0.52) * 0.08) - el * 0.3 + ks[1] * c, -0.5 - el * 0.2 + ks[2] * c).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
     { const b = carp.adim(kok, kamisYaw - sapma, kd, boy, dt, c0 > 0); // kamış tekneye girmez
       yon.set(-Math.sin(b.yaw) * Math.cos(b.dik), Math.sin(b.dik), -Math.cos(b.yaw) * Math.cos(b.dik));
       const y = carp.yasla(kok, kamisYaw - sapma, kd, boy, dt, c0 > 0); d.daya = y.daya && { i: Math.max(2, Math.round(y.daya.s * hat.UC)), p: y.daya.p, n: y.daya.n };

@@ -11,7 +11,7 @@ const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 // Dip sertliği değişmez; balıkla uğraşırken kamışın beli aynı kalır.
 // Hassas kamışın ucu daha ince ve yumuşaktır: aynı kurşunda daha çok eğilir, kaba kamış az oynar.
 export function ucSertligi(boy, sap, uc, enAgir, aksiyon, hassas = 1) {
-  const F = (enAgir ?? 100) / 1000 * 9.81, hedef = boy * ({ hizli: 0.11, yavas: 0.15 }[aksiyon] ?? 0.13) * (0.55 + 0.75 * Math.min(1.5, hassas)), N = 40;
+  const F = (enAgir ?? 100) / 1000 * 9.81, hedef = boy * ({ hizli: 0.11, yavas: 0.15 }[aksiyon] ?? 0.13) * (0.47 + 0.62 * Math.min(1.5, hassas)), N = 40;
   const egilme = (B) => { let s = 0; for (let i = 0; i < N; i++) { const t = (i + 0.5) / N, d = 1 + (Math.pow(B / sap, 0.25) - 1) * t; s += (boy * (1 - t)) ** 2 / (sap * d ** 4); } return F * s * boy / N; };
   let k = 1; while (k > 0.06 && egilme(uc * k) < hedef) k *= 0.93;
   return uc * k;
@@ -22,12 +22,12 @@ export function hatKur() {
   const son = { x: 0, y: 0, z: 0, yon: [0, 0, -1] }, durum = { x: 0, y: 0, z: 0, L: 0.6, T: 0, hiz: 0, giris: [0, 0, 0], su: false, temas: false, vurus: 0, mal: '' }; // vurus: kurşunun sert yere çarpma hızı, okuyan sıfırlar
 
   function yeni(d, kok, yon) {
-    const K = d.kamisSecimi, g = K.guc / 1.3 * [0.86, 1, 1.12][(K.kalite ?? 2) - 1], /* iyi karbon aynı ağırlıkta daha az esner */ b = (K.boy / 1.7) ** 2;
+    const K = d.kamisSecimi, g = K.guc / 1.3 * [0.86, 1, 1.12][(K.kalite ?? 2) - 1], /* iyi karbon aynı ağırlıkta daha az esner */ b = (K.boy / 1.7) ** 2, D = 105 * g * b; // D: dip sertliği. Hafif yük yalnız ucu, ağır yük bütün kamışı büker
     // uçtan bükülen kamışın dibi sert, ucu yumuşaktır; yavaş kamış boydan boya yay olur. İyi karbon salınımı çabuk söndürür
     const [sapK, ucK] = { hizli: [1.2, 0.75], yavas: [0.72, 1.35] }[K.aksiyon] ?? [1, 1], tur = IPLER[d.ipMi ? 'orgu' : 'misina'];
     const ipVeri = d.misina?.mm ? { ...tur, cap: Math.max(0.16, d.misina.mm) / 1000 } : tur;
     const L = sifir || !f || d.hal === 'hazir' ? d.fiz.aski : f.L; // eldeyken takım değişirse yeni takım uca toplu gelir
-    f = new Olta({ kamisBoy: K.boy, EIsap: 60 * g * b * sapK, EIuc: ucSertligi(K.boy, 60 * g * b * sapK, 1.5 * g * b * ucK, K.agirlik?.[1], K.aksiyon, K.hassas), ip: d.ipMi ? 'orgu' : 'misina', ipVeri, ipParca: PARCA, sondur: [2.7, 3.2, 3.9][(K.kalite ?? 2) - 1], kostek: d.fiz.kostek, kursun: d.fiz.kursun, igneKg: d.fiz.igneKg, L,
+    f = new Olta({ kamisBoy: K.boy, EIsap: D * sapK, EIuc: ucSertligi(K.boy, D * sapK, 1.5 * g * b * ucK, K.agirlik?.[1], K.aksiyon, K.hassas), ip: d.ipMi ? 'orgu' : 'misina', ipVeri, ipParca: PARCA, sondur: [2.7, 3.2, 3.9][(K.kalite ?? 2) - 1], kostek: d.fiz.kostek, kursun: d.fiz.kursun, igneKg: d.fiz.igneKg, L,
       el: { x: kok.x, y: kok.y, z: kok.z, yon: [yon.x, yon.y, yon.z] } });
     Object.assign(son, { x: kok.x, y: kok.y, z: kok.z, yon: [yon.x, yon.y, yon.z] });
     sifir = false;
@@ -55,6 +55,7 @@ export function hatKur() {
       if (!z.hizli && uzaklik(i, z.pim) > 6) ser(z.pim);
       if (!f.pim || f.pim.i !== i) f.pim = { i, x: f.x[3 * i], y: f.x[3 * i + 1], z: f.x[3 * i + 2], K: 2500 };
     } else f.pim = null;
+    f.T0 = f.pim || z.acik || z.kursun < 0.005 ? 0 : Math.min(z.kursun * 3.1, 0.4 * (z.gergin ?? 9)); // takım suda ya da uçta asılıyken misina hep gergin
     f.daya = d.daya ?? null;
     const n = Math.max(1, Math.ceil(dt / (d.hal === 'hazir' && !f.pim && !z.hizli ? ELDE : ADIM) - 1e-6)), h = Math.max(1e-4, dt / n), el = f.el;
     const x0 = son.x, y0 = son.y, z0 = son.z, q0 = son.yon, hizPim = (z.hizli ? 60 : 8) * h;
