@@ -291,6 +291,10 @@ for (const t of Object.values(TURLER)) t.profil = SEKIL[t.sekil];
 const KAT = { karagoz: [0.6, 3], sargoz: [0.6, 3], isparoz: [0.4, 4], kirma: [0.3, 2.5], mercan: [0.3, 3], sinarit: [1, 4], izmarit: [1, 7], kupes: [1.5, 9], kolyoz: [3, 13], istavrit: [3, 13], sarpa: [0.5, 4], levrek: [1, 7] };
 const ATILGAN = { izmarit: 4.5, kupes: 6.5, kolyoz: 7, istavrit: 6.5 }; // yem için kaç metre iner çıkar
 for (const [id, kat] of Object.entries(KAT)) Object.assign(TURLER[id], { kat, atilgan: ATILGAN[id] ?? 0 });
+// boy aralığı sahadakine açıldı (aynı boy-ağırlık eğrisinde): çiftlik çevresinde 40 cm'lik kupes, dipte avuç içi kadar mercan da var
+Object.assign(TURLER.kupes, { kg: [0.04, 0.88], cm: [14, 40] }); Object.assign(TURLER.mercan, { kg: [0.12, 5], cm: [18, 65] });
+// yemin başında ne kadar oyalanır: kopez ve istavrit görür görmez dalar, çupra uzun uzun yoklar
+export const OYALAN = { kupes: 0.3, kolyoz: 0.2, istavrit: 0.2, isparoz: 0.5, hani: 0.5, izmarit: 0.6, kirma: 0.7, cipura: 1.25, sinarit: 1.4, lahoz: 1.4 };
 for (const [id, d] of Object.entries({ izmarit: 0.85, kupes: 0.8, kolyoz: 0.72, istavrit: 0.72 })) TURLER[id].derin = d;
 Object.assign(TURLER.levrek, { derin: 0.5, atilgan: 5 });
 for (const [id, y] of Object.entries({ kolyoz: { cimcim: 0.5, mamun: 0.35 }, sinarit: { cimcim: 0.2, mamun: 0.15 }, sarpa: { cimcim: 0.2, mamun: 0.2 }, migri: { cimcim: 0.15, mamun: 0.3 }, lipsoz: { cimcim: 0.5, mamun: 0.3 }, tranca: { cimcim: 0.2, mamun: 0.2 }, mirmir: { cimcim: 0.6 }, kirlangic: { mamun: 0.4 }, kefal: { mamun: 0.25 } })) for (const k in y) TURLER[id].yem[k] ??= y[k];

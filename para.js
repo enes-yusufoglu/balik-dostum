@@ -19,12 +19,12 @@ const FIYAT = {
   loligo: (kg) => (kg < 0.15 ? 700 : kg < 0.5 ? 950 : 900),
   cipura: (kg, cm, c) => (c ? (kg < 0.25 ? 380 : 500) : kg < 0.25 ? 500 : kg < 0.5 ? 850 : 1150),
   levrek: (kg, cm, c) => (cm < 40 ? (c ? 420 : 650) : c ? 550 : kg < 2.5 ? 1050 : 1400),
-  mercan: (kg) => (kg < 0.5 ? 500 : kg < 1.2 ? 1150 : 1400), barbun: (kg) => (kg < 0.12 ? 950 : 1900),
+  mercan: (kg) => (kg < 0.25 ? 380 : kg < 0.5 ? 500 : kg < 1.2 ? 1150 : 1400), barbun: (kg) => (kg < 0.12 ? 950 : 1900),
   lufer: (kg, cm) => (cm < 13 ? 250 : cm < 16 ? 400 : cm < 20 ? 600 : cm < 35 ? 1500 : 1350),
-  palamut: (kg, cm) => (cm < 30 ? 400 : cm < 50 ? 480 : 600), istavrit: (kg, cm) => (cm < 14 ? 160 : cm < 22 ? 220 : 380),
+  palamut: (kg, cm) => (cm < 30 ? 400 : cm < 50 ? 480 : 600), kupes: (kg) => (kg < 0.1 ? 150 : kg < 0.3 ? 190 : 250), kirma: (kg) => (kg < 0.12 ? 350 : kg < 0.35 ? 600 : 800), sargoz: (kg) => (kg < 0.25 ? 450 : 750), isparoz: (kg) => (kg < 0.06 ? 150 : 240), hani: (kg) => (kg < 0.08 ? 160 : 230), istavrit: (kg, cm) => (cm < 14 ? 160 : cm < 22 ? 220 : 380),
   karagoz: (kg, cm) => (cm < 18 ? 300 : 480), kirlangic: (kg) => (kg < 0.4 ? 400 : 750),
-  sinarit: 1700, lahoz: 1600, tranca: 1500, iskorpit: 950, lipsoz: 1100, sargoz: 700, kirma: 700, eskina: 650, minekop: 600, mirmir: 450,
-  akya: 600, avci: 600, lambuka: 500, melanur: 350, zargana: 420, iskarmoz: 300, sarpa: 220, izmarit: 200, migri: 260, kolyoz: 230, kupes: 190, kefal: 260, isparoz: 200, hani: 190, tombik: 200,
+  sinarit: 1700, lahoz: 1600, tranca: 1500, iskorpit: 950, lipsoz: 1100, eskina: 650, minekop: 600, mirmir: 450,
+  akya: 600, avci: 600, lambuka: 500, melanur: 350, zargana: 420, iskarmoz: 300, sarpa: 220, izmarit: 200, migri: 260, kolyoz: 230, kefal: 260, tombik: 200,
 };
 const temel = (f) => { const v = FIYAT[f.t]; return typeof v === 'function' ? v(f.kg, boyCm(f.t, f.kg), f.c) : v ?? 150; };
 // Asgari av boyu (cm), amatör av tablosu; tabloda olmayanlar 0. Hal bundan küçüğünü almaz: bırakılır, yem olur ya da iskeledeki kediye gider.

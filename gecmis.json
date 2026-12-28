@@ -1,5 +1,15 @@
 [
  {
+  "no": 353,
+  "surum": "353",
+  "an": "2026-12-28T22:15:47.176Z",
+  "notlar": [
+   "Yem dibe inerken balık kapabiliyor: ip boşalırsa kaldır",
+   "Aynı sürüde küçük, orta ve ara sıra iri balık bir arada",
+   "Fiyat balığın boyuna göre değişiyor"
+  ]
+ },
+ {
   "no": 352,
   "surum": "352",
   "an": "2026-12-28T22:02:51.623Z",

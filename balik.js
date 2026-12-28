@@ -24,7 +24,8 @@ const zarla = (z, is) => { const e = zar; zar = z; try { return is(); } finally 
 const y4 = (x) => Math.round(x * 1e4) / 1e4;
 const rastgele = (a, b) => a + zar() * (b - a);
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
-const boyOrani = (us = 2.8) => (zar() < 0.008 ? 0.75 + zar() * 0.25 : zar() ** us * 0.82);
+// 100 balığın 50'si küçük, 35'i orta, 13'ü iri, 2'si rekorluk; kalabalık sürüde iri daha az
+const boyOrani = (kalabalik) => { const r = zar(), k = kalabalik ? 0.6 : 1; return r < 0.02 * k ? rastgele(0.72, 1) : r < 0.15 * k ? rastgele(0.42, 0.72) : r < 0.5 * (kalabalik ? 0.85 : 1) ? rastgele(0.18, 0.42) : rastgele(0.02, 0.18); };
 // yüzeydeki balık dalgayla kalkıp iner, derindeki etkilenmez; güvertedeki tekneyle oynar (ekY oyundan gelir)
 const yuzeyPayi = (b) => b.ekY ?? (b.y < 0.1 ? suY(b.x, b.z) * Math.exp(Math.min(0, b.y) * 0.8) : 0);
 export function agirlikliSec(liste, agirlik) {
@@ -295,7 +296,7 @@ export function balikDunyasi(sahne, dunya) {
     let [az, cok] = (kafeste && CIFTLIK_SURU[id]) || BICIM[lidaki ? 'lidaki' : id]; const tur = TURLER[id];
     if (az > 8 && !istenen && zar() < 0.18) [az, cok] = [1, 4]; // sürüden kopmuş üç beş balık, bazen teki
     // sürünün boyu birbirine yakın olur; tek gezen iri olabilir. çupra: çoğu 0,5-0,8 kg, 1 kg üstü az, 2,5 kg binde birkaç
-    const oran = ufak ? rastgele(0.02, 0.22) : id === 'cipura' ? (lidaki ? rastgele(0.02, 0.2) : zar() < 0.03 ? rastgele(0.7, 1) : 0.24 + 0.34 * zar() ** 3) : boyOrani(az >= 3 ? 3.4 : 2.8);
+    const oran = ufak ? rastgele(0.02, 0.22) : id === 'cipura' ? (lidaki ? rastgele(0.02, 0.2) : zar() < 0.03 ? rastgele(0.7, 1) : 0.24 + 0.34 * zar() ** 3) : kafeste && id === 'kupes' ? rastgele(0.45, 0.85) : boyOrani(az >= 3);
     return obekEkle({ id, X, Z, n0: Math.round(rastgele(az, cok)), oran, sapma: rastgele(-1, 0.5), asama: ufak ? 1 : lidaki ? 2 : id === 'cipura' && oran > 0.66 ? 4 : ASAMA[id], yon: rastgele(0, 7), sans: zar() });
   }
   // no: sürünün odadaki numarası · n0: ilk sayısı · yok: tutulan balıkların bitleri
@@ -310,7 +311,8 @@ export function balikDunyasi(sahne, dunya) {
   function uyandir(o) {
     for (let i = 0; i < o.n0; i++) if (!(o.yok >> i & 1)) zarla(tohumlu(meraId, o.no, i), () => {
       const [x, z] = yerele(tekne, o.X + rastgele(-o.r, o.r), o.Z + rastgele(-o.r, o.r));
-      const f = olustur(x, z, o.id, sinirla(o.oran + rastgele(-0.07, 0.07), 0, 1), o.sapma);
+      const karisik = o.asama !== 1 && o.id !== 'cipura' && !o.baba && karma(o.no, 'karisik') % 100 < 45; // sürülerin yarıya yakınında küçük, orta, iri bir arada
+      const f = olustur(x, z, o.id, karisik ? sinirla(o.oran * 0.35 + boyOrani() * 0.75, 0, 1) : sinirla(o.oran + rastgele(-0.07, 0.07), 0, 1), o.sapma);
       if (o.baba) Object.assign(f, { baba: true, kilo: o.baba.kilo, uzunluk: o.baba.cm, olcek: o.baba.cm / 100, ad: f.ad });
       f.tok = sinirla(o.tok + (karma(o.no, i, 'ac') % 100 / 100 - 0.5) * 0.3, 0, 1);
       f.obek = o; f.no = i; f.aci = o.yon + rastgele(-0.4, 0.4) - tekne.h; o.canli.push(f); liste.push(f);
@@ -581,7 +583,7 @@ export function balikDunyasi(sahne, dunya) {
     if (an !== geceAnah) {
       geceAnah = an; const s = sonNo, kok = 2e5 + (karma(an) % 9000) * 10, acik = 3.5 + ayIsigi() * 5;
       zarla(tohumlu(an, 'gece'), () => { for (let i = 0; i < (mevsimde('loligo') ? 5 : 3); i++) {
-        const a = rastgele(0, 7), o = obekEkle({ no: kok + i, id: 'loligo', X: tekne.x + Math.cos(a) * 42, Z: tekne.z + Math.sin(a) * 42, n0: Math.round(rastgele(4, 8)), oran: boyOrani(2), sapma: 0, asama: 2, yon: a, sans: zar() });
+        const a = rastgele(0, 7), o = obekEkle({ no: kok + i, id: 'loligo', X: tekne.x + Math.cos(a) * 42, Z: tekne.z + Math.sin(a) * 42, n0: Math.round(rastgele(4, 8)), oran: zar() ** 2 * 0.82, sapma: 0, asama: 2, yon: a, sans: zar() });
         o.gece = { an, a, r: acik + rastgele(0, 5), w: (zar() < 0.5 ? -1 : 1) * rastgele(0.01, 0.03) };
       } }); sonNo = s;
     }

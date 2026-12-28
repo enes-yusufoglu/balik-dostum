@@ -19,7 +19,7 @@ import { bicim, frenAdi, kolAdi, donusAdi } from './makinebicim.js';
 import { telKol } from './telkol.js';
 import { kolTanit } from './koltanit.js';
 import { ayar, sakla, ayarAcik, ayarBaslat, ayarKapat, ayarGuncelle, ivmeEgim as olcEgim, ivmeYatis as olcYatis } from './ayar.js';
-import { MERALAR, TAKIMLAR, YEMLER, TURLER, KAMISLAR, KAMIS_TUR, AKSIYON, kamisUygun, ipRengi, kapali, turCm, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, KURSUNLAR, YEM_BOY, noktaBul, derinlikAl } from './turler.js';
+import { MERALAR, TAKIMLAR, YEMLER, TURLER, KAMISLAR, KAMIS_TUR, AKSIYON, kamisUygun, ipRengi, kapali, turCm, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, KURSUNLAR, YEM_BOY, noktaBul, derinlikAl, OYALAN } from './turler.js';
 import { BILGI, boyAdi, bilgiHTML } from './bilgi.js';
 import { balikCiz } from './balikcizim.js';
 import { yankiCiz } from './bulucu.js';
@@ -1435,6 +1435,19 @@ function istah(b) {
 }
 // tür bu yeme bu derinlikte ne kadar bakar (0-1)
 function yemCeker(id) { const t = TURLER[id]; if (t.kat && dipli()) return (t.yem[igneK()] ?? 0) * Math.exp(-((Math.max(0, Math.abs((t.kat[0] + t.kat[1]) / 2 - (dipDerin(yem.x, yem.z) - yemDerinligi())) - t.kat[1] / 3) / (2 + t.atilgan)) ** 2)); const oran = dipli() ? 1 : yemDerinligi() / dipDerin(yem.x, yem.z); return (TURLER[id].yem[igneK()] ?? 0) * Math.exp(-(((TURLER[id].derin - oran) / 0.25) ** 2)); }
+// Yem inerken orta sudaki sürüden (kopez, kolyoz, istavrit, izmarit) biri önünü kesebilir. Hafif kurşun ağır iner, çok kapılır; ağır kurşun sürüyü delip geçer
+function inerkenKap(dt) {
+  if ((o.kapT = (o.kapT ?? 0.6) - dt) > 0) return;
+  o.kapT = 0.35; const yd = yemDerinligi(); if (!o.kapan || yd < 1) o.kapan = new Set(); const bakan = o.kapan, r = kursunOrani(dipDerin(yem.x, yem.z));
+  const b = balik.liste.find((f) => f.atilgan && f.obek && !bakan.has(f.obek) && !f.mesgul && !f.kac && -f.y > yd + 0.4 && -f.y < yd + 2.8 && Math.hypot(f.x - yem.x, f.z - yem.z) < 3.5);
+  if (!b) return;
+  bakan.add(b.obek); // her sürü bir inişte bir kez dener
+  if (Math.random() > Math.min(0.6, istah(b) * 0.7 * sinirla(1.6 - 0.6 * r, 0.35, 1.3))) return;
+  balik.tut(b); o.balik = b; o.dizi = null; o.yak = { hal: 'kap', t: 0, bak: 0.3, yon: 1 };
+}
+// üst üste aynı tür gelince sıra yavaşça öbürlerine kayar; kolyoz, istavrit, palamut gibi sürüyle vuranda bu kural yok
+const sonVuran = [], SURUCU = ['kolyoz', 'istavrit', 'palamut', 'lufer', 'tombik'];
+const bikma = (id) => (SURUCU.includes(id) ? 1 : 1 / (1 + 0.3 * sonVuran.reduce((t, x) => t + (x === id), 0)));
 function balikGelsin(dt, cek) {
   if (o.balik || !yemHazir() || dolas.kim) return; // dolaşmış oltaya balık gelmez
   const bereket = balik.bereket(yem.x, yem.z), kaynama = balik.kaynamaya(yem.x, yem.z);
@@ -1447,7 +1460,7 @@ function balikGelsin(dt, cek) {
   if (secim.takim === 'yaylitek') hiz += 0.08;
   hiz *= cesit().hiz ?? 1;
   if (!sahte()) hiz *= oynat.kat; // yemi arada kıpırdatmak çeker, sürekli oynatmak kaçırır
-  if (kursunlu() && o.acik && !o.dipte) hiz *= 0.12; // hızla düşen kurşunlu yemi orta su balığı nadiren kovalar
+  if (kursunlu() && o.acik && !o.dipte) return inerkenKap(dt); // düşen yeme dipteki balık bakmaz; orta sudaki sürü önünü kesebilir
   o.ilgi += dt * hiz * saatIstahi() * (1 + (0.15 + giysiEtki().yagmur) * hava.yagmur) * (vakitAdi() === 'gece' ? 1 : 1 + giysiEtki().gunduz); // gün ağarırken ve akşamüstü daha canlı
   if (o.ilgi < o.sabir) return;
   const adaylar = balik.liste.filter((b) => !b.mesgul && !b.kac && Math.hypot(b.x - yem.x, b.z - yem.z) < 18 && istah(b) > 0.06);
@@ -1459,10 +1472,10 @@ function balikGelsin(dt, cek) {
     return;
   }
   const kalabalik = new Map(); for (const x of adaylar) kalabalik.set(x.obek, (kalabalik.get(x.obek) ?? 0) + 1); // otuzluk sürü ağır basar ama yanındaki üç sargozu hepten gizlemez
-  const b = agirlikliSec(adaylar, (x) => istah(x) / kalabalik.get(x.obek) ** 0.65 / (1 + Math.hypot(x.x - yem.x, x.z - yem.z) * 0.3));
+  const b = agirlikliSec(adaylar, (x) => istah(x) * bikma(x.id) / kalabalik.get(x.obek) ** 0.65 / (1 + Math.hypot(x.x - yem.x, x.z - yem.z) * 0.3));
   if (Math.random() > 0.5 * (1 - (b.tok ?? 0.3)) + istah(b) * 1.6) { o.ilgi = o.sabir * 0.4; return; } // yemi görür ama yüz vermez
   if (o.bos >= 2) bildir('', 0);
-  o.bos = 0;
+  o.bos = 0; sonVuran.push(b.id); if (sonVuran.length > 4) sonVuran.shift();
   balik.tut(b);
   o.balik = b;
   o.dizi = null; o.yak = null;
@@ -1474,12 +1487,20 @@ function agzaGel(b, dt, hiz) {
   b.x += (yem.x - b.x) * k; b.z += (yem.z - b.z) * k; b.y += (-sinirla(yemDerinligi(), 0.1, dipDerin(yem.x, yem.z)) - b.y) * k;
 }
 function yanas(b, hizli, dt) {
-  const y = (o.yak ??= { hal: 'gel', t: 0, bak: cokAc(b) ? rastgele(0.1, 0.5) : rastgele(1, 3) * (0.7 + (b.tok ?? 0.3)), yon: Math.random() < 0.5 ? 1 : -1 }), L = b.olcek;
+  const y = (o.yak ??= { hal: 'gel', t: 0, bak: cokAc(b) ? rastgele(0.1, 0.5) : rastgele(1, 3) * (0.7 + (b.tok ?? 0.3)) * (OYALAN[b.id] ?? 1), yon: Math.random() < 0.5 ? 1 : -1 }), L = b.olcek;
   const dip = dipDerin(yem.x, yem.z), hd = sinirla(yemDerinligi(), 0.4, dip - 0.1), dy = Math.abs(-b.y - hd), d = Math.hypot(b.x - yem.x, b.z - yem.z);
   y.t += dt;
-  balik.derinGit(b, -hd, dt, hizli ? 0.8 : 0.28);
+  balik.derinGit(b, -hd, dt, y.hal === 'kap' ? 3 : hizli ? 0.8 : 0.28);
   const vazgec = () => { balik.birak(b); o.balik = null; o.yak = null; o.ilgi = 0; o.dizi = null; };
   if (!o.dizi && y.t > 60) return vazgec(), false;
+  if (o.acik && !o.dipte && kursunlu() && -b.y < hd - 5) return vazgec(), false; // yem geçip gitti
+  if (y.hal === 'kap') {
+    if (!o.acik || o.dipte) { y.hal = 'gel'; y.t = 0; return false; }
+    balik.yuzdur(b, yem.x, yem.z, sinirla(8 * L + d * 0.5, 1.8, 3.6), dt);
+    if (d > 1.1 || dy > 1.1) return false;
+    agzaGel(b, dt, 7); if (!o.dizi) { o.dizi = []; o.sira = 0.12; sonVuran.push(b.id); if (sonVuran.length > 4) sonVuran.shift(); bildir('Yem inerken kaptı! Kaldır.', 1.8); }
+    return true;
+  }
   if (hizli) {
     if (d <= 1.2 && dy <= 0.8) { agzaGel(b, dt, 5); return true; }
     balik.yuzdur(b, yem.x, yem.z, sinirla(4.5 * L + d * 0.2, 0.9, 3.6), dt); return false;
