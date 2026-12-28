@@ -6,7 +6,7 @@
 const SUDA = ['ucus', 'suzul', 'bekle', 'vurdu', 'cekim', 'kaldir', 'guverte', 'tuttun'], CEKIM = ['cekim', 'kaldir', 'guverte', 'tuttun'], KOY = ['kaldir', 'guverte', 'tuttun'];
 const uzak = (d, x, z) => Math.hypot(d.x - x, d.z - z);
 export const DERSLER = [
-  { id: 'ilk', ad: 'İlk balığın', simge: 'igne', soz: 'Yem tak, at, tasmala, çek', son: 'İlk balığın kovada. Böyle böyle ustalaşılır.', adim: [
+  { id: 'ilk', ad: 'İlk balığın', simge: 'igne', soz: 'Yem tak, at, tasmala, çek', son: 'İlk balığın buzlukta. Böyle böyle ustalaşılır.', adim: [
     { b: 'Biraz dolaş', k: 'WASD ile yürü, fareyle etrafına bak', p: 'LS ile yürü, RS ile etrafına bak', t: 'Soldaki çubukla yürü, ekranı sürükleyip etrafına bak', bitti: (d) => uzak(d, d.ilk.x, d.ilk.z) > 1.5 || SUDA.includes(d.hal) },
     { b: 'Yem kutuna git', k: 'Masadaki kutun okun gösterdiği yerde', yer: (d) => d.masa, bitti: (d) => d.masada || d.yem },
     { b: 'Yemini tak', k: 'Enter: kutuyu aç, yemi seç, Enter: tak', p: '✕: kutuyu aç, yemi seç, ✕: tak', t: 'YEM TAK’a bas, yemi seç, bir daha bas', isik: '.at', ek: 'Balık yemine göre gelir. Hangi balığın neyi sevdiği kılavuzda.', bitti: (d) => d.yem && !d.secici },
@@ -14,7 +14,7 @@ export const DERSLER = [
     { b: 'Bekle, vurunca tasmala', k: 'Kamış ucu titreyip eğilince ↑: kamışı hızla kaldır', p: 'Kamış ucu titreyip eğilince kolu sertçe yukarı kaldır', y: 'Kamış ucu titreyip eğilince R1: kamışı kaldır', t: 'Kamış ucu titreyip eğilince kamış kolunu hızla yukarı çek', isik: '.kamis', ek: 'Erken çekersen yem ağzından kaçar, geç kalırsan yemini yer gider.', bitti: (d) => CEKIM.includes(d.hal), geri: [(d) => d.hal === 'hazir', 2] },
     { b: 'Yorarak çek', k: '↑ ile kamışı kaldır, ↓ ile indirirken Sol tık: sar', p: 'Kolu kaldır, indirirken R2: sar', y: 'R1 ile kamışı kaldır, indirirken R2: sar', t: 'Kamışı kaldır, indirirken SAR’a bas', isik: '.sar', ek: 'Balık kaçarken sarma, bırak yorulsun. Tel çok gerilirse kopar.', bitti: (d) => d.kepce || KOY.includes(d.hal), geri: [(d) => d.hal === 'hazir', 2] },
     { b: 'Tekneye al', k: 'Balık yanaşınca Enter: kepçele', p: 'Balık yanaşınca ✕: kepçele', t: 'Balık yanaşınca KEPÇE’ye bas', isik: '.at', bitti: (d) => d.hal === 'tuttun', geri: [(d) => d.hal === 'hazir', 2] },
-    { b: 'Kovana koy', k: 'Balığına bak, sonra kovana koy. Boyu küçükse denize bırak, puanı var', bitti: (d) => d.hal === 'hazir' },
+    { b: 'Buzluğa koy', k: 'Balığına bak, sonra buzluğa koy. Boyu küçükse denize bırak, puanı var', bitti: (d) => d.hal === 'hazir' },
   ] },
   { id: 'yemle', ad: 'Yemleme', simge: 'kova', soz: 'Balığı teknenin yanına topla', son: 'Leke solup gidene kadar balık oradadır. Azaldıkça tazele.', adim: [
     { b: 'Kovayı aç', k: 'F: yem kovası', p: '▢: yem kovası', t: 'Yemle’ye bas', isik: '.yemle', ek: 'Yemin yoksa yemciden hamur ya da çuval yem al.', bitti: (d) => d.kovaPen || d.yemli > d.yemliIlk },

@@ -179,11 +179,12 @@ export async function insanYap(tip, golge = true) {
 
     // kollar: tuttuğu şeye uzanır
     p.kalca.updateMatrix(); govdeAl(p);
-    const oz = ek?.el, T = ek?.tasi ? TUT.tasi : ek?.kova ? TUT.kova : TUT[durus] ?? SERBEST; elAl([oz ? oz.S?.tut ?? 'gevsek' : T[0], oz ? oz.D?.tut ?? 'gevsek' : T[1]]);
+    const oz = ek?.el, T = ek?.tasi || ek?.kova === true ? TUT.tasi : ek?.kova ? TUT.kova : TUT[durus] ?? SERBEST; elAl([oz ? oz.S?.tut ?? 'gevsek' : T[0], oz ? oz.D?.tut ?? 'gevsek' : T[1]]);
     for (const [k, y] of [['S', 1], ['D', -1]]) {
       let var_ = true, ac = 0; const s = Math.sin(adim + (y > 0 ? 0 : Math.PI)), oltali = durus === 'olta' || durus === 'cek' || durus === 'kepce' || durus === 'goster';
       if (oz) { const h = oz[k]; if (h) { kp.copy(h.p); kr.copy(h.r); kf.copy(h.f); ac = h.ac ?? 0; } else var_ = false; }
       else if (ek?.tasi) { kp.set(-y * 0.19, 0.84 + n * 0.004, -0.42); kr.set(y, 0, 0); kf.set(0, -0.35, -1); }
+      else if (ek?.kova === true) { kp.set(-y * 0.3, 0.86 + n * 0.004, -0.42); kr.set(y, 0, 0); kf.set(0, -0.35, -1); }
       else if (ek?.kova) { if (y < 0) { kp.set(0.33, 0.765 + n * 0.003, -0.05); kr.set(0, 0, -1); kf.set(0, -1, 0); } else var_ = false; }
       else if (oltali && (y < 0 || durus === 'olta' || durus === 'cek')) { // sağ el kamışta, sol el makinenin kolunda
         if (durus === 'cek') {

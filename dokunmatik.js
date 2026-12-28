@@ -168,7 +168,7 @@ if (dokunmatik) {
   tus(yan, simge('canta'), 'Takım', 'Tab', 'takimTus');
   { const d = dugme(yan, simge('makara'), '', 'cantaTus'); d.insertAdjacentHTML('beforeend', '<span class="koy">Oltayı bırak</span><span class="al">Oltayı al</span>'); d.onclick = () => kisa(document.body.classList.contains('elbos') ? 'KeyR' : 'KeyV'); }
   tus(yan, simge('capa'), 'Demir', 'KeyN', 'demir');
-  tus(yan, `<i class="kvs">${simge('kova')}</i><i class="kps">${simge('kepce')}</i><i class="czs">${simge('dugum')}</i>` + '<svg class="ots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
+  tus(yan, `<i class="kvs">${simge('kutu')}</i><i class="kps">${simge('kepce')}</i><i class="czs">${simge('dugum')}</i>` + '<svg class="ots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v10h10l1 8M7 13l-1 8M7 13V3M17 13V9"/></svg>', 'Otur', 'KeyG', 'koltuk');
 
   tus(yan, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18M12 7v5M9 10l3 3 3-3M6 21l4-4h5l3 4"/></svg>', 'Eğil', 'Digit2', 'egilTus');
 

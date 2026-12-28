@@ -63,7 +63,7 @@ function turKarti(id, t) {
   balikCiz(c.getContext('2d'), TURLER[id], 113, 62, 200, {});
   return el('button', { className: 'krt' + (t ? '' : ' yok'), onclick: () => { bakilan = id; kayma = ic.scrollTop; sekme = 'detay'; ciz(); } }, c, el('i', { className: 'madY', innerHTML: t ? pul(madalya(id, t)) : '' }),
     el('b', { textContent: TURLER[id].ad }), el('span', { textContent: t ? `En büyük ${kg(t.buyuk)}` : 'Henüz tutmadın' }),
-    el('small', { textContent: !t ? ' ' : t.adet ? `${t.adet} tutuldu · ${kg(t.kg)}` : 'Eski defterinden' }), ...((n) => (n ? [el('small', { className: 'kovada', textContent: `Kovanda ${n}` })] : []))(para.liste.filter((f) => f.t === id).length));
+    el('small', { textContent: !t ? ' ' : t.adet ? `${t.adet} tutuldu · ${kg(t.kg)}` : 'Eski defterinden' }), ...((n) => (n ? [el('small', { className: 'kovada', textContent: `Buzlukta ${n}` })] : []))(para.liste.filter((f) => f.t === id).length));
 }
 // en iri balığın günlüğü: yeri, yemi, günü; bu cihazda tutulduysa saati ve havası da
 function rekorYazi(id) {

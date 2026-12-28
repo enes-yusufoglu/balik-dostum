@@ -27,7 +27,7 @@ export function posetKur({ tekne, konum, bakis, kovam, yerim }) {
   }
   function koyYeri() {
     let [x, z] = kovam.nerede(); if (kovam.elde || karada(x, z)) { const k = KOVA_YERI(yerim()); x = k.x; z = k.z; }
-    for (const u of [0.34, 0.42]) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, X = x + Math.cos(a) * u, Z = z + Math.sin(a) * u; if (yerVar(X, Z, 0.12)) return [X, Z]; }
+    for (const u of [0.45, 0.55]) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, X = x + Math.cos(a) * u, Z = z + Math.sin(a) * u; if (yerVar(X, Z, 0.12)) return [X, Z]; }
     return null;
   }
   return {

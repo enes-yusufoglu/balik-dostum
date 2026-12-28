@@ -87,7 +87,7 @@ const SEKIL = {
     }
   },
   hamur(g) { // ekmek hamuru: elde yuvarlanmış, parmak izli, peynir ve kırıntılı
-    const geo = kure(0.019, 30, 22), p = geo.attributes.position, a = V();
+    const geo = kure(0.019, 20, 14), p = geo.attributes.position, a = V();
     const el = (x, y, z) => 0.075 * Math.sin(x * 190 + 1) * Math.cos(z * 170) + 0.05 * Math.sin(y * 260 + x * 90) + 0.018 * Math.sin(x * 900) * Math.sin(y * 820) * Math.sin(z * 860);
     for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const n = 1 + el(a.x, a.y, a.z); p.setXYZ(i, a.x * n * 1.12, a.y * n * 0.88, a.z * n); }
     geo.computeVertexNormals(); boya(geo, (x, y, z) => kar(0xc9a869, 0xf6ead0, 0.62 + el(x / 1.12, y / 0.88, z) * 4.5)); koy(g, geo, boyaM(0.85, 0), 0, 0.012, 0);
@@ -117,7 +117,7 @@ const SEKIL = {
     k.position.set(-0.041, 0.0005, 0); k.rotation.z = -Math.PI / 2; uclu(k, 0, 0, c, 1.45); koy(k, kure(0.0022, 8, 6), mat(0xd8281e, 0.2), 0, -0.006, 0); g.add(k);
   },
   rapala(g) { // sahte balık: pullu gümüş yan, lacivert sırt, kızıl karın, solungaç, saydam dalma dudağı, iki üçlü iğne
-    const G = 26, K = 84, geo = boru([[0.046, 0.0115, 0], [0.02, 0.0125, 0], [-0.02, 0.012, 0], [-0.046, 0.0128, 0]], (u) => 0.0014 + 0.0088 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.7)), 0.75), K, G, 1.28);
+    const G = 14, K = 48, geo = boru([[0.046, 0.0115, 0], [0.02, 0.0125, 0], [-0.02, 0.012, 0], [-0.046, 0.0128, 0]], (u) => 0.0014 + 0.0088 * Math.pow(Math.sin(Math.PI * Math.pow(u, 0.7)), 0.75), K, G, 1.28);
     boya(geo, (x, y, z) => {
       const h = (y - 0.0122) / 0.0112, serit = Math.max(0, Math.sin(x * 330 + 1)) > 0.55 && x < 0.022 && x > -0.036, pul = 0.5 + 0.5 * Math.sin(x * 1500 + Math.sin(y * 2600) * 1.4);
       if (x > 0.0225 && x < 0.0245 && h > -0.6 && h < 0.75) return R1.setHex(0x7a1c16);
@@ -131,7 +131,7 @@ const SEKIL = {
     const c = celik(); uclu(g, 0.012, 0.0015, c, 1.3); uclu(g, -0.034, 0.0065, c, 1.1); halka(g, 0.0475, 0.0125, 0.0022, c);
   },
   silikon(g) { // silikon balıkçık: simli yarı saydam gövde, titreyen topuk kuyruk, gözlü kurşun baş
-    const G = 14, K = 72, c = celik(), geo = boru([[0.026, 0.008, 0], [0, 0.008, 0], [-0.022, 0.0082, 0], [-0.03, 0.0075, 0]], (u) => 0.0078 * (1 - Math.pow(u, 1.3) * 0.72) * (0.93 + 0.09 * Math.sin(u * 92) * (u < 0.8)), K, G, 1.18);
+    const G = 10, K = 40, c = celik(), geo = boru([[0.026, 0.008, 0], [0, 0.008, 0], [-0.022, 0.0082, 0], [-0.03, 0.0075, 0]], (u) => 0.0078 * (1 - Math.pow(u, 1.3) * 0.72) * (0.93 + 0.09 * Math.sin(u * 92) * (u < 0.8)), K, G, 1.18);
     boya(geo, (x, y, z, i) => (i * 7919) % 23 === 0 ? R1.setHex(0xffffff) : y > 0.0105 ? kar(0x9cc83a, 0x3f6a1c, (y - 0.0105) * 260) : kar(0xeef7c4, 0xb4dc4a, (y - 0.001) * 110)); koy(g, geo, boyaM(0.22, 0.05));
     koy(g, kure(0.0088, 12, 8), mat(0xc6e65c, 0.22), -0.0335, 0.0035, 0, 0, 0, 0.45, [0.3, 1, 0.85]);
     const bas = kure(0.0088, 18, 12); boya(bas, (x, y) => y > 0.002 ? kar(0x8fb23a, 0x35521a, (y - 0.002) * 160) : kar(0xf1efe2, 0xc2d56a, (y + 0.006) * 120)); koy(g, bas, boyaM(0.18, 0.25), 0.03, 0.008, 0, 0, 0, 0, [1.25, 1.02, 0.95]);

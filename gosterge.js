@@ -34,7 +34,7 @@ export function gostergeKur(g) {
     akinti: () => [`Akıntı ${kesir(D.dh.akinti)} knot`, 'Denizin altında suyun aktığı yön ve hız. Yemini o yöne taşır; hızlandıkça daha ağır kurşun ister.'],
     yem: () => (D.bos ? ['İğnen boş', 'Yemsiz iğneye balık gelmez.', '', D.kutuda ? null : yol('kutu')] : [`Takılı yem: ${D.yemAd}`, D.yemSay ? `Kutunda ${D.yemSay} tane var.` : 'Sahte yem, bitmez.', '', D.kutuda ? null : yol('kutu'), takim()]),
     kursun: () => [`Kurşun ${D.kursun} g`, 'Oltanı dibe indiren ağırlık. Derin suda ve sert akıntıda ağırı gerekir.', D.uygun ? '' : D.kursun < D.ideal ? `Buraya hafif kalıyor: akıntı yemini sürükler. ${D.ideal} g tak.` : `Buraya fazla ağır: küçük vuruşu hissetmezsin. ${D.ideal} g yeter.`, takim()],
-    kova: () => { const l = para.liste, kg = para.toplamKg(), b = l.reduce((a, f) => (!a || f.kg > a.kg ? f : a), null); return ['Balık kovan', l.length ? `${l.length} balık, ${kesir(kg)} kg. Halde ${tl(para.toplamTl())} eder. En büyüğü ${tamAd(b)}, ${kesir(b.kg, 2)} kg.` : 'Şimdilik boş. Tuttuğun balık buraya girer.', kg > para.sigar() ? `Kova ${para.sigar()} kg alır, taştı. Limana dönüp sat.` : '', dug('Kovayı aç', g.ac.kova)]; },
+    kova: () => { const l = para.liste, kg = para.toplamKg(), b = l.reduce((a, f) => (!a || f.kg > a.kg ? f : a), null); return ['Buzluğun', l.length ? `${l.length} balık, ${kesir(kg)} kg. Halde ${tl(para.toplamTl())} eder. En büyüğü ${tamAd(b)}, ${kesir(b.kg, 2)} kg.` : 'Şimdilik boş. Tuttuğun balık buraya girer.', kg > para.sigar() ? `Buzluk ${para.sigar()} kg alır, taştı. Limana dönüp sat.` : '', dug('Buzluğu aç', g.ac.kova)]; },
     su: () => ['Sudaki yemlemen', 'Attığın yemleme suda dağılıyor. Azaldıkça balık da dağılır, yenisini at.'],
     ac: () => ['Acıktın', 'Açken kolun zayıflar, tasmayı geç vurursun.', '', yol('dolap')],
     tok: () => ['Fazla doydun', 'Bir süre ağırlaşırsın, kendiliğinden geçer.'],
@@ -44,7 +44,7 @@ export function gostergeKur(g) {
     const f = D && TARIF[k]; if (!f) return false;
     if (!pen.hidden && pen.dataset.k === k) return kapat(), true;
     const [ad, yazi, uyari, ...d] = f(); gorulen.add(imza(k)); pen.dataset.k = k;
-    pen.replaceChildren(el('h5', { textContent: ad }), el('p', { textContent: yazi }), ...(uyari ? [el('p', { className: 'uy', textContent: uyari })] : []), el('div', { className: 'dg' }, ...d.filter(Boolean), dug('Ayrıntılar', () => g.ac.ayrinti(k === 'yem' || k === 'kursun' || EKIP[k] ? 'Takım' : k === 'kova' ? 'Kova' : k === 'ac' || k === 'tok' || k === 'su' ? '' : 'Deniz'))));
+    pen.replaceChildren(el('h5', { textContent: ad }), el('p', { textContent: yazi }), ...(uyari ? [el('p', { className: 'uy', textContent: uyari })] : []), el('div', { className: 'dg' }, ...d.filter(Boolean), dug('Ayrıntılar', () => g.ac.ayrinti(k === 'yem' || k === 'kursun' || EKIP[k] ? 'Takım' : k === 'kova' ? 'Buzluk' : k === 'ac' || k === 'tok' || k === 'su' ? '' : 'Deniz'))));
     pen.hidden = false; bit = performance.now() + 12000;
     const r = kaynak.getBoundingClientRect(), b = pen.offsetWidth, h = pen.offsetHeight, ust = r.top < innerHeight / 2;
     pen.style.left = Math.max(10, Math.min(innerWidth - b - 10, document.body.classList.contains('dokun') && innerWidth > innerHeight ? Math.min(r.left, innerWidth - b - 180) : ust ? r.left : r.right - b)) + 'px'; pen.style.top = Math.max(8, Math.min(innerHeight - h - 8, ust ? r.bottom + 10 : r.top - h - 10)) + 'px';

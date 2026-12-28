@@ -82,7 +82,7 @@ export function kaptanKur(tekne, golge, mico = false) {
     if (z > KIC - 0.6 || Math.abs(x) > genislik(z) - 0.32 || (z < -3.2 && !kamarada(x, z) && is !== 'demir' && !(yer.z < -3.2 && !kamarada(yer.x, yer.z))) || !basilir(x, z)) return false;
     if (ESYA.some(([a, b, w, h]) => (h ? Math.abs(x - a) < w + 0.2 && Math.abs(z - b) < h + 0.2 : Math.hypot(x - a, z - b) < w + 0.2))) return false;
     if (durum.oltalar && oltada(x, z, 0.36) < 0.36) return false;
-    if (sandalyeler.some((s) => Math.hypot(s.x - x, s.z - z) < 0.44) || kosede.some((e) => Math.hypot(e[0] - x, e[1] - z) < (e[3] === 0.18 ? 0.36 : 0.32))) return false;
+    if (sandalyeler.some((s) => Math.hypot(s.x - x, s.z - z) < 0.44) || kosede.some((e) => Math.hypot(e[0] - x, e[1] - z) < (e[5] ? 0.44 : 0.32))) return false;
     return !engeller.some((e) => e !== engel && Math.hypot(e[0] - x, e[1] - z) < Math.max(0.42, e[2])) && !(kisi && kisi.some((e) => Math.hypot(e[0] - x, e[1] - z) < 0.5));
   };
   const duzMu = (a, b, kisi) => { const u = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(u / 0.08); for (let i = 1; i < n; i++) if (!gecer(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, kisi)) return false; return true; };
@@ -164,7 +164,7 @@ export function kaptanKur(tekne, golge, mico = false) {
   // --- fırçanın önü: silinecek yerde eşya varsa başka yönden silinir, kova duruyorsa önce kenara alınır
   let tasi = null, elinde = false; // tasi: { ad, x, z, yaw, kova: [x, z], yeni: [x, z] }
   const firca2 = (x, z, yaw, px, pz, r) => { const c = Math.cos(yaw), s = Math.sin(yaw), a = px - x, b = pz - z, lx = a * c - b * s, lz = a * s + b * c; return Math.abs(lx) < 0.36 + r && lz < -0.42 + r && lz > -1.22 - r; };
-  const benimKova = (e) => { const k = durum.kovam?.nerede(); return !!k && e[3] === 0.18 && Math.hypot(e[0] - k[0], e[1] - k[1]) < 0.05; };
+  const benimKova = (e) => { const k = durum.kovam?.nerede(); return !!k && e[5] && Math.hypot(e[0] - k[0], e[1] - k[1]) < 0.05; };
   const kapali = (x, z, yaw) => kosede.reduce((n, e) => n + (!benimKova(e) && firca2(x, z, yaw, e[0], e[1], 0.17) ? 1 : 0), 0) + sandalyeler.reduce((n, e) => n + (firca2(x, z, yaw, e.x, e.z, 0.22) ? 1 : 0), 0)
     + [[-0.3, -0.7], [0.3, -0.7], [-0.3, -1.1], [0.3, -1.1]].reduce((n, [a, b]) => { const px = x + a * Math.cos(yaw) + b * Math.sin(yaw), pz = z - a * Math.sin(yaw) + b * Math.cos(yaw); return n + (Math.abs(px) > genislik(pz) - 0.2 || !basilir(px, pz) || ESYA.some(([ex, ez, w, h]) => (h ? Math.abs(px - ex) < w && Math.abs(pz - ez) < h : Math.hypot(px - ex, pz - ez) < w)) ? 1 : 0); }, 0);
   const acikYon = (x, z, l) => { let en = l[0], az = 99; for (const y of l) { const n = kapali(x, z, y); if (n < az) { az = n; en = y; if (!n) break; } } return en; };

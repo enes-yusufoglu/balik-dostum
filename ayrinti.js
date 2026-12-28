@@ -40,7 +40,7 @@ function kagit(v) { // barograf kâğıdı: son 12 saat
   for (let h = Math.ceil(en / a) * a; h <= cok; h += a) s += `<path d="M0 ${y(h)}H${W}" stroke="#c9a98f" stroke-width=".6"/><text x="4" y="${y(h) - 2}" font-size="9" fill="#7a5c45">${h}</text>`;
   return s + `<path d="M${v.map((h, i) => `${(i * W / (v.length - 1)).toFixed(1)} ${y(h).toFixed(1)}`).join('L')}" fill="none" stroke="#23408c" stroke-width="2"/><text x="4" y="${H - 3}" font-size="9" fill="#7a5c45">12 saat önce</text><text x="${W - 4}" y="${H - 3}" font-size="9" text-anchor="end" fill="#7a5c45">şimdi</text></svg>`;
 }
-const SEK = ['Menü', 'Deniz', 'Takım', 'Kova', 'Harita', 'Ekran'], GOS = { Deniz: 'gHava', Takım: 'gTakim', Kova: 'gKova', Harita: 'radar' }, SEC = new Set(['gKova', 'gSkor', 'gYaris']), gorunur = (k) => (SEC.has(k) ? ayar[k] === 1 : ayar[k] !== 0); // SEC: istenirse açılanlar
+const SEK = ['Menü', 'Deniz', 'Takım', 'Buzluk', 'Harita', 'Ekran'], GOS = { Deniz: 'gHava', Takım: 'gTakim', Buzluk: 'gKova', Harita: 'radar' }, SEC = new Set(['gKova', 'gSkor', 'gYaris']), gorunur = (k) => (SEC.has(k) ? ayar[k] === 1 : ayar[k] !== 0); // SEC: istenirse açılanlar
 // g: { dh(), oyun() → anlık değerler, ac: { menu, harita, oda, ayarlar, envanter, balik, tuslar, saat, yayin }, rozet, kol(), acildi() }
 export function ayrintiKur(g) {
   let sek = 'Deniz', imza = '', zam = 0; const dial = kadranKur('ruzgar', 200, 1);
@@ -67,7 +67,7 @@ export function ayrintiKur(g) {
     Kova() {
       const k = kovaOzet(), o = kayit.ozet(), kutu = (a, b, c = '') => `<div><small>${a}</small><b>${b}</b>${c ? `<small>${c}</small>` : ''}</div>`, l = [...k.l].sort((a, b) => deger(b) - deger(a));
       return [el('div', { className: 'oz', innerHTML: kutu('Elinde', k.l.length + ' balık', `${kg(k.kg)}, ${para.sigar()} kg sığar`) + kutu('Tazelik', k.l.length ? '%' + Math.round(k.taze) : '–', k.l.length ? 'ağırlıkla ortalama' : '') + kutu('Hal değeri', tl(para.toplamTl()), 'bugünkü fiyatla') + kutu('Bugün tutulan', o.bugunAdet + ' balık', kg(o.bugunKg)) + kutu('En büyük balığın', kg(Math.max(o.buyuk || 0, ...k.l.map((f) => f.kg || 0)))) + kutu('Bugüne kadar', o.adet + ' balık', kg(o.kg)) }),
-        k.l.length ? el('table', { innerHTML: '<tr><th>Kovadaki balık</th><th>Kilo</th><th>Tazelik</th><th>Hal</th><th>Tutar</th></tr>' + l.map((f) => `<tr><td>${tamAd(f)}${f === k.son ? ' <small>son tutulan</small>' : ''}</td><td>${kg(f.kg)}</td><td><i style="background:${SAGLIK_RENK[saglikDuzey(f.s)]}"></i>%${Math.round(f.s)}</td><td>${kucuk(f) ? '<small>boyu küçük</small>' : tl(alisKilo(f)) + '/kg'}</td><td>${kucuk(f) ? '–' : tl(deger(f))}</td></tr>`).join('') + `<tr class="top"><td>Toplam</td><td>${kg(k.kg)}</td><td></td><td></td><td>${tl(para.toplamTl())}</td></tr>` }) : el('p', { className: 's', textContent: 'Kova boş. Tuttuğun balık burada kilosu, tazeliği ve hal değeriyle listelenir.' })];
+        k.l.length ? el('table', { innerHTML: '<tr><th>Buzluktaki balık</th><th>Kilo</th><th>Tazelik</th><th>Hal</th><th>Tutar</th></tr>' + l.map((f) => `<tr><td>${tamAd(f)}${f === k.son ? ' <small>son tutulan</small>' : ''}</td><td>${kg(f.kg)}</td><td><i style="background:${SAGLIK_RENK[saglikDuzey(f.s)]}"></i>%${Math.round(f.s)}</td><td>${kucuk(f) ? '<small>boyu küçük</small>' : tl(alisKilo(f)) + '/kg'}</td><td>${kucuk(f) ? '–' : tl(deger(f))}</td></tr>`).join('') + `<tr class="top"><td>Toplam</td><td>${kg(k.kg)}</td><td></td><td></td><td>${tl(para.toplamTl())}</td></tr>` }) : el('p', { className: 's', textContent: 'Buzluk boş. Tuttuğun balık burada kilosu, tazeliği ve hal değeriyle listelenir.' })];
     },
     Harita() { const o = g.oyun(); return [el('div', { className: 'iki' }, el('div', { innerHTML: '<h4>Bulunduğun yer</h4>' + o.yer.map((x) => st(...x)).join('') }), el('div', { innerHTML: '<h4>Merada ne var</h4>' + o.meraBalik.map((x) => st(...x)).join('') }))]; },
     'Menü'() {
@@ -83,12 +83,12 @@ export function ayrintiKur(g) {
       return c;
     },
     Ekran() {
-      const T = [['gHava', 'Hava şeridi'], ['gCihaz', 'Balık bulucu'], ['radar', 'Çevre sonarı'], ['gTakim', 'Yem ve kurşun'], ['gKova', 'Kova ayrıntısı', 1], ['gHal', 'Açlık ve takım uyarısı'], ['gSkor', 'Skor kutusu', 1], ['gYaris', 'Av yarışması', 1]], s2 = el('div', { className: 'ln' });
+      const T = [['gHava', 'Hava şeridi'], ['gCihaz', 'Balık bulucu'], ['radar', 'Çevre sonarı'], ['gTakim', 'Yem ve kurşun'], ['gKova', 'Buzluk ayrıntısı', 1], ['gHal', 'Açlık ve takım uyarısı'], ['gSkor', 'Skor kutusu', 1], ['gYaris', 'Av yarışması', 1]], s2 = el('div', { className: 'ln' });
       for (const [i, a, gizli] of T) { const v = gizli ? ayar[i] === 1 : ayar[i] !== 0; s2.append(el('button', { className: v ? 'on' : '', innerHTML: `${a}<span>${v ? 'Görünür' : 'Gizli'}</span>`, onclick: () => { ayar[i] = v ? 0 : 1; sakla(); ciz(); } })); }
       return [el('h4', { textContent: 'Ana ekranda görünsün' }), s2];
     },
   };
-  const ALT = { Takım: ['Takımı değiştir', 'menu', simge('canta')], Kova: ['Envanteri aç', 'envanter', cizim('kasa')], Harita: ['Haritayı aç', 'harita', cizim('capa')], Deniz: ['Saati değiştir', 'saat', cizim('gunes')] };
+  const ALT = { Takım: ['Takımı değiştir', 'menu', simge('canta')], Buzluk: ['Envanteri aç', 'envanter', cizim('kasa')], Harita: ['Haritayı aç', 'harita', cizim('capa')], Deniz: ['Saati değiştir', 'saat', cizim('gunes')] };
   function ciz() {
     const od = [...pen.querySelectorAll('button')].indexOf(pen.querySelector('.kolodak') ?? document.activeElement), kol = g.kol();
     bas.replaceChildren(...(kol ? [el('span', { className: 't', innerHTML: tusCiz('L1') })] : []), ...SEK.map((s) => el('button', { textContent: s, className: s === sek ? 'on' : '', onclick: () => ac(s) })), ...(kol ? [el('span', { className: 't', innerHTML: tusCiz('R1') })] : []));

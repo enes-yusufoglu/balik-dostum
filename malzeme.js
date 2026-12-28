@@ -1,14 +1,18 @@
-// Herkesin küpeşte dibinde kendi malzeme çantası ve kovası durur, üstünde adı yazar. Takım çantadan değişir; balık kıçtaki masada ayıklanır.
+// Herkesin küpeşte dibinde kendi malzeme çantası ve buzluğu durur, üstünde adı yazar. Takım çantadan değişir; balık kıçtaki masada ayıklanır.
 import * as THREE from 'three';
 import { birlestir } from './birlestir.js';
 import { etiket, GOVDE } from './yemkutusu.js';
-import { CANTA_YERI, KOVA_YERI, BALIK_MASASI, KOVA_DIZI, kosede, karada } from './tekne.js';
+import { CANTA_YERI, KOVA_YERI, BALIK_MASASI, buzlukYari, kosede, karada } from './tekne.js';
 import { karaYuksek } from './iskele.js';
 
 const mat = (renk, ek) => new THREE.MeshLambertMaterial({ color: renk, ...ek });
-const koyu = mat(0x23292d), ic = mat(0xcfd4cf), metal = mat(0xa9b4ba), kurs = mat(0x5d666c), turuncu = mat(0xe0762f), beyaz = mat(0xe9ebe6), tahta = mat(0x9a6a3c), su = new THREE.MeshStandardMaterial({ color: 0x4c8497, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.62, depthWrite: false });
-export const KOVA_OL = 1.15; // 20 litrelik kova
-export const kovaYari = (y) => 0.121 + y * 0.135; // yükseklikte iç yarıçap
+const koyu = mat(0x23292d), ic = mat(0xcfd4cf), metal = mat(0xa9b4ba), kurs = mat(0x5d666c), turuncu = mat(0xe0762f), beyaz = mat(0xe9ebe6), tahta = mat(0x9a6a3c), strafor = mat(0xf6f8f8), kulpM = mat(0xc9ced0), erimis = mat(0x9fb4bb), buzM = mat(0xe4f4fb, { emissive: 0x24343c, flatShading: true });
+const zar = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5; return x - Math.floor(x); };
+// buzun üst yüzü: hafif engebeli yatak ve üstünde kırık parçalar. Herkesin kutusunda aynı şekil kullanılır
+let buzG = null, erimisG = null;
+const buzSekli = () => { if (buzG) return buzG; const g = new THREE.Group(), y = new THREE.PlaneGeometry(0.51, 0.33, 7, 5).rotateX(-Math.PI / 2), p = y.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, zar(i + 3) * 0.018); y.computeVertexNormals(); g.add(new THREE.Mesh(y, buzM));
+  for (let i = 0; i < 22; i++) { const m = new THREE.Mesh(new THREE.TetrahedronGeometry(0.017 + zar(i + 50) * 0.014), buzM); m.position.set((zar(i) - 0.5) * 0.47, 0.012 + zar(i + 90) * 0.012, (zar(i + 40) - 0.5) * 0.29); m.rotation.set(zar(i + 9) * 6, zar(i + 19) * 6, 0); g.add(m); }
+  birlestir(g, { kaba: true }); let b = null; g.traverse((n) => { if (n.isMesh) b ??= n; }); return (buzG = b); };
 const kap = (g, w, h, d, m, x, y, z) => { const n = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); n.position.set(x, y, z); n.castShadow = true; g.add(n); return n; };
 const sil = (g, r, h, m, x, y, z, rx = 0, rz = 0) => { const n = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 14), m); n.position.set(x, y, z); n.rotation.set(rx, 0, rz); g.add(n); return n; };
 const at = (k, x, z, no) => { k.position.set(x, 0.205, z); k.rotation.y = (no % 2 ? -1 : 1) * Math.PI / 2; }; // önü güverteye bakar
@@ -30,22 +34,22 @@ function cantaYap(no) {
   birlestir(kg, { kaba: true });
   const on = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.065), yaziMat); on.position.set(0, 0.185, DERIN / 2 + 0.004); g.add(on);
   const ust = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.065).rotateX(-Math.PI / 2), yaziMat); ust.position.set(0, 0.03, DERIN * 0.74); kapak.add(ust);
-  // kova: 20 litrelik balıkçı kovası, aynı renk, aynı ad
-  const k = new THREE.Group(), kk = new THREE.Group(), cift = mat(GOVDE[no % GOVDE.length], { side: THREE.DoubleSide });
-  kk.add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0.004], [0.105, 0.004], [0.11, 0.012], [0.142, 0.27], [0.152, 0.272], [0.152, 0.284], [0.138, 0.284], [0.104, 0.014]].map(([x, y]) => new THREE.Vector2(x, y)), 26), cift));
-  const s = new THREE.Mesh(new THREE.CircleGeometry(1, 24), su); s.rotation.x = -Math.PI / 2; s.name = 'su'; s.userData.sabit = true;
-  const suKoy = (y) => { s.position.y = y; s.scale.setScalar(kovaYari(y)); }; suKoy(0.12);
-  const sap = new THREE.Mesh(new THREE.TorusGeometry(0.149, 0.004, 6, 24, Math.PI), metal); sap.position.y = 0.268; sap.rotation.x = -1.35;
-  birlestir(kk, { kaba: true }); const boy = new THREE.Group(); boy.scale.setScalar(KOVA_OL); boy.add(kk, sap); k.add(boy, s);
-  const ke = new THREE.Mesh(new THREE.CylinderGeometry(0.1415, 0.131, 0.056, 12, 1, true, -0.78, 1.56), yaziMat); ke.position.y = 0.205; boy.add(ke);
+  // buzluk: 58 x 40 santimlik strafor kutu; kuşağı çantanın renginde, önünde ad
+  const k = new THREE.Group(), kk = new THREE.Group(), BW = 0.58, BD = 0.4, BH = 0.35;
+  kap(kk, BW, 0.035, BD, strafor, 0, 0.0175, 0);
+  for (const s of [-1, 1]) { kap(kk, BW, BH - 0.035, 0.035, strafor, 0, BH / 2 + 0.0175, s * (BD / 2 - 0.0175)); kap(kk, 0.035, BH - 0.035, BD - 0.07, strafor, s * (BW / 2 - 0.0175), BH / 2 + 0.0175, 0); kap(kk, BW + 0.004, 0.035, 0.004, renk, 0, 0.075, s * (BD / 2 + 0.001)); kap(kk, 0.004, 0.035, BD + 0.004, renk, s * (BW / 2 + 0.001), 0.075, 0); kap(kk, 0.006, 0.03, 0.14, kulpM, s * (BW / 2 + 0.001), 0.25, 0); }
+  birlestir(kk, { kaba: true }); k.add(kk);
+  const bz = new THREE.Mesh(buzSekli().geometry, buzSekli().material), er = new THREE.Mesh(erimisG ??= new THREE.PlaneGeometry(0.51, 0.33).rotateX(-Math.PI / 2), erimis); bz.userData.ortak = er.userData.ortak = true; bz.visible = er.visible = false; k.add(bz, er);
+  const ke = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.075), yaziMat); ke.position.set(0, 0.2, BD / 2 + 0.004); k.add(ke);
   const c = CANTA_YERI(no), v = KOVA_YERI(no); at(g, c.x, c.z, no); at(k, v.x, v.z, no);
-  let adi = null, aci = 0, sapH = -1.35, ilkYer = true; const asa = new THREE.Vector3();
+  let adi = null, aci = 0, ilkYer = true; const asa = new THREE.Vector3();
   return {
-    g, k, suKoy,
+    g, k,
+    // içi: h yükseklik (0: boş), b: buz var mı; buz yoksa dipte eriyik su kalır
+    icKoy(h, b) { bz.visible = h > 0 && b; er.visible = h > 0 && !b; bz.position.y = er.position.y = h; },
     // yer: güvertede durduğu nokta [x, z, yön]; el: taşınırken [x, y, z, yön, sallanma]
     kovaKoy(yer, el, dt, kesin) {
-      const h = el ? 0 : -1.35; if (sapH !== h) { sapH += (h - sapH) * Math.min(1, dt * 10); if (Math.abs(h - sapH) < 0.01) sapH = h; sap.rotation.x = sapH; }
-      if (el && kesin) { k.rotation.set(el[4] * 0.6, el[3], el[4], 'YXZ'); asa.set(0, -0.48, 0).applyQuaternion(k.quaternion); k.position.set(el[0] + asa.x, el[1] + 0.48 + asa.y, el[2] + asa.z); ilkYer = false; return; }
+      if (el && kesin) { k.position.set(el[0], el[1], el[2]); k.rotation.set(0, el[3], el[4] * 0.12, 'YXZ'); ilkYer = false; return; }
       const [x, y, z, r] = el ?? (yer ? [yer[0], 0.205 + (karada(yer[0], yer[1]) ? karaYuksek(yer[0], yer[1]) : 0), yer[1], yer[2]] : [v.x, 0.205, v.z, (no % 2 ? -1 : 1) * Math.PI / 2]), t = ilkYer ? 1 : Math.min(1, dt * (el ? 10 : 9)); ilkYer = false;
       if (t < 1 && !el && k.position.x === x && k.position.y === y && k.position.z === z && !k.rotation.x && !k.rotation.z) return;
       k.position.lerp(asa.set(x, y, z), t); if (!el && k.position.distanceToSquared(asa) < 4e-6) { k.position.copy(asa); k.rotation.set(0, r, 0, 'YXZ'); return; }
@@ -53,23 +57,8 @@ function cantaYap(no) {
     },
     ad(a) { if (a === adi) return; adi = a; yaziMat.map?.dispose(); yaziMat.map = etiket(a); yaziMat.needsUpdate = true; },
     ac(d, dt) { const h = d ? 1.75 : 0; if (aci === h) return; aci += (h - aci) * Math.min(1, dt * 7); if (Math.abs(h - aci) < 0.004) aci = h; kapak.rotation.x = -aci; },
-    birak() { for (const p of [g, k]) { p.removeFromParent(); p.traverse((n) => { if (n.isMesh) n.geometry.dispose(); }); } yaziMat.map?.dispose(); yaziMat.dispose(); },
+    birak() { for (const p of [g, k]) { p.removeFromParent(); p.traverse((n) => { if (n.isMesh && !n.userData.ortak) n.geometry.dispose(); }); } yaziMat.map?.dispose(); yaziMat.dispose(); },
   };
-}
-
-// iç içe geçmiş boş kovalar: her biri alttakinin içine oturur, dışarıda ağız payı kalır; en üsttekinin içi boş görünür
-function diziYap(tekne) {
-  const g = new THREE.Group(), renkler = [0xd9d6cc, 0x2f6fb0, 0xd9d6cc, 0x3c4a50].map((r) => mat(r, { side: THREE.DoubleSide }));
-  KOVA_DIZI.forEach(([x, z, adet], d) => {
-    for (let i = 0; i < adet; i++) {
-      const k = new THREE.Group(), y = 0.205 + i * 0.062, kay = i * 0.0035 * (i % 2 ? 1 : -1);
-      k.position.set(x + kay, y, z - kay); k.rotation.set(i ? 0.012 * (i % 2 ? 1 : -1) : 0, i * 2.1 + d, 0);
-      k.add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0.004], [0.105, 0.004], [0.11, 0.012], [0.142, 0.27], [0.152, 0.272], [0.152, 0.284], [0.138, 0.284], [0.104, 0.014], [0, 0.012]].map(([a, b]) => new THREE.Vector2(a, b)), 22), renkler[(i + d) % 4]));
-      const sap = new THREE.Mesh(new THREE.TorusGeometry(0.153, 0.004, 5, 20, Math.PI), metal); sap.position.y = 0.268; sap.rotation.x = Math.PI / 2 - 0.12; k.add(sap);
-      g.add(k);
-    }
-  });
-  birlestir(g, { kaba: true }); tekne.add(g);
 }
 
 function masaYap(tekne) {
@@ -83,17 +72,17 @@ function masaYap(tekne) {
 }
 
 export function malzemeKur(tekne) {
-  masaYap(tekne); diziYap(tekne); const l = new Map();
+  masaYap(tekne); const l = new Map();
   return {
     // kisiler: [{ id, ad, yer, acik, sirtta, kv }]; kv: kovanın yeri [x, z, yön, elde mi], boşsa çantanın yanı; sirtta: iskeledeyken çanta sahibinin sırtındadır
     diz(kisiler) {
-      kosede.length = 0; for (const x of kisiler) { const c = CANTA_YERI(x.yer), v = KOVA_YERI(x.yer), b = x.id === 'ben'; kosede.push([c.x, c.z, 0.11, 0.21, b]); if (!x.kv?.[3]) kosede.push([x.kv?.[0] ?? v.x, x.kv?.[1] ?? v.z, 0.18, 0.18, b]); }
+      kosede.length = 0; for (const x of kisiler) { const c = CANTA_YERI(x.yer), v = KOVA_YERI(x.yer), b = x.id === 'ben'; kosede.push([c.x, c.z, 0.11, 0.21, b]); if (!x.kv?.[3]) kosede.push([x.kv?.[0] ?? v.x, x.kv?.[1] ?? v.z, ...buzlukYari(x.kv?.[2] ?? Math.PI / 2), b, true]); }
       for (const [id, k] of l) if (!kisiler.some((x) => x.id === id && x.yer === k.yer)) { k.birak(); l.delete(id); }
       for (const x of kisiler) { let k = l.get(x.id); if (!k) { k = cantaYap(x.yer); k.yer = x.yer; tekne.add(k.g, k.k); l.set(x.id, k); } k.kv = x.kv; k.ad(x.ad); k.acik = x.acik; k.g.visible = !x.sirtta; }
     },
     // el(id): kovası elinde olanın o anki eli
     guncelle(dt, el, benim) { for (const [id, k] of l) { k.ac(k.acik, dt); const kv = id === 'ben' ? benim : k.kv; k.kovaKoy(kv, kv?.[3] ? el(id) : null, dt, id === 'ben'); } },
     kova: (id) => l.get(id)?.k,
-    su: (id, y) => l.get(id)?.suKoy(y),
+    ic: (id, [h, b]) => l.get(id)?.icKoy(h, b),
   };
 }

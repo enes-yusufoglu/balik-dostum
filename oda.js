@@ -555,7 +555,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     get adim() { return ben?.ad ?? ''; },
     // öbür oyuncuların yem kutuları; sahibi başındayken kapağı açık durur
     // kovasını taşıyanın sağ eli, güverte ekseninde
-    kovaEli(id) { const m = govdeler.get(id), k = m?.kisi.position; if (!k) return null; const y = m.don.rotation.y; return [k.x + Math.cos(y) * 0.33 - Math.sin(y) * 0.05, k.y + 0.55, k.z - Math.sin(y) * 0.33 - Math.cos(y) * 0.05, y, 0]; },
+    kovaEli(id) { const m = govdeler.get(id), k = m?.kisi.position; if (!k) return null; const y = m.don.rotation.y; return [k.x - Math.sin(y) * 0.47, k.y + 0.62, k.z - Math.cos(y) * 0.47, y, 0]; },
     cantalar() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = CANTA_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, kv: d?.kv ?? null, sirtta: !!d && karada(d.x, d.z), acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 0.75 }; }) : []; },
     kutular() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = KUTU_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 1.1 }; }) : []; },
     get yerim() { return ben?.yer ?? 0; },

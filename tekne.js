@@ -21,8 +21,8 @@ export const MASA = { z: 0.6, en: 1, boy: 2.3 };
 export const KUTU_YERI = (no) => { const yon = no % 2 ? 1 : -1; return { x: yon * 0.25, z: MASA.z - 0.3 + (Math.floor(no / 2) % 5) * 0.32, yon }; };
 // malzeme çantası ve kova: küpeşte dibinde, durulan yerlerin arasında (iskele kapısı z 2,1-2,9 boş kalır)
 const DIP = (z, no, pay) => (no % 2 ? 1 : -1) * (genislik(z) - pay);
-export const CANTA_YERI = (no) => { const z = [-0.6, 1.5, 3.7, 4.7, 6.8][Math.floor(no / 2) % 5]; return { x: DIP(z, no, 0.235), z }; };
-export const KOVA_YERI = (no) => { const z = [-0.15, 1.92, 4.15, 5.75, 7.95][Math.floor(no / 2) % 5]; return { x: DIP(z, no, 0.285), z }; };
+export const CANTA_YERI = (no) => { const z = [-0.6, 1.35, 3.7, 4.7, 6.8][Math.floor(no / 2) % 5]; return { x: DIP(z, no, 0.235), z }; };
+export const KOVA_YERI = (no) => { const z = [-0.1, 1.84, 4.2, 5.75, 7.95][Math.floor(no / 2) % 5]; return { x: DIP(z, no, 0.285), z }; };
 export const BALIK_MASASI = [1.93, KIC - 0.55, 0.25, 0.21]; // x, z, yarı en, yarı boy
 // kıçta aynanın ortası açık (kapi: yarı en); geçitten güverteyle aynı kottaki platforma çıkılır (model: blender/tekne.py)
 export const PLAT = { kapi: 0.62, en: 2.3, bas: KIC + 0.2, son: KIC + 1.1 };
@@ -121,13 +121,10 @@ export const basilir = (x, z, kat) => {
 export const engeller = [];
 export const oyuncular = []; // odadaki öbür oyuncular; dar yan geçitte engel sayılmazlar ki iki kişi birbirini kilitlemesin
 // yerinden oynamayan eşya: [x, z, yarı en, yarı boy] kutu ya da [x, z, yarıçap] yuvarlak
-// iç içe geçmiş boş kovalar, kıç köşelerinde: [x, z, kaç tane]
-export const KOVA_DIZI = [[-2.56, KIC - 0.38, 4], [2.57, KIC - 0.37, 2]];
-// strafor kutu: yalnız alınınca durur (kasa3d.js), o zamana kadar engel değildir
-export const STRAF = [-1.35, KIC - 0.5, -9, 0.23];
-export const strafVar = (v) => { STRAF[2] = v ? 0.31 : -9; };
-export const ESYA = [STRAF, ...KOVA_DIZI.map(([x, z]) => [x, z, 0.15]), BALIK_MASASI, [0, -7.12, 0.2], [-1, -7.98, 0.1], [1, -7.98, 0.1], [-0.95, -1.85, 0.05], [0.95, -1.85, 0.05]]; // son ikisi üst katın direkleri
-// küpeşte dibindeki çantalar ve kovalar (malzeme.js doldurur): üstlerine sandalye konmaz, içlerinden geçilmez (ayak payı dar, yanlarından sıkışmadan geçilir). [x, z, yarı en, yarı boy, bizim mi]
+export const ESYA = [BALIK_MASASI, [0, -7.12, 0.2], [-1, -7.98, 0.1], [1, -7.98, 0.1], [-0.95, -1.85, 0.05], [0.95, -1.85, 0.05]]; // son ikisi üst katın direkleri
+// küpeşte dibindeki çantalar ve kovalar (malzeme.js doldurur): üstlerine sandalye konmaz, içlerinden geçilmez (ayak payı dar, yanlarından sıkışmadan geçilir). [x, z, yarı en, yarı boy, bizim mi, buzluk mu]
+// buzluk: 58 x 40 santim kutu. Bakışına göre yarı eni ve yarı boyu
+export const buzlukYari = (r) => { const s = Math.abs(Math.sin(r)), c = Math.abs(Math.cos(r)); return [0.29 * c + 0.2 * s, 0.29 * s + 0.2 * c]; };
 export const kosede = [];
 const GOVDE = 0.2;
 const gomulu = ([a, b, w, h], x, z, pay) => (h ? Math.min(w + pay - Math.abs(x - a), h + pay - Math.abs(z - b)) : w + pay - Math.hypot(x - a, z - b));
@@ -136,7 +133,7 @@ const dolu = (x, z, ex, ez, kat) => {
   const girer = (e, pay) => { const y = gomulu(e, x, z, pay); return y > 0 && y > gomulu(e, ex, ez, pay) + 1e-9; };
   if (kat) return (kat === 1 && UST_ESYA.some((e) => girer(e, GOVDE))) || oyuncular.some((e) => girer(e, 0));
   if (kara.acik && (x > YAN - 0.3 || karada(x, z))) { const a = kiyiya(x, z), b = kiyiya(ex, ez); if (kara.engel.some((e) => { const y = gomulu(e, ...a, GOVDE); return y > 0 && y > gomulu(e, ...b, GOVDE) + 1e-9; })) return true; }
-  return engeller.some((e) => girer(e, 0)) || ESYA.some((e) => girer(e, GOVDE)) || kosede.some((e) => girer(e[3] === 0.18 ? [e[0], e[1], 0.18] : [e[0], e[1], e[2], e[3]], e[3] === 0.18 ? 0.17 : 0.13)) || (z > KAMARA.arka + 0.3 && oyuncular.some((e) => girer(e, 0)))
+  return engeller.some((e) => girer(e, 0)) || ESYA.some((e) => girer(e, GOVDE)) || kosede.some((e) => girer(e, 0.13)) || (z > KAMARA.arka + 0.3 && oyuncular.some((e) => girer(e, 0)))
     || sandalyeler.some((s, i) => i !== tutulan.no && girer([s.x, s.z, 0.24], GOVDE));
 };
 // (x, z) noktasında r yarıçaplı bir şeye yer var mı: borda, masa, kamara, eşya, öbür sandalyeler, insanlar

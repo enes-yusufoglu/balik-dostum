@@ -1,7 +1,7 @@
 // Balık hali: tartıda satış, ilk saklama ekipmanı, kasa ve ekrandaki cüzdan şeridi
 import { TEKNELER } from './kiralik.js';
 import { ipAdi, halAdi, bakimAdi, halRenk, kapasite, IP_BOY, STOK_PAKET } from './ekipman.js';
-import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER, YEMEK, YEMEK_KAT, TOK, DOLAP_EN, SU_SAAT } from './para.js';
+import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER, YEMEK, YEMEK_KAT, TOK, DOLAP_EN } from './para.js';
 import { paketCiz, ikramCiz, IKRAM, tokAd, tokRenk, tamAdi } from './yemek.js';
 import { bakkalIste } from './bakkal.js';
 import { MARKET } from './carsi.js';
@@ -125,7 +125,7 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
     if (alinir.length) d.push(['sat', 'para', 'Sat', satabilir() ? tl(alinir.reduce((t, x) => t + deger(x), 0)) : 'tezgâhta', () => (satabilir() ? sat(no) : bildir('Satış iskeledeki balık tezgâhında.', 2.5)), satabilir() ? 'buyuk' : '']);
     if (tek && satabilir() && mezatlik(f)) d.push(['mezat', 'terazi', 'Mezata çıkar', 'esnaf artırır', () => mezatSor(f)]);
     const icinde = l.every((x) => para.posette(x.no));
-    d.push(['poset', 'canta', icinde ? 'Poşetten çıkar' : 'Poşete koy', icinde ? 'kovaya döner' : 'yanında taşı', () => { const n = posetOlur(); if (n) return bildir(n, 2.5); if (icinde) { para.posettenAl(no); return bitti(`${ne} kovaya döndü.`); } const k = para.poseteKoy(no); k ? bitti(k === l.length ? `${ne} poşete girdi.` : `${k} balık poşete girdi, poşet doldu.`) : bildir('Poşet dolu: 5 kilo alır.', 2.5); }]);
+    d.push(['poset', 'canta', icinde ? 'Poşetten çıkar' : 'Poşete koy', icinde ? 'buzluğa döner' : 'yanında taşı', () => { const n = posetOlur(); if (n) return bildir(n, 2.5); if (icinde) { para.posettenAl(no); return bitti(`${ne} buzluğa döndü.`); } const k = para.poseteKoy(no); k ? bitti(k === l.length ? `${ne} poşete girdi.` : `${k} balık poşete girdi, poşet doldu.`) : bildir('Poşet dolu: 5 kilo alır.', 2.5); }]);
     if (avuc) d.push(['yem', 'kova', 'Yem olarak doğra', yemYer() < 1 ? 'yem kovan dolu' : `${avuc * 125} gram`, () => { if (yemYer() < 1) return bildir('Yem kovan dolu.', 2.5); para.cikar(no); yemYap(avuc); bitti(`${ne} doğrandı, yem kovasına girdi.`); }]);
     if (kg <= 0.6) { const n = Math.max(1, Math.round(kg / 0.035)); d.push(['igne', 'igne', 'İğneye yem kes', `${n} parça`, () => { para.cikar(no); para.yemEkle('sardalya', n, 1, f.s); bitti(`${ne} ${n} parça iğne yemi oldu (sardalya yerine geçer).`); }]); }
     if (bagli()) for (const [k, ad] of [['kedi', 'Kediye'], ['kopek', 'Köpeğe']]) d.push([k, 'pati', ad + ' ver', '', () => { const v = para.cikar(no); if (v.length) besle(k, v); bitti(`${ne} ${k === 'kedi' ? 'kedinin' : 'köpeğin'} oldu. Afiyet olsun!`); }]);
@@ -209,7 +209,7 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
     pen.classList.toggle('yan', (yakin() === 'market' && mod === 'al') || mod === 'ocak');
     const bas = el('header', { innerHTML: cizim(dk ? dk[1] : 'kasa') + `<b>${dk ? dk[0] : mod === 'al' ? (rafi === 'yem' ? 'Yem' : rafi === 'giyim' ? 'Giyim' : rafi === 'market' ? 'Market' : 'Av dükkânı') : mod === 'tekne' ? 'Tekne kiralama' : mod === 'kahve' ? 'İşler' : 'Çantam'}</b>` });
     if (dk) { if (dk[2].length > 1) for (const m of dk[2]) bas.append(m === 'sat' ? sek('sat', 'terazi', 'Sat') : m === 'al' ? sek('al', dk[0] === 'Balık hali' ? 'kutu' : 'kasa', dk[0] === 'Balık hali' ? 'Buz ve kasa' : 'Raflar') : m === 'fiyat' ? sek('fiyat', 'para', 'Fiyatlar') : m === 'ocak' ? sek('ocak', 'cay', 'Çay ve tost') : m === 'tekne' ? sek('tekne', 'dumen', 'Tekne kirala') : sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler')); }
-    else { bas.append(sek(tez ? 'sat' : 'kasa', tez ? 'terazi' : 'kasa', tez ? 'Sat' : `Balıklar<span class="say"> ${para.liste.length}</span>`)); bas.append(sek('al', 'canta', 'Mağaza')); bas.append(sek('fiyat', 'para', 'Fiyatlar'), sek('esya', 'livar', 'Eşyalar'), sek('tekne', 'dumen', 'Tekne'), sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler')); }
+    else { bas.append(sek(tez ? 'sat' : 'kasa', tez ? 'terazi' : 'kasa', tez ? 'Sat' : `Balıklar<span class="say"> ${para.liste.length}</span>`)); bas.append(sek('al', 'canta', 'Mağaza')); bas.append(sek('fiyat', 'para', 'Fiyatlar'), sek('esya', 'kutu', 'Eşyalar'), sek('tekne', 'dumen', 'Tekne'), sek('kahve', 'evet', gorev.hazir ? `İşler (${gorev.hazir})` : 'İşler')); }
     bas.append(el('span', { className: 'cuzdan', innerHTML: cizim('para') + tl(para.tl) }), kapatD);
     const ic = el('div', { className: 'ic' }), alt = el('footer');
     if (mod === 'al') {
@@ -271,7 +271,7 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
     }
     if (mod !== 'al') kabin?.kapat();
     if (mod === 'al') { if (rafi === 'saklama') for (const [k, u] of Object.entries(URUN)) {
-      const var_ = k !== 'buz' && para[k], b = el('button', { className: 'urun', innerHTML: `${cizim(u.simge)}<b>${u.ad}</b><span class="tl">${var_ ? 'Sende var' : tl(u.tl)}</span><small>${u.not}</small>${k === 'buz' && para.kutu ? `<small>Kalan: ${Math.round(para.buz * 10)} dk</small>` : ''}`, onclick: () => al(k) });
+      const var_ = k !== 'buz' && para[k], b = el('button', { className: 'urun', innerHTML: `${cizim(u.simge)}<b>${u.ad}</b><span class="tl">${var_ ? 'Sende var' : tl(u.tl)}</span><small>${u.not}</small>${k === 'buz' ? `<small>Kalan: ${Math.round(para.buz * 10)} dk</small>` : ''}`, onclick: () => al(k) });
       b.setAttribute('aria-disabled', !!var_ || para.tl < u.tl); b.dataset.k = k; ic.append(b);
     } if (rafi === 'alet') for (const [k, u] of Object.entries(ALET)) {
       const var_ = para.sahip('alet', k), kl = kilit('alet', k), acik = var_ || para.seviye >= kl, f = para.takimFiyat('alet', k);
@@ -325,11 +325,9 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
         const b = el('button', { className: 'urun es' + (yok ? ' yok' : ''), innerHTML: `${cizim(s)}<b>${ad}</b><span class="tl">${deger}</span>${oran == null ? '' : `<span class="cub" style="--w:${Math.round(Math.min(1, oran) * 100)}%;--r:${renk}"><i></i></span>`}<small>${not}</small>`, onclick: is ?? (() => bildir(yok ? 'Balık halinde satılır.' : ad + ' sende.', 2)) });
         b.dataset.k = 'e' + k; ic.append(b);
       };
-      const saklama = (k, var_, not, is) => kart(k, YER[k].simge, YER[k].ad, var_ ? `${kgYaz(yuk[k] ?? 0)} / ${YER[k].kg} kg` : 'Yok', var_ ? not : `Halde ${tl(URUN[k === 'buz' ? 'kutu' : k].tl)}`, var_ ? (yuk[k] ?? 0) / YER[k].kg : null, '#4cc777', !var_, is);
+      const saklama = (k, var_, not, is) => kart(k, YER[k].simge, YER[k].ad, var_ ? `${kgYaz(yuk[k] ?? 0)} / ${YER[k].kg} kg` : 'Yok', var_ ? not : `Yok`, var_ ? (yuk[k] ?? 0) / YER[k].kg : null, '#4cc777', !var_, is);
       ic.append(el('h4', { textContent: 'Balık saklama' }));
-      saklama('livar', !!para.livar, 'Balığı canlı tutar, tekne dururken');
-      saklama('buz', !!para.kutu, para.buz > 0 ? `Buz: ${Math.ceil(para.buz * 10)} dakika` : 'Buz bitti: halden buz al');
-      saklama('kova', true, para.su > 0 ? `Suyu taze: ${Math.ceil(para.su * 10)} dakika. Basınca yenilenir` : 'Suyu ılıdı. Bas, taze deniz suyu koy: balık iki kat dayanır', () => { if (para.su > SU_SAAT - 0.1) return bildir('Suyu zaten taze.', 2); para.suTazele(); S.sicrama(0.35, 0); bildir('Kovaya taze deniz suyu koydun. Balık daha uzun dayanır.', 3); ciz(); });
+      saklama('kova', true, para.buz > 0 ? `Buz: ${Math.ceil(para.buz * 10)} dakika` : 'Buz bitti: halden buz al');
       saklama('poset', true, 'Yanında taşırsın. Balığı seç, poşete koy');
       const s = para.seviye; ic.append(el('h4', { textContent: 'Ustalık' })); kart('sv', 'kupa', `Seviye ${s} · ${unvan(s)}`, `${para.x} / ${esik(s + 1)}`, 'Balık tuttukça artar; mağazada yeni ürün açar, kaptan harçlık verir', doluluk(para.x), '#ffd166', false);
       { const t = para.tok, n = para.yemekSay(); ic.append(el('h4', { textContent: 'Karnın' })); kart('tok', 'kisi', tokAd(t), `%${Math.round(t)}`, `İyi aralık %${TOK.ac} ile %${TOK.fazla} · Buzdolabında ${n} parça, kamarada`, t / TOK.en, tokRenk(t), false, () => bildir(n ? 'Kamaradaki buzdolabına bak, oradan ye.' : 'Marketten bir şeyler al ya da mangalda balık pişir.', 3)); }
@@ -350,7 +348,7 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
       if (!sirali.length) ic.append(el('div', { className: 'bos', innerHTML: cizim('kasa') + (tez ? 'Satacak balığın yok' : 'Henüz balık yok') }));
       const l = para.liste, ufak = l.filter(kucuk);
       if (ufak.length && mod !== 'al') { const b = el('button', { innerHTML: cizim('pati') + `Boyu küçük ${ufak.length} balık`, onclick: () => balikSor(ufak) }); b.dataset.k = 'ufak'; b.style.marginRight = 'auto'; alt.append(b); }
-      if (l.length && !tez && mod !== 'al') { const disari = l.filter((x) => !para.posette(x.no)), hep = !disari.length, b = el('button', { innerHTML: cizim('canta') + (hep ? 'Poşeti boşalt' : l.length > 1 ? 'Hepsini poşete koy' : 'Poşete koy'), onclick: () => { const n = posetOlur(); if (n) return bildir(n, 2.5); if (hep) { para.posettenAl(l.map((x) => x.no)); bildir('Balıklar kovaya döndü.', 2.5); } else { const k = para.poseteKoy(disari.map((x) => x.no)); bildir(!k ? 'Poşet dolu: 5 kilo alır.' : k < disari.length ? `${k} balık poşete girdi, gerisi kovada.` : 'Balıkları poşete koydun.', 3); } ciz(); } }); b.dataset.k = 'poset'; if (!ufak.length) b.style.marginRight = 'auto'; alt.append(b); }
+      if (l.length && !tez && mod !== 'al') { const disari = l.filter((x) => !para.posette(x.no)), hep = !disari.length, b = el('button', { innerHTML: cizim('canta') + (hep ? 'Poşeti boşalt' : l.length > 1 ? 'Hepsini poşete koy' : 'Poşete koy'), onclick: () => { const n = posetOlur(); if (n) return bildir(n, 2.5); if (hep) { para.posettenAl(l.map((x) => x.no)); bildir('Balıklar buzluğa döndü.', 2.5); } else { const k = para.poseteKoy(disari.map((x) => x.no)); bildir(!k ? 'Poşet dolu: 5 kilo alır.' : k < disari.length ? `${k} balık poşete girdi, gerisi buzlukta.` : 'Balıkları poşete koydun.', 3); } ciz(); } }); b.dataset.k = 'poset'; if (!ufak.length) b.style.marginRight = 'auto'; alt.append(b); }
       const mz = tez && l.filter(mezatlik).sort((a, b) => deger(b) - deger(a))[0]; if (mz) { const b = el('button', { innerHTML: cizim('terazi') + 'Mezat', onclick: () => mezatSor(mz) }); b.dataset.k = 'mezat'; alt.append(b); }
       if (l.length > ufak.length && tez) { const b = el('button', { className: 'buyuk', innerHTML: cizim('para') + `Hepsini sat · ${tl(para.toplamTl())}`, onclick: hepsiSor }); b.dataset.k = 'hepsi'; alt.append(b); }
       else if (l.length) alt.append(...(dokun() ? [] : [el('small', { textContent: bagli() ? 'Satmak için rıhtımdaki balık tezgâhına git.' : 'Satmak için iskeleye dön, balık tezgâhına git.' })]), el('b', { textContent: `${l.length} balık · ${kgYaz(para.toplamKg())} · ${tl(para.toplamTl())}` }));
@@ -381,9 +379,9 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
 
   // sol üstteki şerit: cüzdan, kasa, saklama yeri, buz, iskele oku
   function seritCiz() {
-    const y = para.yer(), n = para.liste.length, ok = sefer().ok(), buz = para.kutu && para.buz > 0, D = YER[y];
+    const y = para.yer(), n = para.liste.length, ok = sefer().ok(), buz = para.buz > 0, D = YER[y];
     const h = `<button data-a="2" class="sv" style="--w:${Math.round(doluluk(para.x) * 100)}%"><i class="sv0" data-s="${para.seviye}"></i><small>${unvan(para.seviye)}</small></button><button data-a="1">${cizim('para')}${tl(para.tl)}</button><button data-a="1">${cizim('balik')}${n}<small>balık${n ? ' · ' + kgYaz(para.toplamKg()) : ''}</small></button>`
-      + (n ? `<span class="c ek ${y === 'guverte' ? 'sicak' : 'soguk'}">${cizim(D.simge)}<small>▼ %${String(D.kayip).replace('.', ',')}/sa</small></span>` : '') + (buz ? `<span class="c ek soguk">${cizim('buz')}<small>${Math.ceil(para.buz * 10)} dk</small></span>` : '')
+      + (n ? `<span class="c ek ${y === 'guverte' ? 'sicak' : 'soguk'}">${cizim(D.simge)}<small>▼ %${String(para.kayip(y)).replace('.', ',')}/sa</small></span>` : '') + (buz ? `<span class="c ek soguk">${cizim('buz')}<small>${Math.ceil(para.buz * 10)} dk</small></span>` : '')
       + (para.tok < TOK.ac || para.tok > TOK.fazla ? `<span class="c ek" style="color:${tokRenk(para.tok)}">${cizim('kisi')}<small>${tokAd(para.tok)}</small></span>` : '')
       + (ok ? `<span class="c ok ${ok.kiyiya && !sefer().suruyor ? 'ek' : ''}">${cizim(ok.kiyiya ? 'capa' : 'olta')}<small>${ok.m < 1000 ? Math.round(ok.m / 5) * 5 + ' m' : (ok.m / 1000).toFixed(1) + ' km'}</small><span class="yon" style="display:flex">${cizim('yukari')}</span></span>` : '');
     if (h !== seritSon) { serit.innerHTML = seritSon = h; }
