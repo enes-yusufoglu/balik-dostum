@@ -93,12 +93,12 @@ export const basUstu = (z) => z < KAMARA.on;
 export const geciste = (x, z) => z < KAMARA.arka && !kamarada(x, z);
 // ayakta durulabilir mi: açık güverte, kapı, kamaranın içi, yan geçitler, baş (masa, tezgâh, sedir, dümen, ırgat engel)
 // kara: tekne iskeleye bağlıyken yürünen yer (iskele.js doldurur). Ölçüler bağlı teknenin eksenindedir.
-export const kara = { acik: false, ters: false, alan: () => false, engel: [] };
+export const kara = { acik: false, ters: false, gecit: true, gecitO: 1, alan: () => false, engel: [] };
 // Tekne iskeleye burnuyla girince (kara.ters) güverte ile kıyının ekseni ayrılır: aradaki tek çevirme burasıdır, iki yöne de aynı işler.
 export const TERS = [8.9, 3];
 export const kiyiya = (x, z) => (kara.ters ? [TERS[0] - x, TERS[1] - z] : [x, z]);
 export const karada = (x, z) => (x > YAN && z < KIC + 0.2) || z > PLAT.son + 0.2 || x > 3.4 || (kara.ters && z < BAS - 1.5);
-const rampa = (x) => { const u = Math.max(0, Math.min(1, (x - KAPI) / 0.62)); return u * 0.64; }; // basamak ve geçit tahtası
+const rampa = (x) => { const u = Math.max(0, Math.min(1, (x - KAPI) / 0.62)); return u * 0.64 * kara.gecitO; }; // basamak ve geçit tahtası
 // ayağın bastığı yer güverteden ne kadar yüksek ve teknenin sallantısı ne kadar geçiyor
 export const zemin = (x, z, kat = 0) => (merdivende(x, z, kat) ? [cik(z) * UST.ek, 1] : kat === -1 || iniste(x, z, kat) ? [in_(z) * ALT.ek, 1] : kat === 1 && !karada(x, z) ? [UST.ek, 1] : !kara.acik ? [0, 1] : z > PLAT.son + 0.2 || x > KAPI + 1.5 || (kara.ters && z < BAS - 1.5) ? [0.6, 0] : x > KAPI && Math.abs(z - 2.5) < 0.42 ? [x > KAPI + 0.62 ? 0.64 - Math.max(0, x - KAPI - 0.62) * 0.033 : rampa(x), Math.max(0, Math.min(1, (KAPI + 1.5 - x) / 0.9))] : [0, 1]);
 // kat verilmezse merdiven de kapalıdır (kaptan, sandalye)
