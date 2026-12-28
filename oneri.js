@@ -1,6 +1,7 @@
 // "Bu balığı tutmak istiyorsan şu takım": tür ve hedef kiloya göre takım önerisi. Saf hesap, node ile ölçülür.
 import { TURLER, TAKIMLAR, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, kamisUygun } from './turler.js';
 import { takimGucu } from './takim.js';
+import { cesitOner } from './cesit.js';
 
 const kamisKg = (k) => 5.9 * k.guc ** 2;
 const makineKg = (m) => 7 * m.drag ** 1.8;
@@ -26,6 +27,7 @@ function takimlar(id, yem) {
 }
 // sahip: yalnız eldeki parçalardan kurulan takım için süzgeç
 const suz = (t, ad, sahip) => { const l = Object.entries(t).filter(([k]) => sahip(ad, k)); return l.length ? Object.fromEntries(l) : t; };
+export const baglanisOner = (id, takim, su) => cesitOner(takim, { urkek: TURLER[id].urkek, disli: !!TURLER[id].disli, ...su });
 export function takimOner(id, sahip = () => true, yemVar = () => true) {
   const RAFTA = suz(KAMISLAR, 'kamis', sahip);
   const t = TURLER[id], kilo = hedefKilo(id), gerek = kilo * cekim(t) / 0.9;

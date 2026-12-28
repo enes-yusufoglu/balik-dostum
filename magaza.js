@@ -78,11 +78,12 @@ function igneCiz(c, k, w, h) {
   c.fillStyle = '#d8e6ec'; c.font = 'bold 15px system-ui'; c.textAlign = 'left'; c.fillText(k.no, w - 46, 24);
 }
 const TAKIM_SEMA = { samandira: [['s', 60], ['k', 120], ['i', 210]], dip: [['f', 70], ['i', 150], ['k', 215]], daldirma: [['f', 60], ['i', 130], ['k', 205]], uclu: [['i', 70], ['i', 115], ['i', 160], ['k', 215]], yayli: [['i', 60], ['i', 110], ['i', 160], ['y', 205]], yaylitek: [['i', 130], ['y', 195]], surgulu: [['k', 90], ['f', 135], ['i', 215]], capari: [['t', 60], ['t', 100], ['t', 140], ['t', 180], ['k', 222]], spin: [['f', 80], ['r', 185]], atcek: [['f', 80], ['j', 185]] };
-function takimCiz(c, _, w, h, id) {
-  const y = h * 0.42; c.strokeStyle = '#cfe6ee'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14, y); c.lineTo(TAKIM_SEMA[id].at(-1)[1], y); c.stroke();
+function takimCiz(c, _, w, h, id, sema = TAKIM_SEMA[id]) {
+  const y = h * 0.42; c.strokeStyle = '#cfe6ee'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(14, y); c.lineTo(sema.at(-1)[1], y); c.stroke();
   const igne = (x, y0) => { c.strokeStyle = '#e9eef0'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y0 + 20); c.arc(x - 7, y0 + 20, 7, 0, Math.PI * 0.95); c.stroke(); };
-  for (const [t, x] of TAKIM_SEMA[id]) {
-    if (t === 'i') { c.strokeStyle = '#9fd3e4'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 6, y + 14); c.stroke(); igne(x + 6, y + 14); }
+  for (const [t, x, kol = 14] of sema) {
+    if (t === 'i' || t === 'm') { const u = kol > 30 ? kol * 0.9 : 6, q = Math.min(kol, 30); c.strokeStyle = '#9fd3e4'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + u, y + q); c.stroke(); igne(x + u, y + q); if (t === 'm') { c.fillStyle = '#f2c230'; c.beginPath(); c.ellipse(x + u, y + q - 5, 6, 8, 0, 0, 7); c.fill(); } }
+    else if (t === 'c') { c.strokeStyle = '#8f9aa1'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + kol, y); c.stroke(); c.fillStyle = '#d3a53c'; for (const a of [x, x + kol]) c.fillRect(a - 4, y - 4, 8, 8); }
     else if (t === 't') { igne(x, y + 6); c.fillStyle = ['#f4f1e8', '#e8c33a', '#d2503a', '#8fd6ff'][(x / 40 | 0) % 4]; c.beginPath(); c.ellipse(x - 1, y + 17, 4, 11, 0.2, 0, 7); c.fill(); }
     else if (t === 'k') { const g = c.createLinearGradient(x - 10, 0, x + 12, 0); g.addColorStop(0, '#c9d3d9'); g.addColorStop(1, '#5b666d'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, 14, 9, 0, 0, 7); c.fill(); }
     else if (t === 'f') { c.fillStyle = '#d3a53c'; c.beginPath(); c.arc(x - 6, y, 4, 0, 7); c.arc(x + 6, y, 4, 0, 7); c.fill(); c.fillRect(x - 6, y - 2, 12, 4); }
@@ -90,6 +91,11 @@ function takimCiz(c, _, w, h, id) {
     else if (t === 'y') { c.strokeStyle = '#c9d3d9'; c.lineWidth = 3; c.beginPath(); for (let a = 0; a < 26; a++) c.lineTo(x - 26 + a * 2, y + Math.sin(a * 1.5) * 13); c.stroke(); c.fillStyle = '#8a959c'; c.beginPath(); c.ellipse(x, y, 20, 6, 0, 0, 7); c.fill(); }
     else { const g = c.createLinearGradient(0, y - 12, 0, y + 12); g.addColorStop(0, t === 'r' ? '#2a6f8f' : '#e9f2f6'); g.addColorStop(1, t === 'r' ? '#eef4f6' : '#6f828d'); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, 34, t === 'r' ? 11 : 8, 0, 0, 7); c.fill(); c.fillStyle = '#10222c'; c.beginPath(); c.arc(x - 22, y - 2, 2.6, 0, 7); c.fill(); igne(x + 10, y + 8); igne(x + 32, y + 4); }
   }
+}
+// bağlanış çizimi: [parça, yer, köstek boyu]
+const CESIT_SEMA = { 'dip.uzun': [['f', 70], ['i', 130, 46], ['k', 225]], 'dip.ikili': [['f', 60], ['i', 110], ['i', 165], ['k', 225]], 'dip.mantar': [['f', 70], ['m', 150, 26], ['k', 215]], 'daldirma.ikili': [['f', 55], ['i', 105], ['i', 160], ['k', 225]], 'daldirma.uzun': [['f', 60], ['i', 125, 46], ['k', 225]], 'samandira.uzun': [['s', 50], ['k', 95], ['i', 235]], 'surgulu.uzun': [['k', 60], ['f', 95], ['i', 235]], 'uclu.uzun': [['i', 60, 36], ['i', 112, 36], ['i', 164, 36], ['k', 225]], 'yaylitek.mantar': [['m', 125, 26], ['y', 195]], 'capari.uc': [['t', 75], ['t', 125], ['t', 175], ['k', 222]], 'capari.sekiz': [['t', 40], ['t', 63], ['t', 86], ['t', 109], ['t', 132], ['t', 155], ['t', 178], ['t', 201], ['k', 230]], 'spin.celik': [['f', 60], ['c', 80, 60], ['r', 190]], 'atcek.celik': [['f', 60], ['c', 80, 60], ['j', 190]] };
+export function semaTuval(takim, cesit) {
+  const t = Object.assign(document.createElement('canvas'), { width: 260, height: 110 }); takimCiz(t.getContext('2d'), null, 260, 110, takim, CESIT_SEMA[takim + '.' + cesit]); return t;
 }
 export function parcaTuval(tablo, id) {
   const t = Object.assign(document.createElement('canvas'), { width: 260, height: 110 }), c = t.getContext('2d');

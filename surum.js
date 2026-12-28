@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":307,"surum":"307","ad":"28 Aralık · 307","notlar":["Teli kapatırken basılı tut: misina o boyda klipslenir","Sonraki atışta ya da bırakışta en çok o boya kadar açılır","Teli açarken basılı tut: misina klipsten çıkar","Balık asılınca klips engel olmaz"]};
+export const SURUM = {"no":308,"surum":"308","ad":"28 Aralık · 308","notlar":["Her takımın farklı bağlanışları var: kısa ya da uzun köstek, iki iğneli, mantarlı, 3-5-8 tüylü çapari, çelik tel uç","Menüde Olta sayfasında Bağlanış satırı: çizimiyle görünür, hedef balığa ve suya uyan işaretlenir","Önerilen takımı kur, bağlanışı da seçer"]};

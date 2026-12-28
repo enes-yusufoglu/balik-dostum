@@ -407,7 +407,7 @@ export function oltaKur(sahne) {
     }
     takimUcu.visible = d.havada || d.kursunGor;
     if (takimUcu.visible) {
-      takimUcu.userData.sec(d.takim, d.yemTur, d.yemli, d.yemBoy, d.yemKalan, d.kursunG, !d.havada, d.hamurKalan, d.igneB);
+      takimUcu.userData.sec(d.takim, d.yemTur, d.yemli, d.yemBoy, d.yemKalan, d.kursunG, !d.havada, d.hamurKalan, d.igneB, d.cesit);
       for (const [grup, i] of [[takimUcu.userData.ust, hat.KUR], [takimUcu.userData.alt, hat.IGNE]]) {
         hat.nokta(i, hat.UC, hat.IGNE, grup.position);
         hat.nokta(i - 1, hat.UC, hat.IGNE, gecici).sub(grup.position).normalize();
