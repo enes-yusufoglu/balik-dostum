@@ -86,7 +86,7 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   tak(tv, yuvKutu(0.67, 0.4, 0.022, 0.012, 0.004), siyah, 0, 0.002, 0.012); tak(tv, yuvKutu(0.5, 0.27, 0.03, 0.03, 0.01), siyah, 0, -0.02, -0.012); tak(tv, yuvKutu(0.12, 0.12, 0.012, 0.012, 0.003), gumus, 0, 0, -0.088); tak(tv, new THREE.CylinderGeometry(0.017, 0.017, 0.07, 14).rotateX(Math.PI / 2), gumus, 0, 0, -0.055); tak(tv, yuvKutu(0.05, 0.01, 0.006, 0.004, 0.002), gumus, 0, -0.187, 0.0235); const kapali = new THREE.Color('#0a0d10');
   const ekran = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.36), new THREE.MeshBasicMaterial({ color: kapali, toneMapped: false })); ekran.position.set(0, 0.008, 0.0235); tv.add(ekran);
   // yayının her karesi, yalnız ekran görüş alanındayken ve bir kez yüklenir: görüntü akar, oyuna yük olmaz
-  let yeniKare = false, gorAn = -1e9, yakinMi = true, kareSay = 0; const kareli = !!video.requestVideoFrameCallback; ekran.onBeforeRender = () => { gorAn = performance.now(); };
+  let yeniKare = false, gorAn = -1e9, yakinMi = true, kareSay = 0; const kareli = !!video.requestVideoFrameCallback; // gorAn: ekranın son çizildiği an, aşağıdaki onBeforeRender yazar
   if (kareli) { const bekle = () => video.requestVideoFrameCallback(() => { yeniKare = true; bekle(); }); bekle(); }
   const isik = new THREE.Mesh(new THREE.CircleGeometry(0.004, 8), new THREE.MeshBasicMaterial({ color: '#ff3a2a' })); isik.position.set(0.3, -0.19, 0.0235); tv.add(isik);
 
@@ -148,7 +148,15 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   function ozKapat(sessiz) { if (ozNo < 0) return; dur(); ozNo = -1; usbTak.visible = false; if (sesPay) kes(sesPay); if (!sessiz && oda().acik) usbYay(); }
   const ozSec = Object.assign(document.createElement('input'), { type: 'file', accept: 'audio/*', multiple: true });
   ozSec.onchange = () => { const ilk = ozL.length; for (const f of ozSec.files) if (ozL.length < 200 && !ozL.some((x) => x.f === f.name + f.size)) ozL.push({ f: f.name + f.size, ad: temiz(f.name.replace(/\.[^.]+$/, '')), u: URL.createObjectURL(f) }); ozSec.value = ''; ozHata = 0; if (ozL.length > ilk) { S.secim(); ozCal(ilk); } };
-  const kes = (e) => { e.pause(); e.removeAttribute('src'); e.load(); };
+  // canlı yayını kendisi açamayan tarayıcıda (eski Chrome, Firefox) hazır oynatıcı devreye girer
+  const HLS_YOK = !video.canPlayType('application/vnd.apple.mpegurl'); let hlsK = null, hlsN = null;
+  const hlsBirak = () => { hlsN?.destroy(); hlsN = null; };
+  async function hlsVer(e, u) {
+    const a = ac; hlsBirak(); hlsK ??= import('https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.light.mjs').then((m) => m.default);
+    try { const H = await hlsK; if (ac !== a || calan !== e) return; const h = hlsN = new H({ maxBufferLength: 14, backBufferLength: 10 }); h.on(H.Events.ERROR, (_, d) => { if (d.fatal && hlsN === h) { hlsBirak(); e.dispatchEvent(new Event('error')); } }); h.on(H.Events.MANIFEST_PARSED, () => dene()); h.loadSource(u); h.attachMedia(e); }
+    catch { hlsK = null; if (ac === a) e.dispatchEvent(new Event('error')); }
+  }
+  const kes = (e) => { hlsBirak(); e.pause(); e.removeAttribute('src'); e.load(); };
   function dur() { if (calan?.srcObject) uzBirak(); else if (calan) { kes(calan); calan = null; } oynuyor = false; ytKapat(); ac = ''; }
   function cal() {
     if (usbda()) return; // teypte USB takılı: çıkana kadar o çalar
@@ -156,7 +164,7 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
     if ((n === 't' || n === 'y') && dokun() && izin !== anahtar) return; // telefonda görüntü mobil veri yer: başkası açtıysa sormadan indirme
     if (agYok()) { if (n === 't') { yaziNe = ''; yaziAn = Infinity; yaziYaz('İnternet yok'); } return; } // bağlantı gelince kendiliğinden açılır
     if (n === 'y') return ytAc();
-    calan = n === 'r' ? (corsuz.has(k) ? sesDuz : ses) : video; duzey = 0; if (n === 't') { yaziNe = ''; yaziAn = Infinity; yaziYaz(ad() + ' · bağlanıyor'); } calan.src = n === 'r' ? RADYO[k][2] : hataSay > 1 ? TV[k][2] : tvBoy(TV[k][2], seviye(), dokun()); const y = yolu(calan); if (y) y.kat = 0; calan.volume = y ? 1 : 0; tara = 0; dene();
+    calan = n === 'r' ? (corsuz.has(k) ? sesDuz : ses) : video; duzey = 0; if (n === 't') { yaziNe = ''; yaziAn = Infinity; yaziYaz(ad() + ' · bağlanıyor'); } const adres = n === 'r' ? RADYO[k][2] : hataSay > 1 ? TV[k][2] : tvBoy(TV[k][2], seviye(), dokun()), hls = HLS_YOK && /\.m3u8/.test(adres); if (!hls) calan.src = adres; const y = yolu(calan); if (y) y.kat = 0; calan.volume = y ? 1 : 0; tara = 0; if (hls) hlsVer(calan, adres); else dene();
   }
   const agYok = () => navigator.onLine === false;
   function agDegisti() { if (!n || usbda()) return; clearTimeout(yeniden); hataSay = atla = 0; ac = ''; cal(); teypCiz(); ciz(false); }
@@ -165,7 +173,7 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   sesOz.addEventListener('ended', () => { if (ozNo >= 0) ozCal(ozNo + 1); });
   for (const e of [ses, sesDuz, video, sesOz]) {
     e.addEventListener('playing', () => { if (e !== calan) return; oynuyor = true; hataSay = ozHata = 0; atla = 0; if (e === video) { yaziYaz(ad()); yaziAn = son + 5; } else teypCiz(); }); e.addEventListener('waiting', () => { oynuyor = false; });
-    e.addEventListener('error', () => { if (e !== calan) return; oynuyor = false; if (e === sesOz) { bildir(`${ozL[ozNo]?.ad ?? 'Şarkı'} açılamadı.`, 3); if (++ozHata < ozL.length) ozCal(ozNo + 1); else { ozKapat(); cal(); teypCiz(); ciz(false); } return; } if (e === ses && !DUZ && !corsuz.has(k)) { corsuz.add(k); ac = ''; return cal(); } if (agYok()) return agDegisti(); if (hataSay++ < 2) { clearTimeout(yeniden); const a = ac; yeniden = setTimeout(() => { if (ac === a) { ac = ''; cal(); } }, 2500); } else { bildir(e.canPlayType('application/vnd.apple.mpegurl') || n === 'r' && !RADYO[k][2].endsWith('m3u8') ? `${ad()} şu an çekmiyor${sirada() ? ', sıradakine geçiyorum.' : ', başka kanal dene.'}` : 'Bu kanal için tarayıcını güncelle (Chrome 142 ve üstü).', 4); } });
+    e.addEventListener('error', () => { if (e !== calan) return; oynuyor = false; if (e === sesOz) { bildir(`${ozL[ozNo]?.ad ?? 'Şarkı'} açılamadı.`, 3); if (++ozHata < ozL.length) ozCal(ozNo + 1); else { ozKapat(); cal(); teypCiz(); ciz(false); } return; } if (e === ses && !DUZ && !corsuz.has(k)) { corsuz.add(k); ac = ''; return cal(); } if (agYok()) return agDegisti(); if (hataSay++ < 2) { clearTimeout(yeniden); const a = ac; yeniden = setTimeout(() => { if (ac === a) { ac = ''; cal(); } }, 2500); } else { bildir(`${ad()} şu an çekmiyor${sirada() ? ', sıradakine geçiyorum.' : ', başka kanal dene.'}`, 4); } });
   }
   // çekmeyen kanalı seçen oyuncunun teybi kendiliğinden sıradakine geçer
   let atla = 0; function sirada() { if (izin !== n + k || (n !== 'r' && n !== 't') || atla >= 3) return false; const l = KUME[n].flatMap((x) => x[1]), y = l[(l.indexOf(k) + 1) % l.length], nn = n, eski = ac; atla++; setTimeout(() => { if (ac === eski) sec(nn, y); }, 1500); return true; }
@@ -176,7 +184,7 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   const cam = ekran.material, delik = new THREE.MeshBasicMaterial({ color: 0, opacity: 0, blending: THREE.NoBlending, fog: false, toneMapped: false });
   let camAn = 0, sorgu = null, sorAn = 0; const tm = new THREE.Matrix4(), olc = new THREE.Matrix4().set(0.001, 0, 0, -0.32, 0, -0.001, 0, 0.18, 0, 0, 0, 0, 0, 0, 0, 1), boy = new THREE.Matrix4(), nok = new THREE.Vector4();
   ekran.renderOrder = 1; // camın önü açık mı: ekran, katı parçaların sonunda çizilir ve ekran kartına "bir noktası göründü mü" diye sorulur
-  ekran.onBeforeRender = (c, s, kam) => { if (yt.hidden || sorgu || !kam.isPerspectiveCamera || s.overrideMaterial || c.getRenderTarget()) return; const g = c.getContext(); sorgu = { q: g.createQuery(), g, acik: true }; g.beginQuery(g.ANY_SAMPLES_PASSED, sorgu.q); };
+  ekran.onBeforeRender = (c, s, kam) => { gorAn = performance.now(); if (yt.hidden || sorgu || !kam.isPerspectiveCamera || s.overrideMaterial || c.getRenderTarget()) return; const g = c.getContext(); sorgu = { q: g.createQuery(), g, acik: true }; g.beginQuery(g.ANY_SAMPLES_PASSED, sorgu.q); };
   ekran.onAfterRender = () => { if (sorgu?.acik) { sorgu.g.endQuery(sorgu.g.ANY_SAMPLES_PASSED); sorgu.acik = false; } };
   function ekranaKoy(kam) {
     if (yt.hidden) return; const an = performance.now();
