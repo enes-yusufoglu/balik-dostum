@@ -8,7 +8,7 @@ export function ustKat(Y, yuzey, tema = 0) { // tema: 0 geleneksel, 1 denizci, 2
   // yerdeki kilim
   Y.push(yuzey(['kilim', 'haliD', 'hasir'][tema], 1, 14, (u, v) => [-1.35 + 1.5 * u, Z + 0.012 + Math.max(0, Math.sin(v * 21)) * 0.003, -4.65 + 1.9 * v]));
   // sedirin oturma minderi: dört parça; sırt yastıkları kabarık
-  const yastik = (ad, x, y, z, en, boy, kal, yat) => { for (const yuz of [-1, 1]) Y.push(yuzey([ad, 'cizgi', 'keten'][tema], 8, 8, (u, v) => {
+  const yastik = (ad, x, y, z, en, boy, kal, yat) => { for (const yuz of [-1, 1]) Y.push(yuzey([ad, 'cizgi', 'keten'][tema], 5, 5, (u, v) => {
     const k = yuz * kal * (1 - (2 * u - 1) ** 6) * (1 - (2 * v - 1) ** 6), a = (0.5 - v) * en, b = (yuz > 0 ? u - 0.5 : 0.5 - u) * boy;
     return [x + a * Math.cos(yat) - k * Math.sin(yat), y + a * Math.sin(yat) + k * Math.cos(yat), z + b];
   })); };
@@ -29,7 +29,7 @@ export function ustKat(Y, yuzey, tema = 0) { // tema: 0 geleneksel, 1 denizci, 2
       // çay masası: yuvarlak bakır tepsi, tahta ayak; demlik, bardaklar, lokumluk
       const [mx, mz] = [1.5, -3.6];
       sil(0.03, 0.05, 0.4, '#6b3d1e', mx, Z + 0.21, mz, 12); sil(0.17, 0.2, 0.035, '#6b3d1e', mx, Z + 0.02, mz, 18);
-      sil(0.315, 0.3, 0.02, '#b06a34', mx, Z + 0.425, mz, 32); hal(0.308, 0.012, '#c98a4a', mx, Z + 0.438, mz, Math.PI / 2, 0, 32);
+      sil(0.315, 0.3, 0.02, '#b06a34', mx, Z + 0.425, mz, 32); hal(0.308, 0.012, '#c98a4a', mx, Z + 0.438, mz, Math.PI / 2, 0, 20);
       sil(0.075, 0.09, 0.1, '#c0c6c9', mx - 0.05, Z + 0.487, mz + 0.04, 18); sil(0.045, 0.075, 0.02, '#d5dadc', mx - 0.05, Z + 0.546, mz + 0.04, 18); sil(0.05, 0.058, 0.07, '#8f2f1c', mx - 0.05, Z + 0.59, mz + 0.04, 16); top(0.013, '#3a1c0a', mx - 0.05, Z + 0.64, mz + 0.04, 8, 6);
       hal(0.035, 0.007, '#3a1c0a', mx + 0.045, Z + 0.52, mz + 0.04, 0, 0, 12); u.boru([mx - 0.12, Z + 0.49, mz + 0.04], [mx - 0.17, Z + 0.55, mz + 0.04], 7, 0.01, '#c0c6c9');
       for (const [a, r] of [[0.7, 0.2], [2.4, 0.21], [4.4, 0.2]]) { const x = mx + Math.cos(a) * r, z = mz + Math.sin(a) * r; sil(0.042, 0.03, 0.007, '#f3efe4', x, Z + 0.44, z, 16); sil(0.021, 0.017, 0.05, '#a8391a', x, Z + 0.468, z, 12); sil(0.023, 0.021, 0.014, '#e9e3d8', x, Z + 0.499, z, 12); }
@@ -37,7 +37,7 @@ export function ustKat(Y, yuzey, tema = 0) { // tema: 0 geleneksel, 1 denizci, 2
       // hasır oturaklı alçak tabureler
       for (const [x, z] of [[0.9, -3.05], [0.86, -4.15]]) {
         for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2; u.boru([x + Math.cos(a) * 0.17, Z, z + Math.sin(a) * 0.17], [x + Math.cos(a) * 0.145, Z + 0.33, z + Math.sin(a) * 0.145], 7, 0.014, '#7a4a26'); const b = a + Math.PI / 2; for (const h of [0.1, 0.2]) u.boru([x + Math.cos(a) * 0.16, Z + h, z + Math.sin(a) * 0.16], [x + Math.cos(b) * 0.16, Z + h, z + Math.sin(b) * 0.16], 6, 0.008, '#8a5a33'); }
-        sil(0.165, 0.165, 0.035, '#d8bd80', x, Z + 0.335, z, 20); for (let i = 1; i < 5; i++) hal(0.035 * i, 0.005, i % 2 ? '#c5a661' : '#e4cd98', x, Z + 0.354, z, Math.PI / 2, 0, 18);
+        sil(0.165, 0.165, 0.035, '#d8bd80', x, Z + 0.335, z, 20); for (let i = 2; i < 5; i += 2) hal(0.035 * i, 0.006, i % 2 ? '#c5a661' : '#e4cd98', x, Z + 0.354, z, Math.PI / 2, 0, 18);
       }
       // pirinç dürbün, üç ayaklı
       const [dx, dz] = [-0.95, -5.3]; for (let i = 0; i < 3; i++) { const a = 0.5 + i * Math.PI * 2 / 3; u.boru([dx + Math.cos(a) * 0.2, Z, dz + Math.sin(a) * 0.2], [dx, Z + 1.12, dz], 7, 0.014, '#7a4a26'); }
