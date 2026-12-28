@@ -83,8 +83,8 @@ const inisYolu = (x, z) => x > INIS.x0 + 0.25 && x < INIS.x1 - 0.25 && z > INIS.
 // ambar ağzının güvertede kapladığı yer: kimse içine düşmez, eşya konmaz
 export const inisAgzi = (x, z, r = 0) => x > INIS.x0 - 0.18 - r && x < INIS.x1 + 0.18 + r && z > INIS.ust - 0.12 - r && z < INIS.son + 0.18 + r;
 // yürünen yerler [x0, x1, z0, z1]: hol, tuvalet kapısı, tuvalet, salonun önü, masa yanı, dart köşesi, kamara kapısı, kamara, mescit kapısı, mescit
-export const SALON = { arka: 4.95, kapi: [0, 0.62], bilardo: [-0.78, 3.55], dart: [1.15, -0.33] }; // salonun kıç perdesi, kamara kapısı, masanın ortası, tahtanın göbeği (x, y)
-const ALT_YER = [[-0.92, 1.55, -0.56, 0.78], [0.82, 1.24, 0.7, 1.35], [0.72, 1.16, 1.25, 2.2], [-0.92, 0.25, 0.7, 2.5], [-0.12, 0.25, 2.4, 4.72], [0.2, 1.45, 2.87, 4.72], [0.15, 0.47, 4.6, 5.35], [-0.46, 0.46, 5.2, 6.4], [-0.56, -0.24, -1.1, -0.5], [-1.5, 0.75, -2.15, -0.98]];
+export const SALON = { arka: 4.95, kapi: [0, 0.62], bilardo: [-0.78, 3.55], dart: [1.15, -0.33], langirt: [-1.14, 1.66] }; // salonun kıç perdesi, kamara kapısı, masanın ortası, tahtanın göbeği (x, y)
+const ALT_YER = [[-0.92, 1.55, -0.56, 0.78], [0.82, 1.24, 0.7, 1.35], [0.72, 1.16, 1.25, 2.2], [-0.66, 0.25, 0.7, 2.5], [-0.12, 0.25, 2.4, 4.72], [0.2, 1.45, 2.87, 4.72], [0.15, 0.47, 4.6, 5.35], [-0.46, 0.46, 5.2, 6.4], [-0.56, -0.24, -1.1, -0.5], [-1.5, 0.75, -2.15, -0.98]];
 const altAlan = (x, z) => ALT_YER.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
 // kişi güvertenin dışında, alt katta ya da merdivenlerden birinde mi
 export const kattaMi = (k) => !!k.kat || merdivende(k.x, k.z, k.kat) || iniste(k.x, k.z);

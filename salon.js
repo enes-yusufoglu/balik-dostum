@@ -5,8 +5,9 @@ import { ALT } from './tekne.js';
 
 export const ZEMIN = ALT.y;
 const YERLER = {
-  dart: { ad: 'Dart', x: 1.15, z: 2.98, yaw: Math.PI, yukle: () => import('./dart.js'), bak: (x, z, y) => x > 0.2 && z > 2.75 && z < 4.6 && Math.cos(y) < -0.3 },
-  bilardo: { ad: 'Bilardo', x: 0.06, z: 3.4, yaw: 1.57, yukle: () => import('./bilardo.js'), bak: (x, z, y) => (x < 0.45 && z > 2.4 && z < 4.75 && Math.sin(y) > 0.15) || (x < 0.2 && z > 1.7 && z <= 2.5 && Math.cos(y) < -0.3) },
+  langirt: { ad: 'Langırt', x: -0.3, z: 1.25, iki: [-0.3, 2.1], yaw: 1.57, yukle: () => import('./langirt.js'), bak: (x, z, y) => x < 0.45 && z > 0.75 && z < 2.45 && Math.sin(y) > 0.35 },
+  dart: { ad: 'Dart', x: 1.15, z: 2.98, iki: [0.6, 3.05], yaw: Math.PI, yukle: () => import('./dart.js'), bak: (x, z, y) => x > 0.2 && z > 2.75 && z < 4.6 && Math.cos(y) < -0.3 },
+  bilardo: { ad: 'Bilardo', x: 0.12, z: 2.8, iki: [0.12, 4.4], yaw: 1.57, yukle: () => import('./bilardo.js'), bak: (x, z, y) => (x < 0.45 && z > 2.4 && z < 4.75 && Math.sin(y) > 0.15) || (x < 0.2 && z > 1.7 && z <= 2.5 && Math.cos(y) < -0.3) },
 };
 
 // renkli parçaları tek ağda toplar; ışık köşe renginde pişer (alt katın geri kalanıyla aynı malzeme)
@@ -36,7 +37,7 @@ export function parlak() {
 }
 
 export function salonKur({ tekne, konum, bakis, kamera, S, bildir, titret, oda, klavye, kolX, dokunda, mesgul }) {
-  const oyunlar = {}, digerleri = { dart: new Map(), bilardo: new Map() }; // masanın başındaki arkadaşlar: kimlik -> { ad, s, t }
+  const oyunlar = {}, digerleri = { dart: new Map(), bilardo: new Map(), langirt: new Map() }; // masanın başındaki arkadaşlar: kimlik -> { ad, s, t }
   let aktif = null, geldim = 0, varT = 0, tut = false, dokTut = false, eskiTut = false, saat = 0, hud = null, altta = false, son = '';
   const sey = () => tekne.getObjectByName('altkat')?.material;
   const yukle = (ad) => (oyunlar[ad] ??= { bekliyor: YERLER[ad].yukle().then((m) => {
@@ -51,7 +52,7 @@ export function salonKur({ tekne, konum, bakis, kamera, S, bildir, titret, oda, 
   const gorunen = () => (altta && konum.kat === -1 && !mesgul() ? Object.keys(YERLER).find((k) => YERLER[k].bak(konum.x, konum.z, bakis.yaw)) ?? null : null);
   function gir(ad) {
     if (aktif) return true; if (digerleri[ad].size >= 2) { bildir('Masa dolu, izleyebilirsin.', 2.5); return true; }
-    const y = YERLER[ad]; aktif = ad; geldim = Date.now(); Object.assign(konum, { x: y.x, z: y.z, kat: -1 }); bakis.yaw = y.yaw; bakis.pitch = -0.1; tut = eskiTut = true; dokTut = false; varT = 0; S.secim();
+    const y = YERLER[ad]; aktif = ad; geldim = Date.now(); Object.assign(konum, rakip(ad) ? { x: y.iki[0], z: y.iki[1], kat: -1 } : { x: y.x, z: y.z, kat: -1 }); bakis.yaw = y.yaw; bakis.pitch = -0.1; tut = eskiTut = true; dokTut = false; varT = 0; S.secim();
     document.body.classList.add('salonda'); hudKur(); yukle(ad).bekliyor.then(() => { if (aktif === ad) basla(ad); }).catch(() => { bildir('Oyun yüklenemedi, internete bak.', 3); cik(); });
     return true;
   }
