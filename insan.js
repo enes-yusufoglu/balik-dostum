@@ -141,7 +141,7 @@ export async function insanYap(tip, golge = true) {
 
   // durus: 'ayakta' | 'olta' | 'cek' (balıkla mücadele) | 'goster' (balığı kaldırır) | 'kepce' | 'otur' | 'dumen' | 'tezgah'; yuru: 0..1, adim: faz; cevir: makine kolunun açısı
   const basH = { S: { h: 0, o: 0, x: 0, z: 0, v: 0 }, D: { h: 0, o: 0, x: 0, z: 0, v: 0 } }; let basIn = 0;
-  let egil = 0, cok = 0, oturma = tip.oturur ? 1 : 0, sonT = 0, sonDurus = '', gecis = 0;
+  let egil = 0, cok = 0, com = 0, oturma = tip.oturur ? 1 : 0, sonT = 0, sonDurus = '', gecis = 0;
   const KOL = ['omuzS', 'dirsekS', 'elS', 'omuzD', 'dirsekD', 'elD'], kolSon = KOL.map(() => new THREE.Quaternion()), once = KOL.map(() => new THREE.Quaternion());
   const kp = new THREE.Vector3(), kr = new THREE.Vector3(), kf = new THREE.Vector3(), kn = new THREE.Vector3(), kk = new THREE.Vector3();
   const YON = { dum: new THREE.Vector3(0, -0.35, -1), kamis: new THREE.Vector3(0, -0.8, -0.5) };
@@ -157,9 +157,10 @@ export async function insanYap(tip, golge = true) {
     egil += ((ek?.egil ?? (durus === 'cek' ? (av ? 0.05 + G * 0.13 + P * 0.1 - KOS * 0.1 : 0.17) : durus === 'kepce' ? -0.42 : durus === 'goster' ? 0.07 : durus === 'tezgah' ? -0.2 : ek?.tasi ? -0.22 : 0)) - egil) * hiz;
     cok += ((ek?.cok ?? (otur ? 0 : durus === 'cek' ? (av ? 0.55 + G * 0.6 + KOS * 0.25 : 1) : durus === 'kepce' ? 1.5 : ek?.tasi ? 0.5 : 0)) - cok) * hiz; oturma += ((otur ? 1 : 0) - oturma) * hiz * 1.2;
 
+    com += ((ek?.com ?? 0) - com) * hiz; // çömelerek yürüme: kalça iner, dizler kırılır
     // bacaklar: basan ayak yerde kalır, kalça onların üstünde gezer
     const cv = adim / (Math.PI * 2), yx = ek?.yur?.x ?? 0, yz = ek?.yur?.z ?? -1, yari = (ek?.yur?.cb ?? cevrimBoyu(ek?.yur?.hiz ?? 1.2)) * 0.3 / tip.boy, dal = Math.cos(adim * 2), mrd = ek?.basamak; basIn += ((mrd ? 1 : 0) - basIn) * hiz;
-    p.kalca.position.set(yuru * Math.sin(adim) * 0.02 + (otur ? 0 : agir * 0.024 * (1 - yuru)), 0.938 + 0.0085 * (1 - yuru) * Math.max(0, 1 - cok * 2) - cok * 0.062 - yuru * (0.026 + yari * 0.05 + 0.014 * dal) - oturma * (0.95 - 0.53 / tip.boy) - basIn * 0.07, 0);
+    p.kalca.position.set(yuru * Math.sin(adim) * 0.02 + (otur ? 0 : agir * 0.024 * (1 - yuru)), 0.938 + 0.0085 * (1 - yuru) * Math.max(0, 1 - cok * 2) - cok * 0.062 - yuru * (0.026 + yari * 0.05 + 0.014 * dal) - oturma * (0.95 - 0.53 / tip.boy) - basIn * 0.07 - com * 0.34, com * 0.13);
     p.kalca.rotation.set(0, yuru * Math.sin(adim) * 0.09 * -yz, otur ? 0 : agir * 0.02 * (1 - yuru) + yuru * Math.cos(adim) * 0.025);
     p.govde.rotation.set(egil * (otur ? 0.5 : 1) + (otur ? 0.1 + n * 0.008 : (durus === 'olta' ? 0.03 : -0.045 * yuru) + n * 0.008) + (av ? av.vurus * 0.2 - av.husran * 0.13 : 0), (otur ? ek?.don ?? 0 : av?.yana ?? 0) - p.kalca.rotation.y * 1.9, otur ? 0 : -agir * 0.032 * (1 - yuru) - yuru * Math.cos(adim) * 0.02);
     for (const [k, y] of [['S', 1], ['D', -1]]) {

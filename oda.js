@@ -40,7 +40,7 @@ const temizDurum = (d) => ({
   h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0, bo: d?.bo ? 1 : 0,
   kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx', mn: Object.hasOwn(MAKINELER, d?.mn) ? d.mn : 'ares',
   ol: Array.isArray(d?.ol) ? [sayi(d.ol[0], -4, 4), sayi(d.ol[1], -9, 9), sayi(d.ol[2]) < 0 ? -1 : 1] : null, ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null, kh: d?.kh ? 1 : 0, ky: d?.ky ? metin(d.ky, 60) : '', cz: d?.cz == null ? null : Math.round(sayi(d.cz, 0, 2)), // cz: olta dolaştı 1, çözmek için tutuyor 2, eski sürüm göndermez
-  ka: d?.ka === 1 ? 1 : d?.ka === -1 ? -1 : 0, // üst katta (1) ya da alt katta (-1)
+  eg: d?.eg ? 1 : 0, ka: d?.ka === 1 ? 1 : d?.ka === -1 ? -1 : 0, // üst katta (1) ya da alt katta (-1)
   // kh: balığı kepçelik; ky: kepçeyi tutan arkadaşı
   // sandalye: [no, x, z, yön, 1 oturuyor | 2 sürüklüyor]
   sn: Array.isArray(d?.sn) && sandalyeler[d.sn[0]] ? [d.sn[0], sayi(d.sn[1], -3.2, 3.2), sayi(d.sn[2], -9, 9), sayi(d.sn[3], -1000, 1000), d.sn[4] === 2 ? 2 : 1] : null,
@@ -536,6 +536,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
             if (bsm) { const o = m.insan.g.scale.y, px = m.kisi.position.x, pz = m.kisi.position.z; ek.basamak = (x, z) => { const [h, k] = bsm(pz + (z * c - x * s) * o); return [h / o, -k * s / o, k * c / o]; }; ek.basamak.y = m.kisi.position.y / o; if (ek.yur) ek.yur = { ...ek.yur, cb: 0.63 }; if (m.yuru > 0.5 && durus !== 'cek') ek.egil = -0.1; }
             if (m.elY && durus !== 'dumen') { ek.kamis = yer(d.uc[0] - m.elY.x, d.uc[2] - m.elY.z, d.uc[1] - m.elY.y, m.kamV ??= new THREE.Vector3()); if (durus === 'cek') { ek.kamis.y += 0.1 * d.ge; ek.kamis.normalize(); } } }
           if (oturan) ek.don = dy * 0.6 + av.yana * 0.6; else if (sn) ek.tasi = true; else if (d.kv?.[3] && durus === 'ayakta') ek.kova = true;
+          if (d.eg && !oturan) { ek.com = 1; ek.egil = -0.42; }
           let bak = oturan ? dy * 0.6 : null;
           if (isli(d)) bak = durus === 'cek' ? av.yana * 0.7 : bak;
           else if (odak && odak[0] !== id && !m.yuru) { const a = Math.atan2(-(odak[1].x - m.kisi.position.x), -(odak[1].z - m.kisi.position.z)) - by, q = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(q) < 1.9) bak = q; }
