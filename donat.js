@@ -111,7 +111,7 @@ export function donatKur(tekne) {
   // zeytinyağı tenekesinde sardunya ve fesleğen
   const saksi = (x, y, z, cicek, teneke) => {
     kut(0.17, 0.2, 0.17, teneke, x, y + 0.1, z, 0.2); kut(0.175, 0.05, 0.175, '#e9dfc0', x, y + 0.1, z, 0.2); kut(0.15, 0.01, 0.15, '#3b271a', x, y + 0.2, z, 0.2);
-    for (let i = 0; i < 26; i++) { const a = rnd() * TAU, r = 0.03 + rnd() * 0.11, h = 0.22 + rnd() * 0.17; u.koy(new THREE.SphereGeometry(0.035 + rnd() * 0.018, 5, 3), ['#3f7a34', '#4d8c3c', '#2f6630'][i % 3], x + Math.cos(a) * r, y + h, z + Math.sin(a) * r, rnd(), a); }
+    for (let i = 0; i < 38; i++) { const a = rnd() * TAU, r = 0.03 + rnd() * 0.11, h = 0.22 + rnd() * 0.17; const rr = 0.032 + rnd() * 0.02; u.koy(new THREE.SphereGeometry(rr, 8, 4).scale(1, 0.3, 0.86).rotateZ(-0.35 - rnd() * 0.5).rotateY(-a), ['#3f7a34', '#4d8c3c', '#2f6630'][i % 3], x + Math.cos(a) * r, y + h, z + Math.sin(a) * r); if (i % 3 === 0) sil(0.003, 0.004, h - 0.19, '#5a7a3a', x + Math.cos(a) * r * 0.8, y + 0.19 + (h - 0.19) / 2, z + Math.sin(a) * r * 0.8, 5); }
     if (cicek) for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.4, r = 0.05 + rnd() * 0.07, h = 0.4 + rnd() * 0.08; sil(0.004, 0.004, 0.14, '#4d8c3c', x + Math.cos(a) * r, y + h - 0.07, z + Math.sin(a) * r, 4); for (let j = 0; j < 7; j++) top(0.017, cicek[j % 2], x + Math.cos(a) * r + (rnd() - 0.5) * 0.05, y + h + (rnd() - 0.5) * 0.035, z + Math.sin(a) * r + (rnd() - 0.5) * 0.05, 5, 4); }
   };
   saksi(-0.93, 0.2, -2.93, ['#d42a3a', '#e8495a'], '#e0b52f'); saksi(-1.1, 0.987, -3.4, null, '#c8452f');

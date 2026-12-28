@@ -1,6 +1,7 @@
 // Teknedeki teyp, televizyon ve YouTube: ne çalacağı teknedeki herkes için ortaktır, sesi herkes kendine göre ayarlar.
 // Radyo ve televizyon kanalların kendi açık internet yayınından gelir; oyun yalnız oynatır, hiçbir şey kaydetmez.
 import * as THREE from 'three';
+import { yuvKutu } from './yuvkutu.js';
 import { cizim } from './simge.js';
 import { yayinKis, cizirti } from './ses.js';
 import { hoparlor } from './uzam.js';
@@ -52,11 +53,15 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   const kutu = (g, w, h, d, m, x, y, z) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); e.position.set(x, y, z); e.castShadow = true; g.add(e); return e; };
   const teyp = new THREE.Group(); teyp.position.set(TEYP.x, TEYP.y, TEYP.z); tekne.add(teyp);
   kutu(teyp, 0.58, 0.022, 0.17, ahsap, 0, -0.011, 0); kutu(teyp, 0.025, 0.1, 0.13, ahsap, -0.2, -0.06, -0.02); kutu(teyp, 0.025, 0.1, 0.13, ahsap, 0.2, -0.06, -0.02);
-  const govde = kutu(teyp, 0.46, 0.25, 0.115, gumus, 0, 0.125, 0); govde.material = [gumus, gumus, gumus, gumus, new THREE.MeshStandardMaterial({ map: rd, roughness: 0.5 }), gumus];
-  kutu(teyp, 0.3, 0.014, 0.02, siyah, 0, 0.305, -0.02); kutu(teyp, 0.014, 0.05, 0.02, siyah, -0.15, 0.28, -0.02); kutu(teyp, 0.014, 0.05, 0.02, siyah, 0.15, 0.28, -0.02);
+  const tak = (g, geo, m, x, y, z) => { const e = new THREE.Mesh(geo, m); e.position.set(x, y, z); e.castShadow = true; g.add(e); return e; };
+  tak(teyp, yuvKutu(0.47, 0.26, 0.12, 0.03, 0.012), gumus, 0, 0.13, 0); const onYuz = new THREE.MeshStandardMaterial({ map: rd, roughness: 0.5 }); tak(teyp, new THREE.PlaneGeometry(0.436, 0.226), onYuz, 0, 0.13, 0.0605);
+  for (const x of [-0.17, 0.17]) tak(teyp, new THREE.CylinderGeometry(0.02, 0.022, 0.008, 16), siyah, x, 0.003, 0);
+  for (let i = 0; i < 6; i++) tak(teyp, yuvKutu(0.03, 0.014, 0.022, 0.003, 0.002), siyah, -0.09 + i * 0.036, 0.265, 0.03);
+  for (const x of [0.17, 0.205]) tak(teyp, new THREE.CylinderGeometry(0.012, 0.0135, 0.014, 18), siyah, x, 0.265, 0.02);
+  tak(teyp, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.165, 0.25], [-0.16, 0.295], [-0.13, 0.318], [0, 0.322], [0.13, 0.318], [0.16, 0.295], [0.165, 0.25]].map(([x, y]) => new THREE.Vector3(x, y, -0.02))), 28, 0.0085, 8), siyah, 0, 0, 0);
   const anten = new THREE.Mesh(new THREE.CylinderGeometry(0.0025, 0.004, 0.42, 5), gumus); anten.position.set(0.28, 0.43, -0.03); anten.rotation.z = -0.5; teyp.add(anten);
   const tv = new THREE.Group(); tv.position.set(EKRAN.x, EKRAN.y, EKRAN.z); tv.rotation.x = 0.07; tekne.add(tv);
-  kutu(tv, 0.68, 0.41, 0.045, siyah, 0, 0, 0); kutu(tv, 0.1, 0.1, 0.09, siyah, 0, 0, -0.05); const kapali = new THREE.Color('#0a0d10');
+  tak(tv, yuvKutu(0.67, 0.4, 0.022, 0.012, 0.004), siyah, 0, 0.002, 0.012); tak(tv, yuvKutu(0.5, 0.27, 0.03, 0.03, 0.01), siyah, 0, -0.02, -0.012); tak(tv, yuvKutu(0.12, 0.12, 0.012, 0.012, 0.003), gumus, 0, 0, -0.088); tak(tv, new THREE.CylinderGeometry(0.017, 0.017, 0.07, 14).rotateX(Math.PI / 2), gumus, 0, 0, -0.055); tak(tv, yuvKutu(0.05, 0.01, 0.006, 0.004, 0.002), gumus, 0, -0.187, 0.0235); const kapali = new THREE.Color('#0a0d10');
   const ekran = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.36), new THREE.MeshBasicMaterial({ color: kapali, toneMapped: false })); ekran.position.set(0, 0.008, 0.0235); tv.add(ekran);
   // yayının her karesi, yalnız ekran görüş alanındayken ve bir kez yüklenir: görüntü akar, oyuna yük olmaz
   let yeniKare = false, gorAn = -1e9, yakinMi = true, kareSay = 0; const kareli = !!video.requestVideoFrameCallback; ekran.onBeforeRender = () => { gorAn = performance.now(); };
@@ -64,7 +69,7 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   const isik = new THREE.Mesh(new THREE.CircleGeometry(0.004, 8), new THREE.MeshBasicMaterial({ color: '#ff3a2a' })); isik.position.set(0.3, -0.19, 0.0235); tv.add(isik);
 
   // gece: teybin kadranı ve ekranın ışığı parlar; ekranda kanal adı
-  const [ix, isD] = tuval(256, 140), [ax, adD] = tuval(512, 72), [hx, hd] = tuval(64, 64); const on = govde.material[4]; on.emissive = new THREE.Color(1, 0.86, 0.6); on.emissiveMap = isD; on.emissiveIntensity = 0;
+  const [ix, isD] = tuval(256, 140), [ax, adD] = tuval(512, 72), [hx, hd] = tuval(64, 64); const on = onYuz; on.emissive = new THREE.Color(1, 0.86, 0.6); on.emissiveMap = isD; on.emissiveIntensity = 0;
   { const g = hx.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(0.35, '#777'); g.addColorStop(1, '#000'); hx.fillStyle = g; hx.fillRect(0, 0, 64, 64); hd.needsUpdate = true; }
   const hale = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.35), new THREE.MeshBasicMaterial({ map: hd, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, toneMapped: false })); hale.position.set(0, 0, 0.05); hale.visible = false; tv.add(hale);
   const yazi = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.045), new THREE.MeshBasicMaterial({ map: adD, transparent: true, toneMapped: false })); yazi.position.set(-0.14, -0.135, 0.026); yazi.visible = false; tv.add(yazi);

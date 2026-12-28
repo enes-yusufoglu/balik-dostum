@@ -1,5 +1,6 @@
 // Karnını doyur: marketten alınanlar kamaradaki küçük buzdolabında durur. Tokluk 35 ile 110 arası iyidir; çok aç ya da çok tokken el biraz ağırlaşır.
 import * as THREE from 'three';
+import { yuvKutu } from './yuvkutu.js';
 import { usta } from './filo.js';
 import { kamarada } from './tekne.js';
 import { YEMEK, TOK, para } from './para.js';
@@ -79,15 +80,24 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 export function yemekKur({ tekne, bildir, S }) {
   // ---------- tezgâh altı buzdolabı: kapak açılınca içi görünür ----------
   const g = new THREE.Group(), D = DOLAP, mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.1 }); g.name = 'buzdolabi'; g.position.set(D.x, D.alt, D.z); tekne.add(g);
-  const cv = document.createElement('canvas'); cv.width = 200; cv.height = 264; const doku = new THREE.CanvasTexture(cv); doku.colorSpace = THREE.SRGBColorSpace;
+  const cv = document.createElement('canvas'); cv.width = 400; cv.height = 528; const doku = new THREE.CanvasTexture(cv); doku.colorSpace = THREE.SRGBColorSpace;
   { const u = usta(), h = D.boy, e = D.en, kr = '#dfe5e6'; u.kutu(0.05, 0.025, e, kr, 0.005, 0.0125, 0); u.kutu(0.05, 0.025, e, kr, 0.005, h - 0.0125, 0); for (const z of [-1, 1]) u.kutu(0.05, h, 0.025, kr, 0.005, h / 2, z * (e / 2 - 0.0125)); const m = new THREE.Mesh(u.bitir(), mat); m.receiveShadow = true; g.add(m); }
   const ic = new THREE.Mesh(new THREE.PlaneGeometry(D.en - 0.04, D.boy - 0.04), new THREE.MeshBasicMaterial({ map: doku })); ic.rotation.y = Math.PI / 2; ic.position.set(0.024, D.boy / 2, 0); ic.visible = false; g.add(ic);
   const kapak = new THREE.Group(); kapak.position.set(0.032, 0, -D.en / 2); g.add(kapak);
-  { const u = usta(), h = D.boy, e = D.en; u.kutu(0.034, h, e, '#eef2f2', 0.017, h / 2, e / 2); u.kutu(0.006, h - 0.05, e - 0.05, '#f8fafa', 0.035, h / 2, e / 2); u.boru([0.052, h - 0.1, e - 0.06], [0.052, h - 0.32, e - 0.06], 8, 0.008, '#a9afb4'); for (const y of [h - 0.11, h - 0.31]) u.boru([0.03, y, e - 0.06], [0.052, y, e - 0.06], 6, 0.006, '#a9afb4'); u.kutu(0.004, 0.022, 0.1, '#1746b8', 0.04, h - 0.07, 0.1); const m = new THREE.Mesh(u.bitir(), mat); m.castShadow = m.receiveShadow = true; kapak.add(m); }
+  { const u = usta(), h = D.boy, e = D.en; { u.koy(yuvKutu(e, h, 0.036, 0.022, 0.009).rotateY(Math.PI / 2), '#f3f6f6', 0.018, h / 2, e / 2); u.kutu(0.004, h - 0.03, e - 0.03, '#7d868a', -0.002, h / 2, e / 2);
+    for (const [y, z, r, k] of [[0.5, 0.17, 0.017, '#1746b8'], [0.44, 0.27, 0.014, '#d42a3a'], [0.39, 0.15, 0.013, '#e0b52f']]) { u.koy(new THREE.CylinderGeometry(r, r, 0.006, 16).rotateZ(Math.PI / 2), k, 0.038, y, z); if (k === '#1746b8') { u.koy(new THREE.CylinderGeometry(r * 0.6, r * 0.6, 0.006, 14).rotateZ(Math.PI / 2), '#ffffff', 0.0395, y, z); u.koy(new THREE.CylinderGeometry(r * 0.32, r * 0.32, 0.006, 12).rotateZ(Math.PI / 2), '#0c1a2c', 0.041, y, z); } } } u.boru([0.052, h - 0.1, e - 0.06], [0.052, h - 0.32, e - 0.06], 8, 0.008, '#a9afb4'); for (const y of [h - 0.11, h - 0.31]) u.boru([0.03, y, e - 0.06], [0.052, y, e - 0.06], 6, 0.006, '#a9afb4'); u.kutu(0.004, 0.022, 0.1, '#1746b8', 0.04, h - 0.07, 0.1); const m = new THREE.Mesh(u.bitir(), mat); m.castShadow = m.receiveShadow = true; kapak.add(m); }
+  // içi: üç cam raf, ürünler ambalaj resimlerinin aynısı; arkadakiler biraz yukarıda ve koyu durur
+  const resim = new Map(), resmi = (k) => { let r = resim.get(k); if (!r) { r = new Image(); r.width = 128; r.height = 144; r.onload = () => { r.hazir = true; if (ic.visible) icCiz(); }; r.src = 'data:image/svg+xml,' + encodeURIComponent(paketCiz(k).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="144" ')); resim.set(k, r); } return r; };
   function icCiz() {
-    const c = cv.getContext('2d'); c.fillStyle = '#eaf4f7'; c.fillRect(0, 0, 200, 264); let n = 0;
-    for (const k of dolu()) for (let i = 0; i < Math.min(4, para.yemekVar(k)) && n < 18; i++, n++) { const r = n / 6 | 0, x = 8 + (n % 6) * 31, y = YEMEK[k], dik = !KATI.includes(y.kap), h = dik ? 62 : 38, t = 80 + r * 84; c.fillStyle = y.renk[0]; c.fillRect(x, t - h, 26, h); c.fillStyle = y.renk[1]; c.fillRect(x, t - h * 0.6, 26, h * 0.3); if (dik) { c.fillStyle = '#cfd5d8'; c.fillRect(x + 8, t - h - 5, 10, 6); } }
-    c.fillStyle = '#9fb7c0'; for (const y of [81, 165, 249]) c.fillRect(0, y, 200, 4); doku.needsUpdate = true;
+    const c = cv.getContext('2d'), W = 400, H = 528, l = dolu(), dg = c.createLinearGradient(0, 0, 0, H); dg.addColorStop(0, '#f7fcff'); dg.addColorStop(1, '#c3d6df'); c.fillStyle = dg; c.fillRect(0, 0, W, H);
+    for (const [x0, x1] of [[0, 34], [W, W - 34]]) { const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#8fa7b3'); g.addColorStop(1, '#8fa7b300'); c.fillStyle = g; c.fillRect(Math.min(x0, x1), 0, 34, H); }
+    { const g = c.createRadialGradient(W / 2, 12, 4, W / 2, 12, 190); g.addColorStop(0, '#fffbe8'); g.addColorStop(1, '#fffbe800'); c.fillStyle = g; c.fillRect(0, 0, W, 200); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(W / 2 - 42, 6, 84, 12, 6); c.fill(); }
+    const goz = []; for (const k of l) goz.push([k, Math.min(3, para.yemekVar(k))]); const RAF = [166, 336, 506], sut = Math.max(4, Math.ceil(goz.length / 3)), en = (W - 28) / sut;
+    RAF.forEach((t, r) => {
+      goz.slice(r * sut, (r + 1) * sut).forEach(([k, n], i) => { const im = resmi(k); if (!im.hazir) return; const w = Math.min(104, en * 1.12), h = w * 1.125, x = 14 + en * (i + 0.5) - w / 2;
+        for (let j = n - 1; j >= 0; j--) { c.filter = j ? `brightness(${1 - j * 0.16})` : 'none'; const s = 1 - j * 0.07; c.drawImage(im, x + j * 9 + w * (1 - s) / 2, t - h * s * 0.985 - j * 9, w * s, h * s); } c.filter = 'none'; });
+      c.fillStyle = '#ffffff90'; c.fillRect(6, t - 3, W - 12, 5); c.fillStyle = '#7fa3b2'; c.fillRect(6, t + 2, W - 12, 5); c.fillStyle = '#5f7f8d30'; c.fillRect(6, t + 7, W - 12, 12); });
+    doku.needsUpdate = true;
   }
   const dolu = () => Object.keys(YEMEK).filter((k) => para.yemekVar(k) > 0);
 
