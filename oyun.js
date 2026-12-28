@@ -84,7 +84,7 @@ import { EN_HIZ, gemi, surus as gemiSur } from './gemi.js';
 import { capa as zincir, capaAdim, IRGAT } from './capa.js';
 import { demirleKur } from './demirle.js';
 import { izinKur } from './kaptanizin.js';
-import { grafik, SEVIYELER, EN_COK, COZUNURLUK } from './grafik.js';
+import { grafik, SEVIYELER, EN_COK, OLCUM, COZUNURLUK } from './grafik.js';
 import { pilKur } from './pil.js';
 import { hizliMatris } from './matris.js';
 import { simge, cizim } from './simge.js';
@@ -2870,6 +2870,7 @@ function akicilik(simdi) {
   if (simdi - olcum > 5000) { olcum = simdi; kare = isSure = 0; return; } // sekme arkadaydı
   if (++kare < 2 || simdi - olcum < 2000) return;
   const fps = kare * 1000 / (simdi - olcum);
+  if (fps < 4) { kare = isSure = 0; olcum = simdi; return; } // pencere örtülü ya da arkada: cihaz yavaş değil, tarayıcı çizdirmiyor
   const isMs = isSure / kare, sinirK = Math.min(60, cizSinir || 60); isSure = 0;
   yavasNeden = fps > sinirK * 0.8 ? '' : isMs > 600 / fps ? 'işlemci yetişmiyor' : 'ekran kartı yetişmiyor';
   kare = 0; olcum = simdi;
@@ -2887,11 +2888,11 @@ function akicilik(simdi) {
     if (grafik.kis > 0.7 && fps < hedef * 0.75) return;
   }
   if (uyardi || menuAcik || grafik.seviye === 1 || ['vurdu', 'cekim', 'kaldir', 'guverte'].includes(o.hal)) { dusuk = 0; return; }
-  dusuk = fps < Math.min(grafik.secili ? 25 : 30, (cizSinir || 60) * 0.8) ? dusuk + 1 : 0;
+  dusuk = fps < Math.min(grafik.secili ? 25 : dokunur() ? 45 : 34, (cizSinir || 60) * 0.8) ? dusuk + 1 : 0;
   if (dusuk < 4) return;
   dusuk = 0; uyardi = true;
   if (grafik.secili) { bildir(`Oyun takılıyor: ${yavasNeden || 'bilgisayar yoğun'}. ${yavasNeden.startsWith('ekran') ? 'Ayarlar > Görüntü\'den çözünürlüğü ya da kaliteyi düşürebilirsin.' : 'Açık başka programları kapat ya da Ayarlar > Görüntü\'den bir kademe düşür.'}`, 6); return; }
-  uyardi = false; grafik.oto = Math.max(1, grafik.seviye - 2); grafik.otoGpu = grafik.gpu; grafik.sakla();
+  uyardi = false; grafik.oto = Math.max(1, grafik.seviye - (fps < 25 ? 3 : fps < 35 ? 2 : 1)); grafik.olcum = OLCUM; grafik.otoGpu = grafik.gpu; grafik.sakla();
   grafikUygula(grafik.oto); bildir(`Oyun takılıyordu, grafik kalitesi ${grafik.d.ad} yapıldı. Ayarlar > Görüntü'den değiştirebilirsin.`, 4);
 }
 const AT_SIMGE = { SAT: 'balik', BUZ: 'kova', 'MAĞAZA': 'makara', 'GİYİM': 'canta', BESLE: 'sardalya', KAHVE: 'kupa', 'AÇIL': 'dumen', 'YANAŞ': 'capa', 'KEPÇE': 'kepce', 'TEKNEYE AL': 'kaldir', TUT: 'balik', 'YEM TAK': 'kurt' };
@@ -2927,18 +2928,23 @@ async function kademeBul(ilk, ust, sinir) {
   return [Math.max(1, alt - 1), ms];
 }
 const msSinir = (pay) => (n) => 1000 / (SEVIYELER[n].sinir || 60) * pay; // 30 kare sınırlı kademe 33 ms'e kadar olur
+const dokunur = () => document.body.classList.contains('dokun');
+const sinirda = (n, ms, sinir) => (n > 1 && ms[n] > sinir(n) * 0.8 ? n - 1 : n); // sınırdaki cihaz bir alt kademede kalır
 async function otoOlc() {
-  const [bulunan, ms] = await kademeBul(8, document.body.classList.contains('dokun') ? 14 : EN_COK, msSinir(0.6));
-  let n = bulunan;
+  // telefon ve tablet ısınınca yavaşlar, işlemcisi de zayıftır: daha geniş pay. Belleği az cihaz üst kademelere hiç çıkmaz
+  const dokunan = dokunur(), bellek = navigator.deviceMemory ?? 8, sinir = msSinir(dokunan ? 0.5 : 0.6);
+  const [bulunan, ms] = await kademeBul(dokunan ? 6 : 8, !dokunan ? EN_COK : bellek <= 2 ? 5 : bellek <= 4 ? 9 : 14, sinir);
+  let n = sinirda(bulunan, ms, sinir);
+  if (grafik.oto && grafik.otoGpu === grafik.gpu) n = Math.min(n, grafik.oto + 2); // daha önce takılıp inmişse birden yükselmez
   if (grafik.secili) n = grafik.secili; // ölçerken oyuncu seçtiyse onunki geçerli
-  else { grafik.oto = n; grafik.otoGpu = grafik.gpu; grafik.sakla(); }
+  else { grafik.oto = n; grafik.otoGpu = grafik.gpu; grafik.olcum = OLCUM; grafik.sakla(); }
   grafik.kis = 1; grafikUygula(n); once = performance.now();
   return ms;
 }
 async function grafikOlc2() {
   const eski = grafik.seviye;
   grafik.coz = 0; grafik.kis = 1; grafik.ozelSil();
-  const [n, ms] = await kademeBul(12, EN_COK, msSinir(0.75));
+  const sinir = msSinir(dokunur() ? 0.55 : 0.75), [bulunan, ms] = await kademeBul(dokunur() ? 8 : 12, EN_COK, sinir), n = sinirda(bulunan, ms, sinir);
   grafik.secili = n; grafik.sakla(); grafik.seviye = eski; grafikUygula(n);
   once = performance.now();
   return ms;

@@ -13,6 +13,7 @@ const ceker = (id, tur) => KOVA[tur]?.ceker[id] ?? 0;
 import { deri, egri, burun, yuzgecler, gozYeri } from './balikcizim.js';
 
 import { boyAdi } from './bilgi.js';
+import { suruKur } from './baliksuru.js';
 for (const [kimlik, t] of Object.entries(TURLER)) t.kimlik = kimlik;
 
 // tohumlu zar: aynı mera, aynı saat dilimi ve aynı sürü numarası her bilgisayarda aynı balığı verir
@@ -169,10 +170,12 @@ function suGorunumu(b, gorus, dt) {
   m.children[0].material.emissive.copy(KOYU).lerp(AYNA, p * 0.45);
   m.scale.setScalar(b.olcek);
   if (b.mesgul || b.zipla) return;
+  durus(b, dt); m.rotation.order = 'YZX'; m.rotation.z = b.yunus; m.rotation.x = b.yatis + p * 0.3;
+}
+function durus(b, dt) {
   // burun gidişe, gövde dönüşe hafifçe yatar; yem didikleyen balık arada bir az yanlar, parlar
   const k = Math.min(1, dt * 3), egim = sinirla(Math.atan2(b.vy ?? 0, Math.max(0.15, b.hiz)), -0.45, 0.45), don = Math.atan2(Math.sin(b.aci - (b.aciE ?? b.aci)), Math.cos(b.aci - (b.aciE ?? b.aci))) / Math.max(dt, 1e-3);
   b.aciE = b.aci; b.yunus = (b.yunus ?? 0) + (egim - (b.yunus ?? 0)) * k; b.yatis = (b.yatis ?? 0) + (sinirla(don * 0.12, -0.22, 0.22) - (b.yatis ?? 0)) * k;
-  m.rotation.order = 'YZX'; m.rotation.z = b.yunus; m.rotation.x = b.yatis + p * 0.3;
 }
 
 // türün geldiği aşama: 1 ufaklar, 2 sürü balığı, 3 seçici dip balığı, 4 iri ve tek gezen
@@ -195,6 +198,14 @@ const YEMRENK = { hamur: 0xd8b070, yengec: 0x9a4f2c, karides: 0xe39a78, sardalya
 const YER_CAP = 22, KOKU_OMRU = 150;
 
 export function balikDunyasi(sahne, dunya) {
+  const suru = suruKur(sahne); let ilkModel = null, ilkT = 0; // ilk balık bir süre ayrıntılı kalır: malzemesi oltaya balık gelmeden hazırlanır
+  // yüzen balığın hafif hâli: suGorunumu ile aynı ışık, aynı duruş
+  function sadeGorunum(b, gorus, dt) {
+    const derin = -b.y, suAlti = derin > 0.12, s0 = suAlti ? Math.exp(-derin / (gorus * 0.42)) * sinirla((1 - derin / gorus) * 5, 0, 1) : 1;
+    b.ayna = Math.max(0, (b.ayna ?? 0) - dt); if (suAlti && !b.ayna && Math.random() < dt * 0.06) b.ayna = 0.9;
+    const p = suAlti && b.ayna ? Math.sin((b.ayna / 0.9) * Math.PI) : 0; b.suAlti = suAlti; durus(b, dt);
+    b.sadeS = Math.min(1, s0 + p * 0.12); b.sadeP = p;
+  }
   const surYer = { x: 0, z: 0, gez: true };
   let mera = MERALAR.kazikli, liste = [], yemler = [], yerler = [], obekler = [], kaynama = null, surOb = null, surBak = 3, zipSayac = 6, kaynamaSayac = 90, saniye = 0, gocSayac = 300, urkSayac = 0;
   let akis = 0, kolay = 1, ilkObek = 0, sonGelen = '', vakit = (Date.now() / 1000) % 1e6, sonNo = 0, yerNo = 0, meraId = 'kazikli', cakisma = null;
@@ -684,7 +695,19 @@ export function balikDunyasi(sahne, dunya) {
   // kırılmayla biraz sığda görünür, tekne ve olta önünü kapatır. Yatık bakışta su ayna gibidir, balık seçilmez
   const goz = new THREE.Vector3();
   function ekranaKoy(kam) {
-    kam.getWorldPosition(goz);
+    kam.getWorldPosition(goz); suru.basla();
+    for (const b of liste) {
+      if (!b.sade || b.mesgul || b.zipla) continue;
+      const T = TURLER[b.id]; let x = b.x, y = b.y + yuzeyPayi(b), z = b.z, boy = b.olcek, egik = 1;
+      if (b.suAlti) {
+        const s = suY(b.x, b.z), ust = s + 0.05 + (ruzgar.g ?? 0) * 0.07 + b.olcek * 0.1, dy = Math.min(ust - 0.01, s + b.y * 0.74);
+        if (goz.y >= ust + 0.25) { const t = (goz.y - ust) / (goz.y - dy); egik = sinirla(((goz.y - dy) / Math.hypot(b.x - goz.x, dy - goz.y, b.z - goz.z) - 0.07) / 0.3, 0, 1); x = goz.x + (b.x - goz.x) * t; y = ust; z = goz.z + (b.z - goz.z) * t; boy *= t; }
+      }
+      const saydam = b.sadeS * egik; if (saydam < 0.012) continue;
+      const guc = (sinirla(0.35 + b.hiz / b.olcek * 0.3, 0.35, 1.2) + (b.savrul ?? 0) * 0.7) * (T.kafadan ? 0.2 : 1);
+      suru.ekle(b.id, x, y, z, boy, b.aci, b.yunus, b.yatis + b.sadeP * 0.3, saydam, b.sadeP, b.faz % (Math.PI * 2), T.kuyruk === 'yilan' ? -guc : guc);
+    }
+    suru.bitir(grafik.d.sadeMalzeme);
     for (const b of liste) {
       const m = b.model; if (!m?.visible || !b.suAlti) continue;
       const s = suY(b.x, b.z), ust = s + 0.05 + (ruzgar.g ?? 0) * 0.07 + b.olcek * 0.1, y = Math.min(ust - 0.01, s + b.y * 0.74); if (goz.y < ust + 0.25) continue;
@@ -769,14 +792,17 @@ export function balikDunyasi(sahne, dunya) {
     kafesKayna(dt);
     if ((gocSayac -= dt) < 0 && !ortak.izliyor()) { gocSayac = 240; if (obekler.filter((o) => !o.gece).length < ilkObek) { const a = rastgele(0, 7); obekKur(tekne.x + Math.cos(a) * 80, tekne.z + Math.sin(a) * 80, Math.random() < 0.6 ? 2 : 3); } }
     const gorus = 3.8 - rz * 1.6; // çırpıntıda görüş azalır
-    let cizilen = 0; kareNo++;
+    const tamYakin = grafik.kat >= 9 ? 12 : grafik.kat >= 7 ? 7 : grafik.kat >= 5 ? 4 : 0; // bu kadar yakındaki yüzen balık ayrıntılı
+    let cizilen = 0; kareNo++; if (ilkModel) ilkT += dt;
     for (const b of liste) {
       // uzaktaki sakin balık dört karede bir, biriken süreyle yürür: kalabalık merada işlemci yorulmasın
-      if (!b.mesgul && !b.zipla && !b.kac && !b.model?.visible && Math.abs(b.x) + Math.abs(b.z) > 34) { b.birik = (b.birik ?? 0) + dt; if ((kareNo + b.no) % 4) continue; const s = Math.min(b.birik, 0.2); b.birik = 0; birBalik(b, s); continue; }
+      if (!b.mesgul && !b.zipla && !b.kac && !b.sade && !b.model?.visible && Math.abs(b.x) + Math.abs(b.z) > 34) { b.birik = (b.birik ?? 0) + dt; if ((kareNo + b.no) % 4) continue; const s = Math.min(b.birik, 0.2); b.birik = 0; birBalik(b, s); continue; }
       if (!b.mesgul) birBalik(b, dt); else if (b.kimde) arkadasta(b, dt);
       b.faz += dt * (1.6 + Math.min(22, b.hiz / b.olcek * 5) + (b.savrul ?? 0) * 13 / (0.5 + b.olcek)); // kuyruk vuruşu hıza bağlı: saniyede boy başına bir vuruş
       const gorunur = -b.y < gorus && (b.mesgul || Math.hypot(b.x, b.z) < 26 && ++cizilen <= 10 + grafik.kat * 3); // kalabalık sürüde en çok bu kadarı çizilir
-      if (!b.model && gorunur) modelAl(b);
+      b.sade = gorunur && !b.gizle && !b.mesgul && !b.zipla && (ilkModel ? ilkModel !== b || ilkT > 3 : false) && Math.hypot(b.x, b.z) > tamYakin;
+      if (b.sade) { if (b.model) b.model.visible = false; sadeGorunum(b, gorus, dt); continue; }
+      if (!b.model && gorunur) { modelAl(b); ilkModel ??= b; }
       if (!b.model) continue;
       b.model.visible = !b.gizle && (gorunur || b.mesgul === 'elde');
       if (b.model.visible) {

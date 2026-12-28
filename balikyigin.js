@@ -7,7 +7,7 @@ import { deri, egri, burun, yuzgecler } from './balikcizim.js';
 const SUTUN = 5, EN = 256, BOY = 154, adlar = Object.keys(TURLER), SATIR = Math.ceil((adlar.length + 1) / SUTUN); // son göz düz beyaz: yüzgeç rengi oradan
 let tuval, doku; const bekleyen = [], istenen = new Set();
 const goz = (no) => [(no % SUTUN) * EN, Math.floor(no / SUTUN) * BOY];
-function atlas() {
+export function atlas() {
   if (doku) return doku;
   tuval = document.createElement('canvas'); tuval.width = SUTUN * EN; tuval.height = SATIR * BOY;
   const c = tuval.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, tuval.width, tuval.height);
@@ -15,7 +15,7 @@ function atlas() {
   doku = new THREE.CanvasTexture(tuval); doku.colorSpace = THREE.SRGBColorSpace; doku.anisotropy = 4; return doku;
 }
 // desen çizimi ağırdır: türler birer birer, aralıkla çizilir; o ana kadar düz renk durur
-function iste(t) {
+export function iste(t) {
   if (istenen.has(t)) return; istenen.add(t); bekleyen.push(t); if (bekleyen.length === 1) setTimeout(ciz, 200);
 }
 function ciz() {
@@ -25,7 +25,7 @@ function ciz() {
 }
 
 const kalip = {};
-function sekil(t) { // 1 birim boy, burun +x; balik.js'teki modelin hafifi
+export function sekil(t) { // 1 birim boy, burun +x; balik.js'teki modelin hafifi
   if (kalip[t]) return kalip[t];
   const T = TURLER[t], N = 14, M = 10, bas = burun(T), p = [], uv = [], renk = [], idx = [], [gx, gy] = goz(adlar.indexOf(t)), [bx, by] = goz(adlar.length);
   const G = SUTUN * EN, H = SATIR * BOY;

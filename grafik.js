@@ -24,6 +24,7 @@ export const SEVIYELER = [null,
   { ad: 'Ultra', ada: 1, sadeMalzeme: false, mp: 4.1, golge: 1792, golgeKare: 3, yansima: 640, yansimaKare: 2, hafifInsan: false, marti: 15, zerre: 380, insanKare: 1, sinir: 0, ipKalin: 1 },
   { ad: 'Ultra +', ada: 1, sadeMalzeme: false, mp: 5, golge: 2048, golgeKare: 2, yansima: 768, yansimaKare: 1, hafifInsan: false, marti: 16, zerre: 420, insanKare: 1, sinir: 0, ipKalin: 1 },
 ];
+export const OLCUM = 2; // ölçüm yöntemi değişince artar: eskiden kendiliğinden seçilmiş kademe bir kez yeniden ölçülür
 export const EN_COK = 20, VARSAYILAN = 8; // ölçüm bitene kadar hafif başla: zayıf cihaz da zorlanmasın
 const ESKI = [0, 2, 4, 6, 8, 9]; // 3.5.0 ve öncesinin 5 kademesi
 export const COZUNURLUK = [0, 540, 720, 900, 1080, 1440, 9999]; // satır sayısı; 0 = seviyeye göre, 9999 = ekranın tamamı
@@ -48,6 +49,7 @@ export const grafik = {
   secili, ozel,
   oto: gecerli(kayit.oto) ? kayit.oto : 0, // ilk açılışta cihaza göre ölçülüp bulunan seviye; oyuncu seçince geçersiz
   otoGpu: String(kayit.otoGpu ?? ''),
+  olcum: kayit.olcum | 0,
   kare: !!kayit.kare,
   gpu: '',
   yazilim: false, // tarayıcı ekran kartını kullanmıyor
@@ -65,9 +67,9 @@ export const grafik = {
   yenile() { this._d = null; },
   get ozelMi() { return Object.keys(this.ozel).length > 0; },
   ozelSil() { this.ozel = {}; this._d = null; },
-  sakla() { try { localStorage.setItem('balik-grafik4', JSON.stringify({ secili: this.secili, oto: this.oto, otoGpu: this.otoGpu, kare: this.kare, coz: this.coz, ozel: this.ozel })); } catch { /* gizli pencere */ } },
+  sakla() { try { localStorage.setItem('balik-grafik4', JSON.stringify({ secili: this.secili, oto: this.oto, otoGpu: this.otoGpu, olcum: this.olcum, kare: this.kare, coz: this.coz, ozel: this.ozel })); } catch { /* gizli pencere */ } },
   // oyuncu hiçbir şey seçmediyse ve bu ekran kartı daha önce ölçülmediyse ölçmek gerekir
-  get otoGerek() { return !this.secili && !this.ozelMi && !this.coz && !this.yazilim && !(this.oto && this.otoGpu === this.gpu); },
+  get otoGerek() { return !this.secili && !this.ozelMi && !this.coz && !this.yazilim && !(this.oto && this.otoGpu === this.gpu && this.olcum === OLCUM); },
   tani(gl) {
     const e = gl.getExtension('WEBGL_debug_renderer_info');
     const ham = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');

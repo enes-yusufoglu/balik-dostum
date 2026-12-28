@@ -1,9 +1,10 @@
 {
-  "no": 329,
-  "surum": "329",
-  "ad": "28 Aralık · 329",
+  "no": 330,
+  "surum": "330",
+  "ad": "28 Aralık · 330",
   "notlar": [
-    "Giriş ekranı oyunun inmesini beklemeden açılır; oyun arkada iner",
-    "Yüklenme çubuğu 'Tekneye bin' deyince görünür"
+    "Yüzen balıklar artık çok daha hafif çiziliyor: telefonda kıç tarafa bakınca takılma azalır",
+    "Oyun cihazını ölçüp 20 kademeden uygun olanı seçer; sınırda kalan cihaz bir alt kademeyle başlar",
+    "Telefon ısınıp yavaşlarsa kalite kendiliğinden birer kademe iner"
   ]
 }
