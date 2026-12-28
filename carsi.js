@@ -2,7 +2,7 @@
 // Hepsi limanın tek parça ağına eklenir: ayrı çizim çağrısı açmaz.
 import * as THREE from 'three';
 
-export const MARKET = { x: -9.2, on: 24.1, ar: 27.1, en: 3.7 };
+export const MARKET = { x: -4.6, on: 24.1, ar: 27.1, en: 3.7 };
 const PI = Math.PI;
 const rast = (i) => { const s = Math.sin(i * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
 // alaturka kiremit: iki yana inen çatı, yarım boru sıraları, mahya

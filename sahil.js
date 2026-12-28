@@ -1,15 +1,11 @@
 // Sahil güvenlik baskını: çiftlik sınırına yüz metreden yakın avlananın üstüne gelir. Kaptan görünce kaçar; yakalanan cezasını öder.
 // Botu odayı yöneten yürütür, ötekiler gelen konumu izler. Yeri filo.js'teki sahil botunun b.el alanıyla verilir.
 import { KAFES } from './dunya.js';
-import { kucuk, tl } from './para.js';
+import { tl } from './para.js';
 
-const YASAK = 100, KURTAR = 180, GEL = 8, KOVALA = 11.5, YAKALA = 24;
-export const CEZA = { yasak: 470, taban: 40, oran: 200, pay: 0.05 };
-// boyu tutmayan balığın cezası, eksik kaldığı boya göre; yüzde beşi hoş görülür
-export function cezaHesap(liste, kacti, boyAl) {
-  const k = liste.filter(kucuk).map((f) => { const [cm, en] = boyAl(f); return CEZA.taban + CEZA.oran * Math.max(0, 1 - cm / en); }).sort((a, b) => a - b), say = Math.max(0, k.length - Math.floor(liste.length * CEZA.pay));
-  const yasak = CEZA.yasak * (kacti ? 2 : 1), boy = Math.min(1500, Math.round(k.slice(0, say).reduce((a, b) => a + b, 0) / 10) * 10); return { yasak, boy, say, toplam: yasak + boy };
-}
+const YASAK = 100, KURTAR = 180, GEL = 8, KOVALA = 9.8, YAKALA = 24;
+export const CEZA = { yasak: 470 };
+const UYARI = 2700; // saniye: bu süre içinde yeniden gelirse ceza yazabilir, sonra yine önce uyarır
 export const ciftlikM = (x, z) => Math.min(...KAFES.map(([a, b]) => Math.hypot(x - a, z - b) - 8.5));
 
 const stil = document.createElement('style');
@@ -18,12 +14,12 @@ stil.textContent = `#sahilKart{position:fixed;left:50%;top:max(84px,calc(env(saf
 @keyframes sgYan{50%{background:#ff5a4a}} body:has(#sahilKart:not([hidden])) #alt{visibility:hidden} body:has(#sahilKart:not([hidden])) #bildirim{margin-top:48px !important} body.dokun #sahilKart{font-size:13px;top:max(46px,calc(env(safe-area-inset-top) + 40px))} body.dokun:has(#sahilKart:not([hidden])) #bildirim{margin-top:92px !important} body:has(#diyalog:not([hidden])) #sahilKart{visibility:hidden}`;
 document.head.append(stil);
 
-export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dumende, para, boyAl, de, oltaBos, oltaTopla, herkesBos, uyuyor, uygun, tus, titret = () => {} }) {
+export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dumende, para, de, oltaBos, oltaTopla, herkesBos, uyuyor, uygun, tus, titret = () => {} }) {
   const T = balik.tekne, r = (a, b) => a + Math.random() * (b - a);
-  let hal = '', x = 0, z = 0, h = 0, v = 0, fark = false, farkM = 200, sure = 0, kac = false, yakin = 0, yakinda = 0, sayac = r(240, 540), yanT = 0, gonderT = 0, sonHaber = 0, uzakT = 0, teklif = 0, teklifOldu = false, diger = null, topT = 0, yan = 1, zaman = 0, cizT = 0, hedef = null;
+  let hal = '', x = 0, z = 0, h = 0, v = 0, fark = false, farkM = 200, sure = 0, kac = false, yakin = 0, yakinda = 0, sayac = r(2400, 5400), uyariAn = -1e9, uyar = false, yanT = 0, gonderT = 0, sonHaber = 0, uzakT = 0, teklif = 0, teklifOldu = false, diger = null, topT = 0, yan = 1, zaman = 0, cizT = 0, hedef = null;
   const kart = Object.assign(document.createElement('div'), { id: 'sahilKart', hidden: true }), isik = document.createElement('i'), yazi = document.createElement('span'), dugme = document.createElement('button'); kart.append(isik, yazi, dugme); document.body.append(kart); dugme.onclick = () => evet();
   const bot = () => dunya.filo?.liste?.find((b) => b.tip === 'sahil'), m = () => Math.hypot(x - T.x, z - T.z), yol = (o) => { if (oda().acik) oda().olay({ ne: 'sefer', t: 'sahil', ...o }); };
-  const paket = () => ({ h: hal, x: +x.toFixed(1), z: +z.toFixed(1), y: +h.toFixed(3), v: +v.toFixed(1), f: fark ? 1 : 0, k: kac ? 1 : 0, ...(diger ? { d: [diger.i, +diger.x.toFixed(1), +diger.z.toFixed(1), +diger.h.toFixed(2)] } : {}) });
+  const paket = () => ({ h: hal, x: +x.toFixed(1), z: +z.toFixed(1), y: +h.toFixed(3), v: +v.toFixed(1), f: fark ? 1 : 0, k: kac ? 1 : 0, ...(uyar ? { u: 1 } : {}), ...(diger ? { d: [diger.i, +diger.x.toFixed(1), +diger.z.toFixed(1), +diger.h.toFixed(2)] } : {}) });
   const acik = (X, Z, pay = 6) => dunya.engel.every(([a, b, c]) => Math.hypot(X - a, Z - b) > c + pay), temiz = (ax, az, bx, bz, pay) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 12); for (let i = 0; i <= n; i++) if (!acik(ax + (bx - ax) * i / n, az + (bz - az) * i / n, pay)) return false; return true; };
   const disBos = (b) => { if (b) { b.el = null; b.elden = true; b.alarm = false; } };
 
@@ -35,11 +31,11 @@ export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dum
     return en;
   }
   function baslat() {
-    const y = yerSec(); if (!y) return false; [x, z, h] = y; hal = 'gel'; v = GEL; fark = kac = false; farkM = r(190, 330); sure = yakin = yanT = topT = 0; diger = null; yan = 1; gonderT = 0;
-    if (Math.random() < 0.45) { const l = dunya.filo.liste, i = l.findIndex((b) => ['kayik', 'taka', 'yelken'].includes(b.tip) && b.g.visible && !b.duz && ciftlikM(b.x, b.z) < 190 && Math.hypot(b.x - T.x, b.z - T.z) > 40); if (i >= 0) diger = { i, x: l[i].x, z: l[i].z, h: l[i].h, v: 0, kac: false }; }
+    const y = yerSec(); if (!y) return false; [x, z, h] = y; hal = 'gel'; v = GEL; fark = kac = false; farkM = r(190, 330); sure = yakin = yanT = topT = 0; diger = null; yan = 1; gonderT = 0; uyar = zaman - uyariAn > UYARI;
+    if (!uyar && Math.random() < 0.45) { const l = dunya.filo.liste, i = l.findIndex((b) => ['kayik', 'taka', 'yelken'].includes(b.tip) && b.g.visible && !b.duz && ciftlikM(b.x, b.z) < 190 && Math.hypot(b.x - T.x, b.z - T.z) > 40); if (i >= 0) diger = { i, x: l[i].x, z: l[i].z, h: l[i].h, v: 0, kac: false }; }
     yol(paket()); return true;
   }
-  const bitir = () => { disBos(bot()); if (diger) disBos(dunya.filo?.liste?.[diger.i]); diger = null; hal = ''; fark = false; S.siren?.(null); sayac = r(480, 1080); };
+  const bitir = () => { disBos(bot()); if (diger) disBos(dunya.filo?.liste?.[diger.i]); diger = null; hal = ''; fark = false; S.siren?.(null); sayac = r(1500, 3600); uyar = false; };
 
   // ---------- kaçış ----------
   function kacis() { // çiftlikten iki yüz metre açık, bottan uzak ve önü boş yer
@@ -51,10 +47,12 @@ export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dum
     if (oda().yonetir) { de(erken ? ['shaber' + (1 + (Math.random() * 2 | 0))] : ['sgor' + (1 + (Math.random() * 3 | 0))]); gonderT = 0; }
     setTimeout(() => bildir(`${ad ? ad + ' haber verdi. ' : ''}${oltaBos() ? 'Kaçıyoruz, tutunun!' : 'Oltanı topla, kaçıyoruz!'}`, 4), 2600); titret([0.4, 0.2, 0.2]);
   }
-  function haberVer() { if (hal !== 'gel' || fark) return; if (oda().yonetir) gorundu('', true); else { yol({ h: 'haber' }); bildir('Kaptana seslendin!', 2); } }
+  // ilk gelişte ceza yok: hoparlörden uyarır, döner gider
+  function uyarildi() { uyariAn = zaman; S.telsiz?.(); bildir('Sahil güvenlik uyardı: çiftliğe yüz metreden yakın avlanmak yasak. Bir daha gelirse ceza yazabilir.', 9); }
+  function haberVer() { if (hal !== 'gel' || fark || uyar) return; if (oda().yonetir) gorundu('', true); else { yol({ h: 'haber' }); bildir('Kaptana seslendin!', 2); } }
   function sonuc(kacti) { // herkes kendi cezasını öder
-    const c = cezaHesap(para.liste, kacti, boyAl), odenen = Math.min(c.toplam, Math.floor(para.tl)); if (odenen > 0) para.harca(odenen); if (c.toplam > odenen) para.borclan(c.toplam - odenen); S.telsiz?.();
-    bildir(`Sahil güvenlik cezası: ${tl(c.toplam)}. Yasak bölge ${tl(c.yasak)}${kacti ? ' (kaçtığın için iki kat)' : ''}${c.boy ? `, ${c.say} küçük balık ${tl(c.boy)}` : ''}${c.toplam > odenen ? `. ${tl(c.toplam - odenen)} borç yazıldı` : ''}.`, 9);
+    const c = CEZA.yasak, odenen = Math.min(c, Math.floor(para.tl)); void kacti; if (odenen > 0) para.harca(odenen); if (c > odenen) para.borclan(c - odenen); S.telsiz?.();
+    bildir(`Sahil güvenlik cezası: ${tl(c)}. Uyarıdan sonra yine yasak bölgedeydik.${c > odenen ? ` ${tl(c - odenen)} borç yazıldı.` : ''}`, 9);
   }
 
   // ---------- bot sürüşü ----------
@@ -74,7 +72,8 @@ export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dum
 
   function yurut(dt) {
     sure += dt; const d = m(), c = ciftlikM(T.x, T.z);
-    if (hal === 'gel') {
+    if (hal === 'gel' && uyar) { sur(T.x, T.z, GEL, dt, 34); if (c > KURTAR || sure > 150) { hal = 'git'; sure = 0; gonderT = 0; } else if (d < 48 && (yakin += dt) > 3) { uyarildi(); yol({ h: 'uyari' }); hal = 'git'; sure = 0; gonderT = 0.5; } }
+    else if (hal === 'gel') {
       const uyku = uyuyor(); if (!fark && d < (uyku ? 60 : farkM)) gorundu();
       if (diger) { const u = digerSur(dt); sur(diger.x, diger.z, fark ? KOVALA : GEL, dt, 14); if (diger.kac && !diger.soz) { diger.soz = true; if (!uyku) de(['sdiger' + (1 + (Math.random() * 2 | 0))]); fark = true; gonderT = 0; } if (u < 26 && (yanT += dt) > 5 || sure > 100) { hal = 'git'; sure = 0; gonderT = 0; } return; }
       if (fark) {
@@ -94,7 +93,7 @@ export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dum
   addEventListener('keydown', (e) => { if (e.code === 'KeyK' && !e.repeat && !e.target.closest?.('input,textarea')) evet(); });
   function ciz() {
     const d = m(); let y = '', b = '';
-    if (hal === 'gel' && !fark && !diger && d < 430 && uygun()) { const a = Math.atan2(-(x - T.x), -(z - T.z)) - T.h - bakis.yaw; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.65) { y = `Sahil güvenlik geliyor, ${Math.round(d / 10) * 10} m`; b = 'Haber ver'; } }
+    if (hal === 'gel' && !fark && !diger && d < 430 && uygun()) { const a = Math.atan2(-(x - T.x), -(z - T.z)) - T.h - bakis.yaw; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.65) { y = `Sahil güvenlik geliyor, ${Math.round(d / 10) * 10} m`; b = uyar ? '' : 'Haber ver'; } }
     else if (hal === 'gel' && fark && !diger) y = `Sahil güvenlik ${Math.round(d / 5) * 5} m${dumende() ? ', çiftlikten uzaklaş' : ''}`;
     else if (hal === 'denetim') y = 'Denetim';
     else if (teklif > 0) { y = 'Kaptan: çiftliğin dibine sokulalım mı?'; b = 'Olur'; }
@@ -105,7 +104,7 @@ export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dum
     get hal() { return hal; }, get kaciyor() { return hal === 'gel' && fark && !diger; }, evet, haberVer,
     geldi(y, ad) {
       if (y.h === 'haber') { if (oda().yonetir && hal === 'gel') gorundu(ad ?? 'Biri', true); return; }
-      if (oda().yonetir && y.h !== 'ceza') return; sonHaber = 0;
+      if (oda().yonetir && y.h !== 'ceza') return; sonHaber = 0; if (y.h === 'uyari') return uyarildi(); uyar = !!y.u;
       if (y.h === 'kurt') { S.siren?.(null); return void bildir('Sahil güvenlik peşimizi bıraktı.', 4); }
       if (y.h === 'ceza') { S.siren?.(null); return void setTimeout(() => sonuc(!!y.k), 5000); }
       if (!['gel', 'denetim', 'git'].includes(y.h)) { if (hal) bitir(); return; }
@@ -131,6 +130,6 @@ export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dum
       const b = hal ? bot() : null; if (b) { b.el = { x, z, h, v }; b.alarm = hal === 'denetim' || hal === 'gel' && (fark || !!diger?.kac); if (diger) { const e = dunya.filo.liste[diger.i]; if (e) e.el = { x: diger.x, z: diger.z, h: diger.h, v: diger.v }; } }
       if ((cizT -= dt) < 0) { cizT = 0.25; if (hal || !kart.hidden || teklif > 0) ciz(); if (hal === 'gel' && b?.alarm) { const a = Math.atan2(-(x - T.x), -(z - T.z)) - T.h - bakis.yaw; S.siren?.(m(), -Math.sin(a)); } else if (hal) S.siren?.(null); }
     },
-    _: { baslat: () => baslat(), dene(o) { ({ x, z, h, farkM, sayac, uzakT } = { x, z, h, farkM, sayac, uzakT, ...o }); }, get d() { return { hal, x, z, h, v, fark, kac, sure, m: m(), c: ciftlikM(T.x, T.z), farkM, diger: !!diger, sayac, uzakT, teklif }; }, digersiz() { diger = null; } },
+    _: { baslat: () => baslat(), dene(o) { ({ x, z, h, farkM, sayac, uzakT } = { x, z, h, farkM, sayac, uzakT, ...o }); if (o.uyariAn != null) uyariAn = o.uyariAn; }, get uyar() { return uyar; }, get zaman() { return zaman; }, get d() { return { hal, x, z, h, v, fark, kac, sure, m: m(), c: ciftlikM(T.x, T.z), farkM, diger: !!diger, sayac, uzakT, teklif }; }, digersiz() { diger = null; } },
   };
 }

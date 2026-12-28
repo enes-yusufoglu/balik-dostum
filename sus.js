@@ -3,9 +3,9 @@
 import * as THREE from 'three';
 
 // [x, z, boy, yayılma, yön]: gövde yerden çıkar, tepede yön tarafına saçılır
-const BEGONVIL = [[19.3, 23.3, 3.4, 1.9, -1], [-7.1, 24.2, 2.2, 1.1, 1], [-3.5, 30.8, 1.7, 2.4, 1], [22, 30.8, 1.7, 2.4, -1]];
-const SAKSI = [[-11.5, 23.9], [-11.5, 23.35], [9.5, 23.4], [-1.2, 30.6], [11, 30.6]];
-const DIZI = [[-16, -6], [15, 24]];
+const BEGONVIL = [[19.3, 23.3, 3.4, 1.9, -1], [-2.5, 24.2, 2.2, 1.1, 1], [-9.6, 30.8, 1.7, 2.4, 1], [21.4, 30.8, 1.7, 2.4, -1]];
+const SAKSI = [[-6.9, 23.9], [-6.9, 23.35], [9.5, 23.4], [-1.2, 30.6], [11, 30.6]];
+const DIZI = [[-12, -6], [15, 21]];
 
 export function susKur({ kok, isikNoktalari, DY, sade }) {
   let t = 71; const zar = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }, ar = (a, b) => a + zar() * (b - a);

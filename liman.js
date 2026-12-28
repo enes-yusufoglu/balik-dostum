@@ -24,18 +24,18 @@ export const LIMAN_TEKNE = [[13.6, 14.1, 2.2], [16.5, 14.1, 2.2], [19.4, 14.1, 2
 // çarşının ağı: market, dükkânın çatısı, rıhtımdaki kasalar, duvarın arkasında serviler ve çalılar
 function carsiAgi() {
   const u = usta(); carsiKur(u);
-  for (const [x, z, n, r] of [[24.7, 23.6, 3, '#d9772b'], [25.3, 23, 2, '#3a7fb4']]) for (let i = 0; i < n; i++) { u.kutu(0.6, 0.2, 0.4, r, x, 0.11 + i * 0.22, z, i * 0.12); u.kutu(0.54, 0.02, 0.34, '#23303a', x, 0.215 + i * 0.22, z, i * 0.12); }
-  for (const [x, z] of [[-3.2, 17.1], [21, 17.2]]) for (let i = 0; i < 3; i++) u.koy(new THREE.TorusGeometry(0.26 - i * 0.02, 0.03, 4, 12), '#cdbb8c', x, 0.03 + i * 0.05, z, Math.PI / 2);
+  for (const [x, z, n, r] of [[20.5, 22.9, 3, '#d9772b'], [21.1, 22.3, 2, '#3a7fb4']]) for (let i = 0; i < n; i++) { u.kutu(0.6, 0.2, 0.4, r, x, 0.11 + i * 0.22, z, i * 0.12); u.kutu(0.54, 0.02, 0.34, '#23303a', x, 0.215 + i * 0.22, z, i * 0.12); }
+  for (const [x, z] of [[-3.2, 17.1], [18.6, 17.2]]) for (let i = 0; i < 3; i++) u.koy(new THREE.TorusGeometry(0.26 - i * 0.02, 0.03, 4, 12), '#cdbb8c', x, 0.03 + i * 0.05, z, Math.PI / 2);
   // sahil bankları: denize bakar
-  for (const x of [-15, 23]) { for (const k of [-0.75, 0.75]) { u.kutu(0.06, 0.42, 0.4, '#2b3036', x + k, 0.21, 27.6); u.kutu(0.05, 0.5, 0.05, '#2b3036', x + k, 0.62, 27.8, 0, 0.15); } for (let i = 0; i < 3; i++) u.kutu(1.8, 0.04, 0.12, '#8a5a33', x, 0.44, 27.45 + i * 0.14); for (let i = 0; i < 2; i++) u.kutu(1.8, 0.1, 0.03, '#8a5a33', x, 0.62 + i * 0.16, 27.79 + i * 0.03); }
+  for (const x of [-9.4, 20.6]) { for (const k of [-0.75, 0.75]) { u.kutu(0.06, 0.42, 0.4, '#2b3036', x + k, 0.21, 27.6); u.kutu(0.05, 0.5, 0.05, '#2b3036', x + k, 0.62, 27.8, 0, 0.15); } for (let i = 0; i < 3; i++) u.kutu(1.8, 0.04, 0.12, '#8a5a33', x, 0.44, 27.45 + i * 0.14); for (let i = 0; i < 2; i++) u.kutu(1.8, 0.1, 0.03, '#8a5a33', x, 0.62 + i * 0.16, 27.79 + i * 0.03); }
   const rast = (i) => { const s = Math.sin(i * 91.7 + 2.3) * 43758.5453; return s - Math.floor(s); };
-  for (let i = 0; i < 17; i++) { const x = -20.5 + i * 3.05 + rast(i) * 1.3, z = 33 + rast(i + 40) * 3.4, b = 3.6 + rast(i + 9) * 2.6;
+  for (let i = 0; i < 17; i++) { const x = -13 + i * 2.1 + rast(i) * 1.1, z = 33 + rast(i + 40) * 3.4, b = 3.6 + rast(i + 9) * 2.6;
     if (i % 3 === 1) { u.koy(new THREE.IcosahedronGeometry(1, 1).scale(1.35, 0.85, 1.1), ['#55703a', '#667f45'][i % 2], x, 0.75, z); u.koy(new THREE.IcosahedronGeometry(0.8, 1), '#5f7a40', x + 1.1, 0.6, z + 0.3); continue; }
     u.koy(new THREE.CylinderGeometry(0.42, 0.62, b * 0.55, 8, 1), ['#33502f', '#3a5934', '#2f4a2c'][i % 3], x, b * 0.32, z); u.koy(new THREE.ConeGeometry(0.44, b * 0.62, 8, 1), ['#3b5c35', '#42663b', '#365531'][i % 3], x, b * 0.88, z); }
   return u.bitir();
 }
-LIMAN_ENGEL.push([-15, 27.65, 0.95, 0.25], [23, 27.65, 0.95, 0.25]);
-const EK_ENGEL = [[MARKET.x, 25.5, 2, 1.7], [MARKET.x - 1.75, 23.6, 0.75, 0.45], [MARKET.x + 1.75, 23.6, 0.75, 0.45], [24.7, 23.6, 0.4], [25.3, 23, 0.4]]; LIMAN_ENGEL.push(...EK_ENGEL);
+LIMAN_ENGEL.push([-9.4, 27.65, 0.95, 0.25], [20.6, 27.65, 0.95, 0.25]);
+const EK_ENGEL = [[MARKET.x, 25.5, 2, 1.7], [MARKET.x - 1.75, 23.6, 0.75, 0.45], [MARKET.x + 1.75, 23.6, 0.75, 0.45], [20.5, 22.9, 0.4], [21.1, 22.3, 0.4]]; LIMAN_ENGEL.push(...EK_ENGEL);
 
 export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tekMat = dokula(mat.clone()), kok = new THREE.Group(), insanlar = [];

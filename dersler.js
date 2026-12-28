@@ -32,7 +32,7 @@ export const DERSLER = [
     { b: 'İskeleye dön', k: 'P: harita, İskele’yi seç. Kaptan götürür', p: 'Options: menü, Harita. İskele’yi seç, kaptan götürür', t: 'Menüden Harita’yı aç, İskele’yi seç. Kaptan götürür', isik: '#cekmeceAc', bitti: (d) => d.bagli },
     { b: 'Hale git, balığını sat', k: 'Tezgâhın önünde Enter: sat', p: 'Tezgâhın önünde ✕: sat', t: 'Tezgâhın önünde SAT’a bas', isik: '.at', yer: () => [4, 21], ek: 'Taze ve iri balık daha çok eder. Buz da haldedir.', bitti: (d) => d.dukkan === 'sat' },
     { b: 'Yem ve av dükkânına uğra', k: 'Yem, kamış, makine, misina burada. Üstteki kümelerden seç', yer: () => [14.5, 22], bitti: (d) => d.dukkan === 'magaza' },
-    { b: 'Çarşı Market', k: 'Yiyecek, içecek. İstediğini bakkal getirir', yer: () => [-9.2, 21], bitti: (d) => d.dukkan === 'market' },
+    { b: 'Çarşı Market', k: 'Yiyecek, içecek. İstediğini bakkal getirir', yer: () => [-4.6, 21], bitti: (d) => d.dukkan === 'market' },
   ] },
   { id: 'dumen', ad: 'Dümene geç', simge: 'dumen', soz: 'Kaptandan izin al, tekneyi sür', son: 'Dümeni bıraktığında kaptan devralır.', adim: [
     { b: 'Kaptandan izin iste', k: 'Kaptanın yanında X: dümene geçmek istediğini söyle', p: 'Kaptanın yanında ✕: dümene geçmek istediğini söyle', t: 'Menüden Kaptanla konuş: dümene geçmek istediğini söyle', isik: '#cekmeceAc', yer: () => [0, -4.6], ek: 'Tekne iskeleye bağlıysa önce haritadan bir meraya gidin.', bitti: (d) => d.dumen || d.anahtar },

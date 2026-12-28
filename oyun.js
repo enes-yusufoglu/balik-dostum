@@ -3101,7 +3101,7 @@ sefer = seferKur({
   degisti: () => { if (sefer?.bagli) { yemleme.mera(); if (['suzul', 'bekle', 'vurdu', 'ucus'].includes(o.hal)) oltaTopla(); if (dumen) { dumen = false; oda.dumenBirak(); } } else if (oda.acik && oda.yonetir) oda.olay(meraHaber()); if (menuAcik && menuTur === 'av') menuCiz(); },
 });
 const sahil = sahilKur({ oda: () => oda, balik, dunya, bakis, bildir, S, mera: () => secim.mera, sefer: () => sefer, dumende: () => dumen, para, titret, oltaBos: () => o.hal === 'hazir', oltaTopla,
-  boyAl: (f) => [boyCm(f.t, f.kg), ENAZ_CM[f.t] ?? 1], de: (l, h = true) => { if (kaptanDuyulur(3)) kaptanDe(l, h); else if (h && oda.acik) oda.olay({ ne: 'kaptan', s: l }); }, uyuyor: () => kaptanUyuyor(), uygun: () => !menuAcik && !diyalog.acik && !hal.acik,
+  de: (l, h = true) => { if (kaptanDuyulur(3)) kaptanDe(l, h); else if (h && oda.acik) oda.olay({ ne: 'kaptan', s: l }); }, uyuyor: () => kaptanUyuyor(), uygun: () => !menuAcik && !diyalog.acik && !hal.acik,
   herkesBos: () => o.hal === 'hazir' && (!oda.acik || oda.kisiler.every((k) => { const d = k.id === oda.kimlik ? null : oda._.durumlar.get(k.id); return !d || d.h === 0 || d.h === 6; })), tus: () => (dokunda() ? '' : kol.bagli ? 'Create' : 'K') });
 const izin = izinKur({
   oda: () => oda, bagli: () => sefer.bagli, yolda: () => sefer.suruyor || !!sefer.gidecek, demirli: () => demirli, yukarida: () => zincir.asagi === false && !zincir.h, hiz: () => gemiHiz,

@@ -353,14 +353,15 @@ function cevreYap(id) {
   const g = new THREE.Group(), mat = (renk, r = 0.8) => new THREE.MeshStandardMaterial({ color: renk, roughness: r });
   const ekle = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
   const engeller = g.userData.engel = [], pencere = []; // [x, z, yarıçap]; pencere: gece yanan ışıklar
+  // teknenin çevresi açık denizdir: her merada yalnız bir yanda kıyı görünür. Beşinci sayı 1: çizilmez, zar sırası korunur (kalan adaların biçimi değişmez)
   const adalar = {
-    foca: [[-35, 170, 45, 22], [20, 240, 60, 30], [95, 300, 90, 35], [-120, 260, 110, 45], [170, 380, 200, 60]],
-    tasburun: [[-80, 120, 70, 26], [-130, 220, 130, 55], [75, 260, 80, 30], [180, 300, 190, 70]],
-    kazikli: [[-75, 330, 100, 26], [70, 370, 110, 30], [8, 560, 210, 44], [180, 320, 160, 34]],
-    didim: [[-100, 480, 200, 45], [50, 650, 260, 50], [160, 420, 190, 40]],
-    bodrum: [[-25, 520, 110, 70], [80, 380, 80, 45], [-150, 420, 180, 90]],
+    foca: [[-35, 170, 45, 22], [20, 240, 60, 30], [95, 300, 90, 35, 1], [-120, 260, 110, 45, 1], [170, 380, 200, 60, 1]],
+    tasburun: [[-80, 120, 70, 26], [-130, 220, 130, 55], [75, 260, 80, 30, 1], [180, 300, 190, 70, 1]],
+    kazikli: [[-75, 330, 100, 26], [70, 370, 110, 30, 1], [8, 560, 210, 44], [180, 320, 160, 34, 1]],
+    didim: [[-100, 480, 200, 45, 1], [50, 650, 260, 50], [160, 420, 190, 40, 1]],
+    bodrum: [[-25, 520, 110, 70], [80, 380, 80, 45, 1], [-150, 420, 180, 90]],
   }[id];
-  const adaAg = []; for (const [a, m, r, h] of adalar) { const [x, z] = yonde(a, m); engeller.push([x, z, r]); adaAg.push(ada(x, z, r, h, id === 'didim' ? 0.5 : 0.85)); g.add(adaAg.at(-1)); }
+  const adaAg = []; for (const [a, m, r, h, yok] of adalar) { if (yok) { zar(); continue; } const [x, z] = yonde(a, m); engeller.push([x, z, r]); adaAg.push(ada(x, z, r, h, id === 'didim' ? 0.5 : 0.85)); g.add(adaAg.at(-1)); }
   for (const m of adaAg) engeller.push(...m.userData.burun);
   const kayalik = (a, m, n) => {
     const [x, z] = yonde(a, m);
@@ -378,7 +379,7 @@ function cevreYap(id) {
     ekle(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.6, 16), mat(0xc0392b)), x, 15.6, z);
   }
   if (id === 'kazikli') engeller.push(...KAFES.map(([x, z]) => [x, z, 8.5]), [DUBA.x, DUBA.z, DUBA.r]); // balık çiftliği: görünüşü ciftlik.js
-  const yapilar = g.userData.yapilar = yapilarKur(id, g, adaAg, grafik.d.ada > 0.6 ? 1 : 0.6); pencere.push(...yapilar.pencere); engeller.push(...yapilar.engel);
+  const yapilar = g.userData.yapilar = yapilarKur(id, g, adaAg); pencere.push(...yapilar.pencere); engeller.push(...yapilar.engel);
   if (yapilar.isik.length) { g.userData.fener = isikNoktalari(yapilar.isik, 15); g.add(g.userData.fener); }
   if (id === 'didim') { const [x, z] = yonde(-35, 120); g.userData.fener = isikNoktalari([[x, 16.6, z, 0xfff0c8]], 15); g.add(g.userData.fener); }
   if (pencere.length) {

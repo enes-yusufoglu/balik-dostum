@@ -27,7 +27,7 @@ export function yerDenetle({ meraId, tekne, carpma }, x, z) {
 // kaptanın işareti sınırın dışında kalıyorsa gidilebilen en yakın yere çekilir
 export function isaretYeri(d, n) { for (let u = 1; u > 0.3; u -= 0.04) if (!['yasak', 'kara', 'uzak'].includes(yerDenetle(d, n.x * u, n.z * u))) return [n.x * u, n.z * u]; return [n.x, n.z]; }
 
-// kıyı kerterizleri: rüzgâr gülü, köy, fener, kale, tapınak
+// kıyı kerterizleri: rüzgâr gülü, fener
 function kerterizCiz(c, tur, x, z, s) {
   c.save(); c.translate(x, z); c.scale(s, s); c.fillStyle = '#ffe9c4'; c.strokeStyle = '#04202f'; c.lineWidth = 1.2; c.lineJoin = 'round';
   const yol = (...n) => { c.beginPath(); n.forEach(([a, b]) => c.lineTo(a, b)); c.closePath(); c.stroke(); c.fill(); };
