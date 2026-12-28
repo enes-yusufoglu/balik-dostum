@@ -2,7 +2,7 @@
 // İş sırası ortak saatten okunur; odadaki herkes kaptanı aynı işte görür.
 // Yardımcısı Cemil de (mico) aynı gövdeyle çalışır: demir, halat, iskele ve güverte işleri onundur.
 import * as THREE from 'three';
-import { KIC, basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kamarada } from './tekne.js';
+import { KIC, basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kosede, kamarada } from './tekne.js';
 import { oyunAn } from './saat.js';
 import { kacTane } from './micosoz.js';
 import { cevrimBoyu, AVUC } from './el.js';
@@ -76,7 +76,7 @@ export function kaptanKur(tekne, golge, mico = false) {
   const gecer = (x, z, kisi) => {
     if (z > KIC - 0.6 || Math.abs(x) > genislik(z) - 0.32 || (z < -3.2 && !kamarada(x, z) && is !== 'demir' && !(yer.z < -3.2 && !kamarada(yer.x, yer.z))) || !basilir(x, z)) return false;
     if (ESYA.some(([a, b, w, h]) => (h ? Math.abs(x - a) < w + 0.2 && Math.abs(z - b) < h + 0.2 : Math.hypot(x - a, z - b) < w + 0.2))) return false;
-    if (sandalyeler.some((s) => Math.hypot(s.x - x, s.z - z) < 0.44)) return false;
+    if (sandalyeler.some((s) => Math.hypot(s.x - x, s.z - z) < 0.44) || kosede.some((e) => Math.hypot(e[0] - x, e[1] - z) < (e[3] === 0.18 ? 0.36 : 0.32))) return false;
     return !engeller.some((e) => e !== engel && Math.hypot(e[0] - x, e[1] - z) < Math.max(0.42, e[2])) && !(kisi && kisi.some((e) => Math.hypot(e[0] - x, e[1] - z) < 0.5));
   };
   const duzMu = (a, b, kisi) => { const u = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(u / 0.08); for (let i = 1; i < n; i++) if (!gecer(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, kisi)) return false; return true; };

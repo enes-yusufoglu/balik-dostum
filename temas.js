@@ -34,8 +34,8 @@ export function temasKur({ konum, kisiler, de, konusur, bosMu, dalga, vur, gonde
         // iç içe kalan pay paylaşılır; o kayamıyorsa sen durursun
         const it = (a, b) => g.kay(a * ic * 0.55, b * ic * 0.55), pay = sabit ? 0 : it(nx, nz) || it(nx * 0.4 - nz, nz * 0.4 + nx) || it(nx * 0.4 + nz, nz * 0.4 - nx) ? 0.45 : 1, bx = konum.x - nx * ic * (pay || 1), bz = konum.z - nz * ic * (pay || 1);
         if (bosMu(bx, bz, konum.x, konum.z)) { konum.x = bx; konum.z = bz; }
-        // dar yerde kimse kilitlenmez: bir buçuk saniye dayanınca yan yana sıkışıp geçilir
-        if ((k.zor += dt) > 1.5) k.r = Math.max(k.zor > 5 ? 0.12 : 0.32, k.r - dt * 0.4);
+        // açıkta yanından dolanılır, içinden geçilmez. Kamarada ve kapısında kimse kilitlenmez: bir buçuk saniye dayanınca yan yana sıkışıp geçilir
+        const dar = konum.z < -2.6 && Math.abs(konum.x) < 1.25; if ((k.zor += dt) > 1.5) k.r = Math.max(g.is === 'dumen' ? 0.44 : !dar ? 0.42 : k.zor > 8 ? 0.12 : 0.3, k.r - dt * 0.4);
       }
       // odadaki öbür oyuncular: yol zaten kesilir, burada yalnız çarpmanın etkisi var
       const h = Math.hypot(hx, hz); if (var_ && h > 1.2 && t - sonOmuz > 0.9) for (const [x, z] of digerleri()) { const dx = x - konum.x, dz = z - konum.z, d = Math.hypot(dx, dz) || 1, v = (hx * dx + hz * dz) / d; if (d < 0.62 && v > 1.2) { sonOmuz = t; const guc = sinirla((v - 0.4) / 3, 0.1, 1); sars(-dx / d, -dz / d, guc, yaw); vur(guc); if (v > SERT) { yavas = 0.45; dur(); } gonder({ ne: 'temas', x: +x.toFixed(2), z: +z.toFixed(2), n: [+(dx / d).toFixed(2), +(dz / d).toFixed(2)], g: +guc.toFixed(2) }); break; } }
