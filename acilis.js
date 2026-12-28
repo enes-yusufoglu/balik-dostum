@@ -30,6 +30,7 @@ export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, karel
       if (oda.girisTamam && navigator.onLine !== false) { await kadar(() => oda.hazir, Math.max(1200, 5000 - (performance.now() - odaBas))); saatBak(); if (donuyor) { await kadar(() => oda.acik, 2500); await haberBekle(); } }
       yaz(0.8, 'Görüntü cihazına göre ayarlanıyor…');
       await enCok(olcum(), 8000); await kadar(() => !olcuyor(), 6000); await enCok(modeller(), 8000);
+      await enCok(derle(), 4000); // ölçüm seviyeyi değiştirdiyse malzemeler yenidir
       yaz(0.92, 'Son hazırlıklar…');
       await oturt(1000);
     } catch (h) { console.error(h); } finally { yuklu = isindi = true; }

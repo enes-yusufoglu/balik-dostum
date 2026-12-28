@@ -24,7 +24,7 @@ export const SEVIYELER = [null,
   { ad: 'Ultra', ada: 1, sadeMalzeme: false, mp: 4.1, golge: 1792, golgeKare: 3, yansima: 640, yansimaKare: 2, hafifInsan: false, marti: 15, zerre: 380, insanKare: 1, sinir: 0, ipKalin: 1 },
   { ad: 'Ultra +', ada: 1, sadeMalzeme: false, mp: 5, golge: 2048, golgeKare: 2, yansima: 768, yansimaKare: 1, hafifInsan: false, marti: 16, zerre: 420, insanKare: 1, sinir: 0, ipKalin: 1 },
 ];
-export const OLCUM = 2; // ölçüm yöntemi değişince artar: eskiden kendiliğinden seçilmiş kademe bir kez yeniden ölçülür
+export const OLCUM = 3; // ölçüm yöntemi değişince artar: eskiden kendiliğinden seçilmiş kademe bir kez yeniden ölçülür
 export const EN_COK = 20, VARSAYILAN = 8; // ölçüm bitene kadar hafif başla: zayıf cihaz da zorlanmasın
 const ESKI = [0, 2, 4, 6, 8, 9]; // 3.5.0 ve öncesinin 5 kademesi
 export const COZUNURLUK = [0, 540, 720, 900, 1080, 1440, 9999]; // satır sayısı; 0 = seviyeye göre, 9999 = ekranın tamamı
@@ -60,11 +60,16 @@ export const grafik = {
   get d() {
     if (this._d) return this._d;
     const d = { ...SEVIYELER[this.seviye], ...this.ozel };
+    if (this.tut) { const g = this.tut.golge && !d.golge; Object.assign(d, { sadeMalzeme: this.tut.sadeMalzeme, hafifInsan: this.tut.hafifInsan, ada: this.tut.ada }, g && { golge: 512, golgeKare: 12 }); }
     d.golgeKare ||= 8; d.yansimaKare ||= 4;
     return (this._d = d);
   },
   get kat() { return Math.ceil(this.seviye / 2); }, // 1–10: ayrıntı eşikleri iki kademede bir değişir
   yenile() { this._d = null; },
+  // oyun sürerken kendiliğinden inince malzeme türü ve gölgenin varlığı değişmez: değişirse bütün programlar yeniden derlenir, oyun 2-3 sn donar.
+  // Çözünürlük, yansıma, gölge boyu, kuş, kare sınırı hemen iner; kalanı sonraki açılışta uygulanır
+  tut: null,
+  tutar() { const { sadeMalzeme, hafifInsan, ada, golge } = this.d; this.tut = { sadeMalzeme, hafifInsan, ada, golge: golge > 0 }; },
   get ozelMi() { return Object.keys(this.ozel).length > 0; },
   ozelSil() { this.ozel = {}; this._d = null; },
   sakla() { try { localStorage.setItem('balik-grafik4', JSON.stringify({ secili: this.secili, oto: this.oto, otoGpu: this.otoGpu, olcum: this.olcum, kare: this.kare, coz: this.coz, ozel: this.ozel })); } catch { /* gizli pencere */ } },

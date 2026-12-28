@@ -62,11 +62,15 @@ export function donusYolu(kx, kz) {
   const x = kx, z = kz, y = []; if (z > 15.6) { if (Math.abs(x - 4.5) > 1.4) y.push([x, x > 0 ? 19.4 : 20.1], [4.5 + Math.sign(x - 4.5) * 0.6, 19.4]); y.push([4.45, 15.4]); } if (z > 2.9 || z < 2.1 || x > 3.8) y.push([4.45, 2.5]); y.push([0.55, 2.5]); return y; }
 
 // dünyadaki çarpışma halkaları [x, z, yarıçap]: iskele ve rıhtım
+const TEPELER = [[-75, 170, 90, 46], [62, 205, 112, 64], [165, 150, 78, 34], [-190, 150, 85, 30], [-2, 135, 60, 22]]; // [x, z, yarıçap, yükseklik]
 export function iskeleEngeli(mera) {
   const p = iskelePozu(mera), l = [];
   for (let z = -7.2; z < 16; z += 1.5) l.push([4.45, z, 1.1]);
   for (let x = -60; x <= 68; x += 4) l.push([x, 20.4, 4.4]);
   l.push(...LIMAN_TEKNE);
+  // limanın arkasındaki toprak ve tepeler: tekne yamacın içine giremez
+  for (let x = -64; x <= 72; x += 34) l.push([x, 58, 32]);
+  for (const [x, z, r] of TEPELER) l.push([x, z, r * 1.24]);
   return l.map(([x, z, r]) => [...dunyaya(p, x, z), r]);
 }
 
@@ -181,7 +185,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   const ayrinti = new THREE.Group(), ipler = new THREE.Group(), tepe = new THREE.Group(), ipDuz = new THREE.Group(), ipTers = new THREE.Group(); kok.add(ayrinti, ipler, tepe); ipler.add(ipDuz, ipTers); ipler.visible = false; ipTers.visible = false;
   const toprak = new THREE.Mesh(new THREE.BoxGeometry(136, 2.6, 60), new THREE.MeshLambertMaterial({ color: 0xa89c78 })); toprak.position.set(4, DY - 1.36, 68); tepe.add(toprak);
   for (const [x, w] of [[-43, 42], [49, 38]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, 26), toprak.material); m.position.set(x, DY - 1.5, 33); tepe.add(m); }
-  for (const [x, z, y, h] of [[-75, 170, 90, 46], [62, 205, 112, 64], [165, 150, 78, 34], [-190, 150, 85, 30], [-2, 135, 60, 22]]) tepe.add(ada(x, z, y, h, 0.9));
+  for (const [x, z, y, h] of TEPELER) tepe.add(ada(x, z, y, h, 0.9));
   // kıyı kayaları: rıhtımın iki yanı düz bitmesin
   for (const [x, z, y, h] of [[-30, 27, 6, 1.7], [-44, 27, 8, 2.4], [-60, 28, 10, 2.4], [38, 27, 6, 1.7], [52, 27, 8, 2.4], [67, 29, 10, 2.4]]) tepe.add(ada(x, z, y, h, 0.8));
   const taslar = [tasDolgu(-23.2, -72), tasDolgu(31.2, 76)], tasUzak = new THREE.IcosahedronGeometry(1.02, 0).scale(1.1, 0.78, 1); tasUzak.computeVertexNormals(); let tasSade = false;
