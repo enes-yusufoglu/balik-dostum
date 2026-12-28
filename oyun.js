@@ -8,6 +8,7 @@ import { isaretKur } from './isaret.js';
 import { kamisKolOku, kamisKol } from './kamiskol.js';
 import { yemlemeKur, kovaKg } from './yemleme.js';
 import { balikDunyasi, agirlikliSec } from './balik.js';
+import { tetikYuku, kafaYuku, agirlikYuku } from './tetikyuk.js';
 import { oltaKur } from './olta.js';
 import { telKol } from './telkol.js';
 import { kolTanit } from './koltanit.js';
@@ -1917,7 +1918,7 @@ function mucadele(dt, g) {
     if (o.seri > 0) o.seri--; else if (Math.random() < 0.3) o.seri = 1 + Math.floor(Math.random() * 3);
     o.vurusSayac = kAralik * (o.seri > 0 ? rastgele(0.25, 0.45) : rastgele(0.8, 2)) * (sallar ? 0.65 : 1.5);
     S.kafa(guc);
-    titret([0.25 + guc * 0.75, 0.1, 0.04 + guc * 0.06], [guc * 0.6, 0, 0.05, 0.12]);
+    o.kafaG = guc; titret([0.1 + guc * 0.9, 0.04 + guc * 0.12, 0.04 + guc * 0.06], [guc * 0.6, 0, 0.05, 0.12]);
     o.darbe = Math.max(o.darbe ?? 0, guc * (sallar ? 0.3 : 0.16) * Math.min(1, cekme));
     o.gerilim = Math.min(1, o.gerilim + guc * (sallar ? 0.17 : 0.06) * (ipMi() ? 1 : 0.6)); o.vurdu = 0.07 + guc * 0.11;
     yuzeyCirpin(b, 0.35 + guc * 0.4); if (f === 'salla') b.aci += rastgele(-1, 1);
@@ -2390,22 +2391,23 @@ function guncelle(dt, g) {
       if (o.hal !== 'cekim') break;
       const G = sinirla(o.gerilim, 0, 1), f = o.faz;
       // titreşim: yük büyüdükçe artar, kopmaya yakın kalp atışı
-      sol = G * G * 0.5;
-      sag = f === 'kos' ? 0.12 + G * 0.2 : 0;
-      if (G > 0.85 && (zaman * 5) % 1 < 0.3) sol = 1;
-      if (o.tasma > 0.55) sagTetik = direnc(0, 110 + sinirla(o.balik.kilo * (o.vurGuc ?? 1) / 4, 0, 1) * 145); // vuruşta tetik balığın ağırlığı kadar diretir
-      else if (o.vurdu > 0) sagTetik = direnc(0, 150 + sinirla(o.balik.kilo / 4, 0, 1) * 105); // kafa vuruşu tetiği aşağı çeker
-      else if (o.alis) sagTetik = tetikTitre(16 + G * 22, 140 + G * 110); // kalama tetikte hissedilir
-      else if (G > 0.86) sagTetik = tetikTitre(22, 255);
-      else sagTetik = direnc(15, sinirla(40 + G * 185 + sinirla(o.balik.kilo / 5, 0, 1) * 30 + ((o.yonCek ?? 1) - 1) * 130, 10, 255)); // balık dibe asılınca kol ağırlaşır, sana yüzünce boşalır
-      solTetik = direnc(20, 30 + G * 180); // yüklü kamışın ağırlığı
+      const ty = tetikYuku(KG(o.balik), o.balik.guc ?? 1, G, f, { gelir: o.gelis > 0, nefes: o.nefes ?? 1 }), tk = ty / 255; // kilo, cins, hareket
+      sol = G * G * (0.15 + 0.5 * tk);
+      sag = f === 'kos' ? (0.12 + G * 0.2) * (0.4 + 0.8 * tk) : 0;
+      if (G > 0.85 && (zaman * 5) % 1 < 0.3) sol = 0.55 + 0.45 * tk;
+      if (o.tasma > 0.55) sagTetik = direnc(0, 25 + agirlikYuku(KG(o.balik), 1.2 * (o.vurGuc ?? 1))); // vuruşta tetik balığın ağırlığı kadar diretir
+      else if (o.vurdu > 0) sagTetik = direnc(0, kafaYuku(ty, o.kafaG ?? 0.3)); // kafa vuruşu tetiği aşağı çeker
+      else if (o.alis) sagTetik = tetikTitre(16 + G * 22, 50 + ty * 0.8); // kalama tetikte hissedilir
+      else if (G > 0.86) sagTetik = tetikTitre(22, 130 + ty * 0.5);
+      else sagTetik = direnc(15, ty); // balık dibe asılınca kol ağırlaşır, sana yüzünce boşalır
+      solTetik = direnc(20, ty * 0.85); // yüklü kamışın ağırlığı
       isik = [255 * G, 255 * (1 - G), 0];
       break;
     }
 
     case 'kaldir': {
       isik = [255, 209, 102];
-      sagTetik = direnc(10, 120 + sinirla(o.balik.kilo / 4, 0, 1) * 135);
+      sagTetik = direnc(10, agirlikYuku(o.balik.kilo));
       sol = sinirla(o.balik.kilo / 5, 0.15, 0.7);
       kaldirYuru(dt, g);
       break;
