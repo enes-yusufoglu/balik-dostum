@@ -1154,8 +1154,8 @@ function fizikIste(g) {
   };
   const pimle = (x, y, zz, ek) => Object.assign(z, { pim: pimYer.set(x, y, zz) }, ek);
   // Misinanın boyu tek yerde tutulur: sarmadıkça kısalmaz, bırakmadıkça uzamaz; fazlası aşağı sarkar, güverteye yığılır.
-  if (hal === 'hazir') { z.gergin = 90; z.topla = o.elSar ?? 0; }
-  else if (hal === 'tuttun') z.gergin = 90;
+  if (hal === 'hazir') { z.gergin = Infinity; z.topla = o.elSar ?? 0; } // takım eldeyken yalnız kol boyu değiştirir
+  else if (hal === 'tuttun') z.gergin = Infinity;
   else if (hal === 'suzul') z.acik = true;
   else if (hal === 'ucus') pimle(yem.x, yem.y, yem.z, { hizli: true, acik: true });
   else if (hal === 'bekle' || hal === 'vurdu') {
@@ -1163,8 +1163,8 @@ function fizikIste(g) {
     if (fizikli()) {
       z.acik = o.acik; z.inis = o.acik && !o.dipte ? inisKat(g) : 1; if (!sade() && hal === 'bekle') z.gergin = Math.max(0.25, kalamaKg() * 9.81, (o.topla ?? 0) > 0 ? 12 + kursun * 40 : 0); /* sararken makara avuçla tutulur: gevşek kalamada da takım yukarı gelir */ if (hal === 'bekle') { z.topla = o.topla ?? 0; z.verme = o.verme ?? 0; } z.enUzun = Math.min(olta.uc.y + d0 + 8, ipM());
       if (o.takili) { o.takYer ??= [D.x, D.y, D.z]; pimle(...o.takYer, { acik: false, topla: (g.r2 ?? 0) * 0.5 }); } else o.takYer = null;
-    } else if (secim.takim === 'samandira') { pimle(samandiraYer.x, samandiraYer.y, samandiraYer.z, { gergin: 1.6, boy: o.hatBoy, topla: o.hatBoy == null ? 3 : 0, acik: false }); z.ucYuk *= 0.4; }
-    else pimle(yem.x, -Math.max(0.02, o.derin), yem.z, { gergin: o.takili ? 6 + (g.r2 + sinirla(g.egim, 0, 60) / 60) * 10 : 1.8, boy: o.hatBoy, topla: o.hatBoy == null ? 3 : 0 });
+    } else if (secim.takim === 'samandira') { pimle(samandiraYer.x, samandiraYer.y, samandiraYer.z, { gergin: Infinity, boy: o.hatBoy, acik: o.acik }); z.ucYuk *= 0.4; }
+    else pimle(yem.x, -Math.max(0.02, o.derin), yem.z, { gergin: o.takili ? 6 + (g.r2 + sinirla(g.egim, 0, 60) / 60) * 10 : Infinity, boy: o.takili ? null : o.hatBoy, acik: o.acik && !o.takili, topla: o.takili ? (g.r2 ?? 0) * 0.5 : 0 });
   } else if (hal === 'cekim' && b) {
     const bos = (o.bos ?? 0) > 0.05, G = sinirla(o.gerilim, 0, 1.1);
     const gerN = (1.2 + 14 * Math.pow(G, 0.8) + (o.vurdu > 0 ? 4 : 0)) * guc * (o.yonCek ?? 1) * (1 + 0.7 * sinirla(-g.egim / 35, 0, 1));
@@ -2325,13 +2325,17 @@ function guncelle(dt, g) {
 
       // dip hissi
       o.topla = cek ? hizCek : 0; o.verme = 0;
-      if (fz && g.kaldir && !(o.acik && !o.dipte)) { if (g.kaldir > 0) { o.topla += 1.15; sar(1.15, dt); o.sariyor = true; } else if (!o.dipte) { o.verme = batmaHizi(); suzul(o.verme, dt); } }
+      if (fz && g.kaldir > 0 && !(o.acik && !o.dipte)) { o.topla += 1.15; sar(1.15, dt); o.sariyor = true; }
+      // aşağı tuşu: tel kapalıyken misina uzamaz, tuş basılı kaldıkça tel açılır, bırakınca kapanır
+      if (g.kaldir < 0 && t !== 'samandira' && !o.acik && !o.dipte && !o.takili && !cek) { telAyarla(true); o.tusTel = true; }
+      else if (o.tusTel && (!(g.kaldir < 0) || o.dipte)) { o.tusTel = false; telAyarla(false); }
       // tel kapalıyken misina uzamaz: kamış geri çekilince takım sürüklenip gelir
       if (!fz && !o.acik && !o.takili) {
         const u = olta.uc, dx = yem.x - u.x, dz = yem.z - u.z, yatay = Math.hypot(dx, dz), dus = u.y + (t === 'samandira' ? 0 : o.derin), uzak = Math.hypot(yatay, dus);
-        if (o.hatBoy == null || g.kaldir) o.hatBoy = Math.max(uzak, g.kaldir ? 0 : Math.min(D.L, uzak * 1.06));
-        else if (cek) o.hatBoy = Math.max(uzak, o.hatBoy - hizCek * 1.6 * dt);
-        else if (uzak > o.hatBoy && yatay > 0.5) {
+        o.hatBoy ??= Math.max(uzak, D.L); // tel kapandığı an dışarıda ne kadar ip varsa o kalır
+        if (cek) o.hatBoy = Math.max(Math.min(uzak, o.hatBoy), o.hatBoy - hizCek * 1.6 * dt);
+        else if (g.kaldir > 0 && t !== 'samandira') o.hatBoy = Math.max(1, o.hatBoy - 1.15 * dt);
+        if (uzak > o.hatBoy && yatay > 0.5) {
           const k = Math.max(0.5, Math.sqrt(Math.max(0, o.hatBoy ** 2 - dus ** 2))) / yatay;
           yem.x = u.x + dx * k; yem.z = u.z + dz * k; cepheKisit(yem, cepheSec(u.x, u.z), 0.35);
         }
@@ -2364,7 +2368,6 @@ function guncelle(dt, g) {
       // yön tuşu: yukarı kurşunu kaldırır, aşağı indirir
       if (g.kaldir && !o.takili && t !== 'samandira' && !fz) {
         if (g.kaldir > 0) { const h = 1.15 * dt; o.derin = Math.max(0.3, o.derin - h); o.ip = o.derin; o.acik = false; sar(1.15, dt); o.sariyor = true; }
-        else { const h = batmaHizi() * dt; o.ip = Math.min(o.ip + h, dip); o.derin = Math.min(dip, o.derin + h, o.ip); if (o.derin < dip) suzul(batmaHizi(), dt); }
       }
 
       if (g.ust && t === 'samandira') { secim.derinlik = sinirla(secim.derinlik - g.ust, 1, 40); secimSakla(); S.secim(); bildir(`Şamandıra boyu ${secim.derinlik} m` + (secim.derinlik >= dip ? ' · yem dipte' : ''), 1.4); }

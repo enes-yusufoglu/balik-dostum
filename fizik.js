@@ -19,6 +19,7 @@ export const DIPLER = {
   ot: { ad: 'Otluk', mu: 0.6, puruz: 0.02, tut: 6 },
 };
 
+const KAY_SURE = 0.1;    // sn: kalamanın makarası bu kadar süren yükten sonra dönmeye başlar
 const R = 12;            // kamış parça sayısı; R. düğüm kamış ucu
 const BW = 8, W = BW + 1; // bant yarı genişliği (iki düğüm öteye kadar bağ)
 
@@ -351,8 +352,8 @@ export class Olta {
       let F, K; // gerginlik ve boyuna sertlik
       if (i < R) { K = 4e5; F = K * e + this.Tuc; E += 0.5 * K * e * e + this.Tuc * l; } // Tuc: halkalardan geçen ip kamışı sıkıştırır
       else if (i < KUR) {
-        if (e <= 0) continue;
-        K = EA / l0; F = K * e; E += 0.5 * K * e * e;
+        if (e <= 0) { /* boş kalan misina büzülmez, kıvrılır */ K = 12; F = K * e; } else { K = EA / l0; F = K * e; }
+        E += 0.5 * K * e * e;
         if (i === R && F > Tlim) { /* yalnız makineye en yakın parça kayar */ E -= 0.5 * (F - Tlim) ** 2 / K; F = Tlim; K *= 1e-4; }
       } else if (i <= IGNE) { if (e <= 0) continue; K = (i === IGNE ? 300 : 250) / l0; F = K * e; E += 0.5 * K * e * e; }
       else { K = 2e4; F = K * e; E += 0.5 * K * e * e; }
@@ -437,11 +438,11 @@ export class Olta {
     this.L0[R] += dL; // sarılan ip makine ucundan eksilir
     this.zaman += h;
     xn.set(x);
-    this.EA = Math.min(ip.EA, (this.parcaK ??= 6000) * this.L / NL); // kısa misinada parça sertliği sınırlanır: çözüm dağılmaz, asılı kurşunda uzama milimetreliktir
+    this.EA = Math.min(ip.EA, (this.parcaK ??= 40000) * this.L / NL); // kısa misinada parça sertliği sınırlanır: çözüm dağılmaz, sert sallamada bile uzama milimetreliktir
     this._kuvvet(h);
     this._sap();
     this._temasBul(h);
-    const Tlim = this.acik ? (this.L < this.enUzun ? 0.02 : 4) : this.sinirN ?? kalamaN;
+    const Tlim = this.acik ? (this.L < this.enUzun ? 0.02 : 4) : (this.kay ??= 0) < KAY_SURE ? Infinity : this.sinirN ?? kalamaN; // makara duruyorken bir anlık savrulma ip çekemez: kalama ancak yük sürerse döner
     // ilk tahmin
     const X = this.x;
     for (let i = 6; i < n; i++) X[i] = this.xh[i];
@@ -480,6 +481,7 @@ export class Olta {
     if (ver > 0 || dL) this._yay();
     const T = Math.min(Tlim, Math.max(0, (top - l0) / l0 * this.EA));
     this.Tuc += (Math.min(T, 60) - this.Tuc) * h / 0.5; // halkalardan kamışa binen yük; yavaş izlenir, yoksa titrer
+    if (this.acik) this.kay = 0; else { const s = this.sinirN ?? kalamaN; this.ort = (this.ort ?? 0) + (Math.min(T, s * 3) - (this.ort ?? 0)) * Math.min(1, h / 0.06); this.kay = this.ort > s ? Math.min(KAY_SURE + 0.05, this.kay + h) : ver > 0 && this.kay >= KAY_SURE ? this.kay : Math.max(0, this.kay - h); }
     this.T += (T - this.T) * 0.1;     // gösterge ve kol
     this.tekneYn = this.tekneY;
     if (this.T > ip.kopma) this.koptu = true;
