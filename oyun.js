@@ -67,6 +67,7 @@ import { geziKur } from './gezi.js';
 import { babaKur } from './baba.js';
 import { takimOner, hedefKilo, rahatKilo } from './oneri.js';
 import { don, dunyaya, yerele } from './yon.js';
+import { EN_HIZ, gemi, surus as gemiSur } from './gemi.js';
 import { capa as zincir, capaAdim, IRGAT } from './capa.js';
 import { izinKur } from './kaptanizin.js';
 import { grafik, SEVIYELER, EN_COK, COZUNURLUK } from './grafik.js';
@@ -1972,7 +1973,6 @@ function mucadele(dt, g) {
 }
 
 // vites yok: gaz kolu çubuğu (tuşta basılı tutmayı) ağır ağır izler, tekne de gaza ağır ağır uyar
-const EN_HIZ = 13;
 let gazKolu = 0;
 let hizliSinif = false;
 // demir baştaki ırgattan: yanına gidip basınca zincir yavaşça iner ya da sarılır
@@ -2000,23 +2000,22 @@ function tekneSur(dt, g) {
   const kol_ = surus && Math.abs(y) > 0.12 ? Math.sign(-y) * Math.min(1, (Math.abs(y) - 0.12) / 0.83) : 0;
   gazKolu += sinirla(kol_ - gazKolu, -dt * (gazKolu > 0 ? 1.1 : 0.6), dt * (gazKolu < 0 ? 1.1 : 0.42 * has)); if (!surus) gazKolu = 0;
   const gaz = Math.abs(gazKolu) > 0.01 ? Math.sign(gazKolu) * Math.abs(gazKolu) ** (1.5 / has) : 0, kirma = surus && Math.abs(x) > 0.1 ? sinirla(x, -1, 1) : 0;
-  S.motor(dumen ? 0.15 + Math.abs(gazKolu) * 0.5 + Math.min(1, Math.abs(gemiHiz) / EN_HIZ) * 0.8 : oda.surucu || sefer.suruyor || Math.abs(gemiHiz) > 0.5 ? 0.15 + Math.min(1.4, Math.abs(gemiHiz) / 8) : izin.motor ? 0.13 : 0);
+  S.motor(sefer.suruyor ? 0.15 + Math.min(1.4, Math.abs(gemiHiz) / 8 + Math.abs(gemi.a) * 0.3) : dumen ? 0.15 + Math.abs(gazKolu) * 0.5 + Math.min(1, Math.abs(gemiHiz) / EN_HIZ) * 0.8 : oda.surucu || sefer.suruyor || Math.abs(gemiHiz) > 0.5 ? 0.15 + Math.min(1.4, Math.abs(gemiHiz) / 8) : izin.motor ? 0.13 : 0);
   if (sefer.bagli) { if (kol_ && !sefer.kalkiyor) sefer.kalk(); if (oda.yonetir) gemiHiz = donHizi = 0; return; }
   if (sefer.suruyor) return; // kaptan sürüyor
   if (!oda.yonetir) return; // hız ve yer dümendekinden gelir
-  const fren = gaz && gemiHiz * gaz < 0, istek = (gaz > 0 ? gaz * EN_HIZ * kira.t.hiz : gaz * 2.5) * (zincir.tutuyor || zincir.s > 0.4 ? 0 : 1); // demir toplanmadan yol alınmaz
-  gemiHiz += sinirla((istek - gemiHiz) * (fren ? 0.8 : gaz && istek * istek > gemiHiz * gemiHiz ? 0.55 * has : dumen ? 0.26 : 0.7), -3.2, 1.9 * Math.max(1, has) * Math.sqrt(kira.t.hiz)) * dt; // ağır gövde: hız birikir, gaz kesilince süzülür
-  if (!gaz && Math.abs(gemiHiz) < 0.05) gemiHiz = 0;
+  gemiHiz = gemiSur(gemiHiz, gaz, dt, { has, guc: kira.t.hiz, tut: zincir.tutuyor || zincir.s > 0.4 && !!gaz, bos: !dumen }); // ağır gövde: hız birikir, gaz kesilince süzülür; demir toplanmadan yol alınmaz
   // ağır tekne dümene gecikerek uyar, dümen bırakılınca biraz daha savrulur; keskin dönüş yolu keser
-  donHizi += (-kirma * 0.42 * kivrak * sinirla(gemiHiz / 2.5, -1, 1) - donHizi) * Math.min(1, dt * 1.7);
+  donHizi += (-kirma * 0.38 * kivrak * sinirla((gemiHiz + Math.max(0, gaz) * 0.9) / 2.5, -1, 1) - donHizi) * Math.min(1, dt * 1.4); // gaz verince pervane suyu dümeni besler: tekne yavaşken de döner
   gemiHiz *= 1 - Math.min(0.5, Math.abs(donHizi) * 0.5 * dt);
-  if (!gemiHiz) { donHizi = 0; return; }
+  if (!gemiHiz && Math.abs(donHizi) < 0.004) { donHizi = 0; return; }
   const dh = donHizi * dt, [dX, dZ] = don(0, -gemiHiz * dt, balik.tekne.h + dh);
-  if (tekneOynat(dX, dZ, dh)) { dayali = Math.max(0, dayali - dt * 0.5); return; }
+  if (tekneOynat(dX, dZ, dh) || dh && tekneOynat(dX, dZ, 0)) { dayali = Math.max(0, dayali - dt * 0.5); return; }
   if (Math.abs(gaz) > 0.2 && (dayali += dt * 2) > 5) { dayali = 0; bildir(gaz > 0 ? 'Önün kapalı. Önce geri al, sonra dümeni kır.' : 'Arkan kapalı, ileri git.', 3); }
-  const sert = Math.min(1, Math.abs(gemiHiz) / 4);
-  gemiHiz = -gemiHiz * 0.25;
-  if (sert > 0.08) { S.carpma(sert); titret([sert, sert, 0.3]); bildir('Çarptın! Geri al, sonra dümeni kır.', 2); }
+  const deger = Math.abs(gemiHiz), sert = Math.min(1, deger / 4); // yavaş değince usturmaça yumuşatır, hızlı gelince çarpar
+  gemiHiz = deger > 1 ? -gemiHiz * 0.15 : 0; donHizi *= 0.3; gemi.a = 0;
+  if (deger > 0.3 && deger <= 1) { S.carpma(0.1); titret([0.15, 0.1, 0.12]); }
+  if (deger > 1) { S.carpma(sert); titret([sert, sert, 0.3]); bildir('Çarptın! Geri al, sonra dümeni kır.', 2); }
 }
 
 function guncelle(dt, g) {
@@ -3327,4 +3326,4 @@ const ayrinti = ayrintiKur({ dh: denizAn, kol: () => kol.bagli, rozet: () => { c
     meraBalik: Object.entries(m.balik).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [TURLER[k].ad, v / top > 0.18 ? 'bol' : v / top > 0.08 ? 'var' : 'az']) };
 }, ac: { menu: () => menuAc(true), harita: haritaAc, oda: () => document.querySelector('.odaDugme').click(), ayarlar: () => ayarlarAc(true), envanter: () => hal.ac('kasa'), balik: () => avKaydiAc(), tuslar: () => tusCevir(), ogretici: () => ogretici.ac(), saat: () => $('saatAc').click(), yayin: () => yayinAc() } });
 const ekran = ekranKur({ ayrinti: ayrintiAc, git: { takim: () => { if (!menuAcik && !arayuzAcik() && !balikta()) menuAc(true); }, kova: () => { if (!menuAcik && !arayuzAcik() && !balikta()) hal.ac('kasa'); } } });
-if (deneme) Object.assign(deneme, { sus, ogretici, katar, oynat, capa: zincir, izin, demirde, dumende, demirli: () => demirli, yayin, yardim, dolas, kovam, dostKova, kasa3d, palaDurum: () => [igGor(), eksik(), yemli], yemTakT: yemTak, kactiT: (m, h) => kacti(m, h), laf, selamla, yemek, zorluk, yemPay, para, secim, sozOneri, bosluk, ayrinti, suKam, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, harita, kaptanSes, kural, tepki, kaptanDuyulur, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, ig: (l) => { if (l) { ig = l; yemli = true; isirik = null; igHesap(); } return { ig, yemKalan, yemli, igne }; }, yemEksil, yemYuttu, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, kalama: (v) => (v == null ? kalamaAyari : (kalamaAyari = v)), sesDeger: () => ({ sesKos, sesSar, bekAk }), durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });
+if (deneme) Object.assign(deneme, { sus, ogretici, katar, oynat, capa: zincir, izin, demirde, dumende, demirli: () => demirli, gemiHizi: (v) => (v === undefined ? gemiHiz : (gemiHiz = v)), yayin, yardim, dolas, kovam, dostKova, kasa3d, palaDurum: () => [igGor(), eksik(), yemli], yemTakT: yemTak, kactiT: (m, h) => kacti(m, h), laf, selamla, yemek, zorluk, yemPay, para, secim, sozOneri, bosluk, ayrinti, suKam, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, harita, kaptanSes, kural, tepki, kaptanDuyulur, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, ig: (l) => { if (l) { ig = l; yemli = true; isirik = null; igHesap(); } return { ig, yemKalan, yemli, igne }; }, yemEksil, yemYuttu, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, kalama: (v) => (v == null ? kalamaAyari : (kalamaAyari = v)), sesDeger: () => ({ sesKos, sesSar, bekAk }), durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });
