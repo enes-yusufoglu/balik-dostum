@@ -314,6 +314,7 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
     odadan(k, yazi, hs) { if (cokHizli(k.id)) return false; geldi(HERKES, k, yazi, hs); return true; },
     // sesli hazır söz her zaman tekneye söylenir
     soyle(yazi, hs) { const once = kim; kim = HERKES; const oldu = gonder(yazi, hs); kim = once; return oldu; },
+    temizle() { yazilar.clear(); okunmadi.clear(); adlar.clear(); kim = HERKES; kaydet(); rozetCiz(); }, // başka odaya geçince
     get acik() { return !kok.hidden; }, get anahtar() { return acikAnahtar; }, get okunmamis() { return toplam(); },
   };
 }

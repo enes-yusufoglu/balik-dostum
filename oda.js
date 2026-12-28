@@ -1,4 +1,4 @@
-// Sabit oda: tek, sürekli açık tekne. Yönetici yok, herkes eşit; isteyen biner, isteyen iner.
+// Sürekli açık üç tekne: Aile, İş, Yedek. Kişinin odasını yönetici seçer, herkes yalnız kendi odasını görür. Odada herkes eşit; isteyen biner, isteyen iner.
 // Kişi kayıtları ve oda ayarları aktarma sunucusunda durur (ag.js). Herkesin balığı kendi bilgisayarında hesaplanır.
 // Sürümler karışık olabilir: bilinmeyen alan ve mesaj yok sayılır, kimse sayfa yenilemeye zorlanmaz.
 import * as THREE from 'three';
@@ -10,7 +10,7 @@ import { avHali, uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR, MAKINELER } from './turler.js';
 import { bicim } from './makinebicim.js';
 import { agKur } from './ag.js';
-import { yerel, kimlik, KOK } from './onbag.js';
+import { yerel, kimlik, kokYolu, ilkOda, odaAdi, odaDuzelt } from './onbag.js';
 import { sirtCanta } from './sirtcanta.js';
 import { basamaklar, CANTA_YERI, KUTU_YERI, YERLER, kamarada, karada, oyuncular, sandalyeler } from './tekne.js';
 import { karaYuksek } from './iskele.js';
@@ -65,6 +65,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   let oturum = rastgele(), koptuAn = 0; // her sayfa açılışında ve uzun kopukluktan sonra ayrı
   let ben = null;            // teknedeysem kaydım
   let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
+  let odam = ilkOda; // şu an dinlenen oda
   const uyeler = new Map();   // id -> { kayit, son: [sunucu başına son haber], sil }
   const durumlar = new Map(), siralar = new Map(), govdeler = new Map(), gorulen = new Set();
 
@@ -75,7 +76,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const yoneten = () => { const u = hepsi().filter((k) => !k.yenile), y = u.filter((k) => k.s >= Math.min(125, SURUM.no)), l = y.length ? y : u, d = dumenci(); return (d && !d.yenile ? d : null) ?? l.find((k) => !k.gizli) ?? l[0] ?? hepsi()[0]; };
   const yonetir = () => !ben || koptu || yoneten()?.id === kimlik; // kopukken kendi teknemi ben yürütürüm
 
-  const ag = agKur({ kok: KOK, geldi, durum: agDurum });
+  const ag = agKur({ kok: kokYolu(ilkOda), vasiyet: 'u/' + kimlik, geldi, durum: agDurum });
   const sesKim = (k) => k.id + '.' + k.n; // sayfasını yenileyenle ses yeniden kurulsun
   const konus = konusKur({
     bildir, degisti: () => sesDegisti?.(),
@@ -140,7 +141,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const canli = el('div', { className: 'canli' }), ekle = el('div', { className: 'uyari' });
   function canliYaz() {
     const l = hepsi(), var_ = hazir();
-    const govde = el('div', {}, el('b', { textContent: 'Osman Kaptan’ın teknesi' }),
+    const govde = el('div', {}, el('b', { textContent: `Osman Kaptan’ın teknesi${kayit.uye ? ` · ${odaAdi(odam)}` : ''}` }),
       el('span', {}, el('i', { className: 'nokta' + (var_ ? '' : ' yok') }), var_ ? `${l.length} / ${YERLER.length} kişi` : navigator.onLine === false ? 'İnternet yok, tek başına açılır' : koptu ? 'Bağlantı yok, yeniden deneniyor…' : 'Bağlanılıyor…'),
       el('small', { textContent: l.length ? l.map((k) => k.ad).join(', ') : var_ ? 'Şu an kimse yok, ilk sen bin.' : '' }));
     canli.innerHTML = simge('dumen'); canli.append(govde);
@@ -377,6 +378,22 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (!devir) { yolla('o', { y: { ne: 'cik' } }); ag.kayit('u/' + kimlik, null); }
     ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar', 'saat']); liste.hidden = true; giris();
   }
+  // yönetici kişiyi başka odaya aldıysa: balıkla uğraşmıyorken eski tekneden iner, yenisine olduğu yerde biner
+  let odaT = 0;
+  function odayaBak() {
+    clearTimeout(odaT); const yeni = odaDuzelt(kayit.oda);
+    if (yeni === odam || yenileniyor) return;
+    if (ben && mesgul()) { odaT = setTimeout(odayaBak, 1500); return; }
+    const binikti = !!ben || bekleyen, acikti = !perde.hidden; clearTimeout(binT); bekleyen = false;
+    if (ben) in_();
+    for (const id of [...uyeler.keys()]) cikar(id, true);
+    odam = yeni; okundu = 0; koptu = false; uyari = ''; oturum = rastgele(); sira = 0; gorulen.clear();
+    odaAyari = null; sonAyar = ''; ayarNo = 0; for (const k of Object.keys(ayarGorulen)) delete ayarGorulen[k];
+    saat()?.odaDegisti(); sohbet.temizle(); ag.tasin(kokYolu(yeni));
+    if (binikti) { bildir(`Odan değişti: ${odaAdi(yeni)} odasına geçiyorsun.`, 5); bin({ sessiz: true, konumKoru: true }); }
+    if (acikti) giris(); else canliYaz();
+  }
+  kayit.dinle(odayaBak); setTimeout(odayaBak, 0);
   // sayfa kapanırken yenileme mi, gerçekten çıkış mı bilinmez: kayıt "yenileniyor" bırakılır, 15 sn'de dönmezse inmiş sayılır
   addEventListener('pagehide', () => { if (yenileniyor) return; if (ben) { ben.yenile = 2; duyur(); } yenileniyor = true; ag.kapat(); });
   addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });

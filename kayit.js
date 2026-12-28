@@ -146,6 +146,7 @@ export const kayit = {
   paraYaz(p) { if (etkin) { hesapYaz(etkin, { eski: { ...eskiBilgi(etkin), para: p } }); degisti(); } },
   get ad() { return hesap()?.ad ?? ''; },
   get uye() { return hesap()?.uye ?? null; },
+  get oda() { return hesap()?.uye?.oda || 'aile'; }, // yöneticinin seçtiği oda
   uyeYaz(degis, ad) { const h = hesap(); if (!h?.uye) return; const u = { ...h.uye, ...degis }; if (JSON.stringify(u) === JSON.stringify(h.uye) && (!ad || ad === h.ad)) return; hesapYaz(etkin, { uye: u, ...(ad && { ad }) }); koy('balik-ad', u.u); degisti(); },
   uyeGir, eskiler, devral,
   degil(id) { if (etkin) hesapYaz(etkin, { degil: [...(hesap().degil ?? []), id] }); },

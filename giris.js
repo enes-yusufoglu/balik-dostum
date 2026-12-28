@@ -46,7 +46,7 @@ export function girisKur({ el, dugme, ciz, kapat, bildir }) {
     const k = await bulut.gir(u, t.s);
     if (k.hata) return k.hata;
     if (k.ilk) { yarim = { ...k, eskisi: t.s }; mesgul = false; git('yeni'); return ''; }
-    const y = kayit.uyeGir({ k: k.k, u: k.u, ad: k.ad, uid: k.uid, e: k.e, rt: k.rt });
+    const y = kayit.uyeGir({ k: k.k, u: k.u, ad: k.ad, uid: k.uid, e: k.e, rt: k.rt, oda: k.oda });
     if (y) return y;
     mesgul = false; bulut.calis(); eskiyeBak();
   });
@@ -54,7 +54,7 @@ export function girisKur({ el, dugme, ciz, kapat, bildir }) {
   const yeniKaydet = () => calistir(async () => {
     const h = yeniHatasi(yarim.eskisi); if (h) return h;
     const s = await bulut.sifreDegis(yarim, yarim.eskisi, t.y1); if (s.hata) return s.hata;
-    const y = kayit.uyeGir({ k: yarim.k, u: yarim.u, ad: yarim.ad, uid: yarim.uid, e: yarim.e, rt: s.rt }); if (y) return y;
+    const y = kayit.uyeGir({ k: yarim.k, u: yarim.u, ad: yarim.ad, uid: yarim.uid, e: yarim.e, rt: s.rt, oda: yarim.oda }); if (y) return y;
     mesgul = false; bulut.calis(); eskiyeBak();
   });
   const sifreKaydet = () => calistir(async () => {

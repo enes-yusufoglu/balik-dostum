@@ -155,7 +155,7 @@ export function ayarlarKur(o) {
       acik('Vakit girince haber ver', 'ezan', 1, 'İmsak, öğle, ikindi, akşam ve yatsıda bir kez yazar.'),
       sec('Kaptan ne kadar konuşsun', [[1, 'Gerektiğinde'], [2, 'Sohbeti bol'], [0, 'Yalnız sorunca']], () => ayar.kaptan ?? 1, (v) => { ayar.kaptan = v; sakla(); }, 1, 'Uzaktayken ve sen iskeledeyken susar. Aynı sözü üst üste söylemez.'),
       ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
-      ...(yoneticiMi() ? [is('Yönetici paneli', () => 'Aç', yonetici, 'Kişiler, kullanıcı adları ve ilk şifreler. Şifreyle açılır.')] : []),
+      ...(yoneticiMi() ? [is('Yönetici paneli', () => 'Aç', yonetici, 'Kişiler, odaları (Aile, İş, Yedek), kullanıcı adları ve ilk şifreler. Şifreyle açılır.')] : []),
     ],
     'Skor ve kayıt': () => [
       sec('Skor görünümü', Object.keys(GORUNUM).map((g) => [g, g]), skorGorunum, gorunumSec, 'Sade', 'Aşağıdan satır satır da seçebilirsin. Skora tıklayınca katlanır. Kısayol: J.'),

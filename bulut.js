@@ -57,7 +57,7 @@ export async function jetonYenile(rt) {
 }
 const acikla = (e) => (/TOO_MANY/.test(e.message) ? 'Çok deneme oldu. Birkaç dakika bekleyip yeniden dene.' : /INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT/.test(e.message) ? 'Şifre tutmadı.' : e.soz ? e.message : 'Sunucuya ulaşılamadı. İnternetini kontrol edip yeniden dene.');
 const soz = (m) => Object.assign(new Error(m), { soz: 1 });
-const uyeOku = (d) => { const f = d.fields ?? {}; return { k: oku(f.k), u: oku(f.u), ad: oku(f.ad), e: oku(f.e), a: f.a?.booleanValue === true, ilk: f.ilk?.stringValue ?? '' }; };
+const uyeOku = (d) => { const f = d.fields ?? {}; return { k: oku(f.k), u: oku(f.u), ad: oku(f.ad), e: oku(f.e), a: f.a?.booleanValue === true, ilk: f.ilk?.stringValue ?? '', oda: f.oda?.stringValue ?? '' }; };
 const uyeDegis = (uid, alanlar, jeton) => iste(`${VERI}:commit`, { writes: [{ update: { name: `${BELGE}/${YER.uye}/${uid}`, fields: Object.fromEntries(Object.entries(alanlar).map(([k, v]) => [k, { stringValue: v }])) }, updateMask: { fieldPaths: Object.keys(alanlar) }, currentDocument: { exists: true } }] }, jeton);
 
 // ---------- belge biçimi ----------
@@ -86,9 +86,16 @@ const izYaz = (id, v) => { if (kayit.tasan) return; try { // cihaza sığmayan b
 let oturum = null, calisiyor = null, yeniden = false, hal = acik ? 'bekle' : 'kapali', bekle = 0, zaman = 0;
 const dinleyen = new Set(), halYaz = (h) => { if (hal !== h) { hal = h; dinleyen.forEach((f) => f()); } };
 
+let uyeBakis = 0;
 async function uyeOturumu(id) {
   const u = kayit.uye;
-  if (oturum?.k === u.k && Date.now() < oturum.son) return oturum;
+  if (oturum?.k === u.k && Date.now() < oturum.son) {
+    if (Date.now() - uyeBakis > 240000) { // yönetici oyun sürerken odasını değiştirmiş olabilir
+      uyeBakis = Date.now(); const s = oturum;
+      try { const d = uyeOku(await iste(`${VERI}/${YER.uye}/${s.uid}`, null, s.jeton)); if (kayit.id === id && kayit.uye?.k === u.k) kayit.uyeYaz({ oda: d.oda }); } catch { /* bir sonrakinde */ }
+    }
+    if (oturum) return oturum;
+  }
   let o;
   // bu sırada şifre değişmiş ya da yeniden girilmiş olabilir: eski anahtarın sonucu yenisinin üstüne yazılmaz
   const guncel = () => kayit.id === id && kayit.uye?.rt === u.rt;
@@ -97,7 +104,7 @@ async function uyeOturumu(id) {
   try { d = uyeOku(await iste(`${VERI}/${YER.uye}/${o.uid}`, null, o.jeton)); } catch (e) { if (e.kod !== 404) throw e; }
   if (!guncel()) throw new Error('kişi değişti');
   const gecmez = !d ? 'cikis' : d.a ? '' : 'kapali';
-  kayit.uyeYaz({ rt: o.rt, gecmez, ...(d && { u: d.u }) }, d?.ad);
+  uyeBakis = Date.now(); kayit.uyeYaz({ rt: o.rt, gecmez, ...(d && { u: d.u, oda: d.oda }) }, d?.ad);
   if (gecmez) throw new Error(gecmez === 'cikis' ? 'CIKIS' : 'KAPALI');
   oturum = { ...o, k: u.k };
   const iz = izOku(id); if (iz.uid !== u.k) izYaz(id, { g: [], son: '', eski: '', uid: u.k });
@@ -197,7 +204,7 @@ export const bulut = {
       if (!d.a) throw soz('Hesabın durdurulmuş. Yöneticiye sor.');
       // şifresini seçmiş ama işareti silinememiş (bağlantı kopmuş): şimdi silinir
       if (d.ilk && d.ilk !== sifre) await uyeDegis(y.localId, { ilk: '' }, y.idToken).catch(() => {});
-      return { k: d.k, u: d.u, ad: d.ad, e: d.e, uid: y.localId, rt: y.refreshToken, ilk: d.ilk === sifre };
+      return { k: d.k, u: d.u, ad: d.ad, e: d.e, uid: y.localId, rt: y.refreshToken, oda: d.oda, ilk: d.ilk === sifre };
     } catch (e) { return { hata: acikla(e) }; }
   },
   // kisi: gir() sonucu ya da kayit.uye. { hata } ya da { rt }

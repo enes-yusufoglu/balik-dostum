@@ -1,5 +1,6 @@
 // Balıklar: türe özgü modeller, derinlikte gezinme, yemleme, sıçrama ve kaynama.
 import * as THREE from 'three';
+import { kayit } from './kayit.js';
 import { ruzgar, suY } from './deniz.js';
 import { grafik } from './grafik.js';
 import { TURLER, MERALAR, KOVA, noktaBul, derinlikAl } from './turler.js';
@@ -310,7 +311,7 @@ export function balikDunyasi(sahne, dunya) {
     }
     obekler = obekler.filter((o) => o.sayi > 0 || o.canli.length);
   }
-  function obekleriKur() { zarla(tohumlu(meraId, Math.floor(Date.now() / 216e5)), obekleriDiz); yakinlari(); }
+  function obekleriKur() { zarla(tohumlu(meraId, Math.floor(Date.now() / 216e5), kayit.oda === 'aile' ? '' : kayit.oda), obekleriDiz); yakinlari(); }
   function obekleriDiz() {
     obekler = []; sonNo = yerNo = 0; geceAnah = '';
     // yapıların çevresi: kayalık, erişte, kafes açığı. Her birinde ufaklar ve sürü balığı kesin vardır

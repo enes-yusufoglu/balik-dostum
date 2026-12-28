@@ -1,6 +1,7 @@
 // Yönetici paneli: kişileri, kullanıcı adlarını ve ilk şifreleri tanımlar.
 // Yetki ekranda değil veri tabanı kuralında: yalnız yönetici hesabı yazabilir (firestore.rules). Şifre cihazda saklanmaz, her açılışta sorulur.
 import { adDuzelt, adHatasi, kullaniciDuzelt, kullaniciHatasi, kullaniciKodu, sifreHatasi } from './kayit.js';
+import { ODALAR, odaDuzelt, odaAdi } from './onbag.js';
 import { YER, iste, kimlikIste, girisIzi, jetonYenile } from './bulut.js';
 
 const rasgele = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => (b % 36).toString(36)).join('');
@@ -18,6 +19,7 @@ export function yonetimKur({ bildir, degisti }) {
   #yonetim input{font:500 16px system-ui;border:0;border-radius:10px;padding:10px 12px;background:#eef6fa;color:#10222c;min-width:0;width:100%;box-sizing:border-box}
   #yonetim button:focus-visible,#yonetim input:focus-visible{outline:3px solid #fff;outline-offset:1px}
   #yonetim .yeni{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 96px auto;gap:7px} #yonetim .duzen{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:7px;flex:1} #yonetim .sifre{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  #yonetim .odalar{display:inline-flex;gap:2px;padding:2px;border-radius:11px;background:rgba(0,0,0,.28)} #yonetim .odalar button{padding:7px 10px;background:none;color:#a9c6d3} #yonetim .odalar button.on{background:#ffd166;color:#10222c} #yonetim .yeniOda{grid-column:1/-1;display:flex;align-items:center;gap:10px}
   #yonetim .kisi{display:flex;flex-wrap:wrap;gap:7px;align-items:center;background:rgba(255,255,255,.055);border-radius:11px;padding:8px 10px} #yonetim .kisi>span{flex:1 1 170px;min-width:0} #yonetim .kisi b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #yonetim .kisi.kapali>span{opacity:.55}
   #yonetim .kural{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid rgba(150,205,228,.18);padding-top:10px} #yonetim .kural b{display:block} #yonetim .haber{color:#ffd166} #yonetim .haber:empty{display:none}
   @media (max-width:560px){#yonetim .yeni,#yonetim .duzen{grid-template-columns:1fr 1fr}}`;
@@ -26,7 +28,7 @@ export function yonetimKur({ bildir, degisti }) {
   for (const o of ['keydown', 'keyup']) kok.addEventListener(o, (e) => { if (o === 'keydown' && e.code === 'Escape') return panel(false); if (e.target.matches('input')) e.stopPropagation(); });
 
   let o = null, haber = '', mesgul = false, kisiler = [], z = false, emin = '', duzen = null, sifreAcik = false; // o: açık yönetici oturumu, yalnız bellekte
-  const bos = (s = '') => ({ ad: '', u: '', s, uElle: false, sElle: !!s });
+  const bos = (s = '', oda = 'aile') => ({ oda, ad: '', u: '', s, uElle: false, sElle: !!s });
   let taslak = bos();
   const yeniSifre = () => { let p; do p = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0'); while (/^(\d)\1+$/.test(p) || kisiler.some((k) => k.ilk === p)); return p; };
   const oner = (ad) => { const p = adDuzelt(ad).split(' '), k = kullaniciDuzelt(p[0]); return !k ? '' : kisiler.some((x) => kullaniciKodu(x.u) === kullaniciKodu(k)) && p.length > 1 ? kullaniciDuzelt(k.slice(0, 11) + p.at(-1)[0]) : k; };
@@ -41,7 +43,7 @@ export function yonetimKur({ bildir, degisti }) {
   async function oku() {
     const l = []; let sayfa = '';
     do { const v = await iste(`${YER.veri}/${YER.uye}?pageSize=100${sayfa && '&pageToken=' + encodeURIComponent(sayfa)}`, null, await jeton()); l.push(...(v.documents ?? [])); sayfa = v.nextPageToken ?? ''; } while (sayfa);
-    kisiler = l.map((d) => { const f = d.fields, m = (k) => f[k]?.stringValue ?? ''; return { uid: d.name.split('/').pop(), k: m('k'), u: m('u'), ad: m('ad'), e: m('e'), ilk: m('ilk'), a: !!f.a?.booleanValue, oynadi: !!f.oynadi?.booleanValue || !m('ilk') }; }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+    kisiler = l.map((d) => { const f = d.fields, m = (k) => f[k]?.stringValue ?? ''; return { uid: d.name.split('/').pop(), k: m('k'), u: m('u'), ad: m('ad'), e: m('e'), ilk: m('ilk'), oda: odaDuzelt(m('oda')), a: !!f.a?.booleanValue, oynadi: !!f.oynadi?.booleanValue || !m('ilk') }; }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
     try { z = !!(await iste(YER.veri + YER.genel)).fields?.z?.booleanValue; } catch (e) { if (e.kod !== 404) throw e; z = false; }
   }
   const hesapAc = async (e, s) => (await kimlikIste('signUp', await girisIzi(e, s))).localId;
@@ -72,14 +74,14 @@ export function yonetimKur({ bildir, degisti }) {
     if (h) { haber = h; return ciz(); }
     yap(`${u} eklendi. Kopyala ile giriş bilgisini gönder.`, async () => {
       const e = rasgele(20), uid = await hesapAc(e, s);
-      await yolla([{ ...belge(`${YER.giris}/${kullaniciKodu(u)}`, { e }), currentDocument: { exists: false } }, belge(`${YER.uye}/${uid}`, { k: rasgele(20), u, ad, e, a: true, ilk: s, oynadi: false })]);
-      taslak = bos(taslak.sElle ? s : ''); // elle yazılan ilk şifre sıradaki kişi için de durur
+      await yolla([{ ...belge(`${YER.giris}/${kullaniciKodu(u)}`, { e }), currentDocument: { exists: false } }, belge(`${YER.uye}/${uid}`, { k: rasgele(20), u, ad, e, a: true, ilk: s, oynadi: false, oda: taslak.oda })]);
+      taslak = bos(taslak.sElle ? s : '', taslak.oda); // elle yazılan ilk şifre sıradaki kişi için de durur
     });
   }
   // yeni giriş hesabı açılır, aynı kişiye bağlanır: balıklar yerinde kalır, eski şifre hiçbir cihazda geçmez
   const sifreVer = (k) => { const s = yeniSifre(); yap(`${k.u} için yeni ilk şifre: ${s}`, async () => {
     const e = rasgele(20), uid = await hesapAc(e, s);
-    await yolla([sil(`${YER.uye}/${k.uid}`), belge(`${YER.uye}/${uid}`, { k: k.k, u: k.u, ad: k.ad, e, a: k.a, ilk: s, oynadi: k.oynadi }), belge(`${YER.giris}/${kullaniciKodu(k.u)}`, { e })]);
+    await yolla([sil(`${YER.uye}/${k.uid}`), belge(`${YER.uye}/${uid}`, { k: k.k, u: k.u, ad: k.ad, e, a: k.a, ilk: s, oynadi: k.oynadi, oda: k.oda }), belge(`${YER.giris}/${kullaniciKodu(k.u)}`, { e })]);
   }); };
   function duzenle() {
     const { k } = duzen, ad = adDuzelt(duzen.ad), u = kullaniciDuzelt(duzen.u), h = adHatasi(ad) || kullaniciHatasi(u) || (adVar(u, k) ? 'Bu kullanıcı adı alınmış.' : '');
@@ -107,6 +109,9 @@ export function yonetimKur({ bildir, degisti }) {
   const haberSatiri = () => el('div', { className: 'haber', textContent: haber });
   const kutu = (yer, deger_, yaz, oz = {}) => { const k = el('input', { placeholder: yer, value: deger_, autocomplete: 'off', oninput: () => yaz(k), ...oz }); return k; };
   const emindir = (ad, y, is, sinif) => dugme(emin === ad ? 'Emin misin?' : y, () => { if (emin === ad) { emin = ''; is(); } else { emin = ad; ciz(); } }, sinif);
+  // kişinin göreceği oda: basınca hemen geçerli, kişi teknedeyse birkaç dakika içinde yeni odasına geçer
+  const odaSec = (secili, sec) => el('div', { className: 'odalar', role: 'group', ariaLabel: 'Oda' }, ...ODALAR.map(([id, ad]) => el('button', { textContent: ad, className: id === secili ? 'on' : '', ariaPressed: String(id === secili), disabled: mesgul, onclick: () => { if (id !== secili) sec(id); } })));
+  const odaVer = (k, oda) => yap(`${k.u} artık ${odaAdi(oda)} odasında.`, () => yolla([alan(`${YER.uye}/${k.uid}`, { oda })]).then(() => ''));
   function satir(k) {
     if (duzen?.k.uid === k.uid) {
       const ad = kutu('Adı Soyadı', duzen.ad, (n) => { duzen.ad = n.value; }, { maxLength: 40 }), u = kutu('Kullanıcı adı', duzen.u, (n) => { duzen.u = n.value = kullaniciDuzelt(n.value); }, { maxLength: 12, spellcheck: false });
@@ -114,6 +119,7 @@ export function yonetimKur({ bildir, degisti }) {
       return el('div', { className: 'kisi' }, el('div', { className: 'duzen' }, ad, u, dugme('Kaydet', duzenle, 'ana'), dugme('Vazgeç', () => { duzen = null; ciz(); })));
     }
     return el('div', { className: 'kisi' + (k.a ? '' : ' kapali') }, el('span', {}, el('b', { textContent: `${k.u} · ${k.ad}` }), el('small', { textContent: (k.a ? '' : 'Durduruldu · ') + (k.ilk ? `ilk şifre ${k.ilk} (${k.oynadi ? 'sıfırlandı, bekliyor' : 'henüz girmedi'})` : 'kendi şifresini seçti') })),
+      odaSec(k.oda, (oda) => odaVer(k, oda)),
       ...(k.ilk ? [dugme('Kopyala', () => kopyala(k))] : []),
       emindir('s' + k.uid, 'Şifre sıfırla', () => sifreVer(k)),
       dugme('Düzenle', () => { duzen = { k, ad: k.ad, u: k.u }; ciz(); }),
@@ -136,7 +142,8 @@ export function yonetimKur({ bildir, degisti }) {
     const ys = kutu('Yeni yönetici şifresi (en az 8)', '', () => {}, { type: 'password', autocomplete: 'new-password' });
     const kac = kisiler.filter((k) => k.a).length;
     pen.replaceChildren(ust(),
-      el('div', { className: 'yeni' }, ad, u, s, dugme('Ekle', ekle, 'ana')), haberSatiri(),
+      el('div', { className: 'yeni' }, ad, u, s, dugme('Ekle', ekle, 'ana'), el('div', { className: 'yeniOda' }, el('small', { textContent: 'Yeni kişinin odası' }), odaSec(taslak.oda, (oda) => { taslak.oda = oda; ciz(); }))), haberSatiri(),
+      ...(kisiler.length ? [el('small', { textContent: `${ODALAR.map(([id, ad]) => `${ad} ${kisiler.filter((k) => k.a && k.oda === id).length}`).join(' · ')}. Herkes yalnız kendi odasını ve oradakileri görür.` })] : []),
       ...(kisiler.length ? kisiler.map(satir) : [el('small', { textContent: 'Henüz kimse yok. Önce kendini ekle, sonra arkadaşlarını.' })]),
       el('div', { className: 'kural' }, el('span', {}, el('b', { textContent: 'Herkes kullanıcı adıyla girsin' }), el('small', { textContent: z ? 'Açık: kullanıcı adı olmayan tekneye binemez. Teknede olanlar atılmaz.' : 'Kapalı: eskiden ad ve PIN’le girmiş cihazlar şimdilik oynayabilir. Arkadaşlarını ekleyince aç.' })),
         el('button', { textContent: z ? 'Açık' : 'Kapalı', className: z ? 'on' : '', disabled: mesgul || (!z && !kac), onclick: () => yap(z ? 'Kapatıldı.' : 'Açıldı: artık herkes kullanıcı adıyla giriyor.', async () => { await yolla([belge(YER.genel.slice(1), { z: !z })]); setTimeout(degisti, 100); return ''; }) })),

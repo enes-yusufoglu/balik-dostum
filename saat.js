@@ -154,6 +154,7 @@ body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
   return {
     ac, kapat, evet, geldi, kayitGeldi, tahminBak,
     get oylaniyor() { return !!oylama && !oylama.verdim; },
+    odaDegisti() { no = 0; for (const k of Object.keys(gorulen)) delete gorulen[k]; oylama = null; },
     baglandi(hat) { if (no && (gorulen[hat] ?? 0) < no) oda()?.saatKayit({ no, kay }, hat); }, // sunucu saati unuttuysa yeniden yazılır
     _: { iste, kur, get no() { return no; }, get kay() { return kay; }, get oylama() { return oylama; } },
   };
