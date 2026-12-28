@@ -130,7 +130,7 @@ function ceneAgirlik(p, a, o, si, sw, bas, yeni) {
   }
 }
 export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac = 0x17120f, renk = {}, kirli = 0, kazinmis = 0, kas = 1, tutus = {}, goz = 0x3a2113, desen = 0, desenRenk = 0xffffff, desenli = [] } = {}) {
-  const { e, P } = hazirla(gltf), w = { ...bicim }, N = e.kemikler.length;
+  const pisir = {}, { e, P } = hazirla(gltf), w = { ...bicim }, N = e.kemikler.length;
   if ((w.genc || 0) > 0) w.yasli = (w.yasli || 0) - .25 * w.genc;
   if (w.zayif && w.sisman) { const d = w.sisman - w.zayif; w.sisman = Math.max(d, 0); w.zayif = Math.max(-d, 0); }
   if (w.kadin) { w.kadin_yasli = w.kadin * (w.yasli || 0); w.kadin_sisman = w.kadin * (w.sisman || 0); }
@@ -167,7 +167,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
     }
     const kivir = mad === 'sac' && parcalar.includes('sac_kivircik'), duz = mad !== 'ten' && mad !== 'goz' && !(mad === 'kumas' && desen), km = P[liste[0]], m = duz ? (km[kivir ? 'ortakK' : 'ortak'] ??= Object.assign(km.malz.clone(), { userData: { ortak: true } })) : km.malz.clone(); // düz kumaş, parlak ve saç herkeste ortak m.vertexColors = true; m.color.set(0xffffff);
     if (mad === 'ten') { // kıl maskesi: R kaş, G kirli sakal, B kazınmış saç
-      const maske = m.emissiveMap, u = { sacR: { value: new THREE.Color(sac) }, kil: { value: new THREE.Vector3(.95 * kas, kirli, kazinmis) }, maske: { value: maske } }; m.emissiveMap = null;
+      const maske = m.emissiveMap, u = { sacR: { value: new THREE.Color(sac) }, kil: { value: new THREE.Vector3(.95 * kas, kirli, kazinmis) }, maske: { value: maske } }; m.emissiveMap = null; pisir.tenM = m; pisir.u = u; pisir.ten = ten;
       m.onBeforeCompile = (s) => { Object.assign(s.uniforms, u, gozU);
         // üst kapak göz küresinin çevresinde aşağı döner; gülünce ağız köşeleri kalkar
         s.vertexShader = s.vertexShader.replace('void main() {', 'uniform float kirp, gul; uniform vec4 gozM;\nvoid main() {').replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -180,7 +180,7 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
         }`);
         s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 sacR, kil; uniform sampler2D maske;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n vec3 mk = texture2D(maske, vMapUv).rgb * kil; diffuseColor.rgb = mix(diffuseColor.rgb, sacR, clamp(mk.r + mk.g + mk.b, 0., 1.));'); }; m.customProgramCacheKey = () => 'insan-ten';
     }
-    if (mad === 'goz') { m.onBeforeCompile = (s) => { s.uniforms.irisR = { value: new THREE.Color(goz) }; s.uniforms.bakU = gozU.bakU; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform vec2 bakU;\nvoid main() {').replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv += vec2(-bakU.x, bakU.y);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 irisR;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n float ir = length(vMapUv * 2. - 1.); if (ir < .5) diffuseColor.rgb = mix(diffuseColor.rgb, irisR * (.35 + dot(diffuseColor.rgb, vec3(3.2))), (1. - smoothstep(.43, .5, ir)) * smoothstep(.17, .22, ir));'); }; m.customProgramCacheKey = () => 'insan-goz'; }
+    if (mad === 'goz') { pisir.gozM = m; pisir.goz = goz; m.onBeforeCompile = (s) => { s.uniforms.irisR = { value: new THREE.Color(goz) }; s.uniforms.bakU = gozU.bakU; s.vertexShader = s.vertexShader.replace('void main() {', 'uniform vec2 bakU;\nvoid main() {').replace('#include <uv_vertex>', '#include <uv_vertex>\n vMapUv += vec2(-bakU.x, bakU.y);'); s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec3 irisR;\nvoid main() {').replace('#include <color_fragment>', '#include <color_fragment>\n float ir = length(vMapUv * 2. - 1.); if (ir < .5) diffuseColor.rgb = mix(diffuseColor.rgb, irisR * (.35 + dot(diffuseColor.rgb, vec3(3.2))), (1. - smoothstep(.43, .5, ir)) * smoothstep(.17, .22, ir));'); }; m.customProgramCacheKey = () => 'insan-goz'; }
     if (mad === 'kumas' && desen) desenle(m, desen, desenRenk);
     if (mad === 'sac' && !m.userData.killi) killa(m, kivir);
     if (!m.userData.dolgulu) dolgula(m);
@@ -192,13 +192,13 @@ export function kisiYap(gltf, { parcalar = [], bicim = {}, ten = 0xb98262, sac =
   const v = (i) => new THREE.Vector3(J[i * 3], J[i * 3 + 1], J[i * 3 + 2]), R = (i) => { const r = e.R.slice(i * 9, i * 9 + 9); return new THREE.Matrix4().set(r[0], r[1], r[2], 0, r[3], r[4], r[5], 0, r[6], r[7], r[8], 0, 0, 0, 0, 1); }, p = {}, K = [], T = [];
   for (let i = 0; i < N; i++) { const b = new THREE.Bone(), a = e.ata[i]; b.name = e.kemikler[i]; if (a < 0) b.position.copy(v(i)); else { b.position.copy(v(i)).sub(v(a)).applyMatrix4(R(a)); K[a].add(b); } K.push(b); p[b.name] = b; const j = v(i); T.push(R(i).multiply(new THREE.Matrix4().makeTranslation(-j.x, -j.y, -j.z))); }
   { const b = new THREE.Bone(), a = e.kemikler.indexOf('bas'), j = new THREE.Vector3(0, CENE[0], CENE[1]), t0 = v(a), y = j.clone().sub(new THREE.Vector3(e.J[a * 3], e.J[a * 3 + 1], e.J[a * 3 + 2])).add(t0); b.name = 'cene'; b.position.copy(y).sub(t0).applyMatrix4(R(a)); K[a].add(b); K.push(b); p.cene = b; T.push(R(a).multiply(new THREE.Matrix4().makeTranslation(-y.x, -y.y, -y.z))); }
-  const g = new THREE.Group(), ag = new THREE.SkinnedMesh(geo, malz), capa = {}; g.add(K[0], ag); g.updateMatrixWorld(true); ag.bind(new THREE.Skeleton(K, T), new THREE.Matrix4()); ag.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.5);
+  const g = new THREE.Group(), ag = new THREE.SkinnedMesh(geo, malz), capa = {}; ag.userData.pisir = pisir; g.add(K[0], ag); g.updateMatrixWorld(true); ag.bind(new THREE.Skeleton(K, T), new THREE.Matrix4()); ag.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.5);
   for (const [ad, c] of Object.entries(e.capa)) { const d = new THREE.Object3D(); d.position.fromArray(c.p); for (const [b, k] of W) if (c.d[b]) { d.position.x += c.d[b][0] * k; d.position.y += c.d[b][1] * k; d.position.z += c.d[b][2] * k; } d.userData = c; p[c.kemik].add(d); capa[ad] = d; }
   const kisi = { g, p, ag, capa, serbest, yuz: gozU }; for (const y of ['S', 'D']) tut(kisi, gltf, y, tutus[y] || 'gevsek'); return kisi;
 }
 // gece kimsenin yüzü kapkara kalmasın: bakana dönük yerler lamba renginde hafifçe aydınlanır (ek ışık yok, bedava)
 export const geceDolgu = { value: 0 };
-function dolgula(m) {
+export function dolgula(m) {
   const eski = m.onBeforeCompile, k = Object.hasOwn(m, 'customProgramCacheKey') ? m.customProgramCacheKey() : 'insan-duz';
   m.onBeforeCompile = (s, r) => {
     eski?.call(m, s, r); s.uniforms.geceD = geceDolgu;
