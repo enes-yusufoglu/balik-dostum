@@ -1,4 +1,5 @@
 // Balık çiftliği: yüzer halkalar, korkuluk, ağ, kuş ağı, yem dubası, şamandıra ve bağlama halatları. Yerleri dunya.js KAFES listesinden gelir.
+import { grafik } from './grafik.js';
 import * as THREE from 'three';
 import { usta } from './filo.js';
 import { dokula, tekneInsan } from './tekneler.js';
@@ -108,7 +109,7 @@ export function ciftlikKur(kafesler, isikNoktalari) {
       const m = Math.hypot(yer.x - mx, yer.z - mz); kok.visible = m < 620; if (!kok.visible) return;
       isik.visible = gece; if (gece) isik.material.opacity = t % 5 < 0.6 ? 1 : 0.18;
       if (m < 150 && !dg.userData.istendi) { dg.userData.istendi = true; tekneInsan(kisiler, () => !gitti).then((a) => { if (a && !gitti) dg.add(a); }).catch(() => {}); }
-      if (m > 260 || (m > 90 && (bak = (bak + 1) % 4))) return; kur(yer, t); // uzakta dört karede bir, çok uzakta durur
+      if (m > 260 || (m > 90 && (bak = (bak + 1) % 4)) || (m > 35 && grafik.kat <= 6 && (bak = (bak + 1) % 2))) return; kur(yer, t); // uzakta dört karede bir, çok uzakta durur
     },
     // takım çiftlikte bir şeye değdi mi: ağ, kuş ağı, halat, duba ya da boş metin
     deg(X, Z, y) {

@@ -775,14 +775,14 @@ export function balikDunyasi(sahne, dunya) {
       if (!b.mesgul && !b.zipla && !b.kac && !b.model?.visible && Math.abs(b.x) + Math.abs(b.z) > 34) { b.birik = (b.birik ?? 0) + dt; if ((kareNo + b.no) % 4) continue; const s = Math.min(b.birik, 0.2); b.birik = 0; birBalik(b, s); continue; }
       if (!b.mesgul) birBalik(b, dt); else if (b.kimde) arkadasta(b, dt);
       b.faz += dt * (1.6 + Math.min(22, b.hiz / b.olcek * 5) + (b.savrul ?? 0) * 13 / (0.5 + b.olcek)); // kuyruk vuruşu hıza bağlı: saniyede boy başına bir vuruş
-      const gorunur = -b.y < gorus && (b.mesgul || Math.hypot(b.x, b.z) < 26 && ++cizilen <= 10 + grafik.seviye * 3); // kalabalık sürüde en çok bu kadarı çizilir
+      const gorunur = -b.y < gorus && (b.mesgul || Math.hypot(b.x, b.z) < 26 && ++cizilen <= 10 + grafik.kat * 3); // kalabalık sürüde en çok bu kadarı çizilir
       if (!b.model && gorunur) modelAl(b);
       if (!b.model) continue;
       b.model.visible = !b.gizle && (gorunur || b.mesgul === 'elde');
       if (b.model.visible) {
         b.model.position.set(b.x, b.y + yuzeyPayi(b), b.z);
         b.model.rotation.y = b.aci;
-        if (b.mesgul || (kareNo + b.no) % (grafik.seviye >= 8 ? 1 : grafik.seviye >= 4 ? 2 : 3) === 0) b.model.userData.yuz(b.faz, b.mesgul === 'elde' ? b.cirpinma ?? 0 : sinirla(0.35 + b.hiz / b.olcek * 0.3, 0.35, 1.2) + (b.savrul ?? 0) * 0.7);
+        if (b.mesgul || (kareNo + b.no) % (grafik.kat >= 8 ? 1 : grafik.kat >= 4 ? 2 : 3) === 0) b.model.userData.yuz(b.faz, b.mesgul === 'elde' ? b.cirpinma ?? 0 : sinirla(0.35 + b.hiz / b.olcek * 0.3, 0.35, 1.2) + (b.savrul ?? 0) * 0.7);
         suGorunumu(b, gorus, dt);
       }
     }

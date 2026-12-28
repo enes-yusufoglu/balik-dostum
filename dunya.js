@@ -718,8 +718,8 @@ export function dunyaKur(sahne, cizici, kamera) {
       if (f && (f.visible = seyir.visible)) { const s = t % 8, c = (a) => Math.max(0, 1 - Math.abs(s - a) / 0.35); f.material.opacity = 0.12 + 0.88 * Math.max(c(1), c(2.4)); } }
     const [ax, az] = don(1, 0, -sonYer.h), surat = 0.03 + akinti * 0.4; // akıntı dünyada doğuya akar
     suU.time.value += dt * (0.5 + ruzgar.g * 0.35); suU.dz.value = t; suU.kabar.value = deniz.g; suU.ruz.value = ruzgar.g;
-    suU.demir.value += ((demir ? 1 : 0) - suU.demir.value) * Math.min(1, dt * 0.4); suU.akT.value += dt * surat; suU.akG.value = Math.min(1, akinti * 1.6); suU.ayr.value = grafik.seviye > 2 ? 1 : 0;
-    iz.olc(dt, t); suU.tekHiz.value = Math.max(0, iz.hiz); suU.izGuc.value = iz.ciz(t); serpinti(dt, iz.hiz, Math.min(1, grafik.seviye / 6));
+    suU.demir.value += ((demir ? 1 : 0) - suU.demir.value) * Math.min(1, dt * 0.4); suU.akT.value += dt * surat; suU.akG.value = Math.min(1, akinti * 1.6); suU.ayr.value = grafik.kat > 2 ? 1 : 0;
+    iz.olc(dt, t); suU.tekHiz.value = Math.max(0, iz.hiz); suU.izGuc.value = iz.ciz(t); serpinti(dt, iz.hiz, Math.min(1, grafik.kat / 6));
     if (zerreler.visible) for (let i = 0; i < grafik.d.zerre; i++) {
       let x = zerre[i * 3] + ax * surat * dt, z = zerre[i * 3 + 2] + az * surat * dt;
       // görüş alanı dışına çıkan tane karşı kenardan girer
@@ -780,7 +780,7 @@ export function dunyaKur(sahne, cizici, kamera) {
       otusBekle = av ? rastgele(3, 9) : rastgele(18, 70) / (0.6 + l.length * 0.12);
       if (k) otus?.(k.kus.position, av);
     }
-    sicrama.sinir = grafik.seviye > 5 ? 12 : grafik.seviye > 2 ? 8 : 4; sicrama.guncelle(dt, t); sicrama.halkaVer(suU);
+    sicrama.sinir = grafik.kat > 5 ? 12 : grafik.kat > 2 ? 8 : 4; sicrama.guncelle(dt, t); sicrama.halkaVer(suU);
   }
   tekne.add(fener);
   // seyir ışıkları: iskele kırmızı, sancak yeşil, direk tepesi beyaz (dünya koordinatı değil, tekneye bağlı)
@@ -875,7 +875,7 @@ export function dunyaKur(sahne, cizici, kamera) {
       n.material.userData.yamac = d.ada > 0.4; n.material.needsUpdate = true;
     });
     if (cevre) { if (cevreAda !== d.ada) cevreKur(cevreId); else sadelestir(cevre); }
-    su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.seviye > 5 ? 512 : 256);
+    su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.kat > 5 ? 512 : 256);
     martilar.forEach((k, i) => { if (i >= d.marti) k.kus.visible = false; }); martiSayi = Math.min(martiSayi, d.marti); martiBak = 0;
     zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = false; // su üstünde yüzen taneler nokta nokta yansıma gibi duruyordu
   }

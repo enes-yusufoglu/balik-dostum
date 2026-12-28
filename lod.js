@@ -31,7 +31,7 @@ export function uzakAyrinti(kamera) {
   return function guncelle(kokler, zorla) {
     if (!zorla && ++bak % 15) return; // saniyede birkaç kez yeter
     // eşik: ekranda kaç noktadan küçük olan atlanır; seviye yükseldikçe ayrıntı uzakta da kalır
-    const s = grafik.seviye, nokta = s <= 3 ? 2.4 : s <= 6 ? 1.6 : s <= 8 ? 1 : 0.6, tan = Math.tan(kamera.fov * Math.PI / 360), esik = nokta / 360 * tan, esikA = 8 / Math.max(128, grafik.d.yansima) * tan;
+    const s = grafik.kat, nokta = s <= 3 ? 2.4 : s <= 6 ? 1.6 : s <= 8 ? 1 : 0.6, tan = Math.tan(kamera.fov * Math.PI / 360), esik = nokta / 360 * tan, esikA = 8 / Math.max(128, grafik.d.yansima) * tan;
     goz.setFromMatrixPosition(kamera.matrixWorld); let ayrildi = false;
     for (const kok of kokler) kok?.traverseVisible((n) => {
       if (!n.isMesh || !n.geometry?.attributes.position || n.frustumCulled === false) return;

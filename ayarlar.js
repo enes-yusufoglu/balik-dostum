@@ -37,6 +37,7 @@ export function ayarlarKur(o) {
   const oda = () => o.oda(), konus = () => oda().konus, mik = () => konus().mik;
   // --- satır türleri ---
   const kay = (ad, k, enaz, encok, adim, vars, not, { goster = yuzde, sonra = () => {}, ne = ayar } = {}) => ({ ad, tur: 'kay', enaz, encok, adim, vars, not, goster, al: () => ne[k] ?? vars, ver: (v) => { ne[k] = v; sakla(); sonra(v); } });
+  let kaliteBek = null, kaliteSure = 0; // sürgü çekilirken her adımda sahne yeniden kurulmasın
   const sec = (ad, liste, al, ver, vars, not) => ({ ad, tur: 'sec', liste, al, ver, vars, not }); // liste: [[değer, ad], …]
   const acik = (ad, k, vars, not, sonra = () => {}) => sec(ad, [[1, 'Açık'], [0, 'Kapalı']], () => ayar[k] ?? vars, (v) => { ayar[k] = v; sakla(); sonra(v); }, vars, not);
   const is = (ad, yazi, yap, not) => ({ ad, tur: 'is', yazi, yap, not });
@@ -51,12 +52,13 @@ export function ayarlarKur(o) {
     ],
     Karakterim: () => karakterSatirlari(() => onizle.goster()),
     'Görüntü': () => [
-      sec('Grafik kalitesi', SEVIYELER.slice(1).map((s, i) => [i + 1, `${i + 1} · ${s.ad}`]), () => (grafik.ozelMi ? 0 : grafik.seviye), (n) => o.kaliteSec(n), VARSAYILAN,
-        `${grafik.ozelMi ? `Özel (temel: ${SEVIYELER[grafik.seviye].ad}). ` : !grafik.secili && grafik.oto ? 'Cihazına göre otomatik seçildi. ' : ''}Seçince aşağıdaki ayrıntılar o seviyeye döner. Kol, misina ve balık her seviyede aynıdır. Ekran kartın: ${grafik.gpu || 'bilinmiyor'}.`),
+      { ...kay('Grafik kalitesi', 'kalite', 1, SEVIYELER.length - 1, 1, undefined, '', { goster: (v) => `${v} · ${SEVIYELER[v].ad}` }), al: () => kaliteBek ?? grafik.seviye, ver: (n) => { kaliteBek = n; clearTimeout(kaliteSure); kaliteSure = setTimeout(() => { kaliteBek = null; o.kaliteSec(n); ciz(); }, 350); }, notAl: () =>
+        `1 en hafif, ${SEVIYELER.length - 1} en güzel. ${grafik.ozelMi ? 'Aşağıda kendin değiştirdiklerin var. ' : !grafik.secili && grafik.oto ? 'Cihazına göre otomatik seçildi. ' : ''}Seçince aşağıdaki ayrıntılar o seviyeye döner. Kol, misina ve balık her seviyede aynıdır. Ekran kartın: ${grafik.gpu || 'bilinmiyor'}.` },
       is('Bana uygun olanı bul', () => (o.olcuyor() ? 'Ölçülüyor…' : 'Ölç'), () => o.grafikOlc().then(ciz), 'Birkaç saniye ölçer, bu bilgisayarın rahat kaldırdığı kaliteyi seçer. Başka ağır program açıksa düşük bulur.'),
       { ...sec('Çözünürlük', o.cozListe().map((c) => [c, !c ? 'Kaliteye göre' : c === 9999 ? 'Tam' : c + 'p']), () => grafik.coz, (c) => { grafik.coz = c; grafik.sakla(); o.boyutla(); }, 0), notAl: () => `Şu an ${o.boyut()}. Yükseldikçe görüntü keskinleşir, ekran kartı daha çok yorulur.` },
       acik('Kasınca çözünürlüğü düşür', 'otoCoz', 1, 'Oyun takılınca görüntü geçici olarak biraz yumuşar, düzelince geri gelir.', () => { grafik.kis = 1; o.boyutla(); }),
-      ozel('Kare sınırı', 'sinir', [[30, '30'], [45, '45'], [60, '60'], [0, 'Yok']], 'Saniyede en çok kaç görüntü çizilsin. Düşük sınır bilgisayarı serinletir, kolun hissi değişmez.'),
+      ozel('Kare sınırı', 'sinir', [[30, '30'], [40, '40'], [60, '60'], [0, 'Yok']], 'Saniyede en çok kaç görüntü çizilsin. Düşük sınır bilgisayarı serinletir, kolun hissi değişmez.'),
+      sec('Pil koruma', [[2, 'Otomatik'], [1, 'Hep açık'], [0, 'Kapalı']], () => ayar.pil ?? 2, (v) => { ayar.pil = v; sakla(); }, 2, 'Otomatikte telefon ya da fişsiz bilgisayar 10 saniye kıpırdamazsan daha az çizer; balık vurunca hemen tam hıza döner. Hep açıkta en çok 30 kare çizilir.'),
       sec('Kare sayısını göster', [[1, 'Açık'], [0, 'Kapalı']], () => (grafik.kare ? 1 : 0), (v) => { grafik.kare = !!v; grafik.sakla(); document.getElementById('kareSay').hidden = true; }, 0),
       kay('Parlaklık', 'parlaklik', 0.6, 1.5, 0.05, 1, 'Ekran karanlık ya da çok parlak geliyorsa.', { sonra: o.isikVer }),
       is('Oyun saati', () => saatYaz(), () => { ac(false); o.saat().ac(); }, '1 oyun saati 10 dakika sürer ve teknede herkes için aynıdır. Değiştirmek için oylama açılır. Kısayol: Z.'),
@@ -255,7 +257,7 @@ body.dokun #ayarlar .ipucu{display:none}
   const kok = el('div', { id: 'ayarlar', hidden: true }), nav = el('nav'), liste = el('div', { className: 'liste' }), not = el('div', { className: 'not' }), oniz = el('div', { className: 'onizle' }), onizle = onizleme(oniz);
   kilik.dinle(() => { if (acikMi && bolum === 'Karakterim') { onizle.goster(); if (!liste.querySelector('input[type=range]:active')) ciz(); } }); // sürgü tutulurken satırlar yeniden kurulmaz
   const kapat = el('button', { className: 'kapat', textContent: document.body.classList.contains('dokun') || matchMedia('(pointer: coarse)').matches ? 'Kapat' : 'Kapat (○ / Esc)', onclick: () => ac(false) });
-  const sifir = el('button', { textContent: 'Varsayılana dön', onclick: () => { for (const s of BOLUM[bolum]()) if (s.vars !== undefined && s.al() !== s.vars) s.ver(s.vars); if (bolum === 'Görüntü') o.kaliteSec(2); ciz(); } });
+  const sifir = el('button', { textContent: 'Varsayılana dön', onclick: () => { for (const s of BOLUM[bolum]()) if (s.vars !== undefined && s.al() !== s.vars) s.ver(s.vars); if (bolum === 'Görüntü') o.kaliteSec(grafik.oto || VARSAYILAN); ciz(); } });
   kok.append(el('div', { className: 'pen' }, el('header', {}, el('b', { textContent: 'Ayarlar' })), nav, liste, oniz, not, el('footer', {}, el('span', { className: 'ipucu', textContent: '✕ / Enter: gir, seç · ○ / Esc: geri · sağ sol: değiştir' }), sifir, kapat)));
   document.body.append(kok);
   for (const olay of ['keydown', 'keyup']) kok.addEventListener(olay, (e) => { if (e.target.type === 'text') e.stopPropagation(); });
