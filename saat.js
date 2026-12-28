@@ -17,6 +17,7 @@ fetch('surum.json?s=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(
   if (Math.abs(fark) > 3000) duzelt = fark;
 }).catch(() => {});
 
+export const simdi = () => Date.now() + duzelt; // herkeste aynı gerçek zaman
 export const oyunAn = () => oyunMs();
 const oyunMs = () => (Date.now() + duzelt) * HIZ + kay;
 export const oyunSaati = () => mod(oyunMs() / 3600000 + 3, 24);

@@ -10,6 +10,8 @@ import { YT_ANAHTAR } from './bulutayar.js';
 import { YTLISTE, YTKANAL } from './ytliste.js';
 import { hoparlor } from './uzam.js';
 import { geceDolgu } from './kisi.js';
+import { ytOynat } from './ytoynat.js';
+import { simdi } from './saat.js';
 const akis = (ad) => `https://rd-${ad}.medya.trt.com.tr/master_128.m3u8`, tvAkis = (ad) => `https://tv-${ad}.medya.trt.com.tr/master_360.m3u8`, tvBoy = (u, s, tel) => { const b = tel || s <= 3 ? 0 : s >= 8 ? 2 : 1; return u.replace('_360.', ['_360.', '_480.', '_720.'][b]).replace('_360p.', ['_360p.', '_480p.', '_720p.'][b]).replace('_360p500000', b ? '_480p1250000' : '_360p500000'); } /* görüntü cihazın gücüne göre */, stw = (ad) => `https://playerservices.streamtheworld.com/api/livestream-redirect/${ad}_SC`;
 export const RADYO = {
   turku: ['TRT Türkü', 'türkü', akis('trtturku'), '#b5532f', 91.4], trtfm: ['TRT FM', 'pop', 'https://trt.radyotvonline.net/trtfm', '#c8322c', 95.6], nagme: ['TRT Nağme', 'sanat müziği', akis('trtnagme'), '#7a4fa0', 101.6],
@@ -68,15 +70,15 @@ stil.textContent = `#yayinPen{position:fixed;left:50%;bottom:max(14px,env(safe-a
 #yayinPen.ev .kume{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none} #yayinPen.ev .kume button{min-height:27px;border-radius:8px;background:#272727;color:#f1f1f1;font-size:13px;padding:2px 11px} #yayinPen.ev .kume button.on{background:#f1f1f1;color:#0f0f0f} #yayinPen.ev .izg{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px 10px;grid-auto-rows:max-content;align-content:start;padding:3px 3px 12px;scrollbar-width:none} #yayinPen.sade .kmd .uc,#yayinPen.ev .kmd .uc{visibility:hidden} #yayinPen.ev .izg button{min-height:0;justify-content:flex-start;flex-direction:column;align-items:stretch;background:none;box-shadow:none;padding:0;gap:5px;border-radius:9px;font:600 12.5px/1.25 system-ui} #yayinPen.ev .izg img{flex:none;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;background:#272727} #yayinPen.ev .izg span{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;max-height:48px;padding:0 3px 2px} #yayinPen.ev .izg small{display:block;color:#aaa;opacity:1;font-size:11.5px} #yayinPen.ev .izg p{grid-column:1/-1;font-weight:500;opacity:.8;margin:4px 6px 6px} #yayinPen.ev .izg .on img{box-shadow:0 0 0 2px #f03} #yayinPen.ev :is(.imle,.kolodak,button:focus-visible){outline:3px solid #fff!important;outline-offset:0;box-shadow:none!important}
 @media (max-height:760px){#yayinPen .kmd .rakam{display:none!important}} @media (max-height:480px){#yayinPen.tv .kmd{width:124px;padding:9px 9px 7px;gap:6px} #yayinPen .kmd .dort{display:none!important} #yayinPen .kmd button{min-height:32px!important} #yayinPen .kmd .halka{width:104px;height:104px} #yayinPen .kmd .halka button{width:36px;height:36px;min-height:0!important} #yayinPen .kmd .h1,#yayinPen .kmd .h5{left:34px} #yayinPen .kmd .h2,#yayinPen .kmd .h4{top:34px} #yayinPen .kmd .halka .h3{left:29px;top:29px;width:46px;height:46px}} @media (max-width:620px){#yayinPen.tv:not(.ev) .sec{grid-template-columns:1fr}}
 #yayinPen button:focus-visible{outline:3px solid #fff;outline-offset:1px} body:has(#yayinPen:not([hidden])) :is(#orta,#cihaz,#tuslar){visibility:hidden}
-#ytKutu{position:fixed;right:max(12px,env(safe-area-inset-right));top:74px;z-index:14;width:320px;background:#0b2230;border-radius:14px;overflow:hidden;box-shadow:0 8px 30px #0009} #ytKutu iframe{display:block;width:320px;height:200px;border:0} #ytKutu.tvde{left:0!important;top:0!important;right:auto!important;z-index:-1!important;width:640px!important;border-radius:0;box-shadow:none;transform-origin:0 0;background:#000} body:has(#ytKutu.tvde){background:none} #ytKutu.tvde iframe{width:640px!important;height:360px!important} body:has(#yayinPen:not([hidden])) #ytKutu.tvde~canvas{pointer-events:none} #yayinPen .sec:has(img){grid-template-columns:repeat(2,1fr)!important} #yayinPen .sec:has(img) small{display:block} #yayinPen .sec img{width:64px;height:36px;object-fit:cover;border-radius:5px;flex:none}
-@media (max-width:620px){#yayinPen .sec{grid-template-columns:1fr 1fr}} @media (max-height:520px),(max-width:620px){#yayinPen .kume{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}} @media (max-height:520px){#yayinPen{padding:8px} #yayinPen button{min-height:38px;font-size:13px;padding:2px 9px} #yayinPen .sec{gap:6px} #yayinPen .sec small{display:none} #yayinPen .sec i{height:20px} #yayinPen .alt{margin-top:6px} #ytKutu{top:60px;width:240px} #ytKutu iframe{width:240px;height:200px}}`;
+#ytKutu{position:fixed;left:-4000px;top:0;z-index:-1;width:640px;height:360px;overflow:hidden;transform-origin:0 0;background:#000} #ytKutu iframe{display:block;width:640px;height:360px;border:0} #ytKutu.az iframe{width:356px;height:200px;transform:scale(1.8);transform-origin:0 0} #ytKutu.tvde{left:0} body:has(#ytKutu.tvde){background:none} body:has(#yayinPen:not([hidden])) #ytKutu.tvde~canvas{pointer-events:none} body:has(#yayinPen:not([hidden])):has(#ytKutu.tvde){pointer-events:none} :where(body)>:where(*){pointer-events:auto} #yayinPen .sec:has(img){grid-template-columns:repeat(2,1fr)!important} #yayinPen .sec:has(img) small{display:block} #yayinPen .sec img{width:64px;height:36px;object-fit:cover;border-radius:5px;flex:none}
+@media (max-width:620px){#yayinPen .sec{grid-template-columns:1fr 1fr}} @media (max-height:520px),(max-width:620px){#yayinPen .kume{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}} @media (max-height:520px){#yayinPen{padding:8px} #yayinPen button{min-height:38px;font-size:13px;padding:2px 9px} #yayinPen .sec{gap:6px} #yayinPen .sec small{display:none} #yayinPen .sec i{height:20px} #yayinPen .alt{margin-top:6px}}`;
 document.head.append(stil);
 
 // Safari kanal akışını ses yoluna vermez: orada düz çalar, yalnız uzaklığa göre kısılır
 const DUZ = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Safari\//.test(navigator.userAgent) && !/Chrom|Android/.test(navigator.userAgent)) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, seviye, olay, oda }) {
-  let n = '', k = '', b = 0, an = 0, ac = '', calan = null, oynuyor = false, izin = '', son = 0, cizAn = 0, tara = 0, hataSay = 0, yeniden = 0, ozNo = -1, ozHata = 0, uz = null, uzYok = 0, uAn = 0, odada = false; const ozL = [], usbda = () => ozNo >= 0 || !!uz; // uz: arkadaşın teybe taktığı USB { kim, ad }
+  let n = '', k = '', b = 0, an = 0, ac = '', calan = null, oynuyor = false, izin = '', son = 0, cizAn = 0, uzakAn = 0, tara = 0, hataSay = 0, yeniden = 0, ozNo = -1, ozHata = 0, uz = null, uzYok = 0, uAn = 0, odada = false; const ozL = [], usbda = () => ozNo >= 0 || !!uz; // uz: arkadaşın teybe taktığı USB { kim, ad }
   // oz: takılı USB'nin şarkıları
   // ---------- eşyalar ----------
   const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const d = new THREE.CanvasTexture(c); d.colorSpace = THREE.SRGBColorSpace; d.anisotropy = 4; return [c.getContext('2d'), d]; };
@@ -152,7 +154,7 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   function karla() { // akıllı televizyonun açılışı: yayın gelene kadar marka ve dönen noktalar
     kx.fillStyle = '#05070a'; kx.fillRect(0, 0, 256, 144); kx.fillStyle = '#fff'; kx.textAlign = 'center'; kx.font = '800 25px Arial, system-ui'; kx.letterSpacing = '3px'; kx.fillText('TOSHIBA', 129, 72); const t = Math.floor(performance.now() / 110); for (let i = 0; i < 8; i++) { kx.globalAlpha = 0.15 + 0.85 * (((i - t) % 8 + 8) % 8) / 7; kx.beginPath(); kx.arc(128 + Math.cos(i * Math.PI / 4) * 9, 98 + Math.sin(i * Math.PI / 4) * 9, 1.9, 0, 7); kx.fill(); } kx.globalAlpha = 1; kd.needsUpdate = true;
   }
-  const ekranMalz = (map) => { const m = ekran.material; if (m.map === map) return; m.map = map; m.color.copy(map ? new THREE.Color(1, 1, 1) : kapali); m.needsUpdate = true; };
+  const ekranMalz = (map) => { const m = cam; if (m.map === map) return; m.map = map; m.color.copy(map ? new THREE.Color(1, 1, 1) : kapali); m.needsUpdate = true; };
   teypCiz();
 
   // ---------- çalma ----------
@@ -204,10 +206,11 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   function cal() {
     if (usbda()) return; // teypte USB takılı: çıkana kadar o çalar
     const anahtar = n + k; if (ac === anahtar) return; dur(); if (!n || ayar.yayinBende === 0) return; ac = anahtar;
-    if ((n === 't' || n === 'y') && dokun() && izin !== anahtar) return; // telefonda görüntü mobil veri yer: başkası açtıysa sormadan indirme
+    tvUyu = false; if (n === 't' && ayar.gVideo === 0) { yaziNe = ''; yaziAn = Infinity; return yaziYaz('Görüntü sende kapalı'); }
+    if (n === 't' && dokun() && !tvYakin && izin !== anahtar) { tvUyu = true; return; } // telefonda görüntü yalnız televizyonun yanındayken iner
     if (agYok()) { if (n === 't') { yaziNe = ''; yaziAn = Infinity; yaziYaz('İnternet yok'); } return; } // bağlantı gelince kendiliğinden açılır
-    if (n === 'y') return ytAc();
-    calan = n === 'r' ? (corsuz.has(k) ? sesDuz : ses) : video; duzey = 0; if (n === 't') { yaziNe = ''; yaziAn = Infinity; yaziYaz(ad() + ' · bağlanıyor'); } const adres = n === 'r' ? RADYO[k][2] : hataSay > 1 ? TV[k][2] : tvBoy(TV[k][2], seviye(), dokun()), hls = HLS_YOK && /\.m3u8/.test(adres); if (!hls) calan.src = adres; const y = yolu(calan); if (y) y.kat = 0; calan.volume = y ? 1 : 0; tara = 0; if (hls) hlsVer(calan, adres); else dene();
+    if (n === 'y') { ytSon = false; kartCiz(); if (izin === anahtar && ayar.gVideo !== 0) oyn.ac(k); return; } // başkası açtıysa televizyonu görünce başlar
+    calan = n === 'r' ? (corsuz.has(k) ? sesDuz : ses) : video; duzey = 0; if (n === 't') { yaziNe = ''; yaziAn = Infinity; yaziYaz(ad() + ' · bağlanıyor'); } const adres = n === 'r' ? RADYO[k][2] : hataSay > 1 ? TV[k][2] : tvBoy(TV[k][2], seviye(), dokun() || azVeri()), hls = HLS_YOK && /\.m3u8/.test(adres); if (!hls) calan.src = adres; const y = yolu(calan); if (y) y.kat = 0; calan.volume = y ? 1 : 0; tara = 0; if (hls) hlsVer(calan, adres); else dene();
   }
   const agYok = () => navigator.onLine === false;
   function agDegisti() { if (!n || usbda()) return; clearTimeout(yeniden); hataSay = atla = 0; ac = ''; cal(); teypCiz(); ciz(false); }
@@ -221,13 +224,24 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   // çekmeyen kanalı seçen oyuncunun teybi kendiliğinden sıradakine geçer
   let atla = 0; function sirada() { if (izin !== n + k || (n !== 'r' && n !== 't') || atla >= 3) return false; const l = KUME[n].flatMap((x) => x[1]), y = l[(l.indexOf(k) + 1) % l.length], nn = n, eski = ac; atla++; setTimeout(() => { if (ac === eski) sec(nn, y); }, 1500); return true; }
   const ad = () => (n === 'r' ? RADYO[k][0] : n === 't' ? TV[k][0] : n === 'y' ? 'YouTube' : 'Kapalı');
-  // YouTube kendi oynatıcısıyla, köşede açık durur
-  const yt = Object.assign(document.createElement('div'), { id: 'ytKutu', hidden: true }); document.querySelector('canvas').before(yt); let ytSes = -1, ytAn = 0, ytGit = 0;
+  // YouTube kendi oynatıcısıyla televizyonun camında oynar; herkeste aynı yerden gider
+  const yt = Object.assign(document.createElement('div'), { id: 'ytKutu', hidden: true }); document.querySelector('canvas').before(yt); let tvYakin = false, tvUyu = false, ytSon = false, gozAn = -1e9, durduS = null;
+  // mobil veride ve bağlantı türünü söylemeyen telefonlarda düşük kalite
+  const azVeri = () => { const v = ayar.gVideo ?? 2, c = navigator.connection; return v === 1 || (v === 2 && (!!c?.saveData || c?.type === 'cellular' || (dokun() && !c?.type))); };
+  const oyn = ytOynat({ kutu: yt, ortak: () => ({ s: durduS ?? Math.max(0, (simdi() - b) / 1000), durdu: durduS != null }), elde: () => kumElde && !p.hidden, dusuk: azVeri, yaz(s, durdu) { b = Math.round(simdi() - s * 1000); durduS = durdu ? Math.round(s * 10) / 10 : null; an = Math.max(Date.now(), an + 1); gonder(ytHaber()); } });
+  const ytHaber = () => ({ ne: 'sefer', t: 'yayin', n, k, b, an, ...(durduS != null && n === 'y' ? { d: durduS } : {}) });
+  // video oynamazken camda kapağı durur
+  const kapakT = document.createElement('canvas'); kapakT.width = 512; kapakT.height = 288; const kartD = new THREE.CanvasTexture(kapakT); kartD.colorSpace = THREE.SRGBColorSpace; let kartNe = '';
+  function kartCiz() {
+    const ne = k + (ytSon ? 1 : 0) + (ayar.gVideo === 0 ? 1 : 0); if (ne === kartNe) return; kartNe = ne; const x = kapakT.getContext('2d'), alt_ = ytSon ? 'Video bitti' : ayar.gVideo === 0 ? 'Görüntü sende kapalı' : '';
+    const son_ = () => { if (alt_) { x.fillStyle = '#000a'; x.fillRect(0, 0, 512, 288); x.fillStyle = '#fff'; x.font = '600 26px system-ui'; x.textAlign = 'center'; x.fillText(alt_, 256, 154); } else { x.fillStyle = '#f03'; x.beginPath(); x.roundRect(218, 118, 76, 52, 14); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(246, 130); x.lineTo(246, 158); x.lineTo(270, 144); x.fill(); } kartD.needsUpdate = true; };
+    x.fillStyle = '#0a0a0a'; x.fillRect(0, 0, 512, 288); son_(); const r = new Image(); r.crossOrigin = 'anonymous'; r.onload = () => { if (kartNe !== ne) return; x.drawImage(r, 0, 0, 512, 288); son_(); }; r.src = `https://i.ytimg.com/vi/${k}/mqdefault.jpg`;
+  }
   // Video televizyonun camına oturur: oynatıcı tuvalin arkasında, camın düştüğü yere yatırılır; cam da saydam çizilir, önünden geçen olta, direk, insan videoyu gerçekten örter. Cam görünmüyorsa (önü kapalı, uzak, arkada) sağ üstte küçük kutuya geçer.
   const cam = ekran.material, delik = new THREE.MeshBasicMaterial({ color: 0, opacity: 0, blending: THREE.NoBlending, fog: false, toneMapped: false });
   let camAn = 0, sorgu = null, sorAn = 0; const tm = new THREE.Matrix4(), olc = new THREE.Matrix4().set(0.001, 0, 0, -0.32, 0, -0.001, 0, 0.18, 0, 0, 0, 0, 0, 0, 0, 1), boy = new THREE.Matrix4(), nok = new THREE.Vector4();
   ekran.renderOrder = 1; // camın önü açık mı: ekran, katı parçaların sonunda çizilir ve ekran kartına "bir noktası göründü mü" diye sorulur
-  ekran.onBeforeRender = (c, s, kam) => { gorAn = performance.now(); if (yt.hidden || sorgu || !kam.isPerspectiveCamera || s.overrideMaterial || c.getRenderTarget()) return; const g = c.getContext(); sorgu = { q: g.createQuery(), g, acik: true }; g.beginQuery(g.ANY_SAMPLES_PASSED, sorgu.q); };
+  ekran.onBeforeRender = (c, s, kam) => { gorAn = performance.now(); if (n !== 'y' || sorgu || !kam.isPerspectiveCamera || s.overrideMaterial || c.getRenderTarget()) return; const g = c.getContext(); sorgu = { q: g.createQuery(), g, acik: true }; g.beginQuery(g.ANY_SAMPLES_PASSED, sorgu.q); };
   ekran.onAfterRender = () => { if (sorgu?.acik) { sorgu.g.endQuery(sorgu.g.ANY_SAMPLES_PASSED); sorgu.acik = false; } };
   // kumanda elimdeyken televizyona doğru eğilip bakarım: ekran, kumandadan ve listeden kalan yere sığar
   let yak = 0, yakAn = 0, penG = 0, penAn = 0; const yP = new THREE.Vector3(), yQ = new THREE.Quaternion(), yT = new THREE.Quaternion();
@@ -246,18 +260,17 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   }
   function ekranaKoy(kam) {
     yaklas(kam); kumandaKoy(kam); evKoy(kam);
-    if (yt.hidden) return; const an = performance.now();
+    if (n !== 'y' && !yt.classList.contains('tvde')) return; const an = performance.now();
     if (sorgu && !sorgu.acik && sorgu.g.getQueryParameter(sorgu.q, sorgu.g.QUERY_RESULT_AVAILABLE)) { if (sorgu.g.getQueryParameter(sorgu.q, sorgu.g.QUERY_RESULT)) camAn = an; sorgu.g.deleteQuery(sorgu.q); sorgu = null; }
     const W = innerWidth, H = innerHeight; kam.updateMatrixWorld(); ekran.updateWorldMatrix(true, false);
     tm.multiplyMatrices(kam.projectionMatrix, kam.matrixWorldInverse).multiply(ekran.matrixWorld).multiply(olc); boy.set(W / 2, 0, 0, W / 2, 0, -H / 2, 0, H / 2, 0, 0, 0, 0, 0, 0, 0, 1); tm.premultiply(boy);
     let on = true, sol = 1e9, sag = -1e9; for (const [x, y] of [[0, 0], [640, 0], [0, 360], [640, 360]]) { nok.set(x, y, 0, 1).applyMatrix4(tm); if (nok.w < 0.05) { on = false; break; } sol = Math.min(sol, nok.x / nok.w); sag = Math.max(sag, nok.x / nok.w); }
-    const tvde = on && an - camAn < 350 && sag - sol > (yt.classList.contains('tvde') ? 80 : 95) && sag > 40 && sol < W - 40;
+    const gorur = on && an - camAn < 350 && sag - sol > Math.max(36, W * 0.05) * (yt.classList.contains('tvde') ? 0.85 : 1) && sag > 20 && sol < W - 20, tvde = gorur && !yt.hidden && oyn.durum.geldi && !oyn.durum.uyku; if (gorur) gozAn = an;
     if (tvde !== yt.classList.contains('tvde')) { yt.classList.toggle('tvde', tvde); ekran.material = tvde ? delik : cam; if (!tvde) yt.style.transform = ''; }
     tm.elements[10] = 1; // tersi olmayan dönüşümü tarayıcı çizmez
     if (tvde) yt.style.transform = `matrix3d(${tm.elements.map((v) => +v.toFixed(7)).join()})`;
   }
-  function ytAc() { const f = document.createElement('iframe'); f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.title = 'YouTube'; const s = Math.max(0, Math.round((Date.now() - b) / 1000)); f.src = `https://www.youtube-nocookie.com/embed/${k}?autoplay=1&playsinline=1&rel=0&enablejsapi=1${s > 4 ? '&start=' + s : ''}`; yt.replaceChildren(f); yt.hidden = false; ytSes = -1; ytAn = Date.now(); camAn = performance.now(); }
-  function ytKapat() { if (!yt.hidden) { yt.hidden = true; yt.classList.remove('tvde'); ekran.material = cam; yt.style.transform = ''; yt.replaceChildren(); } }
+  function ytKapat() { oyn.kapat(); yt.classList.remove('tvde'); ekran.material = cam; yt.style.transform = ''; }
   // arama: sonuçlar çocuklara uygun süzülür, yalnız oyunda açılabilen videolar gelir
   let ytL = [], ytSoz = '', ytDurum = ''; const ytBul = new Map(), coz = (s) => { const a = document.createElement('textarea'); a.innerHTML = String(s); return a.value.slice(0, 90); };
   async function ytAra(w) {
@@ -277,12 +290,11 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   function oneri() { const g = Math.floor(Date.now() / 864e5), say = {}; return hazirL().filter((v) => kume === 'Öneri' || v.ne === kume).map((v) => { const i = say[v.k] = (say[v.k] ?? -1) + 1; return [((i * 7 + g * 5 + v.k * 3) % 31) + v.k / 40, v]; }).sort((a, b) => a[0] - b[0]).slice(0, 48).map((x) => x[1]); }
   const BALIKLAR = /cipura|levrek|lufer|cinakop|palamut|istavrit|mercan|sargoz|kefal|karagoz|kalamar|ahtapot|uskumru|kolyos|kofana|torik|akya|lahos|orfoz|mirmir|izmarit|barbun|mezgit|turna|sazan|somon|alabalik|zargana|melanur|sinarit|lambuka|orkinos|olta|takim|kursun|misina|kamis|makine|yem\b|balik/;
   function hazirAra(w) { const l = duzYazi(w).split(/[^a-z0-9]+/).filter((x) => x.length > 1); if (!l.length) return oneri(); return hazirL().map((v) => { let p = 0, n = 0; for (const x of l) if (v.s.includes(x)) { n++; p += (v.b.includes(x) ? 2 : 1) + (new RegExp('(^|[^a-z0-9])' + x).test(v.s) ? 1 : 0); } return [n === l.length ? p + 100 : n > 1 ? p : 0, v]; }).filter((x) => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 48).map((x) => x[1]); }
-  const ytDe = (func, ...args) => yt.firstChild?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), 'https://www.youtube-nocookie.com');
 
   function sec(nn, kk) { // bu oyuncu seçti
     usbCek(); izin = nn + kk; if (nn && ayar.yayinBende === 0) { ayar.yayinBende = 1; sakla(); }
-    if (nn === n && kk === k && ac) { if (calan || nn === 'y') return; ac = ''; } else { n = nn; k = kk; if (nn === 't') try { localStorage.setItem('balik-tvson', kk); } catch { /* gizli pencere */ } b = an = Date.now(); gonder({ ne: 'sefer', t: 'yayin', n, k, b, an }); }
-    hataSay = 0; cal(); teypCiz(); ciz(false); olay?.(n, k, true); if (nn && agYok()) bildir('İnternet yok. Bağlantı gelince kendiliğinden açılır.', 4); else if (nn === 'y') bildir('YouTube televizyonda açıldı.', 3);
+    if (nn === n && kk === k && ac) { if (calan || nn === 'y') return; ac = ''; } else { n = nn; k = kk; if (nn === 't') try { localStorage.setItem('balik-tvson', kk); } catch { /* gizli pencere */ } an = Math.max(Date.now(), an + 1); b = nn === 'y' ? Math.round(simdi()) : an; durduS = null; gonder(ytHaber()); }
+    hataSay = 0; cal(); teypCiz(); ciz(false); olay?.(n, k, true); if (nn && agYok()) bildir('İnternet yok. Bağlantı gelince kendiliğinden açılır.', 4); else if (nn === 'y') bildir(ayar.gVideo === 0 ? 'Televizyon görüntüsü sende kapalı. Ayarlar, Ses bölümünden açabilirsin.' : 'YouTube televizyonda açıldı. Reklam çıkarsa ekrandaki “Reklamı geç” düğmesine bas.', 4);
   }
 
   // ---------- pencere ----------
@@ -345,8 +357,8 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
 
   return {
     ac(s) { if (!p.hidden) return kapat(); nerede = s ?? ''; kumElde = nerede === 't'; p.classList.toggle('tv', kumElde); liste(true); if (kumElde) kumandaCiz(); sekme = s === 't' && n === 'y' ? 'y' : nerede; if (sekme === 'y') liste(false); p.hidden = false; ciz(); }, kapat, ekranaKoy, get bakiyor() { return yak > 0.25; }, get acik() { return !p.hidden; }, get durum() { return { n, k, oynuyor, calan: !!calan, gur: calan ? yol.get(calan)?.acik() ?? null : 0 }; }, video, ses, sec, usb: { l: ozL, cal: ozCal, sec: ozSec, get no() { return ozNo; } }, get yuksek() { return !!calan && oynuyor && duzey > 0.3; },
-    haber: () => ({ ne: 'sefer', t: 'yayin', n, k, b, an }), usbHaber, usbGeldi, muzik,
-    geldi(v, kim) { if (!gecerli(v) || v.an <= an) return; if (ozNo >= 0 && v.n && v.an > uAn) ozKapat(); /* eski sürümdeki arkadaş kanal açtı: USB çıkar */ const e = n + k; n = v.n; k = v.k; b = v.b; an = v.an; hataSay = 0; if (e === n + k) return; cal(); teypCiz(); ciz(false); if (kim) bildir(n ? `${kim} ${n === 'r' ? 'teypte' : n === 't' ? 'televizyonda' : ''} ${ad()} açtı.${(n === 't' || n === 'y') && dokun() ? ' İzlemek için kamaraya gir.' : ''}`.replace('  ', ' ') : `${kim} yayını kapattı.`, 3.5); olay?.(n, k, false); },
+    haber: () => ytHaber(), usbHaber, get yt() { return { ...oyn.durum, d: durduS, son: ytSon, hedef: durduS ?? (simdi() - b) / 1000, az: yt.classList.contains('az') }; }, usbGeldi, muzik,
+    geldi(v, kim) { if (!gecerli(v) || v.an <= an) return; if (ozNo >= 0 && v.n && v.an > uAn) ozKapat(); /* eski sürümdeki arkadaş kanal açtı: USB çıkar */ const e = n + k; n = v.n; k = v.k; b = v.b; an = v.an; hataSay = 0; durduS = n === 'y' && Number.isFinite(v.d) && v.d >= 0 ? v.d : null; if (e === n + k) { if (n === 'y' && ytSon) { ac = ''; cal(); ciz(false); } return; } cal(); teypCiz(); ciz(false); if (kim) bildir(n ? `${kim} ${n === 'r' ? 'teypte' : n === 't' ? 'televizyonda' : ''} ${ad()} açtı.${(n === 't' || n === 'y') && dokun() ? ' İzlemek için televizyona yaklaş.' : ''}`.replace('  ', ' ') : `${kim} yayını kapattı.`, 3.5); olay?.(n, k, false); },
     // yer: oyuncunun yeri; baktığı eşya: 'r' teyp, 't' televizyon
     yakin(yer, yaw) { let en = 0.8, kim = null; for (const [s, e] of [['r', TEYP], ['t', EKRAN]]) { const dx = e.x - yer.x, dz = e.z - yer.z, m = Math.hypot(dx, dz); const k = (dx * -Math.sin(yaw) + dz * -Math.cos(yaw)) / m; if (m < 2.2 && yer.z > -2.95 && k > en) { en = k; kim = s; } } return kim; },
     guncelle(t, yer, giriste) { // giriş ekranında susar
@@ -356,10 +368,13 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
       const e = (n === 't' || n === 'y') && !usbda() ? EKRAN : TEYP, m = Math.hypot(yer.x - e.x, yer.z - e.z), v0 = (giriste ? 0 : yayinKis()) * (ayar.sesYayin ?? 1) * 0.5, v = v0 / (1 + (m / 6) ** 1.4), yl = calan && yol.get(calan);
       duzey = calan ? Math.min(1, v * 1.15) : 0;
       if (calan) { if (yl) { if (oynuyor) { yl.acik(); if (yl.rms > 0.004) ort += (yl.rms - ort) * 0.012; } yl.kat = v0 * 1.2 * Math.min(2.4, Math.max(0.55, 0.15 / ort)); } else calan.volume = duzey; if (!usbda() && !oynuyor && ac && hataSay < 3 && t > tara) { tara = t + 0.24; cizirti(v * 0.5); } }
-      else if (!yt.hidden) { const y = Math.round(v * 100); if (y !== ytSes || (Date.now() - ytAn < 15000 && t - ytGit > 1)) { ytDe('setVolume', y); ytSes = y; ytGit = t; } } // oynatıcı geç hazır olur, ilk saniyelerde yinelenir
       const gor = yer.z > -3.1 && m < 13;
-      if (n === 't' && !usbda() && ayar.yayinBende !== 0) { if (oynuyor && calan === video && video.videoWidth) { ekranMalz(vd); yakinMi = gor; if (!kareli && gor && t - cizAn > (seviye() <= 3 ? 0.13 : 0.066)) { cizAn = t; vd.needsUpdate = true; } } else { ekranMalz(kd); if (gor && t - cizAn > 0.09) { cizAn = t; karla(); } } } else ekranMalz(null);
-      isik.visible = n !== 't' && yt.hidden; if ((n === 'r' || usbda()) && oynuyor && gor && m < 5 && seviye() > 3 && t - cizAn > 0.2) { cizAn = t; teypCiz(yl ? Math.min(1, yl.acik() * 1.6) : Math.abs(Math.sin(t * 11)) * (0.4 + Math.random() * 0.6)); } // hoparlör gerçek müzikle titrer
+      // başından ayrılınca video durur ve inmez, dönünce herkesin olduğu yerden sürer
+      if (n === 'y' && !usbda() && ac && ayar.yayinBende !== 0) { const ya = !giriste && !yer.kat && (performance.now() - gozAn < 5000 || (m < 3.5 && yer.z > -3.1)); kartCiz(); if (ayar.gVideo === 0) { if (!yt.hidden) ytKapat(); } else if (yt.hidden) { if (ya && !ytSon) oyn.ac(k); } else { oyn.kare(ya, Math.round(v * 100)); if (oyn.bitti) { ytSon = true; ac = ''; ytKapat(); kartCiz(); } } }
+      tvYakin = !giriste && !yer.kat && yer.z > -3.1 && m < (tvYakin ? 8 : 7); if (n === 't' && dokun() && !usbda() && ayar.yayinBende !== 0) { if (tvYakin) { uzakAn = t; if (tvUyu) { ac = ''; cal(); } } else if (calan === video && t - uzakAn > 8) { dur(); tvUyu = true; ac = n + k; } }
+      if (n === 't' && ayar.gVideo === 0 && calan === video) { ac = ''; dur(); cal(); }
+      if (n === 't' && !usbda() && ayar.yayinBende !== 0) { if (oynuyor && calan === video && video.videoWidth) { ekranMalz(vd); yakinMi = gor; if (!kareli && gor && t - cizAn > (seviye() <= 3 ? 0.13 : 0.066)) { cizAn = t; vd.needsUpdate = true; } } else { ekranMalz(kd); if (gor && t - cizAn > 0.09) { cizAn = t; karla(); } } } else ekranMalz(n === 'y' && !usbda() && ayar.yayinBende !== 0 ? kartD : null);
+      isik.visible = n !== 't' && n !== 'y'; if ((n === 'r' || usbda()) && oynuyor && gor && m < 5 && seviye() > 3 && t - cizAn > 0.2) { cizAn = t; teypCiz(yl ? Math.min(1, yl.acik() * 1.6) : Math.abs(Math.sin(t * 11)) * (0.4 + Math.random() * 0.6)); } // hoparlör gerçek müzikle titrer
       const gc = Math.min(1, geceDolgu.value / 0.3); on.emissiveIntensity = n === 'r' || n === 'y' || usbda() ? 0.25 + gc * 0.9 : 0; yazi.visible = ekran.material.map !== null && t < yaziAn;
       hale.visible = n === 't' && gc > 0.1 && ekran.material.map !== null && gor;
       if (hale.visible) { if (t - isikAn > 0.2) { isikAn = t; if (ekran.material.map === vd) try { kx.drawImage(video, 0, 0, 2, 2); const d = kx.getImageData(0, 0, 2, 2).data; renkO.setRGB((d[0] + d[4] + d[8] + d[12]) / 1020, (d[1] + d[5] + d[9] + d[13]) / 1020, (d[2] + d[6] + d[10] + d[14]) / 1020); } catch { /* okunamaz */ } } hale.material.color.lerp(renkO, 0.35); hale.material.opacity = gc * 0.5; }
