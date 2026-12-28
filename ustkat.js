@@ -4,11 +4,11 @@ import * as THREE from 'three';
 import { UST } from './tekne.js';
 
 const Z = UST.y;
-export function ustKat(Y, yuzey) {
+export function ustKat(Y, yuzey, tema = 0) { // tema: 0 geleneksel, 1 denizci, 2 sade
   // yerdeki kilim
-  Y.push(yuzey('kilim', 1, 14, (u, v) => [-1.35 + 1.5 * u, Z + 0.012 + Math.max(0, Math.sin(v * 21)) * 0.003, -4.65 + 1.9 * v]));
+  Y.push(yuzey(['kilim', 'haliD', 'hasir'][tema], 1, 14, (u, v) => [-1.35 + 1.5 * u, Z + 0.012 + Math.max(0, Math.sin(v * 21)) * 0.003, -4.65 + 1.9 * v]));
   // sedirin oturma minderi: dört parça; sırt yastıkları kabarık
-  const yastik = (ad, x, y, z, en, boy, kal, yat) => { for (const yuz of [-1, 1]) Y.push(yuzey(ad, 8, 8, (u, v) => {
+  const yastik = (ad, x, y, z, en, boy, kal, yat) => { for (const yuz of [-1, 1]) Y.push(yuzey([ad, 'cizgi', 'keten'][tema], 8, 8, (u, v) => {
     const k = yuz * kal * (1 - (2 * u - 1) ** 6) * (1 - (2 * v - 1) ** 6), a = (0.5 - v) * en, b = (yuz > 0 ? u - 0.5 : 0.5 - u) * boy;
     return [x + a * Math.cos(yat) - k * Math.sin(yat), y + a * Math.sin(yat) + k * Math.cos(yat), z + b];
   })); };
@@ -24,6 +24,8 @@ export function ustKat(Y, yuzey) {
     ampul,
     kur(u, { kut, sil, top, hal, saksi }) {
       for (const k of [-1, 1]) for (let i = 0; i < 14; i++) u.boru(ip(k, i / 14), ip(k, (i + 1) / 14), 4, 0.006, '#e8e0c8');
+      // denizci: iki ipte ampullerin arasına işaret flamaları
+      if (tema === 1) for (const k of [-1, 1]) for (let i = 1; i < 9; i++) { const a = ip(k, (i + 0.25) / 9), b = ip(k, (i + 0.75) / 9), o = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.2, (a[2] + b[2]) / 2]; u.ucgen([...a, ...b, ...o], ['#1d3f66', '#f4f0e4', '#c8382c', '#f2c230'][(i + (k > 0 ? 2 : 0)) % 4]); }
       // çay masası: yuvarlak bakır tepsi, tahta ayak; demlik, bardaklar, lokumluk
       const [mx, mz] = [1.5, -3.6];
       sil(0.03, 0.05, 0.4, '#6b3d1e', mx, Z + 0.21, mz, 12); sil(0.17, 0.2, 0.035, '#6b3d1e', mx, Z + 0.02, mz, 18);
@@ -41,7 +43,7 @@ export function ustKat(Y, yuzey) {
       const [dx, dz] = [-0.95, -5.3]; for (let i = 0; i < 3; i++) { const a = 0.5 + i * Math.PI * 2 / 3; u.boru([dx + Math.cos(a) * 0.2, Z, dz + Math.sin(a) * 0.2], [dx, Z + 1.12, dz], 7, 0.014, '#7a4a26'); }
       sil(0.03, 0.03, 0.08, '#a8782c', dx, Z + 1.14, dz, 12);
       { const p = (t) => [dx - 0.3 * t, Z + 1.2 + 0.03 * t, dz - 0.36 * t]; u.boru(p(-0.6), p(-0.1), 12, 0.026, '#b98a35'); u.boru(p(-0.1), p(0.45), 12, 0.033, '#8a4a22'); u.boru(p(0.45), p(0.95), 14, 0.041, '#b98a35'); u.boru(p(0.92), p(0.97), 14, 0.046, '#8a5f20'); u.boru(p(-0.64), p(-0.58), 12, 0.03, '#8a5f20'); }
-      saksi(-1.38, Z, -2.02, ['#d42a3a', '#e8495a'], '#c8452f'); saksi(2.2, Z, -2.0, ['#f3f0ea', '#f0b7c4'], '#2f6f9a');
+      saksi(-1.38, Z, -2.02, [['#d42a3a', '#e8495a'], ['#f3f0ea', '#dfe8f2'], null][tema], ['#c8452f', '#1d3f66', '#b9a888'][tema]); saksi(2.2, Z, -2.0, [['#f3f0ea', '#f0b7c4'], ['#f3f0ea', '#dfe8f2'], null][tema], ['#2f6f9a', '#f0ece0', '#b9a888'][tema]);
       // kürek ve kakıç, sancak küpeştesinin dışında asılı
       u.boru([2.65, Z + 0.52, -4.6], [2.65, Z + 0.52, -2.2], 7, 0.02, '#c89a5e'); kut(0.02, 0.15, 0.55, '#d8492f', 2.65, Z + 0.52, -4.8); u.boru([2.65, Z + 0.38, -4.5], [2.65, Z + 0.38, -2.1], 7, 0.017, '#b98a55'); kut(0.02, 0.05, 0.12, '#8c959b', 2.65, Z + 0.38, -4.55);
     },
