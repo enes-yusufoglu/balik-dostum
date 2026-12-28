@@ -17,7 +17,7 @@ const ESNAF = [
   { ad: 'Balıkçı Sevim', huy: 'taze', ten: '#e2b08c', sac: '#6b3f2a', ust: '#2f7f86', sapka: 'yazma', biyik: 0, ovgu: 'Gözü cam gibi, bugünün malı bu.' },
   { ad: 'Pazarcı Kadir', huy: 'ucuz', ten: '#b97f58', sac: '#22201e', ust: '#b2552f', sapka: 'kasket', biyik: 1, ovgu: 'Pazarda bunu ben kime satayım be abi.' },
   { ad: 'Otelci Haluk', huy: 'iri', ten: '#dcae8d', sac: '#8d8a85', ust: '#22364d', sapka: '', biyik: 0, ovgu: 'Akşama misafirim var, bana lazım.' },
-  { ad: 'Meyhaneci Cemal', huy: 'taze', ten: '#cf9670', sac: '#4b4642', ust: '#6d2b36', sapka: '', biyik: 1, ovgu: 'Bunun yanına bir de roka, tamamdır.' },
+  { ad: 'Lokantacı Cemal', huy: 'taze', ten: '#cf9670', sac: '#4b4642', ust: '#6d2b36', sapka: '', biyik: 1, ovgu: 'Bunun yanına bir de roka, tamamdır.' },
   { ad: 'Toptancı Rıza', huy: 'ucuz', ten: '#c58d66', sac: '#1d1b1a', ust: '#4d5a3a', sapka: 'kasket', biyik: 0, ovgu: 'Ben kasayla alırım, tek balığa bu para çok.' },
 ];
 const rast = (a, b) => a + Math.random() * (b - a), biri = (l) => l[Math.floor(Math.random() * l.length)];

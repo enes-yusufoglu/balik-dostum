@@ -1,10 +1,10 @@
-// Dümen kaptandan istenir: anahtar kaptandadır, anahtarsız motor çalışmaz. İzin verince demiri çeker, anahtarı takıp motoru çalıştırır, dümeni bırakır.
+// Dümen kaptandan istenir: anahtar kaptandadır, anahtarsız motor çalışmaz. İzin verince yardımcısı demiri çeker, kaptan anahtarı takıp motoru çalıştırır, dümeni bırakır.
 // Kullanılmazsa söylenir, sonra anahtarı alıp demiri yine atar. Durumu isteyen (o gittiyse odayı yöneten) yürütür, öbürleri aynı işi izler.
-const ISTER = ['izin1', 'izin2'], ANAHTAR = ['izin3', 'izin4'], ACILDI = ['acildi1', 'acildi2'], GERI = ['geri1', 'geri2'], SAKA = ['saka1', 'saka2', 'saka3'], KIZDI = ['kizdi1', 'kizdi2'], OYALA = ['oyala1', 'oyala2'];
+const ISTER = ['izin2'], ANAHTAR = ['izin3', 'izin4'], ACILDI = ['acildi1', 'acildi2'], GERI = ['geri2'], SAKA = ['saka1', 'saka2', 'saka3'], KIZDI = ['kizdi1', 'kizdi2'], OYALA = ['oyala1', 'oyala2'];
 const BOS = 45, DURUR = 75, UYAR = 25, UNUTUR = 240; // dümen boş kalırsa, dümende yol almadan durulursa, önceden söylenir (sn), kızgınlığı geçer
 
 // demir(v): atar ya da çeker · demirde(): zincir dipte mi · yukarida(): zincir toplandı mı · kaptan(): { is, isT }
-export function izinKur({ oda, bagli, yolda, demir, demirli, yukarida, kaptan, dumende, hiz, birak, de, bildir, mars, sustur }) {
+export function izinKur({ oda, bagli, yolda, demir, demirli, yukarida, kaptan, mico, dumende, hiz, birak, de, bildir, mars, sustur }) {
   let d = '', kim = '', t = 0, bos = 0, yol = 0, uyardi = false, demirAt = true, cek = false, kiz = 0, kizT = -1e9, an = 0, no = 0, dedi = false, takili = false;
   const sec = (l) => l[no++ % l.length];
   const gonder = () => { if (oda().acik) oda().olay({ ne: 'sefer', t: 'izin', d, kim, c: cek ? 1 : 0, a: demirAt ? 1 : 0 }); };
@@ -16,7 +16,7 @@ export function izinKur({ oda, bagli, yolda, demir, demirli, yukarida, kaptan, d
   function iste(sozlu = true) {
     if (d === 'hazir') return true;
     if (yolda()) { kim = oda().kimlik; demirAt = true; bos = yol = 0; uyardi = false; takili = true; cek = false; gec('hazir'); return true; } // kaptan sürüyor, motor zaten çalışıyor: yerini verir
-    if (d === 'demir' || d === 'anahtar') { bildir(d === 'demir' ? 'Kaptan demiri çekiyor, az bekle.' : 'Kaptan anahtarı takıyor, az bekle.', 2.5); return false; }
+    if (d === 'demir' || d === 'anahtar') { bildir(d === 'demir' ? 'Kerem demiri çekiyor, az bekle.' : 'Kaptan anahtarı takıyor, az bekle.', 2.5); return false; }
     const kizgin = kiz > 0 && an - kizT < UNUTUR; if (!kizgin) kiz = 0;
     demirAt = d === 'geri' ? demirAt : bagli() || demirli(); kim = oda().kimlik; bos = yol = 0; uyardi = false; cek = false;
     const cekilir = !bagli() && demirli(), l = kizgin ? SAKA[Math.min(SAKA.length, kiz) - 1] : sec(cekilir ? ISTER : ANAHTAR);
@@ -24,11 +24,11 @@ export function izinKur({ oda, bagli, yolda, demir, demirli, yukarida, kaptan, d
     return sozlu ? false : l;
   }
   // kaptan işe vardı mı; yolu kapalıysa oyuncuyu bekletmez
-  const vardi = (is, sn, enCok) => { const k = kaptan(); return (k.is === is && k.isT > sn) || t > enCok; };
+  const vardi = (is, sn, enCok) => { const k = is === 'demir' ? mico() : kaptan(); return (k.is === is && k.isT > sn) || t > enCok; };
   function geri(kizgin) { if (kizgin) { kiz = an - kizT < UNUTUR ? kiz + 1 : 1; kizT = an; } birak(); cek = false; gec('geri'); de(kizgin ? sec(KIZDI) : demirAt && !bagli() ? sec(GERI) : 'geri3'); }
 
   function guncelle(dt) {
-    an += dt; if (!d) return; t += dt; takili = d === 'hazir' || (d === 'anahtar' && kaptan().is === 'anahtar' && kaptan().isT > 1.1) || (d === 'geri' && takili && !(kaptan().is === 'anahtar' && kaptan().isT > 1));
+    an += dt; if (!d) return; t += dt; takili = d === 'hazir' || ((d === 'anahtar' || d === 'demir') && kaptan().is === 'anahtar' && kaptan().isT > 1.1) || (d === 'geri' && takili && !(kaptan().is === 'anahtar' && kaptan().isT > 1));
     if (yolda() && !dumende() && !oda().surucu) return sifirla(benim()); // kaptan kendi yola çıktı
     if (dumende() && d !== 'hazir') { kim = oda().kimlik; cek = false; return gec('hazir'); } // dümeni tutan varsa anahtar yerindedir
     if (!benim()) { if (t > 150 && d !== 'hazir') sifirla(false); return; }
@@ -54,10 +54,12 @@ export function izinKur({ oda, bagli, yolda, demir, demirli, yukarida, kaptan, d
     iste, guncelle, sifirla,
     get durum() { return d; }, get motor() { return d === 'hazir'; }, get takili() { return takili; }, get kizgin() { return kiz; },
     // kaptanın o anki işi (kaptan.js)
-    get gorev() { return d === 'demir' || cek ? 'demir' : d === 'anahtar' || d === 'geri' ? 'anahtar' : ''; },
+    get gorev() { return !cek && (d === 'demir' || d === 'anahtar' || d === 'geri') ? 'anahtar' : ''; },
+    // yardımcının işi
+    get demirIsi() { return d === 'demir' || cek; },
     // dümene geçen kişi işi üstlenir
     gecti() { kim = oda().kimlik; bos = 0; uyardi = false; if (d !== 'hazir') { d = 'hazir'; } gonder(); },
-    // dümendeyken demir dipteyse kaptan gidip çeker
+    // dümendeyken demir dipteyse yardımcı gidip çeker
     demirCek() { if (d !== 'hazir' || cek) return; cek = true; t = 0; kim = oda().kimlik; gonder(); de(sec(ISTER)); },
     haber: () => ({ ne: 'sefer', t: 'izin', d, kim, c: cek ? 1 : 0, a: demirAt ? 1 : 0 }),
     geldi(y, ad) {

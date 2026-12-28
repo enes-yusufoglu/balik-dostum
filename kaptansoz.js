@@ -9,7 +9,7 @@ export const SOZ = {
   bos1: 'İpi gevşettin! Sar, sar, sar!', bos2: 'Boşluk verme dedim ya sana!',
   izle1: 'Yavaş. Balık yorulsun, sen değil.', izle2: 'Sar şimdi, dönüyo. Hadi!', izle3: 'Gidiyosa gitsin. İnat etme balıkla.', izle4: 'Kepçe hazır, sen onu yanıma getir.',
   //# av2 | Loud and lively, half scolding half delighted, right after landing or losing a fish. Rough laugh in the voice, sometimes bitter.
-  sevin1: 'Hah şöyle! Eline sağlık be!', sevin2: 'Maşallah maşallah! Balığa bak balığa!', sevin3: 'Aferin lan sana. Tam vaktinde vurdun.', sevin4: 'Vallahi helal olsun. Al, koy kovaya.', sevin5: 'Bu akşam rakı buna yakışır ha!',
+  sevin1: 'Hah şöyle! Eline sağlık be!', sevin2: 'Maşallah maşallah! Balığa bak balığa!', sevin3: 'Aferin lan sana. Tam vaktinde vurdun.', sevin4: 'Vallahi helal olsun. Al, koy kovaya.',
   al_cipura: 'Çupraya bak, takoz gibi! Maşallah.', al_lidaki: 'Lidaki bu daha, çocuk. Ama tavada güzel olur.', al_levrek: 'Levrek! Gümüş gibi parlıyo, bak hele.', al_sinarit: 'Sinarit be! Denizin ağası bu, ağası!', al_mercan: 'Mercan. Rengine bak, nar gibi.', al_akya: 'Akya! Kolunu bi yokla, yerinde mi?', al_lufer: 'Lüfer bu, parmağını uzatma. Alır götürür.', al_palamut: 'Palamut! Arkası gelir bunun, durma at.', al_barbun: 'Barbun, barbun! Halde altın bu, altın.', al_sargoz: 'Sargoz. Taşın kurnazı. İyi kandırdın.', al_ufak: 'Olsun, tava kendini doldurmaz.', al_iri: 'Yarabbi şükür! Ben böylesini kaç senedir görmedim.',
   kucuk1: 'Bırak onu, daha bebe. Büyüsün de gelsin.', kucuk2: 'Boyu kurtarmaz bunun. Sal gitsin, günah.',
   kepce1: 'Dur dur, kepçeyi veriyom!', kepce2: 'Kafasını çevir, kafasını! Kepçe altta.', kepce3: 'Sakın kamışla asılma, burnunu yırtar!',

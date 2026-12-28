@@ -44,7 +44,7 @@ export function tepkiKur({ soyle, an = () => Date.now(), taze = () => true }) {
           else if (d.kilo > d.iriSinir * 1.6) de('al_iri', 0, { ara: 1, kes: true });
           else if (ad && Math.random() < (d.kilo > 0.6 ? 0.7 : 0.25)) de('al_' + ad, 0, { ara: 2, kes: true });
           else if (d.kilo < 0.2) de('al_ufak', 0, { ara: 12, olas: 0.4 });
-          else de('sevin', 5, { ara: 4, kes: true, olas: d.kilo > 0.6 ? 0.8 : 0.2 });
+          else de('sevin', 4, { ara: 4, kes: true, olas: d.kilo > 0.6 ? 0.8 : 0.2 });
           if (seri === 4) de('bol', 1, { gec: 14 });
         }
         if ((e.hal === 'cekim' || e.hal === 'kaldir') && d.hal === 'hazir') { 

@@ -23,6 +23,7 @@ const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 export const TIPLER = {
   kaptan: { ten: 0xb98262, sac: 0xd8ccb8, tisort: 0x1d2f4a, sort: 0x3a3f45, ayakkabi: 0x2a211b, sapka: 0xf1efe8, bas: ['sapka', 'sac'], biyik: true, biyikTur: 3, sakal: false, yasli: 0.35, yuz: 1, sisman: 0.4, boy: 1 },
   tayfa: { ten: 0xa9714f, sac: 0x17120f, tisort: 0xe9e5da, sort: 0x2e4258, ayakkabi: 0xd8d8d4, bas: ['sac'], biyik: false, sakal: true, yuz: 3, boy: 1.01 },
+  mico: { ten: 0xb47e58, sac: 0x1d1510, tisort: 0x35607a, sort: 0x2f3a45, ayakkabi: 0x23282b, bereRenk: 0xb5502e, yelek: 0x3c4a3a, cizmeRenk: 0x20302c, giyim: ['bere', 'yelek', 'uzunkol', 'pantolon', 'cizme'], bas: ['sac'], biyik: false, sakal: false, genc: 0.6, yuz: 3, zayif: 0.25, boy: 0.99 },
   dede: { ten: 0xc49272, sac: 0xe2dfd8, tisort: 0x7f9aa6, sort: 0x6d6250, ayakkabi: 0x4a3626, bas: ['hasir', 'sac'], biyik: true, sakal: false, yasli: 1, yuz: 4, sisman: 0.25, boy: 0.96 },
   abla: { ten: 0xd2a183, sac: 0x3b2417, tisort: 0xb8483e, sort: 0x26394d, ayakkabi: 0xe8e4dc, bas: [], giyim: ['tunik', 'pantolon', 'basortu'], basortuRenk: 0xe6d9c3, kadin: 1, yuz: 2, zayif: 0.3, boy: 0.94 },
   genc: { ten: 0xba8260, sac: 0x2a1a10, tisort: 0xd9a441, sort: 0x55604a, ayakkabi: 0x2b2f36, sapka: 0x274a63, bas: ['sapka', 'sac'], genc: 1, yuz: 5, zayif: 0.4, boy: 0.98 },
@@ -265,14 +266,15 @@ export function elKamisi(renk = 0x1c2226) { // iki nokta arasında incelen kamı
 export function murettebat(tekne, engeller, golge) {
   const KISI = [
     { tip: 'kaptan', x: 0, z: -4.4, yaw: 0, durus: 'ayakta', r: 0.34 },
+    { tip: 'mico', x: -1.2, z: 1.6, yaw: 0, durus: 'ayakta', r: 0.34 },
     { tip: 'dede', durus: 'otur', r: 0.5, koltuk: 2, misafir: true },
     { tip: 'genc', durus: 'otur', r: 0.5, koltuk: 3, misafir: true },
     { tip: 'abla', x: -1.8, z: 0.7, yaw: Math.PI / 2, durus: 'olta', r: 0.5, misafir: true },
   ];
-  const hepsi = [], kaptan = kaptanKur(tekne, golge);
+  const hepsi = [], kaptan = kaptanKur(tekne, golge), mico = kaptanKur(tekne, golge, true); kaptan.durum.oteki = mico.engel; mico.durum.oteki = kaptan.engel;
   let odada = false, izlenen = null, alkisla = false;
   const v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), m1 = new THREE.Matrix4();
-  const engelle = () => { engeller.length = 0; for (const k of hepsi) if (k.tip !== 'kaptan' && k.g.visible) engeller.push([k.g.position.x, k.g.position.z, k.r]); };
+  const engelle = () => { engeller.length = 0; for (const k of hepsi) if (k.tip !== 'kaptan' && k.tip !== 'mico' && k.g.visible) engeller.push([k.g.position.x, k.g.position.z, k.r]); };
   let kurulu = null;
   let yagmurda = false, giyAn = 0;
   const kurBir = (k, bu, ys = yagmurda) => insanYap(havaTipi(TIPLER[k.tip], ys, KISI.indexOf(k) + 1), golge).then((i) => {
@@ -297,7 +299,7 @@ export function murettebat(tekne, engeller, golge) {
   const kur = () => { const bu = kurulu = model(); return Promise.all(KISI.map((k) => kurBir(k, bu))); };
   const hazir = kur();
   return {
-    hazir, kaptan,
+    hazir, kaptan, mico,
     yenile() { if (model() === kurulu) return false; kur(); return true; },
     izle(k, bak, alkis) { izlenen = bak || alkis ? k : null; alkisla = alkis; },
     odada(v) { if (v === odada) return; odada = v; for (const k of hepsi) if (k.misafir) { k.g.visible = !v; if (k.kamis) k.kamis.visible = k.ip.visible = !v; } engelle(); },
@@ -311,6 +313,7 @@ export function murettebat(tekne, engeller, golge) {
         if (izlenen) { const a = Math.atan2(-(izlenen.x - k.g.position.x), -(izlenen.z - k.g.position.z)) - k.yaw; bak = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(bak) > 2.1) bak = null; }
         k.alkis = (k.alkis ?? 0) + ((alkisla && (k.tip === 'kaptan' ? kaptan.is === 'izle' : k.misafir && k.durus === 'otur' && !k.cay) ? 1 : 0) - (k.alkis ?? 0)) * 0.08;
         if (k.tip === 'kaptan') { kaptan.guncelle(t, k, k.alkis); continue; }
+        if (k.tip === 'mico') { mico.guncelle(t, k, 0); continue; }
         k.poz(t, k.durus, 0, 0, bak, k.alkis, 0, k.ek);
         if (k.cay) { k.p.elD.updateWorldMatrix(true, false); k.cay.quaternion.setFromRotationMatrix(m1.extractRotation(k.p.elD.matrixWorld)).invert(); } // bardak hep dik
         if (!k.kamis) continue;

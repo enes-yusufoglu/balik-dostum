@@ -18,11 +18,12 @@ const MIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 
 export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, cay, izin }) {
   const p = Object.assign(document.createElement('div'), { id: 'diyalog', hidden: true }), soz = document.createElement('div'), sec = document.createElement('div'); soz.className = 'soz'; sec.className = 'sec'; p.append(soz, sec); document.body.append(p);
+  let K = null, kSayfa = null; // K: kaptandan başka biriyle konuşuluyorsa o kişi (mico.js)
   const sayac = {}; let tani = null, dugmeler = [], kapanir = 0, sorulan = '';
   // aynı soruya sırayla başka cevap
   const sirayla = (ad, ...l) => l[(sayac[ad] = (sayac[ad] ?? -1) + 1) % l.length], rast = (ad, n) => ad + (1 + Math.floor(Math.random() * n));
-  function yaz(l, ben) { soz.innerHTML = cizim('dumen'); const y = document.createElement('div'); if (ben) { const k = document.createElement('small'); k.textContent = 'Sen: ' + ben; y.append(k); } y.append([].concat(l).map(metin).join(' ')); soz.append(y); }
-  function cevap(l, ben) { yaz(l, ben); de(l); }
+  function yaz(l, ben) { soz.innerHTML = K ? K.simge : cizim('dumen'); const y = document.createElement('div'); if (ben) { const k = document.createElement('small'); k.textContent = 'Sen: ' + ben; y.append(k); } y.append([].concat(l).map(K ? K.metin : metin).join(' ')); soz.append(y); }
+  function cevap(l, ben) { yaz(l, ben); (K ? K.de : de)(l); }
 
   // ---------- cevaplar ----------
   const derinlik = () => { const d = bilgi(), m = derinlikAl(d.mera, d.tekne.x, d.tekne.z), n = noktaBul(d.mera, d.tekne.x, d.tekne.z); return ['d' + (m >= 65 ? 70 : m >= 57.5 ? 60 : Math.max(5, Math.round(m / 5) * 5)), { kum: 'kum', kaya: 'kaya', ot: 'ot' }[n?.dip ?? 'kum'] ?? 'kum']; };
@@ -62,7 +63,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
   function ciz(s) {
     sayfa = s; const l = s().map(([simge, ad, is]) => ({ simge, ad, is: () => { clearTimeout(kapanir); S.secim?.(); is(ad); } }));
     dugmeler = l.map((d, i) => { const b = document.createElement('button'); b.innerHTML = (cizim(d.simge) ?? '') + '<span></span>' + (kol() || document.body.classList.contains('dokun') ? '' : `<b>${i + 1}</b>`); b.children[1].textContent = d.ad; b.onclick = () => { b.blur(); d.is(); }; return b; });
-    const k = document.createElement('button'); k.className = 'kapat'; k.dataset.k = 'tamam'; k.innerHTML = cizim('el') + '<span>Eyvallah kaptan</span>'; k.onclick = () => { k.blur(); S.secim?.(); yaz(rast('eyv', 4)); de(rast('eyv', 4)); kapatirken(900); };
+    const k = document.createElement('button'); k.className = 'kapat'; k.dataset.k = 'tamam'; k.innerHTML = cizim('el') + `<span>${K ? K.hoscakal : 'Eyvallah kaptan'}</span>`; k.onclick = () => { k.blur(); S.secim?.(); cevap(K ? K.veda() : rast('eyv', 4)); kapatirken(900); };
     const m = document.createElement('button'); m.className = 'mik'; m.innerHTML = MIK + `<span></span>${kol() || document.body.classList.contains('dokun') ? '' : '<b>X</b>'}`; m.onclick = () => { m.blur(); dinle(); };
     sec.replaceChildren(...dugmeler, ...(Tani ? [m] : []), k); mikYaz(); p.odak = dugmeler[0];
   }
@@ -71,15 +72,15 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
   // ---------- konuşarak ----------
   function dinle() {
     if (p.hidden || !Tani) return; clearTimeout(kapanir); if (tani) return void tani.stop();
-    ses.sus(); const t = tani = new Tani(); t.lang = 'tr-TR'; t.interimResults = true; t.maxAlternatives = 1; let son = '', hata = '';
+    (K ? K.ses : ses).sus(); const t = tani = new Tani(); t.lang = 'tr-TR'; t.interimResults = true; t.maxAlternatives = 1; let son = '', hata = '';
     t.onresult = (e) => { son = [...e.results].map((r) => r[0].transcript).join(' '); mikYaz(son.slice(-34)); };
     t.onerror = (e) => { hata = e.error; };
-    t.onend = () => { if (tani !== t) return; tani = null; mikYaz(hata === 'not-allowed' || hata === 'service-not-allowed' ? 'Mikrofon izni yok' : hata === 'network' ? 'Şu an dinlenemiyor' : undefined); if (p.hidden) return; if (son.trim()) anla(son); else if (!hata || hata === 'no-speech') cevap(sirayla('duymadi', 'anla2', 'anla1')); };
+    t.onend = () => { if (tani !== t) return; tani = null; mikYaz(hata === 'not-allowed' || hata === 'service-not-allowed' ? 'Mikrofon izni yok' : hata === 'network' ? 'Şu an dinlenemiyor' : undefined); if (p.hidden) return; if (son.trim()) anla(son); else if (!hata || hata === 'no-speech') cevap(K ? K.selam() : sirayla('duymadi', 'anla2', 'anla1')); };
     try { t.start(); mikYaz(); } catch { tani = null; mikYaz(); }
   }
   // söylenenden ne istendiğini çıkarır; ilk uyan geçerlidir
   function anla(ham) {
-    const s = sade(ham), var_ = (r) => r.test(s), d = bilgi(), ben = ham.trim();
+    const s = sade(ham), var_ = (r) => r.test(s), d = bilgi(), ben = ham.trim(); if (K) return kSayfa.anla(s, ben);
     if (sorulan === 'nasil' && !var_(/götür|gid|dön|balık/)) return nasil(var_(/kötü|değil|yok|yorgun|hasta|sıkıl|bezgin|üzgün|idare/) ? 'm_nasil_kotu' : 'm_nasil_iyi', ben);
     sorulan = '';
     if (var_(/iskele|limana|eve dön|kıyıya|dönelim|geri dön|balık hal/) && !d.sefer.bagli) return don(ben);
@@ -105,8 +106,8 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     cevap(sirayla('anlamadi', 'anla3', 'anla1', 'anla2'), ben);
   }
 
-  function ac() { if (!p.hidden) return; clearTimeout(kapanir); p.hidden = false; sorulan = ''; const b = rast('buyur', 4); yaz(b); de(b, false); ciz(ana); }
+  function ac(kisi = null) { if (!p.hidden) return; clearTimeout(kapanir); p.hidden = false; sorulan = ''; K = kisi; if (K) { kSayfa = K.ana({ bilgi, cevap, ciz, kapatirken }); const b = K.selam(); yaz(b); K.de(b, false); return ciz(kSayfa.ana); } const b = rast('buyur', 4); yaz(b); de(b, false); ciz(ana); }
   function kapat() { clearTimeout(kapanir); if (p.hidden) return; p.hidden = true; const t = tani; tani = null; try { t?.abort(); } catch {} }
   addEventListener('keydown', (e) => { if (p.hidden || e.repeat || e.target.closest?.('input')) return; if (e.code === 'Escape') return kapat(); const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (n) dugmeler[n[1] - 1]?.click(); });
-  return { ac, kapat, dinle, anla, get acik() { return !p.hidden; } };
+  return { ac, kapat, dinle, anla, get kisi() { return p.hidden ? null : K; }, get acik() { return !p.hidden; } };
 }
