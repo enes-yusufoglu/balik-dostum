@@ -155,8 +155,8 @@ export function sicrama(guc, pan = 0) {
   patla({ frekans: 500, son: 90, sure: 0.25 + guc * 0.3, guc: guc * 0.45, tip: 'lowpass', pan, kanal: su });
   for (let i = 0; i < 14 * guc; i++) nota(r(500, 1500), r(900, 2400), 0.05, 0.025, 'sine', r(0.1, 0.7), pan, su); // damlalar
 }
-export const savurma = (guc) => {
-  patla({ frekans: 500, son: 2600, sure: 0.35, guc: 0.2 + guc * 0.3, q: 3, atak: 0.12 });
+export const savurma = (guc, tiz = 1) => { // tiz: ince kısa çubuk tiz, kalın uzun çubuk pes vızlar
+  patla({ frekans: 500 * tiz, son: 2600 * tiz, sure: 0.35 / Math.sqrt(tiz), guc: 0.2 + guc * 0.3, q: 3, atak: 0.12 });
   patla({ frekans: 5000, son: 3000, sure: 0.6 + guc * 0.8, guc: 0.06, q: 5, gecikme: 0.1 }); // misina akışı
 };
 // tek diş: menüde ve dipte sürtünen takımda

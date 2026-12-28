@@ -3,6 +3,8 @@ import { hatKur, kupeste } from './hat.js';
 import { BAS, KIC, genislik } from './tekne.js';
 import { carpismaKur } from './kamiscarp.js';
 import { ipRengi, MAKINELER } from './turler.js';
+import { KAMISLAR } from './turler.js';
+import { kamisBicim } from './kamisbicim.js';
 import { bicim } from './makinebicim.js';
 import * as THREE from 'three';
 import { birlestir, tekAg } from './birlestir.js';
@@ -143,12 +145,32 @@ function gorunur(kamera, n) { // suya giriş noktası gözle arasında güverte/
 export function kamisParcalari() {
   const celik = mat(0xcfd6da, 0.2, 1), siyah = mat(0x0f1011, 0.3, 0.7), altin = mat(0xd9a93a, 0.22, 1), sapMat = mat(0x151617, 0.95, 0), yukari = V(0, 1, 0), gecici = V();
   const parca = (s, m) => ({ s, m });
-  const sap = [
-    parca(0.0, sil(0.0185, 0.0165, 0.03, siyah)), parca(0.05, sil(0.0165, 0.018, 0.15, sapMat)), parca(0.14, sil(0.0145, 0.0145, 0.13, siyah)),
-    parca(0.105, sil(0.0165, 0.0165, 0.006, altin)), parca(0.178, sil(0.0165, 0.0165, 0.006, altin)), parca(0.215, sil(0.0125, 0.016, 0.07, sapMat)),
-  ];
-  const ek = [parca(-0.022, sil(0.0205, 0.0195, 0.022, mat(0x1c1c1e, 0.9, 0))), parca(0.198, sil(0.0152, 0.0152, 0.014, mat(0x8f979d, 0.25, 1), 6)), parca(0.262, sil(0.0085, 0.0118, 0.02, altin)), parca(0.292, halka(0.0052, 0.0009, celik))];
-  sap.push(...ek); // dip tapası, yuva somunu, bilezik, iğne takma halkası
+  const kopuk = mat(0x1c1c1e, 0.9, 0), somun = mat(0x8f979d, 0.25, 1), govde = mat(0xffffff, 0.25, 0.3), derz = mat(0x6d4a28, 0.9, 0), pirinc = mat(0xb08a3c, 0.35, 0.9), koyuDip = mat(0x0b0c0e, 0.4, 0.2);
+  // sap her kamışta kendi biçimiyle kurulur: ölçüler dipten metre
+  function sapKurucu(K, B, dipR) {
+    const p = [], ekle = (y, m) => { m.position.y = y; p.push(m); return m; }, boru = (y0, y1, r1, r2, m, d) => ekle((y0 + y1) / 2, sil(r1, r2, y1 - y0, m, d));
+    const mantar = K.sapTur === 'mantar', dip = B.alt[0][0], r0 = B.alt[0][3], gri = B.onKopuk ? kopuk : sapMat, son = B.on[0] + B.on[1];
+    govde.color.setHex(B.alt.length > 1 ? K.blank : 0x0b0c0e);
+    boru(dip, 0.16, dipR * 0.98, dipR * 0.98, govde, 12); // bölmeli sapta arada çubuk görünür
+    for (const [y0, y1, a, b] of B.alt) {
+      boru(y0, y1, a, b, sapMat);
+      if (B.alt.length > 1) boru(y1, y1 + 0.004, a * 0.86, a * 0.98, somun);
+      if (mantar) for (let y = y0 + B.dilim; y < y1 - 0.004; y += B.dilim) { const r = b + (a - b) * (y - y0) / (y1 - y0) + 0.00012; ekle(y, sil(r, r, 0.0007, derz, 18)); }
+      if (B.sarim) for (let i = 0; i < B.sarim; i++) { const y = 0.03 + i * 0.024, r = b + (a - b) * (y - y0) / (y1 - y0) + 0.0007; ekle(y, sil(r, r, 0.012, i % 2 ? derz : pirinc, 18)); }
+    }
+    boru(0.173, 0.303, 0.0145, 0.0145, siyah); boru(0.1755, 0.1815, 0.0165, 0.0165, altin); boru(0.2996, 0.3056, 0.0165, 0.0165, altin); // makine yatağı
+    boru(B.on[0], son, B.on[2], B.on[3], gri);
+    if (mantar) for (let y = B.on[0] + B.dilim; y < son - 0.004; y += B.dilim) { const r = B.on[3] + (B.on[2] - B.on[3]) * (y - B.on[0]) / B.on[1] + 0.00012; ekle(y, sil(r, r, 0.0007, derz, 18)); }
+    ekle(0.3366, sil(0.0152, 0.0152, 0.014, somun, 6)); boru(son - 0.002, son + 0.016, dipR * 1.08, B.on[2] * 0.96, altin); ekle(son + 0.05, halka(0.0052, 0.0009, celik)).position.z = 0;
+    // dip tapası
+    if (B.tapa === 'mantar') { boru(dip - 0.018, dip, r0 * 1.06, r0 * 0.98, kopuk); boru(dip - 0.001, dip + 0.004, r0 * 1.03, r0 * 1.03, somun); }
+    else if (B.tapa === 'iri') { const t = new THREE.Mesh(new THREE.SphereGeometry(r0 * 1.42, 18, 12), kopuk); t.scale.y = 0.85; ekle(dip - 0.008, t); boru(dip + 0.004, dip + 0.02, r0 * 1.02, r0 * 1.25, kopuk); }
+    else if (B.tapa === 'yuva') { boru(dip - 0.045, dip, r0 * 1.12, r0 * 1.12, somun); const a = sil(r0 * 0.3, r0 * 0.3, r0 * 2.26, koyuDip, 8); a.rotation.z = Math.PI / 2; ekle(dip - 0.04, a); boru(dip - 0.047, dip - 0.044, r0 * 0.86, r0 * 0.86, koyuDip); }
+    else if (B.tapa === 'pirinc') { boru(dip - 0.02, dip, r0 * 1.06, r0 * 0.9, pirinc); boru(0.146, 0.156, 0.0172, 0.0172, pirinc); }
+    else if (B.tapa === 'ince') boru(dip - 0.012, dip, r0 * 1.04, r0 * 0.8, kopuk);
+    else boru(dip - 0.024, dip, r0 * 1.12, r0 * 1.04, kopuk);
+    return p;
+  }
   // halkalar: çelik çerçeve, içinde koyu seramik; ince tel ayaklar çubuğa iplikle sarılır. Bir kez kurulur, kamışa göre ölçeklenir
   const cerceve = mat(0x9aa2a8, 0.28, 1), seramik = mat(0x1c1e22, 0.12, 0.2), sargi = mat(0x101214, 0.35, 0.1), susleme = mat(0xd9a93a, 0.3, 0.8);
   const hCember = new THREE.TorusGeometry(1, 0.085, 8, 26), hIc = new THREE.TorusGeometry(0.86, 0.1, 8, 26), hAyak = new THREE.CylinderGeometry(0.07, 0.07, 1, 6).translate(0, 0.5, 0), hSar = new THREE.CylinderGeometry(1, 1, 1, 10).rotateX(Math.PI / 2);
@@ -164,7 +186,9 @@ export function kamisParcalari() {
   const sapKur = new THREE.Group(), sapG = new THREE.Group(); let tutamak = null;
   function kur(K, boy) {
     const dipR = (K.dipMm ?? 12) / 2000, ucR = (K.ucMm ?? 2) / 2000, adet = Math.min(HALKA, K.halka ?? 6);
-    const cap = (s) => ucR + (dipR - ucR) * (1 - s) ** 0.85, ilkS = () => Math.min(0.42, 0.72 / boy); // çubuğun yarıçapı; ilk halka makineden ~45 cm ileride
+    const B = kamisBicim(K, Object.keys(KAMISLAR).find((k) => KAMISLAR[k].ad === K.ad)), duz = (s) => ucR + (dipR - ucR) * (1 - s) ** 0.85;
+    const cap = B.ek === 'cek' ? (s) => (s >= 1 ? ucR : duz(Math.floor(s * 5) / 5) * (1 - 0.1 * ((s * 5) % 1))) : B.ek === 'iki' ? (s) => duz(s) * (Math.abs(s - 0.5) < 0.02 ? 1.16 : 1) : duz; // çekmeli kamış kademe kademe incelir, iki parçalı ek yerinde kalınlaşır
+    const ilkS = () => Math.min(0.42, 0.72 / boy); // çubuğun yarıçapı; ilk halka makineden ~45 cm ileride
     sapMat.color.setHex(K.sap); sapMat.roughness = K.sapTur === 'mantar' ? 0.82 : 0.95;
     susleme.color.setHex([0x8d969c, 0xd9a93a, 0xc23b2c][(K.kalite ?? 2) - 1]);
     const r0 = (K.ilkMm ?? 28) / 2000, r1 = Math.max(0.0024, r0 * 0.17), s0 = ilkS();
@@ -188,11 +212,12 @@ export function kamisParcalari() {
       h.g.add(h.tek = tekAg(h.kur, halkaMat).m);
     });
     if (tutamak) { tutamak.removeFromParent(); tutamak.geometry.dispose(); }
-    for (const x of sap) { x.m.position.set(0, x.s * 1.7, 0); sapKur.add(x.m); }
+    for (const x of [...sapKur.children]) { x.removeFromParent(); x.geometry.dispose(); }
+    sapKur.add(...sapKurucu(K, B, dipR));
     tutamak = tekAg(sapKur, tutMat).m; tutamak.castShadow = true; sapG.add(tutamak);
-    return { dipR, ucR, adet, cap };
+    return { dipR, ucR, adet, cap, bolmeli: B.alt.length > 1 };
   }
-  const sil2 = () => { for (const n of [tutamak, ...halkalar.map((h) => h.tek), hCember, hIc, hAyak, hSar]) (n?.geometry ?? n)?.dispose(); for (const x of sap) x.m.geometry.dispose(); halkaMat.dispose(); tutMat.dispose(); };
+  const sil2 = () => { for (const n of [tutamak, ...halkalar.map((h) => h.tek), hCember, hIc, hAyak, hSar]) (n?.geometry ?? n)?.dispose(); for (const x of sapKur.children) x.geometry.dispose(); halkaMat.dispose(); tutMat.dispose(); };
   return { sapG, halkalar, kur, sil: sil2 };
 }
 
@@ -216,13 +241,12 @@ export function oltaKur(sahne) {
 
   const yazilar = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.016), yazi('', '#111111', 384));
   const PR = kamisParcalari(), { sapG, halkalar } = PR;
-  let kurulan = null, dipR = 0.006, ucR = 0.001, adet = 0;
-  const cap = (s) => ucR + (dipR - ucR) * (1 - s) ** 0.85; // çubuğun yarıçapı
+  let kurulan = null, adet = 0, cap = () => 0.005, bolmeli = false; // cap: çubuğun yarıçapı
   function kamisKur(K) {
-    kurulan = K; ({ dipR, ucR, adet } = PR.kur(K, boy)); blank.color.setHex(0xffffff);
+    kurulan = K; ({ adet, cap, bolmeli } = PR.kur(K, boy)); blank.color.setHex(0xffffff);
     const ana = new THREE.Color(K.blank), uc = new THREE.Color(K.uc ?? K.blank), koyu = new THREE.Color(0x0b0c0e), c = new THREE.Color();
     for (let i = 0; i <= DILIM; i++) {
-      const s = i / DILIM; c.copy(s * boy < 0.34 ? koyu : s > 0.86 ? uc : ana);
+      const s = i / DILIM; c.copy(s * boy < 0.34 && !(bolmeli && s * boy < 0.2) ? koyu : s > 0.86 ? uc : ana);
       for (let j = 0; j <= KENAR; j++) c.toArray(renk, (i * (KENAR + 1) + j) * 3);
     }
     kamisGeo.attributes.color.needsUpdate = true;

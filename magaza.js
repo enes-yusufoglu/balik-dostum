@@ -1,5 +1,6 @@
 // Deniz mağazasının rafı: kamış, makine ve ipin küçük resmi ile sade künyesi
 import { bicim, kolAdi, frenAdi, donusAdi } from './makinebicim.js';
+import { kamisBicim } from './kamisbicim.js';
 import { turCm, KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, TAKIMLAR, YEMLER } from './turler.js';
 import { MAGAZA } from './para.js';
 
@@ -27,16 +28,21 @@ export function kunye(tablo, id, sarili) {
   if (tablo === 'makine') return [['Dayanım', RAHAT[MAKINE_KALITE[id] - 1] / 1.1, KALITE[MAKINE_KALITE[id] - 1]], ['Fren', p.drag / 2.1, `~${Math.round(7 * p.drag ** 1.8)} kg`], ['Sarma', p.hiz / 1.38, `${turCm(p)} cm / tur`], ['İp alır', kapasite(id, { mm: 0.3 }) / 600, `${kapasite(id, { mm: 0.3 })} m 0.30`]];
   return [['Çeker', p.kg / 30, `${virgul(p.kg)} kg`], ...(sarili ? [['Sarılı', sarili / 300, sarili + ' m']] : []), ['Hassas', p.hassas / 1.32, ''], ['İncelik', 1 - p.mm / 0.55, `${virgul(p.mm.toFixed(2))} mm`]];
 }
-export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'takim' ? 'Olta takımı' : tablo === 'kostek' ? 'Köstek' : tablo === 'igne' ? 'İğne · ' + p.not : tablo === 'kamis' ? KAMIS_TUR[p.tur].ad : tablo === 'makine' ? `${kolAdi(bicim(id))[0].toLocaleUpperCase('tr')}${kolAdi(bicim(id)).slice(1)} · ${donusAdi(bicim(id))} · fren ${frenAdi(bicim(id))}` : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };
+export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'takim' ? 'Olta takımı' : tablo === 'kostek' ? 'Köstek' : tablo === 'igne' ? 'İğne · ' + p.not : tablo === 'kamis' ? `${KAMIS_TUR[p.tur].ad} · ${{ hizli: 'uçtan', orta: 'yarıdan', yavas: 'dibe kadar' }[p.aksiyon]} bükülür · ${kamisBicim(p, id).ad}` : tablo === 'makine' ? `${kolAdi(bicim(id))[0].toLocaleUpperCase('tr')}${kolAdi(bicim(id)).slice(1)} · ${donusAdi(bicim(id))} · fren ${frenAdi(bicim(id))}` : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };
 
-function kamisCiz(c, k, w, h) {
+function kamisCiz(c, k, w, h, id) {
   const boy = (0.62 + (k.boy - 1.6) * 0.24) * w, x0 = (w - boy) / 2, y0 = h * 0.8, x1 = x0 + boy, y1 = h * 0.24, kal = Math.max(3, k.dipMm * 0.42);
   const n = (s) => [x0 + (x1 - x0) * s, y0 + (y1 - y0) * s - Math.sin(s * Math.PI) * 3];
   const [mx, my] = n(1), [bx, by] = n(0.26), dx = x1 - x0, dy = y1 - y0, u = Math.hypot(dx, dy), nx = -dy / u, ny = dx / u;
   const g = c.createLinearGradient(0, y1, 0, y0); g.addColorStop(0, hex(k.blank)); g.addColorStop(1, hex(k.blank));
   c.fillStyle = g; c.beginPath(); c.moveTo(bx - nx * kal / 2, by - ny * kal / 2); c.lineTo(mx - nx * 0.7, my - ny * 0.7); c.lineTo(mx + nx * 0.7, my + ny * 0.7); c.lineTo(bx + nx * kal / 2, by + ny * kal / 2); c.fill();
   c.strokeStyle = '#ffffff55'; c.lineWidth = 1; c.beginPath(); c.moveTo(bx - nx * kal * 0.2, by - ny * kal * 0.2); c.lineTo(mx, my); c.stroke();
-  c.lineCap = 'round'; c.strokeStyle = hex(k.sap === 0x151617 || k.sap < 0x303030 ? 0x33383d : k.sap); c.lineWidth = kal + 4; c.beginPath(); c.moveTo(...n(0)); c.lineTo(...n(0.13)); c.moveTo(...n(0.2)); c.lineTo(...n(0.25)); c.stroke();
+  c.lineCap = 'round'; c.strokeStyle = hex(k.sap === 0x151617 || k.sap < 0x303030 ? 0x33383d : k.sap); c.lineWidth = kal + 4;
+  const B = kamisBicim(k, id), y = (m) => 0.03 + (m + 0.12) * 0.42; // dipten metre, resimdeki yere
+  c.save(); c.strokeStyle = B.alt.length > 1 ? hex(k.blank) : '#22272b'; c.lineWidth = kal * 0.8; c.beginPath(); c.moveTo(...n(y(B.alt[0][0]))); c.lineTo(...n(0.27)); c.stroke(); c.restore();
+  c.lineCap = 'butt'; c.beginPath(); for (const [a, b] of B.alt) { c.moveTo(...n(y(a))); c.lineTo(...n(Math.min(0.145, y(b)))); } c.moveTo(...n(0.185)); c.lineTo(...n(y(B.on[0] + B.on[1]) + 0.01)); c.stroke();
+  c.save(); c.strokeStyle = B.tapa === 'yuva' ? '#b9c4ca' : B.tapa === 'pirinc' ? '#b08a3c' : '#14181b'; c.lineWidth = kal + (B.tapa === 'iri' ? 9 : 5); c.beginPath(); c.moveTo(...n(y(B.alt[0][0]) - 0.015)); c.lineTo(...n(y(B.alt[0][0]))); c.stroke(); c.restore();
+  if (B.ek === 'cek') { c.save(); c.strokeStyle = '#ffffff90'; c.lineWidth = kal * 0.9; for (const s of [0.4, 0.6, 0.8]) { c.beginPath(); c.moveTo(...n(s)); c.lineTo(...n(s + 0.008)); c.stroke(); } c.restore(); }
   c.strokeStyle = '#b9c4ca'; c.lineWidth = kal; c.beginPath(); c.moveTo(...n(0.145)); c.lineTo(...n(0.185)); c.stroke();
   c.strokeStyle = '#d7e2e8'; c.lineWidth = 1.6; // halkalar
   for (let i = 0; i < k.halka; i++) { const s = 0.36 + 0.63 * (1 - (1 - i / (k.halka - 1)) ** 1.25), r = 6.5 * (1 - i / k.halka) + 1.6, [x, y] = n(s); c.beginPath(); c.arc(x + nx * r, y + ny * r + 1, r, 0, 7); c.stroke(); }
