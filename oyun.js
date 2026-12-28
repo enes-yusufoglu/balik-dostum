@@ -19,7 +19,7 @@ import { bicim, frenAdi, kolAdi, donusAdi } from './makinebicim.js';
 import { telKol } from './telkol.js';
 import { kolTanit } from './koltanit.js';
 import { ayar, sakla, ayarAcik, ayarBaslat, ayarKapat, ayarGuncelle, ivmeEgim as olcEgim, ivmeYatis as olcYatis } from './ayar.js';
-import { MERALAR, TAKIMLAR, YEMLER, TURLER, KAMISLAR, KAMIS_TUR, AKSIYON, kamisUygun, ipRengi, turCm, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, KURSUNLAR, YEM_BOY, noktaBul, derinlikAl } from './turler.js';
+import { MERALAR, TAKIMLAR, YEMLER, TURLER, KAMISLAR, KAMIS_TUR, AKSIYON, kamisUygun, ipRengi, kapali, turCm, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, KURSUNLAR, YEM_BOY, noktaBul, derinlikAl } from './turler.js';
 import { BILGI, boyAdi, bilgiHTML } from './bilgi.js';
 import { balikCiz } from './balikcizim.js';
 import { yankiCiz } from './bulucu.js';
@@ -166,11 +166,12 @@ sahne.add(nisan);
 
 // ---------- takım seçimi ----------
 const oku = (anahtar) => { try { return JSON.parse(localStorage.getItem(anahtar)) ?? {}; } catch { return {}; } };
-const VARSAYILAN_TAKIM = { mera: 'kazikli', takim: 'dip', yem: 'karides', derinlik: 6, kursun: 40, kostek: 'ince', kamis: 'eski', makine: 'eski', misina: 'mono20', igne: 'cinu4' };
+const VARSAYILAN_TAKIM = { mera: 'kazikli', takim: 'daldirma', yem: 'karides', derinlik: 6, kursun: 40, kostek: 'ince', kamis: 'eski', makine: 'eski', misina: 'mono20', igne: 'cinu4' };
 const secim = { ...VARSAYILAN_TAKIM, ...oku('balik-takim') };
 for (const [k, tablo] of [['mera', MERALAR], ['takim', TAKIMLAR], ['yem', YEMLER], ['kostek', KOSTEKLER], ['igne', IGNELER], ['kamis', KAMISLAR], ['makine', MAKINELER], ['misina', MISINALAR]]) if (!(k in tablo) && !(secim[k] in tablo)) secim[k] = VARSAYILAN_TAKIM[k];
-if (!TAKIMLAR[secim.takim].yem.includes(secim.yem)) secim.yem = TAKIMLAR[secim.takim].yem[0];
-if (!TURLER[secim.hedef]) secim.hedef = 'cipura'; // "şu balığı tutmak istiyorum"
+if (kapali('takim', secim.takim)) secim.takim = VARSAYILAN_TAKIM.takim;
+if (!TAKIMLAR[secim.takim].yem.includes(secim.yem)) secim.yem = 'karides';
+if (!TURLER[secim.hedef] || kapali('tur', secim.hedef)) secim.hedef = 'cipura'; // "şu balığı tutmak istiyorum"
 const mera = () => MERALAR[secim.mera];
 const kamis = () => EK.asinmis('kamis', secim.kamis, KAMISLAR[secim.kamis], para.parca('kamis', secim.kamis)), makine = () => EK.asinmis('makine', secim.makine, MAKINELER[secim.makine], para.parca('makine', secim.makine)), misina = () => EK.asinmis('misina', secim.misina, MISINALAR[secim.misina], para.parca('misina', secim.misina)), kostek = () => KOSTEKLER[secim.kostek], cengel = () => IGNELER[secim.igne]; // cengel: uçtaki iğne (igne: üstündeki yem)
 const nokta = (x = 0, z = 0) => noktaBul(mera(), ...dunyaya(balik.tekne, x, z));
@@ -369,15 +370,16 @@ let bekleyenYerler = null;
 const dondur = (liste, deger, yon) => liste[(liste.indexOf(deger) + yon + liste.length) % liste.length];
 const sira = (anahtar, tablo) => (y) => { secim[anahtar] = dondur(Object.keys(tablo), secim[anahtar], y); };
 // kamış, makine ve ip: yalnız sahip olunanlar seçilir, ötekiler mağazadan alınır
-const benim = (ad, tablo) => Object.keys(tablo).filter((k) => para.sahip(ad, k));
+const benim = (ad, tablo) => Object.keys(tablo).filter((k) => para.sahip(ad, k) && !kapali(ad, k));
 const rafSoyle = () => bildir('Elinde başkası yok. Mağazadan alabilirsin.', 3);
 const benimSira = (ad, tablo) => (y) => { const l = benim(ad, tablo); if (l.length < 2) return rafSoyle(); secim[ad] = dondur(l, secim[ad], y); };
 function takTak(t, id) { if (o.hal !== 'hazir' || !cantaElde()) return false; secim[t] = id; secimSakla(); oda.yay(); return true; }
 function takimDenetle() {
   if (!$('oda').hidden || !kayit.id || o.hal !== 'hazir') return;
   let d = false;
-  for (const t of ['kamis', 'makine', 'misina', 'kostek', 'igne', 'takim']) if (!para.sahip(t, secim[t])) { secim[t] = VARSAYILAN_TAKIM[t]; d = true; }
+  for (const t of ['kamis', 'makine', 'misina', 'kostek', 'igne', 'takim']) if (!para.sahip(t, secim[t]) || kapali(t, secim[t])) { secim[t] = (t === 'kamis' && benim(t, KAMISLAR).at(-1)) || VARSAYILAN_TAKIM[t]; d = true; }
   if (d) { if (!TAKIMLAR[secim.takim].yem.includes(secim.yem)) secim.yem = 'karides'; secimSakla(); oda.yay(); }
+  const iade = para.iadeAl(); if (iade) bildir(`Atıp çekilen sahte yem ve kamışlar şimdilik kalktı. Verdiğin ${tl(iade)} cebine geri döndü.`, 8);
   if (para.eskidenMi()) bildir('Yeni dönem: herkes en baştan başlıyor. Av kaydın duruyor; takım, yem ve para sıfırlandı. Tut, sat, takımını büyüt.', 9);
 }
 function denizeBirak(l) {
@@ -466,7 +468,7 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Yem boyu', () => { const n = para.yemBoy(secim.yem)[secim.yemBoy]?.[0] ?? 0; return `${YEM_BOY[secim.yemBoy]} · ${n} adet`; }, (y) => { secim.yemBoy = sinirla(secim.yemBoy + y, 0, YEM_BOY.length - 1); }, () => !sahte(), false, () => secim.yem],
   ['Şamandıra boyu', () => secim.derinlik + ' m', (y) => { secim.derinlik = sinirla(secim.derinlik + y, 1, 40); }, () => secim.takim === 'samandira', false, 'samandira'],
   ['Kurşun', () => `${secim.kursun} g · ideal ~${idealKursun(dipDerin())} g · çantanda ${para.stok('kursun', secim.kursun)}`, (y) => { secim.kursun = dondur(KURSUNLAR.filter((k) => k === secim.kursun || para.stok('kursun', k) > 0), secim.kursun, y); }, kursunlu, false, 'kursun'],
-  ['Hedef balık', () => `${kisaAd(secim.hedef)}${TURLER[secim.hedef].kafadan ? ' · gece, lamba ışığında' : mera().balik[secim.hedef] ? '' : ' · bu merada yok'}`, (y) => { secim.hedef = dondur(Object.keys(TURLER), secim.hedef, y); }, null, false, 'balik'],
+  ['Hedef balık', () => `${kisaAd(secim.hedef)}${TURLER[secim.hedef].kafadan ? ' · gece, lamba ışığında' : mera().balik[secim.hedef] ? '' : ' · bu merada yok'}`, (y) => { secim.hedef = dondur(Object.keys(TURLER).filter((k) => !kapali('tur', k)), secim.hedef, y); }, null, false, 'balik'],
   ['Önerilen takımı kur', () => (oneriKurulu() ? 'Kurulu: takımın bu balığa hazır' : 'Kamış, makine, ip, köstek ve yem tek dokunuşta'), () => oneriKur(), null, true, 'canta'],
   ['Mağaza', () => `Kamış, makine, ip, yem al · ${tl(para.tl)}`, () => { menuAc(false); hal.ac('al'); }, null, true, 'canta'],
   ['Kamış türü', () => KAMIS_TUR[kamis().tur].ad, (y) => { const l = benim('kamis', KAMISLAR), tr = [...new Set(l.map((k) => KAMISLAR[k].tur))]; if (tr.length < 2) return rafSoyle(); const t = dondur(tr, kamis().tur, y); secim.kamis = l.filter((k) => KAMISLAR[k].tur === t).at(-1); }, null, false, 'kaldir'],
@@ -678,7 +680,7 @@ function kilavuzAc(acik) {
     const tuval = document.createElement('canvas');
     tuval.width = 300; tuval.height = 150;
     balikCiz(tuval.getContext('2d'), t, 140, 78, 250, {});
-    const yemler = Object.entries(t.yem).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => YEMLER[k]);
+    const yemler = Object.entries(t.yem).sort((a, b) => b[1] - a[1]).filter(([k]) => !kapali('yem', k)).slice(0, 3).map(([k]) => YEMLER[k]);
     kutu.dataset.tur = t.kimlik; kutu.innerHTML = `<b>${t.ad}</b> <span class="kovada" hidden></span><p>${t.not}</p><div class="bilgi">${bilgiHTML(t.kimlik, TURLER, MERALAR)}<div><em>Yem</em> ${yemler.join(', ')} · ${KATMAN(t.derin)}</div>${kilavuzEk(t.kimlik)}</div>`;
     kutu.prepend(tuval);
     $('kilavuzListe').append(kutu);

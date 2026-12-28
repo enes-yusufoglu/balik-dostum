@@ -8,7 +8,7 @@ import { MARKET } from './carsi.js';
 import { TURLER, MERALAR } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { cizim, simge } from './simge.js';
-import { YEMLER, YEM_BOY, KOVA, KURSUNLAR } from './turler.js';
+import { YEMLER, YEM_BOY, KOVA, KURSUNLAR, kapali } from './turler.js';
 import { YEM_PAKET, YEM_TAZE, yemFiyat, tazeAd, kilit, unvan, doluluk, esik } from './ilerleme.js';
 import { bulten } from './halfiyat.js';
 import { RAF, BOLME, raf, parcaAdi, kunye, turu, parcaTuval } from './magaza.js';
@@ -176,7 +176,7 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
     }, yeter && bagli() ? 'buyuk' : '']]);
   }
   // yıpranan kamış ve makine: Nermin Abla tamir eder, yıkar, yağlar
-  const bakimlar = () => ['kamis', 'makine'].flatMap((t) => Object.keys(RAF[t][2]).filter((id) => para.sahip(t, id)).map((id) => ({ t, id, h: para.parca(t, id), tamir: para.tamirTl(t, id), yag: t === 'makine' ? para.bakimTl(id) : 0 })));
+  const bakimlar = () => ['kamis', 'makine'].flatMap((t) => Object.keys(RAF[t][2]).filter((id) => para.sahip(t, id) && !kapali(t, id)).map((id) => ({ t, id, h: para.parca(t, id), tamir: para.tamirTl(t, id), yag: t === 'makine' ? para.bakimTl(id) : 0 })));
   function bakimYap(l) { // l: [[tablo, id, ne], …]
     if (!bagli()) return bildir('Tamir iskelede: dönünce Nermin Abla yapar.', 3);
     let n = 0; for (const [t, id, ne] of l) if (para.tamir(t, id, ne)) n++;
@@ -228,7 +228,7 @@ export function halKur({ goster, posetOlur = () => '', nedenTakilmaz = () => 'Ol
           b.dataset.k = 'yv' + k; b.setAttribute('aria-disabled', !n || para.tl < f); ic.append(b);
         }
       }
-      if (rafi === 'yem' && !yKova) for (const [k, u] of Object.entries(YEM_PAKET)) {
+      if (rafi === 'yem' && !yKova) for (const [k, u] of Object.entries(YEM_PAKET)) { if (kapali('yem', k)) continue;
         const fiyat = yemFiyat(k, yBoy, yTaze);
         const b = el('button', { className: 'urun yemr', innerHTML: `${simge(k)}<b>${YEMLER[k].replace(/ \(.*/, '')}</b><span class="tl">${tl(fiyat)}<small> · ${u.adet} adet${u.gr ? ` (${Math.round(u.adet * u.gr * [0.7, 1, 1.5][yBoy])} g)` : ''}</small></span><small>${u.not}</small>${para.yem(k) ? `<span class="rozet sv">Sende ${para.yem(k)}${u.sahte ? '' : ` · ${tazeAd(para.yemTaze(k))}`}</span>` : ''}`, onclick: () => yemAl(k) });
         b.dataset.k = 'y' + k; b.setAttribute('aria-disabled', para.tl < fiyat); ic.append(b);

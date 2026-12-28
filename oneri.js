@@ -1,5 +1,5 @@
 // "Bu balığı tutmak istiyorsan şu takım": tür ve hedef kiloya göre takım önerisi. Saf hesap, node ile ölçülür.
-import { TURLER, TAKIMLAR, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, kamisUygun } from './turler.js';
+import { TURLER, TAKIMLAR, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, kamisUygun, kapali } from './turler.js';
 import { takimGucu } from './takim.js';
 import { cesitOner } from './cesit.js';
 
@@ -26,14 +26,14 @@ function takimlar(id, yem) {
   return hedefKilo(id) >= 4 ? ['daldirma'] : t.urkek >= 0.6 ? ['surgulu', 'dip'] : hedefKilo(id) < 0.3 ? ['uclu'] : ['dip', 'daldirma'];
 }
 // sahip: yalnız eldeki parçalardan kurulan takım için süzgeç
-const suz = (t, ad, sahip) => { const l = Object.entries(t).filter(([k]) => sahip(ad, k)); return l.length ? Object.fromEntries(l) : t; };
+const suz = (t, ad, sahip) => { const l = Object.entries(t).filter(([k]) => sahip(ad, k) && !kapali(ad, k)); return l.length ? Object.fromEntries(l) : t; };
 export const baglanisOner = (id, takim, su) => cesitOner(takim, { urkek: TURLER[id].urkek, disli: !!TURLER[id].disli, ...su });
 export function takimOner(id, sahip = () => true, yemVar = () => true) {
   const RAFTA = suz(KAMISLAR, 'kamis', sahip);
   const t = TURLER[id], kilo = hedefKilo(id), gerek = kilo * cekim(t) / 0.9;
   let en = null;
   for (const [yem, deger] of Object.entries(t.yem)) takimlar(id, yem).forEach((takim, i) => {
-    if (!TAKIMLAR[takim].yem.includes(yem)) return;
+    if (kapali('yem', yem) || kapali('takim', takim) || !TAKIMLAR[takim].yem.includes(yem)) return;
     const eksik = (sahip('takim', takim) ? 0 : 1) + (yemVar(yem) ? 0 : 0.5);
     let uygun = Object.keys(RAFTA).filter((k) => (ASIL[takim] ? KAMISLAR[k].tur === ASIL[takim] : kamisUygun(KAMISLAR[k], takim)));
     const elde = uygun.length > 0; if (!elde) uygun = Object.keys(RAFTA);

@@ -6,13 +6,13 @@ import { MERALAR } from './turler.js';
 export const BABALAR = {
   foca: { tur: 'sinarit', ad: 'Reis', kilo: 9.2, cm: 88, nokta: 'Kırık dip', vakit: ['sabah', 'gunduz'], ne: 'gündüz', yem: 'kalamar ya da sardalya', odul: 1200,
     soz: 'Kırık dipte bir sinarit yatar, adına Reis deriz. Üç kişinin kamışını aldı benim gördüğüm.', geldi: 'Buralarda dikkat et. Reis’in kapısının önündeyiz.', tut: 'Vay vay vay. Reis bu, tanırım ben bunu. Elini öpeyim, koca balık.' },
-  tasburun: { tur: 'levrek', ad: 'Boz Paşa', kilo: 5.6, cm: 78, nokta: 'Dalyan ağzı', vakit: ['sabah', 'batim'], ne: 'sabah ve akşam alacasında', yem: 'mamun ya da rapala', odul: 900,
+  tasburun: { tur: 'levrek', ad: 'Boz Paşa', kilo: 5.6, cm: 78, nokta: 'Dalyan ağzı', vakit: ['sabah', 'batim'], ne: 'sabah ve akşam alacasında', yem: 'canlı teke ya da karides', odul: 900,
     soz: 'Dalyan ağzında bir levrek gezer, sırtı bozarmış. Boz Paşa. Alacada çıkar, gün yükseldi mi yok olur.', geldi: 'Ses etme şimdi. Boz Paşa bu suda dolanıyordur.', tut: 'Boz Paşa’yı aldın ha! Kahvede kimse inanmaz, fotoğrafını çek.' },
   kazikli: { tur: 'cipura', ad: 'Altınkaş', kilo: 3.4, cm: 57, nokta: 'Çam burnu', vakit: ['batim', 'gece'], ne: 'akşam ve gece', yem: 'yengeç ya da midye', odul: 900,
     soz: 'Çam burnunda takoz gibi bir çupra var. Alnındaki sarısı fener gibi parlar, Altınkaş derler. Yengecin kabuğunu bırakır, içini yer.', geldi: 'Burası Altınkaş’ın yeri. Yengecin varsa şimdi tak.', tut: 'Altınkaş bu. Takoza bak takoza, maşallah. Ben otuz senedir uğraşıyorum bununla.' },
   didim: { tur: 'lahoz', ad: 'Kovuk Dede', kilo: 11.2, cm: 93, nokta: 'Uçak batığı', vakit: ['gunduz', 'batim'], ne: 'gündüz ve akşam', yem: 'kalamar ya da sardalya', odul: 1300,
     soz: 'Batığın kanadının altında yaşlı bir lahoz oturur. Kovuk Dede. Yemi alır almaz deliğine girer, dipten kaldıramazsan geçmiş olsun.', geldi: 'Batığın üstündeyiz. Kovuk Dede aşağıda bizi dinliyor.', tut: 'Kovuk Dede’yi deliğinden çıkardın. Helal olsun, bileğine sağlık.' },
-  bodrum: { tur: 'akya', ad: 'Kamçı', kilo: 22.5, cm: 132, nokta: 'Pınar batığı', vakit: ['sabah', 'gunduz'], ne: 'gündüz', yem: 'rapala ya da jig', odul: 1800,
+  bodrum: { tur: 'akya', ad: 'Kamçı', kilo: 22.5, cm: 132, nokta: 'Pınar batığı', vakit: ['sabah', 'gunduz'], ne: 'gündüz', yem: 'sardalya ya da kalamar', odul: 1800,
     soz: 'Pınar batığında bir akya var, vurdu mu misinayı kamçı gibi öttürür. Adı oradan. Makaran boşsa hiç bulaşma.', geldi: 'Kamçı’nın suyundayız. Kalaman ayarlı mı, bir bak.', tut: 'Kamçı bu, Kamçı! Kolun kopmadı mı senin? Böylesini ben de az gördüm.' },
 };
 const BEKLE = { tut: 3 * 864e5, birak: 864e5 }; // tutulunca üç gün, denize bırakılınca ertesi gün yine yerindedir

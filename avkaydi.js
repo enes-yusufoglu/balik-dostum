@@ -2,7 +2,7 @@
 import { kayit } from './kayit.js';
 import { para } from './para.js';
 import { bulut } from './bulut.js';
-import { TURLER, MERALAR, YEMLER } from './turler.js';
+import { TURLER, MERALAR, YEMLER, kapali } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { boyAdi } from './bilgi.js';
 import { komsu } from './kolarayuz.js';
@@ -55,7 +55,7 @@ const pul = (i, b = 26) => `<svg class="mad ${i < 0 ? 'bosM' : ESIK[i][1]}" widt
 const payi = (m, id) => (m.balik[id] ?? 0) / Object.values(m.balik).reduce((a, b) => a + b, 0);
 const yerleri = (id) => Object.values(MERALAR).map((m) => [m, payi(m, id)]).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]).slice(0, 3)
   .map(([m, p]) => ({ ad: m.ad.split(' ·')[0], p, nok: [...m.noktalar].sort((a, b) => (b.carpan?.[id] ?? 1) - (a.carpan?.[id] ?? 1))[0] }));
-const yemleri = (id) => Object.entries(TURLER[id].yem).filter(([k]) => YEMLER[k]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+const yemleri = (id) => Object.entries(TURLER[id].yem).filter(([k]) => YEMLER[k] && !kapali('yem', k)).sort((a, b) => b[1] - a[1]).slice(0, 4);
 const yemAd = (k) => YEMLER[k].replace(/ \(.*/, '');
 
 function turKarti(id, t) {

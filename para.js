@@ -1,5 +1,5 @@
 // Kasa, balığın sağlığı, hal fiyatı ve kişinin defteri. Para, puandan ve av kaydından ayrıdır: satmak kaydı silmez.
-import { TURLER, noktaBul, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, KURSUNLAR, TAKIMLAR } from './turler.js';
+import { TURLER, noktaBul, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, KURSUNLAR, TAKIMLAR, kapali } from './turler.js';
 import { canliFiyat, fiyatGetir, fiyatDinle } from './halfiyat.js';
 import { seviye, odul, YEM_PAKET, YEM_BASLA, YEM_EN_COK, YEM_KAYIP, YEM_TAZE, yemFiyat, kilit } from './ilerleme.js';
 import { boyAdi } from './bilgi.js';
@@ -221,14 +221,24 @@ function ac(v) {
     const [a, g, s, no] = y.split('.'), t = TUR_AD[turNo(y)], kg = parseInt(g, 36) / 1000;
     return t && kg > 0 ? { t, c: a.at(-1) === '1' ? 1 : 0, kg: Math.min(kg, TURLER[t].kg[1] * 1.3), s: sayi(parseInt(s, 36) / 10, 0, 100), no: String(no) } : null;
   }).filter(Boolean);
-  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)) + (v.l ? 400 : 0), buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter(parcaVar), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste, yabanci });
+  return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: yemAc(v.y), tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)) + (v.l ? 400 : 0), buz: sayi(v.b, 0, BUZ_SAAT), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter((x) => parcaVar(x) || x === IADE), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste, yabanci });
+}
+// kapanan parçaların (kaşık, spin…) alış parası bir kez geri verilir; parça defterde durur, yeniden açılırsa sahibinindir
+const IADE = 'iade.sahte'; let iadeTl = 0;
+function iadeEt() {
+  if (P.takim.includes(IADE)) return;
+  let tl = 0;
+  for (const x of P.takim) { const [k, id] = x.split('.'); if (kapali(k, id) && !kirik(k, id)) tl += MAGAZA[k]?.[id] ?? 0; }
+  for (const k of Object.keys(P.yem)) if (kapali('yem', k) && P.yem[k] > 0) { tl += Math.round(P.yem[k] / YEM_PAKET[k].adet * YEM_PAKET[k].tl); delete P.yem[k]; }
+  if (!tl) return;
+  P.takim.push(IADE); P.tl += tl; iadeTl = tl; sakla(true);
 }
 const yerel = () => { try { return ac(JSON.parse(localStorage.getItem(ANAHTAR()))); } catch { return null; } };
 // alınan takım ayrıca cihazda da durur: eski sürümle açılan sekme defteri yazarken onu bilmez, silinmesin
 const TAKIM_ANAHTAR = () => 'balik-takimim2-' + kayit.id;
 const takimYerel = () => { try { return (localStorage.getItem(TAKIM_ANAHTAR()) ?? '').split(',').filter(parcaVar); } catch { return []; } };
 function takimBirlestir(...l) {
-  const t = [...new Set([...P.takim, ...takimYerel(), ...l.flat()])]; if (t.length === P.takim.length) return false;
+  const t = [...new Set([...P.takim, ...takimYerel(), ...l.flat().filter(parcaVar)])]; if (t.length === P.takim.length) return false;
   P.takim = t; try { localStorage.setItem(TAKIM_ANAHTAR(), t.join(',')); } catch { /* defterde de var */ } return true;
 }
 function sakla(olay) {
@@ -245,10 +255,10 @@ function yukle() {
   kisi = kayit.id;
   const en = adaylar.reduce((a, b) => (b.n > a.n || (b.n === a.n && b.z > a.z) ? b : a), bos());
   const takimlar = adaylar.map((a) => a.takim);
-  if (en === P) { if (takimBirlestir(...takimlar)) { sakla(); haber(); } return eskiyiAt(); }
+  if (en === P) { if (takimBirlestir(...takimlar)) { sakla(); haber(); } iadeEt(); return eskiyiAt(); }
   // öbür cihazda bu sırada tutulmuş, defterde görünmeyen balık boşa gitmesin
   if (ayni && P.liste.length) { const var_ = new Set(en.liste.map((f) => f.no)); en.liste.push(...P.liste.filter((f) => f.yeni && !var_.has(f.no))); }
-  P = en; takimBirlestir(...takimlar); eskiyiAt(); haber();
+  P = en; takimBirlestir(...takimlar); iadeEt(); eskiyiAt(); haber();
 }
 // yeni başlangıçtan önce tutulup kasada kalanlar çıkar; para, livar, kutu ve buz kalır. Son yazılışı başlangıçtan önceyse hepsi eskidir.
 function eskiyiAt() {
@@ -283,7 +293,7 @@ export const para = {
   },
   // yem dolabı
   yem: (k) => P.yem[k] ?? 0,
-  yemVar: () => Object.keys(P.yem).filter((k) => P.yem[k] > 0),
+  yemVar: () => Object.keys(P.yem).filter((k) => P.yem[k] > 0 && !kapali('yem', k)), iadeAl() { const n = iadeTl; iadeTl = 0; return n; },
   yemBoy: (k) => P.tz[k] ?? [[0, 0], [0, 0], [0, 0]], // [[adet, tazelik], küçük orta iri]
   yemTaze(k) { const t = P.tz[k]; let n = 0, s = 0; for (const g of t ?? []) { n += g[0]; s += g[0] * g[1]; } return n ? s / n : 0; },
   // önce istenen boydan, yetmezse komşu boydan alır; alınanı döndürür

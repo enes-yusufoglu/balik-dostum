@@ -28,7 +28,7 @@ export const KAMIS_TUR = {
   sam: { ad: 'Şamandıra kamışı', not: 'Uzun ve yumuşaktır: ipi sudan uzak tutar, ince kösteği korur.', takim: ['samandira', 'surgulu'] },
   lrf: { ad: 'LRF (hafif sahte)', not: 'Birkaç gramlık silikonla kıyı ve kaya balığı. İnce ip ister.', takim: ['atcek', 'spin', 'samandira'] },
   spin: { ad: 'Spin (at-çek)', not: 'Rapala ve kaşıkla levrek, lüfer, palamut. Uzağa atar.', takim: ['spin', 'atcek'] },
-  jig: { ad: 'Jig ve ağır tekne', not: 'Kısa ve güçlüdür: ağır metal yem, derin su, iri balık.', takim: ['atcek', 'daldirma', 'dip'] },
+  jig: { ad: 'Ağır tekne', not: 'Kısa ve güçlüdür: ağır kurşun, derin su, iri balık.', takim: ['atcek', 'daldirma', 'dip'] },
 };
 export const AKSIYON = { hizli: 'Uçtan bükülür (hızlı)', orta: 'Yarıdan bükülür (orta)', yavas: 'Dibe kadar bükülür (yavaş)' };
 export const KAMISLAR = {
@@ -61,6 +61,10 @@ export const KAMISLAR = {
   spectra: { ad: 'Ryuji Spectra 1.85 m · 50-300 g', tur: 'jig', kalite: 2, aksiyon: 'orta', boy: 1.85, agirlik: [50, 300], hassas: 0.86, guc: 1.65, atis: 0.82, blank: 0x4a2a6a, sap: 0x222222, dipMm: 14, ucMm: 2.7, halka: 7, ilkMm: 30, yazi: 'SPECTRA 185', yaziRenk: '#e6d0f4' },
 };
 // kamışın seçili takıma uyması: yanlış tür kamış hissi ve atışı biraz düşürür
+// Oyun tekneden dibe bırakmaya odaklı: atıp çekilen sahte yemler, takımları ve hafif kamışları şimdilik kapalı.
+// Tablolar durur (eski sürümdeki arkadaşın elinde görünürler); raf, menü, öneri ve çanta bu süzgeçten geçer.
+const KAPALI = { takim: ['spin', 'atcek'], yem: ['kasik', 'rapala', 'silikon', 'jig', 'zoka'], kamisTur: ['spin', 'lrf'], tur: ['loligo'] };
+export const kapali = (tablo, id) => (tablo === 'kamis' ? KAPALI.kamisTur.includes(KAMISLAR[id]?.tur) : !!KAPALI[tablo]?.includes(id));
 export const kamisUygun = (k, takim) => KAMIS_TUR[k.tur].takim.includes(takim);
 export const MAKINELER = {
   eski: { ad: 'Eski 2000 · gıcırtılı', boy: 0.76, drag: 0.56, hiz: 0.76, oran: 4.7, hassas: 0.92, govde: 0x5d5a52, sus: 0x7a4a2c, puruz: 0.62, yazi: 'DEDE 2000', yaziRenk: '#b8a888' },

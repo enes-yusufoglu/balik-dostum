@@ -1,13 +1,13 @@
 // Deniz mağazasının rafı: kamış, makine ve ipin küçük resmi ile sade künyesi
 import { bicim, kolAdi, frenAdi, donusAdi } from './makinebicim.js';
 import { kamisBicim } from './kamisbicim.js';
-import { turCm, KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, TAKIMLAR, YEMLER } from './turler.js';
+import { turCm, KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, TAKIMLAR, YEMLER, kapali } from './turler.js';
 import { MAGAZA } from './para.js';
 
 export const RAF = { kamis: ['Kamış', 'olta', KAMISLAR], makine: ['Makine', 'makara', MAKINELER], misina: ['İp', 'tel', MISINALAR], kostek: ['Köstek', 'igne', KOSTEKLER], igne: ['İğne', 'igne', IGNELER], takim: ['Takım', 'kursun', TAKIMLAR] };
 // raf içi bölmeler: [ad, süzgeç]
 export const BOLME = {
-  kamis: Object.entries({ dip: 'Dip', sam: 'Şamandıra', lrf: 'LRF', spin: 'Spin', jig: 'Jig ve tekne' }).map(([t, a]) => [a, (p) => p.tur === t]),
+  kamis: Object.entries({ dip: 'Dip', sam: 'Şamandıra', jig: 'Ağır tekne' }).map(([t, a]) => [a, (p) => p.tur === t]),
   makine: [['Küçük', (p) => p.boy < 0.9], ['Orta', (p) => p.boy >= 0.9 && p.boy < 1.1], ['Büyük', (p) => p.boy >= 1.1]],
   misina: [['Örgü ip', (p) => p.tip === 'ip'], ['Misina', (p) => p.tip !== 'ip']],
   igne: [['Kısa pala', (p) => p.sap <= 0.9 && !p.daire], ['Uzun pala', (p) => p.sap > 0.9 && !p.daire], ['Daire', (p) => p.daire]],
@@ -15,7 +15,7 @@ export const BOLME = {
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const virgul = (n) => String(n).replace('.', ',');
 // ucuzdan pahalıya; herkeste olan (0 TL) en başta
-export const raf = (tablo) => Object.keys(RAF[tablo][2]).sort((a, b) => (MAGAZA[tablo][a] ?? 0) - (MAGAZA[tablo][b] ?? 0));
+export const raf = (tablo) => Object.keys(RAF[tablo][2]).filter((id) => !kapali(tablo, id)).sort((a, b) => (MAGAZA[tablo][a] ?? 0) - (MAGAZA[tablo][b] ?? 0));
 export const parcaAdi = (tablo, id) => RAF[tablo][2][id].ad.replace(/^(İp|Misina) · /, '').replace(/ \(senin\)/, '');
 // kısa künye: [[ad, oran 0-1, yazı]]
 import { RAHAT, KALITE, MAKINE_KALITE, IGNE_KALITE, kapasite } from './ekipman.js';
