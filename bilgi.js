@@ -98,7 +98,7 @@ export const BILGI = {
   sarpa: { latin: 'Sarpa salpa', aile: 'sparidae', olcu: 'cm', boylar: [],
     yer: 'Sığ eriştelik ve yosunlu taş.', teknik: 'Hamurla şamandıra ya da yaylı kurşun.', vurus: 'Yumuşak emer, sonra hızla koşar.', saat: 'Gündüz.' },
   loligo: { latin: 'Loligo vulgaris', aile: 'loliginidae', olcu: 'kg', boylar: [],
-    yer: 'Gece bütün meralarda, teknenin lambası altında orta suda.', teknik: 'At-çek takımıyla zoka: indir, zıplat, bekle.', vurus: 'Birden ağırlaşır, kafa sallamaz.', saat: 'Yalnız gece; aysız gecede ışığa daha çok toplanır.' },
+    yer: 'Gece bütün meralarda, teknenin lambası altında orta suda.', teknik: 'At-çek takımıyla zoka: indir, zıplat, bekle.', vurus: 'Birden ağırlaşır, kafa atmaz.', saat: 'Yalnız gece; aysız gecede ışığa daha çok toplanır.' },
   kirlangic: { latin: 'Chelidonichthys lucerna', aile: 'triglidae', olcu: 'kg', boylar: [],
     yer: 'Kum ve çamur dip.', teknik: 'Dip takımı; karides, balık eti.', vurus: 'Ağır ağır çeker.', saat: 'Gündüz.' },
 };

@@ -1166,7 +1166,10 @@ function bosalt(hiz, dt, telAcik, dondu) { // tel açıkken makara dönmez, misi
 let suzMesafe = 0;
 function suzul(hiz, dt) { // serbest iniş: makaradan akan misina
   olta.bosalt(hiz * dt);
-  if ((suzMesafe += hiz * dt) > 0.6) { suzMesafe = 0; S.akis(); } // kol titremez: serbest inen kurşun elde hissedilmez
+  if ((suzMesafe += hiz * dt) > 0.6) { // misina halkalardan akarken elde belli belirsiz bir hışırtı: ağır kurşun biraz daha belirgin
+    suzMesafe = rastgele(-0.12, 0.12); S.akis(); const s = (0.018 + 0.05 * Math.min(1, secim.kursun / 300)) * (dipli() ? 1 : 0.5) * rastgele(0.75, 1.1);
+    titret([0, s, 0.05], [0, s * 0.6, 0.05, 0.09]);
+  }
 }
 
 function at(guc) {
@@ -1396,14 +1399,14 @@ function sonVurus() {
 }
 
 // ---------- mücadele ----------
-const AD = { tasma: 'İĞNE OTURDU!', kos: 'Kaçıyor!', salla: 'Kafa sallıyor!', dal: 'Dibe dalıyor!', zipla: 'Sıçradı!', kaya: 'KAYAYA GİDİYOR!', kafes: 'KAFESE GİDİYOR!', yorgun: 'Yoruldu' };
+const AD = { tasma: 'İĞNE OTURDU!', kos: 'Kaçıyor!', salla: 'Kafa atıyor!', dal: 'Dibe dalıyor!', zipla: 'Sıçradı!', kaya: 'KAYAYA GİDİYOR!', kafes: 'KAFESE GİDİYOR!', yorgun: 'Yoruldu' };
 const NE = {
   tasma: 'Kamışı yukarıda tut', kos: 'Sarma, kalama boşalsın, kamış dik dursun', salla: 'Misinayı gergin tut', dal: 'Kamışın ucunu YUKARI kaldır',
   zipla: 'R2’yi bırak!', kaya: 'Kamışı KALDIR ve sar, yoksa misina kesilir', kafes: 'Kamışı KALDIR ve sar, halata dolanmasın', yorgun: 'Şimdi pompala ve sar',
 };
 // her türün dövüşü: [yüklenme-hafifleme süresi (sn), farkı, kafa vuruşu aralığı (sn), sertliği]
 const DOVUS = {
-  loligo: [2.2, 0.3, 4, 0.12], // kafa sallamaz: su püskürtüp ağır ağır asılır
+  loligo: [2.2, 0.3, 4, 0.12], // kafa atmaz: su püskürtüp ağır ağır asılır
   cipura: [3.2, 0.35, 0.9, 1], mercan: [3, 0.3, 0.8, 0.9], sinarit: [4, 0.45, 1.4, 1.2], levrek: [2.6, 0.4, 0.7, 0.9],
   lufer: [1.8, 0.55, 0.5, 0.85], palamut: [1.5, 0.3, 0.25, 0.6], kolyoz: [1.3, 0.3, 0.22, 0.45], akya: [5, 0.6, 1.6, 1.2],
   migri: [4, 0.5, 0.9, 1.1], zargana: [1, 0.3, 0.3, 0.35],

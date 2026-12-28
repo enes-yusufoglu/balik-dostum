@@ -1,23 +1,28 @@
-// Yemi kıpırdatmak: durgun duran yem arada bir oynarsa balığın gözü takılır. Durmadan oynayan yemi
-// ise balık yakalayamaz, ürker. Kamışın ve makaranın hareketinden okunur, dalga sayılmaz.
+// Yemi kıpırdatmak: durgun duran yem arada bir oynarsa balığın gözü takılır. Kamış durmadan geniş geniş
+// sallanırsa balık yemi yakalayamaz, ürker. El titremesi, misina sarma, yavaş kaldırıp indirme "çok oynatma"
+// sayılmaz: yalnız ucu baştan başa savuran, art arda yön değiştiren hareket sayılır. Dalga da sayılmaz.
+const GENIS = 15; // derece: bundan dar gidiş geliş sayılmaz
 export function oynatmaKur() {
-  let pay = 0, durgun = 0, cazip = 0, once = null, onceYan = 0, hiz = 0, sus = 0, tur = 0;
+  let durgun = 0, cazip = 0, once = null, hiz = 0, sus = 0, say = 0, yon = 0, tepe = 0;
   return {
     yurut(dt, { acik, egim, sar, yan = 0 }) {
-      const v = once == null ? 0 : (Math.abs(egim - once) + Math.abs(yan - onceYan) * 0.5) / Math.max(dt, 0.001);
-      once = egim; onceYan = yan; hiz += (v - hiz) * Math.min(1, dt * 6);
-      cazip = Math.max(0, cazip - dt); sus = Math.max(0, sus - dt);
-      if (acik) { pay *= Math.exp(-dt / 4); durgun = 0; tur = 0; return false; }
-      const oynuyor = hiz > 14 || sar;
-      if (oynuyor) { if (durgun > 3 && pay < 0.3) cazip = 7; if (durgun > 0.4) tur++; durgun = 0; } else durgun += dt;
-      pay += ((oynuyor ? 1 : durgun < 1.2 ? 0.6 : 0) - pay) * Math.min(1, dt / 9);
-      if (this.fazla > 0.35 && sus <= 0 && tur > 3) { sus = 90; return true; }
-      if (durgun > 8) tur = 0;
+      const s = egim + yan * 0.5, v = once == null ? 0 : Math.abs(s - once) / Math.max(dt, 0.001);
+      if (once == null) tepe = s;
+      once = s; hiz += (v - hiz) * Math.min(1, dt * 6);
+      cazip = Math.max(0, cazip - dt); sus = Math.max(0, sus - dt); say *= Math.exp(-dt / 6);
+      if (acik) { durgun = 0; yon = 0; tepe = s; return false; }
+      // dönüş sayacı: uç geniş bir yay çizip geri dönünce bir artar
+      if (!yon) { if (Math.abs(s - tepe) > GENIS) { yon = Math.sign(s - tepe); tepe = s; say++; } }
+      else if ((s - tepe) * yon > 0) tepe = s;
+      else if ((tepe - s) * yon > GENIS) { yon = -yon; tepe = s; say++; }
+      say = Math.min(say, 12);
+      if (hiz > 14 || sar) { if (durgun > 3 && say < 4) cazip = 7; durgun = 0; } else durgun += dt;
+      if (this.fazla > 0.35 && sus <= 0) { sus = 90; return true; }
       return false;
     },
-    get cazip() { return cazip > 0 && pay < 0.4; },
-    get fazla() { return Math.max(0, Math.min(1, (pay - 0.42) / 0.4)); },
+    get cazip() { return cazip > 0 && say < 5; },
+    get fazla() { return Math.max(0, Math.min(1, (say - 6) / 4)); },
     get kat() { return this.cazip ? 1.7 : 1 - 0.85 * this.fazla; },
-    get pay() { return pay; },
+    get pay() { return say / 12; },
   };
 }
