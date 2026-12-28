@@ -1,7 +1,7 @@
 // Oyun ile olta fiziği (fizik.js) arasındaki köprü: her karede çözücüyü yürütür, düğümleri çizime ve oyuna verir.
 // Kamış, misina, kurşun ve köstek hep tek zincirdir; oyunun yönettiği şey (balığın ağzı, şamandıra, havadaki atış)
 // zincire "pim" ile, yani hızı sınırlı sert bir yayla bağlanır. Böylece hiçbir şey ışınlanmaz.
-import { Olta, IPLER, kupeste } from './fizik.js';
+import { Olta, IPLER, MALZEME, SEK, kupeste } from './fizik.js';
 export { kupeste };
 
 const ADIM = 1 / 240, ELDE = 1 / 120, PARCA = 24, U = Olta.UC;
@@ -19,7 +19,7 @@ export function ucSertligi(boy, sap, uc, enAgir, aksiyon, hassas = 1) {
 
 export function hatKur() {
   let f = null, imza = '', sifir = true, serbestT = 9;
-  const son = { x: 0, y: 0, z: 0, yon: [0, 0, -1] }, durum = { x: 0, y: 0, z: 0, L: 0.6, T: 0, hiz: 0, giris: [0, 0, 0], su: false, temas: false };
+  const son = { x: 0, y: 0, z: 0, yon: [0, 0, -1] }, durum = { x: 0, y: 0, z: 0, L: 0.6, T: 0, hiz: 0, giris: [0, 0, 0], su: false, temas: false, vurus: 0, mal: '' }; // vurus: kurşunun sert yere çarpma hızı, okuyan sıfırlar
 
   function yeni(d, kok, yon) {
     const K = d.kamisSecimi, g = K.guc / 1.3 * [0.86, 1, 1.12][(K.kalite ?? 2) - 1], /* iyi karbon aynı ağırlıkta daha az esner */ b = (K.boy / 1.7) ** 2;
@@ -74,7 +74,11 @@ export function hatKur() {
         f.topla = fark > 0 ? Math.min(4, fark / h, enCok) : 0; f.verme = fark < 0 ? Math.min(6, -fark / h) : 0;
       }
       f.adim(h);
-      for (const c of f.temaslar) if (c.N > 0.05 && c.c !== c.a && c.c >= f.KUR) temas = true;
+      for (const c of f.temaslar) {
+        if (!(c.N > 0.05) || c.c === c.a) continue;
+        if (c.c >= f.KUR) temas = true;
+        if (-c.vn > Math.max(0.25, durum.vurus) && (c.a === f.KUR ? 1 - c.t : c.c === f.KUR ? c.t : 0) > 0.6) { durum.vurus = -c.vn; durum.mal = MALZEME[c.id % SEK]; }
+      }
     }
     son.x = kok.x; son.y = kok.y; son.z = kok.z; son.yon = [yon.x, yon.y, yon.z];
     const k = 3 * f.KUR;

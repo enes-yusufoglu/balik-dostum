@@ -158,6 +158,30 @@ export function sicrama(guc, pan = 0) {
   patla({ frekans: 500, son: 90, sure: 0.25 + guc * 0.3, guc: guc * 0.45, tip: 'lowpass', pan, kanal: su });
   for (let i = 0; i < 14 * guc; i++) nota(r(500, 1500), r(900, 2400), 0.05, 0.025, 'sine', r(0.1, 0.7), pan, su); // damlalar
 }
+// kurşun ya da kamış ucu suya girer: hafifse tek "bıp", hızlıysa çarpma ve kapanan hava boşluğunun yükselen "gulp"u. v: m/sn, gram: ağırlık, m: uzaklık
+export function suGir(v, gram = 100, pan = 0, m = 0) {
+  const k = Math.cbrt(Math.max(3, gram) / 100), g = Math.min(1, v * k / 13) / (1 + m * 0.03), f = r(300, 370) / k;
+  nota(f, f * r(1.6, 2), 0.06 + 0.05 * k, 0.03 + g * 0.2, 'sine', 0.012 + g * 0.05, pan, su);
+  if (g > 0.06) patla({ frekans: 1500 / k, son: 380, sure: 0.09 + g * 0.22, guc: g * 0.26, q: 0.5, atak: 0.003, pan, kanal: su });
+  if (g > 0.22) { patla({ frekans: 420, son: 90, sure: 0.12 + g * 0.2, guc: g * 0.34, tip: 'lowpass', atak: 0.004, pan, kanal: su }); nota(f * 0.7, f * 1.25, 0.09, g * 0.09, 'sine', 0.1 + g * 0.05, pan, su); }
+  for (let i = 0; i < 5 * g; i++) nota(r(700, 1300), r(1200, 2000), 0.04, 0.012, 'sine', r(0.16, 0.5), pan, su);
+}
+// suya batık kamış ucu gezerken suyun yarılması
+export const suYar = (g, pan = 0) => patla({ frekans: 380 + g * 500, son: 260, sure: 0.3, guc: 0.012 + g * 0.06, tip: 'lowpass', q: 0.8, atak: 0.09, pan, kanal: su });
+export const suDamla = (n, pan = 0) => { for (let i = 0; i < n; i++) nota(r(700, 1200), r(1100, 1900), 0.04, 0.014, 'sine', r(0.05, 0.2) + i * r(0.09, 0.2), pan, su); };
+// çarpılan yüzey konuşur: güverte tok, masa tiz ve kuru, kamara boğuk, direk çınlar, bez pat eder. g: 0–1 vuruş, kamis: vuran karbon çubuk mu
+export function darbe(mal, g, pan = 0, kamis = false) {
+  const f = r(0.94, 1.07), s = 0.25 + 0.75 * g;
+  if (mal === 'metal') { for (const [k, a, t] of [[1180, 0.06, 0.32], [2760, 0.03, 0.2], [4230, 0.014, 0.12]]) nota(k * f, k * f * 0.995, t * s, a * g, 'sine', 0, pan); patla({ frekans: 3600, son: 2200, sure: 0.015, guc: 0.12 * g, q: 2, atak: 0.001, pan }); }
+  else if (mal === 'bez') patla({ frekans: 520 * f, son: 190, sure: 0.13, guc: 0.28 * g, tip: 'lowpass', atak: 0.008, pan });
+  else {
+    const [a, b, t, c] = mal === 'masa' ? [330, 235, 0.07, 1700] : mal === 'panel' ? [135, 72, 0.13, 520] : mal === 'kenar' ? [235, 150, 0.08, 1150] : [165, 88, 0.12, 820];
+    nota(a * f, b * f, t * (0.7 + 0.5 * g), 0.34 * g, 'triangle', 0, pan);
+    patla({ frekans: c * f, son: c * 0.4, sure: 0.03 + g * 0.03, guc: 0.3 * g, q: 1.1, atak: 0.001, pan });
+    if (!kamis && mal !== 'panel') patla({ frekans: 2600 * f, son: 1500, sure: 0.012, guc: 0.13 * g, q: 1.6, atak: 0.001, pan }); // kurşunun sert tıkı
+  }
+  if (kamis) { patla({ frekans: 1900 * f, son: 950, sure: 0.022, guc: 0.03 + 0.12 * g, q: 3.5, atak: 0.001, pan }); nota(540 * f, 390, 0.045, 0.015 + 0.04 * g, 'sine', 0, pan); }
+}
 export const savurma = (guc, tiz = 1) => { // tiz: ince kısa çubuk tiz, kalın uzun çubuk pes vızlar
   patla({ frekans: 500 * tiz, son: 2600 * tiz, sure: 0.35 / Math.sqrt(tiz), guc: 0.2 + guc * 0.3, q: 3, atak: 0.12 });
   patla({ frekans: 5000, son: 3000, sure: 0.6 + guc * 0.8, guc: 0.06, q: 5, gecikme: 0.1 }); // misina akışı
@@ -233,11 +257,12 @@ export const makara = () => denemeSesi(false, 0.6, 0.1);
 export const uzakDeneme = () => denemeSesi(true, 2.5, 0.5);
 // balığın kafa vuruşu: kamıştan ele gelen tok "güm"
 export const kafa = (g) => nota(92 + g * 14, 44, 0.1 + g * 0.06, 0.05 + g * 0.2, 'sine'); // kamıştan ele gelen boğuk vuruş; su sesi değildir
-// su yüzünde gerçekten çırpınan balık: kısa, ıslak bir şapırtı ve birkaç damla
-export function cirpinti(guc, pan = 0) {
-  patla({ frekans: r(900, 1300), son: 260, sure: 0.2 + guc * 0.25, guc: 0.05 + guc * 0.16, q: 0.5, atak: 0.02, pan, kanal: su });
-  patla({ frekans: 420, son: 110, sure: 0.16 + guc * 0.2, guc: 0.05 + guc * 0.2, tip: 'lowpass', atak: 0.012, pan, kanal: su });
-  for (let i = 0; i < 2 + guc * 5; i++) nota(r(700, 1500), r(400, 700), r(0.03, 0.06), 0.012 * (0.4 + guc), 'sine', r(0.1, 0.45), pan, su);
+// su yüzünde çırpınan balık: kuyruğun suyu itişi. Küçükte incecik bir şıpırtı, iride derin ve ağır bir çalkantı; tokat sesi yok
+export function cirpinti(guc, pan = 0, iri = 0.3) {
+  const k = 1 - 0.55 * Math.min(1, iri);
+  patla({ frekans: 760 * k * r(0.85, 1.15), son: 230 * k, sure: 0.16 + iri * 0.3, guc: 0.015 + guc * 0.13, tip: 'lowpass', q: 0.6, atak: 0.035 + iri * 0.03, pan, kanal: su });
+  if (iri > 0.35) patla({ frekans: 260 * k, son: 90, sure: 0.25 + iri * 0.25, guc: guc * 0.2, tip: 'lowpass', atak: 0.05, pan, kanal: su });
+  for (let i = 0; i < 1 + guc * 4; i++) nota(r(600, 1000), r(900, 1500), r(0.03, 0.05), 0.007 * (0.4 + guc), 'sine', r(0.12, 0.5), pan, su);
 }
 // ıslak balık gövdesi güverteye vurur: kuyruk şaplağı ve altında tahtanın tok karşılığı; g: vuruşun gücü (balığın irisi daha tok)
 export function saplak(g = 0.5, iri = 0.3, pan = 0, kanal = ana, gecikme = 0) {

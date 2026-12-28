@@ -313,7 +313,7 @@ export function oltaKur(sahne) {
   // guncelle: kamış ve misina hesabı (saniyede en az 50). ciz: görüntü (yalnız ekrana çizilirken)
   let sonD = null, sonT = 0, sonL = null;
   const egri = (s, v) => hat.nokta(s * hat.UC, 0, hat.UC, v);
-  const carp = carpismaKur(), carpan = { vurus: 0, zor: 0, egim: 0, takili: false }; // vurus: okuyan sıfırlar (m/sn)
+  const carp = carpismaKur(), carpan = { mal: '', vurus: 0, zor: 0, egim: 0, takili: false }; // vurus: okuyan sıfırlar (m/sn)
   let el = 0, elHiz = 0, yukHiz = 0, yanHizi = 0, kamisYaw = 0;
   // kamışın inebileceği en alçak açı
   function enAlt(d) {
@@ -352,7 +352,7 @@ export function oltaKur(sahne) {
     { const b = carp.adim(kok, kamisYaw - sapma, kd, boy, dt, c0 > 0); // kamış tekneye girmez
       yon.set(-Math.sin(b.yaw) * Math.cos(b.dik), Math.sin(b.dik), -Math.cos(b.yaw) * Math.cos(b.dik));
       const y = carp.yasla(kok, kamisYaw - sapma, kd, boy, dt, c0 > 0); d.daya = y.daya && { i: Math.max(2, Math.round(y.daya.s * hat.UC)), p: y.daya.p, n: y.daya.n };
-      if (y.vurus) carpan.vurus = Math.max(carpan.vurus, y.vurus); carpan.zor = y.zor; carpan.egim = y.egim; carpan.takili = y.takili;
+      if (y.vurus) { carpan.vurus = Math.max(carpan.vurus, y.vurus); carpan.mal = y.mal; } carpan.zor = y.zor; carpan.egim = y.egim; carpan.takili = y.takili;
       kok.addScaledVector(yon, -b.geri);
       if (y.egim > 0) { kok.addScaledVector(gecici.set(...y.n), -y.egim * boy * 0.1); yon.multiplyScalar(Math.cos(y.egim)).addScaledVector(gecici, Math.sin(y.egim)).normalize(); } } // dip yüzeye doğru yürür, uç geride kalır
     hat.guncelle(d, kok, yon, dt);

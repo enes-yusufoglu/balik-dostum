@@ -2,10 +2,10 @@
 // Hiçbir düğümün yeri elle yazılmaz; yalnız kamışın sapı (0 ve 1. düğüm) ele bağlıdır.
 // Yöntem: örtük Euler, her adımda Newton + bant Cholesky. Kütle farkı (gram altı ip, kiloluk balık) sorun olmaz.
 // Birimler: metre, kilogram, saniye, newton. y = 0 su yüzü. Çizim kitaplığı kullanılmaz, node ile ölçülebilir.
-import { BAS, KIC, EN, KIC_BOMBE, PLAT, genislik, kupeste as tepe } from './tekne.js';
+import { BAS, KIC, EN, KIC_BOMBE, PLAT, MASA, KAMARA, UST, kamaraYari, ustYari, genislik, kupeste as tepe } from './tekne.js';
 
 export const G = 9.81, SU = 1025, HAVA = 1.2;
-export const GUVERTE = 0.22, KUPESTE = 1.6, OMURGA = -1.9, KALIN = 0.05; // KUPESTE: en yüksek yeri (baş)
+export const GUVERTE = 0.22, KUPESTE = UST.y, OMURGA = -1.9, KALIN = 0.05; // KUPESTE: bundan yukarıda takımın değeceği yer yok (üst güverte)
 export const kupeste = (z) => tepe(z) + 0.05; // kapağın üstü
 const KW = genislik(KIC), kicZ = (x) => KIC + KIC_BOMBE * Math.max(0, 1 - (x / KW) ** 2); // bombeli ayna
 
@@ -45,8 +45,15 @@ function platform(x, y, z) { // kıçtaki tahta platform
   const dx = Math.abs(x) - 2.4, dy = Math.abs(y - 0.165) - 0.05, dz = Math.abs(z - PB) - PD;
   return Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0);
 }
-const SEKILLER = [kutu, (x, y, z) => duvar(x, y, z, 1), (x, y, z) => duvar(x, y, z, -1), kicDuvar, platform], SEK = SEKILLER.length;
-export const tekneUzaklik = (x, y, z) => Math.min(...SEKILLER.map((f) => f(x, y, z)));
+const blok = (dx, dy, dz) => Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0);
+const masa = (x, y, z) => blok(Math.abs(x) - MASA.en / 2, Math.abs(y - MASA_Y + 0.03) - 0.03, Math.abs(z - MASA.z) - MASA.boy / 2); // yalnız tabla: altı boş
+const kamara = (x, y, z) => blok(Math.abs(x) - kamaraYari(Math.max(z, KAMARA.on + 0.02)), Math.max(GUVERTE - 0.05 - y, y - UST.ek), Math.max(KAMARA.on - z, z - KAMARA.arka));
+const cati = (x, y, z) => blok(Math.abs(x) - ustYari(Math.max(z, UST.on + 0.02)), Math.max(UST.ek - y, y - UST.y), Math.max(UST.on - z, z - UST.arka)); // üst güverte
+export const MASA_Y = 0.855;
+const SEKILLER = [kutu, (x, y, z) => duvar(x, y, z, 1), (x, y, z) => duvar(x, y, z, -1), kicDuvar, platform, masa, kamara, cati];
+export const SEK = SEKILLER.length;
+export const MALZEME = ['tahta', 'kenar', 'kenar', 'kenar', 'tahta', 'masa', 'panel', 'tahta'];
+const TEKNE = SEKILLER.slice(0, 5); export const tekneUzaklik = (x, y, z) => Math.min(...TEKNE.map((f) => f(x, y, z)));
 
 export class Olta {
   constructor(secenek = {}) {
@@ -248,6 +255,7 @@ export class Olta {
     const { xh, N, KUR, IGNE, temaslar } = this;
     temaslar.length = 0;
     const p = [0, 0, 0], ty = this.tekneY;
+    this.iceride = kamara(this.el.x, this.el.y - ty, this.el.z) < 0.25; // kaptan köşkündeyken kamara takımı dışarı itmez
     const yaricap = (i) => (i === KUR ? Math.cbrt(0.2387 * this.s.kursun / 11340) : i > IGNE ? this.balik.boy * [0.05, 0.075, 0.07, 0.035, 0.03][i - IGNE - 1] : 0.003);
     const d = DIPLER[this.s.dip];
     for (let i = R + 1; i < N; i++) {
@@ -269,6 +277,7 @@ export class Olta {
       if (Math.abs(mx) > EN - 0.1 + yb || my > KUPESTE + yb || my < OMURGA - yb || mz < BAS - yb || mz > PLAT.son + yb) continue;
       const ra = i === R ? 0.003 : yaricap(i), rc = yaricap(i + 1);
       for (let q = 0; q < SEK; q++) {
+        if (q === 6 && this.iceride) continue;
         const F = SEKILLER[q], sd = (t) => F(xh[a] + lx * t, xh[a + 1] + ly * t - ty, xh[a + 2] + lz * t) - ra - (rc - ra) * t;
         if (sd(0.5) > yb) continue;
         let lo = 0, hi = 1;
@@ -286,7 +295,7 @@ export class Olta {
       const a = 3 * c.a, b = 3 * c.c, v = this.v, wa = 1 - c.t, wb = c.c === c.a ? 0 : c.t;
       const vx = v[a] * wa + v[b] * wb, vy = (v[a + 1] * wa + v[b + 1] * wb) - (this.tekneY - this.tekneYn) / h, vz = v[a + 2] * wa + v[b + 2] * wb, vn = vx * c.nx + vy * c.ny + vz * c.nz;
       const vt = Math.sqrt(Math.max(0, vx * vx + vy * vy + vz * vz - vn * vn)), N0 = (c.a === c.c ? this.yN[c.a] : this.segN[c.id]) || 0;
-      c.fr = N0 > 0 ? c.mu * N0 / Math.max(vt, 0.01) + c.ek : 0;
+      c.vn = vn; c.fr = N0 > 0 ? c.mu * N0 / Math.max(vt, 0.01) + c.ek : 0;
     }
   }
 
@@ -300,6 +309,7 @@ export class Olta {
       if (my > KUPESTE + yb || my < OMURGA - yb || Math.abs(x[a] + x[c]) / 2 > EN - 0.1 + yb) continue;
       const ra = i === R ? 0.003 : r(i), rc = r(i + 1);
       for (let q = 0; q < SEK; q++) {
+        if (q === 6 && this.iceride) continue;
         const F = SEKILLER[q], uz = (P, t, dy) => F(P[a] + (P[c] - P[a]) * t, P[a + 1] + (P[c + 1] - P[a + 1]) * t - dy, P[a + 2] + (P[c + 2] - P[a + 2]) * t) - ra - (rc - ra) * t;
         const enaz = (P, dy) => { let lo = 0, hi = 1; for (let n = 0; n < 12; n++) { const t1 = lo + (hi - lo) * 0.382, t2 = lo + (hi - lo) * 0.618; if (uz(P, t1, dy) < uz(P, t2, dy)) hi = t2; else lo = t1; } return (lo + hi) / 2; };
         if (uz(x, 0.5, ty) > yb) continue;
@@ -307,7 +317,7 @@ export class Olta {
         const t = enaz(xn, this.tekneYn), o = uz(xn, t, this.tekneYn); if (o < -0.03) continue;
         const X0 = xn[a] + (xn[c] - xn[a]) * t, Y0 = xn[a + 1] + (xn[c + 1] - xn[a + 1]) * t - this.tekneYn, Z0 = xn[a + 2] + (xn[c + 2] - xn[a + 2]) * t, e = 1e-4;
         const nx = F(X0 + e, Y0, Z0) - F(X0 - e, Y0, Z0), ny = F(X0, Y0 + e, Z0) - F(X0, Y0 - e, Z0), nz = F(X0, Y0, Z0 + e) - F(X0, Y0, Z0 - e), b = Math.hypot(nx, ny, nz); if (b < 1e-9) continue;
-        temaslar.push({ a: i, c: i + 1, t, nx: nx / b, ny: ny / b, nz: nz / b, o, x0: X0, y0: Y0 + ty, z0: Z0, k: 15000, mu: 0, ek: 0, fr: 0, N: 0, id: SEK * i + q }); ek++;
+        temaslar.push({ a: i, c: i + 1, t, nx: nx / b, ny: ny / b, nz: nz / b, o, x0: X0, y0: Y0 + ty, z0: Z0, k: 15000, mu: 0, ek: 0, fr: 0, N: 0, vn: ((this.v[a] * (1 - t) + this.v[c] * t) * nx + (this.v[a + 1] * (1 - t) + this.v[c + 1] * t) * ny + (this.v[a + 2] * (1 - t) + this.v[c + 2] * t) * nz) / b, id: SEK * i + q }); ek++;
       }
     }
     return ek;

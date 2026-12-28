@@ -387,7 +387,7 @@ function kamisTemas(dt) {
   if (elBos || oltaGizli() || !['hazir', 'bekle'].includes(o.hal)) { kamisZor = 0; return; }
   let d = 0;
   if (v > 0.6 && zaman - kamisVurT > 0.35) {
-    kamisVurT = zaman; const s = sinirla((v - 0.6) / 7, 0, 1); S.tik(0.4 + s); titret([0.15 + s * 0.6, 0.2 + s * 0.4, 0.04 + s * 0.06]);
+    kamisVurT = zaman; const s = sinirla((v - 0.6) / 7, 0, 1); S.darbe(c.mal, 0.12 + s * 0.88, panYer(olta.uc.x, olta.uc.z), true); titret([0.15 + s * 0.6, 0.2 + s * 0.4, 0.04 + s * 0.06]);
     if (v > 3) d += 0.25 + (v - 3) * 0.28;
     if (v > 6) S.catirti(0.35);
     if (v > 3 && zaman - kamisSoz > 45) { kamisSoz = zaman; bildir(`Kamışı çarptın! Dolaşırken ${dokunda() ? 'Oltayı bırak' : kol.bagli ? '↓' : 'V'} ile çantana koy.`, 3.5); }
@@ -1123,7 +1123,7 @@ function yandanBirak() {
   gec('suzul');
 }
 function suyaDegdi() {
-  su(0.18); titret([0.2, 0.3, 0.08]);
+  kursunSuda(); titret([0.1 + D.hiz * 0.012, 0.3, 0.08]);
   yeniBekleme({ acik: true, yandan: true, derin: 0, ip: 0, bosluk: 0.003 });
 }
 function gec(hal, ek = {}) { Object.assign(o, { hal, t: 0, vurT: null, vurTepe: 0, vurBos: 0, yumusak: false }, ek); if (hal === 'hazir') { o.acik = o.otoSar = false; o.elSar = 0; } } // takım eldeyken tel hep kapalıdır; açık kalırsa L2 bir daha bırakmaz
@@ -1140,11 +1140,44 @@ function bildir(m, sure = 2.5) { $('bildirim').innerHTML = tusla(telefonca(Strin
 
 const pan = () => sinirla(Math.sin(Math.atan2(yem.x, -yem.z) + bakis.yaw), -1, 1);
 function su(guc) { dunya.sicrat(yem.x, yem.z, guc); S.sicrama(guc, pan()); }
-// balık yüzeyde gerçekten çırpınıyorsa su sesi çıkar; arka arkaya çalmaz
+// takım suya çarpar: su da ses de çarpma hızına ve ağırlığa göre
+let kursunUst = 0, kursunVurT = -9, kursunSuT = -9;
+const uzakM = (x, z) => Math.hypot(x - konum.x, z - konum.z), panYer = (x, z) => sinirla(Math.sin(Math.atan2(x - konum.x, konum.z - z) + bakis.yaw), -1, 1);
+function kursunSuda() {
+  kursunSuT = zaman; const g = Math.max(8, secim.kursun), v = D.hiz;
+  if (v > 1.2) dunya.sicrat(D.x, D.z, sinirla(v * Math.cbrt(g / 100) * 0.018, 0.02, 0.26)); else dunya.halkaEkle(D.x, D.z, 0.25, 0.9);
+  S.suGir(v, g, panYer(D.x, D.z), uzakM(D.x, D.z));
+}
+// kurşun neye, ne hızla vurduysa sesi o; suya sallanınca da
+function kursunSes() {
+  const v = D.vurus; D.vurus = 0;
+  if (elBos || oltaGizli() || dumen) { kursunUst = 0; return; }
+  if (v > 0.3 && zaman - kursunVurT > 0.1) { kursunVurT = zaman; const g = sinirla(v * Math.cbrt(Math.max(8, secim.kursun) / 100) / 5, 0.04, 1); S.darbe(D.mal, g, panYer(D.x, D.z)); if (g > 0.12) titret([g * 0.4, 0.1 + g * 0.3, 0.03 + g * 0.04]); }
+  if (tekneIci(D.x, D.z)) { kursunUst = 0; return; }
+  const u = D.y - dalgaY(D.x, D.z, zaman);
+  if (u > 0.06) kursunUst = 1; else if (u < 0 && kursunUst) { kursunUst = 0; if (zaman - kursunSuT > 0.5 && !dipli()) kursunSuda(); }
+}
+// kamış ucu suya dalar: girişte hızına göre ses, gezdirince suyun yarılması, çıkınca damlalar
+const ucSu = { ic: false, x: 0, y: 0, z: 0, t: 0, h: 0 };
+function kamisSu(dt) {
+  const p = olta.uc, u = ucSu; if (dt <= 0) return;
+  const vx = (p.x - u.x) / dt, vy = (p.y - u.y) / dt, vz = (p.z - u.z) / dt, v = Math.hypot(vx, vy, vz); u.x = p.x; u.y = p.y; u.z = p.z;
+  if (elBos || oltaGizli() || v > 40) { u.ic = false; return; }
+  const ust = p.y - dalgaY(p.x, p.z, zaman);
+  if (!u.ic && ust < 0 && !tekneIci(p.x, p.z)) { u.ic = true; u.t = 0.15; u.h = 0; S.suGir(v * 0.8, 12, panYer(p.x, p.z)); if (v > 2.5) dunya.sicrat(p.x, p.z, Math.min(0.14, v * 0.015)); else dunya.halkaEkle(p.x, p.z, 0.22, 0.9); titret([0.05 + Math.min(0.3, v * 0.05), 0.15, 0.04]); }
+  else if (u.ic && ust > 0.04) { u.ic = false; S.suDamla(2 + (Math.min(3, v) | 0), panYer(p.x, p.z)); dunya.halkaEkle(p.x, p.z, 0.14, 0.7); }
+  if (!u.ic) return;
+  u.h += (Math.min(6, Math.hypot(vx, vz)) - u.h) * Math.min(1, dt * 8);
+  if ((u.t -= dt) < 0 && u.h > 0.2) { u.t = 0.17; const g = Math.min(1, u.h / 3.5); S.suYar(g, panYer(p.x, p.z)); dunya.halkaEkle(p.x, p.z, 0.12 + g * 0.2, 0.7); titret([0, 0.05 + g * 0.2, 0.12]); }
+}
+// balık yüzeyde kafa atınca gövdesi gerçekten savrulur; su ve ses balığın irisine ve o vuruşun gücüne göre
 function yuzeyCirpin(b, guc) {
-  if (b.y < -0.22 || zaman - (o.suSes ?? -9) < (o.suAra ?? 0)) return;
-  o.suSes = zaman; o.suAra = rastgele(1.1, 2.6); guc *= sinirla(0.35 + b.kilo * 0.3, 0.35, 1.2);
-  dunya.sicrat(yem.x, yem.z, guc); S.cirpinti(guc, pan());
+  if (b.y < -0.22 - b.olcek * 0.15) return;
+  const iri = Math.min(1, Math.sqrt(KG(b)) / 2.2); guc *= 0.15 + 0.85 * iri; b.savrul = Math.min(1, (b.savrul ?? 0) + 0.45 + guc * 0.5);
+  dunya.halkaEkle(b.x, b.z, 0.4 + iri * 0.8, 1);
+  if (zaman - (o.suSes ?? -9) < (o.suAra ?? 0)) return;
+  o.suSes = zaman; o.suAra = rastgele(1.4, 3.2);
+  if (guc > 0.12) dunya.sicrat(b.x, b.z, guc * 0.7); S.cirpinti(guc, pan(), iri);
 }
 const bakisYonu = () => V(Math.sin(-bakis.yaw), 0, -Math.cos(bakis.yaw));
 const atisNoktasi = () => bakisYonu().multiplyScalar(dikeyAt() ? 2.5 : 14).add(V(konum.x, 0, konum.z));
@@ -2023,7 +2056,8 @@ function mucadele(dt, g) {
   const yuzey = f === 'zipla' ? -0.2 : -o.dik;
   b.y += (yuzey - b.y) * Math.min(1, dt * 4);
   const model = balik.modelAl(b);
-  model.rotation.order = 'YZX'; model.rotation.x += ((b.y > -0.2 && o.dinc < 0.12 ? 0.9 : 0) - model.rotation.x) * Math.min(1, dt * 2); // yan yatar
+  b.savrul = Math.max(0, (b.savrul ?? 0) - dt * (1.7 - Math.min(0.9, b.olcek))); if (b.y < -0.5) b.savrul = 0;
+  model.rotation.order = 'YZX'; model.rotation.x += ((b.y > -0.2 && o.dinc < 0.12 ? 0.9 : 0) + Math.sin(b.faz * 0.5) * 0.7 * b.savrul - model.rotation.x) * Math.min(1, dt * (b.savrul > 0.05 ? 14 : 2)); // yan yatar, çırpınırken bir o yana bir bu yana döner
   if (o.zip >= 0) {
     o.zip += dt;
     const p = o.zip / 0.9;
@@ -2054,7 +2088,6 @@ function mucadele(dt, g) {
     if (b.y > -1.5) dunya.halkaEkle(b.x, b.z, f === 'kos' ? 1.2 : 0.7, 1.4);
     else dunya.halkaEkle(b.x, b.z, 0.3, 0.9);
     izSayac = f === 'kos' || f === 'salla' ? 0.2 : 0.5;
-    if (f === 'kos') yuzeyCirpin(b, 0.35);
   }
 
   if (sade()) o.gerilim = Math.min(o.gerilim, 0.9); // kolay oyunda misina kopmaz
@@ -2284,8 +2317,8 @@ function guncelle(dt, g) {
         suzul(D.hiz, dt);
         if (!tekneIci(yem.x, yem.z)) { if (yem.y <= dalgaY(yem.x, yem.z, zaman)) { suyaDegdi(); break; } }
         else if (D.hiz < 0.25 && o.t > 0.4 && yem.y < 1.3) {
-          S.guverte(); titret([0.7, 0.3, 0.09]); gec('hazir', { tepe: 0, dolum: 0 });
-          bildir('Takım güverteye indi, misina tutuldu. R2 ile topla ya da kamışı dışarı uzat.', 4); break;
+          titret([0.3, 0.3, 0.06]); gec('hazir', { tepe: 0, dolum: 0 });
+          bildir('Takım ' + (D.mal === 'masa' ? 'masaya' : 'güverteye') + ' indi, misina tutuldu. R2 ile topla ya da kamışı dışarı uzat.', 4); break;
         }
       }
       if (g.tel < 0 || g.r2 > 0.3) { // teli kapat ya da sar: takım uca geri döner
@@ -3269,7 +3302,7 @@ const hesapAdimi = (dt) => {
     takim: secim.takim, cesit: cesitNo(), yemTur: igneK(), yemli: yemHazir(), yemKalan: igGor(), hamurKalan: o.yay ?? 1, igneB: sahte() ? 1 : cengel().boy, kursunG: secim.kursun, yemBoy: igneBoy(), kamisSecimi: KAMISLAR[secim.kamis], makineSecimi: MAKINELER[secim.makine], misina: misina(), ipM: ipM(),
     savurma: o.hal === 'hazir' && !dikeyAt() && !dumen && (g.r2 > 0.6 || (klavye.has('Enter') && o.dolum > 0)),
   }, dt, zaman);
-  kamisTemas(dt);
+  kamisTemas(dt); kursunSes(); kamisSu(dt);
   { // sıkı değilse ağır kurşun ya da sert silkeleme makaradan misina çeker
     const L = D.L, bak = o.hal === 'bekle' && fz && !o.acik && !o.takili && !o.verme && !g.kaldir;
     if (bak && bekL != null) { bekAk += (Math.max(0, (L - bekL) / Math.max(dt, 0.001)) - bekAk) * Math.min(1, dt * 14); if (bekAk > 0.12) { bosalt(bekAk, dt); o.ip = Math.max(o.ip, o.derin); } } else bekAk = 0;
