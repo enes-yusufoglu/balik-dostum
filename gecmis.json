@@ -1,5 +1,15 @@
 [
  {
+  "no": 306,
+  "surum": "306",
+  "an": "2026-12-28T08:43:40.505Z",
+  "notlar": [
+   "Dalga artık teknenin içine girmiyor: su, gövdenin o anki eğimine göre bordadan geri döner.",
+   "Yol alırken kıçtaki platform suya gömülmüyor, su altından kaldırıyor.",
+   "Tekne suyu yarıyor: başta kabaran su, bordada çöküp kıçın ardında yeniden yükselen dalga."
+  ]
+ },
+ {
   "no": 305,
   "surum": "305",
   "an": "2026-12-28T08:39:16.618Z",

@@ -732,7 +732,7 @@ export function dunyaKur(sahne, cizici, kamera) {
       zerre[i * 3 + 1] = Math.abs(x) < EN - 0.3 && z > BAS && z < KIC ? -1 : dalgaY(x, z, t) + 0.02;
     }
     zerreGeo.attributes.position.needsUpdate = true;
-    tekne.position.y = salinim.y; tekne.rotation.z = salinim.rz; tekne.rotation.x = salinim.rx;
+    suU.slm.value.set(salinim.y, salinim.rx, salinim.rz); tekne.position.y = salinim.y; tekne.rotation.z = salinim.rz; tekne.rotation.x = salinim.rx;
     golgeNo++;
     if (grafik.d.golge && golgeNo % grafik.d.golgeKare === 0) cizici.shadowMap.needsUpdate = true;
     if (golgeNo % 30 === 1 && grafik.d.sadeMalzeme) sadelestir(tekne); // sonradan yüklenen model de sadeleşir
