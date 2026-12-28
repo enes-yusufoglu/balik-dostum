@@ -30,7 +30,7 @@ function yazi(metin, renk, en = 256) {
 
 // spin makine (Ares X 4000): gövde, ayak, rotor, açılır kapanır tel, sarılı örgü, altın topuzlu kol
 // +z kamış ucuna doğru, +y kamışa doğru
-function makineYap() {
+export function gercekMakine() {
   const g = new THREE.Group();
   const govde = mat(0x2a2d33, 0.28, 0.8), siyah = mat(0x0e0f11, 0.32, 0.65), altin = mat(0xd9a93a, 0.2, 1), gumus = mat(0xd6dce0, 0.18, 1);
   const ip = mat(0x3fd257, 0.55, 0.1), isim = yazi('ARES X', '#e8c068');
@@ -116,26 +116,9 @@ function gorunur(kamera, n) { // suya giriş noktası gözle arasında güverte/
   return tekneUstu(kamera.x, kamera.z) ? !tekneUstu(gozden.x, gozden.z) : true;
 }
 
-export function oltaKur(sahne) {
-  const ilkParca = sahne.children.length;
-  const celik = mat(0xcfd6da, 0.2, 1), siyah = mat(0x0f1011, 0.3, 0.7), altin = mat(0xd9a93a, 0.22, 1);
-  const blank = new THREE.MeshStandardMaterial({ color: 0xc4dc2c, roughness: 0.22, metalness: 0.35, vertexColors: true });
-  const sapMat = mat(0x151617, 0.95, 0);
-
-  const kamisGeo = new THREE.BufferGeometry();
-  const nk = (DILIM + 1) * (KENAR + 1);
-  kamisGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nk * 3), 3)); kamisGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nk * 3), 3));
-  const renk = new Float32Array(nk * 3);
-  kamisGeo.setAttribute('color', new THREE.BufferAttribute(renk, 3));
-  const idx = [];
-  for (let i = 0; i < DILIM; i++) for (let j = 0; j < KENAR; j++) {
-    const k = i * (KENAR + 1) + j;
-    idx.push(k, k + 1, k + KENAR + 1, k + 1, k + KENAR + 2, k + KENAR + 1);
-  }
-  kamisGeo.setIndex(idx);
-  const kamis = new THREE.Mesh(kamisGeo, blank);
-  kamis.frustumCulled = false; kamis.castShadow = true;
-
+// kamışın tutamağı ve halkaları: elindeki kamış da arkadaşınki de aynı parçalarla kurulur
+export function kamisParcalari() {
+  const celik = mat(0xcfd6da, 0.2, 1), siyah = mat(0x0f1011, 0.3, 0.7), altin = mat(0xd9a93a, 0.22, 1), sapMat = mat(0x151617, 0.95, 0), yukari = V(0, 1, 0), gecici = V();
   const parca = (s, m) => ({ s, m });
   const sap = [
     parca(0.0, sil(0.0185, 0.0165, 0.03, siyah)), parca(0.05, sil(0.0165, 0.018, 0.15, sapMat)), parca(0.14, sil(0.0145, 0.0145, 0.13, siyah)),
@@ -143,7 +126,6 @@ export function oltaKur(sahne) {
   ];
   const ek = [parca(-0.022, sil(0.0205, 0.0195, 0.022, mat(0x1c1c1e, 0.9, 0))), parca(0.198, sil(0.0152, 0.0152, 0.014, mat(0x8f979d, 0.25, 1), 6)), parca(0.262, sil(0.0085, 0.0118, 0.02, altin)), parca(0.292, halka(0.0052, 0.0009, celik))];
   sap.push(...ek); // dip tapası, yuva somunu, bilezik, iğne takma halkası
-  const yazilar = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.016), yazi('', '#111111', 384));
   // halkalar: çelik çerçeve, içinde koyu seramik; ince tel ayaklar çubuğa iplikle sarılır. Bir kez kurulur, kamışa göre ölçeklenir
   const cerceve = mat(0x9aa2a8, 0.28, 1), seramik = mat(0x1c1e22, 0.12, 0.2), sargi = mat(0x101214, 0.35, 0.1), susleme = mat(0xd9a93a, 0.3, 0.8);
   const hCember = new THREE.TorusGeometry(1, 0.085, 8, 26), hIc = new THREE.TorusGeometry(0.86, 0.1, 8, 26), hAyak = new THREE.CylinderGeometry(0.07, 0.07, 1, 6).translate(0, 0.5, 0), hSar = new THREE.CylinderGeometry(1, 1, 1, 10).rotateX(Math.PI / 2);
@@ -157,19 +139,11 @@ export function oltaKur(sahne) {
   });
   const halkaMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.6 }), tutMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.35 });
   const sapKur = new THREE.Group(), sapG = new THREE.Group(); let tutamak = null;
-  let kurulan = null, dipR = 0.006, ucR = 0.001, adet = 0;
-  const cap = (s) => ucR + (dipR - ucR) * (1 - s) ** 0.85; // çubuğun yarıçapı
-  const ilkS = () => Math.min(0.42, 0.72 / boy); // ilk halka makineden ~45 cm ileride
-  function kamisKur(K) {
-    kurulan = K; dipR = (K.dipMm ?? 12) / 2000; ucR = (K.ucMm ?? 2) / 2000; adet = Math.min(HALKA, K.halka ?? 6);
-    blank.color.setHex(0xffffff); sapMat.color.setHex(K.sap); sapMat.roughness = K.sapTur === 'mantar' ? 0.82 : 0.95;
+  function kur(K, boy) {
+    const dipR = (K.dipMm ?? 12) / 2000, ucR = (K.ucMm ?? 2) / 2000, adet = Math.min(HALKA, K.halka ?? 6);
+    const cap = (s) => ucR + (dipR - ucR) * (1 - s) ** 0.85, ilkS = () => Math.min(0.42, 0.72 / boy); // çubuğun yarıçapı; ilk halka makineden ~45 cm ileride
+    sapMat.color.setHex(K.sap); sapMat.roughness = K.sapTur === 'mantar' ? 0.82 : 0.95;
     susleme.color.setHex([0x8d969c, 0xd9a93a, 0xc23b2c][(K.kalite ?? 2) - 1]);
-    const ana = new THREE.Color(K.blank), uc = new THREE.Color(K.uc ?? K.blank), koyu = new THREE.Color(0x0b0c0e), c = new THREE.Color();
-    for (let i = 0; i <= DILIM; i++) {
-      const s = i / DILIM; c.copy(s * boy < 0.34 ? koyu : s > 0.86 ? uc : ana);
-      for (let j = 0; j <= KENAR; j++) c.toArray(renk, (i * (KENAR + 1) + j) * 3);
-    }
-    kamisGeo.attributes.color.needsUpdate = true;
     const r0 = (K.ilkMm ?? 28) / 2000, r1 = Math.max(0.0024, r0 * 0.17), s0 = ilkS();
     halkalar.forEach((h, i) => {
       h.g.visible = i < adet; h.acik = i < adet; if (!h.acik) return;
@@ -193,11 +167,47 @@ export function oltaKur(sahne) {
     if (tutamak) { tutamak.removeFromParent(); tutamak.geometry.dispose(); }
     for (const x of sap) { x.m.position.set(0, x.s * 1.7, 0); sapKur.add(x.m); }
     tutamak = tekAg(sapKur, tutMat).m; tutamak.castShadow = true; sapG.add(tutamak);
+    return { dipR, ucR, adet, cap };
+  }
+  const sil2 = () => { for (const n of [tutamak, ...halkalar.map((h) => h.tek), hCember, hIc, hAyak, hSar]) (n?.geometry ?? n)?.dispose(); for (const x of sap) x.m.geometry.dispose(); halkaMat.dispose(); tutMat.dispose(); };
+  return { sapG, halkalar, kur, sil: sil2 };
+}
+
+export function oltaKur(sahne) {
+  const ilkParca = sahne.children.length;
+  const blank = new THREE.MeshStandardMaterial({ color: 0xc4dc2c, roughness: 0.22, metalness: 0.35, vertexColors: true });
+
+  const kamisGeo = new THREE.BufferGeometry();
+  const nk = (DILIM + 1) * (KENAR + 1);
+  kamisGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nk * 3), 3)); kamisGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nk * 3), 3));
+  const renk = new Float32Array(nk * 3);
+  kamisGeo.setAttribute('color', new THREE.BufferAttribute(renk, 3));
+  const idx = [];
+  for (let i = 0; i < DILIM; i++) for (let j = 0; j < KENAR; j++) {
+    const k = i * (KENAR + 1) + j;
+    idx.push(k, k + 1, k + KENAR + 1, k + 1, k + KENAR + 2, k + KENAR + 1);
+  }
+  kamisGeo.setIndex(idx);
+  const kamis = new THREE.Mesh(kamisGeo, blank);
+  kamis.frustumCulled = false; kamis.castShadow = true;
+
+  const yazilar = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.016), yazi('', '#111111', 384));
+  const PR = kamisParcalari(), { sapG, halkalar } = PR;
+  let kurulan = null, dipR = 0.006, ucR = 0.001, adet = 0;
+  const cap = (s) => ucR + (dipR - ucR) * (1 - s) ** 0.85; // çubuğun yarıçapı
+  function kamisKur(K) {
+    kurulan = K; ({ dipR, ucR, adet } = PR.kur(K, boy)); blank.color.setHex(0xffffff);
+    const ana = new THREE.Color(K.blank), uc = new THREE.Color(K.uc ?? K.blank), koyu = new THREE.Color(0x0b0c0e), c = new THREE.Color();
+    for (let i = 0; i <= DILIM; i++) {
+      const s = i / DILIM; c.copy(s * boy < 0.34 ? koyu : s > 0.86 ? uc : ana);
+      for (let j = 0; j <= KENAR; j++) c.toArray(renk, (i * (KENAR + 1) + j) * 3);
+    }
+    kamisGeo.attributes.color.needsUpdate = true;
     yazilar.material.map?.dispose(); yazilar.material.dispose();
     yazilar.material = yazi(K.yazi ?? '', K.yaziRenk ?? '#ffffff', 384);
   }
 
-  const makine = makineYap();
+  const makine = gercekMakine();
 
   const takimUcu = takimYap(), karabina = karabinaYap();
   sahne.add(kamis, yazilar, makine.g, takimUcu, karabina, sapG, ...halkalar.map((h) => h.g));

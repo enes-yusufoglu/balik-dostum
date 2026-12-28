@@ -7,7 +7,7 @@ import { AVUC, cevrimBoyu } from './el.js';
 import { gorunum, gorunumTipi, gecerliKod } from './gorunum.js';
 import { sozCal } from './sozler.js';
 import { avHali, uzakTakim, HAL } from './uzak.js';
-import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
+import { TURLER, KAMISLAR, MISINALAR, MAKINELER } from './turler.js';
 import { agKur } from './ag.js';
 import { yerel, kimlik, KOK } from './onbag.js';
 import { sirtCanta } from './sirtcanta.js';
@@ -38,7 +38,7 @@ const temizDurum = (d) => ({
   uc: dizi(d?.uc), yem: dizi(d?.yem), suda: !!d?.suda, kg: sayi(d?.kg, 0, 9999), adet: sayi(d?.adet, 0, 9999), ea: d?.ea == null ? null : sayi(d.ea, 0, 999), ek: sayi(d?.ek, 0, 9999), elde: metin(d?.elde, 40), mk: sayi(d?.mk, 0, 2), mik: sayi(d?.mik, 0, 1),
   // eski sürümler bunları göndermez: o zaman kamış ve düz misina çizilir
   h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0, bo: d?.bo ? 1 : 0,
-  kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx',
+  kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx', mn: Object.hasOwn(MAKINELER, d?.mn) ? d.mn : 'ares',
   ol: Array.isArray(d?.ol) ? [sayi(d.ol[0], -4, 4), sayi(d.ol[1], -9, 9), sayi(d.ol[2]) < 0 ? -1 : 1] : null, ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null, kh: d?.kh ? 1 : 0, ky: d?.ky ? metin(d.ky, 60) : '', cz: d?.cz == null ? null : Math.round(sayi(d.cz, 0, 2)), // cz: olta dolaştı 1, çözmek için tutuyor 2, eski sürüm göndermez
   ka: d?.ka === 1 ? 1 : d?.ka === -1 ? -1 : 0, // üst katta (1) ya da alt katta (-1)
   // kh: balığı kepçelik; ky: kepçeyi tutan arkadaşı

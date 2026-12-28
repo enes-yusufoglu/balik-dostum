@@ -2795,7 +2795,7 @@ function gorunen(suda) {
   const h = dumen ? 6 : { bekle: 1, vurdu: 1, suzul: 1, cekim: 2, kaldir: 3, guverte: 4, tuttun: 5 }[o.hal] ?? 0, kn = kepceNerede();
   const gorunur = f && (h >= 3 && h < 6 || (h === 2 && b.y > -2.2)), n = h === 2 || h === 3 ? [yem.x, yem.y, yem.z] : suda && D.su ? D.giris : [D.x, D.y, D.z];
   return {
-    h, ge: Math.round(sinirla(o.gerilim || 0, 0, 1) * 20) / 20, mr: ipRengi(misina(), olta.hat.f?.L ?? 0), kr: kamis().blank, kk: secim.kamis, mi: secim.misina, sm: secim.takim === 'samandira' ? 1 : 0, ye: n.map(y),
+    h, ge: Math.round(sinirla(o.gerilim || 0, 0, 1) * 20) / 20, mr: ipRengi(misina(), olta.hat.f?.L ?? 0), kr: kamis().blank, kk: secim.kamis, mn: secim.makine, mi: secim.misina, sm: secim.takim === 'samandira' ? 1 : 0, ye: n.map(y),
     bo: (elBos || (yuksekte() && !ustAvda())) && h === 0 ? 1 : 0, ol: oltalik ? [y(oltalik.x), y(oltalik.z), oltalik.yon] : 0, b: gorunur ? [b.id, y(b.olcek), y(b.x), y(b.y), y(b.z), y(b.aci), y(h === 5 ? 0 : r.x), y(h === 5 ? Math.PI / 2 : r.z)] : 0, kp: kn ? [y(kn.x), y(kn.y), y(kn.z)] : 0, kh: kepcelik() ? 1 : 0, ky: kn && o.yardim || 0, cz: dolas.kim ? (dolas.tut ? 2 : 1) : 0, sn: sandalye.durum(), kv: kovam.durum(), ka: konum.kat || 0,
   };
 }

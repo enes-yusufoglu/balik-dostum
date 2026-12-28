@@ -5,14 +5,15 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { birlestir } from './birlestir.js';
 import { balikModeli } from './balik.js';
-import { TURLER, KAMISLAR, MISINALAR } from './turler.js';
+import { TURLER, KAMISLAR, MISINALAR, MAKINELER } from './turler.js';
+import { gercekMakine, kamisParcalari } from './olta.js';
 import { kepceKur } from './inis.js';
 import { grafik } from './grafik.js';
 
 const yonM = new THREE.Matrix4();
 const V = () => new THREE.Vector3(), YUKARI = new THREE.Vector3(0, 1, 0);
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
-const HALKA = 15, KENAR = 6, NOKTA = 14, SAP = 0.3; // SAP: elin altında kalan kamış boyu
+const HALKA = 22, KENAR = 8, NOKTA = 14, SAP = 0.3; // SAP: elin altında kalan kamış boyu
 export const HAL = { hazir: 0, bekle: 1, cekim: 2, kaldir: 3, guverte: 4, tuttun: 5, dumen: 6 };
 
 const kolGeo = [new THREE.CapsuleGeometry(0.0055, 0.03, 2, 5).rotateZ(Math.PI / 2).translate(-0.045, 0, 0), new THREE.CapsuleGeometry(0.0048, 0.05, 2, 5).translate(-0.062, 0.025, 0), new THREE.SphereGeometry(0.016, 10, 8).scale(1.15, 1, 1).translate(-0.085, 0.05, 0)], kolMat = [0xc9ced2, 0x2a2d33, 0xd9a93a].map((color) => new THREE.MeshLambertMaterial({ color })); // sarım kolu ayrı döner
@@ -68,10 +69,11 @@ export function uzakTakim(ust, sahne) {
   const halkaM = new THREE.MeshLambertMaterial({ color: 0x8b9398 }), hGeo = new THREE.TorusGeometry(1, 0.14, 5, 14).translate(0, -1.35, 0);
   const halkalar = Array.from({ length: 9 }, () => { const h = new THREE.Mesh(hGeo, halkaM); h.frustumCulled = false; kok.add(h); return h; });
   const araGeo = new LineGeometry(), araDizi = new Float32Array(33), araIp = new Line2(araGeo, null); araGeo.setPositions(araDizi); araIp.frustumCulled = false; kok.add(araIp);
-  let renkNo = -1;
+  let renkNo = -1, ince = null, inceK = null, yakin = false, sonBak = 0, kameraY = null; // ince: gerçek makine, tutamak ve halkalar
+  kamis.onBeforeRender = (r, s, kam) => { kameraY = kam.position; };
   const boya = (hex) => { // sap mantar, gövde kamışın kendi rengi, düğümler koyu
-    renkNo = hex; const c = new THREE.Color(hex), sap = new THREE.Color(0x8a6238), koyu = new THREE.Color(0x101214), a = geo.attributes.color;
-    for (let i = 0; i < HALKA; i++) { const r = i < 3 ? (i === 1 ? koyu : sap) : i % 4 === 0 || i === HALKA - 1 ? koyu : c; for (let j = 0; j <= KENAR; j++) a.setXYZ(i * (KENAR + 1) + j, r.r, r.g, r.b); }
+    renkNo = hex; const c = new THREE.Color(hex), sap = new THREE.Color(0x8a6238), koyu = new THREE.Color(0x101214), uc2 = new THREE.Color(inceK?.uc ?? hex), a = geo.attributes.color;
+    for (let i = 0; i < HALKA; i++) { const r = yakin ? (i / (HALKA - 1) < 0.17 ? koyu : i / (HALKA - 1) > 0.86 ? uc2 : c) : i < 4 ? (i === 2 ? koyu : sap) : i % 4 === 0 || i === HALKA - 1 ? koyu : c; for (let j = 0; j <= KENAR; j++) a.setXYZ(i * (KENAR + 1) + j, r.r, r.g, r.b); }
     a.needsUpdate = true;
   };
   boya(0xc4dc2c);
@@ -104,6 +106,16 @@ export function uzakTakim(ust, sahne) {
       if (ilk || sonY.distanceTo(hedef) > 12) sonY.copy(hedef); else sonY.lerp(hedef, k);
       ilk = false;
       kok.visible = gor;
+      const K = KAMISLAR[d.kk] ?? KAMISLAR.sparrow;
+      if (gor && t - sonBak > 0.4 || t < sonBak) { // yakındaki arkadaşın takımı gerçek modeliyle, uzaktaki sade çizilir
+        sonBak = t; if (kameraY) a.copy(el).applyMatrix4(ust.matrixWorld);
+        const y = !grafik.d.sadeMalzeme && !!kameraY && a.distanceTo(kameraY) < (yakin ? 13 : 11);
+        if (y && !ince) { ince = { m: gercekMakine(), p: kamisParcalari() }; kok.add(ince.m.g, ince.p.sapG, ...ince.p.halkalar.map((h) => h.g)); inceK = null; }
+        if (y !== yakin) { yakin = y; renkNo = -1; }
+        if (ince) { ince.m.g.visible = ince.p.sapG.visible = yakin; if (!yakin) for (const h of ince.p.halkalar) h.g.visible = false; }
+        makine.visible = !yakin;
+      }
+      if (yakin && inceK !== K) { inceK = K; Object.assign(ince, ince.p.kur(K, K.boy + 0.138)); renkNo = -1; }
       if (d.kr !== renkNo) boya(d.kr);
 
       // kamış: elden uca, yükle misina yönüne eğilen yay
@@ -111,24 +123,33 @@ export function uzakTakim(ust, sahne) {
       const yuk = d.h === HAL.cekim || d.h === HAL.kaldir ? 0.12 + d.ge * 0.75 : d.suda ? 0.1 : 0.04;
       p.subVectors(ucY, el); const boy = p.length() || 0.01;
       p.addScaledVector(dal, -yuk * 0.7 * boy).normalize(); // yük kalksa kamışın bakacağı yön
-      taban.copy(el).addScaledVector(p, -SAP); kont.copy(el).addScaledVector(p, boy * 0.62);
-      const K = KAMISLAR[d.kk] ?? KAMISLAR.sparrow, dipR = K.dipMm / 2000, ucR = Math.max(0.0013, K.ucMm / 2000);
+      taban.copy(el).addScaledVector(p, yakin ? -0.138 : -SAP); kont.copy(el).addScaledVector(p, boy * 0.62);
+      const dipR = K.dipMm / 2000, ucR = Math.max(0.0013, K.ucMm / 2000);
       const ko = geo.attributes.position, no = geo.attributes.normal;
       for (let i = 0; i < HALKA; i++) {
         const s = i / (HALKA - 1);
         egri(s, q); egri(Math.min(1, s + 0.02), tg); if (s > 0.98) { tg.copy(q); egri(0.97, n1); tg.sub(n1); } else tg.sub(q); tg.normalize();
         n1.crossVectors(tg, YUKARI).normalize(); n2.crossVectors(n1, tg);
-        const r = i < 3 ? 0.0165 : ucR + (dipR - ucR) * (1 - s);
+        const r = yakin ? ince.cap(s) : i < 4 ? 0.0165 : ucR + (dipR - ucR) * (1 - s);
         for (let j = 0; j <= KENAR; j++) {
           const f = j / KENAR * Math.PI * 2, c = Math.cos(f), sn = Math.sin(f), x = n1.x * c + n2.x * sn, y = n1.y * c + n2.y * sn, z = n1.z * c + n2.z * sn;
           ko.setXYZ(i * (KENAR + 1) + j, q.x + x * r, q.y + y * r, q.z + z * r); no.setXYZ(i * (KENAR + 1) + j, x, y, z);
         }
       }
       ko.needsUpdate = no.needsUpdate = true;
+      if (yakin) { // makine kamışın altında, halkalar çubuğun üstünde
+        const M = MAKINELER[d.mn] ?? MAKINELER.ares, o = M.boy * 1.12, y = ince.m, yonelt = (n, z) => { tg.copy(z).normalize(); n1.crossVectors(YUKARI, tg).normalize(); n2.crossVectors(tg, n1); n.quaternion.setFromRotationMatrix(yonM.makeBasis(n1, n2, tg)); };
+        for (const h of ince.p.halkalar) { h.g.visible = h.acik; if (!h.acik) continue; egri(h.s, h.g.position); yonelt(h.g, egri(Math.min(1, h.s + 0.01), q).sub(egri(Math.min(0.99, h.s), a))); }
+        egri(0, ince.p.sapG.position); ince.p.sapG.quaternion.setFromUnitVectors(YUKARI, egri(0.2, q).sub(ince.p.sapG.position).normalize());
+        y.giy(M); y.ip.color.setHex(d.mr); y.dolu(0.9, d.mk === 1 ? 14 : 0); yonelt(y.g, p); n2.set(0, -1, 0).applyQuaternion(y.g.quaternion);
+        y.g.position.copy(el).addScaledVector(p, 0.1).addScaledVector(n2, 0.092 * o); y.g.scale.setScalar(o);
+        y.kol.rotation.x = cevir; y.rotor.rotation.z = cevir * (M.oran ?? 5.2); y.kafa.position.z = Math.sin(cevir * 0.55) * 0.007; y.tel.rotation.x = 0.5;
+      }
       const adet = Math.min(9, K.halka), h0 = K.ilkMm / 2000;
       makine.position.copy(el).addScaledVector(p, 0.1); a.set(0, -0.05, 0).applyQuaternion(makine.quaternion).add(makine.position).toArray(araDizi, 0);
       for (let i = 0; i < 9; i++) {
-        const h = halkalar[i]; h.visible = i < adet;
+        const h = halkalar[i]; h.visible = !yakin && i < adet;
+        if (yakin) { const H = ince.p.halkalar[Math.min(i, ince.adet - 1)]; a.set(0, H.y - (i >= ince.adet - 1 ? 0 : H.r * 0.55), 0).applyQuaternion(H.g.quaternion).add(H.g.position); }
         if (h.visible) {
           const f = i / (adet - 1), s = i === adet - 1 ? 0.995 : 0.42 + 0.58 * (1 - (1 - f) ** 1.35), r = 0.003 + (h0 - 0.003) * (1 - f) ** 2;
           egri(s, q); egri(s - 0.02, n1); tg.subVectors(q, n1).normalize(); n1.crossVectors(tg, YUKARI).normalize(); n2.crossVectors(n1, tg);
@@ -136,6 +157,7 @@ export function uzakTakim(ust, sahne) {
         }
         a.toArray(araDizi, (i + 1) * 3); if (!h.visible) araDizi[(i + 1) * 3 + 1] += i * 1e-4;
       }
+      if (yakin) { const y = ince.m, r = y.rotor.rotation.z + 0.14; a.set(Math.cos(r) * 0.0425, Math.sin(r) * 0.0425, 0.064).multiplyScalar(y.g.scale.x).applyQuaternion(y.g.quaternion).add(y.g.position).toArray(araDizi, 0); }
       ucY.toArray(araDizi, 30); araGeo.setPositions(araDizi);
       makine.position.copy(el).addScaledVector(p, 0.1); makine.lookAt(a.copy(makine.position).sub(p).applyMatrix4(ust.matrixWorld));
 
@@ -174,6 +196,7 @@ export function uzakTakim(ust, sahne) {
     },
     sil() {
       balikSil(); kepce?.sil();
+      if (ince) { ince.p.sil(); ince.m.g.traverse((n) => { n.geometry?.dispose(); n.material?.map?.dispose(); n.material?.dispose(); }); }
       for (const n of [kok, hat, uc, samandira]) n.removeFromParent();
       for (const n of [kamis, hat, kursun, yemci, samandira]) { n.geometry.dispose(); n.material.dispose(); }
     },
