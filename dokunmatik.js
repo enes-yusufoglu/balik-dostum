@@ -83,7 +83,7 @@ if (dokunmatik) {
   body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 176px));width:92vw;gap:6px}
   body.dokun #odaListe{min-width:0;padding:5px 8px 6px} body.dokun #odaListe .od:nth-child(n+5),body.dokun #odaListe .av small{display:none}
   @media (orientation:landscape) and (max-height:430px){body.dokun #odaListe:has(.od:nth-child(3)) .od{display:inline-flex;gap:5px;margin-right:9px} body.dokun #odaListe:has(.od:nth-child(3)) :is(.ad,.im){display:none}}
-  body.dokun #durumKart{padding:5px 30px 7px} body.dokun #durumKart.dokunur{pointer-events:auto;cursor:pointer;padding:5px 22px 7px;border-radius:14px;background:rgba(6,24,36,.72);border:1px solid var(--altin)}
+  body.dokun #durumKart{padding:5px 30px 3px} body.dokun #kovaHap [data-git]{position:relative} body.dokun #kovaHap [data-git]::after{content:'';position:absolute;inset:-9px -7px -5px} body.dokun #durumKart.dokunur{pointer-events:auto;cursor:pointer;padding:5px 22px 7px;border-radius:14px;background:rgba(6,24,36,.72);border:1px solid var(--altin)}
   body.dokun #baslik{font-size:20px}
   body.dokun #alt{font-size:13px;margin-top:1px}
   body.dokun #bildirim{font-size:13px;padding:6px 12px} @media (orientation:landscape){body.dokun #bildirim{margin-top:42px}}
