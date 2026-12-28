@@ -57,6 +57,8 @@ export const merdivende = (x, z) => x > MERDIVEN.x0 - 0.1 && x < MERDIVEN.x1 && 
 export const ustYari = (z) => UST.en * Math.max(0, 1 - (1 - Math.max(0, Math.min(1, (z - UST.on) / UST.burun))) ** 2.4) ** (1 / 2.4);
 const merdivenYolu = (x, z) => x > -2.13 && x < -1.9 && z > MERDIVEN.sahan + 0.1 && z < -0.75;
 const ustAlan = (x, z) => z > UST.on + 0.25 && z < UST.arka - 0.25 && x < ustYari(z) - 0.25 && x > (z < MERDIVEN.ust - 0.28 ? 0.25 - ustYari(z) : -1.5); // iskelede merdiven ağzı oyuktur
+// üst katta olta atılan yer: yan korkulukların önü; arkası ve ortası alttaki güverteye bakar
+export const ustKenar = (x, z) => z > UST.on + 0.3 && z < UST.arka - 0.2 && Math.abs(x) > ustYari(z) - 0.8 && (x > 0 || z < MERDIVEN.ust - 0.28);
 // merdivenin güvertede kapladığı yer: kimse altına girmez, eşya konmaz
 export const merdivenAlti = (x, z, r = 0) => x > -2.5 - r && x < -1.4 + r && z > MERDIVEN.sahan - 0.2 - r && z < -0.8 + r;
 // merdivenin ağzı da açık kalır: sandalye ve kova buraya konmaz
