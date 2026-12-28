@@ -1,6 +1,7 @@
 // Kamış teknenin içinden geçmez: duvara, direğe, çatıya, masaya dayanınca durur; el geri çekilir ya da kamış en yakın boş yöne döner.
 // Ölçüler tekneye bağlı eksende (blender/tekne.py ile aynı).
 import { KAMARA, kamaraYari, UST, ustYari, MASA, MERDIVEN, kupeste, genislik } from './tekne.js';
+import { ACIK, tenteKot, tenteVar } from './tente.js';
 const D = 0.03; // kamışın kendi kalınlığı
 const DIREK = [[-0.95, -1.85, 0.05, 0.2, UST.y], [0.95, -1.85, 0.05, 0.2, UST.y], [0, -5.9, 0.05, UST.y, 5.5], [-1.62, -1.83, 0.02, UST.y, 5.1], [2.47, -1.83, 0.02, UST.y, 5.1]]; // x, z, yarıçap, alt, üst
 const ara = (v, a, b) => v > a && v < b;
@@ -9,6 +10,7 @@ export function kati(x, y, z) {
   if (y < 0.24 + D && ax < genislik(z) && ara(z, -8.9, 8.95)) return true; // güverte
   if (y < 1.02 && ax < MASA.en / 2 + D && Math.abs(z - MASA.z) < MASA.boy / 2 + D) return true;
   if (ara(z, -8.9, 9.02) && y < kupeste(z) && Math.abs(ax - genislik(z) + 0.04) < 0.07) return true; // borda
+  if (y > 2.1 && ACIK.o > 0.05 && tenteVar(x, z, D) && Math.abs(y - tenteKot(z)) < 0.09) return true; // açık tente
   if (z > -1.6 || z < -6.6) return false;
   if (y < UST.y && ara(z, KAMARA.on - D, KAMARA.arka + D) && ax < kamaraYari(z) + D) return true;
   if (ara(z, UST.on - D, UST.arka + D)) {

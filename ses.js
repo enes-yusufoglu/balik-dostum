@@ -75,7 +75,10 @@ export function gokGurle(guc, pan = 0, gecik = 1) {
 }
 let ruzgarSes = null, yagmurSes = null;
 export const altKatta = (v) => { if (v === altta) return; altta = v; if (ses) for (const f of disari) f.frequency.setTargetAtTime(v ? 520 : 20000, ses.currentTime, v ? 0.12 : 0.3); };
-export function yagmur(g, ic) { // ic: kamaranın içinde boğuk
+export const tenteCevir = () => patla({ frekans: 2100, son: 1300, sure: 0.05, guc: 0.03, q: 5 }); // makaranın mandalı
+let tipAn = 0;
+export function yagmur(g, ic, bez) { // ic: kamaranın içinde boğuk; bez: tentenin altında tıpırtı
+  if (ses && g > 0.05 && !altta && ses.currentTime > tipAn) { tipAn = ses.currentTime + (0.03 + Math.random() * 0.16) / (0.3 + g); const f = bez ? 260 + Math.random() * 240 : 1100 + Math.random() * 1500; patla({ frekans: f, son: f * 0.6, sure: bez ? 0.05 : 0.025, guc: (bez ? 0.05 : ic ? 0.006 : 0.016) * (0.4 + Math.random()), q: bez ? 2.2 : 4, pan: Math.random() * 1.6 - 0.8, kanal: ruzgarK }); }
   if (!ses || (!yagmurSes && g < 0.02)) return;
   if (!yagmurSes) { yagmurSes = surekli('highpass', 1900, 0, 0.31, 0, ruzgarK); yagmurSes.ince = surekli('bandpass', 620, 0, 0.2, 0, ruzgarK); }
   yagmurSes.gain.setTargetAtTime(g * (ic ? 0.006 : 0.02), ses.currentTime, 0.6); yagmurSes.ince.gain.setTargetAtTime(g * (ic ? 0.05 : 0.022), ses.currentTime, 0.6);
