@@ -168,6 +168,10 @@ if (!TURLER[secim.hedef]) secim.hedef = 'cipura'; // "şu balığı tutmak istiy
 const mera = () => MERALAR[secim.mera];
 const kamis = () => EK.asinmis('kamis', secim.kamis, KAMISLAR[secim.kamis], para.parca('kamis', secim.kamis)), makine = () => EK.asinmis('makine', secim.makine, MAKINELER[secim.makine], para.parca('makine', secim.makine)), misina = () => EK.asinmis('misina', secim.misina, MISINALAR[secim.misina], para.parca('misina', secim.misina)), kostek = () => KOSTEKLER[secim.kostek], cengel = () => IGNELER[secim.igne]; // cengel: uçtaki iğne (igne: üstündeki yem)
 const nokta = (x = 0, z = 0) => noktaBul(mera(), ...dunyaya(balik.tekne, x, z));
+const CIFT_TAK = { ag: 'Takım kafesin ağına takıldı! Kısa kısa silkele; uzun asılırsan kopar.', ust: 'Takım kafesin kuş ağına düştü! Silkele, sıyrılmazsa kopar.', halat: 'Takım çiftliğin bağlama halatına dolandı! Silkele.', duba: 'Takım yem dubasına çıktı, bir yere takıldı. Silkele.' };
+function ciftTak(ne, yer) { o.takili = true; o.takNe = ne; o.takYer = yer; o.agUst = ne === 'ust'; o.asil = 0; o.silk = 0; telAyarla(false); titret([1, 0.7, 0.2]); igneKorelt(ne === 'duba' ? 1 : 3); bildir(CIFT_TAK[ne], 4.5); }
+const CIFT_YER = { ag: 'ağa takılı', ust: 'kuş ağına takılı', halat: 'halata dolaşık', duba: 'dubaya takılı' }, CIFT_KAL = { ag: 'ağda kaldı', ust: 'kuş ağında kaldı', halat: 'halatta kaldı', duba: 'dubada kaldı' };
+const agTaban = (x, z) => { const [y, a, b] = dunya.ciftlikUst(...dunyaya(balik.tekne, x, z)), [ex, ez] = don(a, b, -balik.tekne.h); return { x, z, y, ex, ez }; };
 const dipDerin = (x = 0, z = 0) => derinlikAl(mera(), ...dunyaya(balik.tekne, x, z));
 const koy = (k, v) => { try { localStorage.setItem(k, v); } catch { /* yer yok */ } };
 const secimSakla = () => koy('balik-takim', JSON.stringify(secim));
@@ -1229,6 +1233,7 @@ function fizikIste(g) {
     kursun, igneKg, kostek: kostekBoy, aski: ASKI_BOY, pim: null, ucta: false, hizli: false, acik: false, gergin: 45, enKisa: ASKI_BOY, topla: 0, verme: 0, ucYuk: 0,
     akis: disaKay({ x: kx, z: kz }, ...don(akis, 0, -balik.tekne.h)), ruzgar: [ruzgar.g * 1.5, 0],
     dip: { x: kx, z: kz, y: -d0, ex: d0 - dipDerin(kx + 1, kz), ez: d0 - dipDerin(kx, kz + 1) },
+    ...(o.agUst && dunya.ciftlikUst(...dunyaya(balik.tekne, kx, kz)) ? { dip: agTaban(kx, kz) } : null), // kuş ağının üstünde sürünür
     dipTur: { kaya: 'tas', ot: 'ot' }[nokta(kx, kz)?.dip] ?? 'kum',
   };
   const pimle = (x, y, zz, ek) => Object.assign(z, { pim: pimYer.set(x, y, zz) }, ek);
@@ -1243,7 +1248,7 @@ function fizikIste(g) {
       z.acik = o.acik; z.inis = o.acik && !o.dipte ? inisKat(g) : 1; if (!sade() && hal === 'bekle') z.gergin = Math.max(0.25, kalamaKg() * 9.81, (o.topla ?? 0) > 0 ? 12 + kursun * 40 : 0); /* sararken makara avuçla tutulur: gevşek kalamada da takım yukarı gelir */ if (hal === 'bekle' && klipste()) z.gergin = Infinity; /* klips ipi tutar, kalama dönmez */ if (hal === 'bekle') { z.topla = o.topla ?? 0; z.verme = o.verme ?? 0; } z.enUzun = Math.min(olta.uc.y + d0 + 8, ipM());
       if (o.takili) { o.takYer ??= [D.x, D.y, D.z]; pimle(...o.takYer, { acik: false, topla: (g.r2 ?? 0) * 0.5 }); } else o.takYer = null;
     } else if (secim.takim === 'samandira') { pimle(samandiraYer.x, samandiraYer.y, samandiraYer.z, { gergin: Infinity, boy: o.hatBoy, acik: o.acik }); z.ucYuk *= 0.4; }
-    else pimle(yem.x, -Math.max(0.02, o.derin), yem.z, { gergin: o.takili ? 6 + (g.r2 + sinirla(g.egim, 0, 60) / 60) * 10 : Infinity, boy: o.takili ? null : o.hatBoy, acik: o.acik && !o.takili, topla: o.takili ? (g.r2 ?? 0) * 0.5 : 0 });
+    else pimle(yem.x, o.takili && o.takNe && o.takYer ? o.takYer[1] : -Math.max(0.02, o.derin), yem.z, { gergin: o.takili ? 6 + (g.r2 + sinirla(g.egim, 0, 60) / 60) * 10 : Infinity, boy: o.takili ? null : o.hatBoy, acik: o.acik && !o.takili, topla: o.takili ? (g.r2 ?? 0) * 0.5 : 0 });
   } else if (hal === 'cekim' && b) {
     const bos = (o.bos ?? 0) > 0.05, G = sinirla(o.gerilim, 0, 1.1);
     const gerN = (1.2 + 14 * Math.pow(G, 0.8) + (o.vurdu > 0 ? 4 : 0)) * guc * (o.yonCek ?? 1) * (1 + 0.7 * sinirla(-g.egim / 35, 0, 1));
@@ -1327,7 +1332,7 @@ function at(guc) {
     if (en < m) { m = en; if (tekneIci(u.x * m, u.z * m) || m < 1) return bildir(`Misina ${metreYaz(klipsM())} boyunda klipsli, atışa yetmez. Teli açarken basılı tut, klipsten çıksın.`, 4); }
   }
   if (guc > 0.85 && !sahte() && yemli && yemDayan() < 1 && Math.random() < 0.35) yemEksil(0.12, 0.2); // sert savrulan yumuşak yem parçalanır
-  gec('ucus', { bas: yem.clone(), son: bakisYonu().multiplyScalar(m), sure: 0.7 + guc * 0.8, tepe: 0, dolum: 0, dipT: null });
+  gec('ucus', { agUst: false, takNe: '', takMuaf: 0, bas: yem.clone(), son: bakisYonu().multiplyScalar(m), sure: 0.7 + guc * 0.8, tepe: 0, dolum: 0, dipT: null });
   titret([0.3, 0.9, 0.12], [0.1, 0.35, 0.5, 0.12]); S.savurma(guc, sinirla(1.9 / kamis().boy, 0.7, 1.25) * (kamis().dipMm < 9 ? 1.25 : 1));
 }
 
@@ -2332,6 +2337,8 @@ function guncelle(dt, g) {
       const p = Math.min(1, o.t / o.sure);
       yem.lerpVectors(o.bas, o.son, p);
       yem.y = o.bas.y * (1 - p * p) + Math.sin(p * Math.PI) * o.son.length() * 0.14;
+      const ne = p > 0.4 ? dunya.ciftlikDeg(...dunyaya(balik.tekne, yem.x, yem.z), yem.y) : '';
+      if (ne && ne !== 'halat') { yeniBekleme(); ciftTak(ne, [yem.x, yem.y, yem.z]); break; } // takım suya değil çiftliğin üstüne düştü
       if (p >= 1) {
         yem.y = 0; su(dipli() ? 0.7 : 0.45); titret([0.35, 0.4, 0.1]);
         if (balik.kaynamaya(yem.x, yem.z)) bildir('Kaynamanın içine düştü!', 2);
@@ -2360,15 +2367,21 @@ function guncelle(dt, g) {
       klipsDur();
       if (cek && o.acik) telAyarla(false); // kol çevrilince tel kendiliğinden kapanır
 
+      // çiftliğin ağı, halatı, dubası: değen iğne tutunur
+      if (!o.takili && (o.takMuaf = (o.takMuaf ?? 0) - dt) <= 0) {
+        const [tx, ty, tz] = fz && D.L ? [D.x, D.y, D.z] : [yem.x, -o.derin, yem.z], ne = dunya.ciftlikDeg(...dunyaya(balik.tekne, tx, tz), Math.min(ty, 2.5));
+        if (o.agUst && !dunya.ciftlikUst(...dunyaya(balik.tekne, tx, tz))) o.agUst = false; // ağın kenarından aştı
+        if (ne && Math.random() < dt * (o.agUst ? (cek > 0 ? 0.35 : 0) : 2.5)) { o.cekVar = cek > 0; ciftTak(ne, [tx, ty, tz]); }
+      }
       // takılma: kayada iğne ya da kurşun sıkışır
       if (o.takili) {
         const silk = g.yukari > ayar.cekEsik * 0.7 || klavye.has('bas:ArrowUp') || (cek > 0 && !o.cekVar) || !!g.onay; o.cekVar = cek > 0; // her cihazda kurtulur: silkele ya da sarmayı bırakıp yeniden bas
         if (silk) {
           o.tasma = 0.6; titret([1, 0.6, 0.1]); o.silk = (o.silk ?? 0) + 1;
-          if (Math.random() < 0.4 + o.silk * 0.12) { o.takili = false; o.silk = 0; o.ip = o.derin - 0.8; o.derin = o.ip; bildir('Silkeledin, takım kurtuldu.'); } else bildir('Takım taşa takılı. Bir daha asıl.', 1.8);
+          if (Math.random() < (o.takNe ? 0.55 - 0.1 * Math.min(4, kanca()) : 0.4) + o.silk * 0.12) { o.takili = false; o.silk = 0; o.takMuaf = o.agUst ? 0.6 : 5; o.ip = Math.max(0, o.derin - 0.8); o.derin = o.ip; bildir('Silkeledin, takım kurtuldu.'); if (o.takNe) ipYiprat(2); o.takNe = ''; } else bildir(`Takım ${CIFT_YER[o.takNe] ?? 'taşa takılı'}. Bir daha asıl.`, 1.8);
         }
         o.asil = cek > 0.6 ? o.asil + dt : 0; if (o.asil) { yiprat('kamis', 0.5 * dt); yiprat('makine', 0.6 * dt); } // taşa takılı ipi zorlamak ikisini de yorar
-        if (o.asil > 3.5) { S.kopma(); TIT.kopma(); kacti('Misina koptu, takım kayada kaldı.'); break; }
+        if (o.asil > 3.5) { S.kopma(); TIT.kopma(); kacti(`Misina koptu, takım ${CIFT_KAL[o.takNe] ?? 'kayada kaldı'}.`); o.takNe = ''; break; }
         cek = 0;
       }
       o.sariyor = cek > 0;
@@ -2504,7 +2517,7 @@ function guncelle(dt, g) {
         else if (tur2 === 'ot') { titret([0.07 * hizK, 0, 0.2]); o.dipSes = rastgele(0.4, 0.9); }
         else { titret([0, rastgele(0.03, 0.06) * hizK, 0.06]); o.dipSes = rastgele(0.4, 0.8); }
       }
-      if (surtme && tur === 'kaya' && !sade() && Math.random() < dt * 0.06 * (cesit().takil ?? (kanca() > 1 ? 1.6 : 1))) { o.takili = true; o.asil = 0; igneKorelt(4); ipYiprat(1.5); titret([1, 1, 0.3]); o.silk = 0; o.cekVar = cek > 0; bildir('Takım taşa takıldı! Kısa kısa asıl ya da kamışı silkele. Uzun asılırsan kopar.', 4.5); }
+      if (surtme && tur === 'kaya' && !sade() && Math.random() < dt * 0.06 * (cesit().takil ?? (kanca() > 1 ? 1.6 : 1))) { o.takili = true; o.takNe = ''; o.asil = 0; igneKorelt(4); ipYiprat(1.5); titret([1, 1, 0.3]); o.silk = 0; o.cekVar = cek > 0; bildir('Takım taşa takıldı! Kısa kısa asıl ya da kamışı silkele. Uzun asılırsan kopar.', 4.5); }
 
       izSayac -= dt;
       if ((cek || yan) && izSayac < 0 && o.derin < 1.5) { dunya.halkaEkle(yem.x, yem.z, 0.5, 1.2); izSayac = 0.25; }

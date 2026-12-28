@@ -22,6 +22,7 @@ import { oyunSaati, oyunGunu, vakitAdi } from './saat.js';
 import { gunHesapla, gokYap, bulutHazir, palet as V, durum as gunD, gunesYon, ayYon, isikYonu as gunes } from './gun.js';
 import { MERALAR } from './turler.js';
 import { yapilarKur } from './yapilar.js';
+import { ciftlikKur, DUBA } from './ciftlik.js';
 import { pasarelKur } from './pasarel.js';
 import { guverteKot } from './guvertesu.js';
 import { ruzgar, deniz, dalgaY, dalgaEgim, yerAl, sallan, salinim, guverteY, suAgi, suBagla, izKur, serpintiKur, sicramaKur } from './deniz.js';
@@ -342,6 +343,7 @@ function yamacDokusu(m) {
 const sinirlaAci = (x, a, b) => Math.max(a, Math.min(b, x));
 const KAFES_UZAK = 102;
 const yonde = (derece, m) => [Math.sin(derece * Math.PI / 180) * m, -Math.cos(derece * Math.PI / 180) * m];
+export const KAFES = [[-32, 34], [-12, 46], [-48, 52], [-24, 66], [38, 55]].map(([a, m]) => { const [x, z] = yonde(a, m); return [x, z - KAFES_UZAK]; }); // kafeslerin çevresinde avlanılır: turler.js 'Kafes kenarı'
 
 function cevreYap(id) {
   tohum = [...id].reduce((t, k) => t * 31 + k.charCodeAt(0), 7) >>> 0;
@@ -371,16 +373,7 @@ function cevreYap(id) {
     ekle(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.5, 12, 16), mat(0xf4f4f0)), x, 9, z);
     ekle(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.6, 16), mat(0xc0392b)), x, 15.6, z);
   }
-  if (id === 'kazikli') { // çiftlik kafesleri
-    const boru = mat(0x1c2830, 0.5), ag = new THREE.MeshStandardMaterial({ color: 0x25333a, wireframe: true, transparent: true, opacity: 0.5 });
-    for (const [a, m] of [[-32, 34], [-12, 46], [-48, 52], [-24, 66], [38, 55]]) { // kafeslerin çevresinde avlanılır: turler.js 'Kafes kenarı'
-      const [x, kz] = yonde(a, m), z = kz - KAFES_UZAK;
-      engeller.push([x, z, 8.5]);
-      for (const y of [0.12, 1.15]) ekle(new THREE.Mesh(new THREE.TorusGeometry(7, y > 1 ? 0.07 : 0.28, 8, 48), boru), x, y, z).rotation.x = Math.PI / 2;
-      for (let i = 0; i < 16; i++) ekle(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1.1, 6), boru), x + Math.cos(i / 16 * 6.283) * 7, 0.6, z + Math.sin(i / 16 * 6.283) * 7);
-      ekle(new THREE.Mesh(new THREE.CylinderGeometry(6.9, 6.9, 0.9, 40, 3, true), ag), x, 0.65, z);
-    }
-  }
+  if (id === 'kazikli') engeller.push(...KAFES.map(([x, z]) => [x, z, 8.5]), [DUBA.x, DUBA.z, DUBA.r]); // balık çiftliği: görünüşü ciftlik.js
   if (id === 'bodrum') { // yelkenliler
     for (const [a, m] of [[40, 90], [-70, 160]]) {
       const [x, z] = yonde(a, m);
@@ -397,7 +390,6 @@ function cevreYap(id) {
   if (yapilar.isik.length) { g.userData.fener = isikNoktalari(yapilar.isik, 15); g.add(g.userData.fener); }
   if (id === 'didim') { const [x, z] = yonde(-35, 120); g.userData.fener = isikNoktalari([[x, 16.6, z, 0xfff0c8]], 15); g.add(g.userData.fener); }
   if (id === 'bodrum') for (const [a, m] of [[40, 90], [-70, 160]]) { const [x, z] = yonde(a, m); pencere.push(x, 11, z); }
-  if (id === 'kazikli') for (const [a, m] of [[-32, 34], [-12, 46], [-48, 52], [-24, 66], [38, 55]]) { const [x, z] = yonde(a, m); pencere.push(x, 1.5, z - KAFES_UZAK); }
   if (pencere.length) {
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pencere, 3));
     const l = new THREE.Points(pg, new THREE.PointsMaterial({ map: yuvarlak(), transparent: true, depthWrite: false, color: 0xffc766, size: 4.4, sizeAttenuation: false, fog: false, toneMapped: false }));
@@ -610,11 +602,12 @@ export function dunyaKur(sahne, cizici, kamera) {
   function cevreKur(id) {
     cevreId = id; cevreAda = grafik.d.ada;
     if (cevre) {
-      sahne.remove(cevre);
+      sahne.remove(cevre); cevre.userData.ciftlik?.birak();
       cevre.traverse((m) => { m.geometry?.dispose(); m.material?.dispose(); });
     }
     cevre = cevreYap(id); birlestir(cevre, { bolge: grafik.d.ada > 0.5 ? 90 : 240 }); cevre.add(cevre.userData.yapilar.canli);
     if (grafik.d.ada > 0.4) cevre.traverse((n) => { if (n.isMesh && n.material.isMeshLambertMaterial) yamacDokusu(n.material); });
+    if (id === 'kazikli') { const c = cevre.userData.ciftlik = ciftlikKur(KAFES, isikNoktalari); cevre.add(c.kok); }
     cevre.userData.engel.push(...iskeleEngeli(id)); kiyi.mera(id); filo.kur(id, MERALAR[id], cevre.userData.engel);
     sahne.add(cevre); if (cevre.userData.lamba) cevre.userData.lamba.visible = V.g > 0.3;
     sadelestir(cevre);
@@ -720,6 +713,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   function guncelle(dt, t, akinti = 0, demir = false) {
     gunAkisi(dt); ayrintiBak([cevre, kiyi.kok]);
     cevre?.userData.yapilar?.guncelle(t, { gunduz: vakit !== 'gece', yagmur: hava.yagmur, ruzgar: ruzgar.g, kacin: [sonYer, ...filo.liste] });
+    cevre?.userData.ciftlik?.guncelle(t, sonYer, seyir.visible);
     { const f = cevre?.userData.fener; // deniz feneri: 8 saniyede iki kez çakar
       if (f && (f.visible = seyir.visible)) { const s = t % 8, c = (a) => Math.max(0, 1 - Math.abs(s - a) / 0.35); f.material.opacity = 0.12 + 0.88 * Math.max(c(1), c(2.4)); } }
     const [ax, az] = don(1, 0, -sonYer.h), surat = 0.03 + akinti * 0.4; // akıntı dünyada doğuya akar
@@ -891,5 +885,5 @@ export function dunyaKur(sahne, cizici, kamera) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
     tekne.getObjectByName('tekne')?.userData.duzTek?.tazele();
   }
-  return { sus(l) { susS = l; donat?.sus(l); }, pusVer, malzeme, gokHazir: bulutHazir, anlik: (v) => { if (anlik && !v) isit(4000); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k, h) => alt?.goster(k.x, k.z, k.kat, h), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, carpmaYeri, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran, yuk) => sallan(dt, t, iz.hiz, iz.donus, oran, yuk), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { ciftlikUst: (X, Z) => cevre?.userData.ciftlik?.ustu(X, Z) ?? null, ciftlikDeg: (X, Z, y) => cevre?.userData.ciftlik?.deg(X, Z, y) ?? '', sus(l) { susS = l; donat?.sus(l); }, pusVer, malzeme, gokHazir: bulutHazir, anlik: (v) => { if (anlik && !v) isit(4000); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k, h) => alt?.goster(k.x, k.z, k.kat, h), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, carpmaYeri, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran, yuk) => sallan(dt, t, iz.hiz, iz.donus, oran, yuk), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }
