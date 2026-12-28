@@ -58,28 +58,14 @@ export function usta(dokulu = false) { // dokulu: yüzey türü köşede taşın
 }
 const TAHTA = '#8a5a33', BEYAZ = '#f1eee4';
 export const YAP = {
-  kayik: (r) => YAPI.kayik(r), taka: (r) => YAPI.taka(r), girgir: (r) => YAPI.girgir(r), yelken: (r) => YAPI.yelken(r), sahil: () => YAPI.sahil(),
-  gulet(r) { // 24 m Bodrum guleti
-    const u = usta(); u.govde(24, 3.2, 1.7, 1.3, 1.7, ['#5a1f18', '#7b4a27', BEYAZ, '#a8703c', '#c08c55']); u.kutu(3.6, 1, 8.5, '#a8703c', 0, 1.8, -0.4); u.kutu(3.64, 0.4, 7.8, '#203540', 0, 1.9, -0.4); u.kutu(4.6, 0.1, 5.4, '#f4efe2', 0, 3.7, 7); for (const x of [-2, 2]) for (const z of [4.6, 9.3]) u.boru([x, 1.2, z], [x, 3.7, z], 5, 0.05, '#ddd');
-    u.boru([0, 1, -5], [0, 16, -4.6], 8, 0.16, '#9a6a3a'); u.boru([0, 1, 3], [0, 14, 3.4], 8, 0.15, '#9a6a3a'); u.boru([0, 2.6, -4.8], [0, 2.8, 2], 6, 0.1, '#9a6a3a'); u.boru([0, 2.4, -11.4], [0, 3.4, -15], 7, 0.12, '#9a6a3a'); u.boru([0, 2.8, -4.4], [0, 3, 1.6], 7, 0.22, '#f1ead8'); u.ucgen([0, 3.2, -14.4, 0.4, 14.5, -4.9, 1.2, 3, -5.6], '#f6f1e3');
-    for (const [x, z, k] of [[-1, 6, '#e6e1d4'], [1.1, 7.2, '#d4574a'], [0.3, 8.6, '#4a86b5'], [-1.4, -7, '#e6e1d4']]) u.kisi(x, 1.1, z, x * 2, k, z > 0); return [u.bitir(), 24, [[0, 16.1, -4.6], [0, 14.1, 3.4]]];
-  },
-  feribot() { // 62 m araba vapuru
-    const u = usta(); u.govde(62, 7.5, 4.2, 2, 2.6, ['#7a2620', '#1f4f86', BEYAZ, BEYAZ, '#8d9698'], 1); u.kutu(12.5, 3, 44, BEYAZ, 0, 5.4, 3); u.kutu(11, 2.7, 34, BEYAZ, 0, 8.2, 2); u.kutu(12.56, 1, 40, '#1d3a48', 0, 5.8, 3); u.kutu(11.06, 1, 31, '#1d3a48', 0, 8.5, 2); u.kutu(8, 2.6, 6, BEYAZ, 0, 10.8, -10); u.kutu(8.1, 1, 6.1, '#1d3a48', 0, 11.2, -10);
-    u.kutu(3.2, 5, 4.4, '#d6a21f', 0, 12, 10); u.kutu(3.3, 1.1, 4.5, '#b3261e', 0, 13.2, 10); u.boru([0, 11, -7], [0, 18, -7], 6, 0.2); for (const x of [-5.8, 5.8]) for (const z of [-4, 4, 12]) u.kutu(1.1, 1.1, 5, '#e2762b', x, 10.4, z); return [u.bitir(), 62, [[0, 18.2, -7], [5, 9, -14], [-5, 9, -14], [5, 6, 20], [-5, 6, 20]]];
-  },
-  gemi(r) { // 105 m kuru yük
-    const u = usta(); u.govde(105, 8.5, 7, 3, 3, ['#7a2620', r, r, '#e6e2d6', '#6d3b30'], 1); for (const [z, k] of [[-30, '#7a8d8a'], [-14, '#8a6b3f'], [2, '#7a8d8a'], [18, '#8a6b3f']]) u.kutu(12, 1.7, 13, k, 0, 7.4, z); for (const z of [-22, 10]) { u.boru([0, 6, z], [0, 19, z], 8, 0.55, '#d6b13a'); u.boru([0, 13, z], [5, 20, z - 10], 6, 0.35, '#d6b13a'); }
-    u.kutu(14, 11, 9, '#efece0', 0, 11.5, 40); u.kutu(16, 2.4, 6, '#efece0', 0, 17.8, 39); u.kutu(16.1, 1.1, 6.1, '#1d3a48', 0, 18.1, 39); u.kutu(4, 5, 4, r, 0, 18, 46); u.boru([0, 9, -47], [0, 18, -47], 6, 0.3); return [u.bitir(), 105, [[0, 18.4, -47], [0, 22, 40], [6, 10, 36], [-6, 10, 36]]];
-  },
+  kayik: (r) => YAPI.kayik(r), taka: (r) => YAPI.taka(r), sahil: () => YAPI.sahil(),
 };
 // [tür, renk, ad, hız m/sn]
 const KADRO = [
-  ['taka', '#1f6fa8', 'Hayırlı İşler', 3.4], ['kayik', '#2a7f62', 'Yakamoz', 2.6], ['kayik', '#1f5fa8', 'Ceylan', 2.4], ['yelken', '#1f4f86', 'Meltem', 2.8], ['taka', '#b3322a', 'Rastgele', 3.2], ['girgir', '#1b5e7c', 'Barbaros Reis', 4.2], ['kayik', '#c0392b', 'Deniz Kızı', 2.5],
+  ['taka', '#1f6fa8', 'Hayırlı İşler', 3.4], ['kayik', '#2a7f62', 'Yakamoz', 2.6], ['kayik', '#1f5fa8', 'Ceylan', 2.4],
 ];
 // Sahil güvenlik botları: her devriyede başka bot gelir
 const SG_AD = ['Mavi Vatan', 'Oruç Reis', 'Seyit Onbaşı', 'Piri Reis', 'Nusret', 'Kemal Reis'], SG_HIZ = 10;
-const BUYUK = []; // ufuktan geçecek gemi: [tür, renk, ad, hız, uzaklık, süre]
 const zar = (n) => { const x = Math.sin(n * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); };
 
 // uzaktaki tekne ve tayfası sade eşiyle çizilir; yaklaşınca asıl ağ gelir. Kademe, karesi ekranda yarım noktadan küçükken seçilir
@@ -109,8 +95,8 @@ export function filoKur({ sahne, isikNoktalari }) {
   function rota(no, hiz, tip, id, mera, engel) {
     const p = iskelePozu(id), t = no * 7 + id.length * 13, durak = [];
     for (let k = 0; k < 12 && durak.length < 1; k++) { const y = dunyaya(p, (k % 2 ? 1 : -1) * (24 + no * 9 + k * 6), -16 - (no % 3) * 13 - k * 4); if (bosMu(...y, engel)) durak.push([...y, 60 + zar(t) * 70]); } // liman önünde demirde bekler
-    const nk = mera.noktalar, gez = tip === 'yelken' || tip === 'gulet' ? 4 : 2;
-    for (let i = 0; i < gez; i++) { const n = nk[(no * 3 + i * 2 + 1) % nk.length]; for (let k = 0; k < 14; k++) { const a = zar(t + i * 5 + k) * 6.283, m = n.ciftlik ? 60 + k * 9 : n.r * 0.5 + k * 9, x = n.x + Math.cos(a) * m, z = n.z + Math.sin(a) * m; if (Math.hypot(x, z) > 30 && bosMu(x, z, engel, 14)) { durak.push([x, z, gez === 4 ? 12 : 150 + zar(t + i) * 160]); break; } } }
+    const nk = mera.noktalar, gez = 2;
+    for (let i = 0; i < gez; i++) { const n = nk[(no * 3 + i * 2 + 1) % nk.length]; for (let k = 0; k < 14; k++) { const a = zar(t + i * 5 + k) * 6.283, m = n.ciftlik ? 60 + k * 9 : n.r * 0.5 + k * 9, x = n.x + Math.cos(a) * m, z = n.z + Math.sin(a) * m; if (Math.hypot(x, z) > 30 && bosMu(x, z, engel, 14)) { durak.push([x, z, 150 + zar(t + i) * 160]); break; } } }
     if (durak.length < 2) return null;
     const par = []; let T = 0; durak.forEach((d, i) => { const s = durak[(i + 1) % durak.length], n = [[d[0], d[1]], ...yol([d[0], d[1]], [s[0], s[1]], engel)]; let L = 0; const u = [0]; for (let k = 1; k < n.length; k++) u.push(L += Math.hypot(n[k][0] - n[k - 1][0], n[k][1] - n[k - 1][1])); par.push({ t0: T, dur: d[2], n, u, L, h: 0 }); T += d[2] + L / hiz + 6; });
     return { par, T, hiz };
@@ -140,15 +126,9 @@ export function filoKur({ sahne, isikNoktalari }) {
     grup.add(g); const t = { g, ag, isik, kopuk, boy, tip, ad, kisiler, yaziYer, x: 0, z: 0, h: 0, v: 0, faz: zar(boy + liste.length) * 7, ...veri }; if (yapi.cakar) { t.cakar = isikNoktalari(yapi.cakar, 9); g.add(t.cakar); } liste.push(t); return t;
   }
   function kur(id, mera, engel) {
-    temizle(); adalar = engel; const say = Math.round(Math.max(3, Math.min(KADRO.length, KADRO.length * grafik.d.ada + 1.5))), kay = [...id].reduce((t, k) => t + k.charCodeAt(0), 0);
+    temizle(); adalar = engel; const say = KADRO.length, kay = [...id].reduce((t, k) => t + k.charCodeAt(0), 0);
     for (let i = 0; i < say; i++) { const [tip, renk, ad, hiz] = KADRO[i], r = rota(i + kay % 5, hiz, tip, id, mera, engel); if (r) ekle(tip, renk, ad, { r }); }
     { const r = devriye(id, mera, engel, kay % 7); if (r) ekle('sahil', '', SG_AD[0], { r, kay }); }
-    // ufuktan geçen gemiler: adalara değmeyen bir doğru seçilir
-    for (const [tip, renk, ad, v, uz, T] of BUYUK) for (let k = 0; k < 24; k++) {
-      const a = (k * 0.262 + kay) % 6.283, m = [Math.sin(a) * uz, -Math.cos(a) * uz], d = [Math.cos(a), Math.sin(a)], Y = v * T / 2, L = [m[0] - d[0] * Y, m[1] - d[1] * Y], S = [m[0] + d[0] * Y, m[1] + d[1] * Y], bul = engel.every(([x, z, r]) => { const u = Math.max(0, Math.min(1, ((x - L[0]) * d[0] + (z - L[1]) * d[1]) / (2 * Y))); return Math.hypot(L[0] + d[0] * 2 * Y * u - x, L[1] + d[1] * 2 * Y * u - z) > r + 25; });
-      const p = iskelePozu(id), u = (p.x - L[0]) * d[0] + (p.z - L[1]) * d[1]; if (!bul || Math.abs((p.x - m[0]) * Math.sin(a) - (p.z - m[1]) * Math.cos(a)) < 170 && u > -60 && u < 2 * Y + 60) continue;
-      ekle(tip, renk, ad, { duz: { L, d, Y: 2 * Y, v, T: T * 1.35, h: Math.atan2(-d[0], -d[1]) } }); break;
-    }
     yerlestir(Date.now() / 1000, 0, null);
   }
   // Bizim tekneye yol verir. Kaçış payı (b.kac) göründüğü yerden sürer; rotasının üstünden geçsek de karşı yana sıçramaz.
@@ -172,7 +152,6 @@ export function filoKur({ sahne, isikNoktalari }) {
     if (tekne && dt) { if (biz.px !== null) { biz.x += ((tekne.x - biz.px) / dt - biz.x) * 0.2; biz.z += ((tekne.z - biz.pz) / dt - biz.z) * 0.2; biz.v = Math.hypot(biz.x, biz.z); if (biz.v > 25) biz.x = biz.z = biz.v = 0; } biz.px = tekne.x; biz.pz = tekne.z; }
     for (const b of liste) {
       if (b.el) { b.g.visible = true; b.x = b.el.x; b.z = b.el.z; b.h = b.el.h; b.v = b.el.v; b.kuruldu = true; } // baskın: yerini sahil.js verir
-      else if (b.duz) { const s = (an % b.duz.T) * b.duz.v; b.g.visible = s < b.duz.Y; b.x = b.duz.L[0] + b.duz.d[0] * s; b.z = b.duz.L[1] + b.duz.d[1] * s; b.h = b.duz.h; b.v = b.duz.v; }
       else {
         const y = yer(b.r, an); if (b.r.giz) { b.g.visible = !y.yok; const ad = SG_AD[(Math.floor(an / b.r.T) + b.kay) % SG_AD.length]; if (ad !== b.ad) { b.ad = ad; if (b.yazi) { b.g.remove(b.yazi); b.yazi.userData.birak(); b.yazi = null; } } if (y.yok) { b.x = y.x; b.z = y.z; b.v = 0; b.kac = null; b.kuruldu = false; continue; } }
         if (b.elden) { b.elden = false; b.kac = { x: b.x - y.x, z: b.z - y.z, px: b.x, pz: b.z, ilk: false }; }
@@ -184,7 +163,7 @@ export function filoKur({ sahne, isikNoktalari }) {
         if (b.icinde === false && icinde && l < 110 && l > 4 && t - (b.dalAn ?? -99) > 25) { b.dalAn = t; gecenDalga(tekne.x, tekne.z, fx * 0.816 + lx / l * 0.578, fz * 0.816 + lz / l * 0.578, Math.min(6, b.v), Math.min(0.16, 0.05 * (b.boy / 9.4) ** 1.1 * (Math.min(6, b.v) / 3.4) ** 2 * (15 / Math.max(15, l)) ** 0.4)); }
         b.icinde = icinde;
       }
-      const k = Math.min(1, 7 / b.boy); b.g.position.set(b.x, Math.sin(t * 0.9 + b.faz) * 0.12 * k + (b.boy < 12 ? 0.02 : 0), b.z); const kay = b.tip === 'sahil' ? Math.min(1, b.v / 11) : 0; b.g.position.y += kay * 0.3; b.g.rotation.set(Math.sin(t * 0.8 + b.faz * 2) * 0.035 * k + kay * (0.055 + Math.sin(t * 3.1) * 0.012), b.h, Math.sin(t * 1.1 + b.faz) * 0.05 * k + (b.tip === 'yelken' ? 0.09 : 0), 'YXZ');
+      const k = Math.min(1, 7 / b.boy); b.g.position.set(b.x, Math.sin(t * 0.9 + b.faz) * 0.12 * k + (b.boy < 12 ? 0.02 : 0), b.z); const kay = b.tip === 'sahil' ? Math.min(1, b.v / 11) : 0; b.g.position.y += kay * 0.3; b.g.rotation.set(Math.sin(t * 0.8 + b.faz * 2) * 0.035 * k + kay * (0.055 + Math.sin(t * 3.1) * 0.012), b.h, Math.sin(t * 1.1 + b.faz) * 0.05 * k, 'YXZ');
       if (tekne) { // yaklaşınca tayfası ve borda yazısı gelir
         const m = Math.hypot(b.x - tekne.x, b.z - tekne.z); if (m < 80 + 170 * grafik.d.ada && b.kisiler?.length && !b.istendi) { b.istendi = true; tekneInsan(b.kisiler, () => !b.gitti).then((a) => { if (a && !b.gitti) b.g.add(b.insan = a); }).catch(() => {}); }
         const sg = b.tip === 'sahil', gor = sg ? 330 : 120; if (m < (sg ? 300 : 90) && b.yaziYer && !b.yazi) b.g.add(b.yazi = sg ? kurumYaz(b.ad, b.yaziYer) : adYaz(b.ad, b.yaziYer, b.tip === 'kayik')); if (b.insan) b.insan.visible = m < 300; esSec(b.ag, m - b.boy / 2, t); esSec(b.insan, m - b.boy / 2, t); if (b.yazi) b.yazi.visible = m < gor;

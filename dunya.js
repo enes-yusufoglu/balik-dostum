@@ -378,22 +378,9 @@ function cevreYap(id) {
     ekle(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.6, 16), mat(0xc0392b)), x, 15.6, z);
   }
   if (id === 'kazikli') engeller.push(...KAFES.map(([x, z]) => [x, z, 8.5]), [DUBA.x, DUBA.z, DUBA.r]); // balık çiftliği: görünüşü ciftlik.js
-  if (id === 'bodrum') { // yelkenliler
-    for (const [a, m] of [[40, 90], [-70, 160]]) {
-      const [x, z] = yonde(a, m);
-      engeller.push([x, z, 6]);
-      ekle(new THREE.Mesh(new THREE.CapsuleGeometry(1.1, 6, 4, 10), mat(0xf6f6f2, 0.4)), x, 0.2, z).rotation.z = Math.PI / 2;
-      ekle(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 11, 6), mat(0x999999)), x, 5.5, z);
-      const yelken = new THREE.BufferGeometry();
-      yelken.setAttribute('position', new THREE.Float32BufferAttribute([0.1, 1.6, 0, 0.1, 10.8, 0, 4.2, 1.6, 0], 3));
-      yelken.computeVertexNormals();
-      ekle(new THREE.Mesh(yelken, new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide })), x, 0, z);
-    }
-  }
   const yapilar = g.userData.yapilar = yapilarKur(id, g, adaAg, grafik.d.ada > 0.6 ? 1 : 0.6); pencere.push(...yapilar.pencere); engeller.push(...yapilar.engel);
   if (yapilar.isik.length) { g.userData.fener = isikNoktalari(yapilar.isik, 15); g.add(g.userData.fener); }
   if (id === 'didim') { const [x, z] = yonde(-35, 120); g.userData.fener = isikNoktalari([[x, 16.6, z, 0xfff0c8]], 15); g.add(g.userData.fener); }
-  if (id === 'bodrum') for (const [a, m] of [[40, 90], [-70, 160]]) { const [x, z] = yonde(a, m); pencere.push(x, 11, z); }
   if (pencere.length) {
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pencere, 3));
     const l = new THREE.Points(pg, new THREE.PointsMaterial({ map: yuvarlak(), transparent: true, depthWrite: false, color: 0xffc766, size: 4.4, sizeAttenuation: false, fog: false, toneMapped: false }));

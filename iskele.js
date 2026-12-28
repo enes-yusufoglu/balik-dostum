@@ -1,6 +1,6 @@
 // Ege balıkçı iskelesi: rıhtım, hal tezgâhı, buz makinesi, kapalı dükkânlar, kayıklar.
 // İskelenin ekseni, bağlı duran teknenin eksenidir: tekne bağlıyken güverte ve rıhtım tek yürüme alanı olur.
-import { duzBirles } from './birlestir.js';
+import { birlestir, duzBirles } from './birlestir.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { dunyaya, yerele } from './yon.js';
@@ -193,6 +193,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   for (const [x, z, y, h] of TEPELER) tepe.add(ada(x, z, y, h, 0.9));
   // kıyı kayaları: rıhtımın iki yanı düz bitmesin
   for (const [x, z, y, h] of [[-30, 27, 6, 1.7], [-44, 27, 8, 2.4], [-60, 28, 10, 2.4], [38, 27, 6, 1.7], [52, 27, 8, 2.4], [67, 29, 10, 2.4]]) tepe.add(ada(x, z, y, h, 0.8));
+  birlestir(tepe); // tepeler, kayalar, toprak: denizden tek çizim
   const taslar = [tasDolgu(-23.2, -72), tasDolgu(31.2, 76)], tasUzak = new THREE.IcosahedronGeometry(1.02, 0).scale(1.1, 0.78, 1); tasUzak.computeVertexNormals(); let tasSade = false;
   for (const m of taslar) m.userData.tas = m.geometry; tepe.add(...taslar);
 
@@ -270,7 +271,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
   function kaydir(t) {
     const ters = Math.cos(t.h - poz.h) < 0; if (ters !== kara.ters) { kara.ters = ters; ipDuz.visible = !ters; ipTers.visible = ters; }
     const [x, z] = yerele(t, poz.x, poz.z); kok.position.set(x, 0, z); kok.rotation.y = poz.h - t.h;
-    uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < 170;
+    uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < (grafik.d.sadeMalzeme ? 105 : 150);
     const s = uzaklik > (tasSade ? 82 : 90); if (s !== tasSade) { tasSade = s; for (const m of taslar) m.geometry = s ? tasUzak : m.userData.tas; } // uzakta taş 80 yerine 20 üçgen
   }
   return {

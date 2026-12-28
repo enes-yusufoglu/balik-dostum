@@ -123,7 +123,7 @@ export function yapilarKur(id, g, adalar, detay) {
     else if (tur === 'kumsal') kumsal(a, m);
     else { // köy: yamaca sıra sıra; ortada cami, aralarda servi
       const c = yamac(a, m, 4, 8), uzakMi = (x, z, d) => dolu.every((q) => Math.hypot(q[0] - x, q[1] - z) > d + q[2]); if (c) { cami(...c); dolu.push([c[0], c[2], 9]); }
-      for (let i = 0, k = 0; i < n * 9 && k < n * detay; i++) { const [x, z] = yonde(a + (zar() + zar() - 1) * 26 * 170 / m, m + arasi(-22, 45)), y = yuk(x, z); if (y < 2.2 || y > 28 || !uzakMi(x, z, 4.6)) continue; k++; dolu.push([x, z, 4.6]); if (zar() < 0.17) servi(x, y, z, arasi(6, 10)); else ev(x, y, z, id === 'bodrum' || id === 'didim' ? 'beyaz' : 'tas'); }
+      for (let i = 0, k = 0; i < n * 9 && k < n * detay * 0.5; i++) { const [x, z] = yonde(a + (zar() + zar() - 1) * 26 * 170 / m, m + arasi(-22, 45)), y = yuk(x, z); if (y < 2.2 || y > 28 || !uzakMi(x, z, 4.6)) continue; k++; dolu.push([x, z, 4.6]); if (zar() < 0.17) servi(x, y, z, arasi(6, 10)); else ev(x, y, z, id === 'bodrum' || id === 'didim' ? 'beyaz' : 'tas'); }
     }
   }
 
