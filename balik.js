@@ -193,7 +193,7 @@ const EKMEK_YUZER = 60; // sn: ekmek ıslanana kadar yüzeyde
 const AVUC = 125, DOYUM = { hamur: 1.1, yengec: 0.6, karides: 1, sardalya: 1.3, ekmek: 0.9 }, SINDIRIM = 1100;
 const mide = (b) => 190 * Math.max(0.02, b.kilo) ** 0.8; // gram: 150 gramlık ufaklık 42, bir kiloluk balık 190 gramda doyar; kalabalık sürüyü doyurmak kovalarca yem ister
 // balık kendi katından ne kadar ayrılır (m): dip balığı dipte, orta su balığı kendi derinliğinde beslenir
-const bant = (b, dip) => (b.dipPay != null ? 1.2 + dip * 0.03 : b.derin <= 0.15 ? 2.5 + dip * 0.06 : 2 + dip * 0.13);
+const bant = (b, dip) => (b.atilgan ? b.atilgan * 0.6 : b.dipPay != null ? 1.2 + dip * 0.03 : b.derin <= 0.15 ? 2.5 + dip * 0.06 : 2 + dip * 0.13);
 const hs = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
 const PARCA = 420, SUDA = new THREE.Color(0x1f4c58);
 const YEMRENK = { hamur: 0xd8b070, yengec: 0x9a4f2c, karides: 0xe39a78, sardalya: 0xb9c4cc, ekmek: 0xe6d3a4 };
@@ -242,6 +242,8 @@ export function balikDunyasi(sahne, dunya) {
   // sürü balığı onlarcadır, taş balığı üç beş, orfoz soyu ve müren tek gezer. En çok 30: tutulanlar tek sayının bitlerinde tutulur
   const BICIM = { loligo: [8, 18], kupes: [20, 30], istavrit: [22, 30], kolyoz: [18, 30], kefal: [10, 22], isparoz: [10, 20], melanur: [14, 26], palamut: [10, 24], lufer: [10, 22], sargoz: [4, 9], karagoz: [4, 10], mirmir: [3, 7], barbun: [5, 12], mercan: [2, 6], levrek: [2, 5], cipura: [3, 8], sinarit: [1, 2], akya: [2, 6], migri: [1, 1], zargana: [10, 20], lidaki: [14, 26], lahoz: [1, 1], iskorpit: [1, 2], lipsoz: [1, 1], hani: [3, 6], eskina: [3, 6], minekop: [3, 7], tranca: [1, 2], kirma: [5, 12], lambuka: [5, 12], avci: [2, 5], iskarmoz: [6, 14], tombik: [18, 28], izmarit: [16, 28], sarpa: [14, 26], kirlangic: [1, 3] };
   const CIFTLIK_SURU = { cipura: [18, 28], levrek: [10, 20], kefal: [14, 26] }; // kafes dibinde yeme alışmış kalabalık
+  // sürü kendi katında topludur: sapma (-1..0,5) katın neresinde durduğunu söyler. Sığda kat da daralır
+  const katYeri = ([a, b], dip, sapma) => { const k = Math.min(1, dip * 0.5 / b), al = a * k, us = b * k; return Math.max(0.15, al + (us - al) * sinirla((sapma + 1) / 1.5, 0, 1) + rastgele(-0.12, 0.12) * (us - al)); };
   function olustur(x, z, id, oran = boyOrani(), sapma = 0) {
     const tur = TURLER[id], dip = dipte(x, z);
     const uzunluk = Math.round(tur.cm[0] + oran * (tur.cm[1] - tur.cm[0]));
@@ -250,7 +252,7 @@ export function balikDunyasi(sahne, dunya) {
     const lidaki = id === 'cipura' && kilo < 0.5;
     const pay = Math.max(1.2, dip * 0.05);
     // dip balıkları dibin hemen üstünde gezer (lidaki biraz yukarıda)
-    const dipPay = lidaki ? rastgele(1, 3) : tur.derin < 0.72 ? null : tur.derin >= 0.9 ? rastgele(0.1, 0.8) : rastgele(0.4, 2.2);
+    const dipPay = lidaki ? rastgele(1, 3) : tur.kat ? katYeri(tur.kat, dip, sapma) : tur.derin < 0.72 ? null : tur.derin >= 0.9 ? rastgele(0.1, 0.8) : rastgele(0.4, 2.2);
     const derin = sinirla(dipPay != null ? dip - dipPay : tur.derin * dip + sapma * pay + rastgele(-0.5, 0.4), 0.4, dip - 0.15);
     return {
       dipPay,
@@ -267,17 +269,30 @@ export function balikDunyasi(sahne, dunya) {
     if (mera.liman && Math.hypot(X - mera.liman.x, Z - mera.liman.z) < 90) { const [x, z] = yerele(mera.liman, X, Z); if (z > 11) return dunyaya(mera.liman, x, 11); } // rıhtımın önünde kalır
     return [X, Z];
   }
+  const kafesM = (X, Z) => { let m = Infinity; for (const [x, z] of kafesler) m = Math.min(m, Math.hypot(X - x, Z - z) - 8.5); return m; };
+  // türün burada sürü olma ağırlığı: vuruş payı, sürüsü kalabalık olana, yemi çabuk kapana göre düzeltilir ki tutulan balık paya uysun
+  // GOR, on binlerce vuruş benzetimiyle ayarlandı: iştahı ve kalabalığı farklı türler paylarına yakın tutulsun. Büyük sayı = suda daha az sürü yeter
+  const GOR = { isparoz: 1.8, karagoz: 1.35, hani: 2.2, cipura: 1.1, sargoz: 1.3, mirmir: 1.1, kupes: 1.6, izmarit: 1.7, kirma: 1.4, barbun: 1.6, sarpa: 0.7, istavrit: 1.5, iskorpit: 2.6, kolyoz: 1.2, minekop: 0.4, eskina: 1.4, kirlangic: 0.9, mercan: 1, levrek: 1.6, melanur: 0.7, kefal: 0.7, zargana: 0.6, tombik: 0.6, lufer: 0.5, palamut: 0.5, iskarmoz: 0.5, migri: 0.3, lipsoz: 0.35, lahoz: 0.3, tranca: 0.3, sinarit: 0.35, akya: 0.35, lambuka: 0.4, avci: 0.3 };
+  const gorunum = (k) => GOR[k] ?? 1;
+  function payi(k, X, Z, n = noktaBul(mera, X, Z)) {
+    let p = mera.balik[k] ?? 0, g = goc(k);
+    if (mera.kafes) { const t = Math.max(n?.ciftlik ? 0.45 : 0, Math.exp(-Math.max(0, kafesM(X, Z) - 8) / 60)); p += ((mera.kafes[k] ?? 0) - p) * t; g += Math.max(0, 0.6 - g) * t; } // çiftliğe yaklaştıkça. Yem hiç kesilmediği için oradaki göçmenin bir kısmı kışın da kalır
+    return p * g * Math.sqrt(n?.carpan[k] ?? 1) / gorunum(k);
+  }
+  const turler = () => [...new Set([...Object.keys(mera.balik), ...Object.keys(mera.kafes ?? {})])];
   // dünya koordinatında bir öbek; `aralik` verilirse yalnız o aşamadaki türlerden seçer
-  function obekKur(X, Z, asama, istenen) {
+  function obekKur(X, Z, asama, istenen, kafeste) {
     [X, Z] = kiyiya(X, Z);
-    const n = noktaBul(mera, X, Z), w = (k) => mera.balik[k] * goc(k) * (n?.carpan[k] ?? 1) * (asama === 2 && k === 'cipura' ? 0.4 : 1) / (1 + 0.5 * obekler.filter((o) => o.id === k).length); // aynı türden öbek çoğaldıkça sıra öbürlerine gelir
-    let adaylar = Object.keys(mera.balik), ufak = false;
+    const n = noktaBul(mera, X, Z), hepsi = turler(), top = hepsi.reduce((t, k) => t + payi(k, X, Z, n), 0) || 1;
+    const w = (k) => { const p = payi(k, X, Z, n), fazla = obekler.filter((o) => o.id === k).length - p / top * obekler.length; return p / (1 + 0.5 * Math.max(0, fazla)); }; // payını aşan tür sıra bekler
+    let adaylar = hepsi, ufak = false;
     if (asama === 1) { adaylar = adaylar.filter((k) => ASAMA[k] === 1 || k === 'kupes' || k === 'istavrit'); ufak = true; }
     else if (asama) adaylar = adaylar.filter((k) => ASAMA[k] === asama || (asama === 2 && k === 'cipura'));
     if (!adaylar.length) return null;
     const id = istenen ?? agirlikliSec(adaylar, w);
-    const lidaki = id === 'cipura' && !istenen && (asama === 2 || zar() < 0.5);
-    let [az, cok] = (istenen && CIFTLIK_SURU[id]) || BICIM[lidaki ? 'lidaki' : id]; const tur = TURLER[id];
+    if (!asama && !kafeste && (ASAMA[id] === 1 || id === 'kupes' || id === 'istavrit') && zar() < 0.35) ufak = true;
+    const lidaki = id === 'cipura' && !kafeste && (asama === 2 || zar() < 0.5);
+    let [az, cok] = (kafeste && CIFTLIK_SURU[id]) || BICIM[lidaki ? 'lidaki' : id]; const tur = TURLER[id];
     if (az > 8 && !istenen && zar() < 0.18) [az, cok] = [1, 4]; // sürüden kopmuş üç beş balık, bazen teki
     // sürünün boyu birbirine yakın olur; tek gezen iri olabilir. çupra: çoğu 0,5-0,8 kg, 1 kg üstü az, 2,5 kg binde birkaç
     const oran = ufak ? rastgele(0.02, 0.22) : id === 'cipura' ? (lidaki ? rastgele(0.02, 0.2) : zar() < 0.03 ? rastgele(0.7, 1) : 0.24 + 0.34 * zar() ** 3) : boyOrani(az >= 3 ? 3.4 : 2.8);
@@ -329,19 +344,18 @@ export function balikDunyasi(sahne, dunya) {
   function obekleriDiz() {
     obekler = []; sonNo = yerNo = 0; geceAnah = '';
     // yapıların çevresi: kayalık, erişte, kafes açığı. Her birinde ufaklar ve sürü balığı kesin vardır
-    for (const n of mera.noktalar) for (const asama of n.ciftlik ? [1, 2, 2, 2, 2, 3, 3, 3, 4] : [1, 2, 2, 3, 3, zar() < 0.5 ? 4 : 3]) {
+    for (const n of mera.noktalar) for (const asama of Array(n.ciftlik ? 10 : 6).fill(0)) {
       const a = rastgele(0, 7), m = Math.sqrt(zar()) * n.r;
       obekKur(n.x + Math.cos(a) * m, n.z + Math.sin(a) * m, asama);
     }
     // aradaki boş sularda tek tük: çoğu ufak ve gezgin balık
-    for (const asama of [...Array(18).fill(1), ...Array(13).fill(2), 3, 3, 3, 3, 3, 3, 0, 0, 0]) { const a = rastgele(0, 7), m = 12 + zar() ** 0.75 * 240; obekKur(Math.cos(a) * m, Math.sin(a) * m, asama); }
-    // kafes diplerinde balık kaynar: kaçkın çupra, levrek ya da kefal, yem artığına gelen sürü; bazen de dışarıdan yabani bir öbek
+    for (const asama of Array(40).fill(0)) { const a = rastgele(0, 7), m = 12 + zar() ** 0.75 * 240; obekKur(Math.cos(a) * m, Math.sin(a) * m, asama); }
+    // kafes diplerinde balık kaynar: iri kupes sürüsü, kaçkın çupra ya da levrek; yanında ne denk gelirse
     kafesler.forEach(([x, z], i) => {
-      const var_ = (l) => l.filter((k) => mera.balik[k]), sec = (l) => { const v = var_(l); return v[Math.floor(zar() * v.length)]; };
-      for (const id of ['cipura', i % 2 ? 'levrek' : 'kefal', sec(['kupes', 'istavrit', 'sarpa', 'izmarit', 'melanur', 'tombik', 'kolyoz']), zar() < 0.6 ? sec(['palamut', 'lufer', 'akya', 'sargoz', 'isparoz', 'iskarmoz', 'avci', 'zargana']) : null]) {
-        if (!id) continue; const a = rastgele(0, 7), m = rastgele(9, 15); obekKur(x + Math.cos(a) * m, z + Math.sin(a) * m, 0, id);
-      }
+      for (const id of [i % 2 ? undefined : 'kupes', ['cipura', 'levrek', undefined, 'kefal', undefined][i % 5], undefined, undefined]) { const a = rastgele(0, 7), m = rastgele(9, 15); obekKur(x + Math.cos(a) * m, z + Math.sin(a) * m, 0, id, true); }
     });
+    // çiftliğe yaklaştıkça sürü sıklaşır: yem artığı akıntıyla yayılır, balık da onun izinde durur
+    if (kafesler.length) for (let i = 0; i < 22; i++) { const [x, z] = kafesler[Math.floor(zar() * kafesler.length)], a = rastgele(0, 7), m = 12 + zar() ** 1.5 * 95; obekKur(x + Math.cos(a) * m, z + Math.sin(a) * m, 0); }
     ilkObek = obekler.length;
     // çiftlik çevresinde balık kaçan pelete alışıktır: orası hazır meradır
     yerler = mera.noktalar.filter((n) => n.ciftlik).map((n) => yerAc(n.x, n.z, { puan: 2, taban: 2, tur: { hamur: 0.8, yengec: 0.5 } }));
@@ -643,8 +657,8 @@ export function balikDunyasi(sahne, dunya) {
       obekKur(tekne.x + Math.cos(a) * m * 0.7, tekne.z + Math.sin(a) * m * 0.7, Math.random() < 0.8 ? 1 : 2, agirlikliSec(Object.keys(LIMAN_BALIK), w)); return;
     }
     // yarısından çoğu oltadaki yeme ve derinliğe bakan türlerden olur, kalanı ne denk gelirse
-    const w = (k) => mera.balik[k] * goc(k) * (istekli?.(k) ?? 0) / (1 + yakin.filter((o) => o.id === k).length), l = Object.keys(mera.balik).filter((k) => w(k) > 0.004);
-    obekKur(tekne.x + Math.cos(a) * m, tekne.z + Math.sin(a) * m, [1, 2, 2, 2, 3, 3, 3, 0][Math.floor(Math.random() * 8)], l.length && Math.random() < 0.65 ? agirlikliSec(l, w) : undefined);
+    const w = (k) => payi(k, tekne.x, tekne.z) * (0.15 + (istekli?.(k) ?? 0)) / (1 + 0.6 * yakin.filter((o) => o.id === k).length), l = turler();
+    obekKur(tekne.x + Math.cos(a) * m, tekne.z + Math.sin(a) * m, 0, Math.random() < 0.65 ? agirlikliSec(l, w) : undefined);
     if (gunduz.length > ilkObek + 25) { const u = (o) => Math.hypot(o.X - tekne.x, o.Z - tekne.z), en = gunduz.filter((o) => !o.canli.length && !o.yer).sort((p, q) => u(q) - u(p))[0]; if (en && u(en) > 120) babaAl(en); }
   }
   // Yem tutan yere uzaktan sürü gelir: çoğu kez kalabalık ufak balık, bazen ufağın peşinde irisi.
@@ -660,7 +674,7 @@ export function balikDunyasi(sahne, dunya) {
       const gelen = [];
       if (z < 0.75) gelen.push(obekKur(X, Z, 1)); // ufaklar: harami takımı
       if (z > 0.45) { // irisi: yeme bakan türden
-        const w = (k) => mera.balik[k] * goc(k) * Math.max(0, yerCekim(p, k) - 0.2), l = Object.keys(mera.balik).filter((k) => ASAMA[k] <= 3 && w(k) > 0.004);
+        const w = (k) => payi(k, p.X, p.Z) * Math.max(0, yerCekim(p, k) - 0.2), l = turler().filter((k) => ASAMA[k] <= 3 && w(k) > 0.004);
         if (l.length) gelen.push(obekKur(X + 2, Z + 2, 0, agirlikliSec(l, w)));
       }
       for (const o of gelen) if (o) { o.koku = [p.X + rastgele(-1.5, 1.5), p.Z + rastgele(-1.5, 1.5)]; o.kokuT = 150; }
@@ -752,7 +766,10 @@ export function balikDunyasi(sahne, dunya) {
     yuzdur(b, ...b.hedef, hiz, dt);
     // katman: dip balığı dipten en çok 3 m kalkar; orta su balığı yemin katmanına yaklaşır
     let hd;
-    if (b.dipPay != null) hd = dip - (b.dur ? Math.min(0.12, b.dipPay) : b.dipPay * (1 + b.ky * 0.4));
+    if (b.dipPay != null) {
+      hd = dip - (b.dur && !b.atilgan ? Math.min(0.12, b.dipPay) : b.dipPay * (1 + b.ky * (b.atilgan ? 0.15 : 0.4)));
+      if (b.atilgan && p && p.koku > 0.05) hd += sinirla((p.dip / (p.dip + p.ust + 0.01) > 0.4 ? dip - 1.5 + b.ky : dip * 0.5) - hd, -b.atilgan, b.atilgan) * 0.7; // yemlenen kata iner, çıkar
+    }
     else {
       const kat = b.ky * (1 + dip * 0.05); // derin suda sürü birkaç metre kalın durur
       hd = b.derinlik + kat;
@@ -936,6 +953,6 @@ export function balikDunyasi(sahne, dunya) {
     // kovadan alınıp gösterilen balık: denizdekilerden değildir, bir süreye yayılmaz
     goster(id, kilo, uzunluk, ad) { const b = { ...TURLER[id], ad, id, kilo, uzunluk, olcek: uzunluk / 100, x: 0, y: 1, z: 0, derinlik: 0, aci: 0, hiz: 0, faz: 0, tok: 1, mesgul: 'elde', gosteri: true, model: null, kac: 0, sakin: 0, kx: 0, ky: 0, kz: 0, bekle: 0, dur: 0 }; liste.push(b); modelAl(b); return b; },
     yenile(b) { yenile(b); if (b.obek) ortak.gonder({ t: 'al', f: kim(b) }); },
-    kaynamaya, kaydir,
+    kaynamaya, kaydir, _: { get obekler() { return obekler; }, meraSec, yakinlari, payi, kafesM, yoreDoldur, GOR, gorunum },
   };
 }

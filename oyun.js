@@ -1429,12 +1429,12 @@ function istah(b) {
   const hevesli = ob ? toplandi * aclik(b) * (ob.kork > 0 ? 0.08 : 1) : 1;
   // yamaçta dip balığı yemi kendi dibinden bilir: derinlik farkı yerine dipten yükseklik farkı da sayılır
   const yd = yemDerinligi(), fark = Math.abs(-b.y - yd), dipten = Math.abs((dipDerin(b.x, b.z) + b.y) - (dipDerin(yem.x, yem.z) - yd));
-  const uyum = Math.exp(-((Math.min(fark, dipten + fark * 0.3) / Math.max(2.8, mera().derin * 0.14)) ** 2)); // balık katından uzak yeme gelmez
+  const uyum = Math.exp(-((Math.min(fark, dipten + fark * 0.3) / Math.max(2.8, b.atilgan || 0, dipDerin(yem.x, yem.z) * 0.11)) ** 2)); // balık katından uzak yeme gelmez
   const agirKursun = kursunlu() && secim.takim !== 'surgulu' && kursunOrani(dipDerin(yem.x, yem.z)) > 2.5 ? 1 - 0.3 * b.urkek : 1; // ağır kurşunu sezen kuşkulanır
   return hevesli * mevsimEtki(b.id) * (b.yem[igneK()] ?? 0) * (0.01 + uyum) * (1 - kostek().urkme * b.urkek) * (sahte() ? 1 : 1 - cengel().urk * b.urkek) * cesitIstah(cesit(), b.urkek, akintiGucu()) * agirKursun * boyEtki(b) * (sahte() ? 1 : yemEtki(b.kilo) * tazeEtki(igneTaze()) * (igne && CANLI.includes(igne.k) && igne.s > 85 ? 1.1 : 1)) * (1 + balik.cekiyor(yem.x, yem.z, b.id));
 }
 // tür bu yeme bu derinlikte ne kadar bakar (0-1)
-function yemCeker(id) { const oran = dipli() ? 1 : yemDerinligi() / dipDerin(yem.x, yem.z); return (TURLER[id].yem[igneK()] ?? 0) * Math.exp(-(((TURLER[id].derin - oran) / 0.25) ** 2)); }
+function yemCeker(id) { const t = TURLER[id]; if (t.kat && dipli()) return (t.yem[igneK()] ?? 0) * Math.exp(-((Math.max(0, Math.abs((t.kat[0] + t.kat[1]) / 2 - (dipDerin(yem.x, yem.z) - yemDerinligi())) - t.kat[1] / 3) / (2 + t.atilgan)) ** 2)); const oran = dipli() ? 1 : yemDerinligi() / dipDerin(yem.x, yem.z); return (TURLER[id].yem[igneK()] ?? 0) * Math.exp(-(((TURLER[id].derin - oran) / 0.25) ** 2)); }
 function balikGelsin(dt, cek) {
   if (o.balik || !yemHazir() || dolas.kim) return; // dolaşmış oltaya balık gelmez
   const bereket = balik.bereket(yem.x, yem.z), kaynama = balik.kaynamaya(yem.x, yem.z);
