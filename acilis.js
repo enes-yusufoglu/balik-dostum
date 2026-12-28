@@ -1,6 +1,7 @@
 // Açılış: giriş ekranı hemen gelir, oyun onun arkasında hazırlanır. Oyuna geçerken hazır değilse yüklenme çubuğu tamamlanır;
 // saat, hava, mera, tekne ve arkadaşlar perde arkasında yerine oturur, perde kalkınca hiçbir şey değişmez.
 // Her beklemenin sınırı var: internet yoksa ya da yavaşsa oyun yine açılır.
+import { kapi } from './kapi.js';
 const dur = (ms) => new Promise((r) => setTimeout(r, ms));
 const enCok = (soz, ms) => Promise.race([Promise.resolve(soz).catch(() => {}), dur(ms)]);
 async function kadar(sart, ms) { const son = performance.now() + ms; while (!sart() && performance.now() < son) await dur(50); return !!sart(); }
@@ -17,7 +18,7 @@ export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, karel
   // teknede başkası varsa teknenin yeri ve gidişatı ondan gelir
   // listede görünüp hiç haber göndermeyen üye (sekmesi çökmüş) açılışı tutmasın
   const haberBekle = () => { const t = performance.now(); return kadar(() => !oda.acik || oda.yonetir || oda.tekneAlindi || (!oda.haberVar && performance.now() - t > 1200), 3500); };
-  function kapat() { if (!acik) return; acik = false; sakin(false); bitti(); window.oyunAcildi?.(); }
+  function kapat(sessiz) { if (!acik) return; acik = false; sakin(false); bitti(); if (!sessiz) window.oyunAcildi?.(); }
   async function hazirla(donuyor) {
     const odaBas = performance.now();
     try {
@@ -36,7 +37,7 @@ export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, karel
   async function basla(donuyor) {
     sakin(true); hazirlik = hazirla(donuyor);
     if (giriste()) {
-      kapat(); sakin(true);
+      kapat(!!kapi.istek); sakin(true); // düğmeye oyun inmeden basıldıysa çubuk ekranda kalır
       // giriş ekranı kapanırken (tekneye bin ya da tek başına oyna) oyun hazır değilse çubuk görünür
       const g = document.getElementById('oda'), goz = new MutationObserver(() => { if (!g.hidden) return; goz.disconnect(); biniyor(); }); goz.observe(g, { attributes: true, attributeFilter: ['hidden'] });
       await hazirlik; if (!acik) sakin(false);

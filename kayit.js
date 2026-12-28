@@ -2,6 +2,7 @@
 // Kişi kullanıcı adıyla girer (uye). 108 ve öncesinin ad + PIN kayıtları da durur: sahibi girince balıkları yeni hesaba geçer.
 // Her balığın kendi numarası var ve listeye yalnız eklenir: ileride sunucuya iki kez gönderilse de çift yazılmaz.
 import { TURLER } from './turler.js';
+import { uyeOdasi } from './onbag.js';
 
 const kim = (location.port === '8084' && new URLSearchParams(location.search).get('kim')) || ''; // yerel denemede ayrı kişi
 const AKTIF = 'balik-hesap' + (kim && '-' + kim), MISAFIR = 'misafir' + (kim && '-' + kim), HESAPLAR = 'balik-hesaplar';
@@ -93,6 +94,7 @@ export const kolaySifre = (s) => /^(\d)\1+$/.test(s) || '01234567890'.includes(s
 // giriş sunucuda doğrulandıktan sonra: { k: kişi no, u, ad, uid, e, rt }
 function uyeGir({ ad, ...uye }) {
   const id = 'u-' + uye.k, var_ = hesaplar()[id], eski = var_ ? var_.eski : eskiyiTopla();
+  if (var_?.uye?.odaSec) uye.odaSec = var_.uye.odaSec;
   if (!hesapYaz(id, { ad, uye, ...(!var_ && { kur: Date.now(), eski }) })) return 'Kaydedilemedi: tarayıcı bu siteye veri saklatmıyor.';
   if (!var_ && Object.keys(eski).length) { if (!localStorage.getItem('balik-eski-alindi')) koy('balik-eski-alindi', id); localStorage.removeItem('balik-eski-' + MISAFIR); }
   const misafir = etkin ? [] : hamListe();
@@ -146,8 +148,8 @@ export const kayit = {
   paraYaz(p) { if (etkin) { hesapYaz(etkin, { eski: { ...eskiBilgi(etkin), para: p } }); degisti(); } },
   get ad() { return hesap()?.ad ?? ''; },
   get uye() { return hesap()?.uye ?? null; },
-  get oda() { return hesap()?.uye?.oda || 'aile'; }, // yöneticinin seçtiği oda
-  uyeYaz(degis, ad) { const h = hesap(); if (!h?.uye) return; const u = { ...h.uye, ...degis }; if (JSON.stringify(u) === JSON.stringify(h.uye) && (!ad || ad === h.ad)) return; hesapYaz(etkin, { uye: u, ...(ad && { ad }) }); koy('balik-ad', u.u); degisti(); },
+  get oda() { return uyeOdasi(hesap()?.uye); }, // yöneticinin seçtiği oda
+  uyeYaz(degis, ad) { const h = hesap(); if (!h?.uye) return; const u = { ...h.uye, ...degis }; if (degis.oda && degis.oda !== h.uye.oda) delete u.odaSec; /* panelden yeni oda verildiyse eski seçim düşer */ if (JSON.stringify(u) === JSON.stringify(h.uye) && (!ad || ad === h.ad)) return; hesapYaz(etkin, { uye: u, ...(ad && { ad }) }); koy('balik-ad', u.u); degisti(); },
   uyeGir, eskiler, devral,
   degil(id) { if (etkin) hesapYaz(etkin, { degil: [...(hesap().degil ?? []), id] }); },
   get kisa() { return etkin ? hesap()?.uye?.u ?? kisaAd(hesap()?.ad ?? '') : ''; },
