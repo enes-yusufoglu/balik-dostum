@@ -7,10 +7,11 @@ import { bordaKur } from './borda.js';
 import { grafik } from './grafik.js';
 import { ustKat } from './ustkat.js';
 import { namazTabela } from './namaz.js';
+import { hatYaz, BESMELE, MASALLAH } from './mescit.js';
 
 const TAU = Math.PI * 2;
 // ---- tek doku: [x, y, en, boy] 1024'lük karede
-const YER = { kilim: [0, 0, 384, 768], minder: [384, 0, 192, 192], minder2: [576, 0, 192, 192], goz: [768, 0, 256, 256], tabela: [384, 192, 384, 96], serit: [0, 768, 1024, 64], dantel: [0, 832, 512, 128], takvim: [768, 256, 128, 192], havlu: [896, 256, 128, 192], masallah: [384, 384, 192, 192], agac: [576, 384, 192, 192], bas: [768, 448, 256, 256], oyma: [384, 576, 384, 128] };
+const YER = { kilim: [0, 0, 384, 768], minder: [384, 0, 192, 192], minder2: [576, 0, 192, 192], goz: [768, 0, 256, 256], tabela: [384, 192, 384, 96], serit: [0, 768, 1024, 64], dantel: [0, 832, 512, 128], takvim: [768, 256, 128, 192], havlu: [896, 256, 128, 192], masallah: [384, 384, 192, 192], agac: [576, 384, 192, 192], bas: [768, 448, 256, 256], oyma: [384, 576, 384, 128], besmele: [512, 832, 512, 128], friz: [0, 960, 1024, 64] };
 function doku() {
   const t = document.createElement('canvas'); t.width = t.height = 1024; const c = t.getContext('2d');
   const ic = (ad, f) => { const [x, y, w, h] = YER[ad]; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.translate(x, y); f(w, h); c.restore(); };
@@ -45,7 +46,16 @@ function doku() {
   ic('dantel', (w, h) => { c.fillStyle = 'rgba(250,248,240,.94)'; c.fillRect(0, 0, w, h * 0.55); for (let i = 0; i < 16; i++) { c.beginPath(); c.arc((i + 0.5) * w / 16, h * 0.55, w / 32, 0, Math.PI); c.fill(); } c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 16; i++) { const x = (i + 0.5) * w / 16; for (const [dx, y, r] of [[0, 0.62, 5], [-8, 0.42, 3.5], [8, 0.42, 3.5], [0, 0.3, 4], [0, 0.46, 3]]) { c.beginPath(); c.arc(x + dx, h * y, r, 0, 7); c.fill(); } } c.globalCompositeOperation = 'source-over'; });
   ic('takvim', (w, h) => { const d = new Date(); c.fillStyle = '#f5f1e6'; c.fillRect(0, 0, w, h); c.fillStyle = '#b3261e'; c.fillRect(0, 0, w, 34); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = 'bold 22px system-ui'; c.fillText(d.toLocaleDateString('tr-TR', { month: 'long' }).toLocaleUpperCase('tr-TR'), w / 2, 25); c.fillStyle = '#1b1b1b'; c.font = 'bold 92px Georgia, serif'; c.fillText(d.getDate(), w / 2, 122); c.fillStyle = '#b3261e'; c.font = 'bold 20px system-ui'; c.fillText(d.toLocaleDateString('tr-TR', { weekday: 'long' }), w / 2, 158); c.fillStyle = '#666'; c.font = '15px system-ui'; c.fillText(d.getFullYear(), w / 2, 180); });
   ic('havlu', (w, h) => { c.fillStyle = '#f2ead6'; c.fillRect(0, 0, w, h); for (const [y, b, r] of [[0.1, 0.05, '#1f6f8f'], [0.17, 0.02, '#1f6f8f'], [0.72, 0.09, '#1f6f8f'], [0.83, 0.03, '#c8452f'], [0.88, 0.02, '#1f6f8f']]) { c.fillStyle = r; c.fillRect(0, h * y, w, h * b); } });
-  ic('masallah', (w) => { const o = w / 2; c.fillStyle = '#123c7a'; c.beginPath(); c.arc(o, o, o * 0.98, 0, 7); c.fill(); c.strokeStyle = '#f0d58a'; c.lineWidth = 5; c.beginPath(); c.arc(o, o, o * 0.86, 0, 7); c.stroke(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; c.fillStyle = i % 2 ? '#d8492f' : '#4fb4c8'; c.beginPath(); c.arc(o + Math.cos(a) * o * 0.7, o + Math.sin(a) * o * 0.7, 9, 0, 7); c.fill(); } c.fillStyle = '#f7efd8'; c.font = 'italic bold 33px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('Maşallah', o, o); });
+  // hat levhası: çini göbek, altın halka, çevresinde lale kuşağı
+  ic('masallah', (w) => { const o = w / 2, da = (r, k) => { c.fillStyle = k; c.beginPath(); c.arc(o, o, o * r, 0, 7); c.fill(); }; da(0.99, '#5b3519'); da(0.95, '#e0bd62'); da(0.91, '#f4eedb'); for (let i = 0; i < 14; i++) { c.save(); c.translate(o, o); c.rotate(i * TAU / 14); lale(0, -o * 0.785, 17, i % 2 ? '#c23a26' : '#1f5fa8', '#f7e7b8'); c.restore(); } da(0.67, '#e0bd62'); da(0.64, '#0f3f63'); c.strokeStyle = 'rgba(224,189,98,.7)'; c.lineWidth = 1.2; c.beginPath(); c.arc(o, o, o * 0.59, 0, 7); c.stroke(); hatYaz(c, MASALLAH, o, o - 5, o * 1.02, 62, '#f7dc92'); c.font = 'italic 600 15px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#efe2bd'; c.fillText('Maşallah', o, o + 35); });
+  // kaptan köşkünde Besmele levhası
+  ic('besmele', (w, h) => { c.fillStyle = '#5b3519'; c.fillRect(0, 0, w, h); c.strokeStyle = '#e0bd62'; c.lineWidth = 5; c.strokeRect(7, 7, w - 14, h - 14); c.fillStyle = '#0f2f28'; c.fillRect(13, 13, w - 26, h - 26); for (const k of [-1, 1]) lale(w / 2 + k * 218, h / 2 + 4, 40, '#c23a26', '#f7e7b8'); hatYaz(c, BESMELE, w / 2, h / 2 + 4, w - 132, 76, '#f7dc92'); });
+  // denizci kuşağı: tekne, balık, olta, dalga
+  ic('friz', (w, h) => { c.fillStyle = '#123c5a'; c.fillRect(0, 0, w, h); c.fillStyle = '#e0bd62'; c.fillRect(0, 0, w, 4); c.fillRect(0, h - 4, w, 4); c.lineCap = 'round'; c.lineJoin = 'round';
+    for (let i = 0; i < 4; i++) { c.save(); c.translate(i * 256, 0); c.strokeStyle = '#4fb4c8'; c.lineWidth = 2.5; c.beginPath(); for (let x = 0; x <= 256; x += 4) c.lineTo(x, 53 + Math.sin(x * TAU / 32) * 2.5); c.stroke();
+      c.fillStyle = '#c8502f'; c.beginPath(); c.moveTo(16, 34); c.quadraticCurveTo(50, 44, 88, 30); c.quadraticCurveTo(84, 49, 68, 49); c.lineTo(34, 49); c.quadraticCurveTo(20, 46, 16, 34); c.fill(); c.strokeStyle = '#f4eedb'; c.lineWidth = 2; c.beginPath(); c.moveTo(18, 36); c.quadraticCurveTo(50, 46, 86, 32); c.stroke(); c.fillStyle = '#f4eedb'; c.beginPath(); c.moveTo(50, 9); c.quadraticCurveTo(76, 22, 74, 34); c.quadraticCurveTo(60, 38, 50, 37); c.fill(); c.beginPath(); c.moveTo(46, 14); c.quadraticCurveTo(34, 26, 28, 35); c.lineTo(46, 37); c.fill();
+      for (const [x, y, b, r] of [[132, 28, 1, '#e9c46a'], [226, 34, 0.8, '#9fd3d8']]) { c.fillStyle = r; c.beginPath(); c.moveTo(x - 24 * b, y); c.quadraticCurveTo(x - 4 * b, y - 15 * b, x + 14 * b, y - 1); c.quadraticCurveTo(x + 20 * b, y - 9 * b, x + 27 * b, y - 10 * b); c.quadraticCurveTo(x + 22 * b, y, x + 27 * b, y + 10 * b); c.quadraticCurveTo(x + 20 * b, y + 8 * b, x + 14 * b, y + 1); c.quadraticCurveTo(x - 4 * b, y + 15 * b, x - 24 * b, y); c.fill(); c.fillStyle = '#123c5a'; c.beginPath(); c.arc(x - 14 * b, y - 2, 2, 0, 7); c.fill(); c.strokeStyle = '#123c5a'; c.lineWidth = 1.3; c.beginPath(); c.arc(x - 12 * b, y, 8 * b, -1, 1); c.stroke(); }
+      c.strokeStyle = '#f4eedb'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(168, 46); c.quadraticCurveTo(178, 16, 200, 10); c.stroke(); c.lineWidth = 1.2; c.beginPath(); c.moveTo(200, 10); c.lineTo(201, 36); c.stroke(); c.beginPath(); c.arc(198, 37, 3, 0, 3.4); c.stroke(); c.restore(); } });
   const d = new THREE.CanvasTexture(t); d.colorSpace = THREE.SRGBColorSpace; d.anisotropy = 8; return d;
 }
 // dokudan parça alan yüzey: f(u, v) → [x, y, z]
@@ -71,7 +81,9 @@ export function donatKur(tekne) {
     yuzey('kilim', 1, 16, (u, v) => [-0.36 + 0.72 * u, 0.212 + Math.max(0, Math.sin(v * 23)) * 0.004, -5.12 + 1.62 * v]),
     duz('tabela', [-0.3, 2.33, -3.115], [0.6, 0, 0], [0, -0.15, 0]),
     duz('takvim', [-0.86, 1.7, -3.235], [-0.19, 0, 0], [0, -0.28, 0]),
-    duz('masallah', [0.98, 2.33, -3.12], [0.2, 0, 0], [0, -0.2, 0]),
+    duz('masallah', [0.68, 2.37, -3.105], [0.27, 0, 0], [0, -0.27, 0]),
+    duz('besmele', [-0.93, 2.215, -3.78], [0, 0, -0.88], [0, -0.22, 0]),
+    duz('friz', [0.56, 1.06, -3.14], [0.68, 0, 0], [0, -0.0425, 0]), duz('friz', [-1.24, 1.06, -3.14], [0.68, 0, 0], [0, -0.0425, 0]),
     yuzey('havlu', 1, 6, (u, v) => [-0.585 + Math.sin(v * 3) * 0.012, 0.93 - 0.34 * v, -4.15 + 0.24 * u]),
     // kıç aynasında oymalı ad levhası (bağlama limanı)
     yuzey('oyma', 14, 4, (u, v) => { const x = -2.35 + 1.55 * u, w = genislik(KIC); return [x, 0.86 + 0.05 * Math.sin(u * Math.PI) - 0.42 * v, KIC + KIC_BOMBE * (1 - (x / w) ** 2) + 0.05]; }),

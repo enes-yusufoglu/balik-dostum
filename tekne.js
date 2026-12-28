@@ -65,7 +65,7 @@ export const katta = (x, z, kat = 1) => (kat === -1 ? altAlan(x, z) || inisYolu(
 // üst kattaki eşya, ESYA ile aynı biçimde
 export const UST_ESYA = [[1.44, -3.6, 0.24, 1.35], [0.66, -3.6, 0.31], [0.06, -3.05, 0.17], [0.02, -4.15, 0.17], [0, -5.5, 0.56, 0.3], [-1.24, -5.05, 0.17], [-1.38, -2.02, 0.12], [1.4, -2.0, 0.14]];
 
-// ---- alt kat: sancaktaki ambar ağzından inilir; hol, tuvalet, yatak kamarası (model: altkat.js, delik: blender/tekne.py)
+// ---- alt kat: sancaktaki ambar ağzından inilir; hol, tuvalet, yatak kamarası, mescit (model: altkat.js, delik: blender/tekne.py)
 export const ALT = { y: -1.73, ek: -1.95, tavan: 0.12 };
 export const INIS = { x0: 1.1, x1: 1.8, ust: -2.5, alt: -0.7, son: -0.55, orta: 1.45 };
 const in_ = (z) => Math.max(0, Math.min(1, (z - INIS.ust) / (INIS.alt - INIS.ust)));
@@ -73,8 +73,8 @@ export const iniste = (x, z, kat = 0) => kat !== 1 && x > INIS.x0 && x < INIS.x1
 const inisYolu = (x, z) => x > INIS.x0 + 0.25 && x < INIS.x1 - 0.25 && z > INIS.ust - 0.2 && z < INIS.son + 0.1;
 // ambar ağzının güvertede kapladığı yer: kimse içine düşmez, eşya konmaz
 export const inisAgzi = (x, z, r = 0) => x > INIS.x0 - 0.18 - r && x < INIS.x1 + 0.18 + r && z > INIS.ust - 0.12 - r && z < INIS.son + 0.18 + r;
-// yürünen yerler [x0, x1, z0, z1]: hol, tuvalet kapısı, tuvalet, kamara kapısı, kamara, ranza arası
-const ALT_YER = [[-1.0, 1.55, -0.56, 0.78], [0.82, 1.24, 0.7, 1.35], [0.72, 1.16, 1.25, 2.2], [-0.74, -0.2, 0.7, 1.35], [-0.92, 0.2, 1.25, 2.95], [-0.62, 0.62, 2.8, 4.65]];
+// yürünen yerler [x0, x1, z0, z1]: hol, tuvalet kapısı, tuvalet, kamara kapısı, kamara, ranza arası, mescit kapısı, mescit
+const ALT_YER = [[-1.0, 1.55, -0.56, 0.78], [0.82, 1.24, 0.7, 1.35], [0.72, 1.16, 1.25, 2.2], [-0.74, -0.2, 0.7, 1.35], [-0.92, 0.2, 1.25, 2.95], [-0.62, 0.62, 2.8, 5.02], [-0.16, 0.16, 4.9, 5.75], [-0.66, 0.66, 5.56, 6.72]];
 const altAlan = (x, z) => ALT_YER.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
 // kişi güvertenin dışında, alt katta ya da merdivenlerden birinde mi
 export const kattaMi = (k) => !!k.kat || merdivende(k.x, k.z) || iniste(k.x, k.z);

@@ -2,11 +2,12 @@
 // Tek ağ, tek çizim; ışığı köşe renklerine işlenir, sahneye lamba eklemez. Ölçüler tekne.js ALT ve INIS ile aynıdır.
 import * as THREE from 'three';
 import { ALT, INIS, BAS, KIC, kesitS } from './tekne.js';
+import { MESCIT, mescitKur } from './mescit.js';
 
 const F = ALT.y, T = ALT.tavan, ZO = -0.72, ZB = 1.0, ZT = 2.62, ZK = 5.3, TX = 0.5; // ön perde, bölme, tuvalet arkası, arka perde, tuvalet yanı
 const yan = (z, y) => Math.min(1.86, kesitS((z - BAS) / (KIC - BAS), y) - 0.12); // duvar gövde eğrisini izler
 // lamba: yer, güç, hangi odalar görür
-const LAMBA = [[0.2, 0.02, 0.1, 1, 'hm'], [1.2, 0.02, 1.8, 0.9, 't'], [0, 0.02, 2.2, 0.95, 'k'], [0, 0.02, 4.1, 0.8, 'k'], [0, F + 0.86, 5.05, 0.35, 'k'], [1.45, 0.9, -1.6, 0.9, 'm']];
+const LAMBA = [[0.2, 0.02, 0.1, 1, 'hm'], [1.2, 0.02, 1.8, 0.9, 't'], [0, 0.02, 2.2, 0.95, 'k'], [0, 0.02, 4.1, 0.8, 'k'], [0, F + 0.86, 5.05, 0.35, 'k'], [1.45, 0.9, -1.6, 0.9, 'm'], [0, -0.05, 6.1, 1.05, 's']];
 
 const PAY = [0.6, 0.6, 1.6]; // ağzın çevresinde bırakılan pay: iskeleye, başa, kıça
 export function altKat(tekne) {
@@ -120,7 +121,7 @@ export function altKat(tekne) {
 
   // ---- yatak kamarası
   oda = 'k'; const icK = [0, -0.8, 3];
-  borda(-1, ZB + 0.03, ZK, CAM, BEY, icK); borda(1, ZT + 0.05, ZK, CAM, BEY, icK); perde(ZB + 0.03, -1.88, TX - 0.05, CAM, BEY, 1, [[-0.84, -0.1, F + 1.74]]); perde(ZT + 0.05, TX - 0.05, 1.88, CAM, BEY, 1); perde(ZK, -1.88, 1.88, CAM, BEY, -1);
+  borda(-1, ZB + 0.03, ZK, CAM, BEY, icK); borda(1, ZT + 0.05, ZK, CAM, BEY, icK); perde(ZB + 0.03, -1.88, TX - 0.05, CAM, BEY, 1, [[-0.84, -0.1, F + 1.74]]); perde(ZT + 0.05, TX - 0.05, 1.88, CAM, BEY, 1); perde(ZK, -1.88, 1.88, CAM, BEY, -1, [[-MESCIT.kapi, MESCIT.kapi, F + MESCIT.ust]]); kasa(ZK + 0.03, -MESCIT.kapi, MESCIT.kapi, F + MESCIT.ust);
   for (let i = 0; i < 13; i++) { const a = ZB + 0.03 + (ZT + 0.02 - ZB) * i / 13, b = a + (ZT + 0.02 - ZB) / 13 - 0.005; yuz((u, w) => [TX - 0.05, F + (y1C - F) * w, a + (b - a) * u], CAM[i % 5], 1, 4, [-1, -0.8, 2]); yuz((u, w) => [TX - 0.05, y1C + (T - y1C) * w, a + (b - a) * u], BEY[i % 4], 1, 4, [-1, -0.8, 2]); }
   for (const [ya, yb, r] of [[F, y1C, CAM], [y1C, T, BEY]]) yuz((u, w) => [TX - 0.044, ya + (yb - ya) * w, ZB + (ZT + 0.05 - ZB) * u], koyu(r[0]), 5, 3, [-1, -0.8, 2]);
   kut(0.06, T - F, 0.06, '#7a4a28', TX - 0.045, (T + F) / 2, ZT + 0.045);
@@ -147,13 +148,17 @@ export function altKat(tekne) {
     // üst ranzaya çıkan merdiven
     for (const z of [3.26, 3.56]) kut(0.028, 1.25, 0.04, '#7a4a28', k * (x0 - 0.045), F + 0.66, z); for (let i = 1; i < 5; i++) kut(0.03, 0.03, 0.3, '#9a663a', k * (x0 - 0.045), F + i * 0.26, 3.41);
   });
-  // iki yatağın arasında komodin: gemici feneri, kitap, su bardağı
+  // kapının yanında dar komodin: gemici feneri, kitap, su bardağı
+  const ilk = P.length;
   kut(0.62, 0.52, 0.34, '#a8764a', 0, F + 0.26, ZK - 0.19); kut(0.68, 0.03, 0.4, '#7a4a28', 0, F + 0.53, ZK - 0.2); for (const y of [0.16, 0.38]) { kut(0.54, 0.19, 0.012, '#b98457', 0, F + y, ZK - 0.365); top(0.014, '#c9973f', 0, F + y, ZK - 0.378); }
   sil(0.075, 0.085, 0.04, '#b98d3c', 0, F + 0.565, 5.08, 18); sil(0.055, 0.055, 0.15, '#ffdf9a', 0, F + 0.66, 5.08, 18, 0, 0, 1.12); for (let i = 0; i < 4; i++) sil(0.005, 0.005, 0.17, '#b98d3c', Math.cos(i * 1.57 + 0.78) * 0.062, F + 0.66, 5.08 + Math.sin(i * 1.57 + 0.78) * 0.062, 6); sil(0.03, 0.07, 0.05, '#b98d3c', 0, F + 0.76, 5.08, 18); hal(0.045, 0.005, '#b98d3c', 0, F + 0.81, 5.08);
   kut(0.13, 0.025, 0.18, '#2f6d5e', -0.21, F + 0.558, 5.1, 0.3); kut(0.12, 0.022, 0.17, '#a5402e', -0.2, F + 0.582, 5.1, 0.12); sil(0.026, 0.022, 0.08, '#cfe2e6', 0.22, F + 0.585, 5.06, 14);
-  // arka perdede çerçeveli deniz resmi
+  for (let i = ilk; i < P.length; i += 3) P[i] = 0.615 + P[i] * 0.66;
+  // kapının öbür yanında çerçeveli deniz resmi
+  const ilk2 = P.length;
   kut(0.66, 0.46, 0.025, '#7a4a28', 0, F + 1.28, ZK - 0.016); yuz((u, w) => [-0.29 + 0.58 * u, F + 1.29 + 0.18 * w, ZK - 0.031], '#a9cfe0', 4, 2, [0, -0.5, 4]); yuz((u, w) => [-0.29 + 0.58 * u, F + 1.09 + 0.2 * w, ZK - 0.031], '#2f7396', 4, 2, [0, -0.5, 4]);
   yuz((u, w) => [-0.29 + 0.3 * u, F + 1.29 + (0.09 * Math.sin(u * Math.PI)) * w, ZK - 0.032], '#7d8f63', 6, 1, [0, -0.5, 4]); kut(0.16, 0.025, 0.004, '#8f2f2a', 0.1, F + 1.24, ZK - 0.034); yuz((u, w) => [0.09 + 0.1 * u * (1 - w), F + 1.26 + 0.14 * w, ZK - 0.034], '#f6f2e6', 1, 1, [0, -0.5, 4]);
+  for (let i = ilk2; i < P.length; i += 3) { P[i] = 0.61 + P[i] * 0.62; P[i + 1] = F + 1.3 + (P[i + 1] - F - 1.28) * 0.62; }
   // dolap
   { const x = -1.42, z = 2.68; kut(0.56, 1.72, 0.7, '#a8764a', x, F + 0.87, z); for (const s of [-1, 1]) { kut(0.015, 1.56, 0.32, '#b98457', x + 0.285, F + 0.88, z + s * 0.168); for (const h of [0.5, 1.26]) kut(0.018, 0.6, 0.22, '#c08e61', x + 0.288, F + h, z + s * 0.168); top(0.015, '#c9973f', x + 0.305, F + 0.88, z + s * 0.035); } kut(0.6, 0.03, 0.74, '#7a4a28', x + 0.01, F + 1.74, z); }
   // çalışma masası: katlanan tahta, harita, pusula, kitaplık
@@ -164,13 +169,33 @@ export function altKat(tekne) {
   // kilim
   { const x0 = -0.55, x1 = 0.55, z0 = 2.95, z1 = 4.75, a = 22, b = 36, R = ['#8f2f2a', '#e0c27a', '#23385c', '#f0e8d2']; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) { const u = Math.abs(i - (a - 1) / 2), w = Math.abs((j % 12) - 5.5), d = Math.floor((u + w) / 2), kn = i < 1 || i > a - 2 || j < 1 || j > b - 2, r = kn ? R[2] : i < 2 || i > a - 3 || j < 2 || j > b - 3 ? R[1] : R[[1, 2, 3, 0, 0, 1, 0, 2, 0][Math.min(8, d)]]; yuz((p, q) => [x0 + (x1 - x0) * (i + p) / a, F + 0.012, z0 + (z1 - z0) * (j + q) / b], r, 1, 1, [0, 0, z0]); } }
 
+  // ---- mescit: kapısı iki ranzanın arasında, yerde halı, duvarda raf ve kandil
+  oda = 's'; { const A = MESCIT.on, B = MESCIT.arka, icS = [0, -0.8, (A + B) / 2], YS = ['#d9b98a', '#d2b081', '#dfc094', '#cfac7c'], KR = ['#f3eddd', '#eee7d4', '#f6f1e3', '#ebe3ce'];
+    borda(-1, A, B, YS, KR, icS); borda(1, A, B, YS, KR, icS); perde(A, -1.88, 1.88, YS, KR, 1, [[-MESCIT.kapi, MESCIT.kapi, F + MESCIT.ust]]); perde(B, -1.88, 1.88, YS, KR, -1); tavan(-1.88, 1.88, A - 0.06, B);
+    // duvardan duvara halı
+    for (let i = 0; i < 12; i++) yuz((u, w) => [-1.5 + 3 * (i + u) / 12, F + 0.006, A - 0.06 + (B - A + 0.06) * w], i % 2 ? '#1d5a53' : '#1a534c', 1, 8, icS);
+    yuz((u, w) => [-1.5 + 3 * u, F + 0.009, A + 0.03 + 0.05 * w], '#c9a557', 8, 1, icS);
+    // tavan kandili: üç zincir, cam karpuz
+    sil(0.05, 0.05, 0.015, '#b98d3c', 0, T - 0.01, 6.1, 18); for (let i = 0; i < 3; i++) { const a = i * 2.094; sil(0.003, 0.003, 0.03, '#b98d3c', Math.cos(a) * 0.05, T - 0.026, 6.1 + Math.sin(a) * 0.05, 5); } hal(0.062, 0.006, '#b98d3c', 0, T - 0.042, 6.1, Math.PI / 2); top(0.06, '#fff0c4', 0, T - 0.055, 6.1, 1, 0.75, 1, 1.12);
+    // sancakta raf: kapalı duran kitaplar, üstte yeşil kapaklısı
+    for (const k of [-1, 1]) { kut(0.3, 0.025, 0.62, '#7a4a28', k * 1.06, F + 1.0, 6.25); for (const z of [6.02, 6.48]) kut(0.22, 0.12, 0.02, '#7a4a28', k * 1.1, F + 0.93, z); }
+    const x = 1.05; kut(0.2, 0.02, 0.26, '#efe6cf', x, F + 1.024, 6.23); kut(0.14, 0.085, 0.19, '#f3ead0', x, F + 1.077, 6.23); for (const h of [1.037, 1.121]) kut(0.15, 0.01, 0.2, '#14463a', x, F + h, 6.23);
+    { let z = 6.4; for (const [r, h, e] of [['#7a2a24', 0.19, 0.035], ['#23385c', 0.17, 0.03], ['#8a6a2c', 0.18, 0.028]]) { kut(0.13, h, e, r, x + 0.02, F + 1.013 + h / 2, z); kut(0.012, 0.012, e + 0.001, '#d9b25a', x - 0.044, F + 1.013 + h * 0.78, z); z += e + 0.004; } }
+    // iskelede raf: pusula kutusu, katlı takkeler, misk şişesi
+    sil(0.082, 0.088, 0.03, '#b98d3c', -1.035, F + 1.0145, 6.355, 28); for (let i = 0; i < 3; i++) { sil(0.062, 0.066, 0.045, ['#f7f3e6', '#eadfc2', '#f7f3e6'][i], -1.04, F + 1.035 + i * 0.03, 6.14, 20); } sil(0.052, 0.06, 0.012, '#fbf8ef', -1.04, F + 1.122, 6.14, 20); sil(0.012, 0.014, 0.05, '#c98b2b', -1.0, F + 1.037, 6.5, 12); sil(0.007, 0.007, 0.018, '#5d381d', -1.0, F + 1.07, 6.5, 10);
+    // askıda tespihler: imameli, püsküllü
+    [[-0.62, '#8f2f1c'], [-0.7, '#1d3f36'], [0.66, '#c98b2b']].forEach(([x, r], q) => { sil(0.008, 0.008, 0.05, '#c9973f', x, F + 1.52, B - 0.03, 10, Math.PI / 2); for (let i = 0; i < 33; i++) { const a = i / 33 * Math.PI * 2; top(0.0068, i % 11 ? r : '#e0c27a', x + Math.sin(a) * 0.034, F + 1.41 + Math.cos(a) * 0.108, B - 0.045, 1, 1, 1); } sil(0.0045, 0.0055, 0.035, '#e0c27a', x, F + 1.285, B - 0.045, 8); sil(0.003, 0.012, 0.05, r, x, F + 1.243, B - 0.045, 8); });
+    // köşede rulo duran yedek seccade
+    sil(0.055, 0.055, 0.6, '#23385c', -0.86, F + 0.34, 6.86, 16, 0.05); hal(0.056, 0.008, '#d9b25a', -0.86, F + 0.2, 6.853, Math.PI / 2); hal(0.056, 0.008, '#d9b25a', -0.86, F + 0.48, 6.867, Math.PI / 2);
+  }
+
   // hiçbir parça gövdenin dışına taşmaz
   for (let i = 0; i < P.length; i += 3) { const e = kesitS((P[i + 2] - BAS) / (KIC - BAS), P[i + 1]) - 0.05; if (Math.abs(P[i]) > e) P[i] = Math.sign(P[i]) * e; }
   // ambar ağzından uzaktan görülebilen yüzler öne alınır: ağzın dibinde değilken yalnız onlar çizilir
   const on = [], son = []; for (let i = 0; i < I.length; i += 3) { let a = 9, b = -9, c = 9, d = -9; for (let k = 0; k < 3; k++) { const x = P[I[i + k] * 3], z = P[I[i + k] * 3 + 2]; a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, z); d = Math.max(d, z); } (b > INIS.x0 - PAY[0] && a < INIS.x1 + 1 && d > INIS.ust - PAY[1] && c < INIS.alt + PAY[2] ? on : son).push(I[i], I[i + 1], I[i + 2]); }
   const YAKIN = on.length; for (const t of [on, son]) for (let i = 0; i < t.length; i++) I[(t === on ? 0 : YAKIN) + i] = t[i];
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(P.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); geo.computeBoundingSphere();
-  const ag = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); ag.name = 'altkat'; ag.matrixAutoUpdate = false; tekne.add(ag);
+  const ag = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); ag.name = 'altkat'; ag.matrixAutoUpdate = false; tekne.add(ag); const mescit = mescitKur(ag);
   // yalnız ambar ağzına yakınken ya da alt kattayken çizilir
-  return { ag, goster(x, z, kat) { const u = kat === -1 ? 0 : Math.hypot(x - INIS.orta, z + 1.5); ag.visible = u < 9; geo.setDrawRange(0, u < (z < INIS.ust ? 6 : 3) && kat !== 1 ? Infinity : YAKIN); }, yakin: YAKIN };
+  return { ag, goster(x, z, kat, h = 0) { mescit.guncelle(kat === -1 && z > 0.4, h); const u = kat === -1 ? 0 : Math.hypot(x - INIS.orta, z + 1.5); ag.visible = u < 9; geo.setDrawRange(0, u < (z < INIS.ust ? 6 : 3) && kat !== 1 ? Infinity : YAKIN); }, yakin: YAKIN };
 }
