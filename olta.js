@@ -2,7 +2,8 @@
 import { hatKur, kupeste } from './hat.js';
 import { BAS, KIC, genislik } from './tekne.js';
 import { carpismaKur } from './kamiscarp.js';
-import { ipRengi } from './turler.js';
+import { ipRengi, MAKINELER } from './turler.js';
+import { bicim } from './makinebicim.js';
 import * as THREE from 'three';
 import { birlestir, tekAg } from './birlestir.js';
 import { karabinaYap, takimYap } from './takimuc.js';
@@ -39,74 +40,92 @@ export function gercekMakine() {
   const torna = (nokt, m, dilim = 32) => new THREE.Mesh(new THREE.LatheGeometry(nokt.map(([r, y]) => new THREE.Vector2(r, y)), dilim), m);
   const kutu = (x, y, z, m) => new THREE.Mesh(new THREE.BoxGeometry(x, y, z), m);
   const kapsul = (r, boy, m) => new THREE.Mesh(new THREE.CapsuleGeometry(r, boy, 6, 14), m);
-  // kamışa oturan ayak ve eğik boyun
-  ekle(kapsul(0.0055, 0.1, siyah), 0, 0.078, -0.006, Math.PI / 2).scale.set(1.5, 1, 0.7);
-  for (const z of [-0.05, 0.04]) ekle(sil(0.015, 0.015, 0.014, altin), 0, 0.083, z, Math.PI / 2);
-  ekle(kapsul(0.008, 0.052, govde), 0, 0.047, -0.014, -0.3).scale.set(0.8, 1, 1.5);
-  // gövde: yumuşak hatlı kasa, yanlarda kapak, vida ve yazı
-  ekle(new THREE.Mesh(new THREE.SphereGeometry(0.034, 32, 20), govde), 0, 0.004, -0.028).scale.set(0.78, 1, 1.25);
-  ekle(sil(0.02, 0.028, 0.03, govde), 0, 0.002, -0.002, Math.PI / 2);
-  ekle(new THREE.Mesh(new THREE.SphereGeometry(0.018, 20, 12), siyah), 0, -0.002, -0.064).scale.set(1, 1.1, 0.8);
-  for (const yon of [-1, 1]) {
-    ekle(sil(0.021, 0.021, 0.004, siyah), yon * 0.0262, 0.004, -0.028, 0, 0, Math.PI / 2);
-    ekle(halka(0.021, 0.0022, altin), yon * 0.0285, 0.004, -0.028, 0, Math.PI / 2);
-    ekle(new THREE.Mesh(new THREE.PlaneGeometry(0.041, 0.0112), isim), yon * 0.0313, 0.004, -0.028, 0, yon * Math.PI / 2);
-    for (const [y, z] of [[0.024, -0.04], [-0.02, -0.042]]) ekle(sil(0.0028, 0.0028, 0.003, gumus), yon * 0.0255, y, z, 0, 0, Math.PI / 2);
-  }
-  // rotor: etek, iki kol, tel makarası ve açılır tel
-  const rotor = new THREE.Group();
-  g.add(rotor);
-  ekle(torna([[0.02, 0], [0.034, 0.004], [0.035, 0.016], [0.028, 0.024], [0.012, 0.026]], govde), 0, 0, 0.008, Math.PI / 2, 0, 0, rotor);
-  ekle(halka(0.035, 0.0018, altin), 0, 0, 0.017, 0, 0, 0, rotor);
-  for (const yon of [-1, 1]) {
-    ekle(kapsul(0.0052, 0.038, siyah), yon * 0.0385, 0, 0.042, Math.PI / 2, 0, 0, rotor).scale.set(0.8, 1, 1.7);
-    ekle(sil(0.0068, 0.0068, 0.01, altin), yon * 0.0395, 0, 0.064, 0, 0, Math.PI / 2, rotor);
-  }
-  const tel = new THREE.Group();
-  tel.position.z = 0.064;
-  rotor.add(tel);
-  const yay = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.0021, 8, 48, Math.PI), gumus);
-  tel.add(yay);
-  ekle(sil(0.0052, 0.0052, 0.012, gumus), 0.0415, 0.006, 0, 0, 0, 0, tel); // misina makarası
-  // makara: dudaklı alüminyum kafa, üstünde sarılı yeşil örgü, altın drag düğmesi
-  const kafa = new THREE.Group();
-  g.add(kafa);
-  ekle(torna([[0.02, 0], [0.03, 0.002], [0.0305, 0.008], [0.019, 0.011], [0.019, 0.039], [0.031, 0.043], [0.0325, 0.047], [0.028, 0.049], [0.012, 0.05]], govde), 0, 0, 0.033, Math.PI / 2, 0, 0, kafa);
-  ekle(torna([[0.019, 0.011], [0.0255, 0.013], [0.0265, 0.025], [0.0255, 0.037], [0.019, 0.039]], ip), 0, 0, 0.033, Math.PI / 2, 0, 0, kafa);
-  for (let i = 0; i < 9; i++) ekle(halka(0.0262, 0.0005, ip), 0, 0, 0.047 + i * 0.0026, 0, 0, i % 2 ? 0.05 : -0.05, kafa); // sarım izleri
-  ekle(halka(0.0318, 0.0017, altin), 0, 0, 0.079, 0, 0, 0, kafa);
-  ekle(torna([[0.012, 0], [0.0135, 0.004], [0.011, 0.011], [0.004, 0.013], [0, 0.013]], altin, 20), 0, 0, 0.082, Math.PI / 2, 0, 0, kafa);
-  for (let i = 0; i < 6; i++) ekle(new THREE.Mesh(new THREE.CircleGeometry(0.0042, 12), siyah), Math.cos(i * 1.047) * 0.0215, Math.sin(i * 1.047) * 0.0215, 0.0831, 0, 0, 0, kafa);
-  // sarım kolu (sol yanda), altın yuvarlak topuz
-  const kol = new THREE.Group();
-  kol.position.set(-0.033, 0.004, -0.028);
-  g.add(kol);
-  ekle(sil(0.009, 0.011, 0.012, altin), -0.002, 0, 0, 0, 0, Math.PI / 2, kol);
-  ekle(kapsul(0.0042, 0.03, govde), -0.012, 0.014, 0, 0, 0, 0.12, kol).scale.set(1, 1, 1.6);
-  ekle(kapsul(0.0038, 0.032, govde), -0.017, 0.043, 0, 0, 0, 0.2, kol).scale.set(1, 1, 1.3);
-  ekle(sil(0.0035, 0.0035, 0.024, gumus), -0.029, 0.06, 0, 0, 0, Math.PI / 2, kol);
-  const topuz = ekle(new THREE.Mesh(new THREE.SphereGeometry(0.018, 24, 16), altin), -0.048, 0.06, 0, 0, 0, 0, kol);
-  topuz.scale.set(0.82, 1, 1);
-  ekle(halka(0.0176, 0.0013, siyah), -0.048, 0.06, 0, 0, Math.PI / 2, 0, kol);
-  ekle(kutu(0.0052, 0.0022, 0.0085, siyah), Math.cos(2.7) * 0.0312, Math.sin(2.7) * 0.0312, 0.0395, 0, 0, 2.7, kafa); // misina klipsi, oyuncuya bakan yanda
-  ekle(kutu(0.0016, 0.004, 0.0095, altin), Math.cos(2.7) * 0.0338, Math.sin(2.7) * 0.0338, 0.0395, 0, 0, 2.7, kafa);
-  birlestir(kafa, { ayri: true });
-  const sarili = kafa.children.find((x) => x.material === ip);
-  // her kıpırdayan bölüm tek çizim: renkler köşelerde durur, makine değişince yenilenir
-  const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.8 }), taze = [];
-  for (const [x, haric] of [[g, [rotor, kafa, kol]], [rotor, [tel]], [tel, []], [kafa, [sarili]], [kol, []]]) {
-    const t = tekAg(x, metal, haric); for (const n of t.liste) { n.removeFromParent(); n.geometry.dispose(); }
-    x.add(t.m); taze.push(t.tazele);
-  }
-  const klips = new THREE.Mesh(new THREE.TorusGeometry(0.0312, 0.0009, 5, 40, 2.6), ip); klips.position.z = 0.0405; klips.rotation.z = 2.7; klips.visible = false; kafa.add(klips); // eteğe inip klipse takılan ip
+  const lastik = mat(0x17181a, 0.9, 0), ahsap = mat(0x8a5a32, 0.75, 0);
+  const rotor = new THREE.Group(), tel = new THREE.Group(), kafa = new THREE.Group(), kol = new THREE.Group();
+  g.add(rotor, kafa, kol); tel.position.z = 0.064; rotor.add(tel); kol.position.set(-0.033, 0.004, -0.028);
+  const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.8 }); let taze = [], sarili = null, biten = null;
+  const klips = new THREE.Mesh(new THREE.TorusGeometry(0.0312, 0.0009, 5, 40, 2.6), ip); klips.position.z = 0.0405; klips.rotation.z = 2.7; klips.visible = false; // eteğe inip klipse takılan ip
   const izM = new THREE.MeshBasicMaterial({ color: 0xdfe6ea, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), iz = new THREE.Mesh(new THREE.RingGeometry(0.0385, 0.0445, 40), izM);
-  iz.position.z = 0.066; iz.visible = false; g.add(iz);
+  iz.position.z = 0.066; iz.visible = false;
+  // topuz: elin tuttuğu parça. y yönü kolun ucuna doğru
+  const topuzKoy = (tur, x, y, ust) => {
+    if (tur === 't') { ekle(kapsul(0.0088, 0.026, lastik), x, y, 0, Math.PI / 2, 0, 0, ust).scale.set(0.95, 1, 1); ekle(sil(0.0062, 0.0074, 0.014, altin, 16), x + 0.011, y, 0, 0, 0, Math.PI / 2, ust); }
+    else if (tur === 'kulp') { ekle(kapsul(0.009, 0.013, lastik), x + 0.002, y, 0, 0, 0, Math.PI / 2, ust).scale.set(1.15, 1, 0.55); ekle(sil(0.0052, 0.0052, 0.005, altin, 14), x + 0.016, y, 0, 0, 0, Math.PI / 2, ust); }
+    else if (tur === 'ahsap') { ekle(torna([[0, -0.019], [0.0085, -0.018], [0.0125, -0.008], [0.0105, 0.006], [0.0072, 0.015], [0, 0.0155]], ahsap, 18), x, y, 0, 0, 0, -Math.PI / 2, ust); ekle(sil(0.0045, 0.0045, 0.003, gumus, 12), x - 0.0195, y, 0, 0, 0, Math.PI / 2, ust); }
+    else if (tur === 'iri') { ekle(new THREE.Mesh(new THREE.SphereGeometry(0.0225, 24, 16), lastik), x - 0.003, y, 0, 0, 0, 0, ust).scale.set(0.95, 1, 1); ekle(halka(0.0214, 0.0016, altin), x + 0.006, y, 0, 0, Math.PI / 2, 0, ust); ekle(sil(0.009, 0.009, 0.0035, altin, 18), x - 0.0238, y, 0, 0, 0, Math.PI / 2, ust); }
+    else { ekle(new THREE.Mesh(new THREE.SphereGeometry(0.018, 24, 16), altin), x, y, 0, 0, 0, 0, ust).scale.set(0.82, 1, 1); ekle(halka(0.0176, 0.0013, siyah), x, y, 0, 0, Math.PI / 2, 0, ust); }
+  };
+  // makinenin parçaları biçimine göre bir kez kurulur; başka biçimde makine takılınca yeniden
+  const kur = (b) => {
+    if (biten === b) return; biten = b;
+    klips.removeFromParent(); iz.removeFromParent();
+    for (const k of [kol, kafa, tel, rotor, g]) for (const n of [...k.children]) if (n.isMesh) { n.removeFromParent(); n.geometry.dispose(); }
+    // kamışa oturan ayak ve eğik boyun
+    ekle(kapsul(0.0055, 0.1, siyah), 0, 0.078, -0.006, Math.PI / 2).scale.set(1.5, 1, 0.7);
+    for (const z of [-0.05, 0.04]) ekle(sil(0.015, 0.015, 0.014, altin), 0, 0.083, z, Math.PI / 2);
+    ekle(kapsul(0.008, 0.052, govde), 0, 0.047, -0.014, -0.3).scale.set(0.8 * b.sirt, 1, 1.5 * b.sirt);
+    // gövde: yumuşak hatlı kasa, yanlarda kapak, vida ve yazı
+    const S = b.sirt, yan = 0.0262 + (S - 1) * 0.022;
+    ekle(new THREE.Mesh(new THREE.SphereGeometry(0.034, 32, 20), govde), 0, 0.004, -0.028).scale.set(0.78 * (1 + (S - 1) * 0.8), S, 1.25 * S);
+    ekle(sil(0.02, 0.028, 0.03, govde), 0, 0.002, -0.002, Math.PI / 2);
+    ekle(new THREE.Mesh(new THREE.SphereGeometry(0.018, 20, 12), siyah), 0, -0.002, -0.064 - (S - 1) * 0.03).scale.set(1, 1.1, 0.8);
+    for (const yon of [-1, 1]) {
+      ekle(sil(0.021, 0.021, 0.004, siyah), yon * yan, 0.004, -0.028, 0, 0, Math.PI / 2);
+      ekle(halka(0.021, 0.0022, altin), yon * (yan + 0.0023), 0.004, -0.028, 0, Math.PI / 2);
+      ekle(new THREE.Mesh(new THREE.PlaneGeometry(0.041, 0.0112), isim), yon * (yan + 0.0051), 0.004, -0.028, 0, yon * Math.PI / 2);
+      for (const [y, z] of [[0.024, -0.04], [-0.02, -0.042]]) ekle(sil(0.0028, 0.0028, 0.003, gumus), yon * (yan - 0.0007), y, z, 0, 0, Math.PI / 2);
+    }
+    for (let i = 0; i < b.kanat; i++) { const f = (i - (b.kanat - 1) / 2) * 0.32; ekle(kutu(0.03, 0.0035, 0.0022, siyah), 0, 0.004 - Math.cos(f) * 0.034 * S, -0.028 + Math.sin(f) * 0.0425 * S, f); } // kasanın altındaki kaburgalar
+    // rotor: etek, iki kol, tel makarası ve açılır tel
+    const K = b.etek === 'kalin' ? 1.3 : b.etek === 'delik' ? 0.84 : 1;
+    ekle(torna([[0.02, 0], [0.034, 0.004], [0.035, 0.016], [0.028, 0.024], [0.012, 0.026]], govde), 0, 0, 0.008, Math.PI / 2, 0, 0, rotor);
+    ekle(halka(0.035, 0.0018, altin), 0, 0, 0.017, 0, 0, 0, rotor);
+    for (const yon of [-1, 1]) {
+      if (b.etek === 'delik') for (const e of [-1, 1]) ekle(kapsul(0.0034, 0.038, siyah), yon * 0.0385, e * 0.0062, 0.042, Math.PI / 2, 0, 0, rotor).scale.set(0.9, 1, 1); // içi boş, iki çıtalı hafif kol
+      else ekle(kapsul(0.0052, 0.038, siyah), yon * 0.0385, 0, 0.042, Math.PI / 2, 0, 0, rotor).scale.set(0.8, 1, 1.7 * K);
+      ekle(sil(0.0068 * K, 0.0068 * K, 0.01, altin), yon * 0.0395, 0, 0.064, 0, 0, Math.PI / 2, rotor);
+    }
+    tel.add(new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.0021 * (K > 1 ? 1.35 : K), 8, 48, Math.PI), gumus));
+    ekle(sil(0.0052, 0.0052, 0.012, gumus), 0.0415, 0.006, 0, 0, 0, 0, tel); // misina makarası
+    // makara: dudaklı alüminyum kafa, üstünde sarılı örgü, fren düğmesi
+    ekle(torna([[0.02, 0], [0.03, 0.002], [0.0305, 0.008], [0.019, 0.011], [0.019, 0.039], [0.031, 0.043], [0.0325, 0.047], [0.028, 0.049], [0.012, 0.05]], govde), 0, 0, 0.033, Math.PI / 2, 0, 0, kafa);
+    ekle(torna([[0.019, 0.011], [0.0255, 0.013], [0.0265, 0.025], [0.0255, 0.037], [0.019, 0.039]], ip), 0, 0, 0.033, Math.PI / 2, 0, 0, kafa);
+    for (let i = 0; i < 9; i++) ekle(halka(0.0262, 0.0005, ip), 0, 0, 0.047 + i * 0.0026, 0, 0, i % 2 ? 0.05 : -0.05, kafa); // sarım izleri
+    ekle(halka(0.0318, 0.0017, altin), 0, 0, 0.079, 0, 0, 0, kafa);
+    const D = b.dugme; ekle(torna([[0.012 * D, 0], [0.0135 * D, 0.004], [0.011 * D, 0.011], [0.004, 0.013], [0, 0.013]], altin, 20), 0, 0, 0.082, Math.PI / 2, 0, 0, kafa);
+    if (D > 1.05) for (let i = 0; i < 8; i++) ekle(kapsul(0.0016, 0.006, siyah), Math.cos(i * 0.785) * 0.0131 * D, Math.sin(i * 0.785) * 0.0131 * D, 0.0868, Math.PI / 2, 0, 0, kafa); // iri düğmenin parmak tırtıkları
+    for (let i = 0; i < b.delik; i++) { const f = i * Math.PI * 2 / b.delik, r = Math.max(0.0215, 0.0135 * D + 0.005); ekle(new THREE.Mesh(new THREE.CircleGeometry(Math.min(0.0042, 0.028 - r, 9 / b.delik * 0.0042), 12), siyah), Math.cos(f) * r, Math.sin(f) * r, 0.0831, 0, 0, 0, kafa); }
+    // sarım kolu (sol yanda)
+    const kollar = b.kol === 'cift' ? [0, Math.PI] : [0], k = b.boyK;
+    ekle(sil(0.009, 0.011, 0.012, altin), -0.002 - (yan - 0.0262), 0, 0, 0, 0, Math.PI / 2, kol);
+    for (const f of kollar) {
+      const u = new THREE.Group(); u.rotation.x = f; kol.add(u); const ince = b.kol === 'cift' ? 0.8 : b.topuz === 'iri' ? 1.18 : 1;
+      ekle(kapsul(0.0042 * ince, 0.03 * k, govde), -0.012, 0.014 * k, 0, 0, 0, 0.12, u).scale.set(1, 1, 1.6);
+      ekle(kapsul(0.0038 * ince, 0.032 * k, govde), -0.017, 0.043 * k, 0, 0, 0, 0.2, u).scale.set(1, 1, 1.3);
+      ekle(sil(0.0035, 0.0035, 0.024, gumus), -0.029, 0.06 * k, 0, 0, 0, Math.PI / 2, u);
+      topuzKoy(b.topuz, -0.048, 0.06 * k, u);
+    }
+    ekle(kutu(0.0052, 0.0022, 0.0085, siyah), Math.cos(2.7) * 0.0312, Math.sin(2.7) * 0.0312, 0.0395, 0, 0, 2.7, kafa); // misina klipsi, oyuncuya bakan yanda
+    ekle(kutu(0.0016, 0.004, 0.0095, altin), Math.cos(2.7) * 0.0338, Math.sin(2.7) * 0.0338, 0.0395, 0, 0, 2.7, kafa);
+    const sk = sarili?.scale.x ?? 1; birlestir(kafa, { ayri: true });
+    sarili = kafa.children.find((x) => x.material === ip); sarili?.scale.set(sk, sk, 1);
+    // her kıpırdayan bölüm tek çizim: renkler köşelerde durur, makine değişince yenilenir
+    taze = [];
+    for (const [x, haric] of [[g, [rotor, kafa, kol]], [rotor, [tel]], [tel, []], [kafa, [sarili]], [kol, []]]) {
+      const t = tekAg(x, metal, haric); for (const n of t.liste) { n.removeFromParent(); n.geometry.dispose(); }
+      for (const n of [...x.children]) if (n.isGroup && !n.children.length) n.removeFromParent();
+      x.add(t.m); taze.push(t.tazele);
+    }
+    kafa.add(klips); g.add(iz);
+  };
+  kur(bicim('ares'));
   const dolu = (d, hiz) => { const k = 0.8 + 0.2 * d; sarili?.scale.set(k, k, 1); izM.opacity = Math.min(0.34, Math.max(0, hiz - 9) * 0.012); iz.visible = izM.opacity > 0.01; };
-  let once = null; // makine değişince gövde rengi, süsü ve adı da değişir
+  let once = null; // makine değişince biçimi, gövde rengi, süsü ve adı da değişir
   const giy = (m) => {
     if (once === m) return; once = m;
     govde.color.setHex(m.govde ?? 0x2a2d33); altin.color.setHex(m.sus ?? 0xd9a93a); govde.roughness = m.puruz ?? 0.28; altin.roughness = m.puruz ? 0.6 : 0.2;
-    const y = yazi(m.yazi ?? 'ARES X', m.yaziRenk ?? '#e8c068'); isim.map.dispose(); isim.map = y.map; isim.needsUpdate = true; y.dispose(); metal.roughness = m.puruz ?? 0.28; for (const f of taze) f();
+    const y = yazi(m.yazi ?? 'ARES X', m.yaziRenk ?? '#e8c068'); isim.map.dispose(); isim.map = y.map; isim.needsUpdate = true; y.dispose(); metal.roughness = m.puruz ?? 0.28;
+    kur(bicim(Object.keys(MAKINELER).find((k) => MAKINELER[k] === m) ?? 'ares')); for (const f of taze) f();
   };
   return { g, kol, rotor, kafa, tel, ip, giy, dolu, klips };
 }

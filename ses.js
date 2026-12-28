@@ -198,7 +198,7 @@ export function makineSesi(uzakta) {
   const duzeyle = (a, v, t, hiz) => { a.cancelScheduledValues(t); a.setTargetAtTime(v, t, hiz); a.setTargetAtTime(0, t + 0.3, 0.08); };
   return {
     sil,
-    ver({ sar = 0, kos = 0, guc = 0, m = 0.6, pan = 0, arka = 0, perde = false }) {
+    ver({ sar = 0, kos = 0, guc = 0, m = 0.6, pan = 0, arka = 0, perde = false, dis = 1, ton = 1 }) {
       if (ses?.state !== 'running') return;
       const t = ses.currentTime;
       if (sar <= 0 && kos <= 0) { if (d && t - sus > 1.5) sil(); if (!d) return; } else { sus = t; if (!d) kur(); }
@@ -208,8 +208,8 @@ export function makineSesi(uzakta) {
       const sg = sar > 0 ? 0.0052 * (0.1 + 0.9 * itis) * Math.min(1.25, 0.55 + sar * 0.4) / (1 + (m / 1.6) ** 1.6) : 0;
       const kg = kos > 0 ? (uzakta ? 0.011 : 0.014) * Math.min(1, 0.45 + kos * 0.4) * (0.6 + 0.4 * Math.min(1, guc)) / (1 + (m / 3.5) ** 1.5) : 0;
       duzeyle(d.s.g.gain, sg, t, sg ? 0.035 : 0.11); duzeyle(d.l.g.gain, kg, t, kg ? 0.03 : 0.07);
-      if (sar > 0) d.s.k.playbackRate.setTargetAtTime(Math.min(1.35, 0.75 + sar * 0.25) * (0.94 + 0.1 * itis), t, 0.05);
-      d.l.k.playbackRate.setTargetAtTime(kos > 0 ? Math.min(1.6, 0.62 + kos * 0.36) : 0.5, t, kos > 0 ? 0.06 : 0.12); // durunca devir düşerek susar
+      if (sar > 0) d.s.k.playbackRate.setTargetAtTime(Math.min(1.35, 0.75 + sar * 0.25) * (0.94 + 0.1 * itis) * ton, t, 0.05);
+      d.l.k.playbackRate.setTargetAtTime((kos > 0 ? Math.min(1.6, 0.62 + kos * 0.36) : 0.5) * dis, t, kos > 0 ? 0.06 : 0.12); // durunca devir düşerek susar
       d.f.frequency.setTargetAtTime(perde ? 900 : 7500 / (1 + m / 7) * (1 - 0.35 * arka), t, 0.08); d.p.pan.setTargetAtTime(Math.max(-0.85, Math.min(0.85, pan)), t, 0.06);
     },
   };
@@ -268,6 +268,8 @@ export const guverte = () => { nota(150, 55, 0.16, 0.4, 'triangle'); patla({ fre
 export const disli = (k) => patla({ frekans: 1400 + k * 2600, sure: 0.02, guc: 0.3, q: 12, atak: 0.001 });
 export function catirti(g = 1, metal = false) { for (let i = 0; i < 2 + Math.floor(g * 3); i++) { const s = i * r(0.03, 0.07); patla({ frekans: metal ? r(2200, 3400) : r(900, 1700), son: metal ? 1500 : 300, sure: r(0.02, 0.05), guc: 0.32 * g, q: metal ? 9 : 2.5, atak: 0.001, gecikme: s }); } nota(metal ? 420 : 170, metal ? 300 : 80, 0.12, 0.12 * g, 'triangle'); } // kamış lifi ya da dişli atar
 export function tutuk() { for (let i = 0; i < 4; i++) patla({ frekans: r(1200, 1900), sure: 0.03, guc: 0.28, q: 10, atak: 0.001, gecikme: i * 0.06 }); nota(r(150, 190), r(90, 120), 0.3, 0.06, 'sawtooth'); } // kuru dişli
+// eski makinenin kolu her turda incecik öter
+export const kolGicir = () => { const f = r(880, 1020); nota(f, f * 1.18, 0.09, 0.006, 'triangle'); };
 export const gicirti = () => nota(r(90, 140), r(160, 220), 0.25, 0.035, 'sawtooth');
 export const kopma = () => { nota(900, 90, 0.25, 0.25, 'sawtooth'); patla({ frekans: 3000, son: 300, sure: 0.3, guc: 0.3 }); };
 export const uyari = () => { nota(120, 60, 0.18, 0.3); patla({ frekans: 900, son: 300, sure: 0.2, guc: 0.2 }); };

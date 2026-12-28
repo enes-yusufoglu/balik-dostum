@@ -10,6 +10,7 @@ import { yemlemeKur, kovaKg } from './yemleme.js';
 import { balikDunyasi, agirlikliSec } from './balik.js';
 import { tetikYuku, kafaYuku, agirlikYuku } from './tetikyuk.js';
 import { oltaKur } from './olta.js';
+import { bicim, frenAdi, kolAdi, donusAdi } from './makinebicim.js';
 import { telKol } from './telkol.js';
 import { kolTanit } from './koltanit.js';
 import { ayar, sakla, ayarAcik, ayarBaslat, ayarKapat, ayarGuncelle, ivmeEgim as olcEgim, ivmeYatis as olcYatis } from './ayar.js';
@@ -561,7 +562,7 @@ function ders(ad) {
     'Önerilen takımı kur': 'Aşağıdaki takımı olduğu gibi kurar. Kalın takım iri balığı taşır ama ürkek balık daha az vurur.',
     'Kamış türü': `${KAMIS_TUR[k.tur].not}${kamisUygun(k, secim.takim) ? '' : ` Seçili takıma (${TAKIMLAR[secim.takim].ad}) uygun değil: his ve atış düşer.`}`,
     'Kamış': `Atar = kamışın rahat fırlatıp taşıdığı ağırlık (kurşun + yem). Bu kamış: ${k.agirlik[0]}-${k.agirlik[1]} g, ${his}. Kaliteli karbon aynı kurşunda daha az esner, tıkırtıyı daha net verir. Atarın üstü kamışı yorar, altı kamışı köreltir.`,
-    'Makine': `Kolun bir turu ${turCm(makine())} cm misina toplar (${String(makine().oran).replace('.', ',')}:1). Büyük makine bir turda daha çok sarar ve balığı daha sıkı tutar ama elde ağırdır. Ağır kurşun ve dibe asılan balık kolu yavaşlatır.`,
+    'Makine': `Kolun bir turu ${turCm(makine())} cm misina toplar (${String(makine().oran).replace('.', ',')}:1). Büyük makine bir turda daha çok sarar ve balığı daha sıkı tutar ama elde ağırdır. Bunun kolu ${kolAdi(huy())}, ${donusAdi(huy())}; freni ${frenAdi(huy())}${huy().kalk >= 0.055 ? ': kalamayı biraz gevşek tut' : ''}. Ağır kurşun ve dibe asılan balık kolu yavaşlatır.`,
     'Kurşun': 'Gram, kurşunun ağırlığı. Akıntıda dipte duracak en hafif kurşun en iyisidir: ağır olursa balık hisseder, sen de vuruşu alamazsın; hafif olursa yem sürüklenir.',
     'İğne': `${cengel().not} ${cengel().az >= 0.1 ? kgAd(cengel().az) + ' altındaki balığın ağzına sığmaz, yalnız yemi tırtıklar.' : 'Ufak balık da takılır.'} İnce iğneyi iri balık açar, büyük iğne ufak balığı tutmaz.`,
     'Köstek': 'Köstek, iğnenin bağlı olduğu uç misina. İnce köstek daha çok vuruş alır ama iri ya da dişli balık koparır.',
@@ -1246,10 +1247,11 @@ function tekneOynat(dX, dZ, dh, zorla) {
 }
 
 let bekL = null, bekAk = 0, sarMesafe = 0, bosMesafe = 0, izSayac = 0, sesSar = 0, sesKos = 0;
+const huy = () => bicim(secim.makine); let gicirYol = 0;
 const makinem = S.makineSesi(false), makineYon = new THREE.Vector3();
 function makineSes() { // ses makinenin durduğu yerden gelir
   const y = makineYon.copy(olta.makineYer).sub(kamera.position), m = y.length(); y.applyQuaternion(kamera.quaternion.clone().invert());
-  makinem.ver({ sar: sesSar, kos: sesKos > 0.08 ? sesKos : 0, guc: o.gerilim ?? 0, m, pan: y.x / Math.max(0.6, m) * 0.5 });
+  makinem.ver({ dis: huy().dis, ton: huy().ton, sar: sesSar, kos: sesKos > 0.08 ? sesKos : 0, guc: o.gerilim ?? 0, m, pan: y.x / Math.max(0.6, m) * 0.5 });
   sesSar = sesKos = 0;
 }
 function sar(hiz, dt) {
@@ -1259,13 +1261,14 @@ function sar(hiz, dt) {
   olta.sar(hiz * dt);
   sarMesafe += hiz * dt;
   sesSar = Math.max(sesSar, hiz, 0.35);
-  if (sarMesafe > 0.13) { sarMesafe = 0; titret([0, 0.22, 0.025]); }
+  if (sarMesafe > 0.13 / huy().dis) { sarMesafe = 0; titret([0, 0.22 * huy().puruz, 0.025]); }
+  if (secim.makine === 'eski' && (gicirYol += hiz * dt) > turCm(makine()) / 100) { gicirYol = 0; S.kolGicir(); }
 }
 function bosalt(hiz, dt, telAcik, dondu) { // tel açıkken makara dönmez, misina sessizce akar
   if (!dondu) olta.bosalt(hiz * dt);
   bosMesafe += hiz * dt;
   if (!telAcik) { sesKos = Math.max(sesKos, hiz); kalamaAn = zaman; }
-  if (bosMesafe > 0.07) { bosMesafe = 0; if (telAcik) S.akis(); titret([0.2, 0.65, 0.03]); }
+  if (bosMesafe > 0.07 / (telAcik ? 1 : huy().dis)) { bosMesafe = 0; if (telAcik) S.akis(); titret([0.2, 0.65, 0.03]); }
 }
 let suzMesafe = 0;
 function suzul(hiz, dt) { // serbest iniş: makaradan akan misina
@@ -1277,7 +1280,7 @@ function suzul(hiz, dt) { // serbest iniş: makaradan akan misina
 }
 
 function at(guc) {
-  let m = Math.min(ipM() * 0.85, 1e3, (7 + guc * 30) * kamis().atis * kamisUyumu() * (0.85 + 0.15 * makine().boy) * (dipli() ? 0.85 + secim.kursun / 500 : 1));
+  let m = Math.min(ipM() * 0.85, 1e3, (7 + guc * 30) * kamis().atis * kamisUyumu() * (0.85 + 0.15 * makine().boy) * huy().savur * (dipli() ? 0.85 + secim.kursun / 500 : 1));
   if (klipsM()) { // klipsli ip kamış ucundan en çok o kadar uzağa gider
     const u = bakisYonu(), p = olta.uc, r = klipsM() * 0.985 - 0.35, ic = u.x * p.x + u.z * p.z, kok = r * r - p.y * p.y - (p.x * p.x + p.z * p.z - ic * ic), en = kok > 0 ? ic + Math.sqrt(kok) : 0;
     if (en < m) { m = en; if (tekneIci(u.x * m, u.z * m) || m < 1) return bildir(`Misina ${metreYaz(klipsM())} boyunda klipsli, atışa yetmez. Teli açarken basılı tut, klipsten çıksın.`, 4); }
@@ -1939,7 +1942,7 @@ function mucadele(dt, g) {
   const esik = sinirla(kalamaAyari * 1.07 * (0.6 + 0.4 * makine().drag), 0.04, 1.25);
   const kayma = Math.max(0, ham - esik), gerili = f !== 'tasma' && f !== 'zipla' && o.bos <= 0.05;
   o.kaySure = o.kayiyor ? (o.kaySure ?? 0) + dt : 0;
-  o.kayiyor = gerili && ham > esik + (o.kayiyor ? (o.kaySure < 0.3 ? -0.2 : -0.05) : 0.05); // duran disk kayan diskten zor kalkar
+  o.kayiyor = gerili && ham > esik + (o.kayiyor ? (o.kaySure < 0.3 ? -0.2 : -0.05) : huy().kalk); // duran disk kayan diskten zor kalkar
   const hedef = ham - kayma * (0.8 - 0.5 * sinirla((kalamaAyari - 0.72) / 0.16, 0, 1)); // sert kalama yükü yutmaz
   // ip esnemez: yük anında biner, boşalınca anında düşer. Misina ikisini de yumuşatır
   const gHedef = o.bos > (ipMi() ? 0.05 : 0.25) ? 0.03 : hedef;

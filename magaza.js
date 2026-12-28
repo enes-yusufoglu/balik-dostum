@@ -1,4 +1,5 @@
 // Deniz mağazasının rafı: kamış, makine ve ipin küçük resmi ile sade künyesi
+import { bicim, kolAdi, frenAdi, donusAdi } from './makinebicim.js';
 import { turCm, KAMISLAR, KAMIS_TUR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, TAKIMLAR, YEMLER } from './turler.js';
 import { MAGAZA } from './para.js';
 
@@ -26,7 +27,7 @@ export function kunye(tablo, id, sarili) {
   if (tablo === 'makine') return [['Dayanım', RAHAT[MAKINE_KALITE[id] - 1] / 1.1, KALITE[MAKINE_KALITE[id] - 1]], ['Fren', p.drag / 2.1, `~${Math.round(7 * p.drag ** 1.8)} kg`], ['Sarma', p.hiz / 1.38, `${turCm(p)} cm / tur`], ['İp alır', kapasite(id, { mm: 0.3 }) / 600, `${kapasite(id, { mm: 0.3 })} m 0.30`]];
   return [['Çeker', p.kg / 30, `${virgul(p.kg)} kg`], ...(sarili ? [['Sarılı', sarili / 300, sarili + ' m']] : []), ['Hassas', p.hassas / 1.32, ''], ['İncelik', 1 - p.mm / 0.55, `${virgul(p.mm.toFixed(2))} mm`]];
 }
-export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'takim' ? 'Olta takımı' : tablo === 'kostek' ? 'Köstek' : tablo === 'igne' ? 'İğne · ' + p.not : tablo === 'kamis' ? KAMIS_TUR[p.tur].ad : tablo === 'makine' ? 'Olta makinesi' : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };
+export const turu = (tablo, id) => { const p = RAF[tablo][2][id]; return tablo === 'takim' ? 'Olta takımı' : tablo === 'kostek' ? 'Köstek' : tablo === 'igne' ? 'İğne · ' + p.not : tablo === 'kamis' ? KAMIS_TUR[p.tur].ad : tablo === 'makine' ? `${kolAdi(bicim(id))[0].toLocaleUpperCase('tr')}${kolAdi(bicim(id)).slice(1)} · ${donusAdi(bicim(id))} · fren ${frenAdi(bicim(id))}` : p.tip === 'ip' ? 'Örgü ip' : 'Misina'; };
 
 function kamisCiz(c, k, w, h) {
   const boy = (0.62 + (k.boy - 1.6) * 0.24) * w, x0 = (w - boy) / 2, y0 = h * 0.8, x1 = x0 + boy, y1 = h * 0.24, kal = Math.max(3, k.dipMm * 0.42);
@@ -41,7 +42,8 @@ function kamisCiz(c, k, w, h) {
   for (let i = 0; i < k.halka; i++) { const s = 0.36 + 0.63 * (1 - (1 - i / (k.halka - 1)) ** 1.25), r = 6.5 * (1 - i / k.halka) + 1.6, [x, y] = n(s); c.beginPath(); c.arc(x + nx * r, y + ny * r + 1, r, 0, 7); c.stroke(); }
 }
 const acik = (n, k) => '#' + [16, 8, 0].map((b) => { const v = (n >> b) & 255; return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('');
-function makineCiz(c, m, w, h) {
+function makineCiz(c, m, w, h, id) {
+  const B = bicim(id);
   const r = h * 0.24 * (0.6 + m.boy * 0.4), x = w * 0.52, y = h * 0.6;
   c.lineCap = 'round'; c.strokeStyle = '#59656d'; c.lineWidth = 6; c.beginPath(); c.moveTo(x - r * 1.5, h * 0.13); c.lineTo(x + r * 0.7, h * 0.13); c.moveTo(x - r * 0.4, h * 0.13); c.lineTo(x - r * 0.3, y - r * 0.4); c.stroke();
   const g = c.createLinearGradient(x - r, y - r, x, y + r); g.addColorStop(0, acik(m.govde ?? 0x262c31, 0.42)); g.addColorStop(0.45, acik(m.govde ?? 0x262c31, 0.12)); g.addColorStop(1, acik(m.govde ?? 0x262c31, 0)); c.fillStyle = g; c.beginPath(); c.ellipse(x - r * 0.5, y, r * 1.05, r * 0.85, 0, 0, 7); c.fill();
@@ -50,7 +52,13 @@ function makineCiz(c, m, w, h) {
   c.fillStyle = hex(m.sus ?? 0xd3a53c); c.fillRect(x + r * 0.62, y - r * 0.78, r * 0.14, r * 1.56); c.fillStyle = '#3fb257'; c.fillRect(x + r * 0.76, y - r * 0.62, r * 0.7, r * 1.24); c.fillStyle = hex(m.sus ?? 0xd3a53c); c.fillRect(x + r * 1.46, y - r * 0.78, r * 0.14, r * 1.56);
   c.fillStyle = '#39424a'; c.fillRect(x + r * 1.6, y - r * 0.34, r * 0.3, r * 0.68);
   c.strokeStyle = '#cfd9df'; c.lineWidth = 2.6; c.beginPath(); c.moveTo(x + r * 0.42, y - r * 0.95); c.quadraticCurveTo(x + r * 1.9, y - r * 1.5, x + r * 1.15, y - r * 0.1); c.stroke(); // tel
-  c.lineWidth = 4; c.strokeStyle = '#8f9aa1'; c.beginPath(); c.moveTo(x - r * 0.6, y); c.lineTo(x - r * 1.5, y + r * 0.7); c.stroke(); c.fillStyle = '#14181b'; c.beginPath(); c.arc(x - r * 1.6, y + r * 0.78, r * 0.26, 0, 7); c.fill();
+  for (const s of B.kol === 'cift' ? [1, -1] : [1]) { // kol ve topuz
+    const kx = x - r * (0.6 + s * 0.95 * B.boyK), ky = y + s * r * 0.74 * B.boyK;
+    c.lineWidth = B.topuz === 'iri' ? 5 : 4; c.strokeStyle = '#8f9aa1'; c.beginPath(); c.moveTo(x - r * 0.6, y); c.lineTo(kx, ky); c.stroke();
+    c.fillStyle = B.topuz === 'ahsap' ? '#9a6638' : B.topuz === 'yuvarlak' ? hex(m.sus ?? 0xd3a53c) : '#14181b'; c.strokeStyle = '#ffffff40'; c.lineWidth = 1; c.beginPath();
+    if (B.topuz === 't') c.roundRect(kx - r * 0.16, ky - r * 0.4, r * 0.32, r * 0.8, r * 0.15); else if (B.topuz === 'kulp') c.roundRect(kx - r * 0.34, ky - r * 0.15, r * 0.6, r * 0.3, r * 0.14); else if (B.topuz === 'ahsap') c.ellipse(kx, ky, r * 0.36, r * 0.2, 0, 0, 7); else c.arc(kx, ky, r * (B.topuz === 'iri' ? 0.36 : 0.26), 0, 7);
+    c.fill(); c.stroke();
+  }
   if (m.yazi) { c.fillStyle = m.yaziRenk ?? '#e8eef2'; c.font = '700 11px system-ui'; c.textAlign = 'left'; c.fillText(m.yazi.split(' ')[0], 8, h - 8); }
 }
 function ipCiz(c, m, w, h) {

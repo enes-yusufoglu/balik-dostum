@@ -8,6 +8,7 @@ import { gorunum, gorunumTipi, gecerliKod, ilkKod } from './gorunum.js';
 import { sozCal } from './sozler.js';
 import { avHali, uzakTakim, HAL } from './uzak.js';
 import { TURLER, KAMISLAR, MISINALAR, MAKINELER } from './turler.js';
+import { bicim } from './makinebicim.js';
 import { agKur } from './ag.js';
 import { yerel, kimlik, KOK } from './onbag.js';
 import { sirtCanta } from './sirtcanta.js';
@@ -477,7 +478,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const yon = (x, z) => { const dx = x - b.x, dz = z - b.z, u = Math.hypot(dx, dz), q = Math.max(1, u); return [u, (dx * Math.cos(b.yaw) - dz * Math.sin(b.yaw)) / q, Math.max(0, (dx * Math.sin(b.yaw) + dz * Math.cos(b.yaw)) / q)]; };
     const [u, pan, arka] = yon(d.x - Math.sin(d.yaw) * 0.35, d.z - Math.cos(d.yaw) * 0.35), perde = kamarada(d.x, d.z) !== kamarada(b.x, b.z) || (d.ka === -1) !== (b.ka === -1);
     m.dalga = (m.dalga ?? 1) + ((m.dalgaH ?? 1) - (m.dalga ?? 1)) * Math.min(1, dt * 5); if ((m.dalgaT = (m.dalgaT ?? 0) - dt) < 0) { m.dalgaT = 0.25 + Math.random() * 0.5; m.dalgaH = 0.6 + Math.random() * 0.9; } // el ve balık hiç aynı hızda gitmez
-    m.ses.ver({ sar: d.mk === 1 ? 0.9 * m.dalga : 0, kos: d.mk === 2 ? (0.4 + d.ge) * m.dalga : 0, guc: d.ge, m: u, pan, arka, perde });
+    m.ses.ver({ dis: bicim(d.mn).dis, ton: bicim(d.mn).ton, sar: d.mk === 1 ? 0.9 * m.dalga : 0, kos: d.mk === 2 ? (0.4 + d.ge) * m.dalga : 0, guc: d.ge, m: u, pan, arka, perde });
     const olay = (t, x, z) => { const [a, p] = yon(x, z); uzakOlay(t, a, p); };
     if (m.sesH !== undefined) {
       if (m.sesH === HAL.hazir && d.h === HAL.bekle) olay('savur', d.x, d.z);
