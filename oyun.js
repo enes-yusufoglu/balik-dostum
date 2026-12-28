@@ -3371,7 +3371,7 @@ function denizIzle(dt) {
   const n = kesfet(secim.mera, mera(), balik.tekne.x, balik.tekne.z);
   if (n) { gorev.olay('kesif'); S.para(); bildir(`Yeni mera keşfettin: ${n.ad} · ${n.derin} m`, 5); const s = para.ogren(60); if (s) setTimeout(() => bildir(`Seviye ${s}: ${unvan(s)}!`, 5), 5200); }
   if (!b || m > (b.boy > 40 ? 420 : 65) || zaman - selamAn < 45 || zaman - (selamlar.get(b.ad) ?? -9e9) < 900 || balikta()) return;
-  selamAn = zaman; selamlar.set(b.ad, zaman); selamla(b, m, pan); if (ayar.kaptan !== 0 && laf && !kaptanUyuyor() && m < 80 || b.boy > 40 && Math.random() < 0.5) { setTimeout(() => laf.at(b), b.boy > 40 ? 6500 : 5200); return; }
+  selamAn = zaman; selamlar.set(b.ad, zaman); selamla(b, m, pan); if (b.tip === 'sahil') return; if (ayar.kaptan !== 0 && laf && !kaptanUyuyor() && m < 80 || b.boy > 40 && Math.random() < 0.5) { setTimeout(() => laf.at(b), b.boy > 40 ? 6500 : 5200); return; }
   if (b.tip === 'yelken') kaptanDe2('yelken', 1, { gec: 2, ara: 60 }); else { const k = b.boy < 40 && Math.random() < 0.35; kaptanDe2(k ? 'korna' : 'tekne', k ? 1 : 3, { gec: 2, ara: 60 }); }
 }
 // önce düdük, sonra bizimki karşılık verir, ardından kaptanlar laf atışır

@@ -66,7 +66,7 @@ function atolye() {
     yol(Array.from({ length: 6 }, (_, i) => { const y = -D * .6 + (ust(0) + D * .6 + .12) * i / 5; return [0, y, Z(0, y) - .02]; }), .05 * (L > 12 ? 2 : 1), r[3] === BEYAZ ? r[1] : TAHTA); // baş bodoslaması
     const tz = (z) => Math.max(0, Math.min(1, z / L + .5)); return { en: (z) => en(tz(z)), ust: (z) => ust(tz(z)), guv: (z) => gy(tz(z)),
       // borda yazısının oturacağı iki kavisli yüzey: [z ortası, y, uzunluk]
-      yazi: (z, y, w) => [1, -1].map((yan) => { const p = [], uv = [], ix = [], n = 12, h = w * 48 / 256; for (let i = 0; i <= n; i++) for (let j = 0; j <= 2; j++) { const zz = z + (.5 - i / n) * w * yan, yy = y + (j / 2 - .5) * h; let t = tz(zz); for (let k = 0; k < 4; k++) t += (zz - Z(t, yy)) / L; p.push((X(t, yy) + .022 + L * .0016) * yan, yy, zz); uv.push(i / n, j / 2); if (i < n && j < 2) { const a = i * 3 + j; ix.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; }) };
+      yazi: (z, y, w, h = w * 48 / 256) => [1, -1].map((yan) => { const p = [], uv = [], ix = [], n = 12; for (let i = 0; i <= n; i++) for (let j = 0; j <= 2; j++) { const zz = z + (.5 - i / n) * w * yan, yy = y + (j / 2 - .5) * h; let t = tz(zz); for (let k = 0; k < 4; k++) t += (zz - Z(t, yy)) / L; p.push((X(t, yy) + .022 + L * .0016) * yan, yy, zz); uv.push(i / n, j / 2); if (i < n && j < 2) { const a = i * 3 + j; ix.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; }) };
   }
   return { u, T, kose, cam, yol, korkuluk, halat, kasa, lastik, simit, govde };
 }
@@ -113,6 +113,23 @@ export const YAPI = {
     u.kisi(-1.7, G.guv(3), 3.1, -2.2, 4, 'tezgah'); u.kisi(1.35, G.guv(3.4), 3.5, 2.5, 3, 'cek'); u.kisi(-1.9, q + .08, -1.2, 1.4, 5, 'ayakta'); u.kisi(.4, G.guv(.4), .5, 2.9, 2, 'ayakta');
     return [u.bitir(), 19, [[0, q + 6.1, -2.4], [1.3, q + 2.3, -5], [-1.3, q + 2.3, -5]], u.kisiler, () => G.yazi(-6.2, 1.85, 2.8)];
   },
+  sahil() { // 17 m sahil güvenlik kontrol botu: derin V gövde, eğik camlı köprüüstü, radar direği, mavi çakarlar
+    const { u, T, kose, cam, yol, korkuluk, halat, simit, govde } = atolye(), A = '#f3f4f2', G = govde(17, 2.35, 1.35, .85, 1.15, ['#2a3036', A, A, '#2b3238', '#77827f', '#e4e7e6'], { dk: SAC, N: 28, kare: 1, ic: .3 }), d = G.guv(-1), q = d + 1.95, KA = '#20272d';
+    kose(3.3, 1.5, 5.9, A, 0, d + .7, .1, .16, SAC); T(SAC, () => { u.kutu(3.1, .1, 1.5, A, 0, d + 1.1, -3.35, 0, -.62); u.kutu(3.2, 1.05, .09, A, 0, d + .55, -2.9); });
+    kose(3, .5, 4.6, A, 0, d + 1.62, .35, .1, SAC); T(CAM, () => { u.kutu(2.8, .06, 1.25, '#14202a', 0, d + 1.78, -2.42, 0, -.82); for (const k of [-1, 1]) u.kutu(.05, .62, 3.9, '#14202a', k * 1.49, d + 1.62, .15); u.kutu(1.1, .6, .05, '#14202a', .7, d + 1.55, 2.68); });
+    for (const x of [-.72, 0, .72]) u.kutu(.05, .07, 1.3, A, x, d + 1.8, -2.44, 0, -.82); for (const k of [-1, 1]) for (const z of [-1.1, .1, 1.3]) u.kutu(.08, .66, .09, A, k * 1.49, d + 1.62, z);
+    kose(3.5, .11, 5.1, A, 0, q + .02, .35, .05); kose(2.1, .5, 1.5, A, 0, q + .3, .2, .1, SAC); T(CAM, () => u.kutu(2, .34, .05, '#14202a', 0, q + .72, -.5, 0, -.3)); u.kutu(.8, 1.6, .06, '#c9cfd1', -.8, d + .85, 3.07); kose(.34, .5, .34, KA, .6, q + .5, .95, .06);
+    for (const k of [-1, 1]) { u.boru([k * 1.05, q, 1.5], [k * .35, q + 2.1, 1.95], 7, .055, A); u.boru([k * 1.05, q, 2.4], [k * .35, q + 2.1, 2.1], 7, .05, A); } kose(1.3, .09, .55, A, 0, q + 2.12, 2, .03); u.boru([0, q + 2.1, 2.05], [0, q + 3.7, 2.15], 7, .045, A); kose(1.5, .1, .16, '#f8f8f6', 0, q + 2.42, 1.8, .03); kose(.34, .24, .34, '#f8f8f6', 0, q + 2.28, 1.8, .07); u.koy(new THREE.SphereGeometry(.2, 12, 8), '#f8f8f6', .5, q + 2.36, 2.1);
+    for (const k of [-1, 1]) { u.koy(new THREE.CylinderGeometry(.09, .1, .16, 10), '#2f6fd8', k * 1.35, q + .16, -1.6); u.boru([k * 1.5, q, 2.2], [k * 1.56, q + 2.6, 2.6], 4, .011, '#e6e8e8'); u.koy(new THREE.CylinderGeometry(.13, .1, .18, 10), '#50585e', k * .9, q + .2, -1.95, Math.PI / 2 - .1); u.koy(new THREE.CircleGeometry(.11, 10), '#fff6da', k * .9, q + .21, -2.05, .1, Math.PI); }
+    { const e = G.guv(-5.2); u.koy(new THREE.CylinderGeometry(.16, .24, .75, 10), KA, 0, e + .38, -5.2); u.kutu(.3, .28, .7, KA, 0, e + .85, -5.25); u.boru([0, e + .9, -5.5], [0, e + .98, -6.6], 7, .03, '#15191c'); u.kutu(.62, .42, .03, '#5c666b', 0, e + .92, -5.5); } // baştaki kapalı kule
+    for (const k of [-1, 1]) korkuluk([[k * .3, G.ust(-8.1), -7.95], [k * 1.35, G.ust(-6.3), -6.2], [k * 2, G.ust(-4), -4], [k * 2.2, G.ust(-1.4), -1.4]], .72, '#c6ccce'); for (const k of [-1, 1]) korkuluk([[k * 2.2, G.ust(3), 3.2], [k * 2.2, G.ust(5.5), 5.6], [k * 2.1, G.ust(8), 8.2]], .62, '#c6ccce');
+    { const p = []; for (const k of [-1, 1]) { const s = []; for (let z = -8; z <= 8.3; z += .9) s.push([k * (G.en(z) + .06), G.ust(z) - .1, z]); yol(s, .11, KA); } } // siyah usturmaça kuşağı
+    { const e = G.guv(6); T(0, () => { for (const k of [-1, 1]) u.koy(new THREE.CapsuleGeometry(.27, 2.3, 4, 10), '#454d53', k * .62, e + .42, 6.3, Math.PI / 2); }); u.koy(new THREE.SphereGeometry(.27, 10, 7), '#454d53', 0, e + .45, 5, 0, 0, 0); kose(1.1, .12, 2.2, '#2f353a', 0, e + .24, 6.3, .04); kose(.36, .7, .3, KA, 0, e + .62, 7.55, .06); kose(.5, .55, .4, '#d9dedd', 0, e + .5, 6.3, .06); } // kıçta lastik bot
+    simit(1.2, d + 1, 3.1); halat(-1.4, G.guv(4.2), 4.3, .2); for (const [k, c] of [[-1, '#c0302a'], [1, '#2f9a4c']]) kose(.09, .16, .24, c, k * 1.72, q - .02, -1.9, .03);
+    { const e = q + 3.3, g = new THREE.PlaneGeometry(.95, .6, 6, 1), s = g.attributes.position; for (let i = 0; i < s.count; i++) s.setZ(i, Math.sin((s.getX(i) + .47) * 6) * .05); u.koy(g, '#d3202a', 0, e, 2.68, 0, Math.PI / 2); for (const k of [-1, 1]) { u.koy(new THREE.RingGeometry(.09, .13, 14, 1, .6, 5.1), '#fff', k * .065, e, 2.62, 0, k * Math.PI / 2); u.koy(new THREE.CircleGeometry(.04, 5), '#fff', k * .065, e, 2.76, 0, k * Math.PI / 2); } }
+    u.kisi(-1.85, G.guv(-3.4), -3.6, .5, 6, 'ayakta'); u.kisi(1.95, G.guv(4), 4, -1.3, 7, 'ayakta'); u.kisi(-.55, q + .06, 1.05, .1, 6, 'dumen');
+    const t = [u.bitir(), 17, [[0, q + 3.8, 2.15], [.9, q + .22, -2.1], [-.9, q + .22, -2.1]], u.kisiler, () => G.yazi(-.6, .72, 11.6, .98)]; t.cakar = [[-1.35, q + .22, -1.6, 0x3f8cff], [1.35, q + .22, -1.6, 0x3f8cff], [0, q + 3.75, 2.15, 0x3f8cff]]; return t;
+  },
   yelken(r) { // 11 m yelkenli
     const { u, T, kose, cam, yol, korkuluk, halat, govde } = atolye(), G = govde(11, 1.75, 1, .6, .35, ['#27425c', BEYAZ, r, BEYAZ, '#c9a36c'], { dk: 0, ic: .2 }), d = G.guv(-.8);
     kose(1.95, .5, 3.9, BEYAZ, 0, d + .2, -.9, .16); for (const k of [-1, 1]) for (const z of [-2, -1, 0]) cam(k * .965, d + .26, z, .7, .17, 'x', '#b9bdbf'); u.kutu(.6, .03, .7, '#33444f', 0, d + .46, -2); T(GUVERTE, () => { for (const k of [-1, 1]) u.kutu(.5, .32, 2.6, '#b98a55', k * .95, d + .12, 2.9); });
@@ -128,6 +145,7 @@ export const YAPI = {
 const T0 = TIPLER, TAYFA = [
   { ...T0.dede, tisort: 0x6f7f86, bas: ['sapka', 'sac'], sapka: 0x2c3a46 }, { ...T0.genc, tisort: 0x2f5d50 }, { ...T0.tayfa, tisort: 0xb98a3c, giyim: ['uzunkol', 'tulum', 'cizme'], tulum: 0x3f6f8e, cizmeRenk: 0x23282b },
   { ...T0.kaptan, tisort: 0x7a3b2e, sort: 0x39424e, giyim: ['uzunkol', 'pantolon'] }, { ...T0.tayfa, tisort: 0x394a57, giyim: ['uzunkol', 'tulum', 'cizme'], tulum: 0xd9772b, cizmeRenk: 0x20302c, biyik: true, sakal: false }, { ...T0.genc, tisort: 0xe6e1d4, sort: 0x3a4657, giyim: ['pantolon'] },
+  { ...T0.tayfa, tisort: 0x1f2f45, sort: 0x1b2738, ayakkabi: 0x15181b, sapka: 0x172334, bas: ['sapka', 'sac'], giyim: ['uzunkol', 'pantolon'], sakal: false }, { ...T0.genc, tisort: 0x1f2f45, sort: 0x1b2738, ayakkabi: 0x15181b, sapka: 0x172334, yelek: 0xd8632a, giyim: ['uzunkol', 'pantolon', 'yelek'] }, // sahil güvenlik
 ];
 const donmus = new Map(); let sira = Promise.resolve(), mat = null; const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 const birOl = (no, durus) => { const k = no + durus; if (!donmus.has(k)) donmus.set(k, sira = sira.then(async () => { const i = await insanYap(TAYFA[no], false); if (!i) return null; for (let t = 0; t < 40; t++) i.poz(t * .05, durus, 0, 0, no * .13 - .3, 0, 0); const g = dondur(i, .03); i.birak(); await bekle(60); return g; }).catch(() => null)); return donmus.get(k); };
@@ -137,6 +155,18 @@ export async function tekneInsan(kisiler, gecerli = () => true) { // -> ağ ya d
   if (!l.length) return null; const g = mergeGeometries(l); l.forEach((x) => x.dispose());
   if (!mat) { mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); dolgula(mat); }
   return new THREE.Mesh(g, mat);
+}
+// sahil güvenlik bordası: eğik kırmızı kuşak, kurum yazısı, botun adı. Üst yarı sancak (baş sağda), alt yarı iskele (baş solda)
+export function kurumYaz(ad, yuzeyler) {
+  const E = 1024, H = 88, c = document.createElement('canvas'); c.width = E; c.height = H * 2; const k = c.getContext('2d'); k.textBaseline = 'middle';
+  for (const [y, s] of [[0, 1], [H, -1]]) {
+    k.save(); k.beginPath(); k.rect(0, y, E, H); k.clip(); const X = (u) => (s > 0 ? u : 1 - u) * E;
+    for (const [u, w, r] of [[.74, .075, '#cf1f2b'], [.835, .018, '#cf1f2b'], [.873, .012, '#1d3f7c']]) { k.fillStyle = r; k.beginPath(); k.moveTo(X(u), y + H); k.lineTo(X(u + w), y + H); k.lineTo(X(u + w + .045), y); k.lineTo(X(u + .045), y); k.fill(); }
+    k.fillStyle = '#15233a'; k.textAlign = 'center'; k.font = '800 62px Arial, sans-serif'; k.fillText('SAHİL GÜVENLİK', X(.445), y + H * .52, 520); k.font = '700 34px Arial, sans-serif'; k.fillText(ad.toLocaleUpperCase('tr'), X(.085), y + H * .56, 165); k.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.MeshLambertMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), g = new THREE.Group();
+  yuzeyler().forEach((y, i) => { const a = y.attributes.uv; for (let n = 0; n < a.count; n++) a.setY(n, a.getY(n) / 2 + (i ? 0 : .5)); g.add(new THREE.Mesh(y, m)); });
+  g.userData.birak = () => { t.dispose(); m.dispose(); g.children.forEach((p) => p.geometry.dispose()); }; return g;
 }
 // bordaya elle yazılmış gibi duran ad: gövdenin kavisini izler
 export function adYaz(ad, yuzeyler, koyu = false) {
