@@ -7,9 +7,11 @@ import { balikModeli } from './balik.js';
 import { balikCiz } from './balikcizim.js';
 import { boyCm, tamAd, kucuk } from './para.js';
 import { cizim } from './simge.js';
-import { yayinKis, cizz } from './ses.js';
+import { yayinKis, cizz, atesCit, ufleSes } from './ses.js';
+import { ufleAcik } from './ufle.js';
+import { atesYeni, atesYak, atesAdim, atesCiz } from './ates.js';
 
-// saniye: ilk yüz ne zaman çevrilir, ikinci yüz ne zaman olur, ne zaman yanar
+// kıvamında közde saniye: ilk yüz ne zaman çevrilir, ikinci yüz ne zaman olur, ne zaman yanar. Zayıf közde yavaş, alevde hızlı işler
 export const PISME = { cevir: 14, gec: 26, ol: 13, yan: 40, unut: 90 };
 export const YER = { x: 0.1 - genislik(KIC - 0.72), z: KIC - 0.72 }; // iskele kıç omuzluğunda, küpeştenin üstünde: kıçın ortası boş kalır
 const EN_BOY = 46, RAF = 30; // ızgaranın boyu ve eni, cm
@@ -24,7 +26,7 @@ stil.textContent = `#mangalPen{position:fixed;left:50%;bottom:max(14px,env(safe-
 @media (max-height:520px){#mangalPen{padding:9px} #mangalPen .l{grid-template-columns:repeat(6,1fr)} #mangalPen .bas{margin-bottom:6px;font-size:16px} #mangalPen .yak{margin-top:7px;min-height:40px}}`;
 document.head.append(stil);
 
-export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay, doyur }) {
+export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay, doyur, tusAd, mikVar }) {
   // ---------- eşya: borunun üstünde yarım fıçı, közler, ızgara teli ----------
   const g = new THREE.Group(), KY = kupeste(YER.z); g.position.set(YER.x, KY, YER.z); g.rotation.y = -Math.PI / 2; tekne.add(g);
   const u = usta(), demir = '#3b4146', parlak = '#a9afb4', U = 0.2;
@@ -37,18 +39,21 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
   u.boru([0.3, U + 0.16, 0.1], [0.3, U - 0.16, 0.12], 6, 0.006, parlak); u.kutu(0.03, 0.09, 0.006, parlak, 0.3, U - 0.19, 0.12); // maşa
   const govde = new THREE.Mesh(u.bitir(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide })); govde.castShadow = true; g.add(govde);
   const w = usta(); for (let i = 0; i < 46; i++) { const x = -0.23 + (i % 12) * 0.042 + (i * 7 % 5) * 0.004, z = -0.09 + (i / 12 | 0) * 0.06; w.koy(new THREE.DodecahedronGeometry(0.024 + (i * 13 % 7) * 0.0016), ['#8d8580', '#4a4542', '#c2b8b0', '#5f5955', '#a39a93'][i * 7 % 5], x, U + 0.075 + Math.abs(z) * 0.35, z, i, i * 2); }
-  const koz = new THREE.Mesh(w.bitir(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, emissive: '#ff4a12', emissiveIntensity: 0 })); g.add(koz);
-  koz.material.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= vColor * vColor * vColor * 9.0;'); };
+  const koz = new THREE.Mesh(w.bitir(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, emissive: '#ff5208', emissiveIntensity: 0 })); g.add(koz);
+  koz.material.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '{ float kz = totalEmissiveRadiance.r * vColor.r * vColor.r * vColor.r * 9.0; totalEmissiveRadiance = vec3(kz, kz * (0.17 + 0.25 * min(1.0, kz * 0.4)), kz * 0.012); }'); };
+  const atesGor = atesCiz(g, U + 0.17);
+  // hasır yelpaze: yelpazelerken ızgaranın bu yanında sallanır
+  const yel = new THREE.Group(); { const y = usta(); y.koy(new THREE.CylinderGeometry(0.095, 0.095, 0.008, 20).rotateX(Math.PI / 2), '#c79a55', 0, 0.2, 0); for (let i = -3; i < 4; i++) y.kutu(0.004, 0.17 - Math.abs(i) * 0.02, 0.012, '#9a6f34', i * 0.025, 0.2, 0); y.boru([0, -0.03, 0], [0, 0.12, 0], 8, 0.009, '#7a4a26'); yel.add(new THREE.Mesh(y.bitir(), govde.material)); } yel.position.set(0, U + 0.1, -0.4); yel.visible = false; g.add(yel);
   const raf = new THREE.Group(); raf.position.y = U + 0.19; g.add(raf);
   // duman
   const t2 = document.createElement('canvas'); t2.width = t2.height = 64; { const c = t2.getContext('2d'), r = c.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(235,238,240,.75)'); r.addColorStop(0.5, 'rgba(225,230,233,.28)'); r.addColorStop(1, 'rgba(220,225,230,0)'); c.fillStyle = r; c.fillRect(0, 0, 64, 64); }
   const dt2 = new THREE.CanvasTexture(t2), duman = Array.from({ length: 7 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dt2, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; s.renderOrder = 6; s.userData.f = i / 7; g.add(s); return s; });
 
-  // ---------- durum: b konulduğu an, c çevrildiği an (0: çevrilmedi) ----------
-  let l = [], b = 0, c = 0, an = 0, modeller = [], sesAn = 0, uyardi = 0, tok = 0;
-  const simdi = () => Date.now(), gecen = () => (simdi() - (c || b)) / 1000;
-  const evre = () => (!l.length ? 'bos' : !c ? (gecen() < PISME.cevir ? 'pis' : gecen() < PISME.gec ? 'cevir' : 'gec') : gecen() < PISME.ol ? 'pis2' : gecen() < PISME.yan ? 'oldu' : 'yandi');
-  const puan = () => { const ilk = c ? (c - b) / 1000 : 99; return evre() === 'yandi' || ilk > PISME.gec + 14 ? 0 : ilk <= PISME.gec && ilk >= PISME.cevir - 1 ? 2 : 1; };
+  // ---------- durum: p1, p2 iki yüzün pişmesi (kıvamında köz saniyesi), c çevrildi mi, komur alevin yaktığı kabuk ----------
+  let l = [], p1 = 0, p2 = 0, c = false, komur = 0, an = 0, modeller = [], sesAn = 0, uyardi = 0, tok = 0, son = 0, yelAn = 0, yelGuc = 0, haberAn = 0, haberIsi = 0, cigAn = 0, donAn = 0, benUfle = 0, dedi = 0; const ates = atesYeni();
+  const simdi = () => Date.now(), gecen = () => (c ? p2 : p1);
+  const evre = () => (!l.length ? (ates.yanik ? 'bos' : 'soguk') : komur > 9 ? 'yandi' : !c ? (p1 < PISME.cevir ? 'pis' : p1 < PISME.gec ? 'cevir' : p1 < PISME.gec + 30 ? 'gec' : 'yandi') : gecen() < PISME.ol ? 'pis2' : gecen() < PISME.yan ? 'oldu' : 'yandi');
+  const puan = () => { const ilk = c ? p1 : 99; return evre() === 'yandi' || ilk > PISME.gec + 14 ? 0 : p2 < PISME.ol - 0.5 || ilk < PISME.cevir - 4.5 ? -1 : ilk <= PISME.gec && ilk >= PISME.cevir - 1 && komur < 2.5 ? 2 : 1; }; // 2 kıvamında, 1 yenir, 0 kömür, -1 çiğ
   function sokum() { for (const m of modeller) { raf.remove(m.kap); m.kap.traverse((e) => { e.geometry?.dispose(); if (e.material) e.material.dispose(); }); } modeller = []; }
   function diz() {
     sokum(); let z = -Math.min(RAF, l.reduce((t, f) => t + yer(f), 0)) / 200;
@@ -60,9 +65,10 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
       kap.position.set((f.kg * 971 % 1 - 0.5) * 0.03, Math.min(s.x, s.z) * 0.36 + 0.004, z + en / 2); z += en; raf.add(kap); modeller.push({ kap, yat, renk });
     }
   }
-  const yolla = (ne) => { an = Math.max(simdi(), an + 1); gonder({ ...haber(), i: ne }); };
-  const haber = () => ({ ne: 'sefer', t: 'mangal', l: l.map((f) => [f.t, f.kg]), g: l.length ? Math.round((simdi() - b) / 100) / 10 : 0, h: c ? Math.round((simdi() - c) / 100) / 10 : -1, an });
-  function ye(kim) { const p = puan(), kg = l.reduce((t, f) => t + f.kg, 0), ad = l.length === 1 ? tamAd({ ...l[0], c: 0 }) : `${l.length} balık`; l = []; b = c = 0; sokum(); if (p) { tok = Math.max(tok, (p === 2 ? 5 : 3) + Math.min(3, Math.floor(kg / 0.3))); S.para?.(); doyur?.(kg, p === 2); } bildir(p === 2 ? `${kim}${ad} tam kıvamında. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : p ? `${kim}${ad} yenir. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : `${kim}${ad} kömür oldu, martılara gitti.`, 5); olay(p ? 'yendi' : 'yandi', !kim); }
+  const bosalt = () => { l = []; p1 = p2 = komur = 0; c = false; sokum(); };
+  const yolla = (ne, ek) => { an = Math.max(simdi(), an + 1); haberAn = simdi(); haberIsi = ates.isi; gonder({ ...haber(), i: ne, ...ek }); };
+  const haber = () => ({ ne: 'sefer', t: 'mangal', l: l.map((f) => [f.t, f.kg]), g: l.length ? Math.round((p1 + p2) * 10) / 10 : 0, h: c ? Math.round(p2 * 10) / 10 : -1, an, a: ates.yanik ? [ates.isi, ates.alev, komur, ates.cira].map((v) => Math.round(v * 100) / 100) : 0 });
+  function ye(kim, q) { const p = q ?? puan(), kg = l.reduce((t, f) => t + f.kg, 0), ad = l.length === 1 ? tamAd({ ...l[0], c: 0 }) : `${l.length} balık`; bosalt(); if (p < 0) { doyur?.(kg, false, true); bildir(`${kim}${ad} çiğ kalmış, miden bulandı. Bir süre kolun ağırlaşır; soda iyi gelir.`, 5); return olay('cig', !kim); } if (p) { tok = Math.max(tok, (p === 2 ? 5 : 3) + Math.min(3, Math.floor(kg / 0.3))); S.para?.(); doyur?.(kg, p === 2); } bildir(p === 2 ? `${kim}${ad} tam kıvamında. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : p ? `${kim}${ad} yenir, ${komur >= 2.5 ? 'kabuğu biraz kara' : 'kıvamını kaçırdı'}. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : `${kim}${ad} kömür oldu, martılara gitti.`, 5); olay(p ? 'yendi' : 'yandi', !kim); }
 
   // ---------- pencere: ızgaraya ne konacak ----------
   const pen = Object.assign(document.createElement('div'), { id: 'mangalPen', hidden: true }); document.body.append(pen); let secili = [];
@@ -74,35 +80,51 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
     pen.replaceChildren(el('div', { className: 'bas' }, el('b', { innerHTML: 'Mangal<small>Vakti gelince çevir, yanmadan al</small>' }), kap), hepsi.length ? ic : el('p', { textContent: liste().length ? 'Kasandaki balıklar ızgaraya sığmaz.' : 'Kasanda balık yok. Önce tut, sonra ye.' }), yak);
     pen.odak = pen.querySelector(`[data-no="${odak}"]`) ?? pen.querySelector('.l button') ?? kap; if (odak) pen.odak.focus({ preventScroll: true });
   }
-  function koy() { if (l.length) return kapat(); const v = cikar(secili.map((f) => f.no)); if (!v.length) return kapat(); l = v.map((f) => ({ t: f.t, kg: f.kg, c: f.c })); b = simdi(); c = 0; uyardi = 0; diz(); kapat(); yolla('koy'); cizz(1); olay('kondu', true); }
+  function koy() { if (l.length) return kapat(); const v = cikar(secili.map((f) => f.no)); if (!v.length) return kapat(); l = v.map((f) => ({ t: f.t, kg: f.kg, c: f.c })); p1 = p2 = komur = 0; c = false; uyardi = 0; diz(); kapat(); yolla('koy'); cizz(1); olay('kondu', true); }
   addEventListener('keydown', (e) => { if (!pen.hidden && e.code === 'Escape') kapat(); }, true);
+  // ateş ve pişme: süre uzunsa (sekme arkada kaldıysa) küçük adımlarla
+  function isle(sure, u) { for (let k = sure; k > 0; k -= 0.25) { const dt = Math.min(0.25, k), v = atesAdim(ates, dt, u, l.length > 0) * dt; if (!l.length) continue; if (c) p2 += v; else p1 += v; komur += Math.max(0, ates.alev - 1) * 1.6 * dt; } }
 
   return {
-    kapat, haber, get acik() { return !pen.hidden; }, get evre() { return evre(); }, get tok() { return tok; }, tokYe() { if (tok > 0) { tok--; return true; } return false; }, _: { get l() { return l; }, ileri: (sn) => { b -= sn * 1000; if (c) c -= sn * 1000; } },
+    kapat, haber, get acik() { return !pen.hidden; }, get evre() { return evre(); }, get tok() { return tok; }, tokYe() { if (tok > 0) { tok--; return true; } return false; }, _: { get l() { return l; }, ates, get d() { return { p1, p2, c, komur, puan: puan() }; }, ileri: (sn, u = 0) => isle(sn, u) },
     yakin(k, yaw) { const dx = YER.x - k.x, dz = YER.z - k.z, m = Math.hypot(dx, dz); return m < 1.45 && (dx * -Math.sin(yaw) + dz * -Math.cos(yaw)) / m > 0.8; },
     // tuşa basınca: boşsa pencere, değilse çevir ya da al
     kullan() {
       const e = evre(); if (!pen.hidden) return kapat();
+      if (e === 'soguk') { atesYak(ates); yolla('yak'); atesCit(1); return bildir(`Çıra tutuştu. Közü harla: ${tusAd()}${ufleAcik() || mikVar() ? ', mikrofona da üfleyebilirsin' : ''}.`, 5); }
       if (e === 'bos') { secili = []; pen.hidden = false; S.secim(); return ciz(); }
-      if (!c) { if (gecen() < PISME.cevir - 4) return bildir('Daha erken, altı tutmadı.', 2); c = simdi(); uyardi = 0; yolla('cevir'); return cizz(1); }
-      if (e === 'pis2') return bildir('Az daha dursun, öbür yüzü pişiyor.', 2);
-      ye(''); yolla('ye');
+      if (e === 'yandi') { ye(''); return yolla('ye', { q: 0 }); }
+      if (!c) { if (gecen() < PISME.cevir - 4) return bildir('Daha erken, altı tutmadı.', 2); c = true; p2 = 0; donAn = simdi(); uyardi = 0; yolla('cevir'); return cizz(1); }
+      if (e === 'pis2') { if (p2 < 4 || simdi() - cigAn > 3500) { cigAn = simdi(); return bildir(p2 < 4 ? 'Az daha dursun, öbür yüzü pişiyor.' : 'Şimdi alırsan içi çiğ kalır. Yine de alacaksan bir daha bas.', 3); } }
+      const q = puan(); ye('', q); yolla('ye', { q });
     },
-    yazi: () => ({ bos: ['Mangal', 'balık pişir'], pis: ['Pişiyor', 'bekle, sonra çevir'], cevir: ['Çevir!', 'çevir'], gec: ['Altı yanıyor!', 'çevir'], pis2: ['Az kaldı', 'bekle'], oldu: ['Balık hazır', 'al, ye'], yandi: ['Yandı', 'temizle'] })[evre()],
+    get yanik() { return ates.yanik; }, get evreAd() { return evre(); },
+    // [başlık, tuşun işi, basılı tutunca]
+    yazi() {
+      const e = evre(), zayif = ates.isi < 0.6, alevli = ates.alev > 1.05, har = zayif && ates.yanik ? 'yelpazele' : '';
+      const y = { soguk: ['Mangal', 'yak'], bos: [zayif ? 'Köz zayıf' : 'Köz kıvamında', 'balık pişir'], pis: ['Pişiyor', ''], cevir: ['Çevir!', 'çevir'], gec: ['Altı yanıyor!', 'çevir'], pis2: ['Az kaldı', ''], oldu: ['Balık hazır', 'al, ye'], yandi: ['Yandı', 'temizle'] }[e];
+      return [alevli && l.length && e !== 'yandi' ? 'Alev aldı, bırak dinsin' : (e === 'pis' || e === 'pis2') && zayif ? 'Köz zayıf, ağır pişiyor' : y[0], y[1], har];
+    },
+    ufle(g2, yelpaze) { if (!ates.yanik) return; benUfle = Math.max(benUfle, g2); if (yelpaze) { yelAn = 0.25; } },
     geldi(v, kim) {
       if (!Array.isArray(v.l) || !(v.an > an) || v.an > simdi() + 864e5) return;
-      const y = v.l.slice(0, 6).filter((f) => Array.isArray(f) && Object.hasOwn(TURLER, f[0]) && f[1] > 0 && f[1] < 5).map(([t, kg]) => ({ t, kg, c: 0 })), g2 = Math.max(0, Math.min(300, +v.g || 0)), h = +v.h; an = v.an;
-      if (!y.length) { if (l.length && v.i === 'ye') ye(`${kim ?? 'Biri'} dağıttı: `); else if (l.length) { l = []; b = c = 0; sokum(); } return; }
-      const yeni = JSON.stringify(y.map((f) => [f.t, f.kg])) !== JSON.stringify(l.map((f) => [f.t, f.kg])); l = y; b = simdi() - g2 * 1000; c = h >= 0 ? simdi() - h * 1000 : 0; if (yeni) { diz(); uyardi = 0; } if (v.i && kim) { cizz(0.5); bildir(v.i === 'koy' ? `${kim} mangala balık koydu.` : `${kim} balığı çevirdi.`, 3); }
+      const y = v.l.slice(0, 6).filter((f) => Array.isArray(f) && Object.hasOwn(TURLER, f[0]) && f[1] > 0 && f[1] < 5).map(([t, kg]) => ({ t, kg, c: 0 })), g2 = Math.max(0, Math.min(300, +v.g || 0)), h = +v.h; an = v.an; if (Array.isArray(v.a)) { const s = (i, m) => Math.max(0, Math.min(m, +v.a[i] || 0)); if (!ates.yanik && v.i === 'yak' && kim) bildir(`${kim} mangalı yaktı.`, 3); ates.yanik = true; ates.bos = 0; ates.isi = s(0, 1.25); ates.alev = s(1, 2); komur = s(2, 60); ates.cira = s(3, 30); if (v.i === 'ufle') yelGuc = 1; } else if (y.length && v.a === undefined) { ates.yanik = true; ates.isi = Math.max(ates.isi, 0.9); } // eski sürüm: közü hep hazır
+      if (!y.length) { if (l.length && v.i === 'ye') ye(`${kim ?? 'Biri'} dağıttı: `, [-1, 0, 1, 2].includes(v.q) ? v.q : undefined); else if (l.length) bosalt(); return; }
+      const yeni = JSON.stringify(y.map((f) => [f.t, f.kg])) !== JSON.stringify(l.map((f) => [f.t, f.kg])); l = y; if (h >= 0 && !c) donAn = simdi(); c = h >= 0; p2 = c ? h : 0; p1 = Math.max(0, g2 - p2); if (yeni) { diz(); uyardi = 0; } if ((v.i === 'koy' || v.i === 'cevir') && kim) { cizz(0.5); bildir(v.i === 'koy' ? `${kim} mangala balık koydu.` : `${kim} balığı çevirdi.`, 3); }
     },
     guncelle(t, k, hizli) {
-      const e = evre(), yanar = e !== 'bos', m = Math.hypot(k.x - YER.x, k.z - YER.z);
-      koz.material.emissiveIntensity += ((yanar ? 1.15 + Math.sin(t * 3.1) * 0.25 + Math.sin(t * 7.7) * 0.15 : 0.12) - koz.material.emissiveIntensity) * 0.05;
-      const n = !yanar || m > 25 ? 0 : seviye() <= 2 ? 4 : 7, koyu = e === 'yandi' || e === 'gec' ? 1 : 0;
-      duman.forEach((s, i) => { s.visible = i < n; if (!s.visible) return; const f = (t * 0.28 + s.userData.f * (n === 4 ? 1.75 : 1)) % 1, y = 0.1 + f * 0.95; s.position.set(Math.sin(t * 0.9 + i * 2) * 0.05 * (1 + f * 2) + (i % 3 - 1) * 0.1, U + 0.15 + y, 0.12 * f + (hizli ? f * f * 1.6 : 0)); s.scale.setScalar(0.1 + f * 0.42); s.material.opacity = Math.sin(f * Math.PI) * (koyu ? 0.95 : 0.7); s.material.color.setScalar(koyu ? 0.45 : 1); });
-      if (!yanar) return;
-      if (evre() === 'yandi' && gecen() > PISME.unut) { if (m < 25) bildir('Mangaldaki balık kömür oldu.', 3); l = []; b = c = 0; return sokum(); }
-      const p1 = Math.min(1.35, (c ? c - b : simdi() - b) / 1000 / PISME.gec), kizar = Math.min(1, p1) * 0.75 + (c ? Math.min(0.25, gecen() / PISME.ol * 0.25) : 0), kara = e === 'yandi' ? 0.25 : e === 'gec' ? 0.6 : 1, don = c ? Math.min(1, gecen() / 0.45) : 0;
+      const an2 = simdi(), dt = son ? Math.min(300, (an2 - son) / 1000) : 0; son = an2; const uf = benUfle; benUfle = 0; isle(dt, uf); // sekme arkadayken geçen süre de işler
+      if (uf > 0.1) { ates.bos = 0; if (an2 - haberAn > 1500) yolla('ufle'); }
+      yelAn = Math.max(0, yelAn - dt); yelGuc = Math.max(0, yelGuc - dt * 0.6); yel.visible = yelAn > 0 || yelGuc > 0.3; if (yel.visible) { yel.rotation.x = 0.35 + Math.sin(t * 17) * 0.5; if (Math.sin(t * 17) * Math.sin((t - dt) * 17) < 0 && Math.cos(t * 17) > 0) ufleSes(0.5); }
+      const e = evre(), yanar = ates.yanik || l.length > 0, m = Math.hypot(k.x - YER.x, k.z - YER.z);
+      koz.material.emissiveIntensity += (ates.isi * (1 + ates.hava * 0.6 + Math.sin(t * 3.1) * 0.22 + Math.sin(t * 7.7) * 0.13) - koz.material.emissiveIntensity) * 0.08; koz.material.color.setScalar(0.34 - 0.24 * Math.min(1, ates.isi * 1.5)); atesGor(t, ates, m < 25, seviye() <= 2);
+      if (ates.yanik && m < 9 && Math.random() < dt * (0.6 + ates.isi * 3 + ates.alev * 9)) atesCit(yayinKis() / (1 + (m / 2) ** 1.6) * (0.3 + Math.random() * 0.7));
+      const n = !yanar || m > 25 ? 0 : seviye() <= 2 ? 4 : 7, koyu = e === 'yandi' || e === 'gec' ? 1 : 0, ote = l.length ? 1 : ates.cira > 0 ? 0.8 : 0.35;
+      duman.forEach((s, i) => { s.visible = i < n; if (!s.visible) return; const f = (t * 0.28 + s.userData.f * (n === 4 ? 1.75 : 1)) % 1, y = 0.1 + f * 0.95; s.position.set(Math.sin(t * 0.9 + i * 2) * 0.05 * (1 + f * 2) + (i % 3 - 1) * 0.1, U + 0.15 + y, 0.4 * f + (hizli ? f * f * 1.6 : 0)); s.scale.setScalar(0.1 + f * 0.42); s.material.opacity = Math.sin(f * Math.PI) * (koyu ? 0.95 : 0.7) * ote; s.material.color.setScalar(koyu ? 0.45 : 1); });
+      if (!l.length) return;
+      if (evre() === 'yandi' && gecen() > PISME.unut) { if (m < 25) bildir('Mangaldaki balık kömür oldu.', 3); return bosalt(); }
+      if (komur > 0.8 && dedi !== 1 && ates.alev > 1.05 && m < 3) { dedi = 1; bildir('Alev balığı yalıyor. Üflemeyi bırak, alev dinsin.', 3); } else if (ates.alev < 0.6) dedi = 0;
+      const kizar = Math.min(1, p1 / PISME.gec) * 0.75 + (c ? Math.min(0.25, gecen() / PISME.ol * 0.25) : 0), kara = e === 'yandi' ? 0.25 : (e === 'gec' ? 0.6 : 1) * (1 - Math.min(0.5, komur * 0.06)), don = c ? Math.min(1, (simdi() - donAn) / 450) : 0;
       for (const [i, x] of modeller.entries()) { x.yat.rotation.x = Math.PI / 2 + don * Math.PI + Math.sin(t * 9 + i) * 0.004; x.yat.position.y = Math.sin(don * Math.PI) * 0.09; for (const [ma, r] of x.renk) if (r) ma.emissive?.setRGB(0.1 * kara, 0.028 * kara, 0.006), ma.color.copy(r).lerp(KIZARIK, kizar * 0.72).multiplyScalar(kara); }
       if (t > sesAn || t < sesAn - 5) { sesAn = t + 0.07 + Math.random() * 0.12; const v = yayinKis() / (1 + (m / 2.2) ** 1.7); if (v > 0.02) cizz(v * (0.35 + Math.random() * 0.4)); }
       const soyle = e === 'cevir' && uyardi < 1 ? 1 : e === 'oldu' && uyardi < 2 ? 2 : e === 'gec' && uyardi < 1.5 ? 1.5 : 0; // teknede olan herkes duyar

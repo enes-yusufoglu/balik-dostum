@@ -113,6 +113,7 @@ export function yemekKur({ tekne, bildir, S, paylas }) {
   }
   function ye(k) {
     const n = para.yemekYe(k); if (n) { S.carpma(0.05); bildir(n, 2.5); return; }
+    if (YEMEK[k].rahat && mide > Date.now()) { mide = 0; bildir('Soda iyi geldi, miden düzeldi.', 3); }
     S.secim(); if (KATI.includes(YEMEK[k].kap)) S.carpma(0.03); else S.cay?.(); bildir(`${tamAdi(k)}: afiyet olsun. ${tokAd(para.tok)}, %${Math.round(para.tok)}.`, 2.5); icCiz(); ciz(k);
   }
   addEventListener('keydown', (e) => { if (!pen.hidden && e.code === 'Escape') kapat(); }, true);
@@ -121,9 +122,9 @@ export function yemekKur({ tekne, bildir, S, paylas }) {
     ac() { if (!pen.hidden) return kapat(); icCiz(); pen.hidden = false; S.secim(); ciz(); },
     yakin(k, yaw) { if (!kamarada(k.x, k.z)) return false; const dx = D.x - k.x, dz = D.z - k.z, m = Math.hypot(dx, dz) || 1; return m < 1.15 && (dx * -Math.sin(yaw) + dz * -Math.cos(yaw)) / m > 0.6; },
     // mangaldan pay: iyi pişmiş balık daha çok doyurur
-    balik(kg, iyi) { para.doy(Math.min(55, 18 + kg * 70) * (iyi ? 1 : 0.75)); },
+    balik(kg, iyi, cig) { para.doy(Math.min(55, 18 + kg * 70) * (cig ? 0.35 : iyi ? 1 : 0.75)); if (cig) { mide = Date.now() + 120000; S.midem?.(); } },
     // çok aç ya da çok tokken av biraz zorlaşır; arada fark yok
-    etki() { const t = para.tok; return t < TOK.cokAc ? AC : t > TOK.fazla ? FAZLA : null; },
+    etki() { const t = para.tok; if (mide > Date.now()) return MIDE; return t < TOK.cokAc ? AC : t > TOK.fazla ? FAZLA : null; },
     guncelle(dt, k) {
       const hedef = pen.hidden ? 0 : -1.75, r = kapak.rotation.y; if (Math.abs(hedef - r) > 0.002) { kapak.rotation.y = r + (hedef - r) * Math.min(1, dt * 7); ic.visible = kapak.rotation.y < -0.02; }
       if ((son += dt) < 2) return; son = 0; g.visible = Math.hypot(k.x - D.x, k.z - D.z) < 14;
@@ -132,6 +133,7 @@ export function yemekKur({ tekne, bildir, S, paylas }) {
     },
   };
 }
+let mide = 0; const MIDE = { guc: 1.08, pencere: 0.88, dinc: 0.9 }; // çiğ balık: iki dakika mide bulantısı, soda geçirir
 const AC = { guc: 1.12, pencere: 0.84, dinc: 0.86 }, FAZLA = { guc: 1.05, pencere: 0.87, dinc: 0.93 };
 export const tamAdi = (k) => { const y = YEMEK[k]; return `${y.marka} ${y.ad}`.trim(); };
 

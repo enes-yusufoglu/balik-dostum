@@ -288,6 +288,9 @@ export const vinlama = (g) => nota(180 + g * 420, 170 + g * 430, 0.14, 0.012 + g
 // satış: çekmece ve bozuk para
 export const para = () => { patla({ frekans: 900, son: 300, sure: 0.09, guc: 0.12 }); [1568, 2093, 2637].forEach((f, i) => nota(f, f * 0.995, 0.28, 0.05, 'triangle', 0.09 + i * 0.07)); };
 export const cizz = (g) => patla({ frekans: 3600 + Math.random() * 3800, sure: 0.07 + Math.random() * 0.12, guc: 0.002 + g * 0.03, q: 0.9, atak: 0.012 }); // mangalda yağ cızırtısı
+export const atesCit = (g) => { patla({ frekans: r(1400, 3800), son: r(500, 900), sure: r(0.008, 0.03), guc: 0.09 * g, q: 1.6, atak: 0.001 }); if (g >= 1) patla({ frekans: 700, son: 1900, sure: 0.35, guc: 0.08, q: 0.8, atak: 0.12 }); }; // odun çıtırtısı; g 1: çıra tutuşur
+export const ufleSes = (g) => patla({ frekans: 420, son: 900, sure: 0.2, guc: 0.07 * g, tip: 'lowpass', atak: 0.07 });
+export const midem = () => { nota(95, 60, 0.35, 0.09, 'sine'); nota(70, 120, 0.3, 0.07, 'sine', 0.3); };
 export const secim = () => nota(880, 660, 0.05, 0.03, 'square');
 export const deklansor = () => { nota(2600, 1500, 0.03, 0.04, 'square'); setTimeout(() => nota(1500, 900, 0.04, 0.035, 'square'), 70); };
 

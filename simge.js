@@ -40,7 +40,7 @@ const YOL = {
   makara: '<circle cx="12" cy="13" r="6.500"/><circle cx="12" cy="13" r="2"/><path d="M12 11V3M9 3h6M18.500 13H22"/>',
   tel: '<path d="M7 4h10M7 20h10M8 4v16M16 4v16M8 8l8 2M8 12l8 2M8 16l8 2"/>',
   pati: '<g fill="currentColor"><ellipse cx="12" cy="16" rx="4.500" ry="3.800"/><ellipse cx="5.500" cy="11.500" rx="1.700" ry="2.200"/><ellipse cx="9.500" cy="7.500" rx="1.800" ry="2.400"/><ellipse cx="14.500" cy="7.500" rx="1.800" ry="2.400"/><ellipse cx="18.500" cy="11.500" rx="1.700" ry="2.200"/></g>',
-  dalga: '<path d="M2 9c3-3 5-3 7 0s4 3 6 0 4-3 7 0M2 16c3-3 5-3 7 0s4 3 6 0 4-3 7 0"/>',
+  yelpaze: '<path d="M12 21v-7"/><path d="M12 14C6 14 4 11 4 8c0-3 3.500-5 8-5s8 2 8 5c0 3-2 6-8 6z"/><path d="M12 14V3M12 14 7 4.500M12 14l5-9.500"/>', dalga: '<path d="M2 9c3-3 5-3 7 0s4 3 6 0 4-3 7 0M2 16c3-3 5-3 7 0s4 3 6 0 4-3 7 0"/>',
   kisi: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-8 13-8 13 0M16 5a3.300 3.300 0 0 1 0 6.200M18 14.500c2.300.8 3.500 2.700 3.500 5.500"/>',
   dumen: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.800"/><path d="M12 2v8M12 14v8M2 12h8M14 12h8M5 5l5 5M14 14l5 5M19 5l-5 5M10 14l-5 5"/>',
   tekne: '<path d="M2 14h20l-3 6H5zM7 14V8h7v6M14 10h4v4M10 8V4"/>',

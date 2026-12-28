@@ -29,6 +29,7 @@ if (dokunmatik) {
   #dokun .sarma button{border-radius:50%;width:calc(var(--b)*1.36);height:calc(var(--b)*1.36);background:rgba(31,110,172,.88);font-size:12px}
   #dokun .sarma .hsar{width:calc(var(--b)*1.2);height:calc(var(--b)*1.2);background:rgba(20,84,138,.88);font-size:10.5px}
   #dokun .sarma .sim{font-size:calc(var(--b)*.42);margin-bottom:-2px} #dokun .sarma .hsar .sim{font-size:calc(var(--b)*.34)}
+  #dokun .sarma.yelpaze{display:none} body.dokun.ates[data-hal=hazir] #dokun .yelpaze{display:flex;bottom:calc(var(--alt) + var(--b)*1.3)} #dokun .yelpaze button{background:rgba(178,74,22,.9);font-size:11px}
   #dokun .sarma button.basili{background:#fff;color:#10222c}
   #dokun .ana .tel{grid-column:1;grid-row:2;font-size:11px} #dokun .ana .tel svg{width:calc(var(--b)*.5);height:calc(var(--b)*.5);pointer-events:none;overflow:visible} #dokun .tel .yay{transform-origin:12px 9px;transition:transform .16s} #dokun .tel.acik .yay{transform:rotate(-105deg)}
   #dokun .ana .tel.acik{background:#ffb347;color:#14212b;border-color:#fff}
@@ -182,6 +183,7 @@ if (dokunmatik) {
   const kamis = document.createElement('button'); kamis.className = 'kamis'; kamis.setAttribute('aria-label', 'Kamış: yukarı kaldır, aşağı indir'); kamis.oncontextmenu = (e) => e.preventDefault();
   kamis.innerHTML = `<b>Kaldır</b><b class="a">İndir</b><i>${simge('kaldir')}</i>`; ana.append(kamis); kamisKolKur(kamis, kamis.querySelector('i'));
   tus(ana, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h10M7 14h10M8.5 5c.8 3 .8 6 0 9M15.5 5c-.8 3-.8 6 0 9M12 14v6M8 20h8"/><path class="yay" d="M4 11.5C4 1 20 1 20 11.5"/></svg>', 'Teli aç', 'KeyB', 'tel');
+  tus(kutu(kok, 'sarma yelpaze'), simge('yelpaze'), 'Yelpazele', 'Space', 'sar'); // yalnız yanan mangalın başında
   const sarma = kutu(kok, 'sarma');
   tus(sarma, simge('makara'), 'SAR', 'Space', 'sar');
   { // basılı tutunca hızlı sarar; kısa dokunuş kendi kendine sarmayı başlatır, bir daha dokunmak durdurur

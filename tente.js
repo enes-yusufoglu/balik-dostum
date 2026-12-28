@@ -63,7 +63,7 @@ export function tenteKur({ tekne, mangal, ses }) {
           const ax = y * (X - 0.12), yy = Y0 - 0.075 - (y > 0 ? 0.035 : 0), by = uy - 0.03 - (y > 0 ? 0.02 : 0), yar = uz / 2, ic = Math.sqrt(Math.max(0, KOL * KOL - yar * yar)), ex = ax - y * ic, ez = Z0 + yar, ey = (yy + by) / 2;
           k[0].position.set(ax, yy, Z0); k[0].lookAt(k[0].parent.localToWorld(new THREE.Vector3(ex, ey, ez))); k[1].position.set(ex, ey, ez); k[1].lookAt(k[1].parent.localToWorld(new THREE.Vector3(ax, by, Z0 + uz)));
         }
-        for (const k of kanat) k.rotation.z = -k.userData.y * (1.5 - 1.13 * e);
+        for (const k of kanat) { k.rotation.z = -k.userData.y * (1.45 - 1.08 * e); k.scale.x = 0.12 + 0.88 * e; } // kuruyken sırta sarılı durur, ateşin üstünü kapatmaz
       }
       // damlalar
       if (yakin && islak > 0.05) { damla.visible = true; if (Math.random() < dt * (4 + yagmur * 60) * islak) serbestDamla(); } else if (!yakin) damla.visible = false;
