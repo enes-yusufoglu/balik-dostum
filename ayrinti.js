@@ -38,14 +38,14 @@ function kagit(v) { // barograf kâğıdı: son 12 saat
   for (let h = Math.ceil(en / a) * a; h <= cok; h += a) s += `<path d="M0 ${y(h)}H${W}" stroke="#c9a98f" stroke-width=".6"/><text x="4" y="${y(h) - 2}" font-size="9" fill="#7a5c45">${h}</text>`;
   return s + `<path d="M${v.map((h, i) => `${(i * W / (v.length - 1)).toFixed(1)} ${y(h).toFixed(1)}`).join('L')}" fill="none" stroke="#23408c" stroke-width="2"/><text x="4" y="${H - 3}" font-size="9" fill="#7a5c45">12 saat önce</text><text x="${W - 4}" y="${H - 3}" font-size="9" text-anchor="end" fill="#7a5c45">şimdi</text></svg>`;
 }
-const SEK = ['Deniz', 'Takım', 'Kova', 'Harita', 'Ekran'], GOS = { Deniz: 'gHava', Takım: 'gTakim', Kova: 'gKova', Harita: 'radar' };
+const SEK = ['Deniz', 'Takım', 'Kova', 'Harita', 'Ekran'], GOS = { Deniz: 'gHava', Takım: 'gTakim', Kova: 'gKova', Harita: 'radar' }, SEC = new Set(['gKova', 'gSkor', 'gYaris']), gorunur = (k) => (SEC.has(k) ? ayar[k] === 1 : ayar[k] !== 0); // SEC: istenirse açılanlar
 // g: { dh(), oyun() → anlık değerler, ac: { menu, harita, oda, ayarlar, envanter, balik, tuslar, saat, yayin }, rozet, kol(), acildi() }
 export function ayrintiKur(g) {
   let sek = 'Deniz', imza = '', zam = 0; const dial = kadranKur('ruzgar', 200, 1);
   const bas = el('header'), ana = el('main'), alt = el('footer'); pen.append(bas, ana, alt);
   const git = (f) => () => { kapat(); f(); };
   const dug = (ic, ad, f, c = '') => el('button', { innerHTML: ic + ad, onclick: f, className: c });
-  const goster = () => { const k = GOS[sek]; if (!k) return; ayar[k] = ayar[k] === 0 ? 1 : 0; sakla(); ciz(); };
+  const goster = () => { const k = GOS[sek]; if (!k) return; ayar[k] = gorunur(k) ? 0 : 1; sakla(); ciz(); };
   const G = {
     Deniz() {
       const d = g.dh(), o = g.oyun(), v = d.gecmis(), fark = d.basinc - Math.round(v[0]);
@@ -69,7 +69,7 @@ export function ayrintiKur(g) {
     },
     Harita() { const o = g.oyun(); return [el('div', { className: 'iki' }, el('div', { innerHTML: '<h4>Bulunduğun yer</h4>' + o.yer.map((x) => st(...x)).join('') }), el('div', { innerHTML: '<h4>Merada ne var</h4>' + o.meraBalik.map((x) => st(...x)).join('') }))]; },
     Ekran() {
-      const T = [['gHava', 'Hava şeridi'], ['gCihaz', 'Balık bulucu'], ['radar', 'Çevre sonarı'], ['gTakim', 'Yem ve kurşun'], ['gKova', 'Kova ayrıntısı'], ['gHal', 'Açlık ve takım durumu'], ['gSkor', 'Skor kutusu', 1], ['gYaris', 'Av yarışması', 1]], A = g.ac, k = (t) => (g.kol() ? '' : t);
+      const T = [['gHava', 'Hava şeridi'], ['gCihaz', 'Balık bulucu'], ['radar', 'Çevre sonarı'], ['gTakim', 'Yem ve kurşun'], ['gKova', 'Kova ayrıntısı', 1], ['gHal', 'Açlık ve takım uyarısı'], ['gSkor', 'Skor kutusu', 1], ['gYaris', 'Av yarışması', 1]], A = g.ac, k = (t) => (g.kol() ? '' : t);
       const L = [[simge('canta'), 'Mera ve takım', A.menu, k('Tab')], [cizim('capa'), 'Harita', A.harita, k('P')], [cizim('kasa'), 'Envanter', A.envanter, k('I')], [simge('kitap'), 'Balıklarım', A.balik, ''], [simge('simit'), 'Oda', A.oda, k('O')], [cizim('tv'), 'Radyo, televizyon', A.yayin, k('0')], [cizim('gunes'), 'Saati değiştir', A.saat, k('Z')], [simge('kitap'), 'Öğretici', A.ogretici, ''], [cizim('oynat'), 'Tuşlar', A.tuslar, k('H')], [simge('disli'), 'Ayarlar', A.ayarlar, '']];
       const s1 = el('div', { className: 'ln' }), s2 = el('div', { className: 'ln' });
       for (const [i, a, f, t] of L) { const b = el('button', { innerHTML: `${i}${a}<span>${t}</span>`, onclick: git(f) }); if (a === 'Ayarlar' && g.rozet()) b.lastChild.textContent = 'Yenilik var'; s1.append(b); }
@@ -82,7 +82,7 @@ export function ayrintiKur(g) {
     const od = [...pen.querySelectorAll('button')].indexOf(pen.querySelector('.kolodak') ?? document.activeElement), kol = g.kol();
     bas.replaceChildren(...(kol ? [el('span', { className: 't', innerHTML: tusCiz('L1') })] : []), ...SEK.map((s) => el('button', { textContent: s, className: s === sek ? 'on' : '', onclick: () => ac(s) })), ...(kol ? [el('span', { className: 't', innerHTML: tusCiz('R1') })] : []));
     const kay = ana.scrollTop; ana.replaceChildren(...G[sek]()); ana.scrollTop = kay;
-    const a = ALT[sek], k = GOS[sek], v = ayar[k] !== 0;
+    const a = ALT[sek], k = GOS[sek], v = gorunur(k);
     alt.hidden = !a; alt.style.display = a ? '' : 'none';
     if (a) alt.replaceChildren(dug(a[2], a[0], git(g.ac[a[1]])), el('span', { className: 'bos' }), dug(kol ? tusCiz('▢') : cizim(v ? 'evet' : 'hayir'), v ? 'Ana ekranda görünüyor' : 'Ana ekranda gizli', goster, 'an' + (v ? ' on' : '')));
     if (od >= 0) { const b = pen.querySelectorAll('button')[od]; if (b) pen.odak = b; }

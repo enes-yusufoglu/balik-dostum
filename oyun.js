@@ -47,7 +47,7 @@ import { yolSuresi, sureYaz, kisaAd as yoreAd } from './yolculuk.js';
 import { kiraKur } from './kiralik.js';
 import { yayinKur } from './yayin.js';
 import { mangalKur } from './mangal.js';
-import { yemekKur, tokRenk } from './yemek.js';
+import { yemekKur, tokRenk, tokAd } from './yemek.js';
 import { yemPaylasKur } from './yempaylas.js';
 import { susKur, SUS_AD } from './teknesus.js';
 import { yarismaKur } from './yarisma.js';
@@ -379,12 +379,13 @@ function yiprat(t, d, b = 0, kirma = false) { // kirma: parça bu işte kırıla
 const esik = (k, v, sozler) => { const e = sozler.find(([s]) => v < s)?.[0] ?? 100; if (e < (uyarilan[k] ?? 100)) bildir(sozler.find(([s]) => s === e)[1], 4); uyarilan[k] = e; };
 function ipYiprat(n) { if (deneme?.takimsiz || !(n > 0)) return; esik('ip' + secim.misina, para.ipYor(secim.misina, n * (sade() ? 0.5 : 1)), [[12, 'İpin kopmak üzere! İskelede yenisini sardır.'], [25, 'İpin inceldi, taşıdığı yük azaldı. Yeni ip sardır.'], [45, 'İpin yıprandı.']]); }
 function igneKorelt(n) { if (deneme?.takimsiz || sahte()) return; esik('igne', para.sivriDus(secim.takim, n * (sade() ? 0.6 : 1)), [[15, 'İğnenin ucu küt, balık zor takılır. Yem kutunun başında değiştir.'], [EK.KOR, 'İğnenin ucu köreldi. Yem takarken yenisini bağlarsın.']]); }
-// ekrandaki küçük barlar: [ad, yüzde, renk]
-function halBar() {
-  const t = para.tok, l = [[t < TOK.ac ? 'Açlık' : 'Tokluk', Math.min(100, t), tokRenk(t)]];
+// ekrandaki uyarı: yalnız ilgilenmek gerekeni söyler, en acil iki tanesi: [yazı, renk]. Hepsi Takım ve çanta ekranında durur
+function halBar() { const l = halUyari().sort((a, b) => a[2] - b[2]); return l.slice(0, 2); }
+function halUyari() {
+  const t = para.tok, l = t < TOK.ac || t > TOK.fazla ? [[tokAd(t), tokRenk(t), t < TOK.ac ? t : 34]] : [];
   if (elBos || kovam.elde || dumen) return l;
-  const hk = para.parca('kamis', secim.kamis).d, m = para.parca('makine', secim.makine), ip = para.ipHal(secim.misina), s = para.sivri(secim.takim), e = (ad, v) => l.push([ad, v, EK.halRenk(v)]);
-  e('Kamış', hk); e(m.b < 35 && m.b < m.d ? 'Makine yağı' : 'Makine', Math.min(m.d, m.b)); e(`İp ${ipM()} m`, ip); if (!sahte()) e(kanca() > 1 ? `İğne ${saglam()}/${kanca()}` : 'İğne', saglam() > 0 ? s : 0);
+  const hk = para.parca('kamis', secim.kamis).d, m = para.parca('makine', secim.makine), ip = para.ipHal(secim.misina), s = para.sivri(secim.takim), e = (ad, v) => { if (v < 35) l.push([`${ad} %${Math.max(0, Math.round(v))}`, EK.halRenk(v), v]); };
+  e('Kamış', hk); e(m.b < 35 && m.b < m.d ? 'Makine yağı' : 'Makine', Math.min(m.d, m.b)); e('İp', ip); if (!sahte() && saglam() > 0) e('İğne ucu', s);
   return l;
 }
 // balığın o anki asılması kamışı ve makineyi yorar; kırılan parçanın adı döner
