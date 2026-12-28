@@ -3537,7 +3537,7 @@ const ciz = (dt) => {
     suKam.guncelle({ acik: suda && ayar.sukam !== 0 && para.sahip('alet', 'sukam') && !menuAcik && !arayuzAcik() && !fotoIste && !document.body.classList.contains('perde') && !document.body.classList.contains('kiyi') && !!o.balik + yemDerinligi() > 0.3,
       dt, t: zaman, tekne: balik.tekne, yem, derin: o.hal === 'cekim' ? Math.max(0.1, o.derin) : yemDerinligi(), dipDerin: dipDerin(yem.x, yem.z), dipTur: nokta(yem.x, yem.z)?.dip ?? 'kum', batik: /batık/i.test(nokta(yem.x, yem.z)?.ad ?? ''), dipte: !!o.dipte && dipli(), balik: o.balik, liste: balik.liste, yemAd: igneK(), yemVar: yemHazir(), hal: o.hal, tik: o.tik > 0, vakit: vakitAdi(), akis: [ax, az] }); }
   tahtaKoy(); balik.ekranaKoy(kamera); yayin.ekranaKoy(kamera);
-  cizici.render(sahne, kamera); suKam.ciz(sahne.environment); golgelik.isle();
+  dunya.toplu.guncelle(dt); cizici.render(sahne, kamera); suKam.ciz(sahne.environment); golgelik.isle();
   if (fotoIste) fotoAl();
 };
 const pil = pilKur({ ayar, menu: () => menuAcik, imza: () => [bakis.yaw, bakis.pitch, konum.x, konum.z, (sonG?.egim ?? 0) / 20, (sonG?.kamisYan ?? 0) / 20, sonG?.r2 ?? 0, sonG?.l2 ?? 0],

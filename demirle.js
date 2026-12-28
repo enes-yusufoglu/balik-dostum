@@ -8,7 +8,7 @@ const BASI = Math.PI / 2; // akıntı ve rüzgâr dünyada doğuya gider: baş b
 const EN_COK = 0.035; // saniyede en çok 2 derece
 
 export function demirleKur({ tekne, model, oynat, guc, oltada }) {
-  let cift = false, yer = null, w = 0, t = 0, dur = 0, inen = 0, halat = null;
+  let tur = 0, cift = false, yer = null, w = 0, t = 0, dur = 0, inen = 0, halat = null;
   function halatKur() { // kıçtaki demirin halatı
     const a = new THREE.Vector3(1.9, kupeste(KIC - 0.3) - 0.05, KIC - 0.1), b = new THREE.Vector3(1.9, -1.6, KIC + 5), yol = new THREE.QuadraticBezierCurve3(a, new THREE.Vector3(1.9, 0.75, KIC + 2.2), b);
     halat = new THREE.Mesh(new THREE.TubeGeometry(yol, 10, 0.02, 5), new THREE.MeshStandardMaterial({ color: 0xcfc4a4, roughness: 0.9 })); halat.name = 'kicDemir'; model.add(halat);
@@ -30,7 +30,7 @@ export function demirleKur({ tekne, model, oynat, guc, oltada }) {
       const hedef = cift ? yer.h + salla * 0.12 : BASI + salla, en = (sakin ? 0.0035 : EN_COK) * sinirla(k * 1.5, 0.3, 1);
       w += (sinirla(aci(hedef - tekne.h) * 0.12, -en, en) - w) * Math.min(1, dt * 0.6);
       const hiz = (sakin ? 0.03 : 0.16) * sinirla(k * 1.5, 0.3, 1), kay = (f) => sinirla(f * 0.08, -hiz, hiz) * dt;
-      if (!oynat(kay(yer.x - tekne.x), kay(yer.z - tekne.z), w * dt)) { w = 0; dur = 8; } // kıyıya ya da başka tekneye değecekse orada durur
+      if (!oynat(kay(yer.x - tekne.x), kay(yer.z - tekne.z), w * dt, ++tur % 8 !== 0)) { w = 0; dur = 8; } // kıyıya ya da başka tekneye değecekse orada durur (adımlar santimlik: sekizde bir bakmak yeter)
     },
   };
 }

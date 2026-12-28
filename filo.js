@@ -7,6 +7,7 @@ import { iskelePozu } from './iskele.js';
 import { dalgaY, gecenDalga } from './deniz.js';
 import { grafik } from './grafik.js';
 import { YAPI, dokula, tekneInsan, adYaz, kurumYaz } from './tekneler.js';
+import { uzakEs } from './lod.js';
 
 const C = new THREE.Color(), M = new THREE.Matrix4(), E = new THREE.Euler(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), BIR = new THREE.Vector3(1, 1, 1);
 // parça toplayıcı: hepsi tek ağ, renk köşelerde
@@ -81,11 +82,22 @@ const SG_AD = ['Mavi Vatan', 'Oruç Reis', 'Seyit Onbaşı', 'Piri Reis', 'Nusre
 const BUYUK = []; // ufuktan geçecek gemi: [tür, renk, ad, hız, uzaklık, süre]
 const zar = (n) => { const x = Math.sin(n * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); };
 
+// uzaktaki tekne ve tayfası sade eşiyle çizilir; yaklaşınca asıl ağ gelir. Kademe, karesi ekranda yarım noktadan küçükken seçilir
+const HUCRE = [0.07, 0.17]; let esAn = 0;
+export const ekran = { boy: 720 }; // çizilen gerçek yükseklik
+function esSec(n, m, t) {
+  if (!n) return; const e = n.userData, k0 = e.kademe_ ?? -1; let k = -1;
+  HUCRE.forEach((h, i) => { const D = Math.max(i ? 70 : 42, h * ekran.boy / 0.8); if (m > (k0 >= i ? D : D * 1.12)) k = i; }); if (k === k0) return;
+  e.asilGeo ??= n.geometry; e.es ??= [];
+  if (k >= 0 && !e.es[k]) { if (t - esAn < 0.4 && t >= esAn) return; esAn = t; e.es[k] = uzakEs(e.asilGeo, HUCRE[k]); } // turda bir ağ: kare takılmasın
+  e.kademe_ = k; n.geometry = k < 0 ? e.asilGeo : e.es[k];
+}
+const esSil = (n) => { if (n?.userData.es) { n.userData.es.forEach((g) => g?.dispose()); n.userData.asilGeo.dispose(); } };
 export function filoKur({ sahne, isikNoktalari }) {
   const grup = new THREE.Group(); sahne.add(grup);
   const mat = dokula(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   let liste = [], pozlar = { x: 0, z: 0, h: 0 }, geceMi = false;
-  const temizle = () => { for (const t of liste) { t.gitti = true; t.cakar?.geometry.dispose(); t.cakar?.material.dispose(); t.insan?.geometry.dispose(); t.yazi?.userData.birak(); grup.remove(t.g); t.ag.geometry.dispose(); t.isik.geometry.dispose(); t.isik.material.dispose(); t.kopuk.geometry.dispose(); } liste = []; };
+  const temizle = () => { for (const t of liste) { t.gitti = true; esSil(t.ag); esSil(t.insan); t.cakar?.geometry.dispose(); t.cakar?.material.dispose(); t.insan?.geometry.dispose(); t.yazi?.userData.birak(); grup.remove(t.g); t.ag.geometry.dispose(); t.isik.geometry.dispose(); t.isik.material.dispose(); t.kopuk.geometry.dispose(); } liste = []; };
   // düz yol adaya ya da kafese giriyorsa kenarından dolaşır
   function yol(a, b, engel, d = 0) {
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1 || d > 5) return [b];
@@ -175,7 +187,7 @@ export function filoKur({ sahne, isikNoktalari }) {
       const k = Math.min(1, 7 / b.boy); b.g.position.set(b.x, Math.sin(t * 0.9 + b.faz) * 0.12 * k + (b.boy < 12 ? 0.02 : 0), b.z); const kay = b.tip === 'sahil' ? Math.min(1, b.v / 11) : 0; b.g.position.y += kay * 0.3; b.g.rotation.set(Math.sin(t * 0.8 + b.faz * 2) * 0.035 * k + kay * (0.055 + Math.sin(t * 3.1) * 0.012), b.h, Math.sin(t * 1.1 + b.faz) * 0.05 * k + (b.tip === 'yelken' ? 0.09 : 0), 'YXZ');
       if (tekne) { // yaklaşınca tayfası ve borda yazısı gelir
         const m = Math.hypot(b.x - tekne.x, b.z - tekne.z); if (m < 80 + 170 * grafik.d.ada && b.kisiler?.length && !b.istendi) { b.istendi = true; tekneInsan(b.kisiler, () => !b.gitti).then((a) => { if (a && !b.gitti) b.g.add(b.insan = a); }).catch(() => {}); }
-        const sg = b.tip === 'sahil', gor = sg ? 330 : 120; if (m < (sg ? 300 : 90) && b.yaziYer && !b.yazi) b.g.add(b.yazi = sg ? kurumYaz(b.ad, b.yaziYer) : adYaz(b.ad, b.yaziYer, b.tip === 'kayik')); if (b.insan) b.insan.visible = m < 300; if (b.yazi) b.yazi.visible = m < gor;
+        const sg = b.tip === 'sahil', gor = sg ? 330 : 120; if (m < (sg ? 300 : 90) && b.yaziYer && !b.yazi) b.g.add(b.yazi = sg ? kurumYaz(b.ad, b.yaziYer) : adYaz(b.ad, b.yaziYer, b.tip === 'kayik')); if (b.insan) b.insan.visible = m < 300; esSec(b.ag, m - b.boy / 2, t); esSec(b.insan, m - b.boy / 2, t); if (b.yazi) b.yazi.visible = m < gor;
       }
       if (b.cakar) b.cakar.visible = b.alarm ? (t * 3.2 % 1) < 0.5 : geceMi && (t * 0.8 % 1) < 0.2;
       b.kopuk.visible = b.v > 0.8; b.kopuk.material.opacity = Math.min(0.42, b.v * 0.11);

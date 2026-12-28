@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { grafik } from './grafik.js';
 import { birlestir, duzBirles } from './birlestir.js';
 import { uzakAyrinti } from './lod.js';
+import { topluKur } from './toplu.js';
 import { Water } from 'three/addons/objects/Water.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { murettebat } from './insan.js';
@@ -13,7 +14,7 @@ import { capaBagla } from './capa.js';
 import { donatKur } from './donat.js';
 import { telsizYap } from './telsiz.js';
 import { altKat } from './altkat.js';
-import { filoKur } from './filo.js';
+import { filoKur, ekran as filoEkran } from './filo.js';
 import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, kesitS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
@@ -712,7 +713,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   zerreler.material.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <logdepthbuf_vertex>', 'gl_PointSize = min(gl_PointSize, 6.0);\n#include <logdepthbuf_vertex>'); }; // dibine gelen tane büyüyüp leke olmasın
   zerreler.frustumCulled = false; sahne.add(zerreler);
 
-  const ayrintiBak = uzakAyrinti(kamera);
+  const ayrintiBak = uzakAyrinti(kamera), toplu = topluKur(tekne);
   function guncelle(dt, t, akinti = 0, demir = false) {
     gunAkisi(dt); ayrintiBak([cevre, kiyi.kok]);
     cevre?.userData.yapilar?.guncelle(t, { gunduz: vakit !== 'gece', yagmur: hava.yagmur, ruzgar: ruzgar.g, kacin: [sonYer, ...filo.liste] });
@@ -738,7 +739,7 @@ export function dunyaKur(sahne, cizici, kamera) {
     if (golgeNo % 30 === 1 && grafik.d.sadeMalzeme) sadelestir(tekne); // sonradan yüklenen model de sadeleşir
     // yeni gelen parçalar görüş dışındayken bir kez çizilir: ilk dönüşte takılma olmasın
     if (golgeNo % 30 === 0) tekne.traverse((n) => { if (!n.isMesh) return; if (!n.userData.isindi) { n.userData.isindi = 1; n.userData.kes = n.frustumCulled; n.frustumCulled = false; } else if (n.userData.isindi === 1) { n.userData.isindi = 2; n.frustumCulled = n.userData.kes; } });
-    (pasarel ??= pasarelKur(tekne)).guncelle(t); koltukCiz(tekne); tekne.userData.bayrak?.(t); donat?.guncelle(t, ruzgar.g, [salinim.rz, salinim.rx]); if (golgeNo % grafik.d.insanKare === 0) { insanlar.guncelle(t); kiyi.guncelle(t); } filo.guncelle(t);
+    (pasarel ??= pasarelKur(tekne)).guncelle(t); koltukCiz(tekne); tekne.userData.bayrak?.(t); donat?.guncelle(t, ruzgar.g, [salinim.rz, salinim.rx]); if (golgeNo % grafik.d.insanKare === 0) { insanlar.guncelle(t); kiyi.guncelle(t); } filoEkran.boy = cizici.domElement.height; filo.guncelle(t);
     if ((martiBak -= dt) < 0) { martiBak = 3; const n = martiKalabalik(); martiSayi += Math.sign(n - martiSayi); } // birer birer gelir, birer birer gider
     martilar.forEach((k, i) => {
       const kal = i < martiSayi;
@@ -913,5 +914,5 @@ export function dunyaKur(sahne, cizici, kamera) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
     tekne.getObjectByName('tekne')?.userData.duzTek?.tazele();
   }
-  return { ciftlikUst: (X, Z) => cevre?.userData.ciftlik?.ustu(X, Z) ?? null, ciftlikDeg: (X, Z, y) => cevre?.userData.ciftlik?.deg(X, Z, y) ?? '', sus(l) { susS = l; donat?.sus(l); }, pusVer, malzeme, gokHazir: bulutHazir, anlik: (v) => { if (anlik && !v) isit(300); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k, h) => alt?.goster(k.x, k.z, k.kat, h), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, carpmaYeri, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, isitBagla: (f) => { isitEk = f; }, binerken, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran, yuk) => sallan(dt, t, iz.hiz, iz.donus, oran, yuk), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { toplu, ciftlikUst: (X, Z) => cevre?.userData.ciftlik?.ustu(X, Z) ?? null, ciftlikDeg: (X, Z, y) => cevre?.userData.ciftlik?.deg(X, Z, y) ?? '', sus(l) { susS = l; donat?.sus(l); }, pusVer, malzeme, gokHazir: bulutHazir, anlik: (v) => { if (anlik && !v) isit(300); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k, h) => alt?.goster(k.x, k.z, k.kat, h), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, carpmaYeri, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, isitBagla: (f) => { isitEk = f; }, binerken, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran, yuk) => sallan(dt, t, iz.hiz, iz.donus, oran, yuk), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }

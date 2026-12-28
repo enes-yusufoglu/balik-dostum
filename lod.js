@@ -17,6 +17,24 @@ export function parcala(m) {
   for (const s of S) { for (const i of s.u) { yeni[k++] = at(i * 3); yeni[k++] = at(i * 3 + 1); yeni[k++] = at(i * 3 + 2); } boy.push(s.r); son.push(k); }
   g.setIndex(new THREE.BufferAttribute(yeni, 1)); m.userData.kademe = { boy, son };
 }
+// uzaktan bakılan ağın sade eşi: aynı küçük kareye, aynı yöne ve renge düşen köşeler birleşir. Kare ekranda yarım noktadan küçükken fark görünmez
+export function uzakEs(geo, hucre) {
+  const A = Object.entries(geo.attributes), p = geo.attributes.position, nr = geo.attributes.normal, r = geo.attributes.color, N = p.count, ix = geo.index?.array, T = (ix ? ix.length : N) / 3 | 0;
+  const no = new Uint32Array(N), kume = new Map(), say = [], k = (v) => Math.round(v / hucre);
+  for (let i = 0; i < N; i++) {
+    const x = nr.getX(i), y = nr.getY(i), z = nr.getZ(i), a = Math.abs(x), b = Math.abs(y), c = Math.abs(z), yon = a > b && a > c ? (x > 0 ? 0 : 1) : b > c ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5;
+    const ad = k(p.getX(i)) + ',' + k(p.getY(i)) + ',' + k(p.getZ(i)) + ',' + yon + (r ? ',' + Math.round(Math.sqrt(r.getX(i)) * 6) + ',' + Math.round(Math.sqrt(r.getY(i)) * 6) + ',' + Math.round(Math.sqrt(r.getZ(i)) * 6) : '');
+    let e = kume.get(ad); if (e === undefined) { kume.set(ad, e = say.length); say.push(0); } no[i] = e; say[e]++;
+  }
+  const g = new THREE.BufferGeometry(), M = say.length;
+  for (const [ad, a] of A) { const b = a.itemSize, d = new Float32Array(M * b); for (let i = 0; i < N; i++) for (let q = 0; q < b; q++) d[no[i] * b + q] += a.getComponent(i, q) / say[no[i]]; g.setAttribute(ad, new THREE.BufferAttribute(d, b)); }
+  g.normalizeNormals(); const u = [], var_ = new Set();
+  for (let i = 0; i < T; i++) {
+    const a = no[ix ? ix[i * 3] : i * 3], b = no[ix ? ix[i * 3 + 1] : i * 3 + 1], c = no[ix ? ix[i * 3 + 2] : i * 3 + 2]; if (a === b || b === c || a === c) continue;
+    const s = [a, b, c].sort((x, y) => x - y), f = s[0] * M * M + s[1] * M + s[2]; if (var_.has(f)) continue; var_.add(f); u.push(a, b, c);
+  }
+  g.setIndex(u); return g;
+}
 const bolunur = (m) => m.isMesh && !m.isInstancedMesh && !m.isSkinnedMesh && !Array.isArray(m.material) && !m.material.map && !m.material.alphaTest && !m.material.transparent && !m.geometry.groups.length && !m.geometry.morphAttributes.position && (m.geometry.index?.count ?? m.geometry.attributes.position.count) > 7500;
 export function uzakAyrinti(kamera) {
   // 1. katman yalnız gözle görülür: denizdeki küçük aynada seçilmeyecek parça aynaya hiç çizilmez
@@ -34,7 +52,7 @@ export function uzakAyrinti(kamera) {
     const s = grafik.kat, nokta = s <= 3 ? 2.4 : s <= 6 ? 1.6 : s <= 8 ? 1 : 0.6, tan = Math.tan(kamera.fov * Math.PI / 360), esik = nokta / 360 * tan, esikA = 8 / Math.max(128, grafik.d.yansima) * tan;
     goz.setFromMatrixPosition(kamera.matrixWorld); let ayrildi = false;
     for (const kok of kokler) kok?.traverseVisible((n) => {
-      if (!n.isMesh || !n.geometry?.attributes.position || n.frustumCulled === false) return;
+      if (!n.isMesh || !n.geometry?.attributes.position || n.frustumCulled === false || n.userData.toplu) return;
       const b = olcu(n); if (!(b.r > 0)) return;
       const d = yer.copy(b.m).applyMatrix4(n.matrixWorld).distanceTo(goz), yakin = Math.max(0.5, d - b.r); let k = n.userData.kademe;
       if (!k && !ayrildi && kok.name === 'kiyi' && yakin > 25 && bolunur(n)) { parcala(n); k = n.userData.kademe; ayrildi = true; } // turda bir ağ: kare takılmasın
