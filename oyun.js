@@ -101,7 +101,8 @@ const rastgele = (a, b) => a + Math.random() * (b - a);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 // ---------- sahne ----------
-const cizici = new THREE.WebGLRenderer({ antialias: grafik.seviye >= 6 && !/[?&]puruz\b/.test(location.search), powerPreference: 'high-performance' }); // kenar yumuşatma yalnız sayfa açılırken seçilir
+const cizici = new THREE.WebGLRenderer({ alpha: true, /* televizyon camı delik olabilsin: YouTube tuvalin arkasında oynar */ antialias: grafik.seviye >= 6 && !/[?&]puruz\b/.test(location.search), powerPreference: 'high-performance' }); // kenar yumuşatma yalnız sayfa açılırken seçilir
+cizici.setClearAlpha(1); // yalnız televizyon camı delik; başka hiçbir yerden sayfa görünmez
 cizici.debug.checkShaderErrors = /[?&]golgehata\b/.test(location.search); // denetim her malzemede ekran kartını bekletir: yalnız istenince
 grafik.tani(cizici.getContext());
 let olcek = 1;
@@ -3253,7 +3254,7 @@ const ciz = (dt) => {
   { const [ax, az] = akisYonu();
     suKam.guncelle({ acik: suda && ayar.sukam !== 0 && para.sahip('alet', 'sukam') && !menuAcik && !arayuzAcik() && !fotoIste && !document.body.classList.contains('perde') && !document.body.classList.contains('kiyi') && !!o.balik + yemDerinligi() > 0.3,
       dt, t: zaman, tekne: balik.tekne, yem, derin: o.hal === 'cekim' ? Math.max(0.1, o.derin) : yemDerinligi(), dipDerin: dipDerin(yem.x, yem.z), dipTur: nokta(yem.x, yem.z)?.dip ?? 'kum', batik: /batık/i.test(nokta(yem.x, yem.z)?.ad ?? ''), dipte: !!o.dipte && dipli(), balik: o.balik, liste: balik.liste, yemAd: igneK(), yemVar: yemHazir(), hal: o.hal, tik: o.tik > 0, vakit: vakitAdi(), akis: [ax, az] }); }
-  tahtaKoy();
+  tahtaKoy(); yayin.ekranaKoy(kamera);
   cizici.render(sahne, kamera); suKam.ciz(sahne.environment);
   if (fotoIste) fotoAl();
 };
