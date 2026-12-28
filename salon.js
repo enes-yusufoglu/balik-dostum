@@ -7,6 +7,7 @@ export const ZEMIN = ALT.y;
 const MASA = { ad: 'Oyun masası', bak: (x, z, y) => x < 0.3 && z > -0.6 && z < 0.8 && Math.sin(y) > 0.35 }; // pişti, okey: kendi penceresinde
 const YERLER = {
   langirt: { ad: 'Langırt', x: -0.3, z: 1.25, iki: [-0.3, 2.1], yaw: 1.57, yukle: () => import('./langirt.js'), bak: (x, z, y) => x < 0.45 && z > 0.75 && z < 2.45 && Math.sin(y) > 0.35 },
+  kule: { ad: 'Denge kulesi', x: -0.72, z: 0.3, iki: [-0.72, -0.3], yaw: 1.57, yukle: () => import('./kule.js'), bak: () => false }, // oyun masasından seçilir
   dart: { ad: 'Dart', x: 1.15, z: 2.98, iki: [0.6, 3.05], yaw: Math.PI, yukle: () => import('./dart.js'), bak: (x, z, y) => x > 0.2 && z > 2.75 && z < 4.6 && Math.cos(y) < -0.3 },
   bilardo: { ad: 'Bilardo', x: 0.12, z: 2.8, iki: [0.12, 4.4], yaw: 1.57, yukle: () => import('./bilardo.js'), bak: (x, z, y) => (x < 0.45 && z > 2.4 && z < 4.75 && Math.sin(y) > 0.15) || (x < 0.2 && z > 1.7 && z <= 2.5 && Math.cos(y) < -0.3) },
 };
@@ -39,9 +40,9 @@ export function parlak() {
 
 export function salonKur({ tekne, konum, bakis, kamera, S, bildir, titret, oda, klavye, kolX, dokunda, mesgul }) {
   const masaKok = document.createElement('div'); masaKok.id = 'masaPen'; masaKok.hidden = true; document.body.append(masaKok); let masa = null, masaB = null;
-  const masaYukle = () => (masaB ??= import('./masa.js').then((m) => (masa = m.masaKur({ kok: masaKok, S, bildir, oda, yolla: (v) => yolla('masa', v) }))).catch((e) => { masaB = null; throw e; }));
+  const masaYukle = () => (masaB ??= import('./masa.js').then((m) => (masa = m.masaKur({ kok: masaKok, S, bildir, oda, yolla: (v) => yolla('masa', v), kule: { ac: () => { masa.kapat(); gir('kule'); }, kim: () => [...digerleri.kule.values()].map((v) => v.ad) } }))).catch((e) => { masaB = null; throw e; }));
   const masada = () => altta && konum.kat === -1 && !mesgul() && MASA.bak(konum.x, konum.z, bakis.yaw), masaAc = () => { masaYukle().then((m) => { if (konum.kat === -1) m.ac(); }).catch(() => bildir('Oyun yüklenemedi, internete bak.', 3)); return true; };
-  const oyunlar = {}, digerleri = { dart: new Map(), bilardo: new Map(), langirt: new Map() }; // masanın başındaki arkadaşlar: kimlik -> { ad, s, t }
+  const oyunlar = {}, digerleri = { dart: new Map(), bilardo: new Map(), langirt: new Map(), kule: new Map() }; // masanın başındaki arkadaşlar: kimlik -> { ad, s, t }
   let aktif = null, geldim = 0, varT = 0, tut = false, dokTut = false, eskiTut = false, saat = 0, hud = null, altta = false, son = '';
   const sey = () => tekne.getObjectByName('altkat')?.material;
   const yukle = (ad) => (oyunlar[ad] ??= { bekliyor: YERLER[ad].yukle().then((m) => {
@@ -132,5 +133,5 @@ body.salonda :is(#cihaz,#kovaHap,#dokun,#sol,#skor,#takim,#durumKart,#bulucu,#mu
   }
   return { get aktif() { return aktif; }, girdi, adim, kameraKoy, geldi, cik, tus: () => { if (aktif) { cik(); return true; } const k = gorunen(); return k ? gir(k) : masada() ? masaAc() : false; },
     masaKapat: () => masa ? masa.kapat() : (masaKok.hidden = true),
-    yazi: () => { const k = !aktif && gorunen(); if (!k) { if (aktif || !masada()) return null; const l = masa ? [...masa.digerleri.values()] : []; return [MASA.ad, l.length ? `${l[0].ad}${l.length > 1 ? ` ve ${l.length - 1} kişi` : ''} ile otur` : 'pişti ya da okey']; } const r = rakip(k); return [YERLER[k].ad, r ? (digerleri[k].size > 1 ? '' : `${r.ad} ile oyna`) : 'oyna']; }, _: { oyunlar, digerleri, gir, masaAc, get masa() { return masa; } } };
+    yazi: () => { const k = !aktif && gorunen(); if (!k) { if (aktif || !masada()) return null; const l = masa ? [...masa.digerleri.values(), ...digerleri.kule.values()] : []; return [MASA.ad, l.length ? `${l[0].ad}${l.length > 1 ? ` ve ${l.length - 1} kişi` : ''} ile otur` : 'pişti, okey, denge kulesi']; } const r = rakip(k); return [YERLER[k].ad, r ? (digerleri[k].size > 1 ? '' : `${r.ad} ile oyna`) : 'oyna']; }, _: { oyunlar, digerleri, gir, masaAc, get masa() { return masa; } } };
 }
