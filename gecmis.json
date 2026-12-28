@@ -1,5 +1,14 @@
 [
  {
+  "no": 264,
+  "surum": "264",
+  "an": "2026-12-28T01:50:44.350Z",
+  "notlar": [
+   "Dümendeyken haritadan yöre seçince yolu kendin sürersin: ok yönü, üst yazı kalan süreyi gösterir",
+   "Yolda dümeni bırakırsan kalan yolu kaptan götürür"
+  ]
+ },
+ {
   "no": 263,
   "surum": "263",
   "an": "2026-12-28T01:45:27.727Z",
