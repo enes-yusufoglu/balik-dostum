@@ -84,7 +84,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
   }
   // söylenenden ne istendiğini çıkarır; ilk uyan geçerlidir
   function anla(ham) {
-    const s = sade(ham), var_ = (r) => r.test(s), d = bilgi(), ben = ham.trim(); if (K) return kSayfa.anla(s, ben);
+    const s = sade(ham), var_ = (r) => r.test(s), d = bilgi(), ben = ham.trim(); if (onSoz && onSoz.anla(s, ben, api)) return; if (K) return kSayfa.anla(s, ben);
     if (sorulan === 'nasil' && !var_(/götür|gid|dön|balık/)) return nasil(var_(/kötü|değil|yok|yorgun|hasta|sıkıl|bezgin|üzgün|idare/) ? 'm_nasil_kotu' : 'm_nasil_iyi', ben);
     sorulan = '';
     if (var_(/iskele|limana|eve dön|kıyıya|dönelim|geri dön|balık hal/) && !d.sefer.bagli) return don(ben);
@@ -111,7 +111,9 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     cevap(sirayla('anlamadi', 'anla3', 'anla1', 'anla2'), ben);
   }
 
-  function ac(kisi = null) { if (!p.hidden) return; clearTimeout(kapanir); p.hidden = false; sorulan = ''; K = kisi; if (K) { kSayfa = K.ana({ bilgi, cevap, ciz, kapatirken }); const b = K.selam(); yaz(b); K.de(b, false); return ciz(kSayfa.ana); } const b = rast('buyur', 8); yaz(b); de(b, false); ciz(ana); }
+  // on: az önce olan bir şeye cevap (temas.js); söz zaten söylendiyse yalnız yazısı çıkar
+  let onSoz = null; const api = { cevap: (l, b) => { onSoz = null; cevap(l, b); }, kapatirken, ana: () => { onSoz = null; ciz(K ? kSayfa.ana : ana); } };
+  function ac(kisi = null, on = null) { if (!p.hidden) return; clearTimeout(kapanir); p.hidden = false; sorulan = ''; K = kisi; onSoz = on; if (K) kSayfa = K.ana({ bilgi, cevap, ciz, kapatirken }); if (on) { yaz(on.soz); if (!on.yeni) (K ? K.de : de)(on.soz); return ciz(on.sayfa(api)); } if (K) { const b = K.selam(); yaz(b); K.de(b, false); return ciz(kSayfa.ana); } const b = rast('buyur', 8); yaz(b); de(b, false); ciz(ana); }
   function kapat() { clearTimeout(kapanir); if (p.hidden) return; p.hidden = true; const t = tani; tani = null; try { t?.abort(); } catch {} }
   addEventListener('keydown', (e) => { if (p.hidden || e.repeat || e.target.closest?.('input')) return; if (e.code === 'Escape') return kapat(); const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (n) dugmeler[n[1] - 1]?.click(); });
   return { ac, kapat, dinle, anla, get kisi() { return p.hidden ? null : K; }, get acik() { return !p.hidden; } };

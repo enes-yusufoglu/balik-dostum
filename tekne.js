@@ -164,6 +164,9 @@ export function oturusYeri(no, yaw) {
   return null;
 }
 
+// itilince varılacak yer boş mu (temas.js)
+export const bosMu = (x, z, ex, ez) => basilir(x, z, 0) && !dolu(x, z, ex, ez, 0);
+
 // bakış yönüne göre yürüyüş; bakış tekne eksenine yakınsa düz gider, çapraz kaymaz
 let dolanan = 0, dolanYon = 1;
 export function adim(konum, yaw, sag, ileri, yol) {

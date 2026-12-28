@@ -286,6 +286,9 @@ export const cizz = (g) => patla({ frekans: 3600 + Math.random() * 3800, sure: 0
 export const secim = () => nota(880, 660, 0.05, 0.03, 'square');
 export const deklansor = () => { nota(2600, 1500, 0.03, 0.04, 'square'); setTimeout(() => nota(1500, 900, 0.04, 0.035, 'square'), 70); };
 
+// omuz omza çarpma: kumaş hışırtısı ve boğuk gövde
+export const omuz = (g) => { nota(120 - g * 30, 62, 0.09 + g * 0.05, 0.05 + g * 0.16, 'sine'); patla({ frekans: 900, son: 320, sure: 0.09 + g * 0.06, guc: 0.05 + g * 0.16, tip: 'lowpass' }); if (g > 0.5) patla({ frekans: 170, son: 90, sure: 0.12, guc: 0.12 + g * 0.2, tip: 'lowpass', gecikme: 0.12 }); };
+
 // teknenin bir şeye çarpması: tok gövde sesi ve su
 export const carpma = (guc) => {
   nota(90, 45, 0.5, 0.2 + guc * 0.25, 'triangle');

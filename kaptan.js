@@ -108,6 +108,15 @@ export function kaptanKur(tekne, golge, mico = false) {
   const onunde = (x, z, uz = 2.4) => { const o = durum.oyuncu; if (!o || durum.dumende) return false; const u = Math.hypot(x - o.x, z - o.z); return u < uz && Math.abs(sar(Math.atan2(o.x - x, o.z - z) - durum.bakis)) < 0.75; };
   const bosYer = (l, uz = 0.95) => { const k = insanlar(), bos = l.filter(([x, z]) => gecer(x, z, k)), ac = bos.filter(([x, z]) => k.every((e) => Math.hypot(e[0] - x, e[1] - z) > uz)); return ac.find(([x, z]) => !onunde(x, z)) ?? ac[0] ?? bos[0] ?? l[0]; };
   // yol verir: yana, geriye en yakın boş yere çekilir
+  // çarpılınca: gövde yaylanıp geri gelir (e), ayaklar birkaç santim kayar (kv); ayakta kalır
+  const it = { ex: 0, ez: 0, wx: 0, wz: 0, kx: 0, kz: 0, son: -9 };
+  const kay = (dx, dz) => { if (gecer(yer.x + dx, yer.z + dz)) { yer.x += dx; yer.z += dz; return true; } if (Math.abs(dx) > 1e-4 && gecer(yer.x + dx, yer.z)) { yer.x += dx; return true; } if (Math.abs(dz) > 1e-4 && gecer(yer.x, yer.z + dz)) { yer.z += dz; return true; } return false; };
+  function sendele(dt) {
+    it.wx += (-95 * it.ex - 9 * it.wx) * dt; it.wz += (-95 * it.ez - 9 * it.wz) * dt; it.ex = sinirla(it.ex + it.wx * dt, -0.26, 0.26); it.ez = sinirla(it.ez + it.wz * dt, -0.26, 0.26);
+    if (Math.hypot(it.kx, it.kz) > 0.02) { if (!kay(it.kx * dt, it.kz * dt)) it.kx = it.kz = 0; const s = Math.exp(-6 * dt); it.kx *= s; it.kz *= s; if (yer.hiz > 0.3) yer.hiz *= s; }
+    // işinin başından itildiyse, sen uzaklaşınca yerine döner
+    else if (vardi && !hedef.kisi && sonT - it.son > 1.2) { const dx = hedef.x - yer.x, dz = hedef.z - yer.z, u = Math.hypot(dx, dz), o = durum.oyuncu; if (u > 0.02 && u < 0.6 && !(o && Math.hypot(o.x - yer.x, o.z - yer.z) < 0.85)) { const a = Math.min(u, 0.35 * dt); kay(dx / u * a, dz / u * a); } }
+  }
   function cekil(t) {
     const o = durum.oyuncu ?? yer, k = insanlar(), l = []; for (const u of [0.9, 1.3, 1.8, 2.4]) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, x = yer.x + Math.sin(a) * u, z = yer.z + Math.cos(a) * u; if (gecer(x, z, k) && !onunde(x, z) && k.every((e) => Math.hypot(e[0] - x, e[1] - z) > 1.05)) l.push([x, z, u + (o ? 0.6 / Math.max(0.4, Math.hypot(o.x - x, o.z - z)) : 0)]); }
     l.sort((a, b) => a[2] - b[2]); for (const [x, z] of l.slice(0, 6)) { const y = yolBul(x, z); if (!y.tam) continue; is = 'cekil'; isT = 0; vardi = false; doluluk = 0; gizle(); pot(false); hedef = { x, z, yaw: Math.atan2(x - o.x, z - o.z), kisi: true, tam: true }; yol = y.l; bekle = 0; return true; } return false;
@@ -182,11 +191,13 @@ export function kaptanKur(tekne, golge, mico = false) {
     // tekne yatınca kişi dik durmaya çalışır; küpeşteye dayanan tekneyle yatar
     const dayali = vardi && ['kupeste', 'kontrol', 'demir', 'masa'].includes(is); denge += ((dayali ? 0.2 : 0.75) - denge) * Math.min(1, dt * 2); yasT += ((yasli ? 1 : 0) - yasT) * Math.min(1, dt * 2.2);
     { const c = Math.cos(yer.yaw), s = Math.sin(yer.yaw), rx = tekne.rotation.x, rz = tekne.rotation.z; k.g.rotation.order = 'YXZ'; k.g.rotation.x = -denge * (rx * c - rz * s) + yasT * 0.05; k.g.rotation.z = -denge * (rx * s + rz * c); }
+    if (dt) { let n = Math.ceil(dt / 0.02); const h = dt / n; while (n--) sendele(h); }
+    if (Math.abs(it.ex) + Math.abs(it.ez) > 1e-4) { const c = Math.cos(yer.yaw), s = Math.sin(yer.yaw), ax = it.ez, az = -it.ex; k.g.rotation.x += ax * c - az * s; k.g.rotation.z += ax * s + az * c; }
     k.g.position.set(yer.x + Math.sin(yer.yaw) * 0.27 * yasT, ZEMIN, yer.z + Math.cos(yer.yaw) * 0.27 * yasT); k.g.rotation.y = k.yaw = yer.yaw; engel[0] = yer.x; engel[1] = yer.z;
 
     // --- eller
     const w = vardi && yer.hiz < 0.2, ek = { yur: { hiz: Math.max(0.35, yer.hiz), x: 0, z: -1 }, is: is + (w ? 1 : 0) }; let durus = 'ayakta', bak = null; gizle(); yasli = false; if (yol.length && Math.abs(donus) > 0.12) bak = sinirla(donus, -0.9, 0.9); // baş gideceği yöne önce döner
-    if (o && !durum.dumende) { const u = Math.hypot(o.x - yer.x, o.z - yer.z), q = sar(Math.atan2(yer.x - o.x, yer.z - o.z) - yer.yaw); if (u < 3.2 && Math.abs(q) < 1.6 && (['sohbet', 'izle', 'konus', 'cekil'].includes(is))) bak = q; }
+    if (o && !durum.dumende) { const u = Math.hypot(o.x - yer.x, o.z - yer.z), q = sar(Math.atan2(yer.x - o.x, yer.z - o.z) - yer.yaw); if (u < 3.2 && Math.abs(q) < 1.6 && (sonT - it.son < 3 || ['sohbet', 'izle', 'konus', 'cekil'].includes(is))) bak = q; }
     // birbiriyle konuşurken başını ötekine çevirir
     if (durum.muhatap && !durum.konus) { const m = durum.muhatap, q = sar(Math.atan2(yer.x - m.x, yer.z - m.z) - yer.yaw); if (Math.abs(q) < 2.1) bak = sinirla(q, -1.1, 1.1); }
     const bardakD = () => ({ p: V(0.15, 0.98 + Math.sin(t * 1.5) * 0.003, -0.34), r: V(0, 1, 0), f: V(-0.75, 0, -0.65), tut: 'bardak' });
@@ -268,6 +279,6 @@ export function kaptanKur(tekne, golge, mico = false) {
     if (ek.somun != null) { avuc(k, 'D', v1); somun.visible = true; somun.position.copy(v1); somun.rotation.set(-0.5 * ek.somun, yer.yaw + 0.5, 0, 'YXZ'); }
     if (ek.firca) { const [b, y] = ek.firca; q1.setFromAxisAngle(Y, yer.yaw); firca.visible = firca.userData.bas.visible = true; firca.position.copy(b).applyQuaternion(q1).add(v1.set(yer.x, ZEMIN, yer.z)); firca.quaternion.setFromUnitVectors(Y, v1.copy(y).applyQuaternion(q1)); firca.userData.bas.position.copy(firca.position); firca.userData.bas.rotation.y = yer.yaw; }
   }
-  return { engel, durum, guncelle, yer, get is() { return is; }, get isT() { return vardi ? isT : -1; }, dene: (ad, t) => basla(ad, t), kapat() { gizle(); pot(false); } };
+  return { engel, durum, guncelle, yer, it: (nx, nz, g) => { it.son = sonT; it.wx += nx * g * 3.1; it.wz += nz * g * 3.1; it.kx += nx * g * 1.5; it.kz += nz * g * 1.5; }, kay: (dx, dz) => { it.son = sonT; return kay(dx, dz); }, get egim() { return Math.hypot(it.ex, it.ez); }, get is() { return is; }, get isT() { return vardi ? isT : -1; }, dene: (ad, t) => basla(ad, t), kapat() { gizle(); pot(false); } };
 }
 const MASA_UST = 0.85;
