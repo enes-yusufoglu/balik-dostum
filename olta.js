@@ -260,7 +260,7 @@ export function oltaKur(sahne) {
   // guncelle: kamış ve misina hesabı (saniyede en az 50). ciz: görüntü (yalnız ekrana çizilirken)
   let sonD = null, sonT = 0, sonL = null;
   const egri = (s, v) => hat.nokta(s * hat.UC, 0, hat.UC, v);
-  const carp = carpismaKur();
+  const carp = carpismaKur(), carpan = { vurus: 0, zor: 0, egim: 0, takili: false }; // vurus: okuyan sıfırlar (m/sn)
   let el = 0, elHiz = 0, yukHiz = 0, yanHizi = 0, kamisYaw = 0;
   // kamışın inebileceği en alçak açı
   function enAlt(d) {
@@ -297,7 +297,11 @@ export function oltaKur(sahne) {
     const c0 = 1 - sinirla(d.elde ?? 1, 0, 1), c = c0 * c0 * (3 - 2 * c0), ks = d.tutucu ? [-0.08, -0.32, -0.3] : [0.14, 0.12 + Math.sin(c0 * Math.PI) * 0.06, 0.72], kd = yukseklik + c * (d.tutucu ? 0.75 : 1.75);
     kok.set(0.17 + el * 0.34 + sapma * 0.13 + ks[0] * c, -0.3 + Math.max(-0.05, (yukseklik - 0.52) * 0.08) - el * 0.3 + ks[1] * c, -0.5 - el * 0.2 + ks[2] * c).applyAxisAngle(yukari, d.yaw).add(d.kamera.position);
     { const b = carp.adim(kok, kamisYaw - sapma, kd, boy, dt, c0 > 0); // kamış tekneye girmez
-      yon.set(-Math.sin(b.yaw) * Math.cos(b.dik), Math.sin(b.dik), -Math.cos(b.yaw) * Math.cos(b.dik)); kok.addScaledVector(yon, -b.geri); }
+      yon.set(-Math.sin(b.yaw) * Math.cos(b.dik), Math.sin(b.dik), -Math.cos(b.yaw) * Math.cos(b.dik));
+      const y = carp.yasla(kok, kamisYaw - sapma, kd, boy, dt, c0 > 0); d.daya = y.daya && { i: Math.max(2, Math.round(y.daya.s * hat.UC)), p: y.daya.p, n: y.daya.n };
+      if (y.vurus) carpan.vurus = Math.max(carpan.vurus, y.vurus); carpan.zor = y.zor; carpan.egim = y.egim; carpan.takili = y.takili;
+      kok.addScaledVector(yon, -b.geri);
+      if (y.egim > 0) { kok.addScaledVector(gecici.set(...y.n), -y.egim * boy * 0.1); yon.multiplyScalar(Math.cos(y.egim)).addScaledVector(gecici, Math.sin(y.egim)).normalize(); } } // dip yüzeye doğru yürür, uç geride kalır
     hat.guncelle(d, kok, yon, dt);
     egri(1, uc);
     { const adim = Math.min(donBek * Math.min(1, dt * 16), 27 * dt); donus += adim; donBek = Math.min(donBek - adim, 2.2); donHiz += (adim / Math.max(dt, 1e-4) * (d.makineSecimi.oran ?? 5.2) - donHiz) * Math.min(1, dt * 10); } // kol yumuşak kalkar, yumuşak durur
@@ -335,7 +339,7 @@ export function oltaKur(sahne) {
     egri(1, uc);
 
     // makine kamışın altında, ekseni kamışla aynı
-    const olcu = d.makineSecimi.boy * 1.12;
+    const olcu = d.makineSecimi.boy * 1.24;
     yonelt(makine.g.quaternion, yon);
     egri(0.14 / boy * 1.7, makine.g.position);
     gecici.set(0, -1, 0).applyQuaternion(makine.g.quaternion);
@@ -407,6 +411,7 @@ export function oltaKur(sahne) {
         grup.quaternion.setFromUnitVectors(yukari, gecici); // takım misinayla aynı doğrultuda durur
       }
       takimUcu.userData.alt.visible = d.havada;
+      takimUcu.userData.sallan(t, 0);
     }
   }
 
@@ -429,7 +434,7 @@ export function oltaKur(sahne) {
   };
 
   return {
-    uc, hat, makineYer: makine.g.position, guncelle, ciz, samandiraKoy, goster,
+    uc, hat, carpan, makineYer: makine.g.position, guncelle, ciz, samandiraKoy, goster,
     sar: (m) => { donBek += m * 2 * Math.PI / (0.82 * (sonD?.makineSecimi.hiz ?? 1)); }, // kol, sarılan misina kadar döner
     sonaDayan: () => { dayan = 1; },
     bosalt: (m) => { makine.kafa.rotation.z += m * 14; },

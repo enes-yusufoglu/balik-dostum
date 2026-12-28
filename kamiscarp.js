@@ -25,10 +25,12 @@ export function carpar(K, A, P, boy, g = 0) {
   const c = Math.cos(P), x = -Math.sin(A) * c, y = Math.sin(P), z = -Math.cos(A) * c, son = boy - g;
   for (let s = 0.12; ; s += 0.07) { const u = Math.min(s, son); if (kati(K.x + x * u, K.y + y * u, K.z + z * u)) return true; if (s >= son) return false; }
 }
+const yonu = (a, p) => [-Math.sin(a) * Math.cos(p), Math.sin(p), -Math.cos(a) * Math.cos(p)], ic = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const don = (a) => Math.atan2(Math.sin(a), Math.cos(a)), sin = (v, a, b) => Math.max(a, Math.min(b, v));
 export function carpismaKur() {
   let A = 0, P = 0.5, g = 0, takili = false, ilk = true, bak = 0, hA = 0, hP = 0;
-  const cik = { yaw: 0, dik: 0, geri: 0, takili: false };
+  const cik = { yaw: 0, dik: 0, geri: 0, takili: false, egim: 0, n: [0, 1, 0], s: 1, vurus: 0, zor: 0, daya: null };
+  let oA = null, oP = 0, oK = [0, 0, 0], oG = 0, hz = 0, basT = 0, kick = 0, once = false, noktaT = 0;
   const ver = (a, p) => { cik.yaw = a; cik.dik = p; cik.geri = g; cik.takili = takili; return cik; };
   // istenen yöne en yakın boş duruş; şimdiki duruşa yakın olan yeğdir
   function bosYon(K, a, p, boy) {
@@ -41,6 +43,28 @@ export function carpismaKur() {
     return iyi;
   }
   return {
+    // yaslanan kamış esner: vuruş hızı, yaslanma yönü ve yay miktarı. K: el, a/p: elin istediği yön
+    yasla(K, a, p, boy, dt, serbest) {
+      const c = cik, W = yonu(a, p), Q = yonu(c.yaw, c.dik), dt1 = Math.max(dt, 0.004);
+      const kx = K.x - oK[0], ky = K.y - oK[1], kz = K.z - oK[2], isin = oA == null || Math.hypot(kx, ky, kz) > 0.5;
+      const h1 = isin ? 0 : Math.hypot(don(a - oA) * Math.cos(p), p - oP) * boy * 0.6 / dt1 + Math.max(0, kx * Q[0] + ky * Q[1] + kz * Q[2]) / dt1;
+      hz = Math.max(Math.min(h1, 14), hz * Math.exp(-dt * 7)); oA = a; oP = p; oK = [K.x, K.y, K.z];
+      const dg = Math.max(0, g - oG); oG = g; c.vurus = 0;
+      if (serbest || !c.takili) { basT = 0; once = false; c.zor = 0; c.egim *= Math.exp(-dt * 16); if (c.egim < 0.004) { c.egim = 0; c.daya = null; } if (!c.daya) return c; }
+      else {
+        if (!once) { once = true; c.vurus = hz; kick = Math.min(0.26, hz * 0.045); noktaT = 0; }
+        basT += dt; kick *= Math.exp(-dt * 3.5);
+        const k = ic(W, Q), aci = Math.acos(sin(k, -1, 1)), it = Math.min(0.24, g * 0.4), n = [W[0] - Q[0] * k, W[1] - Q[1] * k, W[2] - Q[2] * k], b = Math.hypot(...n) || 1;
+        for (let i = 0; i < 3; i++) n[i] = n[i] / b * Math.min(1, aci * 4) + (i === 1 ? 0.35 * Math.min(1, it * 6) : 0);
+        const q = ic(n, Q); for (let i = 0; i < 3; i++) n[i] -= Q[i] * q; const u = Math.hypot(...n);
+        if (u > 0.02) { const m = [0, 1, 2].map((i) => c.n[i] + (n[i] / u - c.n[i]) * (c.egim < 0.02 ? 1 : Math.min(1, dt * 9))), v = ic(m, Q); for (let i = 0; i < 3; i++) m[i] -= Q[i] * v; const w = Math.hypot(...m); if (w > 0.1) c.n = m.map((x) => x / w); }
+        const hedef = Math.min(0.32, (Math.min(0.26, aci * 0.42) + it) * (0.4 + 0.6 * Math.exp(-basT / 1.4)) + kick + dg / dt1 * 0.03); // el bastırdıkça yay olur, durunca bilek gevşer
+        c.egim += (hedef - c.egim) * Math.min(1, dt * 15); c.zor = Math.min(1, Math.max(0, hz - 0.6) / 1.8) * Math.min(1, c.egim / 0.22);
+        if ((noktaT -= dt) <= 0) { noktaT = 0.12; const y = Q.map((x, i) => x + c.n[i] * 0.1); let s = boy; while (s > 0.5 && !kati(K.x + y[0] * s, K.y + y[1] * s, K.z + y[2] * s)) s -= 0.1; c.s = s > 0.5 ? s : boy; }
+      }
+      const r = Math.max(0.5, Math.min(c.s, boy) - g); c.daya = { s: Math.min(1, (r + g) / boy), p: [K.x + Q[0] * r, K.y + Q[1] * r, K.z + Q[2] * r], n: c.n };
+      return c;
+    },
     adim(K, a, p, boy, dt, serbest) {
       if (serbest || K.z - boy > MASA.z + 2 && !takili || kati(K.x, K.y, K.z)) { A = a; P = p; takili = false; g = Math.max(0, g - dt * 3); ilk = false; return ver(a, p); }
       if (ilk) { ilk = false; A = a; P = p; }

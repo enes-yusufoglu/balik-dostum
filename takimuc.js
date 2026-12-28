@@ -47,7 +47,12 @@ export function takimYap() {
   const parca = {}, etler = [];
   const grup = (ad, alt) => { const x = new THREE.Group(); parca[ad] = x; (alt ? altG : ust).add(x); return x; };
   const yemYeri = (kok) => { const e = new THREE.Group(); e.position.set(0.004, -0.034, 0); kok.add(e); etler.push(e); };
-  const kol = (kok, bas, son, b = 1) => { kostekIp(kok, bas, son); const k = new THREE.Group(); k.position.copy(son); igne(k, b); yemYeri(k); kok.add(k); };
+  // yandan ayrılan köstek kolu: ana ipteki düğümden sarkar, savrulunca geriden gelir; ucundaki iğne ayrıca sallanır
+  const sallar = [], sal = (kok, bas, son, uz = 0.03) => {
+    const g1 = new THREE.Group(), k = new THREE.Group(), d = son.clone().sub(bas); g1.position.copy(bas); k.position.copy(d); kostekIp(g1, V(0, 0), d); g1.add(k); kok.add(g1);
+    sallar.push({ kok, bas: bas.clone(), g1, k, d0: d.clone().normalize(), L: d.length(), uz, a: null }); return k;
+  };
+  const kol = (kok, bas, son, b = 1) => { const k = sal(kok, bas, son); igne(k, b); yemYeri(k); };
 
   const dogal = grup('dogal', true); igne(dogal); yemYeri(dogal);
   // armut kurşun: üstünde pirinç göz, altı dolgun, döküm izi
@@ -78,14 +83,32 @@ export function takimYap() {
   // tek iğneli dip takımları: kurşun en altta, iğne yanından ayrılan köstekte. Atıp beklemede dibe yakın, tekne altında daha yukarıda
   for (const [ad, y, s, x, d] of [['dk0', -0.13, 1, 0.075, 0.075], ['tk0', -0.02, -1, 0.085, 0.06]]) { const k = grup(ad); dugum(k, y, s, 1); kol(k, V(0, y), V(s * x, y - d)); }
   // çapari: her kolda iğneye bağlı tüy
-  { const k = grup('tuyler'); for (let i = 0; i < 5; i++) { const y = 0.02 + i * 0.095, s = i % 2 ? 1 : -1, son = V(s * 0.03, y - 0.03); dugum(k, y, s, 0.72); kostekIp(k, V(0, y), son); const t = yemSekli('tuy' + i % 3); t.scale.setScalar(0.85); t.rotation.z = Math.PI / 2; t.position.set(son.x, son.y - 0.03, 0); k.add(t); } }
+  { const k = grup('tuyler'); for (let i = 0; i < 5; i++) { const y = 0.02 + i * 0.095, s = i % 2 ? 1 : -1, son = V(s * 0.03, y - 0.03); dugum(k, y, s, 0.72); const s1 = sal(k, V(0, y), son, 0.035), t = yemSekli('tuy' + i % 3); t.scale.setScalar(0.85); t.rotation.z = Math.PI / 2; t.position.set(0, -0.03, 0); s1.add(t); } }
   // sahteler karabinaya takılır
   for (const [ad, y, b] of [['rapala', -0.066, 1.35], ['kasik', -0.055, 1.3], ['jig', -0.055, 1.3], ['zoka', -0.05, 1.3], ['silikon', -0.045, 1.3]]) { const x = yemSekli(ad); x.rotation.z = Math.PI / 2; x.scale.setScalar(b); x.position.y = y; grup(ad, true).add(x); }
 
   const LISTE = { samandira: ['kistirma', 'dogal'], dip: ['dk0', 'altArmut'], daldirma: ['tk0', 'altUzun'], surgulu: ['zeytin', 'dogal'], uclu: ['uclu0', 'uclu1', 'uclu2', 'altArmut'], capari: ['tuyler', 'altArmut'], yayli: ['yk0', 'yk1', 'yk2'], yaylitek: ['yk0'] };
-  let yemOnce = '';
+  let yemOnce = '', sonT = 0;
+  // gerçek sarkaç: her kolun ucu ve iğnenin karnı birer ağırlıktır; yerçekimi çeker, hava (suda su) yavaşlatır, düğümün diriliği hafifçe yana iter
+  const P = V(0, 0), H = V(0, 0), Q = V(0, 0), D0 = V(0, 0), asagi = V(0, -1), eski = V(0, 0), qt = new THREE.Quaternion();
+  const sarkac = (s, piv, L, itme, h, suda) => { // s: { p, v }
+    eski.copy(s.p); s.v.y -= (suda ? 3.5 : 9.81) * h; if (itme) s.v.addScaledVector(itme, 4.2 * h); s.v.multiplyScalar(Math.exp(-(suda ? 9 : 1.7) * h));
+    s.p.addScaledVector(s.v, h).sub(piv); const u = s.p.length() || 1e-6; s.p.multiplyScalar(L / u).add(piv); s.v.copy(s.p).sub(eski).divideScalar(h).clampLength(0, 9);
+  };
+  function sallan(t, suY) {
+    const dt = t - sonT, n = Math.min(12, Math.max(1, Math.ceil(dt * 240))), h = Math.min(0.05, Math.max(0, dt)) / n; sonT = t;
+    for (const s of sallar) {
+      if (!s.kok.visible || !s.kok.parent.visible) { s.a = null; continue; }
+      const G = s.kok.parent; P.copy(s.bas).applyQuaternion(G.quaternion).add(G.position); D0.copy(s.d0).applyQuaternion(G.quaternion);
+      if (!s.a || s.piv.distanceTo(P) > 0.6) { s.piv = P.clone(); s.a = { p: P.clone().addScaledVector(D0, s.L), v: V(0, 0) }; s.b = { p: s.a.p.clone().addScaledVector(asagi, s.uz), v: V(0, 0) }; }
+      if (h > 0) { const suda = P.y < suY; H.copy(s.piv); for (let i = 1; i <= n; i++) { Q.lerpVectors(H, P, i / n); sarkac(s.a, Q, s.L, D0, h, suda); sarkac(s.b, s.a.p, s.uz, null, h, suda); } s.piv.copy(P); }
+      qt.copy(G.quaternion).invert();
+      Q.copy(s.a.p).sub(P).applyQuaternion(qt).normalize(); s.g1.quaternion.setFromUnitVectors(s.d0, Q);
+      Q.copy(s.b.p).sub(s.a.p).applyQuaternion(qt).applyQuaternion(qt.copy(s.g1.quaternion).invert()).normalize(); s.k.quaternion.setFromUnitVectors(asagi, Q);
+    }
+  }
   g.userData = {
-    ust, alt: altG,
+    ust, alt: altG, sallan, sallar,
     // kursun: gram · yalnizUst: iğne balığın ağzında, yalnız kurşun tarafı görünür
     sec(takim, yem, yemli, boy, kalan = [1], kursun = 40, yalnizUst = false, hamur = 1, igneB = 1) {
       if (igneB !== this.igneB) { this.igneB = igneB; g.traverse((x) => { if (x.userData.cengel) x.scale.setScalar(x.userData.cengel * igneB); }); }

@@ -72,6 +72,7 @@ export class Olta {
     this.L = 0.6;                // dışarıdaki ip (uçtan kurşuna)
     this.acik = false;           // makinenin teli açık mı
     this.pim = null;             // { i, x, y, z, K }: düğümü bir noktaya bağlayan sert yay (balığın ağzı, şamandıra)
+    this.daya = null;            // { i, p, n }: kamışın yaslandığı yüzey
     this.ucYuk = 0;              // kamış ucuna misina boyunca binen ek çekiş (vuruş), N
     this.yukN = 0;               // balığın uca bindirdiği yük, N: ip o an gerilmese de eksiği uçtan balığa doğru biner, kamış boşa kalkmaz
     this.topla = 0; this.verme = 0; // m/sn: makineye sarılan / elle verilen misina
@@ -337,6 +338,10 @@ export class Olta {
       const p = this.pim, j = 3 * p.i, q = [X[j] - p.x, X[j + 1] - p.y, X[j + 2] - p.z];
       E += 0.5 * p.K * (q[0] * q[0] + q[1] * q[1] + q[2] * q[2]);
       if (tam) { for (let k = 0; k < 3; k++) g[j + k] += p.K * q[k]; blok(p.i, p.i, p.K, p.K, p.K, 0, 0, 0); }
+    }
+    if (this.daya) { // kamış bir yere yaslandı: o nokta sert yüzeyin ötesine geçemez, dip ilerledikçe kamış yay olur
+      const { i, p, n } = this.daya, j = 3 * i, s = (X[j] - p[0]) * n[0] + (X[j + 1] - p[1]) * n[1] + (X[j + 2] - p[2]) * n[2], K = 400;
+      if (s > 0) { E += 0.5 * K * s * s; if (tam) { for (let k = 0; k < 3; k++) g[j + k] += K * s * n[k]; blok(i, i, K * n[0] * n[0], K * n[1] * n[1], K * n[2] * n[2], K * n[0] * n[1], K * n[0] * n[2], K * n[1] * n[2]); } }
     }
     // boyuna yaylar
     const EA = this.EA;
