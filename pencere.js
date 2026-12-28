@@ -31,6 +31,7 @@ export const geriAn = { t: -1e9 }; // son geri isteğinin anı
 export function pencereGeri() {
   geriAn.t = performance.now();
   const id = ust(); if (!id) return false;
+  if (id === 'sohbet' && $(id).geri?.()) return true; // önce emoji kutusu kapanır
   const g = id === 'avKaydi' && $(id).querySelector('.geri');
   if (g && g.offsetParent) { g.click(); return true; }
   return pencereKapat(id);

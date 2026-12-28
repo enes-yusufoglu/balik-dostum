@@ -7,6 +7,7 @@ import { secim as tikSesi } from './ses.js';
 import { ayar, sakla } from './ayar.js';
 import { kol } from './dualsense.js';
 import { tusCiz, tusMarka } from './tus.js';
+import { emojiKur, emojiSay, EMOJI_STIL } from './emoji.js';
 
 // presence kaydında kısa anahtar gider; tanınmayan anahtar "müsait" sayılır
 export const DURUM = {
@@ -31,7 +32,8 @@ export const UZAK = ['don', 'dis', 'yok', 'nam', 'ymk', 'cay', 'tel', 'kap', 'co
 const ENCOK = 240, SAKLI = 60, YER = 'balik-sohbet', HERKES = '*';
 const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b)));
 const coz64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const temizle = (s) => String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, ENCOK);
+// \u200d yalnız birleşik emojide işe yarar; tek başına kalan yazı boş sayılır
+const temizle = (s) => { const y = String(s ?? '').replace(/[\u0000-\u001f\u007f\u200b\u200c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, ENCOK).replace(/[\ud800-\udbff]$/, ''); return y.replace(/\u200d/g, '').trim() ? y : ''; };
 
 export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim, odayaYolla, kisiyeYolla, durumDegis, bildir, sozSoyle }) {
   const el = (e, oz = {}, ...c) => { const n = Object.assign(document.createElement(e), oz); n.append(...c); return n; };
@@ -49,19 +51,21 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   .durumlar{display:flex;flex-direction:column;gap:6px;min-width:0} #oda .durumlar{flex:1 1 100%} #sohbet .durumlar button,#oda .durumlar button{display:flex;align-items:center;gap:8px;min-width:0;min-height:38px;padding:5px 10px;border-radius:11px;background:rgba(255,255,255,.07);color:#eef6fa;font:600 13px/1.2 system-ui,'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji';text-align:left;box-shadow:none} .durumlar button i{font:18px/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;flex:none} .durumlar button span{min-width:0;overflow:hidden;text-overflow:ellipsis} .durumlar button.simdi::after{content:'▾';margin-left:auto;color:#a9c6d3} .durumlar.acik button.simdi::after{content:'▴'}
   #sohbet .durumlar button.on,#oda .durumlar button.on{background:rgba(255,209,102,.24);box-shadow:inset 0 0 0 2px #ffd166}
   .durumlar .sec{display:none;grid-template-columns:1fr 1fr;gap:5px;max-height:min(44vh,330px);overflow:auto;padding:2px;overscroll-behavior:contain} .durumlar.acik .sec{display:grid} .durumlar .kendi{display:none;gap:6px} .durumlar.acik .kendi{display:flex} #sohbet .durumlar .kendi input,#oda .durumlar .kendi input{flex:1;min-width:0;font:500 16px system-ui;padding:8px 11px;border:0;border-radius:11px;background:#eef6fa;color:#10222c;box-sizing:border-box} #sohbet .durumlar .kendi button,#oda .durumlar .kendi button{background:#ffd166;color:#10222c}
-  #sohbet .kisiler .dsim{font:15px/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;width:auto;height:auto;border-radius:0;font-style:normal}
-  #sohbet .kisiler{display:flex;flex-direction:column;gap:4px;max-height:34%;overflow:auto;flex:none;padding:3px;margin:-3px}
-  #sohbet .kisiler button{display:grid;grid-template-columns:20px minmax(0,1fr) auto auto;align-items:center;gap:9px;text-align:left;padding:6px 10px;background:rgba(255,255,255,.055);min-height:44px;flex:none}
+  #sohbet .kisiler{display:flex;gap:4px;overflow:auto hidden;flex:none;padding:4px;margin:-4px;scrollbar-width:none}
+  #sohbet .kisiler button{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;padding:6px 3px 5px;background:none;border-radius:13px} #sohbet .kisiler button:hover{background:rgba(255,255,255,.06)}
+  #sohbet .yv{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:color-mix(in srgb,var(--r) 34%,#12303f);box-shadow:inset 0 0 0 2px var(--r);font:700 17px system-ui;transition:box-shadow .15s} #sohbet .yv .cizim{width:21px;height:21px} #sohbet .yv.konusan{box-shadow:inset 0 0 0 2px var(--r),0 0 0 3px #59d98e} #sohbet .yv.uzakta{opacity:.5}
+  #sohbet .yv em{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0d2a3a;font:normal 12px/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif} #sohbet .yv em:empty{display:none} #sohbet .kisiler .okunmadi{position:absolute;left:50%;top:2px;margin-left:9px}
   #sohbet .kisiler button.on{background:rgba(255,209,102,.18);box-shadow:inset 0 0 0 2px #ffd166}
-  #sohbet .kisiler i{width:11px;height:11px;border-radius:50%} #sohbet .kisiler b,#sohbet .kisiler small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #sohbet .kisiler small{font-weight:500;font-size:12px;color:#a9c6d3}
-  #sohbet .mk{position:relative;display:flex;color:#8df0ab} #sohbet .mk.yok{color:#8ba0ab} #sohbet .mk.yok::after{content:'';position:absolute;left:-1px;right:-1px;top:9px;height:2px;background:#ff6a6a;transform:rotate(-45deg)} #sohbet .mk.konusan{color:#0b2130;background:#59d98e;border-radius:50%;box-shadow:0 0 0 4px #59d98e}
+  #sohbet .kisiler b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600}
+
   .okunmadi{min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#ff5a5f;color:#fff;font:800 11.5px/19px system-ui;text-align:center} .okunmadi:empty{display:none}
-  #sohbet .kime{display:flex;align-items:center;gap:8px;border-top:1px solid rgba(150,205,228,.18);padding-top:8px;min-height:32px} #sohbet .kime b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #sohbet .kime input{width:96px;accent-color:#ffd166} #sohbet .kime button{padding:6px 9px} #sohbet .kime button.sus{color:#ff8a80}
-  #sohbet .akis{flex:1;min-height:60px;overflow:auto;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+  #sohbet .kime{display:flex;align-items:center;gap:8px;min-height:32px} #sohbet .kime div{flex:1;min-width:0} #sohbet .kime b,#sohbet .kime small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #sohbet .kime small{font-size:12px;color:#a9c6d3} #sohbet .kime input{width:88px;accent-color:#ffd166} #sohbet .kime button{display:flex;padding:7px 9px} #sohbet .kime button.sus{color:#ff8a80}
+  #sohbet .akis{flex:1;min-height:60px;overflow:auto;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain;padding:10px;border-radius:14px;background:rgba(0,0,0,.2)}
   #sohbet .akis>:first-child{margin-top:auto} #sohbet .bos{color:#a9c6d3;text-align:center;padding:14px;margin-bottom:auto}
-  #sohbet .m{max-width:84%;padding:7px 11px;border-radius:13px;background:rgba(255,255,255,.09);overflow-wrap:anywhere;align-self:flex-start} #sohbet .m.ben{align-self:flex-end;background:#1d5a77} #sohbet .m small{display:block;font-size:11.5px;color:#a9c6d3} #sohbet .m small b{color:var(--r)} #sohbet .m .hata{color:#ff9a90}
+  #sohbet .m{position:relative;max-width:82%;padding:6px 10px;border-radius:13px;background:#25495c;overflow-wrap:anywhere;white-space:pre-wrap;align-self:flex-start;font-size:14.5px;line-height:1.35} #sohbet .m.ilk{margin-top:7px} #sohbet .m.ilk:not(.ben){border-top-left-radius:3px} #sohbet .m.ben{align-self:flex-end;background:#1a6a63} #sohbet .m.ben.ilk{border-top-right-radius:3px} #sohbet .m b{display:block;font-size:12.5px;color:color-mix(in srgb,var(--r) 65%,#fff)} #sohbet .m small{float:right;margin:6px 0 -2px 10px;font-size:10.5px;color:#b9d2dc;white-space:nowrap} #sohbet .m small i{font-style:normal;letter-spacing:-3px;margin:0 3px 0 4px} #sohbet .m small .ulasti{color:#7fd4ff} #sohbet .m .hata{color:#ffb0a8} #sohbet .m.buyuk{background:none;padding:2px 4px;font-size:var(--b);line-height:1.2} #sohbet .m.buyuk small{float:none;display:block;text-align:right;margin:0}
+  #sohbet .asagi{position:sticky;bottom:0;align-self:center;flex:none;padding:6px 13px;border-radius:16px;background:#ffd166;color:#10222c;font-size:12.5px;box-shadow:0 3px 12px rgba(0,0,0,.4)}${EMOJI_STIL}
   #sohbet .hazir{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none} #sohbet .hazir button{flex:none;padding:7px 11px;font-size:12.5px;background:rgba(255,255,255,.1)}
-  #sohbet .yaz{display:flex;gap:7px} #sohbet .yaz input{flex:1;font-size:16px;font-weight:500;background:#eef6fa;color:#10222c}
+  #sohbet .yaz{display:flex;gap:7px} #sohbet .yaz input{flex:1;font-size:16px;font-weight:500;background:#eef6fa;color:#10222c;border-radius:21px;padding:9px 15px} #sohbet .yaz button{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:50%} #sohbet .yaz svg{width:21px;height:21px} #sohbet .yaz button.bosta{opacity:.5} #sohbet .yaz .emoAc{background:rgba(255,255,255,.12);font:23px/1 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif} #sohbet .yaz .emoAc.on{background:rgba(255,209,102,.3);box-shadow:inset 0 0 0 2px #ffd166} #sohbet.emo .hazir,#sohbet.emo .durum{display:none}
   #sohbet button:focus-visible,#sohbet select:focus-visible,#sohbet input:focus-visible{outline:3px solid #fff;outline-offset:1px}
   #balonlar{position:fixed;right:14px;top:66px;z-index:3;display:flex;flex-direction:column;gap:7px;width:min(300px,64vw);pointer-events:none} body.perde #balonlar{visibility:hidden}
   #balonlar{gap:1px;padding:7px 10px 8px;box-sizing:border-box;border-radius:14px;background:rgba(8,28,41,.78);color:#eef6fa;font:500 12.5px/1.35 system-ui;box-shadow:0 5px 18px rgba(0,0,0,.28);transition:opacity .8s} #balonlar[hidden]{display:none} #balonlar.sonuk{opacity:.68}
@@ -76,7 +80,8 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   body.dokun #sohbet{padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) 10px}
   @media (max-width:620px){#sohbet{width:100vw;border:0}}
   @media (max-width:620px){body.dokun #ust{gap:5px!important} body.dokun #ust>button{width:38px!important;min-width:0!important;padding:0!important}}
-  @media (max-height:480px){#sohbet{width:min(620px,100vw);display:grid;grid-template:"b b" auto "d k" auto "l a" minmax(0,1fr) "l h" auto "l y" auto/minmax(0,.8fr) minmax(0,1fr);gap:6px 10px;padding:8px 10px} #sohbet .bas{grid-area:b} #sohbet .durum{grid-area:d} #sohbet .kisiler{grid-area:l;max-height:none} #sohbet .kime{grid-area:k;border:0;padding:0} #sohbet .akis{grid-area:a;min-height:0} #sohbet .hazir{grid-area:h} #sohbet .yaz{grid-area:y}}`;
+  @media (max-height:480px){#sohbet{width:min(620px,100vw);display:grid;grid-template:"d b" auto "l k" auto "l a" minmax(0,1fr) "l h" auto "l y" auto/190px minmax(0,1fr);gap:6px 10px;padding:8px 10px} #sohbet:has(.durumlar.acik){grid-template-columns:minmax(0,1fr) minmax(0,1fr)} #sohbet .bas{grid-area:b} #sohbet .durum{grid-area:d} #sohbet .kisiler{grid-area:l;flex-direction:column;overflow:hidden auto;padding:3px;margin:-3px} #sohbet .kisiler button{flex-direction:row;width:100%;gap:11px;padding:4px 7px;text-align:left} #sohbet .kisiler .yv{width:34px;height:34px;font-size:14px} #sohbet .kisiler b{font-size:13.5px} #sohbet .kisiler .okunmadi{left:auto;right:8px;top:12px;margin:0} #sohbet .kime{grid-area:k} #sohbet .akis{grid-area:a;min-height:0;padding:7px 9px} #sohbet .hazir{grid-area:h} #sohbet .yaz{grid-area:y}
+  #sohbet.emo{grid-template:"e b" auto "e k" auto "e a" minmax(0,1fr) "e y" auto/minmax(0,1fr) minmax(0,1fr)} #sohbet.emo .kisiler{display:none} #sohbet .emoji{grid-area:e;height:auto}}`;
   document.head.append(stil);
 
   // ---------- veri ----------
@@ -115,11 +120,24 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   let durumAcik = false, durumTaslak = ''; const durumlar = new Set(); let durumSec = null; durumSec = durumSecimi();
   const liste = el('div', { className: 'kisiler' }), kime = el('div', { className: 'kime' }), akis = el('div', { className: 'akis' });
   const hazirlar = el('div', { className: 'hazir' }, ...HAZIR.map((y) => el('button', { textContent: sozYazi(y), onclick: () => sozSoyle(y) })));
-  const giris = el('input', { type: 'text', maxLength: ENCOK, autocomplete: 'off', enterKeyHint: 'send', oninput: () => { taslaklar.set(kim, giris.value); kaydet(); } });
-  const gonderB = el('button', { textContent: 'Gönder', onclick: () => yazGonder() });
+  const giris = el('input', { type: 'text', maxLength: ENCOK, autocomplete: 'off', enterKeyHint: 'send', oninput: () => degisti() });
+  const gonderB = el('button', { type: 'button', title: 'Gönder', ariaLabel: 'Gönder', onclick: () => yazGonder() });
   giris.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); yazGonder(); } };
   gonderB.onpointerdown = (e) => e.preventDefault(); // telefonda klavye kapanmasın
-  kok.append(el('div', { className: 'bas' }, el('b', { textContent: 'Sohbet' }), mikB, sesB, kapatB), el('div', { className: 'durum' }, durumSec.kok), liste, kime, akis, hazirlar, el('div', { className: 'yaz' }, giris, gonderB));
+  gonderB.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.6 21.5 12 3.4 3.4 3.3 10l11 2-11 2z"/></svg>';
+  const parmak = () => matchMedia('(pointer: coarse)').matches;
+  const degisti = () => { taslaklar.set(kim, giris.value); kaydet(); gonderB.classList.toggle('bosta', !giris.value.trim()); };
+  const emoji = emojiKur({
+    yaz(e) { const a = giris.selectionStart ?? giris.value.length, b = giris.selectionEnd ?? a; if (giris.value.length - (b - a) + e.length > ENCOK) return false; giris.setRangeText(e, a, b, 'end'); degisti(); return true; },
+    sil() { const a = giris.selectionStart ?? giris.value.length, b = giris.selectionEnd ?? a; if (a !== b) giris.setRangeText('', a, b, 'end'); else if (a) { const h = globalThis.Intl?.Segmenter ? [...new Intl.Segmenter('tr').segment(giris.value.slice(0, a))].at(-1).segment.length : [...giris.value.slice(0, a)].at(-1).length; giris.setRangeText('', a - h, a, 'end'); } degisti(); },
+  });
+  const emojiAc = (v) => { if (emoji.acik === v) return; emoji.ac(v); kok.classList.toggle('emo', v); emoB.classList.toggle('on', v); emoB.setAttribute('aria-expanded', v); if (v && parmak()) giris.blur(); sona(); };
+  const emoB = el('button', { type: 'button', className: 'emoAc', textContent: '😊', title: 'Emoji', ariaLabel: 'Emoji', onclick: () => emojiAc(!emoji.acik) }); if (!parmak()) emoB.onpointerdown = (e) => e.preventDefault();
+  giris.addEventListener('focus', () => { if (parmak()) emojiAc(false); }); // telefonda ya klavye ya emoji
+  kok.geri = () => { if (!emoji.acik) return false; emojiAc(false); return true; };
+  kok.sekme = (y) => { if (emoji.acik) emoji.sekme(y); };
+  liste.addEventListener('wheel', (e) => { if (liste.scrollWidth > liste.clientWidth) liste.scrollLeft += e.deltaY; }, { passive: true });
+  kok.append(el('div', { className: 'bas' }, el('b', { textContent: 'Sohbet' }), mikB, sesB, kapatB), el('div', { className: 'durum' }, durumSec.kok), liste, kime, akis, hazirlar, emoji.kok, el('div', { className: 'yaz' }, emoB, giris, gonderB));
   document.body.append(kok);
 
   // aynı seçim kutusu oda penceresinde de kullanılır
@@ -148,9 +166,9 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   function satir(id, sinif, is) {
     let s = satirlar.get(id);
     if (!s) {
-      s = { i: el('i'), ad: el('b'), alt: el('small'), mk: el('span', { className: 'mk' }), ok: el('span', { className: 'okunmadi' }) };
-      s.mk.innerHTML = id === HERKES ? '' : cizim('mik');
-      s.b = el('button', { onclick: () => sec(id) }, s.i, el('span', {}, s.ad, s.alt), s.ok, s.mk);
+      s = { yv: el('span', { className: 'yv' }), harf: el('span'), i: el('em'), ad: el('b'), ok: el('span', { className: 'okunmadi' }) };
+      if (id === HERKES) s.harf.innerHTML = cizim('sohbet'); s.yv.append(s.harf, s.i);
+      s.b = el('button', { type: 'button', onclick: () => sec(id) }, s.yv, s.ad, s.ok);
       satirlar.set(id, s);
     }
     return s;
@@ -163,17 +181,20 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
     const konusan = konus.konusuyor(s);
     return { acik, konusan, yazi: k.yenile ? 'yenileniyor' : k.gizli ? 'başka pencerede' : konusan ? 'konuşuyor' : s && konus.ulasmiyor(s) ? 'sesi ulaşmıyor' : !d && s ? '' : acik ? 'mikrofon açık' : 'mikrofon kapalı' };
   }
+  const bas = (ad) => (/\p{L}|\p{N}/u.exec(ad)?.[0] ?? '?').toLocaleUpperCase('tr');
   function kisilerCiz() {
     const l = kisiler(), kalan = new Set([HERKES, ...l.map((k) => k.id)]);
-    const h = satir(HERKES); yaz(h.ad, 'Herkes'); yaz(h.alt, `Teknede ${l.length} kişi`); h.i.style.background = '#ffd166';
+    const h = satir(HERKES); yaz(h.ad, 'Herkes'); h.b.style.setProperty('--r', '#ffd166'); h.b.title = `Teknede ${l.length} kişi`;
+    kalan.delete(kimlik); // kendi durumun üstte yazar
     for (const k of l) {
+      if (k.id === kimlik) continue;
       const s = satir(k.id), v = sesHali(k); adlar.set(k.id, k.ad);
-      yaz(s.ad, k.ad + (k.id === kimlik ? ' (sen)' : '')); s.i.className = 'dsim'; yaz(s.i, durumSimge(k.dr));
-      yaz(s.alt, [durumAdi(k.dr, k.dz), v.yazi].filter(Boolean).join(' · ')); s.mk.className = 'mk' + (v.konusan ? ' konusan' : v.acik ? '' : ' yok');
-      if (k.id === kimlik) s.b.disabled = true;
+      yaz(s.ad, k.ad); yaz(s.harf, bas(k.ad)); yaz(s.i, durumSimge(k.dr)); s.b.style.setProperty('--r', renk(k.yer));
+      const t = `${k.ad}: ${[durumAdi(k.dr, k.dz), v.yazi].filter(Boolean).join(', ')}`; if (s.b.title !== t) { s.b.title = t; s.b.setAttribute('aria-label', t); } s.yv.className = 'yv' + (v.konusan ? ' konusan' : '');
+
     }
     // inmiş ama yazışması olanlar altta durur
-    for (const id of yazilar.keys()) if (!kalan.has(id)) { const s = satir(id); yaz(s.ad, adlar.get(id) ?? 'Balıkçı'); yaz(s.alt, 'teknede değil'); s.i.style.background = '#5d7180'; s.mk.className = 'mk yok'; kalan.add(id); }
+    for (const id of yazilar.keys()) if (!kalan.has(id)) { const s = satir(id); yaz(s.ad, adlar.get(id) ?? 'Balıkçı'); yaz(s.harf, bas(adlar.get(id) ?? 'B')); yaz(s.i, ''); s.b.style.setProperty('--r', '#7d929f'); s.b.title = 'Teknede değil'; s.yv.className = 'yv uzakta'; kalan.add(id); }
     for (const id of satirlar.keys()) if (!kalan.has(id)) satirlar.delete(id);
     if (!kalan.has(kim)) sec(HERKES);
     for (const [id, s] of satirlar) { s.b.classList.toggle('on', id === kim); yaz(s.ok, okunmadi.get(id) ? String(okunmadi.get(id)) : ''); }
@@ -181,39 +202,51 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
     if (sirali.length !== liste.children.length || sirali.some((b, i) => liste.children[i] !== b)) liste.replaceChildren(...sirali);
     durumSec.ciz();
   }
-  let kimeAnahtar = '';
+  let kimeAnahtar = ''; const kimeAlt = el('small');
   function kimeCiz() {
-    const k = kisiBul(kim), a = kim + (k ? k.n + k.ad + !!k.pk : ''); if (a === kimeAnahtar) return; kimeAnahtar = a;
+    const k = kisiBul(kim), a = kim + (k ? k.n + k.ad + !!k.pk : ''), alt = k ? [durumAdi(k.dr, k.dz), sesHali(k).yazi].filter(Boolean).join(' · ') : kim === HERKES ? digerleri().map((x) => x.ad).join(', ') || 'Şu an teknede tek başınasın' : 'Teknede değil';
+    yaz(kimeAlt, alt); if (a === kimeAnahtar) return; kimeAnahtar = a;
+    const adi = (t) => el('div', {}, el('b', { textContent: t }), kimeAlt);
     giris.placeholder = kim === HERKES ? 'Herkese yaz' : `Yalnız ${adlar.get(kim) ?? ''} görür`;
-    if (kim === HERKES) return kime.replaceChildren(el('b', { textContent: 'Herkese' }));
-    if (!k) return kime.replaceChildren(el('b', { textContent: `${adlar.get(kim) ?? ''} teknede değil` }));
+    if (kim === HERKES) return kime.replaceChildren(adi('Herkes'));
+    if (!k) return kime.replaceChildren(adi(adlar.get(kim) ?? 'Balıkçı'));
     const deger = () => ayar.kisiSes?.[k.id] ?? 1, ver = (v) => { ayar.kisiSes = { ...ayar.kisiSes, [k.id]: v }; sakla(); konus.kisiSes(sesKim(k), v); susB.className = v ? '' : 'sus'; susB.title = v ? 'Sesini kapat' : 'Sesini aç'; };
     const kaydir = el('input', { type: 'range', min: 0, max: 2, step: 0.1, value: deger(), title: `${k.ad}: ses düzeyi`, oninput: () => ver(+kaydir.value) });
     const susB = el('button', { onclick: () => { ver(deger() ? 0 : 1); kaydir.value = deger(); } }); susB.innerHTML = cizim('ses'); susB.className = deger() ? '' : 'sus'; susB.title = 'Sesini kapat';
-    kime.replaceChildren(el('b', { textContent: `Yalnız ${k.ad}` }), kaydir, susB);
+    kime.replaceChildren(adi(k.ad), kaydir, susB);
   }
+  // yukarıda eski yazıyı okurken gelen yazı ekranı kaydırmaz, altta düğme çıkar
+  let yeniYer = true;
+  const altta = () => akis.scrollHeight - akis.scrollTop - akis.clientHeight < 60;
+  const sona = () => { asagiB.remove(); akis.scrollTop = akis.scrollHeight; };
+  const asagiB = el('button', { type: 'button', className: 'asagi', textContent: 'Yeni yazı ↓', onclick: () => sona() });
+  akis.addEventListener('scroll', () => { if (asagiB.isConnected && altta()) asagiB.remove(); }, { passive: true });
   function akisCiz() {
     const l = yazilar.get(kim) ?? [], k = kisiBul(kim);
     if (!l.length) return akis.replaceChildren(el('div', { className: 'bos', textContent: kim === HERKES ? 'Buraya yazdığını teknedeki herkes görür.' : k && !k.pk ? `${k.ad} oyunun eski sürümünde. Güncelleyince buradan yazışabilirsiniz.` : 'Buraya yazdığını yalnız ikiniz görürsünüz.' }));
+    const dipte = altta(); let onceki = null;
     akis.replaceChildren(...l.map((m) => {
       const saat = new Date(m.t).toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' });
-      const n = el('div', { className: 'm' + (m.ben ? ' ben' : '') }), ust = el('small');
-      if (!m.ben && kim === HERKES) ust.append(el('b', { textContent: m.ad }), ' · ');
-      ust.append(saat); if (m.ben && kim !== HERKES) ust.append(m.hal === 1 ? ' · ulaştı' : m.hal === 2 ? el('span', { className: 'hata', textContent: ' · ulaşmadı' }) : ' · gidiyor');
+      const ilk = !onceki || !!onceki.ben !== !!m.ben || onceki.ad !== m.ad || m.t - onceki.t > 300e3, kac = emojiSay(m.m); onceki = m;
+      const n = el('div', { className: 'm' + (m.ben ? ' ben' : '') + (ilk ? ' ilk' : '') + (kac && kac < 4 ? ' buyuk' : '') }), ust = el('small');
+      if (kac && kac < 4) n.style.setProperty('--b', [46, 40, 34][kac - 1] + 'px');
+      if (!m.ben && ilk && kim === HERKES) n.append(el('b', { textContent: m.ad }));
+      ust.append(saat); if (m.ben && kim !== HERKES) ust.append(m.hal === 2 ? el('span', { className: 'hata', textContent: ' · ulaşmadı' }) : el('i', { className: m.hal === 1 ? 'ulasti' : '', textContent: m.hal === 1 ? '✓✓' : '✓', title: m.hal === 1 ? 'Ulaştı' : 'Gidiyor' }));
       n.style.setProperty('--r', m.r ?? '#ffd166'); n.append(m.m, ust); return n;
     }));
-    akis.scrollTop = akis.scrollHeight;
+    if (dipte || l.at(-1).ben || yeniYer) sona(); else akis.append(asagiB);
+    yeniYer = false;
   }
   const toplam = () => [...okunmadi.values()].reduce((a, b) => a + b, 0);
   const rozetCiz = () => { const t = toplam(); yaz(rozet, t ? (t > 9 ? '9+' : String(t)) : ''); };
   function sec(id) {
-    kim = id; okunmadi.delete(id); for (const m of yazilar.get(id) ?? []) delete m.y; giris.value = taslaklar.get(id) ?? ''; kaydet(); rozetCiz();
+    kim = id; okunmadi.delete(id); for (const m of yazilar.get(id) ?? []) delete m.y; giris.value = taslaklar.get(id) ?? ''; gonderB.classList.toggle('bosta', !giris.value.trim()); yeniYer = true; kaydet(); rozetCiz();
     kimeAnahtar = ''; kisilerCiz(); kimeCiz(); akisCiz();
     if (!matchMedia('(pointer: coarse)').matches && !kok.hidden && document.activeElement?.closest?.('#sohbet')) giris.focus();
   }
   function ac(v) {
     if (v && !benim()) return;
-    kok.hidden = !v;
+    kok.hidden = !v; if (!v) emojiAc(false);
     if (v) { akisGizle(); document.exitPointerLock?.(); sesCiz(); const y = [...okunmadi.keys()].at(-1); sec(okunmadi.get(kim) ? kim : y ?? kim); }
     else { if (kok.contains(document.activeElement)) document.activeElement.blur(); akisGoster(); }
   }
@@ -225,7 +258,7 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
   // ---------- gönder, al ----------
   let sonGonder = 0;
   const bekleyenler = new Map(); // özel yazı no -> { m, id }
-  function yazGonder() { const y = temizle(giris.value); if (!y || !gonder(y)) return; giris.value = ''; taslaklar.delete(kim); kaydet(); }
+  function yazGonder() { const y = temizle(giris.value); if (!y || !gonder(y)) return; giris.value = ''; gonderB.classList.add('bosta'); taslaklar.delete(kim); kaydet(); }
   function gonder(yazi, hs) {
     const b = benim(); if (!b || Date.now() - sonGonder < 350) return false;
     if (kim !== HERKES) {

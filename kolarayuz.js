@@ -141,6 +141,7 @@ export function kolArayuz(g, dt, bagli) {
     if (!p.geri?.() && !pencereGeri()) geri?.click();
   }
   if (p.id === 'ayrinti') { if (g.l1) p.sekme(-1); if (g.r1) p.sekme(1); if (g.yemle) p.goster(); }
+  else if (p.id === 'sohbet') { if (g.l1) p.sekme(-1); if (g.r1) p.sekme(1); }
   else if ((g.l1 || g.r1) && !tus && (p.id === 'halPen' || p.id === 'yayinPen') && !gorunur(p.querySelector('.fis'))) { // L1/R1: komşu sekme
     const on = p.querySelector('button.on'), l = on ? [...on.parentElement.children].filter((b) => b.tagName === 'BUTTON' && !b.disabled && !kapatDugmesi(b)) : [];
     if (l.length > 1) l[(l.indexOf(on) + (g.r1 ? 1 : -1) + l.length) % l.length].click();
