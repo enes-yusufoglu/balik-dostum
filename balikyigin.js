@@ -16,12 +16,13 @@ export function atlas() {
 }
 // desen çizimi ağırdır: türler birer birer, aralıkla çizilir; o ana kadar düz renk durur
 export function iste(t) {
-  if (istenen.has(t)) return; istenen.add(t); bekleyen.push(t); if (bekleyen.length === 1) setTimeout(ciz, 200);
+  if (istenen.has(t)) return; istenen.add(t); bekleyen.push(t); if (bekleyen.length === 1) setTimeout(() => ciz(), 200);
 }
-function ciz() {
-  const t = bekleyen[0], [x, y] = goz(adlar.indexOf(t)), c = tuval.getContext('2d');
+export function desenBitir() { if (bekleyen.length) ciz(true); return bekleyen.length; } // perde arkasında beklemeden
+function ciz(hemen) {
+  if (!bekleyen.length) return; const t = bekleyen[0], [x, y] = goz(adlar.indexOf(t)), c = tuval.getContext('2d');
   try { c.drawImage(deri(TURLER[t]), x, y, EN, BOY); doku.needsUpdate = true; } catch {}
-  bekleyen.shift(); if (bekleyen.length) setTimeout(ciz, 200);
+  bekleyen.shift(); if (hemen !== true && bekleyen.length) setTimeout(ciz, 200);
 }
 
 const kalip = {};

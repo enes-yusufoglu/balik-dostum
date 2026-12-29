@@ -1,4 +1,4 @@
-// Av yarışması: her saatin 05'inde ve 35'inde başlar, 20 dakika sürer. Zamanı ve öbür tekneler saatten çıkar: herkes aynı yarışta.
+// Av yarışması: her saatin 05'inde ve 35'inde başlar, 20 dakika sürer. Zamanı saatten çıkar, yalnız aynı teknedeki oyuncular yarışır; tek başınayken yarışma olmaz.
 import { TURLER } from './turler.js';
 import { para, tl } from './para.js';
 import { kayit } from './kayit.js';
@@ -7,8 +7,6 @@ const DILIM = 30 * 60e3, KAY = 5 * 60e3, SURE = 20 * 60e3;
 const rast = (n) => { const s = Math.sin(n * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 const KOLAY = ['isparoz', 'kupes', 'izmarit', 'istavrit', 'karagoz', 'melanur'].filter((t) => TURLER[t]);
 const tamAd = (t) => (TURLER[t]?.ad ?? t).replace(/ \(.*/, '').toLocaleLowerCase('tr'), kg = (x) => x.toFixed(x < 10 ? 2 : 1).replace('.', ',') + ' kg';
-// rakip tekneler: [ad, güç]; sonuçları dilime göre sabit, yarış boyunca adım adım yükselir
-const RAKIP = [['Hüseyin Kaptan', 1], ['Selma Kaptan', 0.55], ['Nuri Reis', 0.24]];
 const TUR = {
   iri: { ad: 'En iri balık', not: 'Tek balığın kilosu sayılır.', tam: 1.9, yaz: kg },
   adet: { ad: 'En çok balık', not: 'Her balık bir sayılır.', tam: 10, yaz: (x) => `${x} balık`, adet: 1 },
@@ -35,15 +33,11 @@ export function yarismaKur({ gonder, bildir, S, hazir, digerleri }) {
   const al = () => { if (v && sahip === AD()) return v; sahip = AD(); try { v = JSON.parse(localStorage.getItem(sahip)); } catch { v = null; } if (!v || typeof v !== 'object') v = {}; v.no = +v.no || 0; v.s = +v.s || 0; v.m = Array.isArray(v.m) ? [0, 1, 2].map((i) => +v.m[i] || 0) : [0, 0, 0]; return v; };
   const no = (t = simdi()) => Math.floor((t - KAY) / DILIM), bas = (n) => n * DILIM + KAY, acikMi = (t = simdi()) => t - bas(no(t)) < SURE;
   const yaris = (n) => { const k = ['iri', 'adet', 'kova', 'tek'][(n % 4 + 4) % 4], t = k === 'tek' ? KOLAY[Math.floor(rast(n) * KOLAY.length)] : null; return { k, t, ...TUR[k], ...(t ? { ad: `En çok ${tamAd(t)}`, not: `Yalnız ${tamAd(t)} sayılır.` } : {}) }; };
-  function rakip(n, i, gecen) { // gecen 0..1: tuttukça basamak basamak artar
-    const y = yaris(n), son = y.tam * RAKIP[i][1] * (0.65 + rast(n * 3 + i) * 0.7), adim = y.adet ? Math.max(1, Math.round(son)) : y.k === 'iri' ? 3 : 7; let kac = 0;
-    for (let a = 0; a < adim; a++) if (gecen >= 0.06 + (a + rast(n + a * 7 + i * 31) * 0.9) / adim * 0.9) kac++;
-    return y.adet ? kac : +(y.k === 'iri' ? (kac ? son * [0.4, 0.7, 1][kac - 1] : 0) : son * kac / adim).toFixed(2);
-  }
   function tablo(n = no()) {
-    const g = Math.min(1, (simdi() - bas(n)) / SURE), l = RAKIP.map((r, i) => ({ ad: r[0], s: rakip(n, i, g), bot: 1 })), var_ = new Set(digerleri());
+    const g = Math.min(1, (simdi() - bas(n)) / SURE), l = [], kim = digerleri(), var_ = new Set(kim.map((x) => x.id));
     for (const [id, u] of uzak) if (u.no === n && (var_.has(id) || g >= 1)) l.push({ ad: u.ad, s: u.s });
-    for (let i = l.length - 1; i > 2; i--) if (l.some((x, j) => j !== i && !x.bot && x.ad === l[i].ad && (x.s > l[i].s || (x.s === l[i].s && j < i)))) l.splice(i, 1); // yeniden bağlanan iki kez görünmesin
+    if (g < 1) for (const x of kim) if (uzak.get(x.id)?.no !== n) l.push({ ad: x.ad, s: 0 });
+    for (let i = l.length - 1; i >= 0; i--) if (l.some((x, j) => j !== i && x.ad === l[i].ad && (x.s > l[i].s || (x.s === l[i].s && j < i)))) l.splice(i, 1); // yeniden bağlanan iki kez görünmesin
     l.push({ ad: kayit.kisa || 'Sen', s: al().no === n ? v.s : 0, ben: 1 });
     return l.sort((a, b) => b.s - a.s || (a.ben ? -1 : b.ben ? 1 : 0));
   }
@@ -51,6 +45,7 @@ export function yarismaKur({ gonder, bildir, S, hazir, digerleri }) {
   function kapanis() { // biten yarışın ödülü, bir kez; oyuna sonradan girilse de verilir
     const y = al(); if (!y.no || y.od === y.no || simdi() < bas(y.no) + SURE + 4000) return;
     const n = y.no, l = tablo(n), s = siram(l); y.od = n; y.son = { n, s, l: l.slice(0, 6).map((x) => [x.ad, x.s, x.ben ? 1 : x.bot ? 2 : 0]) };
+    if (l.filter((x) => x.s > 0).length < 2) { sakla(); return; } // rakip yoksa ödül de yok
     if (s && s <= 3) { y.m[s - 1]++; para.kazan(ODUL[s - 1][0]); para.ogren(ODUL[s - 1][1]); setTimeout(() => { S.para(); bildir(`Yarışma bitti: ${s}. oldun! ${tl(ODUL[s - 1][0])} ödül.`, 6); }, 600); }
     else if (s) bildir(`Yarışma bitti: ${s}. oldun. Birinci ${l[0].ad}.`, 5);
     sakla();
@@ -62,7 +57,7 @@ export function yarismaKur({ gonder, bildir, S, hazir, digerleri }) {
   function ciz() {
     const t = simdi(), n = no(t), ac = acikMi(t), y = yaris(ac ? n : n + 1), son = !ac && al().son, l = ac ? tablo(n) : son ? son.l.map(([ad, s, b]) => ({ ad, s, ben: b === 1, bot: b === 2 })) : [], yy = son ? yaris(son.n) : y;
     const satir = l.slice(0, 7).map((x, i) => `<li class="${x.ben ? 'ben' : x.bot ? 'bot' : ''}">${x.s > 0 && i < 3 ? madalya(i) : `<i>${i + 1}</i>`}<span>${kac(String(x.ad))}</span><b>${x.s > 0 ? yy.yaz(x.s) : '–'}</b></li>`).join('');
-    const html = `<div class="bas">${KUPA}<div>${ac ? y.ad : 'Sıradaki: ' + y.ad}<small>${ac ? y.not : 'Yarım saatte bir, 20 dakika'}</small></div><time>${sureYaz(ac ? bas(n) + SURE - t : bas(n + 1) - t)}</time></div>${son ? `<small style="display:block;margin:0 0 6px;color:#a9c6d3">Son yarışma: ${yy.ad.toLocaleLowerCase('tr')}</small>` : ''}<ol>${satir}</ol><div class="raf" title="Kazandığın madalyalar">${[0, 1, 2].map((i) => `<span>${madalya(i)}${al().m[i]}</span>`).join('')}</div>`;
+    const html = `<div class="bas">${KUPA}<div>${ac ? y.ad : 'Sıradaki: ' + y.ad}<small>${!digerleri().length ? 'Yarışma teknedeki oyuncular arasında olur, arkadaşın gelince başlar.' : ac ? y.not : 'Yarım saatte bir, 20 dakika'}</small></div><time>${sureYaz(ac ? bas(n) + SURE - t : bas(n + 1) - t)}</time></div>${son ? `<small style="display:block;margin:0 0 6px;color:#a9c6d3">Son yarışma: ${yy.ad.toLocaleLowerCase('tr')}</small>` : ''}<ol>${satir}</ol><div class="raf" title="Kazandığın madalyalar">${[0, 1, 2].map((i) => `<span>${madalya(i)}${al().m[i]}</span>`).join('')}</div>`;
     let g = pen.querySelector('.ic'); if (!g) { g = document.createElement('div'); g.className = 'ic'; const b = Object.assign(document.createElement('button'), { textContent: 'Kapat', onclick: kapat }); b.dataset.k = 'tamam'; pen.append(g, b); }
     if (g.innerHTML !== html) g.innerHTML = html;
   }
@@ -73,15 +68,15 @@ export function yarismaKur({ gonder, bildir, S, hazir, digerleri }) {
   api = {
     kay: 0, ac, kapat, get acik() { return !pen.hidden; }, tablo, yaris, get kayit() { return al(); },
     balik(t, kilolar) { // tutulan her balıkta
-      const n = no(); if (!acikMi()) return; const y = yaris(n), a = al(); if (y.t && y.t !== t) return; if (a.no !== n) { kapanis(); a.no = n; a.s = 0; }
+      const n = no(); if (!acikMi() || !digerleri().length) return; const y = yaris(n), a = al(); if (y.t && y.t !== t) return; if (a.no !== n) { kapanis(); a.no = n; a.s = 0; }
       const once = a.s; a.s = y.k === 'iri' ? Math.max(a.s, ...kilolar) : y.k === 'kova' ? +(a.s + kilolar.reduce((x, k) => x + k, 0)).toFixed(3) : a.s + kilolar.length; a.s = +a.s.toFixed(3); sakla(); if (a.s === once) return;
       yolla(); const s = siram(tablo(n)); if (!once || s < sonSira) setTimeout(() => bildir(s === 1 ? 'Yarışmada birinci sıradasın!' : `Yarışmada ${s}. sıradasın.`, 3), 4600); sonSira = s;
     },
     geldi(kim, y, ad) { const n = +y.no, s = +y.s; if (!Number.isInteger(n) || Math.abs(n - no()) > 1 || !(s >= 0) || s > 999) return; uzak.set(kim, { no: n, s, ad: String(ad ?? 'Biri').slice(0, 24) }); if (uzak.size > 40) uzak.delete(uzak.keys().next().value); },
     guncelle() {
       const t = simdi(); if (Math.abs(t - sonCiz) < 500) return; sonCiz = t; const n = no(t), g = hazir(), acik = acikMi(t); if (!kayit.id) { pul.hidden = true; return; }
-      kapanis(); pul.hidden = !acik || !g;
-      if (acik) {
+      kapanis(); const tek = !digerleri().length; pul.hidden = !acik || !g || tek;
+      if (acik && !tek) {
         const l = tablo(n), s = siram(l), k = bas(n) + SURE - t, h = `${KUPA}<b>${sureYaz(k)}</b>${s ? `<small>${s}. sıra</small>` : ''}`; if (pul.innerHTML !== h) pul.innerHTML = h; pul.classList.toggle('az', k < 120e3);
         if (g && acilis !== n) { acilis = n; sonSira = s; if (k > 60e3) bildir(`Av yarışması: ${yaris(n).ad.toLocaleLowerCase('tr')}. ${Math.ceil(k / 60e3)} dakika var, rastgele!`, 5); }
         if (s && sonSira && s > sonSira && t - gecti > 30e3) { gecti = t; bildir(`${l[s - 2].ad} yarışmada seni geçti.`, 3.5); } if (s) sonSira = s;

@@ -798,32 +798,44 @@ export function dunyaKur(sahne, cizici, kamera) {
     // three'nin compileAsync'i beklerken silinen malzemede hata verip hiç bitmiyordu
     return new Promise((bitti) => { const bak = () => { for (const m of bekle) if (cizici.properties.get(m).currentProgram?.isReady() !== false) bekle.delete(m); if (bekle.size) setTimeout(bak, 15); else bitti(); }; bak(); });
   }
-  function isit(bekle) {
-    const no = ++isitNo;
+  // bitti verilirse perde kapalıdır: oyun oynanmadığı için hızlı, çok program birden derlenir
+  let isindiMi = false, perdeBitti = () => {};
+  function isit(bekle, bitti) {
+    const no = ++isitNo; let cok = bitti ? 6 : 2, dilim = bitti ? 24 : 4; perdeBitti = () => { cok = 2; dilim = 4; const b = bitti; bitti = null; b?.(); };
     setTimeout(() => {
-      if (no !== isitNo || !kamera) return;
+      if (no !== isitNo || !kamera) return bitti?.();
       const l = [], g = new Set();
       sahne.traverse((n) => { if (!n.material || !(n.isMesh || n.isPoints || n.isLine || n.isSprite)) return; const k = [].concat(n.material); if (k.every((m) => g.has(m) && !n.isInstancedMesh && !n.isSkinnedMesh)) return; k.forEach((m) => g.add(m)); l.push(n); });
       const onde = ekler(), aynali = grafik.d.yansima ? [...onde, ...l.filter((n) => n !== su && !tekneMi(n))] : [];
       // aynı anda en çok iki program derlenir: hepsi birden verilince işlemcinin bütün çekirdekleri dolup oyun ağırlaşıyordu
       const isler = [...[...onde, ...l].map((n) => [n, false]), ...aynali.map((n) => [n, false, true]), ...[...onde, ...l].map((n) => [n, true])], yolda = []; // önce şimdiki ışık, sonra öbürü (akşam lambası)
       const adim = () => {
-        if (no !== isitNo) return;
+        if (no !== isitNo) return bitti?.();
         const t = performance.now();
         for (let i = yolda.length; i--;) if (t > yolda[i][1] || yolda[i][0].isReady()) yolda.splice(i, 1);
-        if (!feneriHazirla && !cizici.bekleyen?.()) {
-          while (isler.length && yolda.length < 2 && performance.now() - t < 4) {
+        if (bitti || (!feneriHazirla && !cizici.bekleyen?.())) {
+          while (isler.length && yolda.length < cok && performance.now() - t < dilim) {
             const [n, ters, ayna] = isler.shift(), once = new Map([].concat(n.material).map((m) => [m, cizici.properties.get(m).currentProgram]));
             if (!derle1(n, ters ? !lambaAcik : !!lambaAcik, ayna)) continue;
             for (const [m, e] of once) { const p = cizici.properties.get(m).currentProgram; if (p && p !== e && !p.isReady()) yolda.push([p, t + 5000]); }
           }
         }
-        if (isler.length || yolda.length) setTimeout(adim, 40);
+        if (isler.length || yolda.length) setTimeout(adim, bitti ? 4 : 40); else { isindiMi = true; bitti?.(); }
       };
       adim();
     }, bekle);
   }
-  setTimeout(() => isit(0), 25000); // ilk hazırlık açılış perdesinden sonra (anlik)
+  setTimeout(() => { if (!isindiMi) isit(0); }, 60000); // perde arkasında bitmediyse (yavaş cihaz) oyunda parça parça sürer
+  // perde arkasında: bütün gölgeleyiciler, resimler ve şekiller ekran kartına önceden gider; dönünce, gece olunca oyun takılmaz
+  async function hepsiniHazirla(ms) {
+    if (!kamera) return; if (isindiMi) ms = Math.min(ms, 4000); const son = performance.now() + ms;
+    await Promise.race([new Promise((r) => isit(0, r)), new Promise((r) => setTimeout(r, ms))]); perdeBitti(); // süre dolduysa kalan iş oyunda az az sürer
+    const resim = new Set(); sahne.traverse((n) => { for (const m of n.material ? [].concat(n.material) : []) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap', 'bumpMap', 'matcap']) { const d = m[k]; if (d?.isTexture && !d.isRenderTargetTexture && !d.isVideoTexture && d.image && d.version > 0) resim.add(d); } });
+    let t = performance.now(); for (const d of resim) { if (performance.now() > son) break; try { cizici.initTexture(d); } catch { /* bozuk resim oyunu durdurmasın */ } if (performance.now() - t > 40) { await new Promise((r) => setTimeout(r, 0)); t = performance.now(); } }
+    if (performance.now() > son) return;
+    const acilan = []; sahne.traverse((n) => { if (n.frustumCulled && n.geometry) { n.frustumCulled = false; acilan.push(n); } });
+    try { cizici.render(sahne, kamera); } catch (h) { console.error(h); } finally { for (const n of acilan) n.frustumCulled = true; }
+  }
   const Z1 = new THREE.Vector3(0, 0, 1), ters = new THREE.Vector3(), yerles = (m, y, r) => { m.position.copy(y).multiplyScalar(r); m.quaternion.setFromUnitVectors(Z1, ters.copy(y).negate()); };
   function vakitBoya() {
     const g = V.g, acik = g > 0.3;
@@ -904,5 +916,5 @@ export function dunyaKur(sahne, cizici, kamera) {
     tekne.traverse((n) => { if (n.userData?.adYaz) n.userData.adYaz(yazi); const k = n.isMesh && (n.userData.asil ?? n.material); if (!k?.name || !['lacivert', 'zehir'].includes(k.name)) return; k.userData.ilk ??= k.color.getHex(); k.color.setHex(k.userData.ilk); if (renk) k.color.set(renk[k.name === 'lacivert' ? 0 : 1]); });
     tekne.getObjectByName('tekne')?.userData.duzTek?.tazele();
   }
-  return { toplu, ciftlikUst: (X, Z) => cevre?.userData.ciftlik?.ustu(X, Z) ?? null, ciftlikDeg: (X, Z, y) => cevre?.userData.ciftlik?.deg(X, Z, y) ?? '', sus(l) { susS = l; donat?.sus(l); }, pusVer, malzeme, gokHazir: bulutHazir, anlik: (v) => { if (anlik && !v) isit(300); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k, h) => alt?.goster(k.x, k.z, k.kat, h), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, carpmaYeri, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, isitBagla: (f) => { isitEk = f; }, binerken, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran, yuk) => sallan(dt, t, iz.hiz, iz.donus, oran, yuk), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
+  return { hepsiniHazirla, toplu, ciftlikUst: (X, Z) => cevre?.userData.ciftlik?.ustu(X, Z) ?? null, ciftlikDeg: (X, Z, y) => cevre?.userData.ciftlik?.deg(X, Z, y) ?? '', sus(l) { susS = l; donat?.sus(l); }, pusVer, malzeme, gokHazir: bulutHazir, anlik: (v) => { if (anlik && !v) isit(300); anlik = v; }, get isikHazir() { return !feneriHazirla; }, altGoster: (k, h) => alt?.goster(k.x, k.z, k.kat, h), gokSaati: (h) => { sabit = h; akis = null; gunAkisi(0, true); }, get gunSaat() { return gunSaat; }, filo, tekneBoya, carpmaYeri, havaVer, gok, gunes, cak, isilBagla: (f) => { isil = f; }, isitBagla: (f) => { isitEk = f; }, binerken, get engel() { return cevre.userData.engel; }, get flamingo() { return cevre?.userData.yapilar?.flamingo; }, kiyi, golgeYer, karaYuksek, konsol: (t, v) => konsol(t, { ...v, gece: V.g > 0.3 }), sallan: (dt, t, oran, yuk) => sallan(dt, t, iz.hiz, iz.donus, oran, yuk), salinim, guverteY, tekne, model, insanlar, grafikUygula, guncelle, sicrat, halkaEkle, meraSec, vakitSec, vakit: () => vakit, kaydir, carpma, martiHedefi: (h) => { hedef = h; }, otusBagla: (f) => { otus = f; }, martiDurum: () => ({ sayi: martiSayi, gorunen: martilar.filter((k) => k.kus.visible).length }), yemKutusu };
 }

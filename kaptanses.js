@@ -17,6 +17,8 @@ async function getir(id) {
   const s = fetch(`./ses/${klasor}/${id}.mp3`).then((r) => { if (!r.ok) throw new Error('ses yok: ' + id); return r.arrayBuffer(); }).then((b) => baglam().decodeAudioData(b));
   kasa.set(id, s); s.catch(() => kasa.delete(id)); if (kasa.size > 14) kasa.delete(kasa.keys().next().value); return s;
 }
+// sık söylenen sözler açılıştan sonra boş anda sırayla iner; söz geldiğinde internet beklenmez (dosya önbelleğe girer)
+async function indir(l) { for (const id of l) if (!sessiz.has(id) && metin(id)) { try { await (await fetch(`./ses/${klasor}/${id}.mp3`, { priority: 'low' })).arrayBuffer(); } catch { return; } await new Promise((r) => setTimeout(r, 400)); } }
 function bitir() { konusuyor = false; duzeyVer({ [kim]: false }); }
 async function sonraki(k) {
   if (k !== no) return; const id = sira.shift(); if (!id) return bitir(); if (sessiz.has(id)) return sonraki(k);
@@ -28,6 +30,7 @@ async function sonraki(k) {
   s.onended = () => { if (k === no) setTimeout(() => sonraki(k), 260); }; s.start(); duzeyVer({ [kim]: true });
 }
 return {
+  indir,
   get konusuyor() { return konusuyor; },
   // l: söz anahtarı ya da listesi; kes: süren sözü kesip bunu söyler
   soyle(l, kes = false) {

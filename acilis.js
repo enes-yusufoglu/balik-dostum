@@ -6,7 +6,7 @@ const dur = (ms) => new Promise((r) => setTimeout(r, ms));
 const enCok = (soz, ms) => Promise.race([Promise.resolve(soz).catch(() => {}), dur(ms)]);
 async function kadar(sart, ms) { const son = performance.now() + ms; while (!sart() && performance.now() < son) await dur(50); return !!sart(); }
 
-export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, kareler, saatBak, sakin, bitti }) {
+export function acilisKur({ modeller, derle, son = async () => {}, giriste, oda, olcum, olcuyor, kareler, saatBak, sakin, bitti }) {
   let acik = true, yuklu = false, isindi = false, hazirlik = null;
   const yaz = (p, m) => { performance.mark('acilis ' + p); window.oyunYuzde?.(p, m); };
   // yeni kurulan parçalar ilk karelerde takılır: art arda üç kare ya hızlı ya da birbirine yakın sürede geçince açılır
@@ -31,7 +31,9 @@ export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, karel
       yaz(0.8, 'Görüntü cihazına göre ayarlanıyor…');
       await enCok(olcum(), 8000); await kadar(() => !olcuyor(), 6000); await enCok(modeller(), 8000);
       await enCok(derle(), 4000); // ölçüm seviyeyi değiştirdiyse malzemeler yenidir
-      yaz(0.92, 'Son hazırlıklar…');
+      yaz(0.88, 'Balıklar ve ışıklar hazırlanıyor…');
+      await enCok(son(14000), 16000); // beklemek burada olsun, oynarken takılmasın
+      yaz(0.95, 'Son hazırlıklar…');
       await oturt(1000);
     } catch (h) { console.error(h); } finally { yuklu = isindi = true; }
   }
@@ -50,7 +52,7 @@ export function acilisKur({ modeller, derle, giriste, oda, olcum, olcuyor, karel
   async function biniyor(sessiz) {
     if (acik || sessiz) return; // internet sonradan geldiyse oyun kesilmez
     acik = true; sakin(true); window.oyunKapat?.('Hazırlanıyor…'); yaz(isindi ? 0.6 : 0.3);
-    try { await dur(60); await enCok(hazirlik, 30000); sakin(true); saatBak(); await haberBekle(); yaz(0.9); await oturt(900); yaz(1); await dur(120); } finally { kapat(); }
+    try { await dur(60); await enCok(hazirlik, 30000); sakin(true); saatBak(); await haberBekle(); yaz(0.75); await enCok(son(7000), 8000); yaz(0.92); await oturt(900); yaz(1); await dur(120); } finally { kapat(); }
   }
   // bosta: modeller inene dek ve resimli giriş ekranı açıkken arkada boşuna çizim yapılmaz
   return { basla, biniyor, get acik() { return acik; }, get bosta() { return !yuklu || (isindi && !acik && giriste()); } };

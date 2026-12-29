@@ -3,17 +3,17 @@
 const ACIL = 3, IS = 2, LAF = 1;
 // konu: [sınıf, son sözden beri en az, aynı konudan beri en az] saniye
 const KONU = {
-  ger: [ACIL, 4, 180], bos: [ACIL, 4, 180], kepce: [ACIL, 3, 150], kop: [ACIL, 2, 40], iri: [ACIL, 3, 90], agir: [ACIL, 3, 90], vur: [ACIL, 6, 420], kacis: [ACIL, 6, 300], takil: [ACIL, 5, 120], vardi: [ACIL, 0, 20], yol: [ACIL, 0, 120], rekor: [ACIL, 1, 240], al_iri: [ACIL, 1, 240], fakir: [ACIL, 1, 60],
+  ger: [ACIL, 4, 60], bos: [ACIL, 4, 60], kepce: [ACIL, 3, 60], kop: [ACIL, 2, 40], iri: [ACIL, 3, 90], agir: [ACIL, 3, 90], vur: [ACIL, 6, 150], kacis: [ACIL, 6, 90], takil: [ACIL, 5, 60], vardi: [ACIL, 0, 20], yol: [ACIL, 0, 120], rekor: [ACIL, 1, 240], al_iri: [ACIL, 1, 240], fakir: [ACIL, 1, 60],
   lb: [ACIL, 0, 0], ls: [IS, 0, 0], pis: [IS, 30, 600], ezan: [IS, 8, 1800],
-  kafa: [IS, 9, 600], izle: [IS, 16, 260], yuz: [IS, 9, 260], kacti: [IS, 6, 360], gene: [IS, 3, 300], kucuk: [IS, 6, 420], sevin: [IS, 6, 120], siftah: [IS, 2, 600], ayni: [IS, 6, 900], bol: [IS, 40, 1800], al: [IS, 6, 120], sal: [IS, 8, 600],
-  erken: [IS, 12, 240], gec: [IS, 12, 240], dok: [IS, 30, 900], rast: [IS, 5, 900], yemsiz: [IS, 20, 300], yarim: [IS, 40, 900], kesat: [IS, 40, 1800], kova: [IS, 30, 1800], az: [IS, 25, 900], ipucu: [IS, 45, 120],
+  kafa: [IS, 9, 150], izle: [IS, 14, 90], yuz: [IS, 8, 90], kacti: [IS, 5, 60], gene: [IS, 3, 300], kucuk: [IS, 6, 420], sevin: [IS, 6, 120], siftah: [IS, 2, 600], ayni: [IS, 6, 900], bol: [IS, 40, 1800], al: [IS, 6, 120], sal: [IS, 8, 600],
+  erken: [IS, 10, 90], gec: [IS, 10, 90], dok: [IS, 20, 240], rast: [IS, 5, 900], yemsiz: [IS, 15, 180], yarim: [IS, 40, 900], kesat: [IS, 40, 1800], kova: [IS, 30, 1800], az: [IS, 25, 900], ipucu: [IS, 45, 120],
   sgor: [ACIL, 0, 20], shaber: [ACIL, 0, 20], skurt: [ACIL, 0, 20], syaka: [ACIL, 0, 20], sdiger: [ACIL, 0, 20], sotek: [IS, 10, 600], selam: [IS, 3, 600],
   gkolyoz: [IS, 12, 300], gistavrit: [IS, 12, 300], gpalamut: [IS, 12, 300], glufer: [IS, 12, 300], // altımızdan geçen sürü
   uyku: [IS, 20, 600], uyken: [IS, 5, 600],
-  yag: [IS, 40, 1500], dindi: [IS, 40, 1500], ruz: [IS, 40, 1500], lodos: [IS, 60, 1800], dumen: [IS, 6, 900], birak: [IS, 6, 900], servis: [IS, 30, 600], gelen: [IS, 8, 90], giden: [IS, 8, 90], liman: [IS, 5, 600], seviye: [IS, 4, 60], kos: [IS, 20, 1500], elbos: [IS, 90, 2400], yunus: [IS, 15, 900], radyo2: [IS, 10, 1200], m_yemek: [IS, 8, 300], es: [IS, 20, 420],
+  yag: [IS, 40, 1500], dindi: [IS, 40, 1500], ruz: [IS, 40, 1500], lodos: [IS, 60, 1800], dumen: [IS, 6, 900], birak: [IS, 6, 900], servis: [IS, 20, 300], cay: [IS, 20, 300], gelen: [IS, 8, 90], giden: [IS, 8, 90], liman: [IS, 5, 600], seviye: [IS, 4, 60], kos: [IS, 20, 1500], elbos: [IS, 90, 2400], yunus: [IS, 15, 900], radyo2: [IS, 10, 1200], m_yemek: [IS, 8, 300], es: [IS, 20, 420],
 };
 const DUYAR = { [ACIL]: 17, [IS]: 9, [LAF]: 4.5 }, AYNI = { [ACIL]: 1200, [IS]: 2400, [LAF]: 6 * 3600 };
-const PENCERE = 900, HAK = { 1: { [LAF]: 2, [IS]: 7 }, 2: { [LAF]: 5, [IS]: 14 } }; // on beş dakikada en çok
+const PENCERE = 900, HAK = { 1: { [LAF]: 2, [IS]: 12 }, 2: { [LAF]: 5, [IS]: 22 } }; // on beş dakikada en çok
 export const konuBul = (id) => { if (id.startsWith('ipucu:')) return 'ipucu'; if (KONU[id]) return id; const k = id.replace(/\d+$/, ''); return KONU[k] ? k : id.startsWith('al_') ? 'al' : k; };
 const tanim = (konu) => KONU[konu] ?? [LAF, 210, 1200];
 const AD = 'balik-kaptan-son';

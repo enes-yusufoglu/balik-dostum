@@ -2,6 +2,7 @@
 // İş sırası ortak saatten okunur; odadaki herkes kaptanı aynı işte görür.
 import * as THREE from 'three';
 import { KIC, basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kosede, kamarada } from './tekne.js';
+import { kayitsiz } from './kaptansoz.js';
 import { oyunAn } from './saat.js';
 const MANGAL = { x: 0.1 - genislik(KIC - 0.72), z: KIC - 0.72 }; // mangal.js ile aynı yer
 import { cevrimBoyu, AVUC } from './el.js';
@@ -12,7 +13,7 @@ const SIRA = ['cay', 'kupeste', 'masa', 'ag', 'sohbet', 'halat', 'cay', 'ag', 'k
 const GUVERTE = [[-1.25, 1.5], [1.2, 3.1], [-1.2, 4.6], [1.15, 5.8], [-1.1, 6.9], [0.95, -0.7], [-0.95, 2.6]], KENAR_ISI = ['kupeste', 'ag', 'halat', 'kova', 'kontrol', 'bak', 'mola'];
 const TEMIZKEN = ['bak', 'kontrol', 'mola', 'halat'];
 const POT = V(-0.9, 1.24, -4.86), KENARLAR = [[2.6, 1], [3.4, -1], [-0.6, 1], [-0.9, -1], [4.1, 1], [2, -1], [6.9, 1], [7.2, -1]].map(([z, y]) => [y * (genislik(z) - 0.5), z, y]); // borda dibi: x, z, yan
-const SOZ = { cay: 3, servis: 3, bak: 5, sohbet: 8, masa: 1, halat: 2, dumen: 2, birak: 2, yol: 4, yika: 5, kedi: 2, cila: 2, ag: 2, uyku: 5, uyken: 4 }; // söz sayısı; yazısı kaptansoz.js, sesi ses/
+const SOZ = { cay: 8, servis: 8, bak: 10, sohbet: 8, masa: 4, halat: 4, dumen: 5, birak: 5, yol: 4, yika: 5, kedi: 4, cila: 4, ag: 4, uyku: 5, uyken: 4 }; // söz sayısı; yazısı kaptansoz.js, sesi ses/
 
 // kestirme: ortak saatten, 26 işte bir 5 iş boyunca (aşağı yukarı yirmi dakikada bir dört dakika); gece iki kat sık
 const KESTIR = 26, KES_BAS = 17, KES_SON = 21;
@@ -104,7 +105,7 @@ export function kaptanKur(tekne, golge) {
   }
 
   let gecT = 0, sikisik = 0, engelT = 0, kesT = 0, sonSevinc = false, tur = 0;
-  const soyle = (ad, t, ara = 90) => { if (t - sonSoz < ara || !durum.soyle) return; const n = SOZ[ad]; if (durum.soyle(ad + (1 + (Math.floor(oyunAn() / SLOT) + Math.floor(t / 16)) % n))) sonSoz = t; };
+  const soyle = (ad, t, ara = 90) => { if (t - sonSoz < ara || !durum.soyle) return; const l = Array.from({ length: SOZ[ad] }, (_, i) => ad + (i + 1)).filter((x) => !kayitsiz.has(x)); if (durum.soyle(l[(Math.floor(oyunAn() / SLOT) + Math.floor(t / 16)) % l.length] ?? ad + 1)) sonSoz = t; };
   // oyuncunun önü (baktığı ve olta attığı yer) boş kalır
   const onunde = (x, z, uz = 2.4) => { const o = durum.oyuncu; if (!o || durum.dumende) return false; const u = Math.hypot(x - o.x, z - o.z); return u < uz && Math.abs(sar(Math.atan2(o.x - x, o.z - z) - durum.bakis)) < 0.75; };
   const bosYer = (l, uz = 0.95) => { const k = insanlar(), bos = l.filter(([x, z]) => gecer(x, z, k)), ac = bos.filter(([x, z]) => k.every((e) => Math.hypot(e[0] - x, e[1] - z) > uz)); return ac.find(([x, z]) => !onunde(x, z)) ?? ac[0] ?? bos[0] ?? l[0]; };
