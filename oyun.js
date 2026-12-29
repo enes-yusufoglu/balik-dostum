@@ -1,3 +1,4 @@
+import { dikMi, dikSecili, yonDegis } from './yatay.js';
 import './tuval.js'; // ilk sırada: bütün tuvallerden önce
 import { ceviri, kolCevir } from './tusceviri.js'; // tuşu herkesten önce çevirir
 import { onay } from './onay.js'; // tuş dinleyicisi öbürlerinden önce kurulsun
@@ -837,7 +838,8 @@ const anaMenu = () => [
     ['oynat', 'Öğretici', 'Adım adım göstersin', () => ogretici.ac(), '', DONER],
     ['menu', 'Tuşlar', tusAcik ? 'Ekranda açık' : 'Ekranda göster', () => tusCevir(), 'H', { gor: !dokunda() }],
     ['ses', 'Teknenin sesi', 'Aç ya da kapat', () => $('sesAcKapa')?.click(), '', { gor: dokunda(), kal: 1 }],
-    ['tam', 'Tam ekran', 'Aç ya da kapat', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => screen.orientation?.lock?.('landscape'))).catch(() => {}), '', { gor: dokunda() && !!document.documentElement.requestFullscreen }],
+    ['tam', 'Tam ekran', 'Aç ya da kapat', () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().then(() => (dikSecili() ? 0 : screen.orientation?.lock?.('landscape')))).catch(() => {}), '', { gor: dokunda() && !!document.documentElement.requestFullscreen }],
+    ['cevir', dikMi() ? 'Yatay oyna' : 'Dik oyna', dikMi() ? 'Önerilen, geniş görünüm' : 'Tek elle, dar görünüm', () => yonDegis(), '', { gor: dokunda() }],
   ]],
 ].map(([ad, l]) => [ad, l.filter((x) => x[5]?.gor !== false)]);
 document.addEventListener('anamenu', () => ayrintiAc('Menü'));

@@ -15,6 +15,7 @@ const YOL = {
   ses: '<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
   sohbet: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  cevir: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M2.500 9.500A10 10 0 0 0 4 17M4 17l-2.200-.8M4 17l.6-2.300M21.500 14.500A10 10 0 0 0 20 7M20 7l2.200.8M20 7l-.6 2.300"/>',
   tam: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   terazi: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>',
   kalp: '<path d="M12 20S4 14.5 4 9a4.2 4.2 0 0 1 8-1.8A4.2 4.2 0 0 1 20 9c0 5.500-8 11-8 11z" fill="currentColor"/>',

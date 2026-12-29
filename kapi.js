@@ -53,6 +53,7 @@ export const dugme = (yazi, is, sinif = '', kapali = false) => el('button', { te
 export const canli = el('div', { className: 'canli' });
 const uyari = el('div', { className: 'uyari', hidden: true });
 
+let oneri = el('div', { hidden: true }); // yatay önerisi (yatay.js), gelince yerine geçer
 let arka = null, istek = '', sorun = null, gec = 0;
 export { kutu };
 export const kapi = {
@@ -85,6 +86,7 @@ export function odaSecimi() {
 
 const dokun = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('dokun');
 if (dokun) document.body.classList.add('dokun');
+if (dokun) import('./yatay.js').then((m) => { oneri.replaceWith(m.oneri); oneri = m.oneri; }).catch(() => {});
 let odak = '', sonOdak = ''; // istek sürerken kutular kapalıdır, bitince yazılan yere dönülür
 export function giris(ek = {}) {
   const s = girisi.sayfa(), simdi = kutu.contains(document.activeElement) ? document.activeElement.id : ''; odak = simdi || (girisi.mesgul ? odak : ''); const odakli = simdi || sonOdak;
@@ -93,7 +95,7 @@ export function giris(ek = {}) {
   perde.classList.toggle('icerde', !!ek.icerde); perde.classList.toggle('form', !!s);
   if (s) kutu.replaceChildren(...s);
   else kutu.replaceChildren(
-    canli, ...odaSecimi(), ...girisi.alan(),
+    canli, ...(dokun ? [oneri] : []), ...odaSecimi(), ...girisi.alan(),
     dugme(ek.bekleyen ? 'Biniliyor…' : girisi.mesgul ? 'Bakılıyor…' : 'Tekneye bin', () => girisi.iste(bin), 'buyuk', !!ek.bekleyen || girisi.mesgul),
     el('div', { className: 'ikili' }, dugme('Tek başıma oyna', () => girisi.iste(() => yap('tek')), 'ikinci', girisi.mesgul), dugme('Ayarlar', () => yap('ayar'), 'ikinci')),
     ...(ek.alt ?? [uyari]),

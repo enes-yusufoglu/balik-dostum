@@ -77,7 +77,7 @@ export function kur({ grup, S, titret, bildir, parca, F, yolla, bendeMi, duyulur
     hud: () => ({ puan: [d.p[ben], d.p[1 - ben]], sira: -1, guc: tutT >= 0 ? Math.min(1, tutT / 0.45) : -1, dugme: d.w >= 0 ? 'Yeniden' : 'Vur', alt: d.w >= 0 ? `${d.w === ben ? 'Kazandın' : 'Rakip kazandı'} · {bas}: yeniden` : `${ben ? 'Kırmızı' : 'Mavi'} sensin · yukarı aşağı kaydır, {bas}: vur` }),
     _: { d: () => d, t: () => t, s, vur, hedef: (v) => (hedefS = v) },
   };
-  const kameraDar = () => (innerWidth / innerHeight < 1.5 ? 1 : 0);
+  const kameraDar = () => { const o = innerWidth / innerHeight; return o < 0.8 ? 1.9 : o < 1.5 ? 1 : 0; }; // dik ekranda masa iki yandan taşmasın
   function golSesi(yiyen, w) { if (!duyulur()) return; if (!bendeMi()) return; const benAttim = yiyen !== ben; if (w >= 0) bildir(w === ben ? 'Kazandın!' : 'Rakip kazandı.', 3); else bildir(benAttim ? 'Gol!' : 'Gol yedin.', 1.6); if (benAttim) { S.basari(); titret([0.4, 0.8, 0.12], [0.8, 1, 0.4, 0.3]); } else titret([0.5, 0.3, 0.2]); }
   function ciz(dt) {
     const g = [0, 0], ys = Math.exp(-dt * 12); kay.x *= ys; kay.z *= ys;
