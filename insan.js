@@ -1,4 +1,5 @@
 // İnsanlar: Blender'da yapılan eklemli model (model/insan.glb), kişiye göre renk, beden, saç, şapka ve duruş.
+import { isaretEl, isaretPay, isaretTut } from './elisaret.js';
 import * as THREE from 'three';
 import { EKLI } from './kapali.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -219,6 +220,13 @@ export async function insanYap(tip, golge = true) {
       const v = Math.abs(Math.sin((t + faz) * 7.5)); KOL.forEach((k, i) => once[i].copy(p[k].quaternion));
       for (const [k, y] of [['S', 1], ['D', -1]]) { govdeden(p, -y * (0.012 + v * 0.1), 0.3 + y * 0.012, -0.34, kp); kr.set(0, 0.75, 0.3); kf.set(0, 0.55, -0.8); kolUzat(p, k, kp, kr, kf, 0.3); }
       KOL.forEach((k, i) => p[k].quaternion.copy(once[i].slerp(p[k].quaternion, alkis))); if (alkis > 0.5) elAl(['acik', 'acik']);
+    }
+    if (ek?.isaret) { // el işareti: boştaki el yapar; olta tutan sol eliyle, "iri" yalnız iki el boşken iki elle
+      const { ad: ia, s } = ek.isaret, u = isaretPay(s), bos = durus === 'ayakta', iki = ia === 'iri' && bos;
+      KOL.forEach((k, i) => once[i].copy(p[k].quaternion));
+      for (const [k, y] of [['S', 1], ['D', -1]]) if (iki || (bos ? y < 0 : y > 0)) { isaretEl(ia, y, s, kp, kr, kf); kolUzat(p, k, kp, kr, kf, 0.2); }
+      KOL.forEach((k, i) => p[k].quaternion.copy(once[i].slerp(p[k].quaternion, u)));
+      if (u > 0.3) elAl([iki || !bos ? isaretTut(ia) : 'gevsek', iki || bos ? isaretTut(ia) : 'kamis']);
     }
     if (bak !== null) { hedef = sinirla(bak, -1.15, 1.15); sonra = t + 1; }
     else if (t > sonra) { sonra = t + 2.5 + Math.random() * 5; hedef = (Math.random() - 0.5) * (durus === 'olta' ? 0.5 : 1); }

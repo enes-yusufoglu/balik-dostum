@@ -1,6 +1,7 @@
 // Sürekli açık üç tekne: Aile, İş, Yedek. Kişinin odasını yönetici seçer, herkes yalnız kendi odasını görür. Odada herkes eşit; isteyen biner, isteyen iner.
 // Kişi kayıtları ve oda ayarları aktarma sunucusunda durur (ag.js). Herkesin balığı kendi bilgisayarında hesaplanır.
 // Sürümler karışık olabilir: bilinmeyen alan ve mesaj yok sayılır, kimse sayfa yenilemeye zorlanmaz.
+import { ISARET_AD, ISARET_SURE, SOZ_EL } from './elisaret.js';
 import * as THREE from 'three';
 import { insanYap, havaTipi } from './insan.js';
 import { AVUC, cevrimBoyu } from './el.js';
@@ -157,7 +158,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   const odaDugme = el('button', { className: 'odaDugme', textContent: 'Oda', onclick: () => { document.exitPointerLock?.(); perde.hidden = false; ciz(); odaDugme.blur(); } });
   document.getElementById('ust').prepend(odaDugme);
   // arkadaşın sesli sözü durduğu yerden gelir; kişi sesi ayarı burada da geçer
-  const sozGeldi = (k, id) => { if (ben?.dr === 'mes' || UZAK.includes(ben?.dr)) return; const d = durumlar.get(k.id) ?? { x: YERLER[k.yer]?.[0] ?? 0, z: YERLER[k.yer]?.[1] ?? 0 }; let son = d; sozCal(id, gecerliKod(k.gr), () => { son = durumlar.get(k.id) ?? son; return { x: son.x, z: son.z, yaw: son.yaw, y: son.sn ? 1.25 : 1.62, kam: kamarada(son.x, son.z) }; }, ayar.kisiSes?.[k.id] ?? 1, (a) => { a ? sozAgzi.set(k.id, a) : sozAgzi.delete(k.id); }); };
+  const isaretVer = (id, ad) => { if (typeof ad === "string" && Object.hasOwn(ISARET_AD, ad)) isaretler.set(id, { ad, an: performance.now() }); }, isaretler = new Map();
+  const sozGeldi = (k, id) => { isaretVer(k.id, SOZ_EL[id]); if (ben?.dr === 'mes' || UZAK.includes(ben?.dr)) return; const d = durumlar.get(k.id) ?? { x: YERLER[k.yer]?.[0] ?? 0, z: YERLER[k.yer]?.[1] ?? 0 }; let son = d; sozCal(id, gecerliKod(k.gr), () => { son = durumlar.get(k.id) ?? son; return { x: son.x, z: son.z, yaw: son.yaw, y: son.sn ? 1.25 : 1.62, kam: kamarada(son.x, son.z) }; }, ayar.kisiSes?.[k.id] ?? 1, (a) => { a ? sozAgzi.set(k.id, a) : sozAgzi.delete(k.id); }); };
   const sozAgzi = new Map(); // hazır söz söyleyenlerin ağzı
   const sohbet = sohbetKur({
     sozSoyle: (id) => sozSoyle?.(id),
@@ -511,6 +513,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
           if (isli(d)) bak = durus === 'cek' ? av.yana * 0.7 : bak;
           else if (odak && odak[0] !== id && !m.yuru) { const a = Math.atan2(-(odak[1].x - m.kisi.position.x), -(odak[1].z - m.kisi.position.z)) - by, q = Math.atan2(Math.sin(a), Math.cos(a)); if (Math.abs(q) < 1.9) bak = q; }
           if (m.kisi.position.y < -0.5) { const f = Math.max(0, Math.min(1.5, (m.insan.g.scale.y * 1.76 - 1.73) / 0.11)); if (f > 0) { ek.cok = f * 1.1; ek.egil = -0.24 * f; } } // alt katta tavan alçak: uzun boylu eğilir
+          { const e = isaretler.get(id), s = e && (performance.now() - e.an) / 1000; if (s > ISARET_SURE) isaretler.delete(id); else if (e && (durus === 'ayakta' || durus === 'olta') && !gecis && !ek.tasi && !ek.kova && !ek.com) { ek.isaret = { ad: e.ad, s }; ek.gul = 0.7; } }
           m.insan.poz(performance.now() / 1000, durus, m.yuru, m.adim, bak, 0, d.mk === 1 ? m.cevir : 0, ek); m.insan.agizAc(Math.max(sozAgzi.get(id)?.acik() ?? 0, konus.acik(sesKim(o))));
           m.g.updateWorldMatrix(true, true);
           m.g.worldToLocal(m.insan.p.elD.localToWorld(elYer.copy(AVUC.D))); // avucun içi
@@ -561,6 +564,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     // kovasını taşıyanın sağ eli, güverte ekseninde
     kovaEli(id) { const m = govdeler.get(id), k = m?.kisi.position; if (!k) return null; const y = m.don.rotation.y; return [k.x - Math.sin(y) * 0.47, k.y + 0.62, k.z - Math.cos(y) * 0.47, y, 0]; },
     cantalar() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = CANTA_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, kv: d?.kv ?? null, sirtta: !!d && karada(d.x, d.z), acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 0.75 }; }) : []; },
+    isaretVer,
     kutular() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = KUTU_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 1.1 }; }) : []; },
     get yerim() { return ben?.yer ?? 0; },
     get surucu() { const d = dumenci(); return d && d.id !== kimlik ? d.ad : ''; },

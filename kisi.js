@@ -8,7 +8,7 @@ const ESLIK = { cizme: ['cizme_taban'], spor: ['spor_taban'], bot: ['bot_taban']
 const TAKIM = { polo: ['tisort', 'polo_ek'], gomlek: ['uzunkol', 'gomlek_ek'], kapusonlu: ['kazak', 'kapuson_ek'], kot: ['pantolon', 'kot_ek'], esofman: ['pantolon', 'esofman_ek'], tunik: ['uzunkol', 'tunik_ek'], pardosu: ['mont', 'pardosu_ek'] }; // takım = ana kabuk + küçük ek; rengi takım adından alır
 const SAPKA = /^(kep|bere|hasir|kova|bandana)$/;
 const TEN = ['ten_bas', 'ten_el', 'ten_kol', 'ten_gogus', 'ten_bacak', 'ten_ayak', 'goz'];
-const TUTUS = { acik: [.06, .08], yumruk: [1, .8], kamis: [.88, .75], kol: [.72, .9], gevsek: [.3, .3], bardak: [.62, .7] }; // [dört parmak, başparmak] kapanma
+const TUTUS = { acik: [.06, .08], yumruk: [1, .8], basparmak: [1, .02], kamis: [.88, .75], kol: [.72, .9], gevsek: [.3, .3], bardak: [.62, .7] }; // [dört parmak, başparmak] kapanma
 const coz = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 function hazirla(gltf) { // ağ verisini bir kez çözer
   if (gltf.insanVeri) return gltf.insanVeri;

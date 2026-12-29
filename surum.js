@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":377,"surum":"377","ad":"29 Aralık · 377","notlar":["Dümen konsolunda devir, hararet, yağ ve akü göstergeleri çalışıyor; demir ve seyir ışıkları yanıyor","Gaz kolu verdiğin gazla birlikte öne ve arkaya yatıyor"]};
+export const SURUM = {"no":378,"surum":"378","ad":"29 Aralık · 378","notlar":["Hazır söz söyleyen el işareti de yapıyor: selam verirken el sallar, eyvallah derken elini göğsüne koyar, iri balıkta kocaman gösterir","DualSense: R1 basılıyken yön tuşlarıyla selam, tamam, eyvallah, gel","Oyun kaydında hangi düğmenin kaç kez kullanıldığı da tutuluyor"]};
