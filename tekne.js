@@ -91,6 +91,8 @@ const ALT_YER = [
   [-1.38, 1.38, 2.3, 2.62], [0.26, 1.36, 2.3, 4.95], [-1.32, 1.3, 4.79, 4.95], // bilardonun çevresi
   [-1.2, -0.9, -0.6, -0.2], [0.82, 1.24, -1.01, -0.2], [0.72, 1.16, -1.86, -0.91], [-0.4, 0.2, -2.46, -0.2], [-0.16, 0.14, -2.95, -2.3], [-0.3, 0.3, -3.45, -2.8], // merdivenin dibi, tuvalet, koridor, kamara
   [-0.16, 0.16, 4.85, 5.7], [-0.95, 0.95, 5.56, 6.7]] // mescit;
+// uyunan ranza: ortası, baş ve ayak ucu, iki yatağın üst yüzü
+export const YATAK = { x: 0.98, bas: -2.78, ayak: -4.42, y: [ALT.y + 0.5, ALT.y + 1.26] };
 const altAlan = (x, z) => ALT_YER.some(([a, b, c, d]) => x > a && x < b && z > c && z < d);
 // kişi güvertenin dışında, alt katta ya da merdivenlerden birinde mi
 export const kattaMi = (k) => !!k.kat || merdivende(k.x, k.z, k.kat) || iniste(k.x, k.z);

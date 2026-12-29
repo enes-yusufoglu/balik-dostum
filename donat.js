@@ -126,7 +126,7 @@ export function donatKur(tekne) {
     for (let i = 0; i < 18; i++) { const a = rnd() * TAU, r = 0.03 + rnd() * 0.11, h = 0.22 + rnd() * 0.17; const rr = 0.044 + rnd() * 0.022; u.koy(new THREE.SphereGeometry(rr, 6, 3).scale(1, 0.3, 0.86).rotateZ(-0.35 - rnd() * 0.5).rotateY(-a), ['#3f7a34', '#4d8c3c', '#2f6630'][i % 3], x + Math.cos(a) * r, y + h, z + Math.sin(a) * r); if (i % 3 === 0) sil(0.003, 0.004, h - 0.19, '#5a7a3a', x + Math.cos(a) * r * 0.8, y + 0.19 + (h - 0.19) / 2, z + Math.sin(a) * r * 0.8, 5); }
     if (cicek) for (let i = 0; i < 6; i++) { const a = i * 1.05 + 0.4, r = 0.05 + rnd() * 0.07, h = 0.4 + rnd() * 0.08; sil(0.004, 0.004, 0.14, '#4d8c3c', x + Math.cos(a) * r, y + h - 0.07, z + Math.sin(a) * r, 4); for (let j = 0; j < 4; j++) top(0.023, cicek[j % 2], x + Math.cos(a) * r + (rnd() - 0.5) * 0.05, y + h + (rnd() - 0.5) * 0.035, z + Math.sin(a) * r + (rnd() - 0.5) * 0.05, 5, 4); }
   };
-  saksi(-0.93, 0.2, -2.93, [['#d42a3a', '#e8495a'], ['#f3f0ea', '#dfe8f2'], null][T[0]], ['#e0b52f', '#1d3f66', '#b9a888'][T[0]]); saksi(-1.1, 0.987, -3.4, null, ['#c8452f', '#2f6f9a', '#b9a888'][T[0]]);
+  saksi(-1.1, 0.987, -3.4, null, ['#c8452f', '#2f6f9a', '#b9a888'][T[0]]);
   ust.kur(u, { kut, sil, top, hal, saksi });
   // roda edilmiş halatlar
   for (const [x, z] of [[-0.62, -7.35], [0.6, -7.42]]) for (let i = 0; i < 6; i++) hal(0.075 + (i % 3) * 0.028, 0.013, i % 2 ? '#d9c79a' : '#cdb988', x, 0.215 + (i / 3 | 0) * 0.024, z, Math.PI / 2, i, 18);
