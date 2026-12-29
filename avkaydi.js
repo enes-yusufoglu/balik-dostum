@@ -126,10 +126,10 @@ function ciz() {
   }
   if (odakta) ust.querySelector(`[data-s=${odakta}]`).focus();
 }
-export function avKaydiAc(acik = true) {
+export function avKaydiAc(acik = true, tur = '') {
   if (!acik) { kok.hidden = true; document.activeElement?.blur(); return; }
   document.exitPointerLock?.();
-  sekme = 'tur'; suzgec = ''; kok.hidden = false; ciz();
+  sekme = 'tur'; suzgec = ''; if (TURLER[tur]) { bakilan = tur; sekme = 'detay'; } kok.hidden = false; ciz();
 }
 kayit.dinle(() => { if (!kok.hidden) ciz(); });
 bulut.dinle(() => { const n = ust.querySelector('.bulut'); if (n) n.textContent = bulut.durum; });

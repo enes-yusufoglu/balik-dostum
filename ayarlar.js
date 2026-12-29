@@ -353,12 +353,15 @@ body.dokun #ayarlar .ipucu{display:none}
   function karakterMi() { const k = acikMi && bolum === 'Karakterim'; kok.firstChild.classList.toggle('krk', k); altYaz(); if (k) onizle.goster(); else onizle.kapat(); }
   liste.addEventListener('pointerdown', () => icteVer(true), true); nav.addEventListener('click', () => icteVer(true));
   function gec(a) { bolum = a; acikAd = ''; karakterMi(); sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
-  function ac(v, yer) {
+  const DIZIN_YOK = new Set(['gunc', 'cubuk', 'hareket', 'bilgi']);
+  // menüdeki arama için: her bölümün satır adları
+  const dizin = () => ADLAR.filter((a) => a !== 'Güncellemeler').flatMap((a) => { try { return BOLUM[a]().filter((s) => !DIZIN_YOK.has(s.tur)).map((s) => ({ bolum: a, ad: s.ad, not: typeof s.not === 'string' ? s.not : '' })); } catch { return []; } });
+  function ac(v, yer, ad) {
     if (v === acikMi) return;
     if (!v && bekleyen()) return sorBitir(() => ac(false));
     if (v) kilikIlk = kilik.simdi;
     acikMi = v; kok.hidden = !v;
-    if (v) { icteVer(!!yer); document.exitPointerLock?.(); if (yer) bolum = yer; else if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } gec(bolum); } else { document.activeElement?.blur(); mik().sina(false); karakterMi(); o.kapandi(); }
+    if (v) { icteVer(!!yer); document.exitPointerLock?.(); if (yer) bolum = yer; else if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } gec(bolum); const n = ad ? satirlar.findIndex((s) => s.ad === ad) : -1; if (n >= 0) isaret(n, true); } else { document.activeElement?.blur(); mik().sina(false); karakterMi(); o.kapandi(); }
   }
   // kol ve klavye; g: oyun.js girdisi
   function gir(g, dt, klavye, yatayTut) {
@@ -391,5 +394,5 @@ body.dokun #ayarlar .ipucu{display:none}
       else if (s.tur === 'sec' || s.tur === 'kay') { acikAd = s.ad; S.secim(); altYaz(); }
     } else if (g.menu) ac(false); else if (g.dumen || klavye.has('bas:Escape')) { S.secim(); if (bekleyen()) sorBitir(() => icteVer(false)); else icteVer(false); }
   }
-  return { ac, gir, ciz, get acik() { return acikMi; }, get bolum() { return bolum; }, gec };
+  return { ac, gir, ciz, dizin, bolumler: ADLAR, get acik() { return acikMi; }, get bolum() { return bolum; }, gec };
 }

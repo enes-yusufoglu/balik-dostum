@@ -33,6 +33,7 @@ export function pencereGeri() {
   geriAn.t = performance.now();
   const id = ust(); if (!id) return false;
   if (id === 'sohbet' && $(id).geri?.()) return true; // önce emoji kutusu kapanır
+  if (id === 'ayrinti' && $(id).geri?.()) return true; // önce arama silinir
   const g = id === 'avKaydi' && $(id).querySelector('.geri');
   if (g && g.offsetParent) { g.click(); return true; }
   return pencereKapat(id);

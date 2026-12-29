@@ -50,6 +50,7 @@ const YOL = {
   tekne: '<path d="M2 14h20l-3 6H5zM7 14V8h7v6M14 10h4v4M10 8V4"/>',
   igne: '<circle cx="15" cy="4" r="1.800"/><path d="M15 6v9a5 5 0 0 1-10 0v-3l3 2.500"/>',
   kursun: '<circle cx="12" cy="4" r="1.800"/><path d="M12 6c-5 6-6 9-5 12 1 4 9 4 10 0 1-3 0-6-5-12z"/>',
+  buyutec: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/>',
   carpi: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 export const cizim = (ad) => `<svg class="cizim" viewBox="0 0 24 24" aria-hidden="true">${YOL[ad]}</svg>`;

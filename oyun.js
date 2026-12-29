@@ -680,12 +680,12 @@ function menuAc(acik) {
   menuDuzey = 0; if (o.hal === 'hazir') Object.assign(o, { gerilim: 0, tepe: 0, dolum: 0 }); menuCiz(); // olta sudaysa suda kalır
 }
 // Ayarlar (ayarlar.js): suda takım varken de açılır, atış bozulmaz; menüden gelindiyse menüye döner
-function ayarlarAc(acik, bolum) {
+function ayarlarAc(acik, bolum, satir) {
   if (!acik) return ayarPen.ac(false);
   if (balikta()) { bildir('Önce balığı al, sonra ayarları aç.', 2.5); return; }
-  if (menuAcik && menuTur === 'av' && menuDegisti()) return menuBitir(() => ayarlarAc(true, bolum));
+  if (menuAcik && menuTur === 'av' && menuDegisti()) return menuBitir(() => ayarlarAc(true, bolum, satir));
   menudenGeldi = menuAcik && menuTur === 'av'; menuTur = 'ayar'; menuAcik = true;
-  $('menu').hidden = true; ayarPen.ac(true, bolum);
+  $('menu').hidden = true; ayarPen.ac(true, bolum, satir);
 }
 // kolun Start tuşu: her yerden ana menüyü açar, açık pencereyi kapatır; olta neredeyse orada kalır
 function startBas() {
@@ -855,6 +855,17 @@ const anaMenu = () => [
     ['cevir', dikMi() ? 'Yatay oyna' : 'Dik oyna', dikMi() ? 'Önerilen, geniş görünüm' : 'Tek elle, dar görünüm', () => yonDegis(), '', { gor: dokunda() }],
   ]],
 ].map(([ad, l]) => [ad, l.filter((x) => x[5]?.gor !== false)]);
+// menüdeki arama kutusunun dizini: adı yazılan her şey yerinde açılır (sıralama ara.js'te)
+const menuGit = (ad, m) => { menuAc(true); if (!menuAcik) return; if (m) bakilan = m; const i = menuSatirlari().findIndex((x) => x[0] === ad); if (i >= 0) { menuSira = i; menuDuzey = 1; } menuCiz(); };
+const araDizin = () => [
+  ...anaMenu().flatMap(([, l]) => l.map(([ic, ad, not, yap, , e = {}]) => ({ ic, ad, yol: 'Menü', not, yap, don: e.don, on: 0.5 }))),
+  ...MENU.filter((m) => (!m[3] || m[3]()) && m[0] !== 'Bu meraya git').map((m) => ({ ic: typeof m[5] === 'function' ? m[5]() : m[5], ad: m[0], yol: KUME[kumeNo(m[0])][0], not: m[4] ? '' : m[1]().split(' · ')[0], yap: () => menuGit(m[0]), on: 0.3 })),
+  ...Object.entries(MERALAR).map(([k, m]) => ({ ic: 'pusula', ad: m.ad.split(' ·')[0], yol: 'Mera', not: m.ad.split(' ·')[1]?.trim() ?? '', yap: () => menuGit('Mera', k) })),
+  ...Object.keys(TURLER).filter((k) => !kapali('tur', k)).map((k) => ({ ic: 'balik', ad: TURLER[k].ad, yol: 'Balık kılavuzu', not: 'yeri, yemi, vuruşu', yap: () => avKaydiAc(true, k), don: 1 })),
+  ...[...new Set(Object.values(TAKIMLAR).flatMap((t) => t.yem))].filter((k) => YEMLER[k]).map((k) => ({ ic: k, ad: YEMLER[k], yol: 'Yem', not: `${para.yem(k)} adet`, yap: () => (para.yem(k) ? menuGit('Yem') : hal.ac('al')), don: !para.yem(k) })),
+  ...ayarPen.bolumler.map((a) => ({ ic: 'disli', ad: a, yol: 'Ayarlar', yap: () => ayarlarAc(true, a) })),
+  ...ayarPen.dizin().map((s) => ({ ic: 'disli', ad: s.ad, yol: 'Ayarlar › ' + s.bolum, not: '', es: '', yap: () => ayarlarAc(true, s.bolum, s.ad) })),
+];
 document.addEventListener('anamenu', () => ayrintiAc('Menü'));
 function tusCevir(v = !tusAcik) { tusAcik = v; koy('balik-tuslar2', v ? '1' : '0'); }
 addEventListener('keydown', (e) => { if (e.repeat || e.target.closest?.('input,textarea')) return; if (e.code === 'KeyJ') bildir('Skor: ' + skorSirala(), 1.5); if (e.code === 'KeyH') tusCevir(); if (e.code === 'Escape' && tusAcik && !pencereAcik()) tusCevir(false); });
@@ -3826,7 +3837,7 @@ const ayrinti = ayrintiKur({ uyarilar: (git) => { ekran.yol.gordum(); return ekr
     seven: Object.keys(m.balik).filter((k) => TURLER[k].yem[secim.yem] >= 0.5).map((k) => TURLER[k].ad).join(', '),
     yer: [['Mera', m.ad.split(' ·')[0]], ['Nokta', n?.ad ?? 'Açık su'], ['Derinlik', Math.round(d) + ' m'], ['Dip', DIP_AD[n?.dip ?? 'kum']], ['Tekne', demirli ? 'Demirde' : sefer.bagli ? 'İskelede' : 'Serbest'], ...(sefer.hedef ? [['Hedefe', Math.round(Math.hypot(balik.tekne.x - sefer.hedef[0], balik.tekne.z - sefer.hedef[1])) + ' m']] : [])],
     meraBalik: Object.entries(m.balik).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => [TURLER[k].ad, v / top > 0.18 ? 'bol' : v / top > 0.08 ? 'var' : 'az']) };
-}, ana: anaMenu, dokunda, don: () => { menuDon = { ana: true, acildi: arayuzAcik() }; }, ac: { menu: () => menuAc(true), harita: haritaAc, envanter: () => hal.ac('kasa'), saat: () => $('saatAc').click() } });
+}, ana: anaMenu, dizin: araDizin, dokunda, don: () => { menuDon = { ana: true, acildi: arayuzAcik() }; }, ac: { menu: () => menuAc(true), harita: haritaAc, envanter: () => hal.ac('kasa'), saat: () => $('saatAc').click() } });
 const ekranBos = () => !menuAcik && !arayuzAcik() && !balikta();
 const ekran = ekranKur({ ayrinti: ayrintiAc, gos: { konum, bakis, tekne: dunya.tekne, hazir: ekranBos, cantada: cantaElde, dur: () => dumen || karada(konum.x, konum.z), yer: { canta: () => ({ ...cantam(), y: 0.7 }), kutu: () => { const k = kutum(); return { x: k.x, z: k.z, y: 1 }; }, dolap: () => ({ x: -0.655, z: -3.65, y: 1.1 }) }, ac: { ayrinti: ayrintiAc, takim: () => { if (ekranBos()) menuAc(true); }, kova: () => { if (ekranBos()) hal.ac('kasa'); }, telefon: () => { if (ekranBos()) telefon.ac('ceza'); } } } });
 if (deneme) Object.assign(deneme, { hamur, enerji, zorluk, sofra, tezgah, asci, salon, sahil, pil, sinirNe: () => cizSinir, gSu, yagis, tente, islakU, hasar, hal, tekneOynat, dumenYap: (v) => (dumen = v), sus, ogretici, katar, oynat, capa: zincir, demirle: () => demirle, izin, demirde, dumende, demirli: () => demirli, gemiHizi: (v) => (v === undefined ? gemiHiz : (gemiHiz = v)), yayin, yardim, dolas, kovam, dostKova, kasa3d, palaDurum: () => [igGor(), eksik(), yemli], yemTakT: yemTak, kactiT: (m, h) => kacti(m, h), laf, selamla, yemek, zorluk, yemPay, para, secim, sozOneri, bosluk, ayrinti, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, konsolda, kapiVer, irgatDugme, kara, harita, kaptanSes, kural, tepki, kaptanDuyulur, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, ig: (l) => { if (l) { ig = l; yemli = true; isirik = null; igHesap(); } return { ig, yemKalan, yemli, igne }; }, yemEksil, yemYuttu, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, kalama: (v) => (v == null ? kalamaAyari : (kalamaAyari = v)), sesDeger: () => ({ sesKos, sesSar, bekAk }), durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc });
