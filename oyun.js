@@ -56,6 +56,7 @@ import { saatKur, vakitAdi, saatIstahi, oyunGunu, oyunAn, oyunSaati, SAAT_SN } f
 import { havaKur, havaBak, havaSec, ruzgarBak } from './hava.js';
 import { U as islakU, kuru as islakYok } from './islak.js';
 import { tenteKur, tenteVar } from './tente.js';
+import { skorbordKur } from './skorbord.js';
 import { YER as MANGAL_YER } from './mangal.js';
 import { sofraKur } from './sofra.js';
 import { asciKur } from './asci.js';
@@ -3399,6 +3400,7 @@ const sofrada = () => (o.hal !== 'hazir' || dumen || yuksekte() || karada(konum.
 const mangal = mangalKur({ tekne: dunya.tekne, servis: (l, q) => sofra.kur(l, q), servisGeldi: (y, ad) => sofra.geldi(y, ad), gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, liste: () => para.liste, cikar: (no) => para.cikar(no), seviye: () => grafik.kat, doyur: (kg, iyi, cig) => yemek.balik(kg, iyi, cig),
   tusAd: () => (dokunda() ? 'Yelpazele düğmesini basılı tut' : kol.bagli ? 'R2 ile yelpazele' : 'Boşluk ile yelpazele'), mikVar: () => ayar.mik !== 0 && oda.konus.mik.izin === 'granted',
   olay: (n, ben) => { if (n === 'kondu') kaptanDe2('m_yemek', ['m_yemek', 'm_yemek3', 'm_yemek4', 'm_yemek5'], { ara: 5 }); } });
+const skorbord = skorbordKur(dunya.tekne);
 const yarisma = yarismaKur({ gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, hazir: () => !sefer.bagli && !menuAcik, digerleri: () => (oda.acik ? oda.kisiler.filter((k) => k.id !== oda.kimlik && !k.yenile).map((k) => ({ id: k.id, ad: k.ad || 'Arkadaşın' })) : []) });
 let atesBasi = false;
 const asci = asciKur({ mangal, bildir, de: (l) => kaptanDe([l]), gonder: (y) => { if (oda.acik) oda.olay(y); },
@@ -3570,7 +3572,7 @@ function limanIzle(dt) {
 }
 let izSaat = 0, gecenDendi = 0, pat = 0, selamAn = -99; const selamlar = new Map();
 function denizIzle(dt) {
-  yarisma.guncelle(); sofra.guncelle(); asci.guncelle(dt); yemek.guncelle(dt, konum); kira.guncelle(dt); hasar.guncelle(dt); limanIzle(dt); otoSoz(dt); yunus.guncelle(zaman); if (o.hal === 'vurdu' && yayinHal !== 'vurdu' && yayin.yuksek) kaptanDe2('radyo2', 0, { ara: 6, olas: 0.5 }); yayinHal = o.hal; { const by = mangal.yanik && mangalYakin(); if (by !== atesBasi) document.body.classList.toggle('ates', atesBasi = by); const u = ufleme(by, oda.konus.mik.izin === 'granted', dt); if (u > 0.05) mangal.ufle(u); } mangal.guncelle(zaman, konum, Math.abs(gemiHiz) > 1.5); yayin.guncelle(zaman, konum, !oda.acik && !$('oda')?.hidden, kiyiDurum());
+  yarisma.guncelle(); skorbord.guncelle(yarisma, konum.kat === -1 || karada(konum.x, konum.z) || kamarada(konum.x, konum.z)); sofra.guncelle(); asci.guncelle(dt); yemek.guncelle(dt, konum); kira.guncelle(dt); hasar.guncelle(dt); limanIzle(dt); otoSoz(dt); yunus.guncelle(zaman); if (o.hal === 'vurdu' && yayinHal !== 'vurdu' && yayin.yuksek) kaptanDe2('radyo2', 0, { ara: 6, olas: 0.5 }); yayinHal = o.hal; { const by = mangal.yanik && mangalYakin(); if (by !== atesBasi) document.body.classList.toggle('ates', atesBasi = by); const u = ufleme(by, oda.konus.mik.izin === 'granted', dt); if (u > 0.05) mangal.ufle(u); } mangal.guncelle(zaman, konum, Math.abs(gemiHiz) > 1.5); yayin.guncelle(zaman, konum, !oda.acik && !$('oda')?.hidden, kiyiDurum());
   const [b, m] = dunya.filo.yakin(); let pan = 0;
   if (b && m < 160) {
     const [lx, lz] = yerele(balik.tekne, b.x, b.z); pan = sinirla(Math.sin(Math.atan2(lx - konum.x, -(lz - konum.z)) + bakis.yaw), -0.85, 0.85);

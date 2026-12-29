@@ -49,7 +49,7 @@ export const sandalyeler = SANDALYE_YER.map((s) => ({ ...s }));
 export const YERLER = [-1.2, 0.95, 3.1, 5.25, 7.4].flatMap((z) => [-1, 1].map((yon) => [yon * (genislik(z) - 0.45), z]));
 
 // ---- üst kat: kamaranın üstünde güverte, iskele yanından merdivenle çıkılır (model: blender/tekne.py, eşya: ustkat.js)
-export const UST = { y: 2.76, ek: 2.56, en: 2.6, on: -6.3, arka: -1.7, burun: 1.4, dar: 1.75, son: 1.9, cati: 4.97 }; // arka: geniş bölümün sonu; oradan son'a kadar yarı eni dar olan üstü yarı kapalı sofa; cati: sofanın tavanı
+export const UST = { y: 2.76, ek: 2.56, en: 2.6, on: -6.3, arka: -1.7, burun: 1.4, dar: 1.75, son: 4.7, cati: 4.97 }; // arka: geniş bölümün sonu; oradan son'a kadar yarı eni dar olan üstü yarı kapalı sofa; cati: sofanın tavanı
 export const MERDIVEN = { x0: -2.3, x1: -1.75, alt: -1, ust: -3.1, sahan: -3.7, orta: -2.025 };
 export const merdiven = { acik: true, istek: false, egik: false, alcak: false }; // acik: elde kova ya da sandalye yokken çıkılır (oyun.js); istek: kapalıyken çıkmaya kalkıldı
 const cik = (z) => Math.max(0, Math.min(1, (MERDIVEN.alt - z) / (MERDIVEN.alt - MERDIVEN.ust)));
@@ -72,7 +72,7 @@ export const basamaklar = (x, z, kat = 0) => (kat !== -1 && x > MERDIVEN.x0 && x
 export const merdivenOnu = (x, z, r = 0) => merdivenAlti(x, z, r) || inisAgzi(x, z, r) || (x > 1.1 - r && x < 1.8 + r && z > -3.1 && z < -2.5) || (x > -2.65 - r && x < -1.35 + r && z < 0.1 + r && z > -1);
 export const katta = (x, z, kat = 1) => (kat === -1 ? altAlan(x, z) || inisYolu(x, z) : ustAlan(x, z) || merdivenYolu(x, z));
 // üst kattaki eşya, ESYA ile aynı biçimde
-export const UST_ESYA = [[1.38, 0.1, 0.24, 1.35], [0.59, 0.1, 0.31], [-0.01, 0.65, 0.17], [-0.05, -0.45, 0.17], [0, -5.5, 0.56, 0.3], [-0.95, -5.3, 0.17], [-1.42, 1.55, 0.12], [0.85, 1.6, 0.14]];
+export const UST_ESYA = [[1.38, 0.1, 0.24, 1.35], [0.59, 0.1, 0.31], [-0.01, 0.65, 0.17], [-0.05, -0.45, 0.17], [0, -5.5, 0.56, 0.3], [-0.95, -5.3, 0.17], [-1.4, 4.42, 0.12], [1.4, 4.42, 0.12], [1.38, 3.3, 0.24, 0.95], [-1.38, 3.3, 0.24, 0.95], [0, 3.3, 0.3]];
 
 // ---- alt kat: sancaktaki ambar ağzından inilir; başta mescit, ortada oyun salonu ve tuvalet, kıçta yatak kamarası (model: altkat.js, delik: blender/tekne.py)
 export const ALT = { y: -1.73, ek: -1.95, tavan: 0.12 };
@@ -122,7 +122,7 @@ export const basilir = (x, z, kat) => {
 export const engeller = [];
 export const oyuncular = []; // odadaki öbür oyuncular; dar yan geçitte engel sayılmazlar ki iki kişi birbirini kilitlemesin
 // yerinden oynamayan eşya: [x, z, yarı en, yarı boy] kutu ya da [x, z, yarıçap] yuvarlak
-export const ESYA = [BALIK_MASASI, [0, -7.12, 0.2], [-1, -7.98, 0.1], [1, -7.98, 0.1], [-0.95, -1.85, 0.05], [0.95, -1.85, 0.05], [-1.6, 1.72, 0.05], [1.6, 1.72, 0.05]]; // son dördü üst katın direkleri
+export const ESYA = [BALIK_MASASI, [0, -7.12, 0.2], [-1, -7.98, 0.1], [1, -7.98, 0.1], [-0.95, -1.85, 0.05], [0.95, -1.85, 0.05], [-1.6, 1.72, 0.05], [1.6, 1.72, 0.05], [-1.6, 4.5, 0.05], [1.6, 4.5, 0.05]]; // son altısı üst katın direkleri
 // küpeşte dibindeki çantalar ve kovalar (malzeme.js doldurur): üstlerine sandalye konmaz, içlerinden geçilmez (ayak payı dar, yanlarından sıkışmadan geçilir). [x, z, yarı en, yarı boy, bizim mi, buzluk mu]
 // buzluk: 58 x 40 santim kutu. Bakışına göre yarı eni ve yarı boyu
 export const buzlukYari = (r) => { const s = Math.abs(Math.sin(r)), c = Math.abs(Math.cos(r)); return [0.29 * c + 0.2 * s, 0.29 * s + 0.2 * c]; };
