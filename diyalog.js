@@ -142,7 +142,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     ];
     const hazirSoz = () => { for (const [r, f] of L) if (var_(r)) return cevap(f(), ben); cevap(sirayla('anlamadi', 'anla3', 'anla1', 'anla2'), ben); };
     // iş isteyen söz (çay, pişirme, dümen, veda) burada görülür; gerisini canlı kaptan cevaplar
-    if (!canli.acik || L[0][0].test(s) || /çay (ver|koy|getir|yap|iç)|bir çay|çay var|dümen|görüşürüz|hoşça|rastgele|kolay gelsin/.test(s)) return hazirSoz();
+    if (!canli.acik || L[0][0].test(s) || /fıkra|çay (ver|koy|getir|yap|iç)|bir çay|çay var|dümen|görüşürüz|hoşça|rastgele|kolay gelsin/.test(s)) return hazirSoz();
     canliSor(ben, hazirSoz);
   }
 
