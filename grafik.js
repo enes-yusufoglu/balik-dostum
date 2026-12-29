@@ -45,7 +45,12 @@ const OZEL = { ada: [0.35, 1], sadeMalzeme: [0, 1], golge: [0, 2048], yansima: [
 const ozel = {};
 for (const [k, [a, b]] of Object.entries(OZEL)) { const v = kayit.ozel?.[k]; if (typeof v === 'boolean' || (Number.isFinite(v) && v >= a && v <= b)) ozel[k] = v; }
 
+// telefon ile bilgisayar aynı kademede aynı şeyi çizmez: telefonda uzaktaki ada, kuş, gölge ve yansıma küçük ekranda seçilmez, ama ısıtır ve pili yer
+const TELEFON = (matchMedia('(hover: none) and (pointer: coarse)').matches || /[?&]dokun/.test(location.search));
+const telefonca = (d) => Object.assign(d, { ada: Math.min(d.ada, 0.5), mp: Math.min(d.mp, 1.7), marti: Math.ceil(d.marti / 2), zerre: Math.min(d.zerre, 80), sadeMalzeme: true, hafifInsan: true }, d.yansima && { yansima: Math.min(d.yansima, 256), yansimaKare: Math.max(d.yansimaKare, 4) }, d.golge && { golge: Math.min(d.golge, 768), golgeKare: Math.max(d.golgeKare, 9) }, !d.sinir && { sinir: 60 });
 export const grafik = {
+  telefon: TELEFON,
+  get zayif() { return this.seviye <= (TELEFON ? 6 : 3); }, // ekran aletleri ve balık dokusu hafifler
   secili, ozel,
   oto: gecerli(kayit.oto) ? kayit.oto : 0, // ilk açılışta cihaza göre ölçülüp bulunan seviye; oyuncu seçince geçersiz
   otoGpu: String(kayit.otoGpu ?? ''),
@@ -59,7 +64,7 @@ export const grafik = {
   _d: null,
   get d() {
     if (this._d) return this._d;
-    const d = { ...SEVIYELER[this.seviye], ...this.ozel };
+    const d = { ...SEVIYELER[this.seviye] }; if (TELEFON) telefonca(d); Object.assign(d, this.ozel);
     if (this.tut) { const g = this.tut.golge && !d.golge; Object.assign(d, { sadeMalzeme: this.tut.sadeMalzeme, hafifInsan: this.tut.hafifInsan, ada: this.tut.ada }, g && { golge: 512, golgeKare: 12 }); }
     d.golgeKare ||= 8; d.yansimaKare ||= 4;
     return (this._d = d);

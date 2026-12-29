@@ -106,10 +106,20 @@ export function gozYeri(t) {
   return { s, k, r, y: (u + a) / 2 + (u - a) / 2 * k, iris: id === 'karagoz' || id === 'sargoz' ? '#b8b29a' : '#e6d488' };
 }
 
+export const tuvalAc = (en, boy) => { if (typeof document === 'undefined') return new OffscreenCanvas(en, boy); const k = document.createElement('canvas'); k.width = en; k.height = boy; return k; };
+// pul kabartması: tek pul bir kez boyanır, sonra damga gibi basılır (binlerce geçiş boyası telefonu yarım saniye donduruyordu)
+export function pulCiz(b, W) {
+  const H = Math.floor(W * 0.6), k = tuvalAc(W, H), c = k.getContext('2d'); c.fillStyle = '#808080'; c.fillRect(0, 0, W, H);
+  if (!b) return k;
+  const r = b * W, sut = r * 0.95, sat = r * 0.62, B = Math.ceil(r) + 1, pul = tuvalAc(B * 2, B * 2), p = pul.getContext('2d'); // kuyruktan başa doğru, öndeki pul arkadakini örter
+  const g = p.createRadialGradient(B, B, r * 0.1, B, B, r); g.addColorStop(0, '#8a8a8a'); g.addColorStop(0.75, '#b4b4b4'); g.addColorStop(0.92, '#e0e0e0'); g.addColorStop(1, '#3c3c3c');
+  p.fillStyle = g; p.beginPath(); p.ellipse(B, B, r, r * 0.72, 0, 0, 7); p.fill();
+  for (let x = 0.03 * W, n = 0; x < 0.76 * W; x += sut / 2, n++) for (let y = (n % 2) * sat; y < H; y += sat * 2) c.drawImage(pul, x + r * 0.4 - B, y - B);
+  return k;
+}
 export function deri(t) {
   if (onbellek[t.kimlik]) return onbellek[t.kimlik];
-  const tuval = document.createElement('canvas');
-  tuval.width = W; tuval.height = H;
+  const tuval = tuvalAc(W, H);
   const c = tuval.getContext('2d');
   const X = (s) => s * W, Y = (y) => (0.3 - y) * W;
   const u = (s) => egri(t.profil.ust, s), a = (s) => egri(t.profil.alt, s);

@@ -5,6 +5,7 @@ import { balikCiz } from './balikcizim.js';
 import { BAS, KIC, genislik } from './tekne.js';
 import { dunyaya } from './yon.js';
 import { gizli } from './kesif.js';
+import { grafik } from './grafik.js';
 import { MENZIL, sonarTara, sonarResim } from './sonar.js';
 
 const T = document.createElement('canvas'), kutu = document.createElement('div'), yuvarlak = document.createElement('button');
@@ -81,7 +82,7 @@ let son = 0, menzil = 115, sonAn = 0; const SURU = 60; // sürülerin seçildiğ
 
 export function radarCiz({ acik, konum, yaw, balik, yem, suda, resimli, fov = 1, meraId, mera, dumen, yolda, hedef, iskele, filo }) {
   if (kutu.hidden === acik) kutu.hidden = !acik;
-  const an = performance.now(), tk = balik.tekne; if (an - son < (yolda ? 50 : 80)) return; son = an;
+  const an = performance.now(), tk = balik.tekne; if (an - son < (yolda ? 50 : 80) * (grafik.zayif ? 2 : 1)) return; son = an;
   tara(meraId, mera, tk.x, tk.z); if (!acik || !kutu.offsetWidth) return;
   if (!(dumen || yolda)) return cevreCiz({ konum, yaw, balik, yem, suda, resimli, fov, mera, tk, an });
   menzil = 115; sonAn = an;

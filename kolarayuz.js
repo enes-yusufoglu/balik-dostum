@@ -14,22 +14,23 @@ stil.textContent = `.kolodak{outline:3px solid #fff !important;outline-offset:2p
 document.head.append(stil);
 
 const gorunur = (el) => el && !el.hidden && getComputedStyle(el).display !== 'none';
+const bulunan = new Map(), bul = (id) => { let e = bulunan.get(id); if (!e?.isConnected) bulunan.set(id, e = document.getElementById(id)); return e; };
 function pencere() {
   if (tus) return tus;
-  const av = document.getElementById('avKaydi');
+  const av = bul('avKaydi');
   if (gorunur(av)) return av;
-  const oda = document.getElementById('oda'), ayar = document.getElementById('ayar');
+  const oda = bul('oda'), ayar = bul('ayar');
   if (gorunur(ayar)) return ayar;
-  for (const id of ['ayrinti', 'haritaPen', 'yayinPen', 'mangalPen', 'yemPen', 'susPen', 'ogrPen', 'dolapPen', 'masaPen', 'yarisPen', 'sozPen', 'diyalog']) { const e = document.getElementById(id); if (gorunur(e)) return e; }
-  const hal = document.getElementById('halPen');
+  for (const id of ['ayrinti', 'haritaPen', 'yayinPen', 'mangalPen', 'yemPen', 'susPen', 'ogrPen', 'dolapPen', 'masaPen', 'yarisPen', 'sozPen', 'diyalog']) { const e = bul(id); if (gorunur(e)) return e; }
+  const hal = bul('halPen');
   if (gorunur(hal)) return hal;
-  const saat = document.getElementById('saatPen');
+  const saat = bul('saatPen');
   if (gorunur(saat)) return saat;
-  const yonetim = document.getElementById('yonetim');
+  const yonetim = bul('yonetim');
   if (gorunur(yonetim)) return yonetim;
-  if (gorunur(document.getElementById('menu')) || gorunur(document.getElementById('ayarlar'))) return null; // menüyü oyun.js yönetir (giriş ekranından açılan Ayarlar)
+  if (gorunur(bul('menu')) || gorunur(bul('ayarlar'))) return null; // menüyü oyun.js yönetir (giriş ekranından açılan Ayarlar)
   if (gorunur(oda)) return oda;
-  const sohbet = document.getElementById('sohbet');
+  const sohbet = bul('sohbet');
   return gorunur(sohbet) ? sohbet : null;
 }
 // ızgarada yön tuşu: o yöndeki en yakın öge, yoksa yerinde kalır

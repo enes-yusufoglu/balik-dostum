@@ -10,7 +10,7 @@ import { oyunAn, vakitAdi } from './saat.js';
 import { mevsimde, ayIsigi, goc } from './mevsim.js';
 
 const ceker = (id, tur) => KOVA[tur]?.ceker[id] ?? 0;
-import { deri, egri, burun, yuzgecler, gozYeri } from './balikcizim.js';
+import { deri, pulCiz, egri, burun, yuzgecler, gozYeri } from './balikcizim.js';
 
 import { boyAdi } from './bilgi.js';
 import { suruKur } from './baliksuru.js';
@@ -36,7 +36,8 @@ export function agirlikliSec(liste, agirlik) {
 const dokular = {};
 function doku(t) {
   if (dokular[t.kimlik]) return dokular[t.kimlik];
-  const d = new THREE.CanvasTexture(deri(t));
+  let r = deri(t); if (grafik.zayif) { const k = document.createElement('canvas'); k.width = r.width / 2; k.height = r.height / 2; k.getContext('2d').drawImage(r, 0, 0, k.width, k.height); r = k; }
+  const d = new THREE.CanvasTexture(r);
   d.colorSpace = THREE.SRGBColorSpace;
   d.anisotropy = 4;
   return (dokular[t.kimlik] = d);
@@ -45,20 +46,7 @@ function doku(t) {
 // pul kabartması: her pul arkadakinin üstüne biner; sürü balıklarında çok ince, müren ve palamutta deri pürüzsüz
 const PUL = { loligo: 0, migri: 0, palamut: 0, kolyoz: 0.007, istavrit: 0.009, sardalya: 0.014, lufer: 0.012, zargana: 0.008, akya: 0.008, levrek: 0.015, kefal: 0.024, barbun: 0.026, lahoz: 0.01, iskorpit: 0.008, lipsoz: 0.009, hani: 0.013, eskina: 0.022, minekop: 0.02, lambuka: 0.005, avci: 0.007, iskarmoz: 0.007, tombik: 0, izmarit: 0.017, sarpa: 0.018, kirlangic: 0.007 };
 const pullar = {};
-function pulDoku(b) {
-  if (pullar[b]) return pullar[b];
-  const W = 1024, H = 614, k = document.createElement('canvas'); k.width = W; k.height = H;
-  const c = k.getContext('2d'); c.fillStyle = '#808080'; c.fillRect(0, 0, W, H);
-  if (b) { // kuyruktan başa doğru çizilir, öndeki pul arkadakini örter
-    const r = b * W, sut = r * 0.95, sat = r * 0.62;
-    for (let x = 0.03 * W, n = 0; x < 0.76 * W; x += sut / 2, n++) for (let y = (n % 2) * sat; y < H; y += sat * 2) {
-      const g = c.createRadialGradient(x + r * 0.4, y, r * 0.1, x + r * 0.4, y, r);
-      g.addColorStop(0, '#8a8a8a'); g.addColorStop(0.75, '#b4b4b4'); g.addColorStop(0.92, '#e0e0e0'); g.addColorStop(1, '#3c3c3c');
-      c.fillStyle = g; c.beginPath(); c.ellipse(x + r * 0.4, y, r, r * 0.72, 0, 0, 7); c.fill();
-    }
-  }
-  return (pullar[b] = new THREE.CanvasTexture(k));
-}
+const pulDoku = (b) => (pullar[b] ??= new THREE.CanvasTexture(pulCiz(b, grafik.zayif ? 512 : 1024)));
 // yüzgeç zarı: ışınlar koyu, aradaki zar yarı saydam
 let yuzgecZari;
 const zarDoku = () => {
@@ -70,6 +58,35 @@ const zarDoku = () => {
   yuzgecZari = new THREE.CanvasTexture(k); yuzgecZari.wrapS = yuzgecZari.wrapT = THREE.RepeatWrapping; yuzgecZari.repeat.set(42, 1); return yuzgecZari;
 };
 
+// oltaya gelebilecek balığın dokusu, balık daha gelmeden hazırlanır: ayrı işçi boyar, oyun yalnız karta yükler (her çağrıda bir iş). İşçisi olmayan tarayıcıda boş anda burada boyanır. İş kalmayınca false
+const hazirDoku = new Set(), gelen = []; let isci;
+function isciAc() {
+  if (isci !== undefined) return isci;
+  try {
+    if (typeof OffscreenCanvas === 'undefined') throw 0;
+    isci = new Worker(new URL('./balikisci.js', import.meta.url), { type: 'module' });
+    isci.onmessage = ({ data: g }) => { bekleyen = null; if (g.hata) { isci.terminate(); isci = null; } else gelen.push(g); };
+    isci.onerror = () => { isci?.terminate(); isci = null; bekleyen = null; };
+  } catch { isci = null; }
+  return isci;
+}
+let bekleyen = null;
+export function dokuHazirla(idler, cizici) {
+  const g = gelen.shift();
+  if (g) {
+    const depo = g.b == null ? dokular : pullar, yer = g.b == null ? g.id : g.b; if (depo[yer]) return true;
+    const t = new THREE.DataTexture(new Uint8Array(g.v.buffer), g.en, g.boy); t.flipY = true; t.generateMipmaps = true; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+    if (g.b == null) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; } t.needsUpdate = true; depo[yer] = t; cizici.initTexture(t); return true;
+  }
+  if (bekleyen) return true;
+  for (const id of idler) { const t = TURLER[id]; if (!t) continue; const p = PUL[id] ?? 0.021;
+    for (const [ad, var_, f, b] of [['d' + id, dokular[id], () => doku(t)], ['p' + p, pullar[p], () => pulDoku(p), p]]) {
+      if (hazirDoku.has(ad)) continue; hazirDoku.add(ad); if (var_) continue;
+      if (isciAc()) { bekleyen = ad; isci.postMessage({ ad, id, b, bol: grafik.zayif ? 2 : 1 }); } else cizici.initTexture(f());
+      return true;
+    } }
+  return false;
+}
 // önceden derlenecek örnekler: sudaki balık saydam, eldeki opak çizilir; ikisinin gölgelendiricisi ayrıdır
 export const balikOrnek = (t) => [false, true].map((saydam) => { const g = balikModeli(t); if (saydam) g.traverse((n) => { if (n.material) n.material.transparent = true; }); return g; });
 export function balikModeli(t) {

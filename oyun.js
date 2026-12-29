@@ -9,7 +9,7 @@ import { suY, denizCabuk, deniz } from './deniz.js';
 import { isaretKur } from './isaret.js';
 import { kamisKolOku, kamisKol, sarKol } from './kamiskol.js';
 import { yemlemeKur, kovaKg } from './yemleme.js';
-import { balikDunyasi, agirlikliSec, balikModeli, balikOrnek } from './balik.js';
+import { balikDunyasi, agirlikliSec, balikModeli, balikOrnek, dokuHazirla } from './balik.js';
 import { insanOrnek } from './tekneler.js';
 import { suruOrnek } from './baliksuru.js';
 import { tetikYuku, kafaYuku, agirlikYuku } from './tetikyuk.js';
@@ -3621,7 +3621,10 @@ const ciz = (dt) => {
   tahtaKoy(); balik.ekranaKoy(kamera); yayin.ekranaKoy(kamera);
   dunya.toplu.guncelle(dt); cizici.render(sahne, kamera); suKam.ciz(sahne.environment); golgelik.isle();
   if (fotoIste) fotoAl();
+  if ((dokuSn -= dt) < 0) { dokuSn = 0.7; if (['hazir', 'bekle'].includes(o.hal) && !acilis?.acik) dokuSn = dokuHazirla(yakinTurler(), cizici) ? 0.2 : 6; }
 };
+let dokuSn = 1;
+const yakinTurler = () => { const m = new Map(); for (const b of balik.liste) { const u = Math.hypot(b.x, b.z); if (u < (m.get(b.id) ?? 1e9)) m.set(b.id, u); } return [...m].sort((a, b) => a[1] - b[1]).slice(0, 14).map((x) => x[0]); }; // en yakındaki türden başlar
 const pil = pilKur({ ayar, menu: () => menuAcik, imza: () => [bakis.yaw, bakis.pitch, konum.x, konum.z, (sonG?.egim ?? 0) / 20, (sonG?.kamisYan ?? 0) / 20, sonG?.r2 ?? 0, sonG?.l2 ?? 0],
   mesgul: () => !['hazir', 'bekle'].includes(o.hal) || o.tik > 0 || !!dumen || Math.abs(gemiHiz) > 0.3 });
 let cizSinir = 0;

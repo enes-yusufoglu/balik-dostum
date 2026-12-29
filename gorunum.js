@@ -133,14 +133,15 @@ export function gorunumTipi(kod) {
 
 // saklama: hesabı olanın görünüşü eski kayıtla birlikte buluta gider; misafirinki cihazda kalır
 const YEREL = 'balik-gorunum' + (location.port === '8084' ? '-' + (new URLSearchParams(location.search).get('kim') ?? '') : '');
-const dinleyen = new Set();
+const dinleyen = new Set(); let kodT = 0, kodV = ''; kayit.dinle(() => { kodT = 0; });
 export const gorunum = {
   yer: 0, // odada oturduğun yer: ilk kılığın rengi (oda.js yazar)
   get simdi() { return gorunum.kod || ilkKod(gorunum.yer); },
-  get kod() { return gecerliKod(kayit.eski.gor?.k) || (kayit.var ? '' : gecerliKod(localStorage.getItem(YEREL))); },
+  get kod() { const t = performance.now(); if (t < kodT) return kodV; kodT = t + 400; return (kodV = gecerliKod(kayit.eski.gor?.k) || (kayit.var ? '' : gecerliKod(localStorage.getItem(YEREL)))); }, // her karede birkaç kez sorulur: depo saniyede iki üç kez okunur
   yaz(kod) {
+    kodT = 0;
     if (kayit.var) kayit.gorunumYaz(kod); else try { localStorage.setItem(YEREL, kod); } catch { /* yer yok */ }
-    dinleyen.forEach((f) => f());
+    kodT = 0; dinleyen.forEach((f) => f());
   },
   dinle: (f) => { dinleyen.add(f); kayit.dinle(f); },
 };

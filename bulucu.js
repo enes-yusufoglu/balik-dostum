@@ -2,6 +2,7 @@
 import { noktaBul, derinlikAl } from './turler.js';
 import { dunyaya } from './yon.js';
 import { PALET } from './sonar.js';
+import { grafik } from './grafik.js';
 import { cihazYazi, hedefKose } from './radar.js';
 
 const c = document.getElementById('bulucu').getContext('2d');
@@ -16,7 +17,7 @@ const ALT = 240, SUTUN = 152, GEN = 304, ADIM = 1 / 6, KONI = 0.38;
 const kayit = document.createElement('canvas'); kayit.width = SUTUN; kayit.height = ALT;
 const kc = kayit.getContext('2d', { willReadFrequently: false }), sutun = kc.createImageData(1, ALT), guc = new Float32Array(ALT);
 const KADEME = [10, 15, 20, 30, 40, 60, 80, 120], CETVEL = { 10: 5, 15: 5, 20: 5, 30: 10, 40: 10, 60: 20, 80: 20, 120: 40 };
-let sonSutun = -1, kademe = 0, ilk = true, dipYazi = 0, dipAd = '', hedef = null;
+let atla = false, sonSutun = -1, kademe = 0, ilk = true, dipYazi = 0, dipAd = '', hedef = null;
 // ---------- kolay görünüm: koniden geçen balık küçük bir resimle çizilir, kayıtla birlikte sola akar ----------
 const OMUR = SUTUN * ADIM; let isaretler = [], gorulen = new WeakMap(), altta = 0;
 export const balikSekli = (c, x, y, g) => { const b = g * 0.42; c.beginPath(); c.moveTo(x - g, y); c.quadraticCurveTo(x - g * 0.25, y - b * 1.5, x + g * 0.55, y - b * 0.12); c.lineTo(x + g, y - b * 0.85); c.lineTo(x + g * 0.86, y); c.lineTo(x + g, y + b * 0.85); c.lineTo(x + g * 0.55, y + b * 0.12); c.quadraticCurveTo(x - g * 0.25, y + b * 1.5, x - g, y); c.closePath(); };
@@ -79,6 +80,7 @@ export function yankiCiz(d) {
   sonSutun = d.t - sonSutun > 0.5 ? d.t : sonSutun + ADIM;
   sutunHesapla(d); isaretle(d.t, (Math.sign(d.konum.x) || 1) * 2.9, Math.max(-6, Math.min(7.5, d.konum.z)), d.balik.liste);
   kc.drawImage(kayit, -1, 0); kc.putImageData(sutun, SUTUN - 1, 0);
+  if (grafik.zayif && (atla = !atla)) return; // zayıf telefonda ekran iki sütunda bir boyanır, kayıt eksilmez
   const en = c.canvas.offsetWidth; if (!en) return; yzBoy = Math.max(0.6, EN / en);
   c.imageSmoothingEnabled = false; c.drawImage(kayit, 0, 0, GEN, ALT); c.fillStyle = '#030e20'; c.fillRect(GEN, 0, EN - GEN, BOY);
   for (let y = 0; y < ALT; y += 2) { const p = PALET[Math.max(0, Math.min(100, Math.round(guc[y] * 100)))]; c.fillStyle = `rgb(${p})`; c.fillRect(GEN + 2, y, 1 + guc[y] * (EN - GEN - 3), 2); } // anlık yankı
