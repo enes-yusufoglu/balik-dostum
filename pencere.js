@@ -1,6 +1,7 @@
 // Bütün pencereler tek kuralla açılıp kapanır: sağ üstte hep aynı ✕, Esc, açan tuş ve pencerenin dışına dokunmak kapatır.
 // Yeni açılan pencere öncekini kapatır; yalnız UST'te yazanlar altta bekler.
 import { cizim } from './simge.js';
+import { onay } from './onay.js';
 const $ = (id) => document.getElementById(id);
 const UST = { sohbet: ['masaPen'], kilavuz: ['menu'], ayarlar: ['oda'], ayar: ['ayarlar', 'oda'], yonetim: ['ayarlar', 'oda'], avKaydi: ['oda', 'ayarlar'] };
 const TUS = { menu: 'Tab', kilavuz: 'KeyK', kova: 'KeyF', oda: 'KeyO', halPen: 'KeyI', haritaPen: 'KeyP', sozPen: 'KeyU', yayinPen: 'Digit0', saatPen: 'KeyZ', sohbet: 'KeyY', ayrinti: 'Digit1' };
@@ -36,7 +37,7 @@ export function pencereGeri() {
   if (g && g.offsetParent) { g.click(); return true; }
   return pencereKapat(id);
 }
-function tam(id) { for (let i = 0; i < 3 && !$(id).hidden; i++) kapatici[id](); bak(id); }
+function tam(id) { for (let i = 0; i < 3 && !$(id).hidden && !onay.acik; i++) kapatici[id](); bak(id); }
 const GECIS = new Set([...Object.values(TUS), 'KeyX']); // açıkken başka pencerenin tuşu: buradan oraya geçilir
 function bak(id) {
   const acik = !$(id).hidden, n = sira.indexOf(id);
@@ -68,7 +69,7 @@ addEventListener('keydown', (e) => {
   const id = ust(); if (!id || $('kolTus') || e.ctrlKey || e.metaKey || e.altKey) return;
   const yaziyor = e.target.closest?.('input:not([type=range]),textarea');
   if (e.code !== 'Escape' && (yaziyor || e.code !== TUS[id])) {
-    if (!yaziyor && !e.repeat && !KENDI.includes(id) && !DISARI_YOK.includes(id) && GECIS.has(e.code) && !(id === 'diyalog' && e.code === 'KeyX') && kapanir(id)) tam(id);
+    if (!yaziyor && !e.repeat && !KENDI.includes(id) && !DISARI_YOK.includes(id) && GECIS.has(e.code) && !(id === 'diyalog' && e.code === 'KeyX') && kapanir(id)) { tam(id); if (onay.acik) { e.preventDefault(); e.stopImmediatePropagation(); } }
     return;
   }
   if (e.code !== 'Escape' && id === 'kova') return; // F kovada seçimi atar

@@ -93,6 +93,7 @@
   .meraKart .noktalar { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--soluk); } .meraKart .noktalar b { color: #eef6fa; }
   .meraKart .turler { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; } .meraKart figure { margin: 0; padding: 5px 4px 6px; border-radius: 12px; background: linear-gradient(#1d5a77, #123a50); text-align: center; font-size: 12px; font-weight: 700; } .meraKart img { display: block; width: 84px; max-width: 100%; margin: 0 auto; } .meraKart small { display: block; font-size: 11px; font-weight: 600; color: #8df0ab; } .meraKart .var small { color: #ffd166; } .meraKart .nadir small { color: #ff9f8f; }
   #menuNot { margin: 0 14px; padding: 9px 13px; border-radius: 12px; background: rgba(255,209,102,.09); font-size: 12.5px; line-height: 1.4; color: #dcebf2; max-height: 70px; overflow: auto; }
+  #menuIpucu { flex: 1; align-self: center; color: var(--soluk); font-size: 12.5px; } .satir.secili.ac { background: rgba(255,209,102,.24); border-color: #fff; box-shadow: 0 0 0 2px var(--altin); }
   #menuAlt { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px 12px; } #menuAlt button { background: #24465a; color: #eef6fa; font-weight: 600; } #menuAlt #menuKapat { background: var(--altin); color: var(--koyu); font-weight: 800; }
 
 
@@ -210,7 +211,7 @@
 <div id="yemPanel" hidden><div id="yemListe"></div><div id="yemAlt"><div id="yemBoy"></div><div id="yemNot"></div></div></div>
 <div id="ham"></div>
 <div id="cihaz"><div id="cihazIc"><canvas id="bulucu" width="320" height="240"></canvas></div></div>
-<div id="menu" hidden><div id="menuBaslik">Mera ve takım</div><div id="menuGrup"></div><div id="menuSatirlar"></div><div id="menuNot"></div><div id="menuAlt"><button id="kilavuzAc">Balık kılavuzu</button><button id="menuKapat">Ava dön</button></div></div>
+<div id="menu" hidden><div id="menuBaslik">Mera ve takım</div><div id="menuGrup"></div><div id="menuSatirlar"></div><div id="menuNot"></div><div id="menuAlt"><span id="menuIpucu"></span><button id="menuVazgec" hidden>Vazgeç</button><button id="kilavuzAc">Balık kılavuzu</button><button id="menuKapat">Ava dön</button></div></div>
 <div id="kilavuz" hidden></div>
 <div id="ayar" hidden>
   <div id="ayarBaslik"></div><div id="ayarMetin"></div><div id="ayarDurum"></div>

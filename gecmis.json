@@ -1,5 +1,15 @@
 [
  {
+  "no": 369,
+  "surum": "369",
+  "an": "2026-12-29T02:22:55.282Z",
+  "notlar": [
+   "Ayarlar ve takım menüsünde sağ sol artık yanlışlıkla değer değiştirmez: satırı önce açarsın",
+   "Çıkarken neyin değiştiğini gösterip sorar: Uygula, Vazgeç ya da Düzenlemeye dön",
+   "Vazgeçince her şey menüyü açtığın andaki hâline döner"
+  ]
+ },
+ {
   "no": 368,
   "surum": "368",
   "an": "2026-12-29T02:14:37.071Z",
