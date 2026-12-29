@@ -10,8 +10,8 @@ export function katarKur({ balik, uc, vurdu }) {
   function temizle(f) { if (f.model) { igneSok(f.model); f.model.rotation.order = 'XYZ'; f.model.rotation.set(0, 0, 0); } f.y = Math.min(f.y, -0.3); }
   return {
     // bos: hâlâ yemli iğne sayısı · sans: birinin daha atlama ihtimali
-    basla(b, { bos, sans, en = 2, zar = Math.random }) {
-      this.birak(); sure = 0; sik = en > 2;
+    basla(b, { bos, sans, en = 2, sira = en > 2, zar = Math.random }) {
+      this.birak(); sure = 0; sik = sira;
       if (b.baba || !b.obek || bos < 1 || b.kilo > 3) return;
       const aday = balik.liste.filter((f) => f !== b && f.obek === b.obek && !f.mesgul && f.kilo < 2 && Math.hypot(f.x - b.x, f.z - b.z) < 14)
         .sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z));

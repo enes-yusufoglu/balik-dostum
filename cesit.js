@@ -23,8 +23,16 @@ export const CESITLER = {
     uzun: { ad: 'Uzun köstek', not: 'Yem akıntıyla gezer, kurşun uzakta kalır. En ürkek balık için.', kos: 0.7, ...UZUN },
   },
   uclu: {
-    kisa: { ad: 'Kısa kollu', not: 'Üç kısa kol birbirine dolanmaz. Akıntıda ve derinde iyi.' },
-    uzun: { ad: 'Uzun kollu', not: 'Kollar uzun, yemler daha serbest. Durgun suda iyi, akıntıda birbirine dolanır.', ...UZUN },
+    kisa: { ad: 'Üç iğneli, kısa kollu', not: 'Üç kısa kol birbirine dolanmaz. Akıntıda ve derinde iyi.' },
+    uzun: { ad: 'Üç iğneli, uzun kollu', not: 'Kollar uzun, yemler daha serbest. Durgun suda iyi, akıntıda birbirine dolanır.', ...UZUN },
+    iki: { ad: 'İki iğneli', not: 'İki kol, iki yem. Taşa daha az takılır, yem idareli gider.', kanca: 2, hiz: 0.87, takil: 1.3 },
+    dort: { ad: 'Dört iğneli', not: 'Dört kısa kol. Sürü altındaysa ikişer üçer çıkar; taşta takılır, dört yem ister.', kanca: 4, hiz: 1.08, takil: 1.9 },
+    bes: { ad: 'Beş iğneli', not: 'Hazır satılan en kalabalık dip takımı. Ufak sürü balığı ve düz dip için; taşlıkta uzak dur.', kanca: 5, hiz: 1.14, takil: 2.2 },
+  },
+  yayli: {
+    uc: { ad: 'Üç iğneli', not: 'Biri yayın dibinde, ikisi yukarıda. Hamur dağıldıkça üçü de kokunun içinde.' },
+    iki: { ad: 'İki iğneli', not: 'İkisi de yaya yakın. Az dolaşır, taşa az takılır.', kanca: 2, hiz: 0.9, takil: 1.3 },
+    dort: { ad: 'Dört iğneli', not: 'Kupes, isparoz gibi sürü balığında ikişer üçer çıkar. Taşta takılır, dört yem ister.', kanca: 4, hiz: 1.07, takil: 1.9 },
   },
   yaylitek: {
     kisa: { ad: 'Kısa köstek', not: 'İğne yayın yanında, dağılan yemin tam içinde.' },
