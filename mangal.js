@@ -26,7 +26,7 @@ stil.textContent = `#mangalPen{position:fixed;left:50%;bottom:max(14px,env(safe-
 @media (max-height:520px){#mangalPen{padding:9px} #mangalPen .l{grid-template-columns:repeat(6,1fr)} #mangalPen .bas{margin-bottom:6px;font-size:16px} #mangalPen .yak{margin-top:7px;min-height:40px}}`;
 document.head.append(stil);
 
-export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay, doyur, tusAd, mikVar }) {
+export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay, doyur, tusAd, mikVar, servis, servisGeldi }) {
   // ---------- eşya: borunun üstünde yarım fıçı, közler, ızgara teli ----------
   const g = new THREE.Group(), KY = kupeste(YER.z); g.position.set(YER.x, KY, YER.z); g.rotation.y = -Math.PI / 2; tekne.add(g);
   const u = usta(), demir = '#3b4146', parlak = '#a9afb4', U = 0.2;
@@ -94,7 +94,7 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
       if (cakSay >= 3 || (cakSay === 2 && Math.random() < 0.5)) { cakSay = 0; this.kullan(); }
       return true;
     },
-    kapat, haber, get acik() { return !pen.hidden; }, get evre() { return evre(); }, get tok() { return tok; }, tokYe() { if (tok > 0) { tok--; return true; } return false; }, _: { get l() { return l; }, ates, get d() { return { p1, p2, c, komur, puan: puan() }; }, ileri: (sn, u = 0) => isle(sn, u) },
+    kapat, haber, get acik() { return !pen.hidden; }, get evre() { return evre(); }, get tok() { return tok; }, doydu(q, kg) { tok = Math.max(tok, (q === 2 ? 5 : 3) + Math.min(3, Math.floor(kg / 0.3))); return tok; }, tokYe() { if (tok > 0) { tok--; return true; } return false; }, _: { get l() { return l; }, ates, get d() { return { p1, p2, c, komur, puan: puan() }; }, ileri: (sn, u = 0) => isle(sn, u) },
     yakin(k, yaw) { const dx = YER.x - k.x, dz = YER.z - k.z, m = Math.hypot(dx, dz); return m < 1.45 && (dx * -Math.sin(yaw) + dz * -Math.cos(yaw)) / m > 0.8; },
     // tuşa basınca: boşsa pencere, değilse çevir ya da al
     kullan() {
@@ -104,20 +104,22 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
       if (e === 'yandi') { ye(''); return yolla('ye', { q: 0 }); }
       if (!c) { if (gecen() < PISME.cevir - 4) return bildir('Daha erken, altı tutmadı.', 2); c = true; p2 = 0; donAn = simdi(); uyardi = 0; yolla('cevir'); return cizz(1); }
       if (e === 'pis2') { if (p2 < 4 || simdi() - cigAn > 3500) { cigAn = simdi(); return bildir(p2 < 4 ? 'Az daha dursun, öbür yüzü pişiyor.' : 'Şimdi alırsan içi çiğ kalır. Yine de alacaksan bir daha bas.', 3); } }
-      const q = puan(); ye('', q); yolla('ye', { q });
+      const q = puan(), sf = q ? servis?.(l, q) : null;
+      if (sf) { const n = sf.length; bosalt(); yolla('ye', { q, sf }); cizz(0.4); return bildir(`${n === 1 ? 'Tabağın' : `${n} tabak`} güvertedeki masada. Masaya bak, ye.`, 4.5); }
+      ye('', q); yolla('ye', { q });
     },
     get yanik() { return ates.yanik; }, get evreAd() { return evre(); },
     // [başlık, tuşun işi, basılı tutunca]
     yazi() {
       const e = evre(), zayif = ates.isi < 0.6, alevli = ates.alev > 1.05, har = zayif && ates.yanik ? 'yelpazele' : '';
-      const y = { soguk: ['Mangal', 'yak'], bos: [zayif ? 'Köz zayıf' : 'Köz kıvamında', 'balık pişir'], pis: ['Pişiyor', ''], cevir: ['Çevir!', 'çevir'], gec: ['Altı yanıyor!', 'çevir'], pis2: ['Az kaldı', ''], oldu: ['Balık hazır', 'al, ye'], yandi: ['Yandı', 'temizle'] }[e];
+      const y = { soguk: ['Mangal', 'yak'], bos: [zayif ? 'Köz zayıf' : 'Köz kıvamında', 'balık pişir'], pis: ['Pişiyor', ''], cevir: ['Çevir!', 'çevir'], gec: ['Altı yanıyor!', 'çevir'], pis2: ['Az kaldı', ''], oldu: ['Balık hazır', 'tabağa al'], yandi: ['Yandı', 'temizle'] }[e];
       return [alevli && l.length && e !== 'yandi' ? 'Alev aldı, bırak dinsin' : (e === 'pis' || e === 'pis2') && zayif ? 'Köz zayıf, ağır pişiyor' : y[0], y[1], har];
     },
     ufle(g2, yelpaze) { if (!ates.yanik) return; benUfle = Math.max(benUfle, g2); if (yelpaze) { yelAn = 0.25; } },
     geldi(v, kim) {
       if (!Array.isArray(v.l) || !(v.an > an) || v.an > simdi() + 864e5) return;
       const y = v.l.slice(0, 6).filter((f) => Array.isArray(f) && Object.hasOwn(TURLER, f[0]) && f[1] > 0 && f[1] < 5).map(([t, kg]) => ({ t, kg, c: 0 })), g2 = Math.max(0, Math.min(300, +v.g || 0)), h = +v.h; an = v.an; if (Array.isArray(v.a)) { const s = (i, m) => Math.max(0, Math.min(m, +v.a[i] || 0)); if (!ates.yanik && v.i === 'yak' && kim) bildir(`${kim} mangalı yaktı.`, 3); ates.yanik = true; ates.bos = 0; ates.isi = s(0, 1.25); ates.alev = s(1, 2); komur = s(2, 60); ates.cira = s(3, 30); if (v.i === 'ufle') yelGuc = 1; } else if (y.length && v.a === undefined) { ates.yanik = true; ates.isi = Math.max(ates.isi, 0.9); } // eski sürüm: közü hep hazır
-      if (!y.length) { if (l.length && v.i === 'ye') ye(`${kim ?? 'Biri'} dağıttı: `, [-1, 0, 1, 2].includes(v.q) ? v.q : undefined); else if (l.length) bosalt(); return; }
+      if (!y.length) { if (v.i === 'ye' && Array.isArray(v.sf) && servisGeldi) { bosalt(); return servisGeldi({ i: 'koy', l: v.sf }, kim ?? 'Biri'); } if (l.length && v.i === 'ye') ye(`${kim ?? 'Biri'} dağıttı: `, [-1, 0, 1, 2].includes(v.q) ? v.q : undefined); else if (l.length) bosalt(); return; }
       const yeni = JSON.stringify(y.map((f) => [f.t, f.kg])) !== JSON.stringify(l.map((f) => [f.t, f.kg])); l = y; if (h >= 0 && !c) donAn = simdi(); c = h >= 0; p2 = c ? h : 0; p1 = Math.max(0, g2 - p2); if (yeni) { diz(); uyardi = 0; } if ((v.i === 'koy' || v.i === 'cevir') && kim) { cizz(0.5); bildir(v.i === 'koy' ? `${kim} mangala balık koydu.` : `${kim} balığı çevirdi.`, 3); }
     },
     guncelle(t, k, hizli) {

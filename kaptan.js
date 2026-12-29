@@ -193,10 +193,10 @@ export function kaptanKur(tekne, golge) {
     else if (durum.kirli && durum.yika) { if (is !== 'yika' || (vardi && isT > 3 && Math.hypot(hedef.kx - durum.kirli.x, hedef.kz - durum.kirli.z) > 0.55)) basla('yika', t); }
     else if (durum.cekim && o && !kamarada(o.x, o.z)) { izT += dt; if (izT > 3 && (is !== 'izle' || (vardi && Math.hypot(yer.x - o.x, yer.z - o.z) > 2.6))) { basla('izle', t); } }
     else if (durum.sevinc && is === 'izle') { /* yerinde sevinir */ }
-    else if (is === 'cay' && vardi && isT <= 9.2) { /* çayı yarım bırakmaz */ }
+    else if (is === 'cay' && (vardi ? isT <= 9.2 : isT < 20)) { /* çayı yarım bırakmaz */ }
+    else if (is === 'cay' && vardi) { bardakta = true; basla('servis', t); }
     else if (is === 'servis' && (!vardi || isT < 5)) { /* çay elinde, masaya */ }
     else if (yeniSlot !== slot || ['', 'dumen', 'demir', 'bagla', 'anahtar', 'yika', 'izle', 'konus', 'cekil', 'uyku', 'uyandir'].includes(is)) { slot = yeniSlot; tur = 0; basla(gunluk, t); }
-    else if (is === 'cay' && vardi && isT > 9.2) { bardakta = true; basla('servis', t); }
     else if (vardi && isT > (biter[is] ?? 1e9)) { tur++; basla('kupeste', t); tur = tur || 1; } // işi biten eline bezi alır, küpeştede yer değiştirir
     if (!durum.cekim) izT = 0;
     sonSevinc = durum.sevinc;
