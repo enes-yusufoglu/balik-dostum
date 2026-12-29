@@ -1,4 +1,5 @@
 // Yazının içindeki tuş adlarını gerçek görünüşüyle çizer: DualSense düğmesi, klavye tuşu, fare
+import { gorunenTus, degistiMi } from './tusceviri.js';
 const SEKIL = {
   '✕': ['#8db8ff', '<path d="M7.500 7.500l9 9M16.500 7.500l-9 9"/>'], '◯': ['#ff7f86', '<circle cx="12" cy="12" r="5"/>'],
   '▢': ['#f0a3da', '<rect x="7.500" y="7.500" width="9" height="9" rx=".6"/>'], '△': ['#5fdcb4', '<path d="M12 6.800l5.200 9H6.800z"/>'],
@@ -15,6 +16,13 @@ const kap = (t) => `<kbd class="tus kap">${t}</kbd>`;
 const fare = (yan) => `<svg${ad(yan === 'orta' ? 'Fare tekerleği' : yan + ' tık')} viewBox="0 0 18 24"><rect x="2" y="1.500" width="14" height="21" rx="7" fill="#1b2a35" stroke="#dcebf2" stroke-width="1.600"/>${yan === 'Sol' ? '<path d="M9 2.300a6.200 6.200 0 0 0-6.200 6.200V10H9z" fill="#ffd166"/>' : yan === 'Sağ' ? '<path d="M9 2.300a6.200 6.200 0 0 1 6.200 6.200V10H9z" fill="#ffd166"/>' : ''}<path d="M2 10h14M9 2v8" stroke="#dcebf2" stroke-width="1.200"/><rect x="7.600" y="4.500" width="2.800" height="4.500" rx="1.400" fill="${yan === 'orta' ? '#ffd166' : '#dcebf2'}"/></svg>`;
 const yaz = (t) => (xbox && X_AD[t]) || t;
 export function tusCiz(t) {
+  if (!degistiMi(kolda)) return tusHam(t);
+  if (/^[↑↓←→][ ↑↓←→]*$/.test(t)) { const l = [...t].filter((x) => YON[x]); return l.some((x) => gorunenTus(x, kolda)) ? l.map((x) => tusHam(gorunenTus(x, kolda) ?? x)).join('') : tusHam(t); }
+  if (t === 'WASD' && !kolda) return [...t].map((x) => kap(gorunenTus(x, false) ?? x)).join('');
+  return tusHam(gorunenTus(t, kolda) ?? t);
+}
+// atama uygulanmadan, verilen tuşun kendisi
+export function tusHam(t, kolGibi = kolda) {
   if (xbox && X_HARF[t]) return `<svg${ad(X_HARF[t][0])} viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#15191f" stroke="#ffffff40"/><text x="12" y="17" font-size="14" font-weight="800" font-family="system-ui" text-anchor="middle" fill="${X_HARF[t][1]}">${X_HARF[t][0]}</text></svg>`;
   if (SEKIL[t]) return `<svg${ad(t)} viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#15191f" stroke="#ffffff40"/><g fill="none" stroke="${SEKIL[t][0]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SEKIL[t][1]}</g></svg>`;
   if (/^[RL]2$/.test(t)) return `<span class="tus tetik ${t[0] === 'L' ? 'sola' : ''}">${yaz(t)}</span>`;
@@ -28,7 +36,7 @@ export function tusCiz(t) {
   if (t === 'Tekerlek') return fare('orta');
   if (/^[↑↓←→]/.test(t)) {
     const l = [...t].filter((x) => YON[x]);
-    return kolda ? `<svg${ad('Yön tuşu ' + l.join(''))} viewBox="0 0 24 24">${Object.entries(YON).map(([k, d]) => `<path d="${d}" fill="${l.includes(k) ? '#fff' : '#ffffff38'}" stroke="#0006" stroke-width=".6"/>`).join('')}</svg>` : l.map(kap).join('');
+    return kolGibi ? `<svg${ad('Yön tuşu ' + l.join(''))} viewBox="0 0 24 24">${Object.entries(YON).map(([k, d]) => `<path d="${d}" fill="${l.includes(k) ? '#fff' : '#ffffff38'}" stroke="#0006" stroke-width=".6"/>`).join('')}</svg>` : l.map(kap).join('');
   }
   return kap(t);
 }

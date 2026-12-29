@@ -135,6 +135,7 @@ export function ayarlarKur(o) {
         ...(kolTanit.tanimli(kol.duz.id) ? [is('Tuş düzeni', () => 'Eskiye dön', () => kolTanit.sil(kol.duz.id), 'Senin tanıttığın düzeni siler.')] : [])] : []),
       ...(navigator.vibrate && navigator.maxTouchPoints > 0 && !kol.aygit?.opened ? [sec('Titreşim nerede', [['oto', 'Oto'], ['kol', 'Kol'], ['telefon', 'Telefon'], ['ikisi', 'İkisi']], () => ayar.titYer ?? 'oto', (v) => { ayar.titYer = v; sakla(); o.titret([0.7, 0.7, 0.4]); }, 'oto', 'Kol titremiyorsa Telefon seç. Seçince kısa bir deneme yapar.')] : []),
       ...(kol.bagli && !kol.yalin ? [is('Kol ayarı', () => 'Başlat', o.kolAyari, 'Kolun yönlerini ve atış gücünü senin hareketinden adım adım ölçer.')] : []),
+      ...(matchMedia('(hover:hover)').matches || kol.bagli ? [is('Tuşlarını ata', () => 'Aç', () => o.tusAta(), 'Hangi iş hangi tuşta olsun, sen seç: klavye ve kol ayrı saklanır. Tuş çakışırsa iki iş yer değiştirir, uygulamadan önce sana gösterir.')] : []),
       sec('Kalama adımı', [[1, '%1'], [5, '%5'], [10, '10 kademe']], () => ayar.kalAdim ?? 1, (v) => { ayar.kalAdim = v; sakla(); }, 1, 'Bir basışta kalama ne kadar değişsin. Basılı tutunca hızlanır.'),
       kay('Tetik sertliği', 'tetik', 0, 1.4, 0.05, 1, 'DualSense’in tetik direnci. Buradayken R2 ile deneyebilirsin.'),
       kay('Titreşim gücü', 'titresim', 0, 1.8, 0.05, 1, '', { sonra: () => titret([0.7, 0.7, 0.2]) }),
@@ -207,7 +208,7 @@ export function ayarlarKur(o) {
   const taslak = new Map(); let kilikIlk = '', acikAd = '';
   const CANLI = new Set(['Parlaklık', 'Görüş açısı', 'Bulucu boyu', 'Yazı boyu', 'Telefon tuşlarının boyu', 'Titreşim gücü', 'Tetik sertliği']);
   const HEMEN = new Set(['Kendini dinle', 'Mikrofon cihazı', 'Hareketle oynama']); // denemesi ya da izni o anda gerekir
-  const ICERIDE = new Set(['Bana uygun olanı bul', 'Tam bağlantı', 'Kalibrasyon', 'Sandalyeler', 'Uygulama olarak yükle', 'Balık yedeği', 'Tuş düzeni', 'Şansına', 'Sesini dinle', 'Arkadaşlarını çağır', 'Mesajla davet et', 'Cihaz bildirimi']); // pencereden çıkmayan işler
+  const ICERIDE = new Set(['Tuşlarını ata', 'Bana uygun olanı bul', 'Tam bağlantı', 'Kalibrasyon', 'Sandalyeler', 'Uygulama olarak yükle', 'Balık yedeği', 'Tuş düzeni', 'Şansına', 'Sesini dinle', 'Arkadaşlarını çağır', 'Mesajla davet et', 'Cihaz bildirimi']); // pencereden çıkmayan işler
   const ONCE = ['Grafik kalitesi', 'Skor görünümü']; // altındaki satırları değiştirenler önce uygulanır
   const ayni = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 1e-6 : a === b);
   const degerAd = (s, v) => (s.goster ? s.goster(v) : s.liste.find(([x]) => ayni(x, v))?.[1] ?? 'Özel');

@@ -1,5 +1,7 @@
 import './tuval.js'; // ilk sırada: bütün tuvallerden önce
+import { ceviri, kolCevir } from './tusceviri.js'; // tuşu herkesten önce çevirir
 import { onay } from './onay.js'; // tuş dinleyicisi öbürlerinden önce kurulsun
+import { tusAta } from './tusata.js';
 import * as THREE from 'three';
 import { kol, tetik } from './dualsense.js';
 import { dunyaKur, dalgaY, ruzgar, martiYap } from './dunya.js';
@@ -663,7 +665,7 @@ function ayarlarAc(acik, bolum) {
 }
 // kolun Start tuşu: her yerden ana menüyü açar, açık pencereyi kapatır; olta neredeyse orada kalır
 function startBas() {
-  if (onay.acik) return;
+  if (onay.acik || tusAta.acik) return;
   S.sesAc(); if (ayarAcik()) return;
   if (menuTur === 'ayar') { menudenGeldi = false; return ayarlarAc(false); }
   if (menuAcik) return menuAc(false);
@@ -1021,7 +1023,7 @@ function nesneKullan(g) {
 }
 function girdiOku(dt) {
   const g = { r2: 0, l2: 0, yatis: 0, egim: 0, kamisYan: 0, dumen: false, git: [0, 0], yukari: 0, asagi: 0, onay: false, yemle: false, tel: 0, sifirla: false, menu: false, ust: 0, yan: 0 };
-  kol.tara(); if (acilis?.acik) return g; const v = kol.bagli ? kol.veri : null; // perde inikken tuş işlemez
+  kol.tara(); if (acilis?.acik) return g; const v = kol.bagli ? kolCevir(kol.veri) : null; // perde inikken tuş işlemez
   let bx = 0, by = 0;
   if (!v) { oda.konus.basTut('kol', false); if (duzEski.r1 || duzEski.r2) duzBirak(); } // kol koparsa konuşma tuşu takılı kalmaz
   if (v) {
@@ -3358,7 +3360,7 @@ const yemek = yemekKur({ tekne: dunya.tekne, bildir, S, paylas: () => (oda.acik 
 const kovada = () => o.hal === 'hazir' && !dumen && !yuksekte() && kovam.bakar;
 const dolapYakin = () => o.hal === 'hazir' && !dumen && !yuksekte() && yemek.yakin(konum, bakis.yaw);
 function dolapAc() { if (menuAcik || balikta() || (!yemek.acik && arayuzAcik())) return; birakFare(); yemek.ac(); }
-const salon = salonKur({ tekne: dunya.tekne, konum, bakis, kamera, S, bildir, titret, oda, klavye, dokunda, kolX: () => (kol.bagli ? kol.veri : null), mesgul: () => menuAcik || dumen || o.hal !== 'hazir', tv: () => yayin, seviye: () => grafik.kat }); yayin.oyunAc = () => salon.gir('konsol');
+const salon = salonKur({ tekne: dunya.tekne, konum, bakis, kamera, S, bildir, titret, oda, klavye, dokunda, kolX: () => (kol.bagli ? kolCevir(kol.veri) : null), mesgul: () => menuAcik || dumen || o.hal !== 'hazir', tv: () => yayin, seviye: () => grafik.kat }); yayin.oyunAc = () => salon.gir('konsol');
 const mangal = mangalKur({ tekne: dunya.tekne, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, liste: () => para.liste, cikar: (no) => para.cikar(no), seviye: () => grafik.kat, doyur: (kg, iyi, cig) => yemek.balik(kg, iyi, cig),
   tusAd: () => (dokunda() ? 'Yelpazele düğmesini basılı tut' : kol.bagli ? 'R2 ile yelpazele' : 'Boşluk ile yelpazele'), mikVar: () => ayar.mik !== 0 && oda.konus.mik.izin === 'granted',
   olay: (n, ben) => { if (n === 'kondu') kaptanDe2('m_yemek', ['m_yemek', 'm_yemek2'], { ara: 5 }); } });
@@ -3383,6 +3385,7 @@ dunya.otusBagla((p, telas) => {
   const dx = p.x - kamera.position.x, dz = p.z - kamera.position.z, m = Math.hypot(dx, dz) || 1, y = kamera.rotation.order === 'YXZ' ? kamera.rotation.y : bakis.yaw;
   S.martiOt(Math.hypot(m, p.y), sinirla((dx * Math.cos(y) - dz * Math.sin(y)) / m, -1, 1) * 0.8, telas);
 });
+ceviri.pencere = () => menuAcik || arayuzAcik(); tusAta.kur(() => kol.bagli);
 ayarPen = ayarlarKur({
   oda: () => oda, guncel: () => guncel, grafik, SEVIYELER, grafikUygula, grafikOlc, olcuyor: () => olcuyor, kaliteSec, cozListe, boyutla, isikVer, saat: () => saat, S, titret, klavyeAc,
   boyut: () => `${cizici.domElement.width}×${cizici.domElement.height}`,
@@ -3390,6 +3393,7 @@ ayarPen = ayarlarKur({
   tusYardimi: (v) => { if (v !== undefined) tusCevir(v); return tusAcik; },
   sandalyeDiz: () => sandalye.duzelt(),
   kolBagla: () => { S.sesAc(); return baglan(true); },
+  tusAta: () => tusAta.ac(),
   kolAyari: () => { menudenGeldi = false; ayarlarAc(false); ayarBaslat(); },
   kapandi: () => { menuAcik = false; menuTur = 'av'; if (menudenGeldi) menuAc(true); },
 });
@@ -3422,7 +3426,7 @@ const hesapAdimi = (dt) => {
   const yaw0 = bakis.yaw, pitch0 = bakis.pitch, g = sonG = salon.girdi(girdiOku(dt), dt, yaw0, pitch0, !menuAcik && !arayuzAcik());
   if (g.dumen && arayuzAcik()) geriAn.t = performance.now();
   temas.guncelle(dt, bakis.yaw, !dumen && !konum.kat && !sandalye.oturuyor && !karada(konum.x, konum.z));
-  const sorulu = onay.acik; if (sorulu) onay.gir(g, klavye); else kolArayuz(g, dt, kol.bagli);
+  const sorulu = onay.acik || tusAta.acik; if (onay.acik) onay.gir(g, klavye); else if (tusAta.acik) tusAta.gir(g); else kolArayuz(g, dt, kol.bagli);
   if (menuDon && !menuAcik && !arayuzAcik()) { const d = menuDon; menuDon = null; if (d.acildi && performance.now() - geriAn.t < 400 && !balikta()) { if (d.ana) ayrintiAc('Menü'); else menuAc(true); if (menuAcik && !d.ana) { menuCanta = d.canta; menuSira = Math.max(0, menuSatirlari().findIndex((m) => m[0] === d.ad)); menuDuzeyVer(1); } g.dumen = false; klavye.delete('bas:Escape'); } } // menüden açılan pencere geri tuşuyla kapandı: menüde kalınan yere dönülür
   else if (menuDon) menuDon.acildi = true;
   ruzgarYuru(dt);

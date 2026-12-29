@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":369,"surum":"369","ad":"29 Aralık · 369","notlar":["Ayarlar ve takım menüsünde sağ sol artık yanlışlıkla değer değiştirmez: satırı önce açarsın","Çıkarken neyin değiştiğini gösterip sorar: Uygula, Vazgeç ya da Düzenlemeye dön","Vazgeçince her şey menüyü açtığın andaki hâline döner"]};
+export const SURUM = {"no":370,"surum":"370","ad":"29 Aralık · 370","notlar":["Ayarlar, Kol ve kontrol, Tuşlarını ata: hangi iş hangi tuşta olsun, sen seç","Klavye ve kol ayrı saklanır; Shift ya da Alt ile birlikte de atanır","Tuş başka bir işteyse iki işin yer değiştireceğini gösterir, onaylamadan değişmez","Ekrandaki yazılar da senin atadığın tuşu gösterir"]};
