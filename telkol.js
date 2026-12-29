@@ -90,6 +90,14 @@ export const telKol = {
     const k = ayar.telTasma ?? 1, s = { donus: E.donus, dikey: E.dikey, egim: sar(E.dik - ayar.telDuz), yatis: E.yan - (ayar.telYan ?? 0), yukari: Math.max(0, E.arti) * k, asagi: Math.max(0, -E.eksi) * k };
     E.donus = E.dikey = 0; E.arti = E.eksi = E.hiz; return s;
   },
+  // oyun masasında (dart gibi) telefonla nişan: görüş ayarından bağımsız, kendi düğmesiyle açılır
+  get nisan() { return (!!ayar.telNisan || ayar.jiro === 'tel') && !kol.bagli && taze() && !E.jirosuz; },
+  nisanAc(v) { if (ayar.jiro === 'tel' || ayar.jiro === 'takili') return; dinle(!!v && !!ayar.telNisan); E.donus = E.dikey = E.arti = E.eksi = 0; },
+  async nisanSec() {
+    if (telKol.nisan) { ayar.telNisan = 0; if (ayar.jiro !== 'tel') dinle(false); sakla(); return ayar.jiro === 'tel' ? 'acik' : 'kapali'; }
+    if (!(await izinli())) return 'yok'; ayar.telNisan = 1; sakla(); dinle(true); await bekle(400); return telKol.nisan ? 'acik' : 'yok';
+  },
+  nisanOku() { const s = { donus: E.donus, dikey: E.dikey, savur: Math.max(E.arti, -E.eksi) }; E.donus = E.dikey = 0; E.arti = E.eksi = E.hiz; return s; },
   atildi() { E.orta = true; durgun = performance.now(); },
   ortala: () => ortala(),
   // iki saniye kıpırdatmadan tutulur: duruş ve jiroskop kayması ölçülür. Sonuç: 'tamam', 'kipir', 'yok'

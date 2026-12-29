@@ -1058,7 +1058,8 @@ function girdiOku(dt) {
     sonOrnek = v.zaman;
     // kolu sağa sola çevirince görüş döner; kamış kendi ekseninde dönmez
     const gy = v.gy - sapma.gy;
-    if (Math.abs(gy) > 8) { // jiroskop yalnız başı çevirir
+    if (salon.jiro) { const o1 = (h) => (Math.abs(h) < 0.7 ? 0 : h) * sure * (Math.PI / 180) * (ayar.jiroGuc ?? 1); g.jx = o1(gy) * ayar.gyIsaret; g.jy = o1(gx) * ayar.yonEgim; } // oyun masasında elin nişandır
+    else if (Math.abs(gy) > 8) { // jiroskop yalnız başı çevirir
       const yeni = sinirla(basYaw + (gy - Math.sign(gy) * 8) * sure * ayar.gyIsaret * (Math.PI / 180) * 1.8 * (ayar.jiroGuc ?? 1), -1.3, 1.3);
       bakis.yaw += yeni - basYaw; basYaw = yeni;
     }
@@ -1108,7 +1109,8 @@ function girdiOku(dt) {
     if (!dumen && !menuAcik && !arayuzAcik()) yuru(g.git[0], -g.git[1], dt);
     if (basildi('l2', v.l2 > 0.45) && !dumen) g.tel = o.acik && o.hal !== 'hazir' ? -1 : 1;
   }
-  if (!v && telKol.elde) telElde(g);
+  if (!v && salon.jiro && telKol.nisan) { const t = telKol.nisanOku(); g.jx = t.donus; g.jy = t.dikey; g.yukari = t.savur; g.canli = true; }
+  else if (!v && telKol.elde) telElde(g);
   const bas = (k) => klavye.has('bas:' + k);
   const yon = (klavye.has('ArrowRight') ? 1 : 0) - (klavye.has('ArrowLeft') ? 1 : 0);
   if (bakHedef != null) { bakis.pitch += (bakHedef - bakis.pitch) * Math.min(1, dt * 6); if (Math.abs(bakHedef - bakis.pitch) < 0.01 || by) bakHedef = null; }
@@ -3399,7 +3401,7 @@ const kovada = () => o.hal === 'hazir' && !dumen && !yuksekte() && kovam.bakar;
 const tabelada = () => { const x = -0.92 - konum.x, z = -3.09 - konum.z, u = Math.hypot(x, z); return o.hal === 'hazir' && !dumen && !konum.kat && !karada(konum.x, konum.z) && z < 0 && u < 2.2 && (-Math.sin(bakis.yaw) * x - Math.cos(bakis.yaw) * z) / u > 0.96 && Math.abs(bakis.pitch) < 0.5 && ayar.namazSehir !== 0; };
 const dolapYakin = () => o.hal === 'hazir' && !dumen && !yuksekte() && yemek.yakin(konum, bakis.yaw);
 function dolapAc() { if (menuAcik || balikta() || (!yemek.acik && arayuzAcik())) return; birakFare(); yemek.ac(); }
-const salon = salonKur({ tekne: dunya.tekne, konum, bakis, kamera, S, bildir, titret, oda, klavye, dokunda, kolX: () => (kol.bagli ? kolCevir(kol.veri) : null), mesgul: () => menuAcik || dumen || o.hal !== 'hazir', tv: () => yayin, seviye: () => grafik.kat, enerji: () => enerji }); yayin.oyunAc = () => salon.gir('konsol');
+const salon = salonKur({ tekne: dunya.tekne, konum, bakis, kamera, S, bildir, titret, oda, klavye, dokunda, kolX: () => (kol.bagli ? kolCevir(kol.veri) : null), mesgul: () => menuAcik || dumen || o.hal !== 'hazir', tv: () => yayin, seviye: () => grafik.kat, enerji: () => enerji, telNisan: { get var() { return dokunda() && telKol.var && !kol.bagli; }, get acik() { return telKol.nisan; }, ac: (v) => telKol.nisanAc(v), sec: () => telKol.nisanSec() } }); yayin.oyunAc = () => salon.gir('konsol');
 const sofra = sofraKur({ tekne: dunya.tekne, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, doyur: (kg, iyi, cig) => yemek.balik(kg, iyi, cig), doydu: (q, kg) => mangal.doydu(q, kg), yedir: (k) => yemek.masadan(k), dolaba: (k) => para.yemekKoy(k, 1), benim: () => String(oda.kimlik ?? 'b').slice(0, 8), tok: () => para.tok,
   kutuVar: () => false,
   kaptan: () => { const k = dunya.insanlar?.kaptan; return k && { yer: k.yer, uyuyor: k.uyuyor, mesgul: !!k.durum.gorev || !!k.durum.dumende || !!k.durum.suruyor || !!k.durum.konus || dumen, masada: k.is === 'servis' && k.isT > 1.2, cay: () => k.dene('cay', zaman) }; },
