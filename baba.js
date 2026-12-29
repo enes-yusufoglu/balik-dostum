@@ -14,6 +14,10 @@ export const BABALAR = {
     soz: 'Batığın kanadının altında yaşlı bir lahoz oturur. Kovuk Dede. Yemi alır almaz deliğine girer, dipten kaldıramazsan geçmiş olsun.', geldi: 'Batığın üstündeyiz. Kovuk Dede aşağıda bizi dinliyor.', tut: 'Kovuk Dede’yi deliğinden çıkardın. Helal olsun, bileğine sağlık.' },
   bodrum: { tur: 'akya', ad: 'Kamçı', kilo: 22.5, cm: 132, nokta: 'Pınar batığı', vakit: ['sabah', 'gunduz'], ne: 'gündüz', yem: 'sardalya ya da kalamar', odul: 1800,
     soz: 'Pınar batığında bir akya var, vurdu mu misinayı kamçı gibi öttürür. Adı oradan. Makaran boşsa hiç bulaşma.', geldi: 'Kamçı’nın suyundayız. Kalaman ayarlı mı, bir bak.', tut: 'Kamçı bu, Kamçı! Kolun kopmadı mı senin? Böylesini ben de az gördüm.' },
+  kusadasi: { tur: 'tranca', ad: 'Kızıl Ağa', kilo: 10.4, cm: 84, nokta: 'Boğaz yarı', vakit: ['sabah', 'gunduz'], ne: 'gündüz', yem: 'kalamar ya da sardalya', odul: 1300,
+    soz: 'Boğazın yarında, seksen metrede bir trança yatar. Kızıl Ağa derler. Dipten ilk on metreyi alırsan gerisi kolay.', geldi: 'Altımız derin. Kızıl Ağa’nın katındayız.', tut: 'Kızıl Ağa bu! Seksen metreden koca balığı getirdin, kolların sağ olsun.' },
+  karaburun: { tur: 'eskina', ad: 'Davulcu', kilo: 2.45, cm: 57, nokta: 'Eşkina kovuğu', vakit: ['batim', 'gece'], ne: 'akşam ve gece', yem: 'karides ya da mamun', odul: 900,
+    soz: 'Kovukta bir eşkina var. Gece karnını davul gibi gümletir, tekneden duyulur. Davulcu deriz ona.', geldi: 'Kulak ver. Davulcu’nun kovuğunun üstündeyiz.', tut: 'Davulcu’yu susturdun demek! Bunun kafasındaki taşı sakla, uğurdur.' },
 };
 const BEKLE = { tut: 3 * 864e5, birak: 864e5 }; // tutulunca üç gün, denize bırakılınca ertesi gün yine yerindedir
 

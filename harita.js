@@ -5,7 +5,7 @@ import { yolDisi, iskelePozu, SAHA } from './iskele.js';
 import { tarananDip, kaptanIsareti, hedefBayragi } from './radar.js';
 import { cizim } from './simge.js';
 import { gizli, kesifSay } from './kesif.js';
-import { MERALAR } from './turler.js';
+import { MERALAR, ciftlikli } from './turler.js';
 import { YORE, KIYI, ADA, KENT, kisaAd, yolSuresi, sureYaz } from './yolculuk.js';
 
 const GEN = 290, E = 900, DIP = { kum: 'kum', kaya: 'taşlık', ot: 'otluk', camur: 'çamur' };
@@ -21,7 +21,7 @@ document.head.append(stil);
 // engel: dunya.carpma; seçilen yer gidilebilir mi, değilse kaptanın cevabı
 export function yerDenetle({ meraId, tekne, carpma }, x, z) {
   if (Math.hypot(x - tekne.x, z - tekne.z) < 9) return 'oradayiz';
-  if ([0, 0.8, 1.57, 2.36].some((h) => carpma({ x, z, h }) > -3)) return meraId === 'kazikli' ? 'yasak' : 'kara';
+  if ([0, 0.8, 1.57, 2.36].some((h) => carpma({ x, z, h }) > -3)) return ciftlikli(meraId) ? 'yasak' : 'kara';
   return yolDisi(meraId, x, z, true) > -3 ? 'uzak' : '';
 }
 // kaptanın işareti sınırın dışında kalıyorsa gidilebilen en yakın yere çekilir

@@ -14,6 +14,8 @@ const YER = {
   kazikli: [['Fener', 'fener', -70, 236], ['Rüzgâr gülleri', 'gul', 4, 362]],
   didim: [['Rüzgâr gülleri', 'gul', 47, 420]],
   bodrum: [['Rüzgâr gülleri', 'gul', -20, 416], ['Fener', 'fener', -140, 232]],
+  kusadasi: [['Fener', 'fener', -138, 252], ['Rüzgâr gülleri', 'gul', 36, 434]],
+  karaburun: [['Fener', 'fener', -52, 276], ['Rüzgâr gülleri', 'gul', 92, 246]],
 };
 const FLAMINGO = ['foca', 'kazikli']; // Gediz ve Güllük lagünlerinin yakını
 export const kerterizler = (id) => (YER[id] ?? []).map(([ad, tur, a, m]) => { const [x, z] = yonde(a, m); return { ad, tur, x, z }; });

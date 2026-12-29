@@ -21,7 +21,7 @@ import { konsolKur } from './konsol.js';
 import { kiyiKur, iskeleEngeli, karaYuksek } from './iskele.js';
 import { oyunSaati, oyunGunu, vakitAdi } from './saat.js';
 import { gunHesapla, gokYap, bulutHazir, palet as V, durum as gunD, gunesYon, ayYon, isikYonu as gunes } from './gun.js';
-import { MERALAR } from './turler.js';
+import { MERALAR, ciftlikli } from './turler.js';
 import { yapilarKur } from './yapilar.js';
 import { ciftlikKur, DUBA } from './ciftlik.js';
 import { pasarelKur } from './pasarel.js';
@@ -360,6 +360,8 @@ function cevreYap(id) {
     kazikli: [[-75, 330, 100, 26], [70, 370, 110, 30, 1], [8, 560, 210, 44], [180, 320, 160, 34, 1]],
     didim: [[-100, 480, 200, 45, 1], [50, 650, 260, 50], [160, 420, 190, 40, 1]],
     bodrum: [[-25, 520, 110, 70], [80, 380, 80, 45, 1], [-150, 420, 180, 90]],
+    kusadasi: [[-148, 430, 180, 84], [36, 560, 140, 46]],
+    karaburun: [[92, 350, 120, 58], [152, 480, 170, 74], [-52, 330, 62, 24]],
   }[id];
   const adaAg = []; for (const [a, m, r, h, yok] of adalar) { if (yok) { zar(); continue; } const [x, z] = yonde(a, m); engeller.push([x, z, r]); adaAg.push(ada(x, z, r, h, id === 'didim' ? 0.5 : 0.85)); g.add(adaAg.at(-1)); }
   for (const m of adaAg) engeller.push(...m.userData.burun);
@@ -378,7 +380,7 @@ function cevreYap(id) {
     ekle(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.5, 12, 16), mat(0xf4f4f0)), x, 9, z);
     ekle(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.6, 16), mat(0xc0392b)), x, 15.6, z);
   }
-  if (id === 'kazikli') engeller.push(...KAFES.map(([x, z]) => [x, z, 8.5]), [DUBA.x, DUBA.z, DUBA.r]); // balık çiftliği: görünüşü ciftlik.js
+  if (ciftlikli(id)) engeller.push(...KAFES.map(([x, z]) => [x, z, 8.5]), [DUBA.x, DUBA.z, DUBA.r]); // balık çiftliği: görünüşü ciftlik.js
   const yapilar = g.userData.yapilar = yapilarKur(id, g, adaAg); pencere.push(...yapilar.pencere); engeller.push(...yapilar.engel);
   if (yapilar.isik.length) { g.userData.fener = isikNoktalari(yapilar.isik, 15); g.add(g.userData.fener); }
   if (id === 'didim') { const [x, z] = yonde(-35, 120); g.userData.fener = isikNoktalari([[x, 16.6, z, 0xfff0c8]], 15); g.add(g.userData.fener); }
@@ -599,7 +601,7 @@ export function dunyaKur(sahne, cizici, kamera) {
     }
     cevre = cevreYap(id); birlestir(cevre, { bolge: grafik.d.ada > 0.5 ? 90 : 240 }); cevre.add(cevre.userData.yapilar.canli);
     if (grafik.d.ada > 0.4) cevre.traverse((n) => { if (n.isMesh && n.material.isMeshLambertMaterial) yamacDokusu(n.material); });
-    if (id === 'kazikli') { const c = cevre.userData.ciftlik = ciftlikKur(KAFES, isikNoktalari); cevre.add(c.kok); }
+    if (ciftlikli(id)) { const c = cevre.userData.ciftlik = ciftlikKur(KAFES, isikNoktalari); cevre.add(c.kok); }
     cevre.userData.engel.push(...iskeleEngeli(id)); kiyi.mera(id); filo.kur(id, MERALAR[id], cevre.userData.engel);
     sahne.add(cevre); if (cevre.userData.lamba) cevre.userData.lamba.visible = V.g > 0.3;
     sadelestir(cevre);

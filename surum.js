@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":364,"surum":"364","ad":"29 Aralık · 364","notlar":["Çapari artık 5, 7 ve 10 iğneli. Kalabalık sürüde aynı anda altı balığa kadar çıkar.","Kurşun önerisi derinliğe ve akıntıya göre yenilendi, kamışının kaldıramayacağı ağırlık önerilmez.","Oyunda zaman yavaşladı: 1 oyun saati artık 15 dakika."]};
+export const SURUM = {"no":365,"surum":"365","ad":"29 Aralık · 365","notlar":["İki yeni mera: Kuşadası (mercan merası, boğaz yarı 80 metre) ve Karaburun (ikinci balık çiftliği)","Her birinde altı av noktası, bir baba balık ve iki gezi damgası var","Bölge haritasında Tire ve Selçuk da görünüyor"]};

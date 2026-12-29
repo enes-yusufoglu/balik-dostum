@@ -4,10 +4,10 @@ import { MERALAR } from './turler.js';
 import { iskelePozu } from './iskele.js';
 
 // krokideki yerler (0-100; x doğu, y güney). Ölçekli değildir.
-export const YORE = { foca: [25, 13], tasburun: [42, 57], didim: [32, 74], kazikli: [59, 72], bodrum: [46, 89] };
+export const YORE = { foca: [25, 13], tasburun: [42, 57], didim: [32, 74], kazikli: [59, 72], bodrum: [46, 89], kusadasi: [43, 45], karaburun: [20, 25] };
 export const KIYI = [[43, 0], [38, 5], [33, 11], [35, 17], [44, 15], [52, 21], [64, 24], [61, 29], [48, 30], [38, 27], [36, 20], [29, 22], [22, 30], [21, 38], [29, 41], [42, 40], [49, 45], [50, 51], [41, 54], [47, 57], [51, 61], [46, 66], [44, 71], [50, 71], [56, 67], [64, 69], [67, 74], [62, 79], [55, 80], [50, 83], [53, 88], [62, 87], [76, 89], [90, 87], [100, 86], [100, 0]];
 export const ADA = [[11, 28, 6, 11], [30, 54, 8, 4], [22, 82, 3, 4], [38, 95, 9, 3]];
-export const KENT = [['İzmir', 70, 25], ['Kuşadası', 60, 46], ['Milas', 78, 72]];
+export const KENT = [['İzmir', 70, 25], ['Tire', 72, 38], ['Selçuk', 60, 46], ['Milas', 78, 72]];
 
 export const kisaAd = (id) => MERALAR[id].ad.split(' ·')[0];
 const fark = (a, b) => [YORE[b][0] - YORE[a][0], YORE[b][1] - YORE[a][1]];

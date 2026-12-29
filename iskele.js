@@ -20,7 +20,7 @@ import { susKur } from './sus.js';
 
 export const SAHA = 270; // av sahasının yarıçapı, metre
 export const UZAK = 320; // meradan iskeleye yol, metre
-const YON = { foca: 55, tasburun: 15, kazikli: 110, didim: -20, bodrum: 135 }; // önü açık yön (derece, 0 = kuzey)
+const YON = { foca: 55, tasburun: 15, kazikli: 110, didim: -20, bodrum: 135, kusadasi: 95, karaburun: -110 }; // önü açık yön (derece, 0 = kuzey)
 // bağlı teknenin dünyadaki yeri: baş denize, meraya bakar
 export function iskelePozu(mera) { const a = (YON[mera] ?? 0) * Math.PI / 180; return { x: Math.sin(a) * UZAK, z: -Math.cos(a) * UZAK, h: Math.PI - a }; }
 for (const id in MERALAR) MERALAR[id].liman = iskelePozu(id);

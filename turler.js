@@ -386,7 +386,29 @@ export const MERALAR = {
       { ad: 'Derin yar', uzak: true, x: -190, z: -130, r: 32, derin: 70, dip: 'kum', carpan: { tranca: 5, mercan: 3, melanur: 0.1 } },
       { ad: 'Orkinos yolu', uzak: true, x: 40, z: 200, r: 36, derin: 70, dip: 'kum', carpan: { tombik: 3.5, lambuka: 4, palamut: 2.5, avci: 3, akya: 2 } },
     ] },
+  kusadasi: { ad: 'Kuşadası · Dilek Boğazı', derin: 38, akinti: 0.6, not: 'Mercan merası: kum ile taşın karıştığı orta derinlik',
+    balik: { kupes: 20, kirma: 14, mercan: 15, yabani: 7, cipura: 8, hani: 6, yazili: 1.5, benekli: 2.5, izmarit: 7, kolyoz: 4.5, istavrit: 2.5, karagoz: 3.5, sivriburun: 0.5, isparoz: 3, sinarit: 0.9, tranca: 0.8, lahoz: 0.3, akya: 0.3, palamut: 0.4, lufer: 0.3, kirlangic: 0.5, lipsoz: 0.4, migri: 0.3, trakonya: 0.3, balon: 0.3, ahtapotb: 0.2, barbun: 0.2, tekir: 0.2 },
+    noktalar: [
+      { ad: 'Mercan taşı', x: -28, z: -24, r: 20, derin: 42, dip: 'kaya', carpan: { mercan: 1.8, yabani: 1.6, sinarit: 2.2, cipura: 0.7 } },
+      { ad: 'Kum düzlüğü', x: 38, z: 22, r: 24, derin: 30, dip: 'kum', carpan: { cipura: 1.8, barbun: 2.5, kirma: 1.4, hani: 0.6 } },
+      { ad: 'Güvercin sığı', uzak: true, x: 70, z: -140, r: 22, derin: 18, dip: 'kaya', carpan: { karagoz: 2.6, isparoz: 2.4, cipura: 1.5, mercan: 0.2, kolyoz: 0.5 } },
+      { ad: 'Kolyoz yolu', uzak: true, x: 165, z: 30, r: 32, derin: 54, dip: 'kum', carpan: { kolyoz: 3.5, istavrit: 2.5, palamut: 3, hani: 0.3 } },
+      { ad: 'Boğaz yarı', uzak: true, x: -170, z: 20, r: 30, derin: 80, dip: 'kum', carpan: { tranca: 5, mercan: 1.8, yabani: 1.5, isparoz: 0.1, karagoz: 0.1, cipura: 0.2 } },
+      { ad: 'Kayıp çapalar', uzak: true, x: -60, z: 165, r: 20, derin: 48, dip: 'kaya', carpan: { lahoz: 4, lipsoz: 3, sinarit: 2.4, migri: 2.5 } },
+    ] },
+  karaburun: { ad: 'Karaburun · Gerence', derin: 34, akinti: 0.4, not: 'Taşlık kıyı ve balık çiftliği: mercan, karagöz, kopez',
+    balik: { kupes: 17, kirma: 11, mercan: 11, yabani: 4, karagoz: 9, sivriburun: 2, isparoz: 8, hani: 6.5, yazili: 3, benekli: 1.5, izmarit: 7, kolyoz: 4.5, istavrit: 3.5, cipura: 3, sargoz: 3, sarigoz: 1, melanur: 0.7, sinarit: 0.9, lahoz: 0.6, akya: 0.4, levrek: 0.4, tranca: 0.4, eskina: 0.3, lufer: 0.3, iskorpit: 0.5, lipsoz: 0.5, ahtapotb: 0.5, migri: 0.4, trakonya: 0.2, balon: 0.2, kirlangic: 0.2 },
+    kafes: { kupes: 38, isparoz: 10, cipura: 12, kolyoz: 9, izmarit: 7, istavrit: 5, kirma: 4, karagoz: 4, levrek: 3, mercan: 1, sargoz: 0.7, sarigoz: 0.4, balon: 0.4, melanur: 1.5, sarpa: 1.5, kefal: 1.5, lufer: 0.7, akya: 0.5, palamut: 0.3, migri: 0.4, zargana: 0.5, tombik: 0.5, iskarmoz: 0.3, avci: 0.2, hani: 0.4, eskina: 0.3 },
+    noktalar: [
+      { ad: 'Kafes açığı', x: -5, z: -6, r: 20, derin: 38, dip: 'kaya', ciftlik: true, carpan: { cipura: 2, levrek: 1.8, kefal: 1.5, akya: 2, kupes: 2 } },
+      { ad: 'Kafes kenarı', x: -22, z: -132, r: 34, derin: 44, dip: 'kaya', ciftlik: true, carpan: { cipura: 2.2, levrek: 2, kefal: 1.6, akya: 2.5, kupes: 2 } },
+      { ad: 'Keçi burnu taşlığı', x: 60, z: 24, r: 22, derin: 16, dip: 'kaya', carpan: { karagoz: 2, sargoz: 2.4, sivriburun: 2, isparoz: 1.6, mercan: 0.2, kolyoz: 0.4 } },
+      { ad: 'Kör kaya', uzak: true, x: -150, z: 30, r: 20, derin: 36, dip: 'kaya', carpan: { sinarit: 3.5, lahoz: 3, mercan: 2, izmarit: 0.6 } },
+      { ad: 'Mercan düzü', uzak: true, x: 30, z: 150, r: 28, derin: 56, dip: 'kum', carpan: { mercan: 2.6, yabani: 2, kirma: 1.6, tranca: 3, karagoz: 0.2, isparoz: 0.2 } },
+      { ad: 'Eşkina kovuğu', uzak: true, x: 150, z: -90, r: 18, derin: 24, dip: 'kaya', carpan: { eskina: 6, karagoz: 2, ahtapotb: 3, iskorpit: 3 } },
+    ] },
 };
+export const ciftlikli = (id) => !!MERALAR[id]?.kafes; // kafeslerin durduğu meralar
 
 export const noktaBul = (mera, x, z) => mera.noktalar.find((n) => Math.hypot(x - n.x, z - n.z) < n.r) ?? null;
 export function derinlikAl(mera, x, z) {

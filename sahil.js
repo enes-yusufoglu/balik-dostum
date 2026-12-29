@@ -1,6 +1,7 @@
 // Sahil güvenlik baskını: çiftlik sınırına yüz metreden yakın avlananın üstüne gelir. Kaptan görünce kaçar; yakalanan cezasını öder.
 // Botu odayı yöneten yürütür, ötekiler gelen konumu izler. Yeri filo.js'teki sahil botunun b.el alanıyla verilir.
 import { KAFES } from './dunya.js';
+import { ciftlikli } from './turler.js';
 import { tl } from './para.js';
 
 const YASAK = 100, KURTAR = 180, GEL = 8, KOVALA = 9.8, YAKALA = 24;
@@ -113,7 +114,7 @@ export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dum
       if (y.f && !fark) { if (diger) fark = true; else gorundu(); }
     },
     guncelle(dt) {
-      zaman += dt; const yon = oda().yonetir, kaz = mera() === 'kazikli', bagli = sefer().bagli;
+      zaman += dt; const yon = oda().yonetir, kaz = ciftlikli(mera()), bagli = sefer().bagli;
       if (hal && (!kaz || bagli)) { if (yon) yol({ h: '' }); bitir(); }
       if (!hal) {
         if (kaz && !bagli) { const c = ciftlikM(T.x, T.z), dur = !sefer().suruyor && !dumende() && !oda().surucu;
