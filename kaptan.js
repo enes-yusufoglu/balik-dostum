@@ -12,7 +12,7 @@ const SIRA = ['cay', 'kupeste', 'masa', 'ag', 'sohbet', 'halat', 'cay', 'ag', 'k
 const GUVERTE = [[-1.25, 1.5], [1.2, 3.1], [-1.2, 4.6], [1.15, 5.8], [-1.1, 6.9], [0.95, -0.7], [-0.95, 2.6]], KENAR_ISI = ['kupeste', 'ag', 'halat', 'kova', 'kontrol', 'bak', 'mola'];
 const TEMIZKEN = ['bak', 'kontrol', 'mola', 'halat'];
 const POT = V(-0.9, 1.24, -4.86), KENARLAR = [[2.6, 1], [3.4, -1], [-0.6, 1], [-0.9, -1], [4.1, 1], [2, -1], [6.9, 1], [7.2, -1]].map(([z, y]) => [y * (genislik(z) - 0.5), z, y]); // borda dibi: x, z, yan
-const SOZ = { cay: 3, servis: 3, bak: 5, sohbet: 8, masa: 1, halat: 2, dumen: 2, birak: 2, yol: 2, yika: 5, kedi: 2, cila: 2, ag: 2, uyku: 5, uyken: 4 }; // söz sayısı; yazısı kaptansoz.js, sesi ses/
+const SOZ = { cay: 3, servis: 3, bak: 5, sohbet: 8, masa: 1, halat: 2, dumen: 2, birak: 2, yol: 4, yika: 5, kedi: 2, cila: 2, ag: 2, uyku: 5, uyken: 4 }; // söz sayısı; yazısı kaptansoz.js, sesi ses/
 
 // kestirme: ortak saatten, 26 işte bir 5 iş boyunca (aşağı yukarı yirmi dakikada bir dört dakika); gece iki kat sık
 const KESTIR = 26, KES_BAS = 17, KES_SON = 21;

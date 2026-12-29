@@ -1,4 +1,4 @@
-// Oyun saati: gerçek zamandan 4 kat hızlı akar (1 oyun saati = 15 dakika, tam gün = 6 saat) ve teknede ortaktır.
+// Oyun saati: tam gün 6 gerçek saat sürer ve teknede ortaktır. Gün 21 Haziran'dır (en uzun gündüz); karanlık saatler ayrıca hızlı geçer.
 // Saati değiştirmek oylamayla olur: görenlerin yarısından fazlası "Evet" derse gün o saate geçer. Teknede tek kişi varsa hemen geçer.
 import { SURUM } from './surum.js';
 import { yoneticiMi } from './yonetim.js';
@@ -18,11 +18,16 @@ fetch('surum.json?s=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(
   if (Math.abs(fark) > 3000) duzelt = fark;
 }).catch(() => {});
 
-export const SAAT_SN = 3600 / HIZ; // bir oyun saati kaç gerçek saniye
+export const SAAT_SN = 3600 / HIZ; // yem, açlık gibi sayaçların saati (saniye)
+// karanlık (21.15 – 05.00) 24 birimlik günün yalnız 3 birimini alır: 6 saatlik günün 45 dakikası; gündüz de o oranda uzar. Gece yarısı yerinde kalır, gün numarası değişmez.
+const GB = 5, GA = 21.25, GP = 3, GH = 24 - GA + GB, U1 = GB / GH * GP, U2 = 24 - (24 - GA) / GH * GP;
+const saate = (u) => (u < U1 ? u * GB / U1 : u < U2 ? GB + (u - U1) * (GA - GB) / (U2 - U1) : GA + (u - U2) * (24 - GA) / (24 - U2));
+const birime = (s) => (s < GB ? s * U1 / GB : s < GA ? U1 + (s - GB) * (U2 - U1) / (GA - GB) : U2 + (s - GA) * (24 - U2) / (24 - GA));
 export const simdi = () => Date.now() + duzelt; // herkeste aynı gerçek zaman
 export const oyunAn = () => oyunMs();
 const oyunMs = () => { const t = Date.now() + duzelt; return (t < GECIS ? t * 6 : GECIS * 6 + (t - GECIS) * HIZ) + kay; };
-export const oyunSaati = () => mod(oyunMs() / 3600000 + 3, 24);
+const birim = () => mod(oyunMs() / 3600000 + 3, 24);
+export const oyunSaati = () => saate(birim());
 export const oyunGunu = () => Math.floor((oyunMs() + 3 * 3600000) / GUN);
 export const saatYaz = (s = oyunSaati()) => { const d = Math.floor(mod(s, 24) * 60 + 1e-6); return `${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}`; };
 export const vakitAdi = (s = oyunSaati()) => (s < DOGUS - 0.5 || s > BATIS + 0.6 ? 'gece' : s < DOGUS + 1.6 ? 'sabah' : s > BATIS - 1.3 ? 'batim' : 'gunduz');
@@ -62,7 +67,7 @@ body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
   const oyVeren = () => { const o = oda(); return o?.acik ? o.kisiler.filter((k) => k.id === o.kimlik || (!k.gizli && !k.yenile && k.s >= Math.min(ILK_SURUM, SURUM.no))) : []; };
   const gonder = (sa) => oda().saatYolla(sa);
   function kur(saat) { // en yakın yöne kaydırılır: gün sayısı boşuna atlamaz
-    const fark = mod(saat - oyunSaati() + 12, 24) - 12;
+    const fark = mod(birime(mod(saat, 24)) - birim() + 12, 24) - 12;
     kay = tam(kay + fark * 3600000); if (Math.abs(kay) > 2 * GUN) kay = tam(kay % GUN);
     tahmin = false; if (oda()?.acik) { kaySakla(); no++; oda().saatKayit({ no, kay }); }
     tazele(true);
@@ -136,7 +141,7 @@ body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
     const kaydir = (y) => () => { saat = mod(saat + y, 24); yaz(); };
     yaz();
     pen.replaceChildren(el('h2', { textContent: saatYaz() }),
-      el('p', { textContent: tek ? '1 oyun saati 15 dakika sürer. Seçtiğin saate hemen geçilir.' : `1 oyun saati 15 dakika sürer. Saat teknedeki herkes için değişir: ${n} kişiden ${Math.floor(n / 2) + 1} kişi evet derse geçilir.` }),
+      el('p', { textContent: tek ? 'Günler uzun, geceler kısa: karanlık 45 dakikada geçer. Seçtiğin saate hemen geçilir.' : `Günler uzun, geceler kısa: karanlık 45 dakikada geçer. Saat teknedeki herkes için değişir: ${n} kişiden ${Math.floor(n / 2) + 1} kişi evet derse geçilir.` }),
       el('div', { className: 'izgara' }, ...HAZIR.map(([ad, s]) => el('button', { onclick: () => iste(s) }, ad, el('small', { textContent: saatYaz(s) }))),
         el('button', { textContent: '− 1 saat', onclick: kaydir(-1) }), el('button', { textContent: 'Şimdi', onclick: () => { saat = Math.round(oyunSaati()) % 24; yaz(); } }), el('button', { textContent: '+ 1 saat', onclick: kaydir(1) }), secili, el('button', { className: 'sade', textContent: 'Kapat', onclick: kapat })));
     pen.hidden = false; if (!document.body.classList.contains('dokun')) pen.querySelector('button').focus();

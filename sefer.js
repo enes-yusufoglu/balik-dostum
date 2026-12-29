@@ -18,7 +18,7 @@ const GUVERTE_YER = [0.5, 2.5];
 
 export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oynat, hiz, dumende, dumenBirak, demir, oltaBos, oltaTopla, otur, ayaga, kol, degisti, kaptan, hizK = () => 1, carpti, dumenci = () => true, meraDegis = () => true }) {
   let yol = null; // başka yöreye gidiş: { m: varılacak, n: çıkılan }. Eski sürümler bunu bilmez, meranın ortasına gider
-  let bagli = true, rota = '', yer = null, // yer: kaptana haritada gösterilen nokta; rota 'mera' kalır, eski sürümler de anlar
+  let vardiNo = Math.floor(Math.random() * 5), bagli = true, rota = '', yer = null, // yer: kaptana haritada gösterilen nokta; rota 'mera' kalır, eski sürümler de anlar
      bacak = null, kalkis = null, oylama = null, topla = null, zaman = 0, sayac = 0, rotaDe = 0, yolBak = 0, yolSap = 0, tikandi = 0, otoYol = null, sonBag = -10, takildi = 0, bekler = 0, acele = false;
   const T = balik.tekne, poz = () => iskelePozu(mera());
   const gonder = (y) => { if (oda().acik) oda().olay({ ne: 'sefer', ...y }); };
@@ -63,7 +63,7 @@ export function seferKur({ oda, balik, dunya, konum, bakis, bildir, S, mera, oyn
   const yolKalan = () => { const R = yolR(), r = Math.hypot(T.x, T.z); return girdi() ? r : Math.max(0, R - r) + R; };
   // yoldayken "dur": olduğu yere demir atar
   function dur() { if (topla?.yer) { topla = null; gonder({ t: 'serbest' }); } if (rota !== 'mera') return; rotaYaz(''); demir(true); gonder({ t: 'vardi', d: 1 }); } // yol kesilir, tekne süzülerek durur
-  const vardik = (sozlu) => { bildir('⚓ Meradayız. Rastgele!', 4); if (sozlu) kaptan?.('vardi' + (1 + Math.floor(Math.random() * 3))); };
+  const vardik = (sozlu) => { bildir('⚓ Meradayız. Rastgele!', 4); if (sozlu) kaptan?.('vardi' + (vardiNo = (vardiNo + Math.floor(Math.random() * 4)) % 5 + 1)); };
 
   // ---------- kalkış ----------
   function kalk(m) {
