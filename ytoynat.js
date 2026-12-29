@@ -50,5 +50,6 @@ export function ytOynat({ kutu, ortak, yaz, elde, dusuk }) {
     const fark = s - (sn + (t - snAn)); if (Math.abs(fark) < 1) duzSay = 0;
     if (Math.abs(fark) > (duzSay > 3 ? 15 : 2) && t - duzAn > 6 && s < sure - 2) { duzAn = t; duzSay++; emir(2.5); de('seekTo', s + 0.3, true); }
   }
-  return { ac, kapat, kare, get bitti() { return bitti; }, get hata() { return hata; }, get durum() { return { hal, sn: snAn ? sn + (hal === 1 ? an() - snAn : 0) : 0, sure, ad, kalite, uyku, geldi, canli, sessiz }; } };
+  const git = (s) => { if (!f || !geldi) return; emir(2.5); duzAn = an(); duzSay = 0; de('seekTo', s, true); }; // kumandadan sarma: beklemeden
+  return { ac, kapat, kare, git, get bitti() { return bitti; }, get hata() { return hata; }, get durum() { return { hal, sn: snAn ? sn + (hal === 1 ? an() - snAn : 0) : 0, sure, ad, kalite, uyku, geldi, canli, sessiz }; } };
 }
