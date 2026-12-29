@@ -127,7 +127,7 @@ export function kaptanKur(tekne, golge) {
   // --- uyku: boş bir sandalyede, oyunculardan uzakta
   let koltuk = -1, otU = 0, uyandi = -1, zor = false; /* zor: saatine bakmadan uyur */ const oturak = durum.oturak = { x: 0, z: 0, y: 0 }, onu = (s) => [s.x - Math.sin(s.y) * 0.5, s.z - Math.cos(s.y) * 0.5];
   const blok = () => Math.floor(oyunAn() / SLOT / (durum.gece ? KESTIR / 2 : KESTIR)), uykuVakti = () => { if (durum.uykusuz) return false; if (zor) return true; const n = Math.floor(oyunAn() / SLOT) % KESTIR, k = durum.gece ? n % (KESTIR / 2) + KES_BAS - 4 : n; return k >= KES_BAS && k <= KES_SON && uyandi !== blok(); };
-  const bosKoltuk = () => { const k = insanlar(), o = durum.oyuncu; let en = -1, p = -9; sandalyeler.forEach((s, i) => { const [x, z] = onu(s); if (kamarada(s.x, s.z) || !basilir(s.x, s.z) || !gecer(x, z, k) || k.some((e) => Math.hypot(e[0] - s.x, e[1] - s.z) < 0.55)) return; const u = Math.min(4, o ? Math.hypot(o.x - s.x, o.z - s.z) : 4, ...oyuncular.map((e) => Math.hypot(e[0] - s.x, e[1] - s.z))); if (u > p) { p = u; en = i; } }); return en; };
+  const bosKoltuk = () => { const k = insanlar(), o = durum.oyuncu; let en = -1, p = -9; sandalyeler.forEach((s, i) => { const [x, z] = onu(s); if (s.sabit || kamarada(s.x, s.z) || !basilir(s.x, s.z) || !gecer(x, z, k) || k.some((e) => Math.hypot(e[0] - s.x, e[1] - s.z) < 0.55)) return; const u = Math.min(4, o ? Math.hypot(o.x - s.x, o.z - s.z) : 4, ...oyuncular.map((e) => Math.hypot(e[0] - s.x, e[1] - s.z))); if (u > p) { p = u; en = i; } }); return en; };
   function uyan(t) { uyandi = blok(); zor = false; if (is !== 'uyku') return false; const u = otU > 0.5; koltuk = -1; if (u) basla('kalkti', t); else slot = -1; return u; }
 
   function basla(ad, t) {

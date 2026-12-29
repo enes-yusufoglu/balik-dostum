@@ -46,7 +46,7 @@ const temizDurum = (d) => ({
   eg: d?.eg ? 1 : 0, ka: d?.ka === 1 ? 1 : d?.ka === -1 ? -1 : 0, // üst katta (1) ya da alt katta (-1)
   // kh: balığı kepçelik; ky: kepçeyi tutan arkadaşı
   // sandalye: [no, x, z, yön, 1 oturuyor | 2 sürüklüyor]
-  sn: Array.isArray(d?.sn) && sandalyeler[d.sn[0]] ? [d.sn[0], sayi(d.sn[1], -3.2, 3.2), sayi(d.sn[2], -9, 9), sayi(d.sn[3], -1000, 1000), d.sn[4] === 2 ? 2 : 1] : null,
+  sn: Array.isArray(d?.sn) && sandalyeler[d.sn[0]] ? [d.sn[0], sayi(d.sn[1], -3.2, 3.2), sayi(d.sn[2], -9, 10.2), sayi(d.sn[3], -1000, 1000), d.sn[4] === 2 ? 2 : 1] : null,
   // balık kovası: [x, z, yön, 1 elinde]; yoksa çantasının yanında
   kv: Array.isArray(d?.kv) ? [sayi(d.kv[0], -30, 30), sayi(d.kv[1], -12, 45), sayi(d.kv[2], -10, 10), d.kv[3] ? 1 : 0] : null,
   b: Array.isArray(d?.b) && Object.hasOwn(TURLER, d.b[0]) ? [d.b[0], sayi(d.b[1], 0.05, 3), ...dizi(d.b.slice(2, 5)), sayi(d.b[5], -1000, 1000), sayi(d.b[6], -7, 7), sayi(d.b[7], -7, 7)] : null,

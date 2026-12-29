@@ -15,7 +15,7 @@ import { donatKur } from './donat.js';
 import { telsizYap } from './telsiz.js';
 import { altKat } from './altkat.js';
 import { filoKur, ekran as filoEkran } from './filo.js';
-import { BAS, KIC, EN, MASA, DUMEN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, kesitS, engeller } from './tekne.js';
+import { BAS, KIC, EN, MASA, DUMEN, TASINAN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, kesitS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
 import { kiyiKur, iskeleEngeli, karaYuksek } from './iskele.js';
@@ -250,7 +250,7 @@ function tekneYap() {
   // beyaz plastik sandalyeler (hepsi tek çizimde)
   const plastik = new THREE.MeshStandardMaterial({ color: 0xf4f6f7, roughness: 0.45 });
   const parca = (geo, dx, y, dz) => {
-    const m = new THREE.InstancedMesh(geo.translate(dx, y - 0.2, dz), plastik, sandalyeler.length);
+    const m = new THREE.InstancedMesh(geo.translate(dx, y - 0.2, dz), plastik, TASINAN);
     m.frustumCulled = false; tekne.add(m); (tekne.userData.koltuk ??= []).push(m);
   };
   parca(new THREE.BoxGeometry(0.42, 0.045, 0.42), 0, 0.55, 0);
@@ -450,7 +450,25 @@ function koltukCiz(tekne, zorla) {
   let iz = ''; for (const s of sandalyeler) iz += (s.x * 200 | 0) + ',' + (s.z * 200 | 0) + ',' + (s.y * 100 | 0) + ';';
   if (iz === koltukSon && !zorla) return;
   koltukSon = iz;
-  for (const m of tekne.userData.koltuk ?? []) { sandalyeler.forEach((s, i) => m.setMatrixAt(i, KM.makeRotationY(s.y).setPosition(s.x, 0.2, s.z))); m.instanceMatrix.needsUpdate = true; }
+  for (const m of tekne.userData.koltuk ?? []) { sandalyeler.forEach((s, i) => { if (!s.sabit) m.setMatrixAt(i, KM.makeRotationY(s.y).setPosition(s.x, 0.2, s.z)); }); m.instanceMatrix.needsUpdate = true; }
+  const o = tekne.userData.oturak ??= avOturagi(tekne); sandalyeler.slice(TASINAN).forEach((s, i) => o.setMatrixAt(i, KM.makeRotationY(s.y).setPosition(s.x, 0.2, s.z))); o.instanceMatrix.needsUpdate = true;
+}
+// kıçtaki av oturağı: ayağı platforma vidalı, döner; lacivert minder, tahta kolçak, sırtlık. Önü -z, tabanı 0
+function avOturagi(tekne) {
+  const l = [], R = new THREE.Color();
+  const ek = (g, renk, x, y, z, rx = 0) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); if (rx) g.rotateX(rx); g.translate(x, y, z); R.set(renk); const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) R.toArray(c, i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); l.push(g); };
+  const yastik = (w, h, d, k = 0.03) => { const s = new THREE.Shape(), a = w / 2 - k, b = d / 2 - k; s.moveTo(-a, -b - k); s.lineTo(a, -b - k); s.quadraticCurveTo(a + k, -b - k, a + k, -b); s.lineTo(a + k, b); s.quadraticCurveTo(a + k, b + k, a, b + k); s.lineTo(-a, b + k); s.quadraticCurveTo(-a - k, b + k, -a - k, b); s.lineTo(-a - k, -b); s.quadraticCurveTo(-a - k, -b - k, -a, -b - k); return new THREE.ExtrudeGeometry(s, { depth: h - 0.03, bevelSize: 0.012, bevelThickness: 0.015, bevelSegments: 2, curveSegments: 4 }).rotateX(-Math.PI / 2).translate(0, -(h - 0.03) / 2, 0); };
+  ek(new THREE.CylinderGeometry(0.15, 0.16, 0.022, 20), '#c4cad0', 0, 0.011, 0);
+  ek(new THREE.CylinderGeometry(0.036, 0.042, 0.32, 14), '#d5dade', 0, 0.17, 0);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.78; ek(new THREE.CylinderGeometry(0.011, 0.011, 0.01, 6), '#8b9298', Math.cos(a) * 0.12, 0.026, Math.sin(a) * 0.12); }
+  ek(yastik(0.46, 0.05, 0.42), '#8a5a30', 0, 0.345, 0);
+  ek(yastik(0.43, 0.075, 0.39, 0.06), '#1d3a66', 0, 0.4, 0);
+  ek(yastik(0.45, 0.04, 0.4), '#8a5a30', 0, 0.62, 0.235, Math.PI / 2 - 0.16);
+  ek(yastik(0.41, 0.07, 0.35, 0.06), '#1d3a66', 0, 0.625, 0.198, Math.PI / 2 - 0.16);
+  ek(new THREE.BoxGeometry(0.41, 0.022, 0.006), '#f1f1ec', 0, 0.71, 0.171, -0.16);
+  for (const a of [-1, 1]) { ek(yastik(0.055, 0.03, 0.34, 0.02), '#8a5a30', a * 0.25, 0.565, 0.02); ek(new THREE.CylinderGeometry(0.013, 0.013, 0.22, 8), '#d5dade', a * 0.25, 0.45, -0.1); ek(new THREE.CylinderGeometry(0.013, 0.013, 0.22, 8), '#d5dade', a * 0.25, 0.45, 0.13); }
+  const m = new THREE.InstancedMesh(mergeGeometries(l), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }), sandalyeler.length - TASINAN);
+  m.castShadow = m.receiveShadow = true; m.name = 'avoturagi'; m.frustumCulled = false; tekne.add(m); return m;
 }
 
 // Blender teknesi: yüklenince kodla çizilen eski tekne kalkar. Yüklenemezse eskisi kalır, oyun durmaz.
@@ -508,7 +526,7 @@ async function tekneModeli(tekne) {
   tekne.userData.bayrak = (t) => { const a = bg.attributes.position, g = 0.35 + ruzgar.g; for (let i = 0; i < a.count; i++) { const x = ilk[i * 3]; a.setXYZ(i, x * (0.97 - 0.05 * g), ilk[i * 3 + 1] - x * x * 0.12 / (0.4 + g), Math.sin(x * 9 - t * (5 + g * 5)) * 0.07 * x / 0.72); } a.needsUpdate = true; bg.computeVertexNormals(); };
   scene.add(bayrak);
   for (const e of eski) { tekne.remove(e); e.geometry?.dispose(); }
-  if (koltuk) { const m = new THREE.InstancedMesh(koltuk.geometry, koltuk.material, sandalyeler.length); koltuk.removeFromParent(); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); tekne.userData.koltuk = [m]; koltukCiz(tekne, true); }
+  if (koltuk) { const m = new THREE.InstancedMesh(koltuk.geometry, koltuk.material, TASINAN); koltuk.removeFromParent(); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); tekne.userData.koltuk = [m]; koltukCiz(tekne, true); }
   capaBagla(scene);
   tekne.add(scene);
 }

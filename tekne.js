@@ -40,10 +40,12 @@ export const kamaraYari = (z) => KAMARA.en * Math.max(0, 1 - (1 - Math.max(0, Ma
 export const kamarada = (x, z) => z > KAMARA.on && z < KAMARA.arka && Math.abs(x) < kamaraYari(z);
 // 4 plastik sandalye (Enes, 27 Ara: 10'u yolu kapatıyordu): oturulur, sürüklenir; yerleri odada ortaktır. y: yüzünün döndüğü yön (0 = baş, -π/2 = sancak)
 // ikisi masanın iki yanında, ikisi kıçta: orta güverte ve küpeşteler boş. Kıçtakiler (2 ve 3) içeri bakar: yalnızken misafirler oturur
-export const SANDALYE_YER = [0.75, 6.3].flatMap((z, i) => [-1, 1].map((yon) => {
+// son ikisi (4, 5) kıç platformuna sabit av oturağıdır: çekilmez, denize bakar. Eski sürüm bunları bilmez, numaraları en sonda kalsın
+export const TASINAN = 4;
+export const SANDALYE_YER = [...[0.75, 6.3].flatMap((z, i) => [-1, 1].map((yon) => {
   const ic = i === 1;
   return { x: yon * (genislik(z) - (ic ? 0.45 : 0.95)), z, y: ic ? yon * Math.PI / 2 : -yon * Math.PI / 2 };
-}));
+})), ...[-1.12, 1.12].map((x) => ({ x, z: KIC + 0.5, y: Math.PI, sabit: true }))];
 export const sandalyeler = SANDALYE_YER.map((s) => ({ ...s }));
 // tekneye binenlerin durduğu yerler: sandalyelerin arasında, küpeşte dibi
 export const YERLER = [-1.2, 0.95, 3.1, 5.25, 7.4].flatMap((z) => [-1, 1].map((yon) => [yon * (genislik(z) - 0.45), z]));
@@ -155,6 +157,7 @@ export function yerVar(x, z, r, haric = -1) {
 // sandalyeye oturunca dizlere de yer gerekir: sığmıyorsa sandalye biraz geri çekilir; hiç sığmıyorsa null
 export function oturusYeri(no, yaw) {
   const s = sandalyeler[no], fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+  if (s.sabit) return Math.cos(yaw) < -0.25 ? { x: s.x, z: s.z } : null; // yerinde döner; arkasındaki aynaya dönmez
   for (const geri of [0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.5, 0.6]) {
     const x = s.x - fx * geri, z = s.z - fz * geri;
     if (yerVar(x, z, 0.24, no) && yerVar(x + fx * 0.48, z + fz * 0.48, 0.1, no)) return { x, z };

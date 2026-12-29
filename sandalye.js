@@ -1,20 +1,20 @@
 // Sandalyeler: yanına gelip R3 / G'ye dokununca oturulur, aynı tuşla kalkılır; basılı tutup yürüyünce sürüklenir.
 // Yerleri odada ortaktır: elde tutanın durumu saniyede birkaç kez gider, bırakınca son yer bir kez daha bildirilir.
-import { EN, KIC, sandalyeler, SANDALYE_YER, tutulan, oturusYeri, yerVar, ustunde, kosesiz, adim, basilir, kamarada, engeller, merdivenOnu, kattaMi } from './tekne.js';
+import { EN, KIC, TASINAN, sandalyeler, SANDALYE_YER, tutulan, oturusYeri, yerVar, ustunde, kosesiz, adim, basilir, kamarada, engeller, merdivenOnu, kattaMi } from './tekne.js';
 
 const AD = 'balik-sandalye', ACIK = 0.85; // ACIK: gövde dönmeden iki yana bakılabilen açı
 const sar = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const say = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : null);
-const yaz = (s, d) => { const x = say(d?.[0], -EN, EN), z = say(d?.[1], -8, KIC + 1), y = say(d?.[2], -1000, 1000); if (s && x !== null && z !== null && y !== null && !merdivenOnu(x, z, 0.25)) Object.assign(s, { x, z, y }); };
+const yaz = (s, d) => { if (s?.sabit) return; const x = say(d?.[0], -EN, EN), z = say(d?.[1], -8, KIC + 1), y = say(d?.[2], -1000, 1000); if (s && x !== null && z !== null && y !== null && !merdivenOnu(x, z, 0.25)) Object.assign(s, { x, z, y }); };
 
 export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova, uyuyan = () => -1 }) {
   let otur = -1, tut = -1, basAn = null, tuttuk = false, hedefY = 0, surt = 0, uyari = 0, boy = 0; // boy: 1 oturmuş göz, 0 ayakta
   const kay = [0, 0]; // otururken, kalkarken göz yerine kayarak gelir
   const gel = (x, z) => { kay[0] += konum.x - x; kay[1] += konum.z - z; konum.x = x; konum.z = z; };
-  try { const l = JSON.parse(localStorage.getItem(AD)); if (Array.isArray(l) && l.length === sandalyeler.length) l.forEach((d, i) => yaz(sandalyeler[i], d)); } catch { /* ilk yerler */ }
+  try { const l = JSON.parse(localStorage.getItem(AD)); if (Array.isArray(l) && l.length === TASINAN) l.forEach((d, i) => yaz(sandalyeler[i], d)); } catch { /* ilk yerler */ }
   const yuv = (s) => [Math.round(s.x * 100) / 100, Math.round(s.z * 100) / 100, Math.round(sar(s.y) * 100) / 100];
-  const sakla = () => { try { localStorage.setItem(AD, JSON.stringify(sandalyeler.map(yuv))); } catch { /* yer yok */ } };
-  const bildirYer = (no) => { sakla(); oda()?.olay({ ne: 'san', l: [[no, ...yuv(sandalyeler[no])]] }); };
+  const sakla = () => { try { localStorage.setItem(AD, JSON.stringify(sandalyeler.slice(0, TASINAN).map(yuv))); } catch { /* yer yok */ } };
+  const bildirYer = (no) => { if (sandalyeler[no].sabit) return; sakla(); oda()?.olay({ ne: 'san', l: [[no, ...yuv(sandalyeler[no])]] }); };
   // başkası oturuyor ya da taşıyor mu; yalnızken misafirlerin sandalyesi de doludur
   const dolu = (no) => (uyuyan() === no ? 'Osman Kaptan' : null) || (oda()?.sandalyede?.(no) ?? null) || (engeller.some(([a, b, r]) => r === 0.5 && Math.hypot(a - sandalyeler[no].x, b - sandalyeler[no].z) < 0.3) ? 'Misafir' : null);
 
@@ -36,7 +36,7 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova
   function oturt(no) {
     const kim = dolu(no); if (kim) return bildir(kim === 'Misafir' ? 'Bu sandalyede misafir oturuyor.' : `Bu sandalye ${kim} kişisinde.`, 2.5);
     const s = sandalyeler[no];
-    const yon = [s.y, bakis.yaw, s.y + Math.PI / 2, s.y - Math.PI / 2, s.y + Math.PI].find((y) => oturusYeri(no, y)); // dizlere yer olan yön
+    const yon = s.sabit ? Math.PI : [s.y, bakis.yaw, s.y + Math.PI / 2, s.y - Math.PI / 2, s.y + Math.PI].find((y) => oturusYeri(no, y)); // dizlere yer olan yön
     if (yon === undefined) return bildir('Burada oturacak yer yok, sandalyeyi biraz çek.', 3);
     Object.assign(s, oturusYeri(no, yon), { y: bakis.yaw + sar(yon - bakis.yaw) });
     otur = no; hedefY = s.y; gel(s.x, s.z);
@@ -45,14 +45,16 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova
   }
   function kalk() {
     if (otur < 0) return;
-    const s = sandalyeler[otur]; otur = -1;
+    const s = sandalyeler[otur], ic = s.sabit && s.x > 0 ? -1 : 1; otur = -1; // sabit oturaktan geçidin olduğu yana kalkılır
+    if (s.sabit) s.y = Math.PI;
     // sandalyenin önüne basar; orada yer yoksa yanına
-    for (const a of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2, Math.PI]) for (const u of [0.46, 0.56, 0.66]) {
+    for (const a of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2, Math.PI].map((a) => a * ic)) for (const u of [0.46, 0.56, 0.66]) {
       const x = s.x - Math.sin(s.y + a) * u, z = s.z - Math.cos(s.y + a) * u;
       if (basilir(x, z) && yerVar(x, z, 0.05, sandalyeler.indexOf(s))) { gel(x, z); S.sandalye?.(0.4); return; }
     }
   }
   function tutmayaBasla(no) {
+    if (sandalyeler[no].sabit) return bildir('Bu oturak platforma vidalı, çekilmez.', 2);
     const kim = dolu(no); if (kim) return bildir(kim === 'Misafir' ? 'Bu sandalyede misafir oturuyor.' : `Bu sandalye ${kim} kişisinde.`, 2.5);
     tut = tutulan.no = no; tuttuk = true; titret([0.3, 0.3, 0.06]); S.sandalye?.(0.35);
   }
@@ -81,7 +83,7 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova
   let acSure = 6;
   function esyaAc() {
     sandalyeler.forEach((s, i) => {
-      if (i === otur || i === tut || !ustunde(i) || dolu(i)) return;
+      if (s.sabit || i === otur || i === tut || !ustunde(i) || dolu(i)) return;
       for (let u = 0.06; u < 1.6; u += 0.06) for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, x = s.x + Math.cos(a) * u, z = s.z + Math.sin(a) * u; if (kosesiz(x, z) && yerVar(x, z, 0.24, i)) { s.x = x; s.z = z; bildirYer(i); return; } }
     });
   }
@@ -119,11 +121,11 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova
       konum.x = s.x; konum.z = s.z;
     },
     durum: () => (otur >= 0 || tut >= 0 ? [Math.max(otur, tut), ...yuv(sandalyeler[Math.max(otur, tut)]), otur >= 0 ? 1 : 2] : null),
-    hepsi: () => ({ ne: 'san', l: sandalyeler.map((s, i) => [i, ...yuv(s)]) }),
-    geldi(l) { if (!Array.isArray(l) || l.length > sandalyeler.length) return; // 10 sandalyeli eski sürümün dizilişi buraya uymaz
+    hepsi: () => ({ ne: 'san', l: sandalyeler.slice(0, TASINAN).map((s, i) => [i, ...yuv(s)]) }),
+    geldi(l) { if (!Array.isArray(l) || l.length > TASINAN) return; // 10 sandalyeli eski sürümün dizilişi buraya uymaz
       for (const d of l.slice(0, sandalyeler.length)) if (Array.isArray(d) && sandalyeler[d[0]] && d[0] !== otur && d[0] !== tut) yaz(sandalyeler[d[0]], d.slice(1)); sakla(); },
     // öbürü bizden önce almışsa bırakırız
     cakisti(no) { if (no === otur) { otur = -1; const s = sandalyeler[no]; konum.x = s.x + Math.sin(s.y) * 0.5; konum.z = s.z + Math.cos(s.y) * 0.5; if (!basilir(konum.x, konum.z)) { konum.x = 0; konum.z = 4.5; } bildir('O sandalyeye başkası oturdu.', 2.5); } if (no === tut) { tut = tutulan.no = -1; } },
-    duzelt() { kova.sifirla(); sandalyeler.forEach((s, i) => { if (i !== otur && !dolu(i)) Object.assign(s, SANDALYE_YER[i]); }); sakla(); oda()?.olay({ ne: 'san', l: sandalyeler.map((s, i) => [i, ...yuv(s)]) }); bildir('Sandalyeler yerine dizildi.', 2.5); },
+    duzelt() { kova.sifirla(); sandalyeler.forEach((s, i) => { if (i !== otur && !dolu(i)) Object.assign(s, SANDALYE_YER[i]); }); sakla(); oda()?.olay({ ne: 'san', l: sandalyeler.slice(0, TASINAN).map((s, i) => [i, ...yuv(s)]) }); bildir('Sandalyeler yerine dizildi.', 2.5); },
   };
 }
