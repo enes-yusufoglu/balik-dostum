@@ -102,7 +102,8 @@ export function ekranKur({ ayrinti, gos }) {
     koy(hap, `<div class="s1">${d.kiyi || ayar.gTakim === 0 ? '' : `<span data-git="yem">${yemK}</span>${ort}${d.kursun && !(tel && d.uygun) ? `<span data-git="kursun">${simge('kursun')}<em>kurşun</em>${d.kursun} g${d.uygun ? '' : G.dikkat('kursun', d.kursun < d.ideal ? 'hafif' : 'ağır')}</span>${ort}` : ''}`}<span data-git="kova">${simge('kutu')}${kv.l.length ? `${tel ? kv.l.length : kv.l.length + ' balık'} · ${kesir(kv.kg)} kg${kv.kg > para.sigar() ? ` ${G.dikkat('kova', tel ? 'dolu' : 'dolu, sat')}` : ''}` : 'boş'}</span></div>`
       + (ayar.gKova !== 1 && !(d.kiyi && ayar.gKova !== 0) ? '' : `<div class="s2"${kv.l.length ? '' : ' hidden'}>${kv.l.length ? `<span><i style="background:${kv.renk}"></i>taze <b>%${Math.round(kv.taze)}</b></span><span class="gen">en büyük <b>${tamAd(kv.buyuk)} ${kgy(kv.buyuk.kg)}</b></span>` : ''}${kv.l.length ? `<span>hal <b>${tl(para.toplamTl())}</b></span>` : ''}</div>`)
       + (d.suYem?.length ? `<div class="s4" data-git="su">${d.suYem.map(([k, ad, m]) => `<span>${simge(k)}<em>${ad}</em> ${m}</span>`).join('')}</div>` : '')
-      + (ayar.gHal === 0 || !d.hal?.length ? '' : `<div class="s3">${d.hal.map(([ad, r, , k]) => `<span data-git="${k}" style="color:${r}">${G.dikkat(k, '!')}${ad}</span>`).join('')}</div>`));
+      + (ayar.gHal === 0 || !d.hal?.length ? '' : `<div class="s3">${d.hal.map(([ad, r, , k]) => `<span data-git="${k}" style="color:${r}">${G.dikkat(k, '!')}${ad}</span>`).join('')}</div>`)
+      + (d.enerji ? `<div class="s5" data-git="enerji">Enerji${d.enerji.yazi()}</div>` : ''));
     const uy = G.dikkatVar, mk = d.kol + tusMarka() + uy; if (kolSon !== mk) { kolSon = mk; ip.innerHTML = (uy ? '<b class="dikkat">!</b>' : '') + tusCiz(d.kol ? 'Pad' : '1') + 'Ayrıntılar'; }
   } };
 }

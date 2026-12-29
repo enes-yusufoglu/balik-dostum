@@ -38,6 +38,7 @@ export function gostergeKur(g) {
     su: () => ['Sudaki yemlemen', 'Attığın yemleme suda dağılıyor. Azaldıkça balık da dağılır, yenisini at.'],
     ac: () => ['Acıktın', 'Açken kolun zayıflar, tasmayı geç vurursun.', '', yol('dolap')],
     borc: () => [`Ceza borcun ${tl(para.borc)}`, para.borc > para.tl ? 'Ödeyecek paran yok: aklın orada, vuruşa geç kalırsın, çabuk yorulursun. Satışın yarısı borcuna gider.' : 'Telefonundan karekodla ödeyebilirsin.', '', dug('Telefonu aç', g.ac.telefon)],
+    enerji: () => D.enerji.anlat(),
     tok: () => ['Fazla doydun', 'Bir süre ağırlaşırsın, kendiliğinden geçer.'],
     ...Object.fromEntries(Object.entries(EKIP).map(([k, [a, b]]) => [k, () => [a, b, '', k === 'igne' ? (D.kutuda ? null : yol('kutu')) : k === 'ip' ? takim() : null]])),
   };
@@ -45,7 +46,7 @@ export function gostergeKur(g) {
     const f = D && TARIF[k]; if (!f) return false;
     if (!pen.hidden && pen.dataset.k === k) return kapat(), true;
     const [ad, yazi, uyari, ...d] = f(); gorulen.add(imza(k)); pen.dataset.k = k;
-    pen.replaceChildren(el('h5', { textContent: ad }), el('p', { textContent: yazi }), ...(uyari ? [el('p', { className: 'uy', textContent: uyari })] : []), el('div', { className: 'dg' }, ...d.filter(Boolean), dug('Ayrıntılar', () => g.ac.ayrinti(k === 'yem' || k === 'kursun' || EKIP[k] ? 'Takım' : k === 'kova' ? 'Buzluk' : k === 'ac' || k === 'tok' || k === 'su' ? '' : 'Deniz'))));
+    pen.replaceChildren(el('h5', { textContent: ad }), el('p', { textContent: yazi }), ...(uyari ? [el('p', { className: 'uy', textContent: uyari })] : []), el('div', { className: 'dg' }, ...d.filter(Boolean), dug('Ayrıntılar', () => g.ac.ayrinti(k === 'yem' || k === 'kursun' || EKIP[k] ? 'Takım' : k === 'kova' ? 'Buzluk' : k === 'ac' || k === 'enerji' || k === 'tok' || k === 'su' ? '' : 'Deniz'))));
     pen.hidden = false; bit = performance.now() + 12000;
     const r = kaynak.getBoundingClientRect(), b = pen.offsetWidth, h = pen.offsetHeight, ust = r.top < innerHeight / 2;
     pen.style.left = Math.max(10, Math.min(innerWidth - b - 10, document.body.classList.contains('dokun') && innerWidth > innerHeight ? Math.min(r.left, innerWidth - b - 180) : ust ? r.left : r.right - b)) + 'px'; pen.style.top = Math.max(8, Math.min(innerHeight - h - 8, ust ? r.bottom + 10 : r.top - h - 10)) + 'px';
