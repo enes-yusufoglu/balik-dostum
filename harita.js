@@ -41,7 +41,7 @@ function kerterizCiz(c, tur, x, z, s) {
   else { yol([-8, 8], [-8, 0], [-4, -4], [0, 0], [0, 8]); yol([2, 8], [2, -7], [3.4, -10], [4.8, -7], [4.8, 8]); }
   c.restore();
 }
-export function haritaKur({ bilgi, git, gec, S, kol, kapandi, yogunluk }) {
+export function haritaKur({ bilgi, git, gec, S, kol, kapandi, yogunluk, gecenler }) {
   const p = Object.assign(document.createElement('div'), { id: 'haritaPen', hidden: true }), kap = document.createElement('div'), t = document.createElement('canvas'), alt = document.createElement('div'), yazi = document.createElement('span');
   kap.className = 'kap'; alt.className = 'alt'; t.width = t.height = E; const c = t.getContext('2d');
   const dg = (sinif, simge, ad, f) => { const b = document.createElement('button'); b.className = sinif; b.innerHTML = cizim(simge) + `<span>${ad}</span>`; b.onclick = () => { b.blur(); f(); }; return b; };
@@ -53,7 +53,7 @@ export function haritaKur({ bilgi, git, gec, S, kol, kapandi, yogunluk }) {
   const turAd = (k) => TURLER[k].ad.replace(/ \(.*/, '');
   const isiD = dg('isi', 'balik', 'Yoğunluk', () => { S.secim?.(); if (tur) return turKapat(); const d = bilgi(), an = d.meraId + new Date().getMonth(); if (ygAn !== an) { yg = yogunluk(GEN); ygAn = an; } turS.replaceChildren(...yg.sira.map((k) => { const b = document.createElement('button'); b.textContent = turAd(k); b.dataset.tur = k; b.onclick = () => { S.secim?.(); turSec(k); }; return b; })); turS.hidden = false; turSec([sonTur, d.aranan, yg.sira[0]].find((k) => yg.sira.includes(k))); if (kol()) p.odak = turS.querySelector('.sec'); });
   function turKapat() { tur = ''; isi = null; turS.hidden = true; isiD.classList.remove('sec'); if (!bolge) yazi.textContent = kol() ? 'Sağ çubukla ya da ✕ ile yer seç' : 'Gitmek istediğin yere dokun'; }
-  function turSec(k) { tur = sonTur = k; isi = yogunResim(yg, k); isiD.classList.add('sec'); for (const b of turS.children) { const s = b.dataset.tur === k; b.classList.toggle('sec', s); if (s) turS.scrollLeft = b.offsetLeft - turS.clientWidth / 2 + b.offsetWidth / 2; } if (imlec) sec(...imlec, secili); else yazi.textContent = turAd(k) + ': sarı ve kırmızı sularda bol'; }
+  function turSec(k) { tur = sonTur = k; isi = yogunResim(yg, k); isiD.classList.add('sec'); for (const b of turS.children) { const s = b.dataset.tur === k; b.classList.toggle('sec', s); if (s) turS.scrollLeft = b.offsetLeft - turS.clientWidth / 2 + b.offsetWidth / 2; } if (imlec) sec(...imlec, secili); else yazi.textContent = gecenler().some((g) => g.id === k) ? turAd(k) + ' sürüsü geçiyor, yolu çizgide' : turAd(k) + ': sarı ve kırmızı sularda bol'; }
   alt.append(yazi, isiD, gecisD, gitD, kapD); kap.append(t, turS); p.append(kap, alt); document.body.append(p);
   let imlec = null, dugmeler = [], secili = -1, no = 0;
   const px = (v) => (v / GEN + 1) / 2 * E, sig = (v) => Math.max(-GEN + 4, Math.min(GEN - 4, v));
@@ -107,11 +107,18 @@ export function haritaKur({ bilgi, git, gec, S, kol, kapandi, yogunluk }) {
     for (const [b, y, s] of ol) { if (!bin(y)) dolu.push(y); else b.classList.add('dar'); }
     for (const [b, y, s] of ol) { if (b.classList.contains('dar')) { const k = [s[0], y[1], s[2], y[3]]; if (bin(k)) b.classList.add('yok'); else dolu.push(k); } else if (bin(s, y)) b.classList.add('yok'); else dolu.push(s); }
   }
+  // o an geçen sürünün yolu: kesik parlak çizgi, ucunda ok
+  function gecitCiz(yol) {
+    const l = yol.map(([x, z]) => [px(x), px(z)]), [a, b, d] = l, u = Math.atan2(d[1] - b[1], d[0] - b[0]);
+    c.save(); c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...b, ...d);
+    c.strokeStyle = 'rgba(4,20,34,.75)'; c.lineWidth = 11; c.stroke(); c.strokeStyle = '#ffe27a'; c.lineWidth = 5; c.setLineDash([14, 13]); c.stroke(); c.setLineDash([]);
+    c.translate(...d); c.rotate(u); c.beginPath(); c.moveTo(16, 0); c.lineTo(-9, -12); c.lineTo(-9, 12); c.closePath(); c.fillStyle = '#ffe27a'; c.fill(); c.restore();
+  }
   function ciz() {
     if (p.hidden) return; const d = bilgi(), an = performance.now(), { resim, yarim } = tarananDip();
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = bolge ? '#0c3a4b' : '#06222d'; c.fillRect(0, 0, E, E); if (bolge) { bolgeCiz(d, E / kap.offsetWidth); return void setTimeout(ciz, 40); }
     c.strokeStyle = '#7dffdc14'; c.lineWidth = 1.5; for (let i = 0; i <= 10; i++) { const a = i * E / 10; c.beginPath(); c.moveTo(a, 0); c.lineTo(a, E); c.moveTo(0, a); c.lineTo(E, a); c.stroke(); }
-    if (resim) c.drawImage(resim, yarim - GEN, yarim - GEN, GEN * 2, GEN * 2, 0, 0, E, E); if (isi) { c.imageSmoothingQuality = 'high'; c.drawImage(isi, 0, 0, E, E); }
+    if (resim) c.drawImage(resim, yarim - GEN, yarim - GEN, GEN * 2, GEN * 2, 0, 0, E, E); if (isi) { c.imageSmoothingQuality = 'high'; c.drawImage(isi, 0, 0, E, E); for (const g of gecenler()) if (g.id === tur) gecitCiz(g.yol); }
     // kara ve kayalıklar
     for (const [x, z, r, burun] of d.engel ?? []) { if (r < 5 || r === 8.5 || burun) continue; const X = px(x), Z = px(z), R = r / GEN * E / 2; c.beginPath(); for (let i = 0; i <= 28; i++) { const a = i / 28 * 6.2832, q = R * (0.94 + 0.07 * Math.sin(a * 3 + x) + 0.05 * Math.sin(a * 7 + z)); c.lineTo(X + Math.cos(a) * q, Z + Math.sin(a) * q); } c.fillStyle = r > 20 ? '#8d8a5c' : '#7d7a6d'; c.fill(); c.strokeStyle = '#e6dcae'; c.lineWidth = 3; c.stroke(); if (r > 20) { c.fillStyle = '#5f6f3f88'; c.beginPath(); c.arc(X, Z, R * 0.6, 0, 7); c.fill(); } }
     // av sahasının sınırı ve teknenin sonar halkaları

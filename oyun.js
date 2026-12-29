@@ -3256,7 +3256,7 @@ hal = halKur({ kovaYakin: () => kovam.yakin, goster: kovadanGoster, posetOlur, h
 ], nedenTakilmaz: () => (o.hal === 'hazir' ? CANTA_UZAK : 'Olta sudayken değişmez, önce topla.'), konum, bakis, bildir, S, kol: () => kol.bagli, dokun: () => dokunda(), yemYap: (n, tur) => (tur ? yemleme.ekle(n, tur) : yemleme.dograndi(n)), yemYer: () => yemleme.yer, yemStok: () => para.kova, hasar, birak: denizeBirak, besle: (kim, l) => { dunya.kiyi?.pati.besle(kim, l); S.carpma(0.04); gorev.olay('pati'); if (kim === 'kedi') { S.miyavla(1); kaptanDe2('kedi', 2, { gec: 1.2, ara: 8 }); } else S.havla(1); }, gorev, takili: (t) => secim[t], tak: takTak, bagli: () => sefer.bagli, sefer: () => sefer, kira });
 function mezatHaber(y, ad) { const a = TURLER[y.b]?.ad.replace(/ \(.*/, '').toLocaleLowerCase('tr'), kg = +y.kg, t = Math.round(+y.tl); if (a && kg > 0 && kg < 400 && t > 0 && t < 1e7) { bildir(`${ad} mezatta ${kg.toFixed(2).replace('.', ',')} kg ${a} sattı: ${t.toLocaleString('tr')} TL`, 5); S.para(); } }
 const birakFare = () => document.exitPointerLock?.();
-const harita = haritaKur({ bilgi: () => ({ meraId: secim.mera, mera: mera(), tekne: balik.tekne, carpma: dunya.carpma, engel: dunya.engel, filo: dunya.filo.liste, hedef: sefer.hedef, bagli: sefer.bagli, yol: sefer.yol, hiz: 11 * kira.t.hiz, aranan: secim.hedef }), yogunluk: (gen) => balik.yogunluk(gen), git: (x, z) => kaptanaGoster(x, z), gec: yoreyeGit, S, kol: () => kol.bagli });
+const harita = haritaKur({ bilgi: () => ({ meraId: secim.mera, mera: mera(), tekne: balik.tekne, carpma: dunya.carpma, engel: dunya.engel, filo: dunya.filo.liste, hedef: sefer.hedef, bagli: sefer.bagli, yol: sefer.yol, hiz: 11 * kira.t.hiz, aranan: secim.hedef }), yogunluk: (gen) => balik.yogunluk(gen), gecenler: () => balik.gecenler(), git: (x, z) => kaptanaGoster(x, z), gec: yoreyeGit, S, kol: () => kol.bagli });
 function yoreyeGit(m) {
   const ne = sefer.gec(m); if (ne) return void (karada(konum.x, konum.z) ? bildir('Önce tekneye bin, dümeni kaptana bırak.', 3) : kaptanDe(ne));
   bildir(`Yolumuz ${yoreAd(m)}, yaklaşık ${sureYaz(yolSuresi(secim.mera, m, 11 * kira.t.hiz))}.`, 4.5);
@@ -3523,7 +3523,7 @@ function limanIzle(dt) {
   if (!k || !pt) return;
   if ((patiSes -= dt) < 0) { patiSes = 14 + Math.random() * 26; const kp = Math.random() < 0.55, p = (kp ? pt.h.kopek : pt.h.kedi).g.position, dx = p.x - kx, dz = p.z - kz, m = Math.hypot(dx, dz), pan = sinirla((dx * Math.cos(kyaw) - dz * Math.sin(kyaw)) / (m || 1), -0.8, 0.8); if (m < 30) kp ? S.havla(m, pan) : S.miyavla(m, pan); }
 }
-let izSaat = 0, pat = 0, selamAn = -99; const selamlar = new Map();
+let izSaat = 0, gecenDendi = 0, pat = 0, selamAn = -99; const selamlar = new Map();
 function denizIzle(dt) {
   yarisma.guncelle(); yemek.guncelle(dt, konum); kira.guncelle(dt); hasar.guncelle(dt); limanIzle(dt); otoSoz(dt); yunus.guncelle(zaman); if (o.hal === 'vurdu' && yayinHal !== 'vurdu' && yayin.yuksek) kaptanDe2('radyo2', 0, { ara: 6, olas: 0.5 }); yayinHal = o.hal; { const by = mangal.yanik && mangalYakin(); if (by !== atesBasi) document.body.classList.toggle('ates', atesBasi = by); const u = ufleme(by, oda.konus.mik.izin === 'granted', dt); if (u > 0.05) mangal.ufle(u); } mangal.guncelle(zaman, konum, Math.abs(gemiHiz) > 1.5); yayin.guncelle(zaman, konum, !oda.acik && !$('oda')?.hidden, kiyiDurum());
   const [b, m] = dunya.filo.yakin(); let pan = 0;
@@ -3534,6 +3534,7 @@ function denizIzle(dt) {
   baba.guncelle(dt, { mera: secim.mera, x: balik.tekne.x, z: balik.tekne.z, vakit: vakitAdi(), oltadaki: balikta() || o.hal === 'tuttun' ? o.balik : null, mesgul: balikta() || menuAcik || arayuzAcik() || diyalog.acik || harita.acik || sefer.bagli, obekler: balik.obekler });
   gezi.guncelle(dt, { mera: secim.mera, x: balik.tekne.x, z: balik.tekne.z, mesgul: balikta() || menuAcik || arayuzAcik() || diyalog.acik || harita.acik || sefer.bagli, gorulen: () => ({ flamingo: !!dunya.flamingo, caretta: !!gokDeniz.kaplumba?.visible, yunus: !!yunus.suru?.some((y) => y.visible), kusak: gokDeniz.kusakVar }) });
   if ((izSaat -= dt) > 0) return; izSaat = 0.5;
+  if (!sefer.bagli && gemiHiz < 0.5) for (const g of balik.gecenler()) if (g.oyalanir && g.no !== gecenDendi && Math.hypot(g.x - balik.tekne.x, g.z - balik.tekne.z) < 40 && kaptanDe2('g' + g.id, 2)) gecenDendi = g.no;
   const n = kesfet(secim.mera, mera(), balik.tekne.x, balik.tekne.z);
   if (n) { gorev.olay('kesif'); S.para(); bildir(`Yeni mera keşfettin: ${n.ad} · ${n.derin} m`, 5); const s = para.ogren(60); if (s) setTimeout(() => bildir(`Seviye ${s}: ${unvan(s)}!`, 5), 5200); }
   if (!b || b.el || m > (b.boy > 40 ? 420 : 65) || zaman - selamAn < 45 || zaman - (selamlar.get(b.ad) ?? -9e9) < 900 || balikta()) return;

@@ -9,6 +9,7 @@ import { ortakKur } from './ortak.js';
 import { oyunAn, vakitAdi } from './saat.js';
 import { mevsimde, ayIsigi, goc } from './mevsim.js';
 import { yogunlukHesapla } from './yogunluk.js';
+import { gecitler, gecitYeri, gecitYolu } from './gecit.js';
 
 const ceker = (id, tur) => KOVA[tur]?.ceker[id] ?? 0;
 import { deri, pulCiz, egri, burun, yuzgecler, gozYeri } from './balikcizim.js';
@@ -596,7 +597,7 @@ export function balikDunyasi(sahne, dunya) {
     const gece = vakitAdi() === 'gece', an = meraId + ':' + Math.floor((oyunAn() / 3600e3 + 15) / 24);
     geceHiz += (Math.min(9, Math.hypot(tekne.x - geceEski[0], tekne.z - geceEski[1]) / Math.max(dt, 0.001)) - geceHiz) * Math.min(1, dt); geceEski = [tekne.x, tekne.z];
     const bos = (o) => !o.canli.some((f) => f.mesgul);
-    for (const o of obekler.filter((n) => n.gece && (!gece || n.gece.an !== an) && bos(n))) babaAl(o);
+    for (const o of obekler.filter((n) => n.gece && !n.gece.gecit && (!gece || n.gece.an !== an) && bos(n))) babaAl(o);
     if (!gece) return;
     if (an !== geceAnah) {
       geceAnah = an; const s = sonNo, kok = 2e5 + (karma(an) % 9000) * 10, acik = 3.5 + ayIsigi() * 5;
@@ -607,15 +608,29 @@ export function balikDunyasi(sahne, dunya) {
     }
     const t = Date.now() / 1000 % 1e5;
     for (const o of obekler) {
-      if (!o.gece) continue; const g = o.gece, a = g.a + t * g.w;
+      if (!o.gece || o.gece.gecit) continue; const g = o.gece, a = g.a + t * g.w;
       o.kork = Math.max(0, o.kork - dt); o.yuksel = 0; if (!o.canli.length) o.tok += sinirla(o.dogal - o.tok, -dt / SINDIRIM, dt / SINDIRIM);
       if (Math.hypot(tekne.x - o.X, tekne.z - o.Z) > 85 && bos(o)) { uyut(o); o.X = tekne.x + Math.cos(g.a) * 44; o.Z = tekne.z + Math.sin(g.a) * 44; } // tekne yer değiştirdi: ışığın yeni yerine
       const X = tekne.x + Math.cos(a) * g.r - o.X, Z = tekne.z + Math.sin(a) * g.r - o.Z, d = Math.hypot(X, Z), hiz = geceHiz > 0.8 ? 0.05 : Math.min(0.65, d * 0.25);
       o.hiz = hiz; o.hizli = d > 8; if (d > 0.05) { o.yon = Math.atan2(-Z, X); const k = Math.min(1, hiz * dt / d); o.X += X * k; o.Z += Z * k; }
     }
   }
+  // geçen sürüler (gecit.js): yerleri ortak saatten çıkar, gece sürüleri gibi odaya gönderilmez (3e5 üstü numara)
+  function gecitYurut(dt) {
+    const an = oyunAn(), acik = gecitler(meraId, mera, goc, tohumlu, an);
+    for (const o of obekler.filter((n) => n.gece?.gecit && (an > n.gece.gecit.son || !acik.some((g) => g.no === n.no && gecitYeri(g, an))) && !n.canli.some((f) => f.mesgul))) babaAl(o);
+    for (const g of acik) {
+      const y = gecitYeri(g, an); if (!y || !TURLER[g.id]) continue;
+      const [X, Z] = kiyiya(y.x, y.z); let o = obekler.find((n) => n.no === g.no);
+      if (!o) { const s = sonNo; zarla(tohumlu(meraId, g.no, 'gecit'), () => { const [az, cok] = BICIM[g.id]; o = obekEkle({ no: g.no, id: g.id, X, Z, n0: Math.min(30, Math.round(rastgele(az, cok))), oran: boyOrani(true), sapma: rastgele(-0.6, 0.6), asama: ASAMA[g.id], yon: g.yon, sans: g.sans }); }); sonNo = s; o.gece = { gecit: g }; }
+      o.oyalanir = y.oyalanir; o.kork = Math.max(0, o.kork - dt); o.yuksel = 0; if (!o.canli.length) o.tok += sinirla(o.dogal - o.tok, -dt / SINDIRIM, dt / SINDIRIM);
+      const a = X - o.X, b = Z - o.Z, d = Math.hypot(a, b), hiz = Math.min(4, d * 0.8); o.hiz = hiz; o.hizli = hiz > 1;
+      if (d > 0.05) { o.yon = Math.atan2(-b, a); const k = Math.min(1, hiz * dt / d); o.X += a * k; o.Z += b * k; }
+    }
+  }
+  const gecenler = () => { const an = oyunAn(); return gecitler(meraId, mera, goc, tohumlu, an).filter((g) => TURLER[g.id] && gecitYeri(g, an)).map((g) => ({ no: g.no, id: g.id, x: g.x, z: g.z, yol: gecitYolu(g), oyalanir: gecitYeri(g, an).oyalanir })); };
   function obekYuru(dt) {
-    geceYurut(dt);
+    geceYurut(dt); gecitYurut(dt);
     if (ortak.izliyor()) { // yürüten bilgisayarın bildirdiği yöne süzülür, fark yavaşça kapanır
       const k = Math.min(1, dt * 1.2);
       for (const o of obekler) {
@@ -973,7 +988,7 @@ export function balikDunyasi(sahne, dunya) {
     // kovadan alınıp gösterilen balık: denizdekilerden değildir, bir süreye yayılmaz
     goster(id, kilo, uzunluk, ad) { const b = { ...TURLER[id], ad, id, kilo, uzunluk, olcek: uzunluk / 100, x: 0, y: 1, z: 0, derinlik: 0, aci: 0, hiz: 0, faz: 0, tok: 1, mesgul: 'elde', gosteri: true, model: null, kac: 0, sakin: 0, kx: 0, ky: 0, kz: 0, bekle: 0, dur: 0 }; liste.push(b); modelAl(b); return b; },
     yenile(b) { yenile(b); if (b.obek) ortak.gonder({ t: 'al', f: kim(b) }); },
-    yogunluk: (gen) => yogunlukHesapla({ mera, kafesler, turler: turler(), pay: (k, X, Z) => payi(k, X, Z) * gorunum(k), kara, gen }),
+    gecenler, yogunluk: (gen) => yogunlukHesapla({ mera, kafesler, turler: turler(), pay: (k, X, Z) => payi(k, X, Z) * gorunum(k), kara, gen }),
     kaynamaya, kaydir, _: { get obekler() { return obekler; }, meraSec, yakinlari, payi, kafesM, yoreDoldur, GOR, gorunum },
   };
 }
