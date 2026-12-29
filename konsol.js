@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { derinlikAl } from './turler.js';
 import { saatYaz } from './saat.js';
+import { dumenPanoKur } from './dumenpano.js';
 
 const W = 384, H = 248, SOL = 232, YARI = 70; // YARI: haritanın yarı eni, metre
 const BANT = [[8, '#e8d9a0'], [16, '#a9d8dc'], [26, '#7fc0d8'], [40, '#5aa3cc'], [60, '#3f86b8'], [1e4, '#2d6a9f']];
@@ -11,8 +12,10 @@ export function konsolKur(tekne, z) {
   const doku = new THREE.CanvasTexture(t); doku.colorSpace = THREE.SRGBColorSpace; doku.anisotropy = 4;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.2), new THREE.MeshBasicMaterial({ map: doku, toneMapped: false }));
   m.position.set(-0.45, 1.2495, z + 0.0215); m.rotation.x = -0.3; tekne.add(m);
+  const pano = dumenPanoKur(tekne, z);
   const iz = new Array(48).fill(null); let sonra = 0;
-  return (zaman, { mera, yer, hiz = 0, gece = false }) => {
+  return (zaman, { mera, yer, hiz = 0, gece = false, motor = 0, gaz = 0, demir = false, yakin = true }) => {
+    pano(zaman, { motor, gaz, demir, gece, yakin });
     if (zaman < sonra) return; sonra = zaman + 0.8;
     const C = Math.cos(yer.h), S = Math.sin(yer.h), d0 = derinlikAl(mera, yer.x, yer.z), K = 4; if (iz[0] === null) iz.fill(d0);
     for (let j = 0; j < H; j += K) for (let i = 0; i < SOL; i += K) {

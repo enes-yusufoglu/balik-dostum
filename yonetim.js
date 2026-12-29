@@ -2,7 +2,7 @@
 // Yetki ekranda değil veri tabanı kuralında: yalnız yönetici hesabı yazabilir (firestore.rules). Şifre cihazda saklanmaz, her açılışta sorulur.
 import { adDuzelt, adHatasi, kullaniciDuzelt, kullaniciHatasi, kullaniciKodu, sifreHatasi } from './kayit.js';
 import { ODALAR, odaDuzelt, odaAdi } from './onbag.js';
-import { sure, ozetle } from './etkinlik.js';
+import { sure, ozetle, dugmeAdi } from './etkinlik.js';
 import { MERALAR, TURLER } from './turler.js';
 import { YER, iste, kimlikIste, girisIzi, jetonYenile } from './bulut.js';
 
@@ -56,7 +56,7 @@ export function yonetimKur({ bildir, degisti }) {
   async function izOku() {
     const s = Date.now() - 90 * 86400000, sorgu = async (op, yon, limit) => ((await iste(YER.veri + ':runQuery', { structuredQuery: { from: [{ collectionId: YER.iz }], where: { fieldFilter: { field: { fieldPath: 'b' }, op, value: { doubleValue: s } } }, orderBy: [{ field: { fieldPath: 'b' }, direction: yon }], limit } }, await jeton())) ?? []).filter((x) => x.document).map((x) => x.document);
     const j = (f, v) => { try { return JSON.parse(f?.stringValue) ?? v; } catch { return v; } };
-    izler = (await sorgu('GREATER_THAN_OR_EQUAL', 'DESCENDING', 600)).map((d) => { const f = d.fields, n = (a) => Number(f[a]?.doubleValue ?? f[a]?.integerValue ?? 0); return { k: f.k?.stringValue, u: f.u?.stringValue, c: f.c?.stringValue, e: !!f.e?.booleanValue, m: j(f.m, {}), y: j(f.y, {}), o: j(f.o, []), b: n('b'), s: n('s'), n: n('n'), a: n('a'), g: n('g'), kz: n('kz'), hr: n('hr'), v: n('v') }; });
+    izler = (await sorgu('GREATER_THAN_OR_EQUAL', 'DESCENDING', 600)).map((d) => { const f = d.fields, n = (a) => Number(f[a]?.doubleValue ?? f[a]?.integerValue ?? 0); return { k: f.k?.stringValue, u: f.u?.stringValue, c: f.c?.stringValue, e: !!f.e?.booleanValue, m: j(f.m, {}), y: j(f.y, {}), o: j(f.o, []), t: j(f.t, {}), b: n('b'), s: n('s'), n: n('n'), a: n('a'), g: n('g'), kz: n('kz'), hr: n('hr'), v: n('v') }; });
     const eski = await sorgu('LESS_THAN', 'ASCENDING', 200); if (eski.length) await yolla(eski.map((d) => ({ delete: d.name }))).catch(() => {});
   }
   const hesapAc = async (e, s) => (await kimlikIste('signUp', await girisIzi(e, s))).localId;
@@ -132,6 +132,7 @@ export function yonetimKur({ bildir, degisti }) {
     return el('div', { className: 'iz' }, el('button', { className: 'bs', ariaExpanded: String(ac), onclick: () => { izAcik = ac ? '' : k.k; ciz(); } }, el('b', { textContent: k.u }), el('i', { className: z.oyunda ? 'var' : '', textContent: z.oyunda ? 'şu an oyunda' : `son ${gun(z.son)} ${saatYaz(z.son)}` })),
       el('div', { className: 'sy' }, bil('Bugün', sure(z.bugun)), bil('7 gün', sure(z.hafta)), bil('30 gün', `${sure(z.ay)}, ${z.giris} giriş`), bil('Tuttuğu', `${z.balik} balık · ${z.kg.toFixed(1)} kg`), ...(z.mera.length ? [bil('En çok', z.mera.slice(0, 2).map(([m, n]) => `${meraAd(m)} ${sure(n)}`).join(', '))] : [])),
       ...(ac ? [el('div', { className: 'st', title: 'Hangi saatlerde oynuyor (30 gün)' }, ...z.saat.map((n) => el('i', { className: n ? '' : 'bos', style: `height:${n ? Math.max(12, (n / enSaat) * 100) : 6}%` }))), el('div', { className: 'sa' }, ...['00', '06', '12', '18', '24'].map((t) => el('span', { textContent: t }))),
+        ...(z.dugme.length ? [el('small', { textContent: `Düğmeler: ${z.dugme.slice(0, 14).map(([d, n]) => `${dugmeAdi(d)} ${n}`).join(' · ')}` })] : []),
         ...l.slice(0, 20).map((x) => el('div', { className: 'gr' }, el('b', { textContent: `${gun(x.b)} ${saatYaz(x.b)}–${saatYaz(x.s)} · ${sure(x.n)} · ${x.a ? `${x.a} balık, ${x.g.toFixed(1)} kg` : 'balık yok'}` }),
           el('small', { textContent: [Object.entries(x.m).sort((a, b) => b[1] - a[1]).map(([m, n]) => `${meraAd(m)} ${sure(n)}`).join(', '), Object.entries(x.y).filter(([y, n]) => y !== 'tekne' && n >= 60).map(([y, n]) => `${YERDE[y] ?? y} ${sure(n)}`).join(', '), x.kz || x.hr ? `+${x.kz} / -${x.hr} TL` : '', x.c === 't' ? 'telefon' : 'bilgisayar'].filter(Boolean).join(' · ') }),
           ...(x.o.length ? [el('small', { textContent: x.o.slice(-14).map((o) => olayYaz(o, x.b)).join(' · ') })] : [])))] : []));

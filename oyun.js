@@ -927,7 +927,8 @@ const yuru = (sag, ileri, dt) => {
 };
 const onceki = {};
 let konusL1 = false;
-const basildi = (ad, deger) => { const yeni = deger && !onceki[ad]; onceki[ad] = deger; return yeni; };
+let dugmeSay = null; // etkinlik.js: hangi düğme ne kadar kullanılıyor
+const basildi = (ad, deger) => { const yeni = deger && !onceki[ad]; onceki[ad] = deger; if (yeni) dugmeSay?.('P:' + ad); return yeni; };
 // kısa basış bırakınca, uzun basış yarım saniyede çalışır; uzun işi yoksa basınca hemen
 const tutulan = {};
 function tutBas(ad, basili, uzunVar, uzun) {
@@ -2277,7 +2278,7 @@ function mucadele(dt, g) {
 }
 
 // vites yok: gaz kolu çubuğu (tuşta basılı tutmayı) ağır ağır izler, tekne de gaza ağır ağır uyar
-let gazKolu = 0;
+let gazKolu = 0, motorSes = 0;
 let hizliSinif = false;
 // demir motorlu ırgattan: kamaradaki düğmeden, dümenden ya da ırgatın yanından basınca zincir yavaşça iner ya da sarılır
 const demirde = () => o.hal === 'hazir' && !dumen && !sefer.bagli && !sefer.suruyor && !yuksekte() && !karada(konum.x, konum.z) && onumde(IRGAT.x, IRGAT.z, 1.5, 9);
@@ -2324,7 +2325,7 @@ function tekneSur(dt, g) {
   const kol_ = surus && Math.abs(y) > 0.12 ? Math.sign(-y) * Math.min(1, (Math.abs(y) - 0.12) / 0.83) : 0;
   gazKolu += sinirla(kol_ - gazKolu, -dt * (gazKolu > 0 ? 1.1 : 0.6), dt * (gazKolu < 0 ? 1.1 : 0.42 * has)); if (!surus) gazKolu = 0;
   const gaz = Math.abs(gazKolu) > 0.01 ? Math.sign(gazKolu) * Math.abs(gazKolu) ** (1.5 / has) : 0, kirma = surus && Math.abs(x) > 0.1 ? sinirla(x, -1, 1) : 0;
-  S.motor(sefer.suruyor ? 0.15 + Math.min(1.4, Math.abs(gemiHiz) / 8 + Math.abs(gemi.a) * 0.3) : dumen ? 0.15 + Math.abs(gazKolu) * 0.5 + Math.min(1, Math.abs(gemiHiz) / EN_HIZ) * 0.8 : oda.surucu || sefer.suruyor || Math.abs(gemiHiz) > 0.5 ? 0.15 + Math.min(1.4, Math.abs(gemiHiz) / 8) : izin.motor ? 0.13 : 0);
+  S.motor(motorSes = sefer.suruyor ? 0.15 + Math.min(1.4, Math.abs(gemiHiz) / 8 + Math.abs(gemi.a) * 0.3) : dumen ? 0.15 + Math.abs(gazKolu) * 0.5 + Math.min(1, Math.abs(gemiHiz) / EN_HIZ) * 0.8 : oda.surucu || sefer.suruyor || Math.abs(gemiHiz) > 0.5 ? 0.15 + Math.min(1.4, Math.abs(gemiHiz) / 8) : izin.motor ? 0.13 : 0);
   if (sefer.bagli) { if (kol_ && !sefer.kalkiyor) sefer.kalk(); if (oda.yonetir) gemiHiz = donHizi = 0; return; }
   if (sefer.suruyor) return; // kaptan sürüyor
   if (!oda.yonetir) return; // hız ve yer dümendekinden gelir
@@ -3323,6 +3324,9 @@ const kiyiDurum = () => {
   return { m: Math.hypot(Math.max(0, Math.abs(konum.x) - 2.9), Math.max(0, konum.z - 10.3, -10.5 - konum.z)), hepsi, ilk };
 };
 const etkinlik = etkinlikKur({ durum: () => ({ mera: secim.mera, yer: !oda.acik && !$('oda').hidden ? 'giris' : sefer.bagli && karada(konum.x, konum.z) ? 'kiyi' : 'tekne', im: [konum.x, konum.z, bakis.yaw, bakis.pitch].map((x) => x.toFixed(2)).join() + o.hal, tl: para.tl, telefon: dokunda() }) });
+dugmeSay = etkinlik.bas;
+addEventListener('keydown', (e) => { if (e.isTrusted && !e.repeat && e.code && !tuslarPencerede()) dugmeSay('K:' + e.code.slice(0, 14)); });
+addEventListener('pointerdown', (e) => { const d = e.target.closest?.('#dokun button, #menuAc, #ayarlarAc'); if (d) dugmeSay('D:' + (d.classList.contains('nesneTus') ? 'baktığını kullan' : (d.id || d.textContent).trim().slice(0, 14))); }, true);
 const yayin = yayinKur({ tekne: dunya.tekne, oda: () => oda, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, ayar, sakla, S, kol: () => kol.bagli, dokun: () => dokunda(), seviye: () => grafik.kat,
   olay: (n, k) => { if (n === 'r') kaptanDe2('radyo1', 0, { gec: 4, ara: 20, olas: 0.55 }); else if (n === 't') kaptanDe2(k.startsWith('spor') ? 'mac1' : 'tv1', 0, { gec: 5, ara: 20, olas: k.startsWith('spor') || k === 'haber' ? 0.9 : 0.2 }); } });
 const yunus = yunusKur({ sahne, dalgaY: dunya.dalgaY ?? dalgaY, sicrat: dunya.sicrat, sesi: (g, x, z) => S.sicrama(g / (1 + Math.hypot(x - konum.x, z - konum.z) / 9), sinirla(Math.sin(Math.atan2(x - konum.x, -(z - konum.z)) + bakis.yaw), -0.85, 0.85)),
@@ -3698,7 +3702,7 @@ const ciz = (dt) => {
     k.yagmur = hava.yagmur > 0.15; k.pis = kir.kirlilik() > 2.5; if ((tahliyeSn -= dt) < 0) { tahliyeSn = 1.2; const s = hava.yagmur > 0.15 || deniz.g > 0.8 ? null : gSu.birikinti(); if (s) gSu.sil(s.x, s.z); } }
   dunya.insanlar.odada(oda.acik); dunya.insanlar.izle(konum, o.hal === 'cekim' || o.hal === 'kaldir', o.hal === 'guverte' && o.t < 3.5);
   tuslarGoster();
-  havaAdimi(dt); dunya.altGoster(dumen ? { x: 0, z: -5, kat: 0 } : konum, balik.tekne.h); dunya.guncelle(dt, zaman, akintiGucu(), demirli || sefer.bagli); dunya.konsol(zaman, { mera: mera(), yer: balik.tekne, hiz: gemiHiz });
+  havaAdimi(dt); dunya.altGoster(dumen ? { x: 0, z: -5, kat: 0 } : konum, balik.tekne.h); dunya.guncelle(dt, zaman, akintiGucu(), demirli || sefer.bagli); dunya.konsol(zaman, { mera: mera(), yer: balik.tekne, hiz: gemiHiz, motor: motorSes, gaz: dumen ? gazKolu : Math.max(-1, Math.min(1, gemiHiz / EN_HIZ)), demir: demirli, yakin: dumen || konum.kat === 0 && konum.z < -1.5 });
   kutuT = (kutuT + 1) % 12; if (!kutuT) { dunya.yemKutusu.sahip(oda.yerim ?? 0, oda.adim || kayit.kisa || 'Yem kutum', konum.x < 0 ? -1 : 1); dunya.yemKutusu.digerleri(oda.kutular());
     const no = oda.yerim ?? 0; kovaPaylas(); dunya.malzeme.diz([{ id: 'ben', ad: oda.adim || kayit.kisa || 'Çantam', yer: no, kv: kovam.gorunen(), sirtta: karada(konum.x, konum.z), acik: (menuAcik && menuCanta) || (o.hal === 'hazir' && !elBos && cantaUzak() < 1.1 && cantada()) }, ...oda.cantalar()]); }
   kovam.guncelle(dt, sefer.bagli); poset.guncelle(dt); dunya.malzeme.guncelle(dt, (id) => (id === 'ben' ? kovam.elYeri() : oda.kovaEli(id)), kovam.gorunen()); kasa3d.tasi(dunya.malzeme.kova('ben')); dunya.malzeme.ic('ben', kasa3d.ic); { if (kovam.bakar) kutuAcT = Math.max(kutuAcT, zaman + 0.7); if (para.liste.length !== kutuSay) { if (para.liste.length > kutuSay && kutuSay >= 0) kutuAcT = zaman + 2.5; kutuSay = para.liste.length; } const v = !kovam.elde && zaman < kutuAcT; dunya.malzeme.kutu('ben', para.kutular, v, dt); kasa3d.goster(v || dunya.malzeme.kapakAcik('ben')); }

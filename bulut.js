@@ -228,7 +228,7 @@ export const bulut = {
     if (!acik || !kayit.uye) throw new Error('kapalı');
     const k = kayit.uye.k, u = kayit.uye.u, o = await uyeOturumu(kayit.id), y = (s) => ({ stringValue: s });
     await iste(`${VERI}:commit`, { writes: l.map((x) => ({
-      update: { name: `${BELGE}/${YER.iz}/${o.uid}_${Math.round(x.b).toString(36)}`, fields: { k: y(k), u: metin(u), c: metin(x.c), e: { booleanValue: !!x.e }, m: y(JSON.stringify(x.m)), y: y(JSON.stringify(x.y)), o: y(JSON.stringify(x.o)), ...Object.fromEntries(['b', 's', 'n', 'a', 'g', 'kz', 'hr', 'v'].map((a) => [a, sayi(x[a])])) } },
+      update: { name: `${BELGE}/${YER.iz}/${o.uid}_${Math.round(x.b).toString(36)}`, fields: { k: y(k), u: metin(u), c: metin(x.c), e: { booleanValue: !!x.e }, m: y(JSON.stringify(x.m)), y: y(JSON.stringify(x.y)), o: y(JSON.stringify(x.o)), t: y(JSON.stringify(x.t ?? {})), ...Object.fromEntries(['b', 's', 'n', 'a', 'g', 'kz', 'hr', 'v'].map((a) => [a, sayi(x[a])])) } },
       updateTransforms: [{ fieldPath: 'z', setToServerValue: 'REQUEST_TIME' }] })) }, o.jeton);
   },
   async adDegis(ad) {

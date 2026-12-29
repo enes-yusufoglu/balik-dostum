@@ -183,7 +183,7 @@ export function ayarlarKur(o) {
         { ad: 'Avın', tur: 'bilgi', al: () => `${oz.adet} balık · ${oz.kg.toFixed(1)} kg · ${oz.puan} puan`, not: 'Ayrıntısı Balıklarım ekranında.' },
         is('Balıklarım', () => 'Aç', () => avKaydiAc(), 'Tuttuğun türler, en büyükleri ve son avların.'),
         ...(bulut.acik ? [is('Balık yedeği', () => bulut.durum, () => { bulut.calis(); setTimeout(ciz, 2500); }, 'Her balık önce bu cihaza, sonra buluta yazılır. İnternet yoksa sırada bekler.')] : []),
-        ...(u ? [{ ad: 'Oyun kaydı', tur: 'bilgi', al: () => 'Açık', not: 'Teknenin yöneticisi ne zaman oynadığını, hangi merada kaldığını, ne tuttuğunu ve oyun paranı görür. Konuşma ve yazışma kaydedilmez. 90 gün sonra silinir.' }] : []),
+        ...(u ? [{ ad: 'Oyun kaydı', tur: 'bilgi', al: () => 'Açık', not: 'Teknenin yöneticisi ne zaman oynadığını, hangi merada kaldığını, ne tuttuğunu, oyun paranı ve hangi düğmeye kaç kez bastığını görür. Konuşma ve yazışma kaydedilmez. 90 gün sonra silinir.' }] : []),
         ...(u ? [is('Eski kaydımı getir', () => 'Getir', () => { ac(false); oda().formAc('getir'); }, 'Eskiden ad soyad ve PIN’le girdiysen o balıkları hesabına ekler.')] : []),
         ...(u ? [is('Çıkış yap', () => 'Çıkış', o.kisiDegis, 'Bu cihazda başkası oynayacaksa. Balıkların silinmez, kullanıcı adınla geri gelirsin.')] : []),
       ];
