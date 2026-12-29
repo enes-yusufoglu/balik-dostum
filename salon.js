@@ -9,12 +9,12 @@ const basinda = (mx, mz, ex, ez, u = 0.72) => (x, z, y) => { const a = Math.max(
 const [BX, BZ] = SALON.bilardo, [LX, LZ] = SALON.langirt, [KX, KZ] = SALON.kule;
 const MASA = { ad: 'Oyun masası', bak: basinda(KX, KZ - 0.22, 0.27, 0.48) }; // pişti, okey: kendi penceresinde
 const YERLER = {
-  langirt: { ad: 'Langırt', x: LX + 0.84, z: LZ, iki: [LX - 0.84, LZ], yaw: 1.57, ikiYaw: -1.57, yukle: () => import('./langirt.js'), bak: basinda(LX, LZ, 0.29, 0.56) },
+  langirt: { ad: 'Langırt', x: LX + 0.84, z: LZ, iki: [LX - 0.84, LZ], yerler: [[LX + 0.84, LZ, 1.57], [LX - 0.82, LZ, -1.57], [LX + 0.84, LZ + 0.5, 1.57], [LX - 0.82, LZ + 0.5, -1.57]], cok: 4, tekUst: 2, tur: ['tek', 'es', 'yalniz'], yaw: 1.57, ikiYaw: -1.57, yukle: () => import('./langirt.js'), bak: basinda(LX, LZ, 0.29, 0.56) },
   kule: { ad: 'Denge kulesi', x: KX - 0.54, z: KZ - 0.04, iki: [KX + 0.5, KZ - 0.04], yaw: -1.57, ikiYaw: 1.57, jiro: [1.5, 0], yukle: () => import('./kule.js'), bak: () => false }, // oyun masasından seçilir
   konsol: { ad: 'Oyun konsolu', kat: 0, x: 0.72, z: -2.35, iki: [0.12, -2.35], yaw: 0, yukle: () => import('./tvoyun.js'), bak: () => false }, // güvertedeki televizyonda, kumandadan açılır
   dart: { ad: 'Dart', x: SALON.dart[0], z: 3.23, iki: [0.5, 3.3], yerler: [[SALON.dart[0], 3.23], [0.5, 3.3], [SALON.dart[0], 2.75], [0.5, 2.8]], cok: 4, tur: ['tek', 'es', 'yalniz'], jiro: [1.3, 1.3], yaw: Math.PI, yukle: () => import('./dart.js'), bak: (x, z, y) => x > 0.55 && z > 2.7 && z < 4.9 && Math.cos(y) < -0.6 },
   uyku: { ad: 'Ranza', x: 0.18, z: -3.1, iki: [0.18, -3.3], yaw: -1.57, yukle: () => import('./uyku.js'), bak: (x, z, y) => z < -2.62 && Math.sin(y) < -0.45 },
-  bilardo: { ad: 'Bilardo', x: BX + 0.9, z: BZ - 0.75, iki: [BX + 0.9, BZ + 0.75], jiro: [0.6, 0], yaw: 1.57, yukle: () => import('./bilardo.js'), bak: basinda(BX, BZ, 0.46, 0.86) },
+  bilardo: { ad: 'Bilardo', x: BX + 0.9, z: BZ - 0.75, iki: [BX + 0.9, BZ + 0.75], yerler: [[BX + 0.9, BZ - 0.75, 1.57], [BX + 0.9, BZ + 0.75, 1.57], [BX - 0.83, BZ - 0.5, -1.57], [BX - 0.83, BZ + 0.5, -1.57]], cok: 4, tekUst: 2, tur: ['tek', 'es', 'yalniz'], jiro: [0.6, 0], yaw: 1.57, yukle: () => import('./bilardo.js'), bak: basinda(BX, BZ, 0.46, 0.86) },
 };
 
 // Kaç kişi, kim kiminle: koltukları masayı kuran (ilk oturan) dağıtır. 'es' oyunda karşılıklı oturanlar aynı takımdır (0-2, 1-3); boş koltukta bilgisayar oynar
@@ -61,7 +61,7 @@ export function salonKur({ tekne, konum, bakis, kamera, S, bildir, titret, oda, 
     const grup = new THREE.Group(); grup.name = 'salon-' + ad; tekne.add(grup); grup.updateMatrixWorld(true);
     const y = oyunlar[ad]; y.grup = grup; y.oyun = m.kur({ grup, S, titret, bildir, parca: () => parca(sey()), F: ZEMIN, yolla: (v) => yolla(ad, v), rakipAd: () => rakip(ad)?.ad ?? 'Bilgisayar', bendeMi: () => aktif === ad, duyulur: ad === 'konsol' ? tvBas : () => altta, kamera, ekranVer: (t) => tv().oyun(t), kareSn: () => (aktif !== ad ? 10 : seviye() <= 3 ? 24 : 30), adlar, enerji, kat: () => yatak, kalk: () => cik(), kadro: () => kadroVer(ad) }); return y;
   }).catch((e) => { delete oyunlar[ad]; throw e; }) });
-  const yolla = (i, v) => { if (oda.acik) oda.olay({ ne: 'oyun', i, ...v }); };
+  const yolla = (i, v) => { if (v.t === 'basla' && !v.k && kad[i] && aktif === i && kurucu(i)) v = { ...v, m: kad[i].m, k: kad[i].k }; if (oda.acik) oda.olay({ ne: 'oyun', i, ...v }); };
   const rakip = (ad) => { const l = [...digerleri[ad]].map(([id, v]) => ({ id, ...v })).sort((a, b) => a.s - b.s || (a.id < b.id ? -1 : 1)); return l[0] ?? null; };
   const adlar = (ben) => { const l = [...digerleri.konsol.values()].sort((a, b) => a.s - b.s); return [0, 1].map((i) => (aktif !== 'konsol' ? l[i]?.ad : i === ben ? oda.adim || 'Sen' : l[0]?.ad) ?? 'Bilgisayar'); };
   // masaya ilk gelen kurucudur: topu o dizer, sırayı o başlatır
@@ -74,20 +74,21 @@ export function salonKur({ tekne, konum, bakis, kamera, S, bildir, titret, oda, 
   function katil(ad, id) { // kuran çağırır: gelen boş yere geçer; ikinci kişiyle oyun baştan kurulur
     const q = kad[ad], oy = oyunlar[ad]?.oyun; if (!oy || q.k.includes(id)) return false;
     if (q.k.filter((x) => x !== 'bot').length < 2) { if (q.m === 'yalniz') q.m = 'tek'; q.k = koltukla(q.m, [benId(), id]); oy.basla(); }
-    else if (q.k.includes('bot')) q.k[q.k.indexOf('bot')] = id; else if (q.m === 'tek' && q.k.length < YERLER[ad].cok) { q.k.push(id); oy.eklendi(); } else return false;
+    else if (q.k.includes('bot')) q.k[q.k.indexOf('bot')] = id; else if (q.m === 'tek' && q.k.length < (YERLER[ad].tekUst ?? YERLER[ad].cok)) { q.k.push(id); oy.eklendi?.(); }
+    else if (q.m === 'tek' && YERLER[ad].tekUst) { q.m = 'es'; q.k = [...q.k, id, 'bot']; } // üçüncü kişi gelince oyun sürer, eşli olur else return false;
     duyurK(ad); return true;
   }
   const ayril = (ad, id) => { const q = kad[ad], i = q.k.indexOf(id); if (i >= 0) q.k[i] = 'bot'; };
   function turDegis() {
     const ad = aktif, q = kad[ad], oy = oyunlar[ad]?.oyun; if (!q || !oy) return; if (!kurucu(ad)) return bildir(`Oyun türünü masayı kuran seçer: ${rakip(ad).ad}`, 2.5);
-    const l = [benId(), ...herkes(ad)], t = YERLER[ad].tur.filter((m) => m !== 'yalniz' || l.length < 2); q.m = t[(t.indexOf(q.m) + 1) % t.length]; q.k = koltukla(q.m, l); oy.basla(); duyurK(ad); S.secim(); bildir(TUR[q.m][0] + '. ' + TUR[q.m][1], 3);
+    const l = [benId(), ...herkes(ad)], t = YERLER[ad].tur.filter((m) => (m !== 'yalniz' || l.length < 2) && (m !== 'tek' || l.length <= (YERLER[ad].tekUst ?? 4))), m = t[(t.indexOf(q.m) + 1) % t.length]; if (m === q.m) return bildir('Üç dört kişi olunca bu masa eşli oynanır.', 2.5); q.m = m; q.k = koltukla(q.m, l); oy.basla(); duyurK(ad); S.secim(); bildir(TUR[q.m][0] + '. ' + TUR[q.m][1], 3);
   }
 
   const gorunen = () => (!konum.kat && digerleri.konsol.size === 1 && !mesgul() && tv().yakin(konum, bakis.yaw) === 't' ? 'konsol' : altta && konum.kat === -1 && !mesgul() ? Object.keys(YERLER).find((k) => YERLER[k].bak(konum.x, konum.z, bakis.yaw)) ?? null : null);
   function gir(ad) {
     if (aktif) return true; if (digerleri[ad].size >= (YERLER[ad].cok ?? 2)) { bildir(ad === 'uyku' ? 'İki yatak da dolu, biraz bekle.' : 'Masa dolu, izleyebilirsin.', 2.5); return true; }
     if (ad === 'uyku') yatak = [...digerleri.uyku.values()].some((v) => !v.y) ? 1 : 0;
-    const y = YERLER[ad]; aktif = ad; geldim = Date.now(); Object.assign(konum, rakip(ad) ? { x: y.iki[0], z: y.iki[1], kat: y.kat ?? -1 } : { x: y.x, z: y.z, kat: y.kat ?? -1 }); bakis.yaw = rakip(ad) ? y.ikiYaw ?? y.yaw : y.yaw; bakis.pitch = -0.1; if (y.yerler) { const [a, b] = y.yerler[digerleri[ad].size]; konum.x = a; konum.z = b; } tut = eskiTut = true; dokTut = false; varT = 0; S.secim();
+    const y = YERLER[ad]; aktif = ad; geldim = Date.now(); Object.assign(konum, rakip(ad) ? { x: y.iki[0], z: y.iki[1], kat: y.kat ?? -1 } : { x: y.x, z: y.z, kat: y.kat ?? -1 }); bakis.yaw = rakip(ad) ? y.ikiYaw ?? y.yaw : y.yaw; bakis.pitch = -0.1; if (y.yerler) { const [a, b, yon] = y.yerler[digerleri[ad].size]; konum.x = a; konum.z = b; if (yon) bakis.yaw = yon; } tut = eskiTut = true; dokTut = false; varT = 0; S.secim();
     document.body.classList.add('salonda'); hudKur(); yukle(ad).bekliyor.then(() => { if (aktif === ad) basla(ad); }).catch(() => { bildir('Oyun yüklenemedi, internete bak.', 3); cik(); });
     return true;
   }
