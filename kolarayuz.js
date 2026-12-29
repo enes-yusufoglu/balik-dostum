@@ -112,6 +112,7 @@ export function kolArayuz(g, dt, bagli) {
   if (!dikey && !yatay && Math.hypot(x, y) > 0.6) {
     if (bekle <= 0) { if (Math.abs(y) > Math.abs(x)) dikey = Math.sign(y); else yatay = Math.sign(x); bekle = 0.22; }
   } else if (Math.hypot(x, y) < 0.3) bekle = 0;
+  if (dikey && p.kaydir?.(dikey)) dikey = 0;
   if (g.sag && p.imlec) p.imlec(g.sag, dt);
   const ogeler = [...p.querySelectorAll(p.classList.contains('ev') ? '.sec button,.sec input' : 'button,input,select')].filter((e) => !e.disabled && e.offsetParent !== null && !kapatDugmesi(e));
   if (ogeler.length) {
@@ -142,6 +143,7 @@ export function kolArayuz(g, dt, bagli) {
     if (!p.geri?.() && !pencereGeri()) geri?.click();
   }
   if (p.id === 'ayrinti') { if (g.l1) p.sekme(-1); if (g.r1) p.sekme(1); if (g.yemle) p.goster(); }
+  else if (p.id === 'avKaydi') { if (g.l1) p.yanTur(-1); if (g.r1) p.yanTur(1); }
   else if (p.id === 'masaPen') { if (g.yemle) p.at?.(); }
   else if (p.id === 'sohbet') { if (g.l1) p.sekme(-1); if (g.r1) p.sekme(1); }
   else if ((g.l1 || g.r1) && !tus && (p.id === 'halPen' || p.id === 'yayinPen') && !gorunur(p.querySelector('.fis'))) { // L1/R1: komşu sekme

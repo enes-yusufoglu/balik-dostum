@@ -1,10 +1,11 @@
 // Balıklarım penceresi: türler (en büyük, adet, toplam) ve son avlar. Fare, parmak, klavye ve kolla gezilir.
 import { kayit } from './kayit.js';
-import { para } from './para.js';
+import { para, ENAZ_CM } from './para.js';
 import { bulut } from './bulut.js';
 import { TURLER, MERALAR, YEMLER, kapali } from './turler.js';
 import { balikCiz } from './balikcizim.js';
-import { boyAdi } from './bilgi.js';
+import { BILGI, boyAdi, boyAdlari, aileAd } from './bilgi.js';
+import { suruYazi } from './suru.js';
 import { komsu } from './kolarayuz.js';
 import { simge as yemSimge } from './simge.js';
 import { gunlukOku } from './avgunlugu.js';
@@ -33,6 +34,7 @@ stil.textContent = `
 #avKaydi .dYem{display:flex;flex-wrap:wrap;gap:4px 12px} #avKaydi .dYem span{display:flex;align-items:center;gap:3px} #avKaydi .dYem .sim{font-size:26px} #avKaydi .dAlt{grid-column:1/-1;display:flex;gap:8px} #avKaydi .dAlt button{background:#24465a!important;font-weight:700!important}
 @media (max-height:480px){#avKaydi .dSat{grid-template-columns:78px 1fr;font-size:13.5px} #avKaydi .dYer{grid-template-columns:86px 34px 1fr;gap:6px} #avKaydi .dAlt{order:-1}}
 @media (max-width:640px){#avKaydi .ic.detay{grid-template-columns:1fr} #avKaydi .dAlt{order:-1} #avKaydi .dYer{grid-template-columns:84px 44px 1fr}}
+#avKaydi .dSol{display:grid;gap:12px;align-content:start} #avKaydi .dAdlar{display:flex;flex-wrap:wrap;gap:3px 14px} #avKaydi .dAdlar span{display:flex;gap:5px;align-items:baseline}
 #avKaydi .bos{padding:30px;text-align:center;color:#a9c6d3;grid-column:1/-1}
 @media (max-width:560px){#avKaydi .avSat{grid-template-columns:1fr auto;gap:2px 10px}#avKaydi .avSat small:last-child{text-align:right}#avKaydi .ic.tur{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}}
 @media (max-height:480px){#avKaydi header,#avKaydi footer{padding:7px 12px}#avKaydi .pen{height:96vh;height:96dvh}#avKaydi header small{display:none}#avKaydi header div{flex:1 1 120px}}`;
@@ -44,7 +46,7 @@ const kapat = el('button', { className: 'kapat', textContent: matchMedia('(point
 kok.append(el('div', { className: 'pen' }, ust, ic, el('footer', {}, kapat)));
 document.body.append(kok);
 
-const kg = (v) => (v < 10 ? v.toFixed(2) : v.toFixed(1)) + ' kg';
+const kg = (v) => (v < 10 ? v.toFixed(2) : v.toFixed(1)).replace('.', ',') + ' kg';
 const tarih = (t) => new Date(t).toLocaleString('tr', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 let sekme = 'tur', suzgec = '', bakilan = '', kayma = 0;
 // madalya: türün ulaşabildiği en iri boya göre
@@ -55,7 +57,12 @@ const pul = (i, b = 26) => `<svg class="mad ${i < 0 ? 'bosM' : ESIK[i][1]}" widt
 const payi = (m, id) => (m.balik[id] ?? 0) / Object.values(m.balik).reduce((a, b) => a + b, 0);
 const yerleri = (id) => Object.values(MERALAR).map((m) => [m, payi(m, id)]).filter(([, p]) => p > 0).sort((a, b) => b[1] - a[1]).slice(0, 3)
   .map(([m, p]) => ({ ad: m.ad.split(' ·')[0], p, nok: [...m.noktalar].sort((a, b) => (b.carpan?.[id] ?? 1) - (a.carpan?.[id] ?? 1))[0] }));
-const yemleri = (id) => Object.entries(TURLER[id].yem).filter(([k]) => YEMLER[k] && !kapali('yem', k)).sort((a, b) => b[1] - a[1]).slice(0, 4);
+// balığın o suda durduğu derinlik
+const balikDerin = (id, d) => { const { kat, derin } = TURLER[id]; return Math.max(1, Math.round(kat ? d - (kat[0] + kat[1]) / 2 : d * derin)); };
+const durdugu = (id) => { const { kat, derin } = TURLER[id]; return kat ? `Dibin ${String(kat[0]).replace('.', ',')}–${String(kat[1]).replace('.', ',')} m üstünde` : derin > 0.75 ? 'Dipte' : derin > 0.45 ? 'Dibe yakın' : derin > 0.2 ? 'Orta suda' : 'Yüzeye yakın'; };
+let ekSatir = () => [];
+export const avKaydiEk = (f) => { ekSatir = f; };
+const yemleri = (id) => Object.entries(TURLER[id].yem).filter(([k]) => YEMLER[k] && !kapali('yem', k)).sort((a, b) => b[1] - a[1]).slice(0, 3);
 const yemAd = (k) => YEMLER[k].replace(/ \(.*/, '');
 
 function turKarti(id, t) {
@@ -74,16 +81,27 @@ function detay(id, t) {
   const T = TURLER[id], c = el('canvas', { width: 640, height: 300 }), m = madalya(id, t), y = yerleri(id), enP = y[0]?.p ?? 1; balikCiz(c.getContext('2d'), T, 305, 155, 520, {});
   const sat = (ad, ...c2) => el('div', { className: 'dSat' }, el('small', { textContent: ad }), el('div', {}, ...c2)), sonra = ESIK[(m < 0 ? 3 : m) - 1];
   const geri = el('button', { className: 'geri', textContent: '‹ Bütün türler', onclick: () => { sekme = 'tur'; ciz(); ic.scrollTop = kayma; [...ic.children].find((b) => b.dataset.t === id)?.focus({ preventScroll: true }); } });
-  return [el('div', { className: 'dUst' + (t ? '' : ' yok') }, c, el('div', { className: 'dAd' }, el('b', { textContent: T.ad }), el('span', { innerHTML: t ? `${pul(m, 34)}<span>${m < 0 ? 'Madalya yok' : ESIK[m][2] + ' madalya'}<small>${sonra ? `${sonra[2]} için ${kg(T.kg[1] * sonra[0])}` : 'En iri boydan!'}</small></span>` : 'Henüz tutmadın' }))),
+  const B = BILGI[id], boylar = boyAdlari(id), ek = ekSatir(id);
+  return [el('div', { className: 'dSol' }, el('div', { className: 'dUst' + (t ? '' : ' yok') }, c, el('div', { className: 'dAd' }, el('b', { textContent: T.ad }), el('span', { innerHTML: t ? `${pul(m, 34)}<span>${m < 0 ? 'Madalya yok' : ESIK[m][2] + ' madalya'}<small>${sonra ? `${sonra[2]} için ${kg(T.kg[1] * sonra[0])}` : 'En iri boydan!'}</small></span>` : 'Henüz tutmadın' }))),
     el('div', { className: 'dBil' },
       sat('Senin rekorun', t ? `${kg(t.buyuk)} · ${t.adet ? t.adet + ' tane, ' + kg(t.kg) : 'eski defterinden'}` : 'Yok. Aşağıdaki yerlerde ara.'),
       ...(t?.adet ? [sat('En irisi', rekorYazi(id))] : []),
-      sat('Mevsimi', mevsimYazi(id) + (mevsimde(id) ? ' · şimdi tam zamanı' : '')),
       sat('Boyu', `${T.cm[0]}–${T.cm[1]} cm · ${T.kg[1] < 1 ? Math.round(T.kg[1] * 1000) + ' grama' : String(T.kg[1]).replace('.', ',') + ' kiloya'} kadar`),
-      sat('Durduğu su', T.derin > 0.75 ? 'Dipte' : T.derin > 0.45 ? 'Dibe yakın' : T.derin > 0.2 ? 'Orta suda' : 'Yüzeye yakın'),
-      sat('En bol yerler', ...y.map((r) => el('span', { className: 'dYer', innerHTML: `<b>${r.ad}</b><i style="--w:${Math.round(r.p / enP * 100)}%"></i><small>${r.nok?.ad ?? ''}</small>` }))),
-      sat('Sevdiği yemler', el('span', { className: 'dYem', innerHTML: yemleri(id).map(([k]) => `<span>${yemSimge(k)}${yemAd(k)}</span>`).join('') })),
-      sat('Kaptanın notu', el('em', { textContent: T.not }))),
+      ...(boylar.length ? [sat('Boya göre adı', el('span', { className: 'dAdlar', innerHTML: boylar.map(([r, ad]) => `<span><b>${ad}</b><small>${r}</small></span>`).join('') }))] : []),
+      ...(ENAZ_CM[id] ? [sat('En az boy', `${ENAZ_CM[id]} cm. Altını geri bırak, hal almaz.`)] : []),
+      ...ek.filter(([, , sol]) => sol).map(([ad, y]) => sat(ad, y)),
+      sat('Ailesi', aileAd(id)),
+      sat('Kaptanın notu', el('em', { textContent: T.not })))),
+    el('div', { className: 'dBil' },
+      sat('En bol yerler', ...y.map((r) => el('span', { className: 'dYer', innerHTML: `<b>${r.ad}</b><i style="--w:${Math.round(r.p / enP * 100)}%"></i><small>${r.nok ? `${r.nok.ad}, ${balikDerin(id, r.nok.derin)} m` : ''}</small>` }))),
+      sat('Nerede durur', `${durdugu(id)}. ${B.yer}`),
+      sat('Sürüsü', suruYazi(id)),
+      sat('Saati', B.saat),
+      sat('Mevsimi', mevsimYazi(id) + (mevsimde(id) ? ' · şimdi tam zamanı' : '')),
+      sat('En iyi yem', el('span', { className: 'dYem', innerHTML: yemleri(id).map(([k]) => `<span>${yemSimge(k)}${yemAd(k)}</span>`).join('') })),
+      ...ek.filter(([, , sol]) => !sol).map(([ad, y]) => sat(ad, y)),
+      sat('Nasıl tutulur', B.teknik),
+      sat('Vuruşu', B.vurus)),
     el('div', { className: 'dAlt' }, geri, ...(t?.adet ? [el('button', { textContent: `Tuttuklarım (${t.adet})`, onclick: () => { suzgec = id; sekme = 'av'; ciz(); } })] : []))];
 }
 function avSatiri(a) {
@@ -114,6 +132,10 @@ export function avKaydiAc(acik = true) {
 }
 kayit.dinle(() => { if (!kok.hidden) ciz(); });
 bulut.dinle(() => { const n = ust.querySelector('.bulut'); if (n) n.textContent = bulut.durum; });
+// tür sayfası uzunsa yukarı aşağı önce sayfayı kaydırır; ucuna gelince düğmelere geçer
+kok.kaydir = (y) => { if (sekme !== 'detay') return false; const e = ic.scrollTop; ic.scrollTop += y * 90; return Math.abs(ic.scrollTop - e) > 1; };
+// yandaki tür (L1 R1)
+kok.yanTur = (y) => { if (sekme !== 'detay') return; const t = kayit.ozet().turler, l = Object.keys(TURLER).sort((a, b) => !!t[b] - !!t[a]); bakilan = l[(l.indexOf(bakilan) + y + l.length) % l.length]; ciz(); };
 // açıkken klavye yalnız bu pencereyi yönetir
 addEventListener('keydown', (e) => {
   if (kok.hidden || document.getElementById('kolTus')) return;
@@ -122,6 +144,7 @@ addEventListener('keydown', (e) => {
   const y = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
   if (!y) return;
   e.preventDefault();
+  if (y[1] && kok.kaydir(y[1])) return;
   const l = [...kok.querySelectorAll('button')], simdi = l.includes(document.activeElement) ? document.activeElement : null;
   const n = simdi ? komsu(l, simdi, ...y) : l[0];
   n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' });

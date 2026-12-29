@@ -95,12 +95,6 @@
   #menuNot { margin: 0 14px; padding: 9px 13px; border-radius: 12px; background: rgba(255,209,102,.09); font-size: 12.5px; line-height: 1.4; color: #dcebf2; max-height: 70px; overflow: auto; }
   #menuAlt { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px 12px; } #menuAlt button { background: #24465a; color: #eef6fa; font-weight: 600; } #menuAlt #menuKapat { background: var(--altin); color: var(--koyu); font-weight: 800; }
 
-  #kilavuz { position: fixed; inset: 3vh 4vw; z-index: 7; display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: var(--panel); border: 1px solid var(--cizgi); }
-  #kilavuzBas { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; font-size: 18px; font-weight: 800; } #kilavuzKapat { background: var(--altin); font-size: 14px; font-weight: 700; }
-  #kilavuzListe { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; padding: 4px 16px 16px; }
-  #kilavuzListe > div { background: rgba(255,255,255,.06); text-shadow: none; border-radius: 14px; padding: 10px 12px; }
-  #kilavuzListe .kovada { margin-left: 6px; padding: 2px 8px; border-radius: 8px; background: #2f8f55; color: #fff; font-size: 12px; font-weight: 800; } #kilavuzListe .kovada[hidden] { display: none; }
-  #kilavuzListe canvas { width: 100%; height: auto; border-radius: 10px; background: radial-gradient(circle at 50% 40%, #2c6f8f, #123a50); margin-bottom: 8px; } #kilavuzListe p { margin: 4px 0; font-size: 13px; color: #dcebf2; }
 
   /* yem seçimi: masadaki kutu görünsün diye altta */
   #yemPanel { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); width: min(660px, 92vw); box-sizing: border-box; padding: 12px; border-radius: 18px; background: rgba(8,28,41,.9); border: 1px solid var(--cizgi); text-align: center; }
@@ -217,7 +211,7 @@
 <div id="ham"></div>
 <div id="cihaz"><div id="cihazIc"><canvas id="bulucu" width="320" height="240"></canvas></div></div>
 <div id="menu" hidden><div id="menuBaslik">Mera ve takım</div><div id="menuGrup"></div><div id="menuSatirlar"></div><div id="menuNot"></div><div id="menuAlt"><button id="kilavuzAc">Balık kılavuzu</button><button id="menuKapat">Ava dön</button></div></div>
-<div id="kilavuz" hidden><div id="kilavuzBas">Balık kılavuzu<button id="kilavuzKapat">Kapat</button></div><div id="kilavuzListe"></div></div>
+<div id="kilavuz" hidden></div>
 <div id="ayar" hidden>
   <div id="ayarBaslik"></div><div id="ayarMetin"></div><div id="ayarDurum"></div>
   <div id="ayarSon" hidden>

@@ -20,7 +20,7 @@ import { telKol } from './telkol.js';
 import { kolTanit } from './koltanit.js';
 import { ayar, sakla, ayarAcik, ayarBaslat, ayarKapat, ayarGuncelle, ivmeEgim as olcEgim, ivmeYatis as olcYatis } from './ayar.js';
 import { MERALAR, TAKIMLAR, YEMLER, TURLER, KAMISLAR, KAMIS_TUR, AKSIYON, kamisUygun, ipRengi, kapali, turCm, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, KURSUNLAR, YEM_BOY, noktaBul, derinlikAl, OYALAN } from './turler.js';
-import { BILGI, boyAdi, bilgiHTML } from './bilgi.js';
+import { boyAdi } from './bilgi.js';
 import { balikCiz } from './balikcizim.js';
 import { yankiCiz } from './bulucu.js';
 import { denizHava, kesir } from './denizhava.js';
@@ -114,7 +114,7 @@ import { duduk } from './korna.js';
 import { ezanIzle } from './namaz.js';
 import { esnafKur, GECER } from './esnaf.js';
 import { kayit } from './kayit.js';
-import { avKaydiAc } from './avkaydi.js';
+import { avKaydiAc, avKaydiEk } from './avkaydi.js';
 import { skorCiz, skorSirala } from './skor.js';
 import { ogreticiKur } from './ogretici.js';
 import { mescitte, kibleYonu } from './mescit.js';
@@ -636,14 +636,13 @@ function menuAc(acik) {
   if (acik) document.exitPointerLock?.();
   $('menu').hidden = !acik;
   if (acik) { menuDuzey = 0; if (o.hal === 'hazir') Object.assign(o, { gerilim: 0, tepe: 0, dolum: 0 }); menuCiz(); } // olta sudaysa suda kalır
-  else kilavuzAc(false);
 }
 // Ayarlar (ayarlar.js): suda takım varken de açılır, atış bozulmaz; menüden gelindiyse menüye döner
 function ayarlarAc(acik, bolum) {
   if (!acik) return ayarPen.ac(false);
   if (balikta()) { bildir('Önce balığı al, sonra ayarları aç.', 2.5); return; }
   menudenGeldi = menuAcik && menuTur === 'av'; menuTur = 'ayar'; menuAcik = true;
-  kilavuzAc(false); $('menu').hidden = true; ayarPen.ac(true, bolum);
+  $('menu').hidden = true; ayarPen.ac(true, bolum);
 }
 // kolun Start tuşu: her yerden ana menüyü açar, açık pencereyi kapatır; olta neredeyse orada kalır
 function startBas() {
@@ -692,31 +691,13 @@ $('kartDevam').onclick = () => { $('kartDevam').blur(); tus('keydown', 'Enter');
 $('menuAc').onclick = () => { S.sesAc(); menuAc(!menuAcik); $('menuAc').blur(); };
 $('menuKapat').onclick = () => { menuAc(false); $('menuKapat').blur(); };
 
-// balık kılavuzu: türleri resminden tanı
-const KATMAN = (d) => (d > 0.66 ? 'dip' : d > 0.25 ? 'orta su' : 'üst su');
-let kilavuzCizildi = null;
-// cetvel: balığın boyu, üstünde yasal en az boyun çizgisi
-const boyCetveli = (b) => { const en = Math.max(10, Math.ceil(TURLER[b.id].cm[1] * 1.05 / 10) * 10), y = ENAZ_CM[b.id]; return `<span class="cetvel" style="--b:${sinirla(b.uzunluk / en * 100, 3, 100).toFixed(1)}%;--n:${(500 / en).toFixed(2)}%;--y:${y ? (y / en * 100).toFixed(1) : -9}%"><i></i><u></u></span><small class="cetY">${b.uzunluk} cm${y ? ` · yasal en az ${y} cm` : ' · boy sınırı yok'}</small>`; };
-const kilavuzEk = (id) => { const r = takimOner(id); return `<div><em>Takım</em> ${kgAd(hedefKilo(id))} için: ${PARCA.filter(([k]) => k !== 'yem').map(([k, , tablo]) => parcaAd(k, tablo, r[k])).join(' · ')}</div><div><em>Hal alış</em> ${CESITLER.filter((f) => f.t === id).map((f) => `${f.ad} ${tl(kiloFiyati(f))}`).join(' · ')} (kilosu)</div>${ENAZ_CM[id] ? `<div><em>En az boy</em> ${ENAZ_CM[id]} cm, altını hal almaz</div>` : ''}`; };
-const kilavuzSay = () => { for (const k of $('kilavuzListe').children) { const l = para.liste.filter((f) => f.t === k.dataset.tur), r = k.querySelector('.kovada'); r.hidden = !l.length; r.textContent = `Buzlukta ${l.length} · ${l.reduce((t, f) => t + f.kg, 0).toFixed(1).replace('.', ',')} kg`; k.style.order = l.length ? -1 : 0; } };
-function kilavuzAc(acik) {
-  $('kilavuz').hidden = !acik;
-  if (acik) queueMicrotask(kilavuzSay);
-  if (!acik || kilavuzCizildi === oyunGunu()) return;
-  kilavuzCizildi = oyunGunu(); $('kilavuzListe').replaceChildren(); // fiyat günlük: yeni oyun gününde yeniden
-  for (const t of Object.values(TURLER)) {
-    const kutu = document.createElement('div');
-    const tuval = document.createElement('canvas');
-    tuval.width = 300; tuval.height = 150;
-    balikCiz(tuval.getContext('2d'), t, 140, 78, 250, {});
-    const yemler = Object.entries(t.yem).sort((a, b) => b[1] - a[1]).filter(([k]) => !kapali('yem', k)).slice(0, 3).map(([k]) => YEMLER[k]);
-    kutu.dataset.tur = t.kimlik; kutu.innerHTML = `<b>${t.ad}</b> <span class="kovada" hidden></span><p>${t.not}</p><div class="bilgi">${bilgiHTML(t.kimlik, TURLER, MERALAR)}<div><em>Yem</em> ${yemler.join(', ')} · ${KATMAN(t.derin)}</div>${kilavuzEk(t.kimlik)}</div>`;
-    kutu.prepend(tuval);
-    $('kilavuzListe').append(kutu);
-  }
-}
-$('kilavuzAc').onclick = () => { kilavuzAc(true); $('kilavuzAc').blur(); };
-$('kilavuzKapat').onclick = () => { kilavuzAc(false); $('kilavuzKapat').blur(); };
+// balık kılavuzu: Balıklarım penceresindeki tür sayfaları. Takım ve hal fiyatı buradan verilir
+avKaydiEk((id) => { const r = takimOner(id); return [
+  ['Takım', `${kgAd(hedefKilo(id))} için: ${PARCA.filter(([k]) => k !== 'yem').map(([k, , tablo]) => parcaAd(k, tablo, r[k])).join(' · ')}`],
+  ...(TURLER[id].yenmez ? [] : [['Hal alış', CESITLER.filter((f) => f.t === id).map((f) => `${f.ad} ${tl(kiloFiyati(f))}`).join(' · ') + ' (kilosu)', 1]]),
+]; });
+const kilavuzAc = () => { if (menuAcik) menuAc(false); avKaydiAc(); };
+$('kilavuzAc').onclick = () => { $('kilavuzAc').blur(); kilavuzAc(); };
 
 // ---------- girdi ----------
 const klavye = new Set();
@@ -821,7 +802,7 @@ const anaMenu = () => [
   ['Oyun', [
     ['simit', 'Oda', 'Arkadaşlarınla oyna', () => document.querySelector('.odaDugme').click(), 'O'],
     ['balik', 'Balıklarım', 'Türlerin ve son avların', () => avKaydiAc(), '', DONER],
-    ['kitap', 'Balık kılavuzu', 'Hangi balık, hangi yem', () => { menuAc(true); if (menuAcik) kilavuzAc(true); }, 'K'],
+    ['kitap', 'Balık kılavuzu', 'Hangi balık, hangi yem', () => kilavuzAc(), 'K'],
     ['oynat', 'Öğretici', 'Adım adım göstersin', () => ogretici.ac(), '', DONER],
     ['menu', 'Tuşlar', tusAcik ? 'Ekranda açık' : 'Ekranda göster', () => tusCevir(), 'H', { gor: !dokunda() }],
     ['ses', 'Teknenin sesi', 'Aç ya da kapat', () => $('sesAcKapa')?.click(), '', { gor: dokunda(), kal: 1 }],
@@ -3394,7 +3375,7 @@ ayarPen = ayarlarKur({
   kapandi: () => { menuAcik = false; menuTur = 'av'; if (menudenGeldi) menuAc(true); },
 });
 pencereKur({
-  menu: () => menuAc(false), kilavuz: () => kilavuzAc(false), kova: () => yemleme.kapat(), ayar: ayarKapat, ayarlar: () => ayarlarAc(false),
+  menu: () => menuAc(false), kova: () => yemleme.kapat(), ayar: ayarKapat, ayarlar: () => ayarlarAc(false),
   oda: () => oda.kapat(), sohbet: () => oda.sohbet.ac(false), yonetim: () => oda.uyelik.panel(false), avKaydi: () => avKaydiAc(false),
   halPen: () => hal.kapat(), haritaPen: () => harita.kapat(), diyalog: () => diyalog.kapat(), sozPen: () => sozPen.kapat(), yayinPen: () => yayin.kapat(),
   ayrinti: () => ayrinti.kapat(), mangalPen: () => mangal.kapat(), yemPen: () => yemPay.kapat(), susPen: () => sus.kapat(), ogrPen: () => ogretici.kapat(), dolapPen: () => yemek.kapat(), masaPen: () => salon.masaKapat(), yarisPen: () => yarisma.kapat(), saatPen: () => saat.kapat(),
@@ -3444,16 +3425,15 @@ const hesapAdimi = (dt) => {
   if (ayarAcik()) ayarGuncelle(dt);
   else if (menuAcik) {
     if (menuTur === 'ayar') { if (!arayuzAcik()) ayarPen.gir(g, dt, klavye, g.yanTut); g.ust = g.yan = 0; g.onay = false; }
-    const kilavuzda = !$('kilavuz').hidden, kn = menuTur === 'av' ? kumeNo(menuSatirlari()[menuSira][0]) : 0;
-    if (menuTur !== 'av' || kilavuzda) { /* aşağıda */ }
+    const kn = menuTur === 'av' ? kumeNo(menuSatirlari()[menuSira][0]) : 0;
+    if (menuTur !== 'av') { /* aşağıda */ }
     else if (menuDuzey === 0) { if (g.ust) kumeyeGec(kn - Math.sign(g.ust)); } // bölümler: yalnız yukarı aşağı; içine ✕ ile girilir
     else {
       if (g.ust) { const l = menuSatirlari().map((m, i) => (kumeNo(m[0]) === kn ? i : -1)).filter((i) => i >= 0); menuSira = l[(l.indexOf(menuSira) - Math.sign(g.ust) + l.length) % l.length]; S.secim(); menuCiz(); }
       if (g.yan && !menuSatirlari()[menuSira][4]) menuDegis(menuSira, g.yan); // iş satırı yalnız ✕ ile çalışır
     }
     if (menuTur === 'ayar' || !menuAcik) { /* yukarıda işlendi */ }
-    else if (!$('kilavuz').hidden) { if (g.onay || g.menu || g.dumen || klavye.has('bas:Escape') || g.yemle) kilavuzAc(false); else $('kilavuzListe').scrollTop -= g.ust * 160; }
-    else if ((g.yemle || klavye.has('bas:KeyK'))) kilavuzAc(true);
+    else if ((g.yemle || klavye.has('bas:KeyK'))) kilavuzAc();
     else if (g.r1 || g.l1 || klavye.has('bas:KeyE') || klavye.has('bas:KeyQ')) kumeyeGec(kumeNo(menuSatirlari()[menuSira][0]) + (g.r1 || klavye.has('bas:KeyE') ? 1 : -1));
     else if (g.menu) menuAc(false);
     else if (g.onay) {

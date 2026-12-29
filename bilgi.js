@@ -12,10 +12,10 @@ const AILE = {
 // boylar: [üst sınır, ad] küçükten büyüğe; olcu: 'kg' ya da 'cm'
 export const BILGI = {
   cipura: { latin: 'Sparus aurata', aile: 'sparidae', olcu: 'kg', boylar: [[0.12, 'İnce lidaki'], [0.25, 'Lidaki'], [0.5, 'Kaba lidaki'], [1.5, 'Çupra'], [99, 'Alyanak']],
-    yer: 'Dip balığı: yemini dibe yakın aranır. Kum, otluk, kafes altı. Çoğunlukla 1–30 m, irisi daha derine iner (FishBase: 150 m).', teknik: 'Dibe bırakma ya da dibe yakın şamandıra. İnce köstek.',
+    yer: 'Yemini kumda, otlukta ve kafes altında arar. Çoğunlukla 1–30 m; irisi daha derine iner.', teknik: 'Dibe bırakma ya da dibe yakın şamandıra. İnce köstek.',
     vurus: 'Önce bir tık, sonra uzun uzun ezer, tükürür. Kamış ucu çekilip kalınca vur.', saat: 'Gün doğumu ve batımı.' },
   levrek: { latin: 'Dicentrarchus labrax', aile: 'moronidae', olcu: 'cm', boylar: [[40, 'İspendek'], [999, 'Levrek']],
-    yer: 'Kafes dibi, taşlık burun, dere ağzı, köpüklü sular.', teknik: 'Mamun ya da sahte balık; şamandıra ve at-çek.',
+    yer: 'Kafes dibi, taşlık burun, dere ağzı, köpüklü sular.', teknik: 'Canlı mamun ya da karides; dibi bulup birkaç tur sar, uzun ince köstek.',
     vurus: 'Yemi emer, sonra yürür gider.', saat: 'Alacakaranlık, bulanık ve dalgalı hava.' },
   sargoz: { latin: 'Diplodus sargus', aile: 'sparidae', olcu: 'kg', boylar: [],
     yer: 'Kayalık dip, 5–30 m.', teknik: 'Dip takımı; midye, karides, deniz kurdu.',
@@ -61,13 +61,13 @@ export const BILGI = {
     boylar: [[20, 'Vonoz'], [25, 'Gaco'], [32, 'Çingene palamudu'], [45, 'Palamut'], [50, 'Kestane palamudu'], [60, 'Torik'], [65, 'Sivri'], [70, 'Altıparmak'], [999, 'Zindandelen']],
     yer: 'Açık su, bank üstü.', teknik: 'Çapari ya da orta suda sardalya.', vurus: 'Çarpar ve durmadan koşar.', saat: 'Sonbahar.' },
   akya: { latin: 'Lichia amia', aile: 'carangidae', olcu: 'kg', boylar: [],
-    yer: 'Kafes kenarı, akıntılı burun.', teknik: 'Canlı yem, iri sahte; kalın takım.',
+    yer: 'Kafes kenarı, akıntılı burun.', teknik: 'Canlı ya da bütün yem balığı; kalın takım.',
     vurus: 'Sert kapar, çok uzun koşar.', saat: 'Sabah erken.' },
   migri: { latin: 'Conger conger', aile: 'congridae', olcu: 'cm', boylar: [],
     yer: 'Kayalık dip, batık, iskele ayağı. Dibe yapışık yaşar.', teknik: 'Balık etli ya da kalamarlı dip takımı, kalın köstek.',
     vurus: 'Ağır ağır çeker; hemen kovuğuna girmeye çalışır.', saat: 'Gece ve alacakaranlık.' },
   zargana: { latin: 'Belone belone', aile: 'belonidae', olcu: 'cm', boylar: [],
-    yer: 'Açık suda yüzeye yakın, sürüyle.', teknik: 'Şamandıra sığ ayarlı ya da küçük sahte.',
+    yer: 'Açık suda yüzeye yakın, sürüyle.', teknik: 'Hafif kurşunla yüzeye yakın; sardalya ya da karides parçası.',
     vurus: 'Gagasıyla yoklar, birkaç denemede alır.', saat: 'Gündüz, sakin deniz.' },
   lahoz: { latin: 'Epinephelus aeneus', aile: 'epinephelidae', olcu: 'kg', boylar: [],
     yer: 'Derin taşlık ve kırık dip.', teknik: 'Dibe bırakma; sağlam takım, kalın köstek.',
@@ -127,26 +127,10 @@ export function boyAdi(id, balik, turAdi) {
   return BILGI[id].boylar.find(([ust]) => deger(id, balik) < ust + (BILGI[id].olcu === 'cm' ? 0.5 : 0))?.[1] ?? turAdi;
 }
 
-// kart ve kılavuz için HTML; balik verilirse kendi boy basamağı işaretlenir
-export function bilgiHTML(id, turler, meralar, balik) {
-  const b = BILGI[id];
-  const akraba = Object.keys(BILGI).filter((k) => k !== id && BILGI[k].aile === b.aile).map((k) => turler[k].ad);
-  const cins = b.latin.split(' ')[0];
-  const ayniCins = Object.keys(BILGI).filter((k) => k !== id && BILGI[k].latin.startsWith(cins + ' ')).map((k) => turler[k].ad);
-  const mera = Object.values(meralar).filter((m) => m.balik[id]).map((m) => `${m.ad.split(' ·')[0]} ~${Math.max(1, Math.round(turler[id].derin * m.derin))} m`);
-  let alt = 0;
-  const birim = b.olcu;
-  const boylar = b.boylar.map(([ust, ad]) => {
-    const aralik = ust > 90 ? `${alt} ${birim} üstü` : `${alt}–${ust} ${birim}`;
-    alt = ust;
-    const bu = balik && boyAdi(id, balik, turler[id].ad) === ad;
-    return bu ? `<b>▶ ${ad} (${aralik})</b>` : `${ad} (${aralik})`;
-  });
-  const satir = (ad, m) => `<div><em>${ad}</em> ${m}</div>`;
-  return satir('Familya', `${AILE[b.aile]} · <i>${b.latin}</i>`)
-    + (ayniCins.length ? satir('Aynı cins', ayniCins.join(', ') + ' (yakın akraba, ayrı tür)') : '')
-    + (akraba.length ? satir('Aynı familya', akraba.join(', ')) : satir('Akraba', 'oyunda aynı familyadan başka tür yok'))
-    + (boylar.length ? satir('Boy adları', boylar.join(' · ')) : '')
-    + satir('Yer', b.yer) + satir('Teknik', b.teknik) + satir('Vuruş', b.vurus) + satir('Saat', b.saat)
-    + satir('Meralar', turler[id].kafadan && !turler[id].kollu ? 'Hepsi, geceleyin' : mera.join(', '));
+export const aileAd = (id) => `${AILE[BILGI[id].aile]} · ${BILGI[id].latin}`;
+// boya göre adlar: [aralık, ad]
+export function boyAdlari(id) {
+  let alt = 0; const { olcu, boylar } = BILGI[id];
+  const yaz = (v) => (olcu === 'kg' && v < 1 ? Math.round(v * 1000) + ' g' : String(v).replace('.', ',') + ' ' + olcu);
+  return boylar.map(([ust, ad]) => { const r = ust > 90 && olcu === 'kg' || ust > 900 ? `${yaz(alt)} üstü` : alt ? `${yaz(alt)} – ${yaz(ust)}` : `${yaz(ust)} altı`; alt = ust; return [r, ad]; });
 }

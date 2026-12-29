@@ -15,6 +15,7 @@ const ceker = (id, tur) => KOVA[tur]?.ceker[id] ?? 0;
 import { deri, pulCiz, egri, burun, yuzgecler, gozYeri } from './balikcizim.js';
 
 import { boyAdi } from './bilgi.js';
+import { BICIM, CIFTLIK_SURU } from './suru.js';
 import { suruKur } from './baliksuru.js';
 for (const [kimlik, t] of Object.entries(TURLER)) t.kimlik = kimlik;
 
@@ -260,8 +261,6 @@ export function balikDunyasi(sahne, dunya) {
   const dipte = (x, z) => derinlikAl(mera, ...dunyaya(tekne, x, z));
   // balık her yerde değil: belli yerlerde sürü, küçük grup ya da tek başına durur
   // sürü balığı onlarcadır, taş balığı üç beş, orfoz soyu ve müren tek gezer. En çok 30: tutulanlar tek sayının bitlerinde tutulur
-  const BICIM = { sarigoz: [4, 10], sivriburun: [2, 6], yabani: [6, 14], tekir: [4, 9], yazili: [2, 4], benekli: [3, 6], trakonya: [1, 2], balon: [1, 3], ahtapotb: [1, 1], loligo: [8, 18], kupes: [20, 30], istavrit: [22, 30], kolyoz: [18, 30], kefal: [10, 22], isparoz: [10, 20], melanur: [14, 26], palamut: [10, 24], lufer: [10, 22], sargoz: [4, 9], karagoz: [4, 10], mirmir: [3, 7], barbun: [5, 12], mercan: [2, 6], levrek: [2, 5], cipura: [3, 8], sinarit: [1, 2], akya: [2, 6], migri: [1, 1], zargana: [10, 20], lidaki: [14, 26], lahoz: [1, 1], iskorpit: [1, 2], lipsoz: [1, 1], hani: [3, 6], eskina: [3, 6], minekop: [3, 7], tranca: [1, 2], kirma: [5, 12], lambuka: [5, 12], avci: [2, 5], iskarmoz: [6, 14], tombik: [18, 28], izmarit: [16, 28], sarpa: [14, 26], kirlangic: [1, 3] };
-  const CIFTLIK_SURU = { cipura: [18, 28], levrek: [10, 20], kefal: [14, 26] }; // kafes dibinde yeme alışmış kalabalık
   // sürü kendi katında topludur: sapma (-1..0,5) katın neresinde durduğunu söyler. Sığda kat da daralır
   const katYeri = ([a, b], dip, sapma) => { const k = Math.min(1, dip * 0.5 / b), al = a * k, us = b * k; return Math.max(0.15, al + (us - al) * sinirla((sapma + 1) / 1.5, 0, 1) + rastgele(-0.12, 0.12) * (us - al)); };
   function olustur(x, z, id, oran = boyOrani(), sapma = 0) {
