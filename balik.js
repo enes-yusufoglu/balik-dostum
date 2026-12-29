@@ -472,7 +472,7 @@ export function balikDunyasi(sahne, dunya) {
     return p;
   }
   function yerleriYurut(dt, gurultu) {
-    const son = Math.exp(-dt / KOKU_OMRU), [hizlar] = [[1 / 2, 1 / 3.5, 1 / 6, 1 / 6]];
+    const son = Math.exp(-dt / KOKU_OMRU), hizlar = [1 / 1.1, 1 / 2.2, 1 / 4, 1 / 5];
     for (const p of yerler) {
       p.yas += dt; p.koku *= son; p.dip *= son; p.ust *= son;
       for (const k in p.tur) if (!p.taban) p.tur[k] *= Math.exp(-dt / (KOKU_OMRU * 3)); else p.tur[k] = Math.max(p.tur[k] * son, { hamur: 0.8, yengec: 0.5 }[k] ?? 0);
@@ -735,9 +735,21 @@ export function balikDunyasi(sahne, dunya) {
     }
   }
   const yakinYer = (x, z, r = 14) => { let en = null, m = r; for (const p of yerler) { const [a, b] = yerele(tekne, p.X, p.Z), d = Math.hypot(a - x, b - z); if (d < m) { m = d; en = p; } } return en && { p: en, d: m }; };
-  const bereket = (x, z) => { const y = yakinYer(x, z); return y ? sinirla(1.3 - y.d / 12, 0, 1) * sinirla(y.p.koku / 0.4, 0, 1) : 0; };
+  const bereket = (x, z) => { const y = yakinYer(x, z); return y ? sinirla(1.3 - y.d / 12, 0, 1) * sinirla(y.p.koku / 0.25, 0, 1) : 0; };
   // meranın kokusu bu türü ne kadar kızıştırdı (0..1)
-  const cekiyor = (x, z, id) => { const y = yakinYer(x, z); return y ? yerCekim(y.p, id) * sinirla(1.3 - y.d / 12, 0, 1) * sinirla(y.p.koku / 0.4, 0, 1) : 0; };
+  const cekiyor = (x, z, id) => { const y = yakinYer(x, z); return y ? yerCekim(y.p, id) * sinirla(1.3 - y.d / 12, 0, 1) * sinirla(y.p.koku / 0.25, 0, 1) : 0; };
+  // iğne atılan yemin içinde mi (0..1): aynı yerde ve aynı katta duran iğneyi kapışan balık hemen bulur
+  const yemBasi = (x, z, derin) => {
+    let en = 0;
+    for (const y of yemler) {
+      const v = y.torba ? y.dokulen ?? 0 : y.kalan; if (v < 0.03) continue;
+      const m = Math.hypot(y.x - x, y.z - z) / ((y.yay ?? 1.2) + 2.2), d = (y.derin - derin) / 2.6;
+      en = Math.max(en, Math.exp(-m * m - d * d) * Math.min(1, v / 0.35 + 0.25));
+    }
+    return en;
+  };
+  // yemlenen yere gelmiş balık sayısı
+  const yemde = (x, z) => { const y = yakinYer(x, z, 16); return y && y.p.koku > 0.05 ? liste.filter((f) => !f.kac && (f.obek?.yer === y.p || f.lokmaT > 0) && Math.hypot(f.x - x, f.z - z) < 16).length : 0; };
   const kaynamaya = (x, z) => (kaynama && Math.hypot(x - kaynama.x, z - kaynama.z) < 7 ? 1 : 0);
   // kaptanın ve bulucunun okuduğu özet
   function durum(x = 0, z = 0) {
@@ -982,7 +994,7 @@ export function balikDunyasi(sahne, dunya) {
     get kaynama() { return kaynama; },
     set kir(k) { kirli = k; },
     torbaKalite, yemliYerler: () => yerler.filter((p) => !p.taban && p.koku > 0.02).sort((a, b) => b.koku - a.koku).slice(0, 4).map((p) => { const [x, z] = yerele(tekne, p.X, p.Z); return { no: p.no, x, z, guc: Math.min(1, p.koku / 0.8) }; }),
-    babaKoy, babaAl, meraSec, guncelle, ekranaKoy, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, cagir, bereket, cekiyor, durum, yakinYer, kacir, modelAl,
+    babaKoy, babaAl, meraSec, guncelle, ekranaKoy, yuzdur, derinGit, yemAt, torbaIndir, torbaAl, sizdir, yerlerAl, cagir, yemBasi, yemde, bereket, cekiyor, durum, yakinYer, kacir, modelAl,
     korkut(b, sure) { korkut(b, sure); if (b.obek) ortak.gonder({ t: 'kork', f: kim(b), s: Math.round(sure / kolay) }); },
     // kovadan alınıp gösterilen balık: denizdekilerden değildir, bir süreye yayılmaz
     goster(id, kilo, uzunluk, ad) { const b = { ...TURLER[id], ad, id, kilo, uzunluk, olcek: uzunluk / 100, x: 0, y: 1, z: 0, derinlik: 0, aci: 0, hiz: 0, faz: 0, tok: 1, mesgul: 'elde', gosteri: true, model: null, kac: 0, sakin: 0, kx: 0, ky: 0, kz: 0, bekle: 0, dur: 0 }; liste.push(b); modelAl(b); return b; },
