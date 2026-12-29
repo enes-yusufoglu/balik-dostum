@@ -15,7 +15,7 @@ stil.textContent = `#sahilKart{position:fixed;left:50%;top:max(84px,calc(env(saf
 @keyframes sgYan{50%{background:#ff5a4a}} body:has(#sahilKart:not([hidden])) #alt{visibility:hidden} body:has(#sahilKart:not([hidden])) #bildirim{margin-top:48px !important} body.dokun #sahilKart{font-size:13px;top:max(46px,calc(env(safe-area-inset-top) + 40px))} body.dokun:has(#sahilKart:not([hidden])) #bildirim{margin-top:92px !important} body:has(#diyalog:not([hidden])) #sahilKart{visibility:hidden}`;
 document.head.append(stil);
 
-export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dumende, para, de, oltaBos, oltaTopla, herkesBos, uyuyor, uygun, tus, titret = () => {} }) {
+export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dumende, para, de, oltaBos, oltaTopla, herkesBos, uyuyor, uygun, tus, titret = () => {}, cezaGel }) {
   const T = balik.tekne, r = (a, b) => a + Math.random() * (b - a);
   let hal = '', x = 0, z = 0, h = 0, v = 0, fark = false, farkM = 200, sure = 0, kac = false, yakin = 0, yakinda = 0, sayac = r(2400, 5400), uyariAn = -1e9, uyar = false, yanT = 0, gonderT = 0, sonHaber = 0, uzakT = 0, teklif = 0, teklifOldu = false, diger = null, topT = 0, yan = 1, zaman = 0, cizT = 0, hedef = null;
   const kart = Object.assign(document.createElement('div'), { id: 'sahilKart', hidden: true }), isik = document.createElement('i'), yazi = document.createElement('span'), dugme = document.createElement('button'); kart.append(isik, yazi, dugme); document.body.append(kart); dugme.onclick = () => evet();
@@ -52,8 +52,8 @@ export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dum
   function uyarildi() { uyariAn = zaman; S.telsiz?.(); bildir('Sahil güvenlik uyardı: çiftliğe yüz metreden yakın avlanmak yasak. Bir daha gelirse ceza yazabilir.', 9); }
   function haberVer() { if (hal !== 'gel' || fark || uyar) return; if (oda().yonetir) gorundu('', true); else { yol({ h: 'haber' }); bildir('Kaptana seslendin!', 2); } }
   function sonuc(kacti) { // herkes kendi cezasını öder
-    const c = CEZA.yasak, odenen = Math.min(c, Math.floor(para.tl)); void kacti; if (odenen > 0) para.harca(odenen); if (c > odenen) para.borclan(c - odenen); S.telsiz?.();
-    bildir(`Sahil güvenlik cezası: ${tl(c)}. Uyarıdan sonra yine yasak bölgedeydik.${c > odenen ? ` ${tl(c - odenen)} borç yazıldı.` : ''}`, 9);
+    const c = CEZA.yasak; void kacti; para.borclan(c); para.cezaYeni = { n: c, an: Date.now() }; S.telsiz?.(); setTimeout(() => cezaGel?.(), 3200);
+    bildir(`Sahil güvenlik cezası: ${tl(c)}. Uyarıdan sonra yine yasak bölgedeydik. Telefonundan karekodla öde: hemen ödersen dörtte bir eksik.`, 9);
   }
 
   // ---------- bot sürüşü ----------

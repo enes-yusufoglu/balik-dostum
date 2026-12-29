@@ -37,6 +37,7 @@ export function gostergeKur(g) {
     kova: () => { const l = para.liste, kg = para.toplamKg(), b = l.reduce((a, f) => (!a || f.kg > a.kg ? f : a), null); return ['Buzluğun', l.length ? `${l.length} balık, ${kesir(kg)} kg. Halde ${tl(para.toplamTl())} eder. En büyüğü ${tamAd(b)}, ${kesir(b.kg, 2)} kg.` : 'Şimdilik boş. Tuttuğun balık buraya girer.', kg > para.sigar() ? `Buzluk ${para.sigar()} kg alır, taştı. Limana dönüp sat.` : '', dug('Buzluğu aç', g.ac.kova)]; },
     su: () => ['Sudaki yemlemen', 'Attığın yemleme suda dağılıyor. Azaldıkça balık da dağılır, yenisini at.'],
     ac: () => ['Acıktın', 'Açken kolun zayıflar, tasmayı geç vurursun.', '', yol('dolap')],
+    borc: () => [`Ceza borcun ${tl(para.borc)}`, para.borc > para.tl ? 'Ödeyecek paran yok: aklın orada, vuruşa geç kalırsın, çabuk yorulursun. Satışın yarısı borcuna gider.' : 'Telefonundan karekodla ödeyebilirsin.', '', dug('Telefonu aç', g.ac.telefon)],
     tok: () => ['Fazla doydun', 'Bir süre ağırlaşırsın, kendiliğinden geçer.'],
     ...Object.fromEntries(Object.entries(EKIP).map(([k, [a, b]]) => [k, () => [a, b, '', k === 'igne' ? (D.kutuda ? null : yol('kutu')) : k === 'ip' ? takim() : null]])),
   };

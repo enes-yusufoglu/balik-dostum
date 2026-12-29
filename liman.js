@@ -8,6 +8,7 @@ import { grafik } from './grafik.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { dondur } from './heykel.js';
 import { carsiKur, MARKET } from './carsi.js';
+import { BANKAMATIK } from './banka.js';
 import { bakkalKur } from './bakkal.js';
 
 const DY = 0.8;
@@ -32,9 +33,13 @@ function carsiAgi() {
   for (let i = 0; i < 17; i++) { const x = -13 + i * 2.1 + rast(i) * 1.1, z = 33 + rast(i + 40) * 3.4, b = 3.6 + rast(i + 9) * 2.6;
     if (i % 3 === 1) { u.koy(new THREE.IcosahedronGeometry(1, 1).scale(1.35, 0.85, 1.1), ['#55703a', '#667f45'][i % 2], x, 0.75, z); u.koy(new THREE.IcosahedronGeometry(0.8, 1), '#5f7a40', x + 1.1, 0.6, z + 0.3); continue; }
     u.koy(new THREE.CylinderGeometry(0.42, 0.62, b * 0.55, 8, 1), ['#33502f', '#3a5934', '#2f4a2c'][i % 3], x, b * 0.32, z); u.koy(new THREE.ConeGeometry(0.44, b * 0.62, 8, 1), ['#3b5c35', '#42663b', '#365531'][i % 3], x, b * 0.88, z); }
+  // bankamatik: marketle balıkhanenin arasında, yüzü denize
+  { const [X, Z] = BANKAMATIK; u.kutu(1.5, 0.05, 1.5, '#9aa4a6', X, 0.025, Z - 0.1); u.kutu(0.78, 1.95, 0.62, '#1f7a5a', X, 1, Z); u.kutu(0.96, 0.4, 0.8, '#17594a', X, 2.16, Z - 0.05); u.kutu(0.66, 0.5, 0.04, '#0f1a20', X, 1.42, Z - 0.315); u.kutu(0.56, 0.4, 0.02, '#8fd8ff', X, 1.42, Z - 0.338);
+    u.kutu(0.7, 0.05, 0.26, '#cfd6d8', X, 1.03, Z - 0.42, 0, 0.35); for (let i = 0; i < 12; i++) u.kutu(0.045, 0.02, 0.035, '#2b3036', X - 0.2 + (i % 3) * 0.06, 1.075 - (i / 3 | 0) * 0.016, Z - 0.35 - (i / 3 | 0) * 0.047, 0, 0.35);
+    u.kutu(0.16, 0.05, 0.02, '#ffd166', X + 0.2, 1.17, Z - 0.32); u.kutu(0.36, 0.05, 0.03, '#0f1a20', X, 0.86, Z - 0.315); }
   return u.bitir();
 }
-LIMAN_ENGEL.push([-9.4, 27.65, 0.95, 0.25], [20.6, 27.65, 0.95, 0.25]);
+LIMAN_ENGEL.push([BANKAMATIK[0], BANKAMATIK[1], 0.48, 0.42], [-9.4, 27.65, 0.95, 0.25], [20.6, 27.65, 0.95, 0.25]);
 const EK_ENGEL = [[MARKET.x, 25.5, 2, 1.7], [MARKET.x - 1.75, 23.6, 0.75, 0.45], [MARKET.x + 1.75, 23.6, 0.75, 0.45], [20.5, 22.9, 0.4], [21.1, 22.3, 0.4]]; LIMAN_ENGEL.push(...EK_ENGEL);
 
 export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
@@ -53,6 +58,7 @@ export function limanKur({ ayrinti, isikNoktalari, tabela, sadelestir }) {
     kurulu = true; geceKur();
     const g = new THREE.Mesh(carsiAgi(), mat); g.position.y = DY; g.castShadow = g.receiveShadow = true; kok.add(g);
     const b2 = tabela('ÇARŞI MARKET', 2.7, 0.46, '#2f5d50', '#fff3cf', 'bakkal · manav · soğuk içecek'); b2.position.set(MARKET.x, DY + 2.86, MARKET.on - 0.42); kok.add(b2);
+    const b3 = tabela('HARMAN BANKASI', 0.92, 0.3, '#17594a', '#ffd166', 'bankamatik'); b3.position.set(BANKAMATIK[0], DY + 2.16, BANKAMATIK[1] - 0.465); kok.add(b3);
     for (const [tip, renk, x, z, h] of TEKNE) { const [geo] = YAP[tip](renk), b = new THREE.Mesh(geo, tekMat); b.position.set(x, 0, z); b.rotation.y = h; b.castShadow = tip !== 'gulet'; kok.add(b); tekneler.push(b); }
     sadelestir(kok);
   }

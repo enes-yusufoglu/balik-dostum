@@ -6,6 +6,7 @@ import { cizim, simge } from './simge.js';
 import { YEMEK, DOLAP_EN, tl } from './para.js';
 import { paketCiz, tamAdi } from './yemek.js';
 import { tusCiz } from './tus.js';
+import { banka } from './banka.js';
 
 const ILK = location.port === '8084' ? 0 : 180, ILK2 = ILK && 271; // yem paylaşmayı, yiyecek ve parayı bilen en eski sürümler
 
@@ -38,18 +39,19 @@ export function yemPaylasKur({ para, oda, bildir, S, bagliMi, kolVar }) {
   const adi = (id) => digerleri().find((k) => k.id === id)?.ad ?? 'Arkadaşın';
   const benimki = () => para.yemVar().map((k) => [k, para.yem(k), YEM_PAKET[k].sahte ? 100 : Math.round(para.yemTaze(k))]);
   const say = (k) => (k === 'tl' ? para.tl : yiyecek(k) ? para.yemekVar(yiyecek(k)) : para.yem(k)), yemekler = () => Object.keys(YEMEK).filter((k) => para.yemekVar(k) > 0).map((k) => ['ye:' + k, para.yemekVar(k)]);
-  const cikar = (k, n) => { if (k === 'tl') return para.harca(n) ? { n } : null; if (yiyecek(k)) { const a = para.yemekVer(yiyecek(k), n); return a ? { n: a } : null; } return para.yemKullan(k, n, 1); };
+  const cikar = (k, n, ek) => { if (k === 'tl') return (ek ? para.bankadan(n) : para.harca(n)) ? { n } : null; if (yiyecek(k)) { const a = para.yemekVer(yiyecek(k), n); return a ? { n: a } : null; } return para.yemKullan(k, n, 1); };
   const yerVar = (k, n) => (k === 'tl' ? true : yiyecek(k) ? DOLAP_EN - para.yemekSay() >= n : YEM_EN_COK - para.yem(k) >= n);
   const koy = (k, n, boy, s) => { if (k === 'tl') para.kazan(n); else if (yiyecek(k)) para.yemekKoy(yiyecek(k), n); else para.yemEkle(k, n, boy, s); };
   const kapat = () => { pen.hidden = true; };
 
   function sor() { onda = ondaYe = null; clearTimeout(sorT); if (!kime) return; yolla('sor', kime); const k0 = kime; sorT = setTimeout(() => { if (!onda && kime === k0 && !pen.hidden) { onda = 'yok'; ciz(); } }, 5000); }
-  function ver(kim, k, n) {
+  // ek: telefonla gönderilen para { borc, bitti }: hesaptan çıkar, karşının hesabına yatar
+  function ver(kim, k, n, ek) {
     if (!digerleri().some((x) => x.id === kim)) return bildir('Arkadaşın odadan çıkmış.', 2.5);
-    const al = cikar(k, n); if (!al) { S.carpma(0.05); return bildir(k === 'tl' ? 'O kadar paran yok.' : `Sende ${adsiz(k)} kalmamış.`, 2.5); }
-    const id = oda().kimlik.slice(-6) + Date.now().toString(36) + ++no, y = { no: id, k, n: al.n, ...(al.boy === undefined ? {} : { boy: al.boy, s: Math.round(al.s) }) }, isim = adi(kim);
-    const geri = (neden) => { const v = yolda.get(id); if (!v) return; v.t.forEach(clearTimeout); yolda.delete(id); koy(k, al.n, al.boy, al.s); bildir(neden, 3); if (!pen.hidden) ciz(); };
-    yolda.set(id, { kim, geri, isim, k, n: al.n, t: [2, 4, 6].map((sn) => setTimeout(() => yolla('ver', kim, y), sn * 1000)).concat(setTimeout(() => geri(`${isim} alamadı, ${soz(k, al.n)} sana geri kondu.`), 9000)) });
+    const al = cikar(k, n, ek); if (!al) { S.carpma(0.05); return bildir(k === 'tl' ? 'O kadar paran yok.' : `Sende ${adsiz(k)} kalmamış.`, 2.5); }
+    const id = oda().kimlik.slice(-6) + Date.now().toString(36) + ++no, y = { no: id, k, n: al.n, ...(al.boy === undefined ? {} : { boy: al.boy, s: Math.round(al.s) }), ...(ek ? { b: 1 } : {}), ...(ek?.borc ? { o: 1 } : {}) }, isim = adi(kim);
+    const geri = (neden) => { const v = yolda.get(id); if (!v) return; v.t.forEach(clearTimeout); yolda.delete(id); koy(k, al.n, al.boy, al.s); if (ek) para.bankaya(al.n); ek?.bitti?.(); bildir(neden, 3); if (!pen.hidden) ciz(); };
+    yolda.set(id, { kim, geri, isim, k, ek, n: al.n, t: [2, 4, 6].map((sn) => setTimeout(() => yolla('ver', kim, y), sn * 1000)).concat(setTimeout(() => geri(`${isim} alamadı, ${soz(k, al.n)} sana geri kondu.`), 9000)) });
     yolla('ver', kim, y); S.secim(); if (!pen.hidden) ciz();
   }
   function isteKapat(cevap) { if (!istek) return; clearTimeout(istek.t); const i = istek; istek = null; kart.hidden = true; if (cevap) yolla('yok', i.kim, { k: i.k }); return i; }
@@ -80,6 +82,7 @@ export function yemPaylasKur({ para, oda, bildir, S, bagliMi, kolVar }) {
     (pen.querySelector(`[data-k="${odak}"]`) ?? pen.querySelector('.sek .on') ?? kap).focus({ preventScroll: true });
   }
   return {
+    arkadaslar: () => digerleri().map((k) => ({ id: k.id, ad: k.ad, yeni: (k.s ?? 0) >= (ILK ? 372 : 0) })), gonder: (kim, n, borc, bitti) => ver(kim, 'tl', n, { borc, bitti }),
     kapat, evet, get acik() { return !pen.hidden; }, get bekleyen() { return !!istek; }, _: { ver, yolda },
     ac(s) { if (s) sekme = s; if (!digerleri().some((k) => k.id === kime)) kime = digerleri()[0]?.id ?? null; pen.hidden = false; sor(); ciz(); },
     geldi(kim, y, ad) {
@@ -87,7 +90,7 @@ export function yemPaylasKur({ para, oda, bildir, S, bagliMi, kolVar }) {
       const k = gecerliMal(y.k) ? y.k : null, isim = ad ?? 'Biri';
       if (y.i === 'sor') return yolla('var', kim, { l: benimki(), ye: yemekler() });
       if (y.i === 'var') { if (kim === kime && Array.isArray(y.l)) { onda = y.l.slice(0, 20).filter((x) => Array.isArray(x) && Object.hasOwn(YEM_PAKET, x[0]) && x[1] > 0).map(([a, n, s]) => [a, Math.min(YEM_EN_COK, Math.round(+n)), +s || 0]); ondaYe = (Array.isArray(y.ye) ? y.ye : []).slice(0, 40).filter((x) => Array.isArray(x) && gecerliMal(x[0]) && yiyecek(x[0]) && x[1] > 0).map(([a, n]) => [a, Math.min(DOLAP_EN, Math.round(+n))]); if (!pen.hidden) ciz(); } return; }
-      if (y.i === 'aldi') { const v = yolda.get(y.no); if (v?.kim === kim) { v.t.forEach(clearTimeout); yolda.delete(y.no); bildir(`${v.isim} aldı: ${soz(v.k, v.n)}.`, 2.5); if (!pen.hidden) sor(), ciz(); } return; }
+      if (y.i === 'aldi') { const v = yolda.get(y.no); if (v?.kim === kim) { v.t.forEach(clearTimeout); yolda.delete(y.no); if (v.ek) { banka.isle(`${v.isim}${v.ek.borc ? ', borç' : ''}`, -v.n); if (v.ek.borc) banka.dostYaz(kim, v.isim, v.n); v.ek.bitti?.(); } bildir(`${v.isim} aldı: ${soz(v.k, v.n)}.`, 2.5); if (!pen.hidden) sor(), ciz(); } return; }
       if (y.i === 'dolu') { const v = yolda.get(y.no); if (v?.kim === kim) v.geri(`${v.isim} için yer yok, ${yiyecek(v.k) ? 'dolabı' : 'kutusu'} dolu. Sende kaldı.`); return; }
       if (y.i === 'yok') return k && bildir(`${isim} şimdi ${adsiz(k)} veremiyor.`, 3);
       if (!k) return;
@@ -101,7 +104,7 @@ export function yemPaylasKur({ para, oda, bildir, S, bagliMi, kolVar }) {
       if (y.i === 'ver' && typeof y.no === 'string') {
         if (!alinan.has(y.no)) { // aynı paket yeniden gelebilir: bir kez kutuya girer
           const yer = yerVar(k, n); alinan.set(y.no, yer); if (alinan.size > 60) alinan.delete(alinan.keys().next().value);
-          if (yer) { koy(k, n, [0, 1, 2].includes(y.boy) ? y.boy : 1, Math.max(0, Math.min(100, +y.s || 0))); if (k === 'tl') S.para(); else S.secim(); bildir(`${isim} sana ${soz(k, n)} verdi. ${k === 'tl' ? `Paran ${tl(para.tl)}` : `Sende ${say(k)} tane`} oldu.`, 3.5); if (!pen.hidden) ciz(); } else bildir(`${isim} ${adsiz(k)} veriyordu ama ${yiyecek(k) ? 'dolabın' : 'kutun'} dolu.`, 3);
+          if (yer) { koy(k, n, [0, 1, 2].includes(y.boy) ? y.boy : 1, Math.max(0, Math.min(100, +y.s || 0))); if (k === 'tl' && y.b) { para.bankaya(n); banka.isle(`${isim}${y.o ? ', borç' : ''}`, n); if (y.o) banka.dostYaz(kim, isim, -n); } if (k === 'tl') S.para(); else S.secim(); bildir(k === 'tl' && y.b ? `${isim} hesabına ${tl(n)} gönderdi${y.o ? (banka.dost(kim) < 0 ? `: ona ${tl(-banka.dost(kim))} borcun var` : banka.dost(kim) > 0 ? `: sana ${tl(banka.dost(kim))} borcu kaldı` : ': borç kapandı') : ''}.` : `${isim} sana ${soz(k, n)} verdi. ${k === 'tl' ? `Paran ${tl(para.tl)}` : `Sende ${say(k)} tane`} oldu.`, 3.5); if (!pen.hidden) ciz(); } else bildir(`${isim} ${adsiz(k)} veriyordu ama ${yiyecek(k) ? 'dolabın' : 'kutun'} dolu.`, 3);
         }
         yolla(alinan.get(y.no) ? 'aldi' : 'dolu', kim, { no: y.no });
       }

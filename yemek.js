@@ -124,7 +124,7 @@ export function yemekKur({ tekne, bildir, S, paylas }) {
     // mangaldan pay: iyi pişmiş balık daha çok doyurur
     balik(kg, iyi, cig) { para.doy(Math.min(55, 18 + kg * 70) * (cig ? 0.35 : iyi ? 1 : 0.75)); if (cig) { mide = Date.now() + 120000; S.midem?.(); } },
     // çok aç ya da çok tokken av biraz zorlaşır; arada fark yok
-    etki() { const t = para.tok; if (mide > Date.now()) return MIDE; return t < TOK.cokAc ? AC : t > TOK.fazla ? FAZLA : null; },
+    etki() { const t = para.tok; if (mide > Date.now()) return MIDE; return t < TOK.cokAc ? AC : para.borc > para.tl ? BORC : t > TOK.fazla ? FAZLA : null; },
     guncelle(dt, k) {
       const hedef = pen.hidden ? 0 : -1.75, r = kapak.rotation.y; if (Math.abs(hedef - r) > 0.002) { kapak.rotation.y = r + (hedef - r) * Math.min(1, dt * 7); ic.visible = kapak.rotation.y < -0.02; }
       if ((son += dt) < 2) return; son = 0; g.visible = Math.hypot(k.x - D.x, k.z - D.z) < 14;
@@ -134,6 +134,6 @@ export function yemekKur({ tekne, bildir, S, paylas }) {
   };
 }
 let mide = 0; const MIDE = { guc: 1.08, pencere: 0.88, dinc: 0.9 }; // çiğ balık: iki dakika mide bulantısı, soda geçirir
-const AC = { guc: 1.12, pencere: 0.84, dinc: 0.86 }, FAZLA = { guc: 1.05, pencere: 0.87, dinc: 0.93 };
+const AC = { guc: 1.12, pencere: 0.84, dinc: 0.86 }, FAZLA = { guc: 1.05, pencere: 0.87, dinc: 0.93 }, BORC = { guc: 1.1, pencere: 0.82, dinc: 0.86 }; // ödenemeyen borç: akıl orada kalır
 export const tamAdi = (k) => { const y = YEMEK[k]; return `${y.marka} ${y.ad}`.trim(); };
 

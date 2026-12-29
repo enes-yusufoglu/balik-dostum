@@ -59,7 +59,7 @@ function enYakin(ogeler, el, dx, dy) {
   }
   return en;
 }
-export const arayuzAcik = () => !!pencere() || !!document.getElementById('sehirSec');
+export const arayuzAcik = () => !!pencere() || !!document.querySelector('#sehirSec,#telefon');
 
 function klavyeKapat() { if (tus) hedef?.dispatchEvent(new Event('change', { bubbles: true })); if (tus) donus = hedef; tus?.remove(); tus = null; }
 export function klavyeAc(kutu) {

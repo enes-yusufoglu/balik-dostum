@@ -6,6 +6,7 @@ import { boyAdi } from './bilgi.js';
 import { oyunGunu, SAAT_SN } from './saat.js';
 import { GIYIM } from './gorunum.js';
 import { kayit, BASLANGIC_AN } from './kayit.js';
+import { banka } from './banka.js';
 import { KUTU, kutuOku, kutuKg } from './kutu.js';
 import { yeni as yeniParca, STOK_BASLA, STOK_PAKET, STOK_EN, yaz as ekipYaz, oku as ekipOku, DEDE, tamirTl, bakimTl } from './ekipman.js';
 
@@ -259,6 +260,7 @@ function takimBirlestir(...l) {
   P.takim = t; try { localStorage.setItem(TAKIM_ANAHTAR(), t.join(',')); } catch { /* defterde de var */ } return true;
 }
 function sakla(olay) {
+  if (banka.hesap > P.tl) banka.yap(P.tl);
   if (olay) { P.n++; P.z = Math.max(Date.now(), BASLANGIC_AN); }
   const p = paket();
   try { localStorage.setItem(YENITUR_ANAHTAR(), P.liste.filter((f) => TUR_AD.indexOf(f.t) >= ILK_TUR).map(satir).join(';')); localStorage.setItem(YEMEK_ANAHTAR(), p.a); localStorage.setItem(YENIYEM_ANAHTAR(), YENI_YEM.filter((k) => P.yem[k] > 0).map((k) => k + ':' + P.yem[k]).join(',')); localStorage.setItem(EKIP_ANAHTAR(), p.e); localStorage.setItem(ANAHTAR(), JSON.stringify(p)); } catch { /* gizli pencere: açık kaldığı sürece sürer */ }
@@ -287,6 +289,12 @@ function eskiyiAt() {
 
 export const para = {
   get tl() { return P.tl; }, get liste() { return P.liste; }, 
+  // toplam para cepte ve bankada durur; harcama önce cepten, telefonla ödeme önce hesaptan
+  get banka() { return Math.max(0, Math.min(banka.hesap, Math.floor(P.tl))); }, get nakit() { return Math.max(0, Math.floor(P.tl) - para.banka); },
+  bankaya(n) { const h = para.banka, y = Math.max(-h, Math.min(para.nakit, Math.round(n))); if (y) { banka.yap(h + y); haber(); } return y; },
+  bankadan(n) { const h = para.banka; if (h < n) return false; banka.yap(h - n); P.tl -= Math.round(n); sakla(true); return true; },
+  oder(n) { const v = Math.min(Math.floor(P.tl), Math.round(n)); if (v <= 0) return 0; banka.yap(Math.max(0, para.banka - v)); P.tl -= v; sakla(true); return v; },
+  cezaYeni: null, kesildi: null,
   get borc() { try { return Math.max(0, +localStorage.getItem('balik-borc-' + kayit.id) || 0); } catch { return 0; } }, borclan(n) { try { localStorage.setItem('balik-borc-' + kayit.id, Math.max(0, Math.round(para.borc + n))); } catch { /* gizli pencere */ } haber(); },
   get buz() { return P.buz; }, get su() { return P.buz > 0 ? 0 : P.su; }, get torba() { return P.bt; },
   // buzluğun başında: '' ya da neden olmadığı
@@ -384,8 +392,9 @@ export const para = {
     const fis = [], gun = oyunGunu(); // boyu küçüğü hal almaz, kasada kalır
     P.liste = P.liste.filter((f) => { if (!nolar.includes(f.no) || kucuk(f)) return true; fis.push({ ad: tamAd(f), kg: f.kg, s: f.s, tl: ucret ?? deger(f, gun) }); return false; });
     const toplam = fis.reduce((t, f) => t + f.tl, 0);
-    if (fis.length) { P.tl += toplam; P.satis += toplam; sakla(true); }
-    return { fis, toplam };
+    const kes = Math.min(para.borc, Math.floor(toplam / 2)); // ceza borcu varken satışın yarısı ona gider
+    if (fis.length) { P.tl += toplam - kes; P.satis += toplam; sakla(true); if (kes > 0) { para.borclan(-kes); para.kesildi?.(kes); } }
+    return { fis, toplam, kes };
   },
   // yem olan, bırakılan, kediye verilen: tek numara ya da liste; çıkanları döndürür
   cikar(nolar) { const l = [].concat(nolar), c = P.liste.filter((x) => l.includes(x.no)); if (c.length) { P.liste = P.liste.filter((x) => !c.includes(x)); sakla(true); } return c; },
