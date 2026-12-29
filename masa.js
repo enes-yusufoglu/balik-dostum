@@ -19,8 +19,8 @@ export function gecerliDurum(d) {
   return new Set(hepsi).size === hepsi.length;
 }
 
-export function masaKur({ kok, S, bildir, oda, yolla, kule = null, haber = () => '' }) {
-  const digerleri = new Map(); let d = null, acik = false, geldim = 0, saat = 0, varT = 0, bekle = 0, sonKurucu = null, degisim = 0, son = '', raf = Array(30).fill(null), sec = null, elNo = '', surukle = null, bitir = null, ekle = null, eskiV = 0;
+export function masaKur({ kok, S, bildir, oda, yolla, kule = null, haber = () => '', kutu = () => 'okey', baska = null }) {
+  const digerleri = new Map(); let d = null, acik = false, geldim = 0, saat = 0, varT = 0, bekle = 0, sonKurucu = null, degisim = 0, son = '', raf = Array(30).fill(null), sec = null, elNo = '', surukle = null, bitir = null, ekle = null, eskiV = 0, acildi = 0;
   const ben = () => String(oda.kimlik || 'ben');
   const kisiler = () => [...(acik ? [{ id: ben(), s: geldim }] : []), ...[...digerleri].map(([id, v]) => ({ id, s: v.s }))].sort((a, b) => a.s - b.s || (a.id < b.id ? -1 : 1));
   const kurucu = () => kisiler()[0]?.id ?? ben(), kurucuMu = () => kurucu() === ben(), var_ = (id) => id === ben() ? acik : digerleri.has(id);
@@ -59,7 +59,7 @@ export function masaKur({ kok, S, bildir, oda, yolla, kule = null, haber = () =>
   }
   function adim(dt) {
     saat += dt; for (const [id, v] of digerleri) if (saat - v.t > 11 || !oda.acik) { digerleri.delete(id); son = ''; }
-    if (!acik) return; if ((varT -= dt) <= 0) duyur();
+    if (!acik) return; if (!d && kutu() in KURAL && kurucuMu() && saat - acildi > 0.4) yeniEl(kutu(), true); if ((varT -= dt) <= 0) duyur();
     if (d && kurucuMu()) {
       sonKurucu = ben(); let yer = false; // kalkanın yerine bilgisayar, yeni gelen bilgisayarın yerine
       d.k.forEach((id, i) => { if (id && !var_(id)) { d.k[i] = 0; yer = true; } }); for (const { id } of kisiler()) if (!d.k.includes(id)) { const i = d.k.indexOf(0); if (i >= 0) { d.k[i] = id; yer = true; } } if (yer) { d.v++; son = ''; duyur(); }
@@ -92,7 +92,7 @@ export function masaKur({ kok, S, bildir, oda, yolla, kule = null, haber = () =>
   const bitirBak = () => { bitir = null; const y = yerim(); if (d.o !== 'okey' || d.f || d.a || d.s !== y || y < 0) return; const e = d.e[y]; if (okey.diz(d, e).sayi < 13 && okey.ciftler(d, e).sayi < 7) return; for (const t of e) if (okey.bitermi(d, e.filter((x) => x !== t))) { bitir = t; return; } };
   const kisiKart = (i, ic) => `<div class="ki ${d.s === i && !d.f ? 'sr' : ''}"><span>${adi(i)}</span>${ic}</div>`;
   function govde() {
-    if (!d) return kurucuMu() ? `<div class="sec"><p>Ne oynayalım?</p><button data-o="pisti">${kart(26 + 9)}${kart(10)}<b>Pişti</b><small>51 puan, 2–4 kişi</small></button><button data-o="okey"><i class="ts r0">7</i><i class="ts r2">8</i><b>Okey</b><small>4 kişi, 10 puandan düşülür</small></button>${kule ? `<button data-k="kule"><u></u><b>Denge kulesi</b><small>${kule.kim().length ? yazi(kule.kim()[0]) + ' oynuyor' : '2 kişi, deviren kaybeder'}</small></button>` : ''}</div>` : '<div class="sec"><p>Masa hazırlanıyor…</p></div>';
+    if (!d) return kurucuMu() && !baska ? `<div class="sec"><p>Ne oynayalım?</p><button data-o="pisti">${kart(26 + 9)}${kart(10)}<b>Pişti</b><small>51 puan, 2–4 kişi</small></button><button data-o="okey"><i class="ts r0">7</i><i class="ts r2">8</i><b>Okey</b><small>4 kişi, 10 puandan düşülür</small></button>${kule ? `<button data-k="kule"><u></u><b>Denge kulesi</b><small>${kule.kim().length ? yazi(kule.kim()[0]) + ' oynuyor' : '2 kişi, deviren kaybeder'}</small></button>` : ''}</div>` : '<div class="sec"><p>Masa hazırlanıyor…</p></div>';
     const y = yerim(), n = d.k.length, ba = Math.max(0, y);
     if (d.f) return sonuc();
     if (d.o === 'pisti') {
@@ -114,13 +114,14 @@ export function masaKur({ kok, S, bildir, oda, yolla, kule = null, haber = () =>
     if (surukle?.oynadi) return; const al = d?.ol?.t === 'al' && saat - degisim < 1.4, im = [d?.v, d?.o, d?.f, d?.k, sec, raf, kurucuMu(), al, haber(), digerleri.size, !d && kule?.kim().join()].join('|'); if (im === son) return; son = im;
     if (d?.o === 'okey') { rafKur(); bitirBak(); son = [d.v, d.o, d.f, d.k, sec, raf, kurucuMu(), al, haber(), digerleri.size].join('|'); }
     kok.className = d ? d.o + (d.f ? ' bt' : '') : '';
-    kok.innerHTML = `<div class="ust"><b>${d ? AD[d.o] : 'Oyun masası'}</b>${d && !d.f ? `<div class="pn">${d.k.map((_, i) => `<span class="${i === yerim() ? 'bn_' : ''}">${adi(i)} <b>${d.p[i]}</b></span>`).join('')}</div>` : '<div class="pn"></div>'}${d && kurucuMu() ? '<button data-k="degis">Oyun seç</button>' : ''}</div><div class="gv">${govde()}</div>`; ekle = null;
+    kok.innerHTML = `<div class="ust"><b>${d ? AD[d.o] : 'Oyun masası'}</b>${d && !d.f ? `<div class="pn">${d.k.map((_, i) => `<span class="${i === yerim() ? 'bn_' : ''}">${adi(i)} <b>${d.p[i]}</b></span>`).join('')}</div>` : '<div class="pn"></div>'}${d && kurucuMu() ? `<button data-k="degis">${baska ? 'Başka oyun' : 'Oyun seç'}</button>` : ''}</div><div class="gv">${govde()}</div>`; ekle = null;
   }
   const tasAt = (i) => { const t = raf[i]; if (t === null || t === undefined) return; if (hamle([t === bitir ? 'b' : 't', t])) sec = null; };
   const tasi = (a, b) => { [raf[a], raf[b]] = [raf[b], raf[a]]; sec = null; S.tik(); };
   function bas(b) {
     const v = b.dataset;
     if (v.k === 'kule') return kule.ac();
+    if (v.k === 'degis' && baska) return baska();
     if (v.k === 'degis') { if (kurucuMu() && d) { eskiV = d.v; d = null; son = ''; ciz(); } return; }
     if (v.o) { if (kurucuMu()) { yeniEl(v.o, d?.o !== v.o); ciz(); } return; }
     if (v.c !== undefined) { if (!hamle(+v.c)) S.tik(); return; }
@@ -140,7 +141,7 @@ export function masaKur({ kok, S, bildir, oda, yolla, kule = null, haber = () =>
 
   const masa = {
     get acik() { return acik; }, digerleri, geldi, adim, get d() { return d; }, set d(v) { d = v; degisti(); }, hamle, raf: () => raf,
-    ac() { if (acik) return; acik = true; geldim = Date.now(); sonKurucu = null; varT = 0; son = ''; if (d && digerleri.size && !kurucuMu()) d = null; kok.hidden = false; S.secim(); adim(0); },
+    ac() { if (acik) return; acik = true; acildi = saat; if (d && d.o !== kutu() && kutu() in KURAL && !digerleri.size) { eskiV = d.v; d = null; } geldim = Date.now(); sonKurucu = null; varT = 0; son = ''; if (d && digerleri.size && !kurucuMu()) d = null; kok.hidden = false; S.secim(); adim(0); },
     kapat() { if (!acik) return; yolla({ t: 'cik' }); acik = false; surukle = null; kok.hidden = true; S.secim(); },
   };
   stil(); return masa;
