@@ -89,7 +89,8 @@ export function uzakTakim(ust, sahne) {
   const samandira = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshLambertMaterial({ color: 0xe02d22, emissive: 0x500c08 })); samandira.onBeforeRender = (r, s, kam) => { const b = Math.min(1, Math.max(0.3, kam.position.distanceTo(samandira.position) / 22)); samandira.scale.set(b, b * 1.5, b); samandira.updateMatrixWorld(true); }; sahne.add(samandira); // uzaktan seçilsin diye büyür, yakında gerçek boyunda
   for (const n of [kamis, makine, hat, kursun, yemci, samandira]) n.frustumCulled = false;
 
-  let balik = null, balikId = '', kepce = null, faz = 0;
+  let balik = null, balikId = '', kepce = null, faz = 0; const ekler = []; // ekler: çok iğneli takımdaki öbür balıklar [tür, model]
+  const modelSil = (m) => { m.removeFromParent(); m.traverse((n) => { n.geometry?.dispose(); for (const x of [n.material].flat()) x?.dispose(); }); };
   const balikSil = () => { if (!balik) return; balik.removeFromParent(); balik.traverse((n) => { n.geometry?.dispose(); for (const m of [n.material].flat()) m?.dispose(); }); balik = null; balikId = ''; };
   const ucY = V(), sonY = V(), kont = V(), dal = V(), p = V(), q = V(), tg = V(), n1 = V(), n2 = V(), taban = V(), a = V(), b = V(), hedef = V(), kepY = V(), kepEl = V();
   let ilk = true;
@@ -188,6 +189,16 @@ export function uzakTakim(ust, sahne) {
         balik.userData.yuz?.(faz, d.h === HAL.tuttun ? 0.35 : 1.1);
       }
 
+      const be = d.b ? d.be ?? [] : [];
+      while (ekler.length > be.length) modelSil(ekler.pop()[1]);
+      be.forEach((e, i) => {
+        if (ekler[i]?.[0] !== e[0]) { if (ekler[i]) modelSil(ekler[i][1]); const m = balikModeli(TURLER[e[0]]); m.rotation.order = 'YXZ'; ust.add(m); m.position.set(e[2], e[3], e[4]); m.rotation.set(e[6], e[5], e[7]); ekler[i] = [e[0], m]; }
+        const m = ekler[i][1], r = m.rotation, don = (s, h) => s + Math.atan2(Math.sin(h - s), Math.cos(h - s)) * k; m.scale.setScalar(e[1]);
+        if (d.h === HAL.tuttun) { const a = m.userData.agiz.x * e[1]; m.position.lerp(q.copy(solEl).setY(solEl.y - a - 0.1 * (i + 1)), Math.min(1, dt * 9)); r.set(don(r.x, 0), don(r.y, yaw + (i % 2 ? -1 : 1) * 0.9 + Math.sin(t * 1.3 + i) * 0.25), don(r.z, Math.PI / 2 + (i % 2 ? -0.22 : 0.22))); }
+        else { m.position.lerp(q.set(e[2], e[3], e[4]), k); r.set(don(r.x, e[6]), don(r.y, e[5]), don(r.z, e[7])); }
+        m.userData.yuz?.(faz + i * 1.7, d.h === HAL.tuttun ? 0.35 : 1.1);
+      });
+
       if (d.kp && !kepce) kepce = kepceKur(ust);
       if (kepce) {
         if (d.kp) { hedef.fromArray(d.kp); if (kepY.distanceTo(hedef) > 2.5) kepY.copy(hedef); else kepY.lerp(hedef, k); }
@@ -195,7 +206,7 @@ export function uzakTakim(ust, sahne) {
       }
     },
     sil() {
-      balikSil(); kepce?.sil();
+      balikSil(); while (ekler.length) modelSil(ekler.pop()[1]); kepce?.sil();
       if (ince) { ince.p.sil(); ince.m.g.traverse((n) => { n.geometry?.dispose(); n.material?.map?.dispose(); n.material?.dispose(); }); }
       for (const n of [kok, hat, uc, samandira]) n.removeFromParent();
       for (const n of [kamis, hat, kursun, yemci, samandira]) { n.geometry.dispose(); n.material.dispose(); }

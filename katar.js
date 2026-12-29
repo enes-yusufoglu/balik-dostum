@@ -54,6 +54,7 @@ export function katarKur({ balik, uc, vurdu }) {
     al() { for (const f of takili) if (olan(f)) { if (f.model) igneSok(f.model); balik.yenile(f); } takili = []; bekleyen = []; },
     // asıl balık iğneyi attıysa sıradaki onun yerine geçer
     sirada() { takili = takili.filter(olan); return takili.shift() ?? null; },
+    get liste() { return takili; },
     get kilolar() { return takili.map((f) => f.kilo); },
     get kg() { let t = 0; for (const f of takili) t += f.kilo; return t; },
     get n() { return takili.length; },

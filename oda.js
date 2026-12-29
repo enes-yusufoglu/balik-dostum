@@ -49,8 +49,9 @@ const temizDurum = (d) => ({
   sn: Array.isArray(d?.sn) && sandalyeler[d.sn[0]] ? [d.sn[0], sayi(d.sn[1], -3.2, 3.2), sayi(d.sn[2], -9, 10.2), sayi(d.sn[3], -1000, 1000), d.sn[4] === 2 ? 2 : 1] : null,
   // balık kovası: [x, z, yön, 1 elinde]; yoksa çantasının yanında
   kv: Array.isArray(d?.kv) ? [sayi(d.kv[0], -30, 30), sayi(d.kv[1], -12, 45), sayi(d.kv[2], -10, 10), d.kv[3] ? 1 : 0] : null,
-  b: Array.isArray(d?.b) && Object.hasOwn(TURLER, d.b[0]) ? [d.b[0], sayi(d.b[1], 0.05, 3), ...dizi(d.b.slice(2, 5)), sayi(d.b[5], -1000, 1000), sayi(d.b[6], -7, 7), sayi(d.b[7], -7, 7)] : null,
+  b: balikTemiz(d?.b), be: Array.isArray(d?.be) ? d.be.slice(0, 7).map(balikTemiz).filter(Boolean) : [], // be: aynı takımdaki öbür balıklar (eski sürüm göndermez)
 });
+const balikTemiz = (b) => (Array.isArray(b) && Object.hasOwn(TURLER, b[0]) ? [b[0], sayi(b[1], 0.05, 3), ...dizi(b.slice(2, 5)), sayi(b[5], -1000, 1000), sayi(b[6], -7, 7), sayi(b[7], -7, 7)] : null);
 const temizKayit = (id, v) => ({
   id, ad: metin(v.ad) || 'Balıkçı', yer: Math.round(sayi(v.yer, 0, YERLER.length - 1)), g: sayi(v.g, 0, 1e15), n: metin(v.n), s: sayi(v.s, 0, 1e9),
   h: String(v.h ?? '01').replace(/[^01]/g, ''), dm: sayi(v.dm, 0, 1e15), gizli: !!v.gizli, yenile: v.yenile === 2 ? 2 : !!v.yenile, an: sayi(v.an, 0, 1e15),
@@ -377,7 +378,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     d.uc = d.uc.map(kisalt); d.yem = d.yem.map(kisalt);
     const v = { d };
     if (yonetir()) v.t = [...tekneAl().map((x) => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x)), ayarNo, bagli() ? 1 : 0];
-    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, d.h, d.ge, d.mr, d.kr, d.sm, d.bo, d.b, d.kp, d.kh, d.ky, d.cz, d.sn, d.kv, d.ye.map((x) => Math.round(x * 10)), v.t?.[4]]);
+    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, d.h, d.ge, d.mr, d.kr, d.sm, d.bo, d.b, d.be, d.kp, d.kh, d.ky, d.cz, d.sn, d.kv, d.ye.map((x) => Math.round(x * 10)), v.t?.[4]]);
     const oynadi = v.t && Math.abs(v.t[0] - sonTekne[0]) + Math.abs(v.t[1] - sonTekne[1]) + Math.abs(v.t[2] - sonTekne[2]) > 0.004;
     const kalabalik = uyeler.size > 5 ? 140 : 95;
     if (t - sonDurum < (yazi !== sonYazi || (oynadi && ben.dm) ? kalabalik : oynadi ? 200 : 1500)) return;
