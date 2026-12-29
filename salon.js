@@ -1,16 +1,19 @@
 // Alt kattaki oyun salonu: hangi masanın başında olduğun, oyuna oturup kalkma, rakip (bilgisayar ya da arkadaş), üstteki skor ve alttaki güç çubuğu.
 // Oyunların kendisi ayrı dosyalarda; alt kata ilk inişte yüklenir. Oyun sürerken teknedeki her şey işlemeye devam eder.
 import * as THREE from 'three';
-import { ALT } from './tekne.js';
+import { ALT, SALON } from './tekne.js';
 
 export const ZEMIN = ALT.y;
-const MASA = { ad: 'Oyun masası', bak: (x, z, y) => x < 0.3 && z > -0.6 && z < 0.8 && Math.sin(y) > 0.35 }; // pişti, okey: kendi penceresinde
+// masanın neresinde durursan dur, ona dönükse
+const basinda = (mx, mz, ex, ez, u = 0.72) => (x, z, y) => { const a = Math.max(mx - ex, Math.min(mx + ex, x)), b = Math.max(mz - ez, Math.min(mz + ez, z)), dx = (a + mx) / 2 - x, dz = (b + mz) / 2 - z; return Math.hypot(a - x, b - z) < u && (-Math.sin(y) * dx - Math.cos(y) * dz) / (Math.hypot(dx, dz) || 1) > 0.6; };
+const [BX, BZ] = SALON.bilardo, [LX, LZ] = SALON.langirt, [KX, KZ] = SALON.kule;
+const MASA = { ad: 'Oyun masası', bak: basinda(KX, KZ - 0.22, 0.27, 0.48) }; // pişti, okey: kendi penceresinde
 const YERLER = {
-  langirt: { ad: 'Langırt', x: -0.3, z: 1.25, iki: [-0.3, 2.1], yaw: 1.57, yukle: () => import('./langirt.js'), bak: (x, z, y) => x < 0.45 && z > 0.75 && z < 2.45 && Math.sin(y) > 0.35 },
-  kule: { ad: 'Denge kulesi', x: -0.72, z: 0.3, iki: [-0.72, -0.3], yaw: 1.57, yukle: () => import('./kule.js'), bak: () => false }, // oyun masasından seçilir
+  langirt: { ad: 'Langırt', x: LX + 0.84, z: LZ, iki: [LX - 0.84, LZ], yaw: 1.57, ikiYaw: -1.57, yukle: () => import('./langirt.js'), bak: basinda(LX, LZ, 0.29, 0.56) },
+  kule: { ad: 'Denge kulesi', x: KX + 0.52, z: KZ - 0.04, iki: [KX - 0.51, KZ - 0.04], yaw: 1.57, ikiYaw: -1.57, yukle: () => import('./kule.js'), bak: () => false }, // oyun masasından seçilir
   konsol: { ad: 'Oyun konsolu', kat: 0, x: 0.72, z: -2.35, iki: [0.12, -2.35], yaw: 0, yukle: () => import('./tvoyun.js'), bak: () => false }, // güvertedeki televizyonda, kumandadan açılır
-  dart: { ad: 'Dart', x: 1.15, z: 2.98, iki: [0.6, 3.05], yaw: Math.PI, yukle: () => import('./dart.js'), bak: (x, z, y) => x > 0.2 && z > 2.75 && z < 4.6 && Math.cos(y) < -0.3 },
-  bilardo: { ad: 'Bilardo', x: 0.12, z: 2.8, iki: [0.12, 4.4], yaw: 1.57, yukle: () => import('./bilardo.js'), bak: (x, z, y) => (x < 0.45 && z > 2.4 && z < 4.75 && Math.sin(y) > 0.15) || (x < 0.2 && z > 1.7 && z <= 2.5 && Math.cos(y) < -0.3) },
+  dart: { ad: 'Dart', x: SALON.dart[0], z: 3.23, iki: [0.5, 3.3], yaw: Math.PI, yukle: () => import('./dart.js'), bak: (x, z, y) => x > 0.55 && z > 2.7 && z < 4.9 && Math.cos(y) < -0.6 },
+  bilardo: { ad: 'Bilardo', x: BX + 0.9, z: BZ - 0.75, iki: [BX + 0.9, BZ + 0.75], yaw: 1.57, yukle: () => import('./bilardo.js'), bak: basinda(BX, BZ, 0.46, 0.86) },
 };
 
 // renkli parçaları tek ağda toplar; ışık köşe renginde pişer (alt katın geri kalanıyla aynı malzeme)
@@ -59,7 +62,7 @@ export function salonKur({ tekne, konum, bakis, kamera, S, bildir, titret, oda, 
   const gorunen = () => (!konum.kat && digerleri.konsol.size === 1 && !mesgul() && tv().yakin(konum, bakis.yaw) === 't' ? 'konsol' : altta && konum.kat === -1 && !mesgul() ? Object.keys(YERLER).find((k) => YERLER[k].bak(konum.x, konum.z, bakis.yaw)) ?? null : null);
   function gir(ad) {
     if (aktif) return true; if (digerleri[ad].size >= 2) { bildir('Masa dolu, izleyebilirsin.', 2.5); return true; }
-    const y = YERLER[ad]; aktif = ad; geldim = Date.now(); Object.assign(konum, rakip(ad) ? { x: y.iki[0], z: y.iki[1], kat: y.kat ?? -1 } : { x: y.x, z: y.z, kat: y.kat ?? -1 }); bakis.yaw = y.yaw; bakis.pitch = -0.1; tut = eskiTut = true; dokTut = false; varT = 0; S.secim();
+    const y = YERLER[ad]; aktif = ad; geldim = Date.now(); Object.assign(konum, rakip(ad) ? { x: y.iki[0], z: y.iki[1], kat: y.kat ?? -1 } : { x: y.x, z: y.z, kat: y.kat ?? -1 }); bakis.yaw = rakip(ad) ? y.ikiYaw ?? y.yaw : y.yaw; bakis.pitch = -0.1; tut = eskiTut = true; dokTut = false; varT = 0; S.secim();
     document.body.classList.add('salonda'); hudKur(); yukle(ad).bekliyor.then(() => { if (aktif === ad) basla(ad); }).catch(() => { bildir('Oyun yüklenemedi, internete bak.', 3); cik(); });
     return true;
   }

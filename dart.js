@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { SALON } from './tekne.js';
 import { parlak } from './salon.js';
 
-const DIZI = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], TAM = 0.85, BZ = 4.925;
+const DIZI = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5], TAM = 0.85, BZ = SALON.arka - 0.025;
 // tahtadaki yer (metre, sağ ve yukarı artı) -> [puan, yazı]
 export function puanla(x, y) {
   const r = Math.hypot(x, y) * 1000; if (r <= 6.35) return [50, 'Tam orta, 50']; if (r <= 15.9) return [25, 'Orta, 25']; if (r > 170) return [0, 'Dışarı'];
@@ -22,7 +22,7 @@ export function kur({ grup, S, titret, bildir, parca, F, yolla, bendeMi, duyulur
     x.fillStyle = '#ddd'; x.font = '600 30px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; DIZI.forEach((n, i) => { const a = i / 20 * Math.PI * 2; x.fillText(n, Math.sin(a) * R(199), -Math.cos(a) * R(199)); });
     const d = new THREE.CanvasTexture(c); d.colorSpace = THREE.SRGBColorSpace; d.anisotropy = 4;
     const t = new THREE.Mesh(new THREE.CircleGeometry(0.2255, 48), new THREE.MeshBasicMaterial({ map: d })); t.rotation.y = Math.PI; t.position.set(BX, BY, BZ - 0.012); grup.add(t);
-    const p = parca(); p.sil(0.235, 0.235, 0.03, '#2a2320', BX, BY, BZ + 0.004, Math.PI / 2, 0, 40); p.kutu(0.6, 0.006, 0.03, '#d8c9a4', BX, F + 0.004, 3.02); grup.add(p.ag());
+    const p = parca(); p.sil(0.235, 0.235, 0.03, '#2a2320', BX, BY, BZ + 0.004, Math.PI / 2, 0, 40); p.kutu(0.6, 0.006, 0.03, '#d8c9a4', BX, F + 0.004, BZ - 1.905); grup.add(p.ag());
   }
   const okGeo = (() => { // ucu sıfırda, gövdesi geride: saplanınca kuyruğu oyuncuya bakar
     const p = parca(); p.sil(0.0008, 0.0012, 0.03, '#cfd3d6', 0, 0, -0.015, Math.PI / 2, 0, 6); p.sil(0.0034, 0.003, 0.05, '#c9a54a', 0, 0, -0.055, Math.PI / 2, 0, 8); p.sil(0.0018, 0.0022, 0.045, '#26292c', 0, 0, -0.102, Math.PI / 2, 0, 6);
@@ -68,13 +68,13 @@ export function kur({ grup, S, titret, bildir, parca, F, yolla, bendeMi, duyulur
     },
     adim(dt) {
       t += dt; if (tutT >= 0) tutT += dt; if (kuyruk.length && !ucus) this.al(kuyruk.shift()); if (bekle > 0) bekle -= dt;
-      if (ucus) { ucus.t += dt / 0.3; const k = Math.min(1, ucus.t); ucus.o.position.set(BX - 0.14 + (0.14 - ucus.x) * k, BY - 0.08 + (0.08 + ucus.y) * k + Math.sin(k * Math.PI) * 0.05, 3.55 + (BZ - 0.018 - 3.55) * k); ucus.o.rotation.set((0.5 - k) * 0.35, 0, k * 5); if (k >= 1) saplandi(); }
+      if (ucus) { ucus.t += dt / 0.3; const k = Math.min(1, ucus.t); ucus.o.position.set(BX - 0.14 + (0.14 - ucus.x) * k, BY - 0.08 + (0.08 + ucus.y) * k + Math.sin(k * Math.PI) * 0.05, BZ - 1.375 + 1.357 * k); ucus.o.rotation.set((0.5 - k) * 0.35, 0, k * 5); if (k >= 1) saplandi(); }
       else if (d.w < 0 && d.a >= 3 && bekle <= 0) { d.a = 0; d.s = 1 - d.s; d.b = d.p[d.s]; temizle(); bekle = 0.2; botT = 0; }
       else if (bendeMi() && d.w < 0 && d.s !== ben && karsi === 'bot' && bekle <= 0 && (botT += dt) > 0.9) { botT = 0; botAt(); }
       const n = benSira() && !ucus && d.a < 3; halka.visible = nok.visible = elde.visible = n;
       if (n) { const [a, b] = sekiz(), r = tutT < 0 ? 0.045 : 0.006 + Math.min(1, Math.abs(tutT - TAM) / TAM) * 0.039; halka.position.set(BX - nis[0] - a, BY + nis[1] + b, BZ - 0.03); nok.position.copy(halka.position); halka.scale.setScalar(r); cizgi.color.set(tutT >= 0 && Math.abs(tutT - TAM) < 0.05 ? '#7dff9a' : '#ffffff'); elde.material = mal[ben]; const c = tutT < 0 ? 0 : Math.min(1, tutT / TAM); elde.position.set(BX - 0.08 + nis[0] * -0.4, BY - 0.075 + nis[1] * 0.4, 4.52 - c * 0.06); elde.rotation.set(-0.12 - c * 0.12, -0.12, 0); }
     },
-    goz(v, h) { v.set(BX, BY + 0.03, 4.2); h.set(BX - nis[0] * 0.25, BY + nis[1] * 0.25, BZ); },
+    goz(v, h) { v.set(BX, BY + 0.03, BZ - 0.725); h.set(BX - nis[0] * 0.25, BY + nis[1] * 0.25, BZ); },
     hud: () => ({ puan: [d.p[ben], d.p[1 - ben]], sira: d.w >= 0 ? -1 : d.s === ben ? 0 : 1, guc: -1, dugme: d.w >= 0 ? 'Yeniden' : 'At', alt: d.w >= 0 ? `${d.w === ben ? 'Kazandın' : 'Rakip kazandı'} · {bas}: yeniden` : d.s === ben ? '{tut}, halka daralınca bırak' : 'Rakip atıyor' }),
     _: { d: () => d, at, nis: () => nis },
   };
