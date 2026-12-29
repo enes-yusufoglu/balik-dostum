@@ -18,6 +18,7 @@ export const tekneIci = (x, z) => z >= BAS && z <= KIC && Math.abs(x) < genislik
 export const kupeste = (z) => kupesteS((z - BAS) / (KIC - BAS));
 export const MASA = { z: 2.75, en: 0.56, boy: 2, dar: 0.56, acik: 1 }; // avda kanatları inik av tezgâhı, sofrada açık masa (tezgah.js)
 export const MASA_AC = (v) => { MASA.en = v ? MASA.acik : MASA.dar; };
+export const HAMUR_KOVASI = [1.45, -2.86]; // yem dolabının yanında, sehpa üstünde
 export const YEM_DOLABI = [0.95, -2.95]; // ortak strafor yem kutusu: kamara duvarının gölgesinde
 // kişinin yem kutusu: kendi olta yerinin yanında, küpeşteye bağlı küçük rafta. yon: kutunun önü hangi yana bakar (içeri)
 export const KUTU_YERI = (no) => { const k = no % 2 ? 1 : -1, z = [0.3, 0.62, 4.42, 5, 6.25][Math.floor(no / 2) % 5]; return { x: k * (genislik(z) - 0.2), z, y: kupeste(z) + 0.05, yon: -k }; };
@@ -133,7 +134,7 @@ export const basilir = (x, z, kat) => {
 export const engeller = [];
 export const oyuncular = []; // odadaki öbür oyuncular; dar yan geçitte engel sayılmazlar ki iki kişi birbirini kilitlemesin
 // yerinden oynamayan eşya: [x, z, yarı en, yarı boy] kutu ya da [x, z, yarıçap] yuvarlak
-export const ESYA = [BALIK_MASASI, [0, -7.12, 0.2], [-1, -7.98, 0.1], [1, -7.98, 0.1], [-1.56, -1.85, 0.05], [0.95, -1.85, 0.05], [...YEM_DOLABI, 0.27, 0.18], [-1.6, 1.72, 0.05], [1.6, 1.72, 0.05], [-1.6, 4.5, 0.05], [1.6, 4.5, 0.05]]; // son altısı üst katın direkleri
+export const ESYA = [BALIK_MASASI, [0, -7.12, 0.2], [-1, -7.98, 0.1], [1, -7.98, 0.1], [-1.56, -1.85, 0.05], [0.95, -1.85, 0.05], [...YEM_DOLABI, 0.27, 0.18], [...HAMUR_KOVASI, 0.17], [-1.6, 1.72, 0.05], [1.6, 1.72, 0.05], [-1.6, 4.5, 0.05], [1.6, 4.5, 0.05]]; // son altısı üst katın direkleri
 // küpeşte dibindeki çantalar ve kovalar (malzeme.js doldurur): üstlerine sandalye konmaz, içlerinden geçilmez (ayak payı dar, yanlarından sıkışmadan geçilir). [x, z, yarı en, yarı boy, bizim mi, buzluk mu]
 // buzluk: 58 x 40 santim kutu. Bakışına göre yarı eni ve yarı boyu
 export const buzlukYari = (r) => { const s = Math.abs(Math.sin(r)), c = Math.abs(Math.cos(r)); return [0.29 * c + 0.2 * s, 0.29 * s + 0.2 * c]; };

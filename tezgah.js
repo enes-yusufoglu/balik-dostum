@@ -2,7 +2,7 @@
 // Sofra kurulunca av takımı kalkar, kanatlar açılır; masa boşalınca kendiliğinden kapanır.
 // Kamara duvarının gölgesinde ortak strafor yem kutusu durur: herkesin yemi kendi hesabındadır, oradan da takılır.
 import * as THREE from 'three';
-import { MASA, MASA_AC, YEM_DOLABI } from './tekne.js';
+import { MASA, MASA_AC, YEM_DOLABI, HAMUR_KOVASI } from './tekne.js';
 import { usta } from './filo.js';
 import { TURLER } from './turler.js';
 import { balikModeli } from './balik.js';
@@ -47,6 +47,17 @@ export function tezgahKur({ tekne, konum }) {
     for (let i = 0; i < 4; i++) u.koy(new THREE.CapsuleGeometry(0.009, 0.05, 3, 8).rotateX(Math.PI / 2), '#e2a184', -0.18 + i * 0.03, y0 + 0.206, -0.03 + (i % 2) * 0.03, 0, 0.4 * i); for (let i = 0; i < 3; i++) u.kutu(0.018, 0.012, 0.12, '#b79a62', -0.08 + i * 0.024, y0 + 0.205, 0.06, 0.15 * i);
     ag(u.bitir(), g);
     const c = Object.assign(document.createElement('canvas'), { width: 256, height: 96 }), k = c.getContext('2d'); k.fillStyle = '#f2f4f1'; k.fillRect(0, 0, 256, 96); k.fillStyle = '#1f5f86'; k.font = '800 62px system-ui'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('YEM', 128, 50); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.09), new THREE.MeshLambertMaterial({ map: t })); m.position.set(0, y0 + 0.12, d / 2 + 0.001); g.add(m); }
+
+  // hamur kovası: alçak sehpada, yanında bir yaylı kurşun ve bez
+  { const [x, z] = HAMUR_KOVASI, u = usta(), g = new THREE.Group(); g.position.set(x, 0.2, z); tekne.add(g); const y = 0.28;
+    for (let i = 0; i < 3; i++) u.kutu(0.108, 0.026, 0.32, TAHTA[i], (i - 1) * 0.112, y - 0.013, 0); for (const a of [-1, 1]) { for (const b of [-1, 1]) u.kutu(0.04, y - 0.026, 0.04, '#744824', a * 0.13, (y - 0.026) / 2, b * 0.12); u.kutu(0.03, 0.04, 0.24, '#744824', a * 0.13, 0.12, 0); }
+    u.koy(new THREE.CylinderGeometry(0.135, 0.108, 0.2, 24, 1, true), '#3f7fa6', 0, y + 0.1, 0); u.koy(new THREE.CylinderGeometry(0.108, 0.108, 0.012, 24), '#356c8d', 0, y + 0.006, 0);
+    u.koy(new THREE.TorusGeometry(0.136, 0.007, 8, 28).rotateX(Math.PI / 2), '#e9ecec', 0, y + 0.2, 0); u.koy(new THREE.TorusGeometry(0.137, 0.004, 6, 24, Math.PI).rotateX(-1.05), '#c8ced1', 0, y + 0.19, 0);
+    u.koy(new THREE.SphereGeometry(0.126, 20, 10).scale(1, 0.3, 1), '#e3cf9f', 0, y + 0.145, 0); // hamur, üstünde avuç izi ve kopan parçalar
+    for (const [a, b, c] of [[-0.045, 0.03, 0.036], [0.04, -0.03, 0.032], [0.02, 0.055, 0.026]]) u.koy(new THREE.SphereGeometry(c, 12, 8).scale(1, 0.7, 1), '#ead9ae', a, y + 0.178, b);
+    ag(u.bitir(), g);
+    const c = Object.assign(document.createElement('canvas'), { width: 256, height: 80 }), k = c.getContext('2d'); k.fillStyle = '#f4f0e2'; k.fillRect(0, 0, 256, 80); k.fillStyle = '#6b4320'; k.font = '800 50px system-ui'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText('HAMUR', 128, 42);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.CylinderGeometry(0.1275, 0.1195, 0.062, 12, 1, true, -0.62, 1.24), new THREE.MeshLambertMaterial({ map: t })); m.position.set(0, y + 0.1, 0); g.add(m); }
 
   let u = 0, son = 0, balik = null, balikSon = 0;
   const sil = () => { if (!balik) return; av.remove(balik); balik.traverse((e) => e.material?.dispose()); balik = null; };

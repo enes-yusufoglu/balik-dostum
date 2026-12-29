@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":404,"surum":"404","ad":"29 Aralık · 404","notlar":["Çoklu köstek 2, 3, 4 ya da 5 iğneli bağlanır","Yaylı kurşun 2, 3 ya da 4 iğneli bağlanır","Dört ve beş iğnede üç dört balık birden gelebilir"]};
+export const SURUM = {"no":405,"surum":"405","ad":"29 Aralık · 405","notlar":["Güvertede yem dolabının yanında hamur kovası var, yaylı kurşuna hamuru oradan sıkarsın","Hamur iğnedeki yeme göre katılır: karidesli, midyeli, sardalyalı, peynirli, sade","Hamur dipte beş dakikada dağılır, boş yay balık çağırmaz","Kolay oyunda yay kendiliğinden dolar"]};
