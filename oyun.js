@@ -77,6 +77,7 @@ import { mangalKur } from './mangal.js';
 import { ufleme } from './ufle.js';
 import { yemekKur, tokRenk, tokAd } from './yemek.js';
 import { enerjiKur } from './enerji.js';
+import { hatiraKur, hatirla } from './hatira.js';
 import { yemPaylasKur } from './yempaylas.js';
 import { susKur, SUS_AD } from './teknesus.js';
 import { desenBitir } from './balikyigin.js';
@@ -1532,6 +1533,7 @@ function siradaki(mesaj, halka) {
 }
 function kacti(mesaj, halka) {
   if (['cekim', 'kaldir'].includes(o.hal) && katar.n && !/kop|kes[ti]|dolan|bitti/i.test(mesaj)) return siradaki(mesaj, halka);
+  if (o.hal === 'cekim') hatirla.kacan(o.balik, secim.mera);
   kacMesaj = mesaj; const kopus = /kop|kes[ti]|dolan|bitti/i.test(mesaj), hl = kopus ? halka ?? zayifHalka() : halka, hepsi = kopus && hl === 'ip', pi = sahte() ? 0 : isirilan();
   if (kopus) mesaj += kopusKaybi(hl); else if (hl === 'igne' && saglam() > 1) mesaj += ` ${saglam() - 1} iğnen duruyor.`; if (sahte() && /kop|kes|dolan|bitti/i.test(mesaj) && para.yemKullan(secim.yem)) mesaj += ` ${yemAdi()} denizde kaldı.`; yemYuttu(o.balik, hepsi || (kopus && saglam() < 2)); if (hepsi) palaGitti(saglam()); else if (kopus || hl === 'igne') palaGitti(1, pi); if (o.balik) balik.korkut(o.balik, rastgele(120, 240));
   const koptu = /kop|kes[ti]|dolan|bitti/i.test(kacMesaj), denizde = o.hal === 'cekim' && !koptu, b = o.balik, d = Math.max(0.3, o.dik ?? 0.3), ipKalan = o.ipUz;
@@ -2037,6 +2039,7 @@ function yakala() {
   if (b.baba) baba.tutuldu(secim.mera, b);
   yarisma.balik(b.id, kilolar); gorev.olay('balik', { t: b.id, kg: b.kilo, n: kilolar.length, gece: vakitAdi() === 'gece' });
   { const cayli = gorev.cay > 0; if (cayli) gorev.cay--; const s = para.ogren(y.puan * (cayli ? 1.2 : 1) * (mangal.tokYe() ? 1.25 : 1)); if (s) setTimeout(() => { S.para(); bildir(`Seviye ${s}: ${unvan(s)}! Kaptan ${tl(odul(s))} harçlık verdi. Mağazada yeni ürünler olabilir.`, 6); kaptanDe2('seviye', 5, { ara: 1, gec: 2 }); }, 3500); }
+  hatirla.tutulan(b, igneK(), y.ilkKez || y.turRekor);
   if (y.ilkKez || y.turRekor) gunlukYaz(b.id, { kg: b.kilo, cm: b.uzunluk, s: oyunSaati(), h: hava.sis > 0.4 ? 'sisli' : hava.yagmur > 0.2 ? 'yağmurlu' : hava.bulut > 0.55 ? 'bulutlu' : 'açık', mera: secim.mera, yem: igneK(), z: Date.now() });
   o.ilkKez = y.ilkKez; o.yeniRekor = y.yeniRekor; o.puan = y.puan;
   b.mesgul = 'elde'; bakHedef = -0.72;
@@ -3624,10 +3627,12 @@ function tepkiIzle(dt) {
   tepki.guncelle(dt, { hal: o.hal, kilo: b?.kilo ?? 0, tur: b?.id ?? '', iriSinir: Math.max(1.2, Math.min(4, guc4().kg * 0.35)), gerilim: o.gerilim ?? 0, bos: o.bos ?? 0, kepce: o.kepceT != null && o.kepceT > 0, kafa: o.faz === 'kafa' || (o.hal === 'cekim' && b?.huy === 'kafaci' && o.faz && o.faz !== 'yorgun' && o.faz !== 'zipla'),
     kacti: !!m, kop: /kop|kes|dolan|bitti/i.test(m), zorlandi: /Misina koptu! /.test(m), zayif: (o.igne ?? 1) < 0.5, rekor: !!o.yeniRekor && !o.ilkKez, kos: o.faz === 'kos', yorgun: o.faz === 'yorgun', yuzde: !!b && b.y > -1.6, yokluyor: o.hal === 'bekle' && !!o.dizi,
     kova: para.liste.length, yemSay: sahte() ? 99 : para.yem(secim.yem), kisi: oda.acik ? oda.kisiler.length : 0, ...esDurum(), yagmur: hava.yagmur, bulut: hava.bulut, ruzgar: ruzgar.g, dipte: dipli(), icerde: icerideyim(), yol: Math.abs(gemiHiz) > 0.8, yayin: yayin.durum.oynuyor, takili: !!o.takili, yemli: o.hal === 'bekle' || yemHazir(), elBos, kosuyor: kosuT > 0, oturuyor: sandalye.oturuyor, dumen, kiyi: sefer.bagli || karada(konum.x, konum.z), menu: menuAcik || arayuzAcik(), duyar: kaptanDuyulur(3) });
+  hatira.guncelle(dt, { hal: o.hal, mera: secim.mera, yem: secim.yem, kisi: oda.acik ? oda.kisiler.filter((k) => k.id !== oda.kimlik).length : 0, enerji: enerji.v, uygun: !sahte() && !sefer.bagli && !karada(konum.x, konum.z) });
   if (kaptanSes.konusuyor && kural.kesilsin()) kaptanSes.sus();
   kosuT = Math.max(0, kosuT - dt);
 }
 // kendi işini yaparken ettiği laf havaya ve denize uysun
+const hatira = hatiraKur({ soyle: (id) => ayar.kaptan !== 0 && kaptanSoyle(id) });
 const kaptanUyan = (id) => {
   if (kaptanUyuyor()) return false;
   if (id === 'bak3' && hava.bulut < 0.45 || id === 'bak4' && (ruzgar.g > 0.4 || hava.yagmur > 0.05) || id === 'bak2' && (hava.yagmur > 0.2 || dunya.vakit() === 'gece') || id === 'bak5' && ruzgar.g < 0.4 || id === 'bak1' && dunya.vakit() === 'gece') id = ruzgar.g > 0.4 ? 'bak5' : hava.bulut > 0.45 ? 'bak3' : hava.yagmur > 0.05 ? 'bak3' : 'bak4';

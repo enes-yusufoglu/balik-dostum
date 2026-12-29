@@ -2,6 +2,7 @@
 import { TURLER } from './turler.js';
 import { para, tl, kucuk } from './para.js';
 import { kayit } from './kayit.js';
+import { hatirla } from './hatira.js';
 
 const DILIM = 30 * 60e3, KAY = 5 * 60e3, SURE = 20 * 60e3;
 const rast = (n) => { const s = Math.sin(n * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
@@ -55,6 +56,7 @@ export function yarismaKur({ gonder, bildir, S, hazir, digerleri, gunluk = () =>
     const y = al(); if (!y.no || y.od === y.no || simdi() < bas(y.no) + SURE + 4000) return;
     const n = y.no, l = tablo(n), s = siram(l); y.od = n; y.son = { n, s, l: l.slice(0, 6).map((x) => [x.ad, x.s, x.ben ? 1 : x.bot ? 2 : 0]) };
     if (l.filter((x) => x.s > 0).length < 2) { sakla(); return; } // rakip yoksa ödül de yok
+    if (s) hatirla.yarisma(s);
     if (s && s <= 3) { y.m[s - 1]++; para.kazan(ODUL[s - 1][0]); para.ogren(ODUL[s - 1][1]); setTimeout(() => { S.para(); bildir(`Yarışma bitti: ${s}. oldun! ${tl(ODUL[s - 1][0])} ödül.`, 6); }, 600); }
     else if (s) bildir(`Yarışma bitti: ${s}. oldun. Birinci ${l[0].ad}.`, 5);
     sakla();
