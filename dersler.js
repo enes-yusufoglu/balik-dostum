@@ -8,7 +8,7 @@ const uzak = (d, x, z) => Math.hypot(d.x - x, d.z - z);
 export const DERSLER = [
   { id: 'ilk', ad: 'İlk balığın', simge: 'igne', soz: 'Yem tak, at, tasmala, çek', son: 'İlk balığın buzlukta. Böyle böyle ustalaşılır.', adim: [
     { b: 'Biraz dolaş', k: 'WASD ile yürü, fareyle etrafına bak', p: 'LS ile yürü, RS ile etrafına bak', t: 'Soldaki çubukla yürü, ekranı sürükleyip etrafına bak', bitti: (d) => uzak(d, d.ilk.x, d.ilk.z) > 1.5 || SUDA.includes(d.hal) },
-    { b: 'Yem kutuna git', k: 'Masadaki kutun okun gösterdiği yerde', yer: (d) => d.masa, bitti: (d) => d.masada || d.yem },
+    { b: 'Yem kutuna git', k: 'Küpeştedeki rafta, okun gösterdiği yerde', yer: (d) => d.masa, bitti: (d) => d.masada || d.yem },
     { b: 'Yemini tak', k: 'Enter: kutuyu aç, yemi seç, Enter: tak', p: '✕: kutuyu aç, yemi seç, ✕: tak', t: 'YEM TAK’a bas, yemi seç, bir daha bas', isik: '.at', ek: 'Balık yemine göre gelir. Hangi balığın neyi sevdiği kılavuzda.', bitti: (d) => d.yem && !d.secici },
     { b: 'Oltayı at', k: 'Küpeşteye git, denize dön. Sol tık: basılı tut, güç dolunca bırak', p: 'Küpeşteye git, denize dön. R2: tut, kolu öne savurup bırak', y: 'Küpeşteye git, denize dön. R2: basılı tut, güç dolunca bırak', t: 'Küpeşteye git, denize dön. AT’a basılı tut, güç dolunca bırak', isik: '.at', bitti: (d) => SUDA.includes(d.hal) },
     { b: 'Bekle, vurunca tasmala', k: 'Kamış ucu titreyip eğilince ↑: kamışı hızla kaldır', p: 'Kamış ucu titreyip eğilince kolu sertçe yukarı kaldır', y: 'Kamış ucu titreyip eğilince R1: kamışı kaldır', t: 'Kamış ucu titreyip eğilince kamış kolunu hızla yukarı çek', isik: '.kamis', ek: 'Erken çekersen yem ağzından kaçar, geç kalırsan yemini yer gider.', bitti: (d) => CEKIM.includes(d.hal), geri: [(d) => d.hal === 'hazir', 2] },

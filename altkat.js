@@ -132,7 +132,7 @@ export function altKat(tekne) {
   for (const z of [-0.14, 0.38]) { sil(0.13, 0.13, 0.035, '#a8683a', -1.02, F + 0.44, z, 20); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) sil(0.013, 0.016, 0.43, '#74451f', -1.02 + a * 0.08, F + 0.215, z + b * 0.08, 8); }
   for (let i = ilk; i < P.length; i += 3) { P[i] += dx; P[i + 2] += dz; } }
   // merdiven dibinde paspas
-  kut(0.55, 0.012, 0.36, '#7b2f26', INIS.orta, F + 0.006, -0.28); for (const s of [-1, 1]) kut(0.55, 0.013, 0.03, '#e0c27a', INIS.orta, F + 0.0065, -0.28 + s * 0.13);
+  kut(0.55, 0.012, 0.36, '#7b2f26', INIS.orta, F + 0.006, INIS.son + 0.3); for (const s of [-1, 1]) kut(0.55, 0.013, 0.03, '#e0c27a', INIS.orta, F + 0.0065, INIS.son + 0.3 + s * 0.13);
   { const [x, z] = SALON.bilardo; kut(0.32, 0.02, 1.27, '#b98d3c', x, T - 0.012, z); kut(0.29, 0.04, 1.24, '#2f3b34', x, T - 0.03, z); koy(new THREE.BoxGeometry(0.22, 0.012, 1.15), '#fff3cf', x, T - 0.054, z, 0, 0, 0, 1.15); }
   { const x = SALON.dart[0]; sil(0.036, 0.05, 0.09, '#26282a', x, T - 0.045, ZS - 0.65, 14, -0.5); sil(0.036, 0.036, 0.01, '#fff3cf', x, T - 0.092, ZS - 0.626, 14, -0.5, 0, 1.15); }
   // iskele bordasında kitaplık

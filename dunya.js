@@ -15,7 +15,7 @@ import { donatKur } from './donat.js';
 import { telsizYap } from './telsiz.js';
 import { altKat } from './altkat.js';
 import { filoKur, ekran as filoEkran } from './filo.js';
-import { BAS, KIC, EN, MASA, DUMEN, TASINAN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, kesitS, engeller } from './tekne.js';
+import { BAS, KIC, EN, DUMEN, TASINAN, sandalyeler, KAMARA, YUKSEK, yukari, kamaraKaldir, kamaraYari, genislik, genislikS, kesitS, engeller } from './tekne.js';
 import { don, dunyaya, tasiyici } from './yon.js';
 import { konsolKur } from './konsol.js';
 import { kiyiKur, iskeleEngeli, karaYuksek } from './iskele.js';
@@ -239,13 +239,6 @@ function tekneYap() {
   kutu(0.3, 0.04, 0.55, tahta, sx - 0.38, 0.88, -4.9); silindir(0.025, 0.025, 0.66, metal, sx - 0.38, 0.54, -4.9);
   silindir(0.04, 0.03, 0.1, kirmizi, sx - 0.38, 0.95, -4.85, 10);
   for (let i = 0; i < 3; i++) kutu(0.06, 0.42, 0.3, new THREE.MeshStandardMaterial({ color: 0xe8701a, roughness: 0.8 }), sx + 0.2, 1.95, -5 + i * 0.4);
-
-  // ortada yem masası
-  // beş kalas, altında kuşak; kenarında tekne masalarındaki gibi alçak çıta: dalgada kutu kaymaz
-  { const n = 5, w = MASA.en / n, x0 = MASA.en / 2, z0 = MASA.boy / 2;
-    for (let i = 0; i < n; i++) kutu(w - 0.005, 0.034, MASA.boy, tahta, -x0 + w * (i + 0.5), 0.833, MASA.z);
-    for (const s of [-1, 1]) { kutu(0.016, 0.05, MASA.boy + 0.03, tahta, s * (x0 + 0.008), 0.84, MASA.z); kutu(MASA.en, 0.05, 0.016, tahta, 0, 0.84, MASA.z + s * (z0 + 0.008)); kutu(0.03, 0.08, MASA.boy - 0.2, tahta, s * (x0 - 0.085), 0.777, MASA.z); kutu(MASA.en - 0.17, 0.08, 0.03, tahta, 0, 0.777, MASA.z + s * (z0 - 0.1)); kutu(0.05, 0.05, MASA.boy - 0.2, tahta, s * (x0 - 0.1), 0.36, MASA.z); }
-    for (const x of [-1, 1]) for (const z of [-1, 1]) kutu(0.075, 0.6, 0.075, tahta, x * (x0 - 0.1), 0.516, MASA.z + z * (z0 - 0.1)); }
 
   // beyaz plastik sandalyeler (hepsi tek çizimde)
   const plastik = new THREE.MeshStandardMaterial({ color: 0xf4f6f7, roughness: 0.45 });
@@ -490,11 +483,6 @@ async function tekneModeli(tekne) {
     const a = m.material.name, k = m.material;
     m.receiveShadow = true; m.castShadow = a !== 'cam' && a !== 'ekran';
     { const p = m.geometry.attributes.position; if (m !== koltuk && !kalkan.has(p)) { kalkan.add(p); kamaraKaldir(p); m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox(); } }
-    if (a !== 'ahsap') { // masadaki kesme tahtası ve bıçak yem kutularının yerindeydi: köşeleri masanın altında tek noktaya toplanır, çizilmez
-      const p = m.geometry.attributes.position; let say = 0;
-      for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.8495 && p.getY(i) < 0.9 && Math.abs(p.getX(i)) < 0.33 && p.getZ(i) > 1.06 && p.getZ(i) < 1.34 && false) { p.setXYZ(i, 0, 0.82, 1.2); say++; }
-      if (say) p.needsUpdate = true;
-    }
     if (a === 'guverte') { // güverte ortadan bordalara doğru çok hafif eğimli: su kenara, tahliye deliklerine akar
       const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - 0.2) < 0.004) p.setY(i, 0.2 + guverteKot(p.getX(i), p.getZ(i))); p.needsUpdate = true; m.geometry.computeVertexNormals(); }
     if (a === 'guverte') { k.map = guverte; k.color.setHex(0xffffff); k.roughness = 0.72; }

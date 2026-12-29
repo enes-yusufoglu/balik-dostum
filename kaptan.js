@@ -1,7 +1,7 @@
 // Kaptan: teknenin tek adamı. Yolda dümende, boşta hep bir işin başında: çay demler, masaya bırakır, masayı siler, küpeşteyi ovar, ağ onarır, halat toplar, güverteyi fırçalar, balıkla uğraşanın yanına gelir.
 // İş sırası ortak saatten okunur; odadaki herkes kaptanı aynı işte görür.
 import * as THREE from 'three';
-import { KIC, basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kosede, kamarada } from './tekne.js';
+import { KIC, basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kosede, kamarada, MASA } from './tekne.js';
 import { kayitsiz } from './kaptansoz.js';
 import { oyunAn } from './saat.js';
 const MANGAL = { x: 0.1 - genislik(KIC - 0.72), z: KIC - 0.72 }; // mangal.js ile aynı yer
@@ -136,7 +136,7 @@ export function kaptanKur(tekne, golge) {
     if (elinde && ad !== 'kovakoy') birakTasi(...yereYer()); if (!['kovaal', 'kovakoy'].includes(ad) && tasi && (ad !== tasi.ad || elinde)) tasi = null; // iş yarıda kesildi
     const o = durum.oyuncu; if (ad === 'cay' && o && !durum.dumende && Math.hypot(o.x + 0.4, o.z + 4.8) < 1) ad = 'kupeste'; is = ad; isT = 0; vardi = false; doluluk = 0; gizle(); pot(false);
     if (ad === 'cay') { hedef = { x: -0.4, z: -4.8, yaw: Math.PI / 2 }; soyle('cay', t); }
-    else if (ad === 'servis' || ad === 'masa') { const [x, z] = bosYer(ad === 'masa' && masada.some((m) => m.visible && m.position.x > 0) ? [[-0.74, 0.03], [0.74, 0.03]] : [[0.74, 0.03], [-0.74, 0.03]]); hedef = { x, z, yaw: x > 0 ? Math.PI / 2 : -Math.PI / 2, yan: Math.sign(x) }; if (ad === 'masa') soyle('masa', t, 200); }
+    else if (ad === 'servis' || ad === 'masa') { const [x, z] = bosYer(ad === 'masa' && masada.some((m) => m.visible && m.position.x > 0) ? [[-1, 0], [1, 0]].map(MY) : [[1, 0], [-1, 0]].map(MY)); hedef = { x, z, yaw: x > 0 ? Math.PI / 2 : -Math.PI / 2, yan: Math.sign(x) }; if (ad === 'masa') soyle('masa', t, 200); }
     else if (ad === 'bagla') { const [x, z] = bosYer([[1.7, 1.45], [1.7, 3.6], [1.5, 0.6]], 0.7); hedef = { x, z, yaw: -Math.PI / 2 - 0.15 }; }
     else if (ad === 'supur') { const n = GUVERTE.length, b = Math.abs(slot * 3 + tur * 2) % n, [x, z] = tasi?.ad === ad ? [tasi.x, tasi.z] : bosYer(GUVERTE.map((_, i) => GUVERTE[(b + i) % n]), 1.5), y0 = x > 0 ? 0.6 + tur : -0.6 - tur; hedef = { x, z, yaw: tasi?.ad === ad ? tasi.yaw : acikYon(x, z, [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1].map((e) => y0 + e)) }; if (!tur && !tasi) soyle(ad, t, 200); }
     else if (KENAR_ISI.includes(ad)) { const n = KENARLAR.length, b = Math.abs(slot * 5 + (ad === 'halat' ? 3 : ad === 'ag' ? 1 : tur)) % n, [x, z, y] = bosYer(KENARLAR.map((_, i) => KENARLAR[(b + i + n) % n]), 1.6); hedef = { x, z, yaw: ad === 'halat' ? y * 0.6 : -y * Math.PI / 2, y: kupesteY(z), yan: y }; if (ad === 'mola') hedef.yaw = y * Math.PI / 2 - y * 0.4; if (ad === 'kupeste') { if (!tur) soyle(slot % 2 ? 'cila' : 'bak', t); } else soyle(ad, t, 200); }
@@ -151,7 +151,7 @@ export function kaptanKur(tekne, golge) {
     else if (ad === 'kovaal' || ad === 'kovakoy') { const [kx, kz] = ad === 'kovaal' ? tasi.kova : tasi.yeni, [x, z] = yaninda(kx, kz); hedef = { x, z, yaw: Math.atan2(x - kx, z - kz) }; }
     else if (ad === 'konus' && o && !durum.dumende && Math.hypot(yer.x - o.x, yer.z - o.z) < 2.3 && kamarada(yer.x, yer.z) === kamarada(o.x, o.z) && !engeller.some((e) => e !== engel && Math.hypot(e[0] - yer.x, e[1] - yer.z) < 0.3)) hedef = { x: yer.x, z: yer.z, yaw: Math.atan2(yer.x - o.x, yer.z - o.z), kisi: true };
     else { // sohbet ve izle: oyuncunun yanına
-      const p = o && !durum.dumende ? o : { x: 0.6, z: 2.6 }, uz = ad === 'izle' ? 1.45 : 1.25, a = [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6].map((e) => { const c = (ad === 'konus' ? durum.bakis + Math.PI : Math.atan2(-p.x, (p.z > 0 ? -0.4 : 0.6))) + e; return [p.x + Math.sin(c) * uz, p.z + Math.cos(c) * uz]; }), [x, z] = ad === 'konus' ? a.find((e) => gecer(...e, insanlar())) ?? a[0] : bosYer(kamarada(p.x, p.z) ? [[0.6, -2.3], [-0.6, -2.3]] : a);
+      const p = o && !durum.dumende ? o : { x: 0.6, z: 1 }, uz = ad === 'izle' ? 1.45 : 1.25, a = [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6].map((e) => { const c = (ad === 'konus' ? durum.bakis + Math.PI : Math.atan2(-p.x, (p.z > 0 ? -0.4 : 0.6))) + e; return [p.x + Math.sin(c) * uz, p.z + Math.cos(c) * uz]; }), [x, z] = ad === 'konus' ? a.find((e) => gecer(...e, insanlar())) ?? a[0] : bosYer(kamarada(p.x, p.z) ? [[0.6, -2.3], [-0.6, -2.3]] : a);
       hedef = { x, z, yaw: Math.atan2(x - p.x, z - p.z), kisi: true };
     }
     if (is === ad) { ({ l: yol, tam: hedef.tam } = yolBul(hedef.x, hedef.z)); bekle = 0; }
@@ -337,4 +337,4 @@ export function kaptanKur(tekne, golge) {
   }
   return { engel, durum, guncelle, yer, it: (nx, nz, g) => { it.son = sonT; it.wx += nx * g * 3.1; it.wz += nz * g * 3.1; it.kx += nx * g * 1.5; it.kz += nz * g * 1.5; }, kay: (dx, dz) => { it.son = sonT; return kay(dx, dz); }, get egim() { return Math.hypot(it.ex, it.ez); }, get is() { return is; }, get isT() { return vardi ? isT : -1; }, dene: (ad, t) => { uyan(t); basla(ad, t); }, uyan: (t) => uyan(t), uyut: () => { uyandi = slot = -1; zor = true; }, get koltuk() { return is === 'uyku' ? koltuk : -1; }, get uyuyor() { return is === 'uyku' && otU > 0.5; }, oltada, kapat() { gizle(); pot(false); } };
 }
-const MASA_UST = 0.85;
+const MASA_UST = 0.85, MY = ([y]) => [y * (MASA.en / 2 + 0.24), MASA.z - 0.6];

@@ -28,6 +28,7 @@ function kutuYap(no = -1, dolgu = null) {
   const g = new THREE.Group(), govde = new THREE.Group(), kapak = new THREE.Group(), renk = mat(no < 0 ? 0xffffff : GOVDE[no % GOVDE.length]);
   kap(govde, EN, 0.008, DERIN, renk, 0, 0.004, 0);
   for (const s of [-1, 1]) { kap(govde, 0.007, YUK, DERIN, renk, s * (EN / 2 - 0.0035), YUK / 2, 0); kap(govde, EN, YUK, 0.007, renk, 0, YUK / 2, s * (DERIN / 2 - 0.0035)); }
+  kap(govde, EN - 0.05, 0.02, DERIN - 0.02, cita, 0, -0.012, 0); for (const s of [-1, 1]) kap(govde, 0.02, 0.022, 0.16, cita, s * 0.08, -0.03, -0.06); // küpeşteye bağlı raf
   g.add(govde); kap(no < 0 ? g : govde, EN - 0.014, 0.004, DERIN - 0.014, ic, 0, 0.01, 0);
   if (dolgu) govde.add(...dolgu.clone().children);
   birlestir(govde, no < 0 ? { ayri: true } : { kaba: true });
@@ -44,7 +45,7 @@ function kutuYap(no = -1, dolgu = null) {
   return {
     g, kapak,
     get kapali() { return aci < 0.05; },
-    yerles(no, yon) { const y = { ...KUTU_YERI(no) }; if (yon) y.yon = yon; g.position.set(y.x, 0.852, y.z); g.rotation.y = y.yon * Math.PI / 2; renk.color.setHex(GOVDE[no % GOVDE.length]); },
+    yerles(no, yon) { const y = { ...KUTU_YERI(no) }; if (yon) y.yon = yon; g.position.set(y.x, y.y, y.z); g.rotation.y = y.yon * Math.PI / 2; renk.color.setHex(GOVDE[no % GOVDE.length]); },
     ad(a) { if (a === adi) return; adi = a; yaziMat.map?.dispose(); yaziMat.map = etiket(a); yaziMat.needsUpdate = true; },
     ac(v, dt) { const h = v ? 1.8 : 0; if (aci === h) return; aci += (h - aci) * Math.min(1, dt * 7); if (Math.abs(h - aci) < 0.004) aci = h; kapak.rotation.x = -aci; },
     birak() { g.removeFromParent(); g.traverse((n) => { if (n.isMesh) n.geometry.dispose(); }); renk.dispose(); yaziMat.map?.dispose(); yaziMat.dispose(); },

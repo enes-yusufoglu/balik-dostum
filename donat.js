@@ -152,7 +152,6 @@ export function donatKur(tekne) {
   // gece ampulleri: çatı saçağında ve telde
   const amp = [], ip2 = []; for (let i = 0; i <= 8; i++) amp.push([-1.6 + i * 0.4, 2.4 - Math.sin((i % 4) / 4 * Math.PI) * 0.035, UST.son + 0.08]); amp.push(...ust.ampul); 
   const ampul = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 7, 5), new THREE.MeshBasicMaterial({ color: 0xfff2d8 }), amp.length), M = new THREE.Matrix4(); amp.forEach((q, i) => ampul.setMatrixAt(i, M.makeTranslation(...q))); ampul.frustumCulled = false; g.add(ampul);
-  ESYA.push([-0.93, -2.93, 0.1]);
   const vakitT = namazTabela(tekne, [-0.92, 2.0, -3.09]); let onceki = -1, vakitS = -9;
   return {
     sus(l) {
