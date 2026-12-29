@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":401,"surum":"401","ad":"29 Aralık · 401","notlar":["Alt katta oyun rafı açıldı: iskambil, okey ya da denge kulesi kutusunu raftan al, masaya götürüp kur.","Masaya kurduğun oyun arkadaşlarının ekranında da masada görünüyor."]};
+export const SURUM = {"no":402,"surum":"402","ad":"29 Aralık · 402","notlar":["Oyun rafına tavla geldi: kutuyu raftan al, masaya kur; arkadaşınla ya da bilgisayarla beş puana oyna. Mars iki puan.","Zarı kendin atıyorsun; pulu seçip hanesine dokun ya da sürükle."]};

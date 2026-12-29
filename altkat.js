@@ -132,7 +132,6 @@ export function altKat(tekne) {
     const x = x0 + 0.19, kutu = (h, z, w, y, d, r, e) => { kut(w, y, d, r, x, F + h + 0.014 + y / 2, z); kut(w + 0.002, y * 0.4, d * 0.62, e, x - 0.001, F + h + 0.014 + y / 2, z); };
     // alınan oyun kutuları oyunraf.js içinde; burada yalnız süs duranlar
     kutu(0.5, a + 0.24, 0.27, 0.05, 0.4, '#8f2f2a', '#f0e8d2'); kutu(0.55, a + 0.24, 0.27, 0.05, 0.38, '#2f6d5e', '#f0e8d2'); kutu(0.6, a + 0.26, 0.25, 0.05, 0.34, '#d08b2c', '#3a2416'); for (let i = 0; i < 3; i++) kutu(0.5, b - 0.13 - i * 0.075, 0.09, 0.06, 0.06, ['#c4392c', '#2563b8', '#2f6d5e'][i], '#f6f3ea');
-    kut(0.02, 0.27, 0.27, '#5d381d', x0 + 0.3, F + 1.42, a + 0.24, 0, 0, -0.18); for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) kut(0.004, 0.038, 0.038, (i + j) % 2 ? '#efe2c2' : '#3a2416', x0 + 0.288 + (i - 2.5) * 0.0072, F + 1.42 + (i - 2.5) * 0.04, a + 0.24 + (j - 2.5) * 0.04, 0, 0, -0.18);
     for (let i = 0; i < 5; i++) { const h = 0.17 + (i % 3) * 0.02; kut(0.13, h, 0.032, ['#23385c', '#8f2f2a', '#c98b2b', '#2f6d5e', '#6b4a78'][i], x, F + 1.275 + h / 2, b - 0.09 - i * 0.036); } }
   // rafta: sancakta yelkenli maketi, fener, deniz kabuğu; duvarda lambalar
   { const x = 2.13, y = RY + 0.03; koy(new THREE.SphereGeometry(0.05, 12, 8).scale(0.6, 0.55, 2.4), '#6b3d1e', x, y + 0.045, 1.05); sil(0.004, 0.004, 0.27, '#8a5730', x, y + 0.2, 1.05, 6); yuz((u, w) => [x, y + 0.08 + 0.2 * w * (1 - u), 1.055 + 0.1 * u], '#f6f2e6', 2, 2, [0, 0, 1]); yuz((u, w) => [x, y + 0.08 + 0.16 * w * (1 - u), 1.045 - 0.08 * u], '#e3d9c2', 2, 2, [0, 0, 1]);
