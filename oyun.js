@@ -3458,7 +3458,7 @@ const hesapAdimi = (dt) => {
   const yaw0 = bakis.yaw, pitch0 = bakis.pitch, g = sonG = salon.girdi(girdiOku(dt), dt, yaw0, pitch0, !menuAcik && !arayuzAcik());
   if (g.dumen && arayuzAcik()) geriAn.t = performance.now();
   temas.guncelle(dt, bakis.yaw, !dumen && !konum.kat && !sandalye.oturuyor && !karada(konum.x, konum.z));
-  const sorulu = onay.acik || tusAta.acik || sehirSec.acik || telefon.acik; if (onay.acik) onay.gir(g, klavye); else if (tusAta.acik) tusAta.gir(g); else if (sehirSec.acik) sehirSec.gir(g); else if (telefon.acik) telefon.gir(g); else kolArayuz(g, dt, kol.bagli);
+  const sorulu = onay.acik || tusAta.acik || sehirSec.acik || telefon.acik; if (onay.acik) onay.gir(g, klavye); else if (tusAta.acik) tusAta.gir(g); else if (sehirSec.acik) sehirSec.gir(g); else if (telefon.acik) telefon.gir(g); else { if (kol.bagli && harita.acik) harita.kolla(kol.veri, dt); kolArayuz(g, dt, kol.bagli); }
   if (menuDon && !menuAcik && !arayuzAcik()) { const d = menuDon; menuDon = null; if (d.acildi && performance.now() - geriAn.t < 400 && !balikta()) { if (d.ana) ayrintiAc('Menü'); else menuAc(true); if (menuAcik && !d.ana) { menuCanta = d.canta; menuSira = Math.max(0, menuSatirlari().findIndex((m) => m[0] === d.ad)); menuDuzeyVer(1); } g.dumen = false; klavye.delete('bas:Escape'); } } // menüden açılan pencere geri tuşuyla kapandı: menüde kalınan yere dönülür
   else if (menuDon) menuDon.acildi = true;
   ruzgarYuru(dt);

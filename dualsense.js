@@ -138,6 +138,8 @@ export const kol = {
       ax: s(21) / 8192, ay: s(23) / 8192, az: s(25) / 8192,
       dokX: !(b(32) & 0x80) ? (b(33) | (b(34) & 0x0f) << 8) / 1920 : null, // dokunmatik yüzeyde parmak: 0 sol, 1 sağ
       dokY: !(b(32) & 0x80) ? (b(34) >> 4 | b(35) << 4) / 1080 : null, // 0 ileri (üst), 1 geri (alt)
+      dok2X: !(b(36) & 0x80) ? (b(37) | (b(38) & 0x0f) << 8) / 1920 : null, // ikinci parmak
+      dok2Y: !(b(36) & 0x80) ? (b(38) >> 4 | b(39) << 4) / 1080 : null,
       pil: b(52) & 0x0f, dolar: (b(52) >> 4) > 0, // pil 0-10
       zaman: performance.now(),
     };
