@@ -65,7 +65,7 @@ export const kol = {
   },
   bluetooth: false,
   veri: null, // son okunan durum
-  cikis: { solMotor: 0, sagMotor: 0, sag: [0x05], sol: [0x05], isik: [0, 90, 255] },
+  cikis: { solMotor: 0, sagMotor: 0, sag: [0x05], sol: [0x05], isik: [0, 90, 255], led: 0, mikIsik: 0 }, // led: alttaki beş küçük ışık (0-5 yanar), mikIsik: turuncu mikrofon ışığı
   _sira: 0,
   _sonGonderilen: '',
   _mesgul: false,
@@ -136,6 +136,8 @@ export const kol = {
       // ham değerler: jiroskop ≈16.4 birim = 1°/sn, ivme 8192 = 1g
       gx: s(15) / 16.4, gy: s(17) / 16.4, gz: s(19) / 16.4,
       ax: s(21) / 8192, ay: s(23) / 8192, az: s(25) / 8192,
+      dokX: !(b(32) & 0x80) ? (b(33) | (b(34) & 0x0f) << 8) / 1920 : null, // dokunmatik yüzeyde parmak: 0 sol, 1 sağ
+      pil: b(52) & 0x0f, dolar: (b(52) >> 4) > 0, // pil 0-10
       zaman: performance.now(),
     };
     if (this.jiroKapali?.()) Object.assign(this.veri, { gx: 0, gy: 0, gz: 0, ax: 0, ay: 1, az: 0 });
@@ -149,7 +151,9 @@ export const kol = {
     const c = this.cikis;
     const r = new Uint8Array(47);
     r[0] = 0x01 | 0x02 | 0x04 | 0x08; // titreşim + iki tetik
-    r[1] = 0x04; // ışık çubuğu
+    r[1] = 0x01 | 0x04 | 0x10; // mikrofon ışığı + ışık çubuğu + beş küçük ışık
+    r[8] = c.mikIsik ? 1 : 0;
+    r[43] = [0, 0x04, 0x0a, 0x15, 0x1b, 0x1f][c.led] ?? 0;
     r[2] = c.sagMotor * 255;
     r[3] = c.solMotor * 255;
     r.set(c.sag, 10);
@@ -183,7 +187,7 @@ export const kol = {
   },
 
   sustur() {
-    Object.assign(this.cikis, { solMotor: 0, sagMotor: 0, sag: [0x05], sol: [0x05] });
+    Object.assign(this.cikis, { solMotor: 0, sagMotor: 0, sag: [0x05], sol: [0x05], led: 0 });
     this.gonder();
   },
 };

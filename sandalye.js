@@ -41,7 +41,7 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova
     Object.assign(s, oturusYeri(no, yon), { y: bakis.yaw + sar(yon - bakis.yaw) });
     otur = no; hedefY = s.y; gel(s.x, s.z);
     S.sandalye?.(0.6); titret([0.35, 0.2, 0.09]); bildirYer(no);
-    bildir(oda()?.tus?.() === 'kol' ? 'Oturdun. Oltanı buradan da kullanırsın; R3 ile kalkarsın.' : 'Oturdun. Oltanı buradan da kullanırsın; G ile kalkarsın.', 3.5);
+    bildir(oda()?.tus?.() === 'kol' ? 'Oturdun. Oltanı buradan da kullanırsın; ◯ ile kalkarsın.' : 'Oturdun. Oltanı buradan da kullanırsın; G ile kalkarsın.', 3.5);
   }
   function kalk() {
     if (otur < 0) return;
@@ -90,10 +90,10 @@ export function sandalyeKur({ konum, bakis, oda, bildir, S, titret, mesgul, kova
     get oturuyor() { return otur >= 0; }, get tasiyor() { return tut >= 0; },
     kay, get boy() { return boy; }, // göz yüksekliği geçişi
     get gosterge() { if (kova.elde) return mesgul() ? '' : 'kovab'; if (otur >= 0) return 'kalk'; if (tut >= 0) return 'tut'; if (mesgul()) return ''; const s = yakin(0.95) >= 0, k = kova.puan() < 9; return s ? (k && kova.puan() < uzak(yakin()) ? 'oturk' : 'otur') : k ? 'kova' : ''; },
-    kalk, birak,
+    kalk, birak, otur() { const no = yakin(); if (otur < 0 && no >= 0) oturt(no); },
     // yürüme: oturan yürümez, sandalye çeken yavaş yürür
     yuru(sag, ileri, dt) {
-      if (otur >= 0) { if (Math.hypot(sag, ileri) > 0.5 && (uyari -= dt) < 0) { uyari = 6; bildir(oda()?.tus?.() === 'kol' ? 'Yürümek için R3 ile kalk.' : 'Yürümek için G ile kalk.', 2); } return; }
+      if (otur >= 0) { if (Math.hypot(sag, ileri) > 0.5 && (uyari -= dt) < 0) { uyari = 6; bildir(oda()?.tus?.() === 'kol' ? 'Yürümek için ◯ ile kalk.' : 'Yürümek için G ile kalk.', 2); } return; }
       if (tut < 0) return adim(konum, bakis.yaw, sag, ileri, 1.8 * dt);
       const eski = [konum.x, konum.z]; adim(konum, bakis.yaw, sag, ileri, 0.95 * dt); cek(eski, dt);
     },
