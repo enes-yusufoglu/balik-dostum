@@ -1,7 +1,7 @@
 // Alt kattaki oyun salonu: hangi masanın başında olduğun, oyuna oturup kalkma, rakip (bilgisayar ya da arkadaş), üstteki skor ve alttaki güç çubuğu.
 // Oyunların kendisi ayrı dosyalarda; alt kata ilk inişte yüklenir. Oyun sürerken teknedeki her şey işlemeye devam eder.
 import * as THREE from 'three';
-import { ALT, SALON } from './tekne.js';
+import { ALT, SALON, basilir } from './tekne.js';
 
 export const ZEMIN = ALT.y;
 // masanın neresinde durursan dur, ona dönükse
@@ -10,10 +10,10 @@ const [BX, BZ] = SALON.bilardo, [LX, LZ] = SALON.langirt, [KX, KZ] = SALON.kule;
 const MASA = { ad: 'Oyun masası', bak: basinda(KX, KZ - 0.22, 0.27, 0.48) }; // pişti, okey: kendi penceresinde
 const YERLER = {
   langirt: { ad: 'Langırt', x: LX + 0.84, z: LZ, iki: [LX - 0.84, LZ], yaw: 1.57, ikiYaw: -1.57, yukle: () => import('./langirt.js'), bak: basinda(LX, LZ, 0.29, 0.56) },
-  kule: { ad: 'Denge kulesi', x: KX + 0.52, z: KZ - 0.04, iki: [KX - 0.51, KZ - 0.04], yaw: 1.57, ikiYaw: -1.57, yukle: () => import('./kule.js'), bak: () => false }, // oyun masasından seçilir
+  kule: { ad: 'Denge kulesi', x: KX - 0.54, z: KZ - 0.04, iki: [KX + 0.5, KZ - 0.04], yaw: -1.57, ikiYaw: 1.57, yukle: () => import('./kule.js'), bak: () => false }, // oyun masasından seçilir
   konsol: { ad: 'Oyun konsolu', kat: 0, x: 0.72, z: -2.35, iki: [0.12, -2.35], yaw: 0, yukle: () => import('./tvoyun.js'), bak: () => false }, // güvertedeki televizyonda, kumandadan açılır
   dart: { ad: 'Dart', x: SALON.dart[0], z: 3.23, iki: [0.5, 3.3], yaw: Math.PI, yukle: () => import('./dart.js'), bak: (x, z, y) => x > 0.55 && z > 2.7 && z < 4.9 && Math.cos(y) < -0.6 },
-  uyku: { ad: 'Ranza', x: 0.18, z: -3.1, iki: [0.18, -3.3], yaw: -1.57, yukle: () => import('./uyku.js'), bak: (x, z, y) => z < -2.62 && Math.abs(Math.sin(y)) > 0.45 },
+  uyku: { ad: 'Ranza', x: 0.18, z: -3.1, iki: [0.18, -3.3], yaw: -1.57, yukle: () => import('./uyku.js'), bak: (x, z, y) => z < -2.62 && Math.sin(y) < -0.45 },
   bilardo: { ad: 'Bilardo', x: BX + 0.9, z: BZ - 0.75, iki: [BX + 0.9, BZ + 0.75], yaw: 1.57, yukle: () => import('./bilardo.js'), bak: basinda(BX, BZ, 0.46, 0.86) },
 };
 
@@ -73,7 +73,7 @@ export function salonKur({ tekne, konum, bakis, kamera, S, bildir, titret, oda, 
     if (!r) oy.basla(0, 'bot'); else if (kurucu(ad)) { oy.basla(0, 'dost'); yolla(ad, { t: 'basla', d: oy.durum() }); } else oy.basla(1, 'dost'); // kurucunun dizilişi 'var' ile gelir
   }
   function cik() {
-    if (!aktif) return; yolla(aktif, { t: 'cik' }); oyunlar[aktif]?.oyun?.birak(); aktif = null; document.body.classList.remove('salonda'); if (hud) hud.kok.hidden = true; S.secim();
+    if (!aktif) return; yolla(aktif, { t: 'cik' }); oyunlar[aktif]?.oyun?.birak(); if (konum.kat === -1 && !basilir(konum.x, konum.z, -1)) Object.assign(konum, { x: YERLER[aktif].x, z: YERLER[aktif].z }); aktif = null; document.body.classList.remove('salonda'); if (hud) hud.kok.hidden = true; S.secim();
   }
   function geldi(kim, y, ad) {
     if (y.i === 'masa') return masa?.geldi(kim, y, ad);

@@ -2,11 +2,11 @@
 // Işıktan etkilenmez, tek ağ + kıble ibresi. Yalnız alt kattayken çizilir.
 import * as THREE from 'three';
 import { usta } from './filo.js';
-import { ALT } from './tekne.js';
+import { ALT, MESCIT_EK } from './tekne.js';
 import { SEHIR } from './namaz.js';
 import { ayar } from './ayar.js';
 
-export const MESCIT = { on: 5.36, arka: 7.0, kapi: 0.36, ust: 1.74 };
+export const MESCIT = { on: 5.36, arka: 7.0, kapi: 0.46, ust: 1.74 };
 export const BESMELE = 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ', MASALLAH = 'ما شاء الله';
 export const HAT = '"Aldhabi", "Traditional Arabic", "Arabic Typesetting", "Amiri", "Noto Naskh Arabic", "Geeza Pro", "Al Nile", serif';
 // yazıyı verilen genişliğe sığdırır
@@ -51,7 +51,7 @@ export function mescitKur(ust) {
   // köşe, sağa giden kenar, aşağı giden kenar; ışık: üst ve alt köşe parlaklığı
   const duz = (ad, o, a, b, g0 = 1, g1 = 1, m = 1) => { const [x, y, w, h] = YER[ad], k = P.length / 3; for (let j = 0; j <= m; j++) for (let i = 0; i < 2; i++) { const v = j / m; P.push(o[0] + a[0] * i + b[0] * v, o[1] + a[1] * i + b[1] * v + (m > 1 ? Math.abs(Math.sin(v * 9)) * 0.004 : 0), o[2] + a[2] * i + b[2] * v); U.push((x + 1 + i * (w - 2)) / 1024, 1 - (y + 1 + v * (h - 2)) / 512); const g = g0 + (g1 - g0) * v; C.push(g, g * 0.95, g * 0.84); } for (let j = 0; j < m; j++) { const q = k + j * 2; I.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } };
   // seccadelerin mihrabı kıça bakar
-  duz('sec1', [0.61, F + 0.016, 6.88], [-0.56, 0, 0], [0, 0, -1.12], 0.86, 0.95, 10); duz('sec2', [-0.05, F + 0.016, 6.88], [-0.56, 0, 0], [0, 0, -1.12], 0.86, 0.95, 10); duz('sec2', [1.27, F + 0.016, 6.88], [-0.56, 0, 0], [0, 0, -1.12], 0.86, 0.95, 10); duz('sec1', [-0.71, F + 0.016, 6.88], [-0.56, 0, 0], [0, 0, -1.12], 0.86, 0.95, 10);
+  [1.095, 0.545, -0.005, -0.555].forEach((x, i) => duz(i % 2 ? 'sec1' : 'sec2', [x, F + MESCIT_EK + 0.016, 6.72], [-0.54, 0, 0], [0, 0, -1.1], 0.86, 0.95, 10));
   duz('hat', [0.5, F + 1.66, MESCIT.arka - 0.03], [-1.0, 0, 0], [0, -0.375, 0], 1.1, 1);
   duz('tabela', [0, F + 1.62, 5.188], [-0.42, 0, 0], [0, -0.1225, 0], 1.02, 0.96);
   duz('kitap', [1.225, F + 1.128, 6.32], [0.13, 0, 0], [0, 0, -0.18], 1, 0.95);
