@@ -191,6 +191,22 @@ export function halKur({ kovaYakin = () => true, goster, posetOlur = () => '', n
     if (!n) { S.carpma(0.05); return bildir('Paran yetmiyor.', 2.5); }
     S.para(); S.disli?.(0.5); bitti(n < l.length ? 'Paran bir kısmına yetti, onlar yapıldı.' : l.length > 1 ? 'Hepsi elden geçti, yepyeni oldu.' : l[0][2] === 'bakim' ? 'Tuzu yıkandı, yağlandı. Kolu su gibi dönüyor.' : 'Tamir oldu, eskisi gibi sağlam.');
   }
+  // takılı takımda eksik ve yorgun ne varsa: [ad, fiyat, işi yapan]. İşi yapan, olmadıysa nedenini döndürür
+  function eksikler() {
+    const l = []; for (const t of ['kamis', 'makine']) { const id = takili(t), h = para.parca(t, id), ad = t === 'kamis' ? 'Kamış' : 'Makine'; if (h.d < 80 && para.tamirTl(t, id)) l.push([`${ad} tamiri`, para.tamirTl(t, id), () => (para.tamir(t, id) ? '' : 'Paran yetmiyor')]); if (t === 'makine' && h.b < 70 && para.bakimTl(id)) l.push(['Makine yıkama ve yağ', para.bakimTl(id), () => (para.tamir(t, id, 'bakim') ? '' : 'Paran yetmiyor')]); }
+    { const id = takili('misina'), al = kapasite(takili('makine'), RAF.misina[2][id]); if (para.ipHal(id) < 60 || para.ipM(id) < Math.min(120, al * 0.8)) { const b = al < 150 ? 100 : 200; l.push([`${b} metre yeni ip`, para.ipFiyat(id, b), () => (tak('misina', id) ? para.ipAl(id, b) || (tak('misina', id), '') : nedenTakilmaz())]); } }
+    for (const [t, ad] of [['igne', 'iğne'], ['kostek', 'köstek'], ['kursun', 'kurşun']]) { const id = takili(t); if (id == null || id === '' || (t !== 'kursun' && (!RAF[t]?.[2][id] || para.seviye < kilit(t, id))) || para.stok(t, id) >= (t === 'kursun' ? 3 : 6)) continue; l.push([`${STOK_PAKET[t]} ${t === 'kursun' ? `tane ${id} g ` : ''}${ad}`, para.stokFiyat(t, id), () => para.stokAl(t, id)]); }
+    return l;
+  }
+  function tamamla() {
+    if (!bagli()) return bildir('Mağaza iskelede: dönünce tamamlarsın.', 3);
+    const l = eksikler(), top = l.reduce((n, x) => n + x[1], 0); if (!l.length) return ciz();
+    sor('parca', [el('h3', { textContent: 'Takımını tamamla' }), el('p', { innerHTML: l.map((x) => `<span>${x[0]} <b>${tl(x[1])}</b></span>`).join('') }), el('p', { innerHTML: `<span>Toplam ${tl(top)}</span><span>Cüzdanın: ${tl(para.tl)}</span>` })], [['vazgec', 'kasa', 'Vazgeç', '', kapat], ['evet', 'para', para.tl >= top ? 'Hepsini yap' : 'Paran yettiği kadar', tl(Math.min(top, para.tl)), () => {
+      let n = 0, neden = ''; for (const x of l) { const h = x[2](); if (h) neden ||= h; else n++; }
+      if (!n) { S.carpma(0.05); return bildir(neden + '.', 2.5); }
+      S.para(); S.disli?.(0.5); lafDe('aldi', { fiyat: top }); bitti(n < l.length ? `${n} iş yapıldı, ${l.length - n} iş kaldı: ${neden.toLocaleLowerCase('tr')}.` : 'Takımın eksiksiz, ava hazırsın.');
+    }, 'buyuk']]);
+  }
   function bakimSor({ t, id, h, tamir, yag }) {
     const ad = parcaAdi(t, id), d = [['vazgec', 'kasa', 'Vazgeç', '', kapat]];
     if (!tamir && !yag) return bildir(ad + ': bir şeyi yok, sapasağlam.', 2.5);
@@ -223,6 +239,7 @@ export function halKur({ kovaYakin = () => true, goster, posetOlur = () => '', n
     if (mod === 'al') {
       const cip = el('div', { className: 'cip' }); if (!dk || dk[3].length > 1) ic.append(cip);
       for (const [k, s, y] of [...Object.entries(RAF).map(([k, r]) => [k, r[1], r[0]]), ['kursun', 'kursun', 'Kurşun'], ['yem', 'balik', 'Yem'], ['bakim', 'makara', 'Bakım'], ['market', 'kasa', 'Market'], ['saklama', 'kutu', 'Saklama'], ['alet', 'makara', 'Aletler'], ['giyim', 'kisi', 'Giyim']].filter(([k]) => !dk || dk[3].includes(k))) { const b = el('button', { className: rafi === k ? 'on' : '', innerHTML: cizim(s) + y, onclick: () => { rafi = k; S.secim(); ciz(); } }); b.dataset.k = 'r' + k; cip.append(b); }
+      if ((RAF[rafi] || ['yem', 'kursun', 'bakim'].includes(rafi)) && bagli()) { const l = eksikler(); if (l.length) { const top = l.reduce((n, x) => n + x[1], 0), b = el('button', { className: 'urun es', innerHTML: `${cizim('evet')}<b>Takımını tamamla</b><small>${l.map((x) => x[0]).join(', ')}</small><span class="tl">${tl(top)}</span>`, onclick: tamamla }); b.style.cssText = 'grid-column:1/-1;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:4px 14px;min-height:0;text-align:left'; b.dataset.k = 'tamamla'; ic.append(b); } }
       if (rafi === 'giyim') (kabin ??= giyimKur({ el, ciz, sor, bitti: (m) => { lafDe('aldi'); bitti(m); }, bildir, bagli, S, kapat })).ciz(ic); else kabin?.kapat();
       if (rafi === 'yem') {
         const sec = el('div', { className: 'cip alt yemSec' }), grup = (l, on, k0, f) => { const g = el('div'); l.forEach((ad, i) => { const b = el('button', { className: i === on ? 'on' : '', textContent: ad, onclick: () => { f(i); S.secim(); ciz(); } }); b.dataset.k = k0 + i; g.append(b); }); sec.append(g); };
