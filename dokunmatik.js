@@ -89,7 +89,7 @@ if (dokunmatik) {
   body.dokun.baskat #dokun :is(.yemle,.dumen){display:none}
   body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 176px));width:92vw;gap:6px}
   body.dokun #odaListe{min-width:0;padding:5px 8px 6px} body.dokun #odaListe .od:nth-child(n+5),body.dokun #odaListe .av small{display:none}
-  @media (orientation:landscape) and (max-height:430px){body.dokun #odaListe:has(.od:nth-child(3)) .od{display:inline-flex;gap:5px;margin-right:9px} body.dokun #odaListe:has(.od:nth-child(3)) :is(.ad,.im){display:none}}
+  @media (orientation:landscape) and (max-height:430px){body.dokun #odaListe:not([hidden]):has(.od:nth-child(3)){display:grid;grid-template-columns:repeat(3,1fr);gap:3px 6px;width:198px;box-sizing:border-box;padding:5px 7px} body.dokun #odaListe:has(.od:nth-child(3)) .odBas{grid-column:1/-1} body.dokun #odaListe:has(.od:nth-child(3)) .od{gap:3px;padding:0;min-width:0} body.dokun #odaListe:has(.od:nth-child(3)) .od:nth-child(n+5):nth-child(-n+10){display:flex} body.dokun #odaListe:has(.od:nth-child(3)) .yuz{width:20px;height:20px;font-size:10px} body.dokun #odaListe:has(.od:nth-child(3)) :is(.ad,.im,.av .cizim){display:none}}
   body.dokun #durumKart{padding:5px 30px 3px} body.dokun #kovaHap [data-git]{position:relative} body.dokun #kovaHap [data-git]::after{content:'';position:absolute;inset:-9px -7px -5px} body.dokun #durumKart.dokunur{pointer-events:auto;cursor:pointer;padding:5px 22px 7px;border-radius:14px;background:rgba(6,24,36,.72);border:1px solid var(--altin)}
   body.dokun #baslik{font-size:20px}
   body.dokun #alt{font-size:13px;margin-top:1px}
@@ -98,8 +98,8 @@ if (dokunmatik) {
   body.dokun :is(#mucadele,#guc){bottom:calc(var(--alt) + var(--b2,164px) + 24px);width:min(360px,92vw);padding:8px 12px 10px;font-size:12px}
   body.dokun:not(.sade) :is(#mucadele,#guc){--b2:178px}
   body.dokun #yemPanel{bottom:calc(var(--alt) + 160px);width:94vw;padding:8px}
-  body.dokun #yemListe{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;gap:5px;padding-bottom:2px}
-  body.dokun .yemKart{flex:none;width:62px;font-size:10px;touch-action:pan-x}
+  body.dokun #yemListe{flex-wrap:nowrap;justify-content:safe center;overflow-x:auto;gap:3px;padding-bottom:2px}
+  body.dokun .yemKart{flex:1 0 50px;width:auto;max-width:74px;font-size:9.5px;touch-action:pan-x}
   body.dokun #yemAlt{margin-top:6px} body.dokun #yemNot{font-size:11.5px}
   body.dokun #yemPanel{z-index:3}
 

@@ -560,12 +560,12 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     get balikcilar() { return ben && koptu ? hepsi().filter((k) => k.id === kimlik && k.bk) : ben ? hepsi().filter((k) => k.bk && !k.yenile) : []; }, durumu: (id) => durumlar.get(id),
     get ad() { return adim(); },
     get adim() { return ben?.ad ?? ''; },
-    // öbür oyuncuların yem kutuları; sahibi başındayken kapağı açık durur
+    // öbür oyuncuların yem kutuları: kapağı kapalı durur, sahibi düğmeyle açar
     // kovasını taşıyanın sağ eli, güverte ekseninde
     kovaEli(id) { const m = govdeler.get(id), k = m?.kisi.position; if (!k) return null; const y = m.don.rotation.y; return [k.x - Math.sin(y) * 0.47, k.y + 0.62, k.z - Math.cos(y) * 0.47, y, 0]; },
     cantalar() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = CANTA_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, kv: d?.kv ?? null, sirtta: !!d && karada(d.x, d.z), acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 0.75 }; }) : []; },
     isaretVer,
-    kutular() { return ben ? digerleri().map((k) => { const d = durumlar.get(k.id), y = KUTU_YERI(k.yer); return { id: k.id, ad: k.ad, yer: k.yer, acik: !!d && d.h === 0 && Math.hypot(d.x - y.x, d.z - y.z) < 1.1 }; }) : []; },
+    kutular() { return ben ? digerleri().map((k) => { return { id: k.id, ad: k.ad, yer: k.yer, acik: false }; }) : []; },
     get yerim() { return ben?.yer ?? 0; },
     get surucu() { const d = dumenci(); return d && d.id !== kimlik ? d.ad : ''; },
     dumenAl() { if (!ben) return true; const d = koptu ? null : dumenci(); if (d && d.id !== kimlik) return false; ben.dm = Date.now(); duyur(); return true; },

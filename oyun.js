@@ -217,7 +217,7 @@ if (!YEM_BOY[secim.yemBoy]) secim.yemBoy = 1;
 
 // ---------- iğnedeki yem ----------
 // kaçan vuruşta, kaçan ya da alınan balıkta doğal yem gider; sahte yem iğnede kalır
-let yemli = true, seciciAcik = false, bakHedef = null;
+let yemli = true, seciciAcik = false, yemAc = false, yemAcT = 0, bakHedef = null;
 const sahte = () => secim.takim === 'spin' || secim.takim === 'atcek' || secim.takim === 'capari';
 // dibe bırakılan (tekne altı) takımlar ve kurşunlu takımlar; kanca sayısı yemin ne kadar dayanacağını belirler
 const dikeyAt = () => secim.takim === 'daldirma' || secim.takim === 'capari';
@@ -341,7 +341,8 @@ const kutuyaBakiyor = () => masada() && bakis.pitch < -0.35 && Math.abs(Math.ata
 // üst kattan olta: yan korkuluğun önünde, denize dönükken. Misina güverteye değmeden doğruca suya iner
 const ustte = () => konum.kat === 1 && !dumen, ustYan = () => Math.sign(konum.x || 1);
 const ustAvda = () => ustte() && ustKenar(konum.x, konum.z) && -Math.sin(bakis.yaw) * ustYan() > 0.42;
-const kutuyaDon = () => { bakis.yaw = masaYaw(); bakHedef = -sinirla(Math.atan2(GOZ - 0.87, masaUzak()), 0.45, 0.9); };
+const yemKutuAc = () => { yemAc = true; yemAcT = zaman + 1.6; S.secim(); }; // kutu yalnız düğmeyle açılır; başka yere bakınca kapanır
+const kutuyaDon = () => { yemKutuAc(); bakis.yaw = masaYaw(); bakHedef = -sinirla(Math.atan2(GOZ - 0.87, masaUzak()), 0.45, 0.9); };
 // malzeme çantası: takım yalnız oradan değişir. İskelede çanta sırtımızdadır
 const cantam = () => CANTA_YERI(oda?.yerim ?? 0), cantaUzak = () => { const c = cantam(); return Math.hypot(konum.x - c.x, konum.z - c.z); };
 const onumde = (x, z, menzil, egik) => { const dx = x - konum.x, dz = z - konum.z, m = Math.hypot(dx, dz); return m < menzil && bakis.pitch < egik && (m < 0.35 || (dx * -Math.sin(bakis.yaw) + dz * -Math.cos(bakis.yaw)) / m > 0.85); };
@@ -1006,7 +1007,7 @@ function duzKol(g, v, bx, by) {
 }
 let duzEnter = false, kepceAn = -9, dumenIste = false;
 // baktığın şey: ✕, X ve telefonda dokunuş hep bunu kullanır; aynı anda yalnız biri seçilidir
-const nesne = () => salon.yazi() ? 'salon' : oltalikta() && !demirde() && elBos && o.hal === 'hazir' ? 'olta' : demirde() ? 'demir' : sofrada() ? 'sofra' : balikMasasinda() ? 'kasa' : kovada() ? 'buzluk' : cantada() ? 'canta' : mangalYakin() ? 'mangal' : dolapYakin() ? 'dolap' : tabelada() ? 'tabela' : yayinYakin() ? 'yayin'
+const nesne = () => salon.yazi() ? 'salon' : oltalikta() && !demirde() && elBos && o.hal === 'hazir' ? 'olta' : demirde() ? 'demir' : sofrada() ? 'sofra' : balikMasasinda() ? 'kasa' : kovada() ? 'buzluk' : cantada() ? 'canta' : o.hal === 'hazir' && kutuyaBakiyor() ? 'yem' : mangalYakin() ? 'mangal' : dolapYakin() ? 'dolap' : tabelada() ? 'tabela' : yayinYakin() ? 'yayin'
   : !balikta() && !karada(konum.x, konum.z) && kaptanYakin() ? 'kaptan' : dumeneBakar() ? 'dumen' : oturulur() ? 'sandalye' : '';
 const dumeneBakar = () => o.hal === 'hazir' && !dumen && !sefer.bagli && !sefer.donuyor && !sefer.yol && !sefer.rota && !sefer.gidecek && !oda.surucu && dumende() && bakis.pitch > -0.8 && Math.cos(bakis.yaw) > 0.7;
 const oturulur = () => o.hal === 'hazir' && !dokunda() && !(kol.bagli && (sade() || (masada() && !yemHazir()))) && ['otur', 'oturk'].includes(sandalye.gosterge);
@@ -1021,6 +1022,7 @@ function nesneKullan(g) {
     case 'kasa': hal.ac('kasa'); break;
     case 'buzluk': hal.buzluk(); break;
     case 'canta': cantaAc(); break;
+    case 'yem': if (seciciAcik) { bakHedef = -0.17; yemTak(); } else yemKutuAc(); break;
     case 'mangal': mangalAc(); break;
     case 'dolap': dolapAc(); break;
     case 'tabela': sehirSec.ac(); break;
@@ -2362,7 +2364,7 @@ function guncelle(dt, g) {
   let sagTetik = tetik.bos(), solTetik = tetik.bos(), isik = [0, 90, 255], sol = 0, sag = 0;
   if (dumen && !oda.dumendeyim) { dumen = false; bildir(`Dümene ${oda.surucu || 'başkası'} senden önce geçti.`, 3); }
   if (dumenIste) { dumenIste = false; if (!dumen) g.dumen = true; }
-  if (g.egil && !menuAcik && !arayuzAcik() && !yemleme.acik && performance.now() - geriAn.t > 400 && (g.egil === 2 || (!dumen && !dumende()))) { if (g.egil !== 2) g.dumen = false; egilCevir(); }
+  if (g.egil && !(seciciAcik && g.egil !== 2) && !menuAcik && !arayuzAcik() && !yemleme.acik && performance.now() - geriAn.t > 400 && (g.egil === 2 || (!dumen && !dumende()))) { if (g.egil !== 2) g.dumen = false; egilCevir(); }
   egilGuncelle(dt);
   if (g.dumen && !dumen && karada(konum.x, konum.z)) { g.dumen = false; bildir('Önce tekneye bin.', 2); }
   if (g.dumen && !yemleme.acik && !dumen && o.hal === 'hazir' && oda.surucu) { g.dumen = false; bildir(`Dümende ${oda.surucu} var. Bırakınca geçebilirsin.`, 3); }
@@ -2379,7 +2381,7 @@ function guncelle(dt, g) {
   if (yemleme.acik && klavye.has('bas:Escape')) g.dumen = true;
   yemleme.guncelle(dt, g, { olur: yemlenir, iptal: g.menu, x: oltaSuda ? yem.x : konum.x, z: oltaSuda ? yem.z : konum.z, suda: oltaSuda, hiz: gemiHiz, ok: ['hazir', 'bekle'].includes(o.hal) && !dumen });
 
-  { const onc = seciciAcik; seciciAcik = o.hal === 'hazir' && kutuyaBakiyor();
+  { const onc = seciciAcik; const goz = o.hal === 'hazir' && kutuyaBakiyor(); if (yemAc && (o.hal !== 'hazir' || !goz && zaman > yemAcT || klavye.has('bas:Escape') || g.dumen)) { yemAc = false; g.dumen = g.egil = false; } seciciAcik = goz && yemAc;
     if (seciciAcik && !onc && !sahte() && !para.yem(secim.yem)) { const k = yemDizi()[0]; if (para.yem(k) > 0) { secim.yem = k; secimSakla(); } } } // biten yem seçili gelmez
   if (!igne && yemli && !sahte() && (ig.length !== kanca() || (eksik() && ig[ig.length - 1] > 0))) { ig = Array(kanca()).fill(1); ig.fill(0, saglam()); igHesap(); }
   if (igne) { igne.s = Math.max(0, igne.s - (YEM_KAYIP[igne.k] ?? 4) * dt / SAAT_SN * (oltaSuda ? 3 : 1)); // suda yem çabuk solar
@@ -2416,6 +2418,7 @@ function guncelle(dt, g) {
       }
       govdeDon(o.denizYaw, dt); // balıktan sonra yüzümüz yine denize döner
       if (seciciAcik) { o.dolum = 0; o.tepe = 0; yemSec(g); break; }
+      if (g.onay && nesne() === 'yem') { g.onay = false; klavye.delete('bas:Enter'); o.dolum = 0; yemKutuAc(); break; }
       if (kol.bagli && g.onay && !klavye.has('bas:Enter') && nesneKullan(g)) { g.onay = false; if (g.demir) { irgatAdimi(0, g); g.demir = false; } break; }
       if (sefer.bagli && !limanAv() || sefer.donuyor || sefer.suruyor || sefer.gidecek) { // yolda olta atılmaz; iskelede yalnız küpeşteden
         o.dolum = 0; o.tepe = 0;
@@ -2921,6 +2924,7 @@ function hud(dt) {
     else if (!sefer.kalkiyor && balikMasasinda()) { baslik = 'Balık masası'; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + (para.liste.length ? `${para.liste.length} balığın` : 'balıklarına bak'); }
     else if (!sefer.kalkiyor && kovada()) { baslik = para.buz > 0 ? 'Buzluk: buzlu' : para.su > 0 ? 'Buzluk: sulu' : 'Buzluk: kuru'; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + (para.buz <= 0 && para.torba ? 'buz koy' : para.buz <= 0 && para.su <= 0 ? 'su ya da buz koy' : 'aç'); }
     else if (!sefer.kalkiyor && cantada()) { baslik = 'Malzeme çantan'; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + 'takımını değiştir'; }
+    else if (!sefer.kalkiyor && nesne() === 'yem') { baslik = 'Yem kutun'; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + 'aç'; }
     else if (salon.yazi()) { const y = salon.yazi(); baslik = y[0]; alt = y[1] && (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + y[1]; }
     else if (mescitte(konum)) { baslik = 'Mescit'; alt = 'Kıble ' + kibleYonu(balik.tekne.h, bakis.yaw); }
     else if (!sefer.kalkiyor && mangalYakin()) { const y = mangal.yazi(); baslik = y[0]; alt = [y[1] && (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + y[1], y[2] && !dokunda() && `${kl ? 'Boşluk: ' : 'R2: '}${y[2]}`].filter(Boolean).join(' · ') || 'Bekle'; if (kol.bagli && kol.veri?.dokY !== undefined && mangal.evre === 'soguk') alt += ' · Yüzeyde ileri kaydır: çakmak'; }
@@ -2950,7 +2954,7 @@ function hud(dt) {
   const kursunYazi = kursunlu() ? `${secim.kursun} g (ideal ~${idealKursun(dipDerin(o.hal === 'bekle' ? yem.x : 0, o.hal === 'bekle' ? yem.z : 0))}) · ` : '';
   $('yemPanel').hidden = !seciciAcik || menuAcik;
   if (!$('yemPanel').hidden) {
-    const h = yemDizi().map((k) => `<div class="yemKart${k === secim.yem ? ' secili' : ''}" data-yem="${k}"${para.yem(k) ? '' : ' style="opacity:.45"'}>${simge(k)}${yemAdi(k)}<b> ${para.yem(k)}</b></div>`).join('');
+    const h = yemDizi().map((k) => `<div class="yemKart${k === secim.yem ? ' secili' : ''}" data-yem="${k}"${para.yem(k) ? '' : ' style="opacity:.45"'}>${simge(k)}${yemAdi(k)}<b> ${para.yem(k) || 'yok'}</b></div>`).join('');
     if (h !== yemHtml) { $('yemListe').innerHTML = yemHtml = h; $('yemListe').querySelector('.secili')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     const sevenler = [...Object.keys(mera().balik), 'loligo'].filter((k) => TURLER[k].yem[secim.yem] >= 0.5).map((k) => TURLER[k].ad).join(', ');
     $('yemBoy').hidden = sahte(); if (!sahte()) yazHtml('yemBoy', para.yemBoy(secim.yem).map(([n, s], i) => `<button data-boy="${i}" class="${i === secim.yemBoy ? 'on' : ''}${n ? '' : ' yok'}">${YEM_BOY[i]}<small>${n ? `${n} · %${Math.round(s)}` : 'yok'}</small></button>`).join(''));
@@ -3714,7 +3718,7 @@ const ciz = (dt) => {
   kovam.guncelle(dt, sefer.bagli); poset.guncelle(dt); dunya.malzeme.guncelle(dt, (id) => (id === 'ben' ? kovam.elYeri() : oda.kovaEli(id)), kovam.gorunen()); kasa3d.tasi(dunya.malzeme.kova('ben')); dunya.malzeme.ic('ben', kasa3d.ic); { if (kovam.bakar) kutuAcT = Math.max(kutuAcT, zaman + 0.7); if (para.liste.length !== kutuSay) { if (para.liste.length > kutuSay && kutuSay >= 0) kutuAcT = zaman + 2.5; kutuSay = para.liste.length; } const v = !kovam.elde && zaman < kutuAcT; dunya.malzeme.kutu('ben', para.kutular, v, dt); kasa3d.goster(v || dunya.malzeme.kapakAcik('ben')); }
   for (const [id, k] of dostKova) { dunya.malzeme.ic(id, kasa3d.dostIc(k)); dunya.malzeme.kutu(id, k.q, dostAcik(id, k), dt); }
   kasa3d.canlan(dt, (k) => { const u = Math.hypot(konum.x - k.x, konum.z - k.z); if (u < 5 && !karada(konum.x, konum.z)) S.cirpinti(0.16 * (1 - u / 5), sinirla(Math.sin(Math.atan2(k.x - konum.x, konum.z - k.z) + bakis.yaw), -1, 1)); });
-  dunya.yemKutusu.goster({ liste: TAKIMLAR[secim.takim].yem, stok: (k) => (YEM_PAKET[k]?.sahte ? para.yem(k) : para.yemBoy(k)), secili: seciciAcik ? secim.yem : null, boy: secim.yemBoy, t: zaman, dt, bosIgne: !yemHazir(), acik: seciciAcik || (o.hal === 'hazir' && !elBos && masada() && masaUzak() < 1.35) });
+  dunya.yemKutusu.goster({ liste: TAKIMLAR[secim.takim].yem, stok: (k) => (YEM_PAKET[k]?.sahte ? para.yem(k) : para.yemBoy(k)), secili: seciciAcik ? secim.yem : null, boy: secim.yemBoy, t: zaman, dt, bosIgne: !yemHazir(), acik: seciciAcik });
   const suda = o.hal === 'bekle' || o.hal === 'vurdu' || o.hal === 'cekim';
   if (!suda) capa = null; else capa ??= { x: yem.x, z: yem.z };
   if (capa && Math.hypot(yem.x - capa.x, yem.z - capa.z) > 11) capa = { x: yem.x, z: yem.z };
