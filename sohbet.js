@@ -173,6 +173,8 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
     }
     return s;
   }
+  // kaptan odadaki biri değil: düğmesi konuşma penceresini açar (diyalog.js), yazılanlar odaya gitmez
+  let kaptanla = null; const kaptanB = el('button', { type: 'button', title: 'Osman Kaptan’a yaz ya da söyle', onclick: () => kaptanla?.() }), kaptanYv = el('span', { className: 'yv' }); kaptanYv.innerHTML = cizim('dumen'); kaptanB.style.setProperty('--r', '#ffd166'); kaptanB.append(kaptanYv, el('b', { textContent: 'Kaptan' }));
   const digerleri = () => kisiler().filter((k) => k.id !== kimlik);
   // seçili kişi inse de yazışma açık kalır
   const kisiBul = (id) => digerleri().find((k) => k.id === id);
@@ -198,7 +200,7 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
     for (const id of satirlar.keys()) if (!kalan.has(id)) satirlar.delete(id);
     if (!kalan.has(kim)) sec(HERKES);
     for (const [id, s] of satirlar) { s.b.classList.toggle('on', id === kim); yaz(s.ok, okunmadi.get(id) ? String(okunmadi.get(id)) : ''); }
-    const sirali = [HERKES, ...[...kalan].filter((i) => i !== HERKES)].map((i) => satirlar.get(i).b);
+    const sirali = [HERKES, ...[...kalan].filter((i) => i !== HERKES)].map((i) => satirlar.get(i).b); if (kaptanla) sirali.splice(1, 0, kaptanB);
     if (sirali.length !== liste.children.length || sirali.some((b, i) => liste.children[i] !== b)) liste.replaceChildren(...sirali);
     durumSec.ciz();
   }
@@ -348,6 +350,7 @@ export function sohbetKur({ kimlik, kisiler, benim, durumu, renk, konus, sesKim,
     // sesli hazır söz her zaman tekneye söylenir
     soyle(yazi, hs) { const once = kim; kim = HERKES; const oldu = gonder(yazi, hs); kim = once; return oldu; },
     temizle() { yazilar.clear(); okunmadi.clear(); adlar.clear(); kim = HERKES; kaydet(); rozetCiz(); }, // başka odaya geçince
+    kaptanla(f) { kaptanla = f; },
     get acik() { return !kok.hidden; }, get anahtar() { return acikAnahtar; }, get okunmamis() { return toplam(); },
   };
 }

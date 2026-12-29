@@ -70,7 +70,7 @@ addEventListener('keydown', (e) => {
   const id = ust(); if (!id || $('kolTus') || e.ctrlKey || e.metaKey || e.altKey) return;
   const yaziyor = e.target.closest?.('input:not([type=range]),textarea');
   if (e.code !== 'Escape' && (yaziyor || e.code !== TUS[id])) {
-    if (!yaziyor && !e.repeat && !KENDI.includes(id) && !DISARI_YOK.includes(id) && GECIS.has(e.code) && !(id === 'diyalog' && e.code === 'KeyX') && kapanir(id)) { tam(id); if (onay.acik) { e.preventDefault(); e.stopImmediatePropagation(); } }
+    if (!yaziyor && !e.repeat && !KENDI.includes(id) && !DISARI_YOK.includes(id) && GECIS.has(e.code) && !(id === 'diyalog' && /^(KeyX|Digit\d)$/.test(e.code)) && kapanir(id)) { tam(id); if (onay.acik) { e.preventDefault(); e.stopImmediatePropagation(); } }
     return;
   }
   if (e.code !== 'Escape' && id === 'kova') return; // F kovada seçimi atar
