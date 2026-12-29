@@ -3,7 +3,7 @@ import { TURLER } from './turler.js';
 import { para, tl } from './para.js';
 import { kayit } from './kayit.js';
 
-const KOLAY = ['isparoz', 'kupes', 'izmarit', 'istavrit', 'melanur', 'karagoz', 'sarpa', 'hani'], ORTA = ['cipura', 'kefal', 'mirmir', 'barbun', 'sargoz', 'zargana', 'kolyoz'], ZOR = ['levrek', 'sinarit', 'mercan', 'eskina', 'lufer', 'palamut'];
+const KOLAY = ['isparoz', 'kupes', 'izmarit', 'istavrit', 'melanur', 'karagoz', 'sarpa', 'hani', 'yazili'], ORTA = ['cipura', 'kefal', 'mirmir', 'barbun', 'tekir', 'sarigoz', 'sivriburun', 'sargoz', 'zargana', 'kolyoz'], ZOR = ['levrek', 'sinarit', 'mercan', 'eskina', 'lufer', 'palamut'];
 const AD = () => 'balikdostum.is.' + (kayit.id ?? '');
 const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), biri = (l) => l[r(0, l.length - 1)];
 const YAP = {

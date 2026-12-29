@@ -44,7 +44,7 @@ function doku(t) {
 }
 
 // pul kabartması: her pul arkadakinin üstüne biner; sürü balıklarında çok ince, müren ve palamutta deri pürüzsüz
-const PUL = { loligo: 0, migri: 0, palamut: 0, kolyoz: 0.007, istavrit: 0.009, sardalya: 0.014, lufer: 0.012, zargana: 0.008, akya: 0.008, levrek: 0.015, kefal: 0.024, barbun: 0.026, lahoz: 0.01, iskorpit: 0.008, lipsoz: 0.009, hani: 0.013, eskina: 0.022, minekop: 0.02, lambuka: 0.005, avci: 0.007, iskarmoz: 0.007, tombik: 0, izmarit: 0.017, sarpa: 0.018, kirlangic: 0.007 };
+const PUL = { ahtapotb: 0, balon: 0, trakonya: 0.007, tekir: 0.025, yazili: 0.013, benekli: 0.018, loligo: 0, migri: 0, palamut: 0, kolyoz: 0.007, istavrit: 0.009, sardalya: 0.014, lufer: 0.012, zargana: 0.008, akya: 0.008, levrek: 0.015, kefal: 0.024, barbun: 0.026, lahoz: 0.01, iskorpit: 0.008, lipsoz: 0.009, hani: 0.013, eskina: 0.022, minekop: 0.02, lambuka: 0.005, avci: 0.007, iskarmoz: 0.007, tombik: 0, izmarit: 0.017, sarpa: 0.018, kirlangic: 0.007 };
 const pullar = {};
 const pulDoku = (b) => (pullar[b] ??= new THREE.CanvasTexture(pulCiz(b, grafik.zayif ? 512 : 1024)));
 // yüzgeç zarı: ışınlar koyu, aradaki zar yarı saydam
@@ -199,7 +199,7 @@ function durus(b, dt) {
 }
 
 // türün geldiği aşama: 1 ufaklar, 2 sürü balığı, 3 seçici dip balığı, 4 iri ve tek gezen
-const ASAMA = { loligo: 2, isparoz: 1, kupes: 2, melanur: 2, istavrit: 2, kefal: 2, zargana: 2, kolyoz: 2, barbun: 2, mirmir: 3, karagoz: 3, sargoz: 3, cipura: 3, levrek: 3, mercan: 3, lufer: 3, palamut: 3, sinarit: 4, akya: 4, migri: 4, lahoz: 4, iskorpit: 2, lipsoz: 4, hani: 1, eskina: 3, minekop: 3, tranca: 4, kirma: 3, lambuka: 4, avci: 4, iskarmoz: 3, tombik: 2, izmarit: 1, sarpa: 2, kirlangic: 3 };
+const ASAMA = { sarigoz: 3, sivriburun: 3, yabani: 2, tekir: 2, yazili: 1, benekli: 1, trakonya: 3, balon: 3, ahtapotb: 4, loligo: 2, isparoz: 1, kupes: 2, melanur: 2, istavrit: 2, kefal: 2, zargana: 2, kolyoz: 2, barbun: 2, mirmir: 3, karagoz: 3, sargoz: 3, cipura: 3, levrek: 3, mercan: 3, lufer: 3, palamut: 3, sinarit: 4, akya: 4, migri: 4, lahoz: 4, iskorpit: 2, lipsoz: 4, hani: 1, eskina: 3, minekop: 3, tranca: 4, kirma: 3, lambuka: 4, avci: 4, iskarmoz: 3, tombik: 2, izmarit: 1, sarpa: 2, kirlangic: 3 };
 const YIRTICI = { lufer: 1, palamut: 1, akya: 1, kolyoz: 1, lambuka: 1, avci: 1, iskarmoz: 1, tombik: 1 }, KOVALAR = { sinarit: 1, akya: 1, lufer: 1, palamut: 1, avci: 1, lambuka: 1, iskarmoz: 1 };
 // yemin batışı (m/sn) ve inerken suda çözünen payı; balığın yediği ayrıca eksilir (yemYurut)
 const BATIS = { hamur: [0.45, 0.12], yengec: [0.25, 0.1], karides: [0.12, 0.18], sardalya: [0.1, 0.2], ekmek: [0.06, 0.35] };
@@ -258,7 +258,7 @@ export function balikDunyasi(sahne, dunya) {
   const dipte = (x, z) => derinlikAl(mera, ...dunyaya(tekne, x, z));
   // balık her yerde değil: belli yerlerde sürü, küçük grup ya da tek başına durur
   // sürü balığı onlarcadır, taş balığı üç beş, orfoz soyu ve müren tek gezer. En çok 30: tutulanlar tek sayının bitlerinde tutulur
-  const BICIM = { loligo: [8, 18], kupes: [20, 30], istavrit: [22, 30], kolyoz: [18, 30], kefal: [10, 22], isparoz: [10, 20], melanur: [14, 26], palamut: [10, 24], lufer: [10, 22], sargoz: [4, 9], karagoz: [4, 10], mirmir: [3, 7], barbun: [5, 12], mercan: [2, 6], levrek: [2, 5], cipura: [3, 8], sinarit: [1, 2], akya: [2, 6], migri: [1, 1], zargana: [10, 20], lidaki: [14, 26], lahoz: [1, 1], iskorpit: [1, 2], lipsoz: [1, 1], hani: [3, 6], eskina: [3, 6], minekop: [3, 7], tranca: [1, 2], kirma: [5, 12], lambuka: [5, 12], avci: [2, 5], iskarmoz: [6, 14], tombik: [18, 28], izmarit: [16, 28], sarpa: [14, 26], kirlangic: [1, 3] };
+  const BICIM = { sarigoz: [4, 10], sivriburun: [2, 6], yabani: [6, 14], tekir: [4, 9], yazili: [2, 4], benekli: [3, 6], trakonya: [1, 2], balon: [1, 3], ahtapotb: [1, 1], loligo: [8, 18], kupes: [20, 30], istavrit: [22, 30], kolyoz: [18, 30], kefal: [10, 22], isparoz: [10, 20], melanur: [14, 26], palamut: [10, 24], lufer: [10, 22], sargoz: [4, 9], karagoz: [4, 10], mirmir: [3, 7], barbun: [5, 12], mercan: [2, 6], levrek: [2, 5], cipura: [3, 8], sinarit: [1, 2], akya: [2, 6], migri: [1, 1], zargana: [10, 20], lidaki: [14, 26], lahoz: [1, 1], iskorpit: [1, 2], lipsoz: [1, 1], hani: [3, 6], eskina: [3, 6], minekop: [3, 7], tranca: [1, 2], kirma: [5, 12], lambuka: [5, 12], avci: [2, 5], iskarmoz: [6, 14], tombik: [18, 28], izmarit: [16, 28], sarpa: [14, 26], kirlangic: [1, 3] };
   const CIFTLIK_SURU = { cipura: [18, 28], levrek: [10, 20], kefal: [14, 26] }; // kafes dibinde yeme alışmış kalabalık
   // sürü kendi katında topludur: sapma (-1..0,5) katın neresinde durduğunu söyler. Sığda kat da daralır
   const katYeri = ([a, b], dip, sapma) => { const k = Math.min(1, dip * 0.5 / b), al = a * k, us = b * k; return Math.max(0.15, al + (us - al) * sinirla((sapma + 1) / 1.5, 0, 1) + rastgele(-0.12, 0.12) * (us - al)); };
@@ -290,7 +290,7 @@ export function balikDunyasi(sahne, dunya) {
   const kafesM = (X, Z) => { let m = Infinity; for (const [x, z] of kafesler) m = Math.min(m, Math.hypot(X - x, Z - z) - 8.5); return m; };
   // türün burada sürü olma ağırlığı: vuruş payı, sürüsü kalabalık olana, yemi çabuk kapana göre düzeltilir ki tutulan balık paya uysun
   // GOR, on binlerce vuruş benzetimiyle ayarlandı: iştahı ve kalabalığı farklı türler paylarına yakın tutulsun. Büyük sayı = suda daha az sürü yeter
-  const GOR = { isparoz: 1.8, karagoz: 1.35, hani: 2.2, cipura: 1.1, sargoz: 1.3, mirmir: 1.1, kupes: 1.6, izmarit: 1.7, kirma: 1.4, barbun: 1.6, sarpa: 0.7, istavrit: 1.5, iskorpit: 2.6, kolyoz: 1.2, minekop: 0.4, eskina: 1.4, kirlangic: 0.9, mercan: 1, levrek: 1.6, melanur: 0.7, kefal: 0.7, zargana: 0.6, tombik: 0.6, lufer: 0.5, palamut: 0.5, iskarmoz: 0.5, migri: 0.3, lipsoz: 0.35, lahoz: 0.3, tranca: 0.3, sinarit: 0.35, akya: 0.35, lambuka: 0.4, avci: 0.3 };
+  const GOR = { sarigoz: 1.3, sivriburun: 1.35, yabani: 1.3, tekir: 1.6, yazili: 2.2, benekli: 2.2, trakonya: 1.2, balon: 1, ahtapotb: 1, isparoz: 1.8, karagoz: 1.35, hani: 2.2, cipura: 1.1, sargoz: 1.3, mirmir: 1.1, kupes: 1.6, izmarit: 1.7, kirma: 1.4, barbun: 1.6, sarpa: 0.7, istavrit: 1.5, iskorpit: 2.6, kolyoz: 1.2, minekop: 0.4, eskina: 1.4, kirlangic: 0.9, mercan: 1, levrek: 1.6, melanur: 0.7, kefal: 0.7, zargana: 0.6, tombik: 0.6, lufer: 0.5, palamut: 0.5, iskarmoz: 0.5, migri: 0.3, lipsoz: 0.35, lahoz: 0.3, tranca: 0.3, sinarit: 0.35, akya: 0.35, lambuka: 0.4, avci: 0.3 };
   const gorunum = (k) => GOR[k] ?? 1;
   function payi(k, X, Z, n = noktaBul(mera, X, Z)) {
     let p = mera.balik[k] ?? 0, g = goc(k);

@@ -6,11 +6,12 @@ const AILE = {
   pomatomidae: 'Lüfergiller (Pomatomidae)',
   loliginidae: 'Kalamargiller, kafadanbacaklı (Loliginidae)', congridae: 'Mığrıgiller (Congridae)', belonidae: 'Zarganagiller (Belonidae)',
   epinephelidae: 'Orfozgiller (Epinephelidae)', serranidae: 'Hanigiller (Serranidae)', scorpaenidae: 'İskorpitgiller (Scorpaenidae)', sciaenidae: 'Gölge balığıgiller (Sciaenidae)',
+  trachinidae: 'Trakonyagiller (Trachinidae)', tetraodontidae: 'Balon balığıgiller (Tetraodontidae)', octopodidae: 'Ahtapotgiller, kafadanbacaklı (Octopodidae)',
   coryphaenidae: 'Lambukagiller (Coryphaenidae)', sphyraenidae: 'İskarmozgiller (Sphyraenidae)', triglidae: 'Kırlangıçgiller (Triglidae)',
 };
 // boylar: [üst sınır, ad] küçükten büyüğe; olcu: 'kg' ya da 'cm'
 export const BILGI = {
-  cipura: { latin: 'Sparus aurata', aile: 'sparidae', olcu: 'kg', boylar: [[0.25, 'Lidaki'], [0.5, 'Kaba lidaki'], [99, 'Çupra']],
+  cipura: { latin: 'Sparus aurata', aile: 'sparidae', olcu: 'kg', boylar: [[0.12, 'İnce lidaki'], [0.25, 'Lidaki'], [0.5, 'Kaba lidaki'], [1.5, 'Çupra'], [99, 'Alyanak']],
     yer: 'Dip balığı: yemini dibe yakın aranır. Kum, otluk, kafes altı. Çoğunlukla 1–30 m, irisi daha derine iner (FishBase: 150 m).', teknik: 'Dibe bırakma ya da dibe yakın şamandıra. İnce köstek.',
     vurus: 'Önce bir tık, sonra uzun uzun ezer, tükürür. Kamış ucu çekilip kalınca vur.', saat: 'Gün doğumu ve batımı.' },
   levrek: { latin: 'Dicentrarchus labrax', aile: 'moronidae', olcu: 'cm', boylar: [[40, 'İspendek'], [999, 'Levrek']],
@@ -19,7 +20,7 @@ export const BILGI = {
   sargoz: { latin: 'Diplodus sargus', aile: 'sparidae', olcu: 'kg', boylar: [],
     yer: 'Kayalık dip, 5–30 m.', teknik: 'Dip takımı; midye, karides, deniz kurdu.',
     vurus: 'Sert, aralıklı tak tak; vurunca kayaya kaçar.', saat: 'Sabah erken; çalkantılı su.' },
-  karagoz: { latin: 'Diplodus vulgaris', aile: 'sparidae', olcu: 'cm', boylar: [[18, 'Kaçıkorya'], [999, 'Karagöz']],
+  karagoz: { latin: 'Diplodus vulgaris', aile: 'sparidae', olcu: 'cm', boylar: [],
     yer: 'Kayalık ve taşlık.', teknik: 'Dip ya da taş üstünde kısa şamandıra.',
     vurus: 'Hızlı iki üç sert tık, ardından kapar.', saat: 'Sabah ve akşam.' },
   melanur: { latin: 'Oblada melanura', aile: 'sparidae', olcu: 'cm', boylar: [],
@@ -37,13 +38,13 @@ export const BILGI = {
   sinarit: { latin: 'Dentex dentex', aile: 'sparidae', olcu: 'kg', boylar: [],
     yer: 'Deniz tepeleri, derin kayalık.', teknik: 'Canlı ya da bütün yem.',
     vurus: 'Tek, çok sert asılır.', saat: 'Gün doğumu.' },
-  kefal: { latin: 'Mugil cephalus', aile: 'mugilidae', olcu: 'cm', boylar: [],
+  kefal: { latin: 'Mugil cephalus', aile: 'mugilidae', olcu: 'cm', boylar: [[25, 'İlarya'], [50, 'Kefal'], [999, 'Gambot']],
     yer: 'Liman, kafes yüzeyi, sığ koy.', teknik: 'Hamur, ince köstek, şamandıra; yemlemek şart.',
     vurus: 'Belli belirsiz emer; şamandıra hafifçe kıpırdar.', saat: 'Durgun sabah.' },
   kupes: { latin: 'Boops boops', aile: 'sparidae', olcu: 'cm', boylar: [],
     yer: 'Orta suda sürü halinde.', teknik: 'Küçük iğne, hamur ya da kurt.',
     vurus: 'Pıt pıt, çok hızlı; yemi anında soyar.', saat: 'Gündüz.' },
-  barbun: { latin: 'Mullus barbatus', aile: 'mullidae', olcu: 'kg', boylar: [[0.12, 'Tekir barbun'], [99, 'Kaya barbunu']],
+  barbun: { latin: 'Mullus barbatus', aile: 'mullidae', olcu: 'kg', boylar: [[0.06, 'Küçük barbun'], [99, 'Barbun']],
     yer: 'Kum ve çamur dip.', teknik: 'Dipte küçük iğne; kurt, sülünez.',
     vurus: 'Dipte hafif tıkırtı.', saat: 'Gündüz.' },
   istavrit: { latin: 'Trachurus trachurus', aile: 'carangidae', olcu: 'cm', boylar: [[14, 'Kraça'], [22, 'İstavrit'], [999, 'İri istavrit']],
@@ -57,7 +58,7 @@ export const BILGI = {
     yer: 'Akıntılı burunlar, sürü üstü.', teknik: 'Sardalya şeridi; kalın köstek (dişli).',
     vurus: 'Hiddetle saldırır, havaya sıçrar.', saat: 'Sonbahar akşamları.' },
   palamut: { latin: 'Sarda sarda', aile: 'scombridae', olcu: 'cm',
-    boylar: [[20, 'Vonoz'], [30, 'Çingene palamudu'], [50, 'Palamut'], [60, 'Torik'], [65, 'Sivri'], [70, 'Altıparmak'], [999, 'Peçuta']],
+    boylar: [[20, 'Vonoz'], [25, 'Gaco'], [32, 'Çingene palamudu'], [45, 'Palamut'], [50, 'Kestane palamudu'], [60, 'Torik'], [65, 'Sivri'], [70, 'Altıparmak'], [999, 'Zindandelen']],
     yer: 'Açık su, bank üstü.', teknik: 'Çapari ya da orta suda sardalya.', vurus: 'Çarpar ve durmadan koşar.', saat: 'Sonbahar.' },
   akya: { latin: 'Lichia amia', aile: 'carangidae', olcu: 'kg', boylar: [],
     yer: 'Kafes kenarı, akıntılı burun.', teknik: 'Canlı yem, iri sahte; kalın takım.',
@@ -99,6 +100,24 @@ export const BILGI = {
     yer: 'Sığ otluk ve yosunlu taş.', teknik: 'Hamurla şamandıra ya da yaylı kurşun.', vurus: 'Yumuşak emer, sonra hızla koşar.', saat: 'Gündüz.' },
   loligo: { latin: 'Loligo vulgaris', aile: 'loliginidae', olcu: 'kg', boylar: [],
     yer: 'Gece bütün meralarda, teknenin lambası altında orta suda.', teknik: 'Lamba altında sardalyayla arada bir gelir.', vurus: 'Birden ağırlaşır, kafa atmaz.', saat: 'Yalnız gece; aysız gecede ışığa daha çok toplanır.' },
+  sarigoz: { latin: 'Spondyliosoma cantharus', aile: 'sparidae', olcu: 'kg', boylar: [],
+    yer: 'Taşlık ve otluk kenarı, 10–50 m; dibin birkaç metre üstünde sürü.', teknik: 'Dip takımı; dibi bulup birkaç tur sar. Karides, çimçim, mamun.', vurus: 'İki üç sert tak, sonra kafa atar.', saat: 'Sabah ve akşamüstü.' },
+  sivriburun: { latin: 'Diplodus puntazzo', aile: 'sparidae', olcu: 'cm', boylar: [],
+    yer: 'Kayalık, taş yarıkları; çoğunlukla 5–40 m.', teknik: 'Küçük sağlam iğne; midye, çimçim, karides.', vurus: 'Yemi kemirir, sonra taşa doğru çeker.', saat: 'Akşam, dalgalı hava.' },
+  yabani: { latin: 'Pagellus acarne', aile: 'sparidae', olcu: 'cm', boylar: [],
+    yer: 'Kum ve kırık dip, 30 m altı.', teknik: 'Ağır kurşunla dip; karides, çimçim, kalamar.', vurus: 'Hızlı iki üç tak.', saat: 'Gündüz.' },
+  tekir: { latin: 'Mullus surmuletus', aile: 'mullidae', olcu: 'cm', boylar: [],
+    yer: 'Taşlık, otluk ve aralarındaki kumluk, 5–60 m.', teknik: 'Dipte küçük iğne; kurt, küçük karides.', vurus: 'İnce ince tıkırdatır.', saat: 'Gün doğumu ve gündüz.' },
+  yazili: { latin: 'Serranus scriba', aile: 'serranidae', olcu: 'cm', boylar: [],
+    yer: 'Sığ taşlık ve otluk, 3–40 m.', teknik: 'Dipte küçük iğne; hemen her yem.', vurus: 'Beklemez, kapar.', saat: 'Gündüz.' },
+  benekli: { latin: 'Serranus hepatus', aile: 'serranidae', olcu: 'cm', boylar: [],
+    yer: 'Kum, çamur ve otluk dip, 5–100 m.', teknik: 'En küçük iğneye bile gelir; genelde istenmeden tutulur.', vurus: 'Tek küçük tak.', saat: 'Gündüz.' },
+  trakonya: { latin: 'Trachinus draco', aile: 'trachinidae', olcu: 'cm', boylar: [],
+    yer: 'Kum dip; gövdesini kuma gömer.', teknik: 'Dipte balık eti ya da karides. Dikeni zehirli: eldiven ve pense kullan.', vurus: 'Yutar, ağır ağır gelir.', saat: 'Akşam ve gece daha hareketli.' },
+  balon: { latin: 'Lagocephalus sceleratus', aile: 'tetraodontidae', olcu: 'kg', boylar: [],
+    yer: 'Kumluk ve otluk, kıyıdan açığa her yerde.', teknik: 'Bilerek aranmaz. Eti zehirlidir: yenmez, satılmaz.', vurus: 'Yemi keser gibi ısırır; ince köstek kopabilir.', saat: 'Gündüz.' },
+  ahtapotb: { latin: 'Octopus vulgaris', aile: 'octopodidae', olcu: 'kg', boylar: [],
+    yer: 'Taş altı ve kovuklar, 3–60 m.', teknik: 'Dipte yengeç ya da balık eti. Takılmış gibi gelirse yavaşça kaldır.', vurus: 'Tık yok; takım birden ağırlaşır.', saat: 'Gece ve alacakaranlık.' },
   kirlangic: { latin: 'Chelidonichthys lucerna', aile: 'triglidae', olcu: 'kg', boylar: [],
     yer: 'Kum ve çamur dip.', teknik: 'Dip takımı; karides, balık eti.', vurus: 'Ağır ağır çeker.', saat: 'Gündüz.' },
 };
@@ -129,5 +148,5 @@ export function bilgiHTML(id, turler, meralar, balik) {
     + (akraba.length ? satir('Aynı familya', akraba.join(', ')) : satir('Akraba', 'oyunda aynı familyadan başka tür yok'))
     + (boylar.length ? satir('Boy adları', boylar.join(' · ')) : '')
     + satir('Yer', b.yer) + satir('Teknik', b.teknik) + satir('Vuruş', b.vurus) + satir('Saat', b.saat)
-    + satir('Meralar', turler[id].kafadan ? 'Hepsi, geceleyin' : mera.join(', '));
+    + satir('Meralar', turler[id].kafadan && !turler[id].kollu ? 'Hepsi, geceleyin' : mera.join(', '));
 }

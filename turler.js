@@ -160,6 +160,10 @@ const SEKIL = {
   avci: { ust: ust([0, .022], [.18, .064], [.45, .134], [.68, .138], [.84, .1], [.94, .055], [1, .005]), alt: ust([0, -.022], [.18, -.06], [.45, -.12], [.68, -.12], [.84, -.085], [.95, -.045], [1, -.016]) },
   iskarmoz: { ust: ust([0, .026], [.2, .05], [.45, .062], [.7, .056], [.86, .036], [1, .002]), alt: ust([0, -.026], [.2, -.048], [.45, -.06], [.7, -.055], [.86, -.036], [1.02, -.008]) },
   loligo: { ust: ust([0, .004], [.05, .026], [.18, .056], [.38, .07], [.54, .068], [.605, .062], [.625, .046], [.69, .054], [.73, .044], [.76, .03]), alt: ust([0, -.004], [.05, -.026], [.18, -.056], [.38, -.07], [.54, -.068], [.605, -.062], [.625, -.046], [.69, -.054], [.73, -.044], [.76, -.03]) },
+  sivriburun: { ust: ust([0, 0.045], [0.18, 0.11], [0.45, 0.2], [0.64, 0.205], [0.78, 0.155], [0.9, 0.075], [0.97, 0.024], [1.02, -0.012]), alt: ust([0, -0.045], [0.2, -0.11], [0.45, -0.18], [0.68, -0.165], [0.84, -0.11], [0.94, -0.062], [1.02, -0.032]) },
+  trakonya: { ust: ust([0, 0.03], [0.3, 0.06], [0.6, 0.084], [0.8, 0.08], [0.92, 0.058], [1, 0.012]), alt: ust([0, -0.03], [0.3, -0.06], [0.6, -0.076], [0.85, -0.07], [0.95, -0.05], [1, -0.022]) },
+  balon: { ust: ust([0, 0.022], [0.15, 0.036], [0.35, 0.085], [0.6, 0.12], [0.8, 0.106], [0.92, 0.066], [1, 0.012]), alt: ust([0, -0.022], [0.15, -0.036], [0.35, -0.09], [0.6, -0.126], [0.8, -0.1], [0.92, -0.06], [1, -0.03]) },
+  ahtapot: { ust: ust([0, 0.02], [0.05, 0.075], [0.15, 0.115], [0.26, 0.11], [0.34, 0.075], [0.4, 0.06], [0.46, 0.055], [0.52, 0.03]), alt: ust([0, -0.02], [0.05, -0.075], [0.15, -0.115], [0.26, -0.11], [0.34, -0.075], [0.4, -0.06], [0.46, -0.055], [0.52, -0.03]) },
   kirlangic: { ust: ust([0, .022], [.25, .055], [.55, .1], [.75, .125], [.87, .108], [.95, .058], [1, -.008]), alt: ust([0, -.022], [.25, -.05], [.55, -.08], [.8, -.086], [.93, -.07], [1, -.044]) },
 };
 
@@ -283,26 +287,53 @@ export const TURLER = {
   loligo: { ad: 'Kalamar', kg: [0.04, 1.5], cm: [18, 60], guc: 0.55, derin: 0.35, vurus: 'agir', huy: 'duz', urkek: 0.15, kafadan: true,
     yem: { zoka: 1, silikon: 0.12, sardalya: 0.1 }, sirt: '#b9786c', yan: '#e6c6bd', karin: '#f4e6e0', yuzgec: '#dcb3a8', sekil: 'loligo', en: 1, kuyruk: 'duz',
     not: 'Balık değil, kafadanbacaklı. Gece teknenin ışığına toplanan ufak balığın peşinden gelir. Zokaya kollarıyla sarılır; ağırlaşınca yavaş ve gergin sar, sudan çıkarken mürekkep püskürtür.' },
+  sarigoz: { ad: 'Sarıgöz', kg: [0.09, 1.2], cm: [17, 42], guc: 0.95, derin: 0.9, vurus: 'karagoz', huy: 'kafaci', urkek: 0.3, sever: 'ot kaya',
+    yem: { karides: 1, kurt: 0.9, mamun: 0.9, midye: 0.7, cimcim: 1, kalamar: 0.6, hamsi: 0.4, sulunez: 0.5, sardalya: 0.3, ahtapot: 0.2 }, sirt: '#5f6f78', yan: '#b9bfae', karin: '#ecece2', yuzgec: '#6f7f8a', sekil: 'oval', en: 0.36, kuyruk: 'catal',
+    not: 'Gri gövdede soluk altın çizgiler, solungacın ardında koyu bir gölge. Taşla otun arasında, dibin az üstünde sürüyle durur.' },
+  sivriburun: { ad: 'Sivriburun karagöz', kg: [0.1, 1.5], cm: [18, 45], guc: 1, derin: 0.94, vurus: 'karagoz', huy: 'kayaci', urkek: 0.4, sever: 'kaya',
+    yem: { karides: 1, midye: 0.9, kurt: 0.8, mamun: 0.9, yengec: 0.6, sulunez: 0.7, cimcim: 1, kalamar: 0.5, hamsi: 0.3, sardalya: 0.3, ahtapot: 0.2 }, sirt: '#5a646c', yan: '#b7bfc2', karin: '#e9ebe8', yuzgec: '#5b646a', sekil: 'sivriburun', en: 0.34, kuyruk: 'catal',
+    not: 'Karagözün uzun burunlusu; yanında dokuz on dik çizgi. Burnunu taş yarığına sokup yemi oradan çeker.' },
+  yabani: { ad: 'Yabani mercan', kg: [0.06, 0.7], cm: [15, 36], guc: 0.75, derin: 0.94, vurus: 'karagoz', huy: 'kafaci', urkek: 0.2, sever: 'kum',
+    yem: { karides: 1, kurt: 0.8, mamun: 0.9, kalamar: 0.8, cimcim: 1, sulunez: 0.5, sardalya: 0.5, hamsi: 0.5, ahtapot: 0.3 }, sirt: '#c9777a', yan: '#ecc4bc', karin: '#f8ebe4', yuzgec: '#dc9a90', sekil: 'kirma', en: 0.38, kuyruk: 'catal',
+    not: 'Soluk pembe, göğüs yüzgecinin dibinde koyu bir leke. Derin kumlukta sürüyle gezer; biri geldiyse ardı gelir.' },
+  tekir: { ad: 'Tekir', kg: [0.03, 0.5], cm: [12, 32], guc: 0.55, derin: 1, vurus: 'ince', huy: 'duz', urkek: 0.3, sever: 'kaya', biyik: true,
+    yem: { kurt: 1, karides: 0.7, mamun: 0.7, cimcim: 0.9, sulunez: 0.6, midye: 0.2, kalamar: 0.2, hamsi: 0.2 }, sirt: '#a8452f', yan: '#dc8a5e', karin: '#f6e0cf', yuzgec: '#d99a4a', sekil: 'barbun', en: 0.6, kuyruk: 'catal',
+    not: 'Barbunun taşlık akrabası: yüzü daha yatık, sırt yüzgeci sarılı siyahlı, yanında sarı çizgiler. Bıyığıyla dibi yoklar.' },
+  yazili: { ad: 'Yazılı hani', kg: [0.04, 0.45], cm: [13, 30], guc: 0.55, derin: 0.97, vurus: 'karagoz', huy: 'duz', urkek: 0, sever: 'ot kaya',
+    yem: { karides: 1, kurt: 0.9, mamun: 0.8, cimcim: 1, hamsi: 0.6, sardalya: 0.6, kalamar: 0.5, silikon: 0.5, midye: 0.3, ahtapot: 0.2 }, sirt: '#7a4634', yan: '#d2a184', karin: '#efe3d6', yuzgec: '#c9a14e', sekil: 'levrek', en: 0.5, kuyruk: 'duz',
+    not: 'Yanağındaki eğri büğrü mavi çizgiler yazıya benzer, karnında mor-mavi bir leke var. Taşının başını bekler, önüne düşeni kapar.' },
+  benekli: { ad: 'Benekli hani', kg: [0.008, 0.045], cm: [8, 14], guc: 0.4, derin: 0.98, vurus: 'kucuk', huy: 'duz', urkek: 0, sever: 'ot kum',
+    yem: { kurt: 1, karides: 0.8, mamun: 0.6, cimcim: 1, hamsi: 0.4, midye: 0.3 }, sirt: '#8b6248', yan: '#cfae90', karin: '#efe6d8', yuzgec: '#b99a78', sekil: 'levrek', en: 0.55, kuyruk: 'duz',
+    not: 'Haninin parmak kadarı; sırt yüzgecinde kara bir benek taşır. Küçücük ağzıyla koca yeme saldırır.' },
+  trakonya: { ad: 'Trakonya', kg: [0.05, 0.9], cm: [17, 45], guc: 0.7, derin: 1, vurus: 'agir', huy: 'duz', urkek: 0, sever: 'kum', dikenli: true,
+    yem: { karides: 1, sardalya: 0.9, hamsi: 1, kalamar: 0.5, cimcim: 0.7, mamun: 0.6, kurt: 0.6, silikon: 0.4, ahtapot: 0.2 }, sirt: '#7d6a3e', yan: '#c9b988', karin: '#f1ecdc', yuzgec: '#b8a86a', sekil: 'trakonya', en: 0.62, kuyruk: 'duz',
+    not: 'Kuma gömülüp gözlerini dışarıda bırakır. Siyah sırt yüzgeci ve solungaç dikeni zehirlidir: çıplak elle tutulmaz.' },
+  balon: { ad: 'Balon balığı', kg: [0.15, 4], cm: [20, 65], guc: 0.85, derin: 0.9, vurus: 'emme', huy: 'duz', urkek: 0, sever: 'kum', disli: true, yenmez: true,
+    yem: { karides: 0.9, kalamar: 1, sardalya: 1, hamsi: 1, ahtapot: 0.8, midye: 0.6, mamun: 0.7, cimcim: 0.7, yengec: 0.8, kurt: 0.4 }, sirt: '#6f7466', yan: '#c4c9c6', karin: '#f7f7f2', yuzgec: '#b7ac74', sekil: 'balon', en: 0.86, kuyruk: 'catal',
+    not: 'Sıcak denizlerden gelen yabancı bir tür. Eti zehirlidir, yenmez ve satılmaz. Gaga gibi dişleri ince kösteği keser.' },
+  ahtapotb: { ad: 'Ahtapot', kg: [0.3, 4.5], cm: [40, 110], guc: 0.9, derin: 1, vurus: 'agir', huy: 'kayaci', urkek: 0, sever: 'kaya', kafadan: true, kollu: true,
+    yem: { yengec: 1, sardalya: 0.8, karides: 0.6, hamsi: 0.7, kalamar: 0.6, midye: 0.7, cimcim: 0.3, mamun: 0.3 }, sirt: '#8a5a3e', yan: '#b98a66', karin: '#e4cdb4', yuzgec: '#a87450', sekil: 'ahtapot', en: 0.95, kuyruk: 'duz',
+    not: 'Balık değil, sekiz kollu bir yumuşakça. Yemin üstüne oturur, kendini taşa yapıştırır; takıldım sanırsın. Yavaş ve sürekli sar.' },
 };
 for (const t of Object.values(TURLER)) t.profil = SEKIL[t.sekil];
 
 // noktalar: mera içindeki avlaklar (x, z metre; başlangıç 0,0; -z ileri). carpan o noktada tür ağırlığını katlar.
 // balığın dipten yüksekliği (m). "10 tur yukarıda geliyor" denen kat: kupes, kolyoz, istavrit. Yazılmayan dip balığı dibin üstünde durur
-const KAT = { karagoz: [0.6, 3], sargoz: [0.6, 3], isparoz: [0.4, 4], kirma: [0.3, 2.5], mercan: [0.3, 3], sinarit: [1, 4], izmarit: [1, 7], kupes: [1.5, 9], kolyoz: [3, 13], istavrit: [3, 13], sarpa: [0.5, 4], levrek: [1, 7] };
+const KAT = { sarigoz: [0.6, 4], sivriburun: [0.5, 3], yabani: [0.5, 4], karagoz: [0.6, 3], sargoz: [0.6, 3], isparoz: [0.4, 4], kirma: [0.3, 2.5], mercan: [0.3, 3], sinarit: [1, 4], izmarit: [1, 7], kupes: [1.5, 9], kolyoz: [3, 13], istavrit: [3, 13], sarpa: [0.5, 4], levrek: [1, 7] };
 const ATILGAN = { izmarit: 4.5, kupes: 6.5, kolyoz: 7, istavrit: 6.5 }; // yem için kaç metre iner çıkar
 for (const [id, kat] of Object.entries(KAT)) Object.assign(TURLER[id], { kat, atilgan: ATILGAN[id] ?? 0 });
 // boy aralığı sahadakine açıldı (aynı boy-ağırlık eğrisinde): çiftlik çevresinde 40 cm'lik kupes, dipte avuç içi kadar mercan da var
 Object.assign(TURLER.kupes, { kg: [0.04, 0.88], cm: [14, 40] }); Object.assign(TURLER.mercan, { kg: [0.12, 5], cm: [18, 65] });
 // yemin başında ne kadar oyalanır: kopez ve istavrit görür görmez dalar, çupra uzun uzun yoklar
-export const OYALAN = { kupes: 0.3, kolyoz: 0.2, istavrit: 0.2, isparoz: 0.5, hani: 0.5, izmarit: 0.6, kirma: 0.7, cipura: 1.25, sinarit: 1.4, lahoz: 1.4 };
+export const OYALAN = { kupes: 0.3, kolyoz: 0.2, istavrit: 0.2, isparoz: 0.5, hani: 0.5, yazili: 0.5, benekli: 0.4, yabani: 0.6, izmarit: 0.6, kirma: 0.7, cipura: 1.25, sinarit: 1.4, lahoz: 1.4 };
 for (const [id, d] of Object.entries({ izmarit: 0.85, kupes: 0.8, kolyoz: 0.72, istavrit: 0.72 })) TURLER[id].derin = d;
 Object.assign(TURLER.levrek, { derin: 0.5, atilgan: 5 });
 for (const [id, y] of Object.entries({ kolyoz: { cimcim: 0.5, mamun: 0.35 }, sinarit: { cimcim: 0.2, mamun: 0.15 }, sarpa: { cimcim: 0.2, mamun: 0.2 }, migri: { cimcim: 0.15, mamun: 0.3 }, lipsoz: { cimcim: 0.5, mamun: 0.3 }, tranca: { cimcim: 0.2, mamun: 0.2 }, mirmir: { cimcim: 0.6 }, kirlangic: { mamun: 0.4 }, kefal: { mamun: 0.25 } })) for (const k in y) TURLER[id].yem[k] ??= y[k];
 // balik: vuruş payı, yüzde (mamun ve çimçimle, yemlemeden; saha ölçümlerinden). kafes: çiftliğin dibindeki pay, uzaklaştıkça açık koya döner
 export const MERALAR = {
   kazikli: { ad: 'Kazıklı Koyu · çiftlik', derin: 25, akinti: 0.25, not: 'Kafes yemiyle beslenen iri çupra, levrek, kefal',
-    balik: { kirma: 18, isparoz: 17, kupes: 14, cipura: 9, karagoz: 8, hani: 8, izmarit: 7, mirmir: 4, kolyoz: 4, barbun: 3, mercan: 2, istavrit: 2, levrek: 1, kefal: 0.8, migri: 0.8, kirlangic: 0.8, sargoz: 0.6, iskorpit: 0.6, zargana: 0.6, melanur: 0.5, sarpa: 0.5, lufer: 0.4, tombik: 0.4, akya: 0.3, eskina: 0.3, minekop: 0.3, iskarmoz: 0.2, avci: 0.1 },
-    kafes: { kupes: 38, isparoz: 10, cipura: 12, kolyoz: 9, izmarit: 7, istavrit: 5, kirma: 4, karagoz: 4, levrek: 3, mercan: 1, sargoz: 1, melanur: 1.5, sarpa: 1.5, kefal: 1.5, lufer: 0.7, akya: 0.5, palamut: 0.3, migri: 0.4, zargana: 0.5, tombik: 0.5, iskarmoz: 0.3, avci: 0.2, hani: 0.4, eskina: 0.3 },
+    balik: { kirma: 17, isparoz: 17, kupes: 14, cipura: 9, karagoz: 7.2, sivriburun: 0.8, hani: 5, yazili: 1.8, benekli: 1.2, yabani: 1, izmarit: 7, mirmir: 4, kolyoz: 4, barbun: 1.8, tekir: 1.2, trakonya: 0.4, balon: 0.8, ahtapotb: 0.3, mercan: 2, istavrit: 2, levrek: 1, kefal: 0.8, migri: 0.5, kirlangic: 0.5, sarigoz: 0.4, sargoz: 0.4, iskorpit: 0.6, zargana: 0.6, melanur: 0.5, sarpa: 0.5, lufer: 0.4, tombik: 0.4, akya: 0.3, eskina: 0.3, minekop: 0.3, iskarmoz: 0.2, avci: 0.1 },
+    kafes: { kupes: 38, isparoz: 10, cipura: 12, kolyoz: 9, izmarit: 7, istavrit: 5, kirma: 4, karagoz: 4, levrek: 3, mercan: 1, sargoz: 0.7, sarigoz: 0.4, balon: 0.4, melanur: 1.5, sarpa: 1.5, kefal: 1.5, lufer: 0.7, akya: 0.5, palamut: 0.3, migri: 0.4, zargana: 0.5, tombik: 0.5, iskarmoz: 0.3, avci: 0.2, hani: 0.4, eskina: 0.3 },
     noktalar: [
       { ad: 'Kafes açığı', x: -5, z: -6, r: 20, derin: 36, dip: 'ot', ciftlik: true, carpan: { cipura: 2.2, levrek: 1.8, kefal: 1.5, akya: 2, kupes: 2 } },
       { ad: 'Kafes kenarı', x: -22, z: -132, r: 34, derin: 40, dip: 'ot', ciftlik: true, carpan: { cipura: 2.4, levrek: 2.2, kefal: 1.6, akya: 2.5, kupes: 2 } },
@@ -314,7 +345,7 @@ export const MERALAR = {
       { ad: 'Çam burnu', uzak: true, x: 40, z: 135, r: 22, derin: 12, dip: 'ot', carpan: { cipura: 2.2, sarpa: 3, isparoz: 2, levrek: 1.6, akya: 0 } },
     ] },
   foca: { ad: 'Foça · Siren Kayalıkları', derin: 25, akinti: 0.55, not: 'Kayalık dip, akıntılı: sargoz, karagöz, sinarit',
-    balik: { karagoz: 17, kupes: 14, isparoz: 12, hani: 12, kirma: 8, sargoz: 7, mercan: 6, izmarit: 6, istavrit: 3, kolyoz: 3, cipura: 3, melanur: 2.5, iskorpit: 2, sarpa: 1.5, levrek: 0.7, sinarit: 0.7, lufer: 0.7, zargana: 0.6, eskina: 0.5, migri: 0.5, lahoz: 0.4, lipsoz: 0.4, iskarmoz: 0.4, barbun: 0.4, mirmir: 0.3, tranca: 0.2 },
+    balik: { karagoz: 15, sivriburun: 2, kupes: 14, isparoz: 12, hani: 6.5, yazili: 4, benekli: 1.5, kirma: 8, sargoz: 5, sarigoz: 2, mercan: 4.5, yabani: 1.5, tekir: 0.4, trakonya: 0.2, ahtapotb: 0.5, izmarit: 6, istavrit: 3, kolyoz: 3, cipura: 3, melanur: 2.5, iskorpit: 2, sarpa: 1.5, levrek: 0.7, sinarit: 0.7, lufer: 0.7, zargana: 0.6, eskina: 0.5, migri: 0.5, lahoz: 0.4, lipsoz: 0.4, iskarmoz: 0.4, barbun: 0.2, mirmir: 0.3, tranca: 0.2 },
     noktalar: [
       { ad: 'Siren kayalığı dibi', x: 16, z: -28, r: 15, derin: 17, dip: 'kaya', carpan: { sargoz: 2, karagoz: 2, levrek: 1.6 } },
       { ad: 'Kırık dip', x: -45, z: -10, r: 18, derin: 42, dip: 'kaya', carpan: { sinarit: 3.5, mercan: 2.5, melanur: 0.3 } },
@@ -325,7 +356,7 @@ export const MERALAR = {
       { ad: 'Derin yar', uzak: true, x: 110, z: 130, r: 28, derin: 50, dip: 'kum', carpan: { tranca: 5, mercan: 2.5, sinarit: 2, sargoz: 0.1, karagoz: 0.1, melanur: 0.1 } },
     ] },
   tasburun: { ad: 'Taşburun', derin: 12, akinti: 0.2, not: 'Sığ taşlık: levrek, sargoz, melanur, mırmır',
-    balik: { isparoz: 20, karagoz: 17, hani: 11, cipura: 8, sargoz: 8, mirmir: 8, kupes: 7, melanur: 4, izmarit: 4, kirma: 3, barbun: 3, sarpa: 2, istavrit: 1.5, levrek: 1.3, kefal: 1, iskorpit: 0.8, migri: 0.6, kolyoz: 0.5, zargana: 0.5, minekop: 0.4, eskina: 0.4, kirlangic: 0.3 },
+    balik: { isparoz: 20, karagoz: 15, sivriburun: 2, hani: 6, yazili: 3.5, benekli: 1.5, cipura: 8, sargoz: 6, sarigoz: 2, mirmir: 8, kupes: 7, melanur: 4, izmarit: 4, kirma: 3, barbun: 1.2, tekir: 1.8, trakonya: 0.2, balon: 0.2, ahtapotb: 0.4, sarpa: 2, istavrit: 1.5, levrek: 1.3, kefal: 1, iskorpit: 0.8, migri: 0.6, kolyoz: 0.5, zargana: 0.5, minekop: 0.4, eskina: 0.4, kirlangic: 0.3 },
     noktalar: [
       { ad: 'Taşlık burun', x: -14, z: -22, r: 14, derin: 8, dip: 'kaya', carpan: { levrek: 2, sargoz: 1.8, karagoz: 1.5 } },
       { ad: 'Kum dili', x: 35, z: 5, r: 18, derin: 10, dip: 'kum', carpan: { mirmir: 4, cipura: 2.5, barbun: 2.5, sargoz: 0.3 } },
@@ -336,7 +367,7 @@ export const MERALAR = {
       { ad: 'Açık boğaz', uzak: true, x: 60, z: -190, r: 28, derin: 22, dip: 'kum', carpan: { minekop: 4, barbun: 2.5, kirlangic: 6, melanur: 0.2, isparoz: 0.2 } },
     ] },
   didim: { ad: 'Didim Açıkları', derin: 35, akinti: 0.45, not: 'Kumluk derinlik: mercan, barbun, çupra',
-    balik: { kirma: 19, kupes: 14, mercan: 9, hani: 9, isparoz: 8, cipura: 7, izmarit: 7, kolyoz: 5, barbun: 5, karagoz: 4, istavrit: 4, mirmir: 3, sargoz: 2, kirlangic: 1, palamut: 0.8, sinarit: 0.7, migri: 0.5, tombik: 0.5, tranca: 0.4, minekop: 0.4, lipsoz: 0.4, zargana: 0.4, lahoz: 0.3, levrek: 0.3 },
+    balik: { kirma: 19, kupes: 14, mercan: 6.5, yabani: 2.5, hani: 5.5, yazili: 1.5, benekli: 2, isparoz: 8, cipura: 7, izmarit: 7, kolyoz: 5, barbun: 3.5, tekir: 1.5, karagoz: 3.5, sivriburun: 0.5, istavrit: 4, mirmir: 3, sargoz: 1.2, sarigoz: 0.8, trakonya: 0.4, balon: 0.5, ahtapotb: 0.3, kirlangic: 0.8, palamut: 0.8, sinarit: 0.7, migri: 0.5, tombik: 0.5, tranca: 0.4, minekop: 0.4, lipsoz: 0.4, zargana: 0.4, lahoz: 0.3, levrek: 0.3 },
     noktalar: [
       { ad: 'Taşlık tümsek', x: -30, z: -30, r: 18, derin: 28, dip: 'kaya', carpan: { sinarit: 3, mercan: 2, barbun: 0.3, mirmir: 0.2 } },
       { ad: 'Kumluk', x: 40, z: 10, r: 24, derin: 38, dip: 'kum', carpan: { barbun: 2.5, mirmir: 2, cipura: 1.6 } },
@@ -346,7 +377,7 @@ export const MERALAR = {
       { ad: 'Gezgin yolu', uzak: true, x: 190, z: 40, r: 34, derin: 52, dip: 'kum', carpan: { palamut: 4, tombik: 3, kolyoz: 2.5, barbun: 0.3 } },
     ] },
   bodrum: { ad: 'Bodrum Açıkları', derin: 55, akinti: 0.75, not: 'Mavi su, sert akıntı: akya, palamut, lüfer, sinarit',
-    balik: { kirma: 17, kupes: 16, mercan: 13, hani: 12, izmarit: 7, kolyoz: 7, istavrit: 6, karagoz: 5, isparoz: 3, sargoz: 3, cipura: 2, sinarit: 2, lipsoz: 1.2, palamut: 1.2, lahoz: 1, akya: 1, tranca: 0.8, tombik: 0.8, lufer: 0.7, melanur: 0.7, migri: 0.6, lambuka: 0.6, avci: 0.5, iskarmoz: 0.5, zargana: 0.5 },
+    balik: { kirma: 17, kupes: 16, mercan: 9, yabani: 4, hani: 7, yazili: 3, benekli: 2, izmarit: 7, kolyoz: 7, istavrit: 6, karagoz: 4.3, sivriburun: 0.7, isparoz: 3, sargoz: 1.8, sarigoz: 1.2, tekir: 0.4, trakonya: 0.3, balon: 0.6, ahtapotb: 0.5, cipura: 2, sinarit: 2, lipsoz: 1.2, palamut: 1.2, lahoz: 1, akya: 1, tranca: 0.8, tombik: 0.8, lufer: 0.7, melanur: 0.7, migri: 0.6, lambuka: 0.6, avci: 0.5, iskarmoz: 0.5, zargana: 0.5 },
     noktalar: [
       { ad: 'Deniz tepesi (bank)', x: -25, z: -35, r: 20, derin: 42, dip: 'kaya', carpan: { sinarit: 2.8, mercan: 2, akya: 1.6 } },
       { ad: 'Mavi su', x: 30, z: 45, r: 28, derin: 62, dip: 'kum', carpan: { palamut: 2, akya: 1.8, mercan: 0.3 } },

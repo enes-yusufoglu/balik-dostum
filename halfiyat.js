@@ -16,6 +16,7 @@ function ad(t, kg, cm, c) {
     case 'barbun': return kg < 0.12 ? 'BARBUNTEKIR' : 'BARBUNKAYA';
     case 'lufer': return cm < 13 ? '' : cm < 20 ? 'LUFERKUCUK' : cm < 35 ? 'LUFERDENIZ' : 'KOFANADENIZ';
     case 'istavrit': return cm < 14 ? 'KRACADENIZ' : cm < 22 ? 'ISTAVRITDENIZ' : 'ISTAVRITSARIKANAT';
+    case 'tekir': return 'BARBUNTEKIR';
     default: return { palamut: 'PALAMUTTORIKDENIZ', karagoz: 'KARAGOZDENIZ', kirlangic: 'KIRLANGICDENIZ', lahoz: 'LAHOZDENIZ', tranca: 'TRANCADENIZ', mirmir: 'MIRMIRDENIZ', akya: 'AKYADENIZ', zargana: 'ZARGANADENIZ', sarpa: 'SARPADENIZ', izmarit: 'IZMARITDENIZ', kolyoz: 'KOLYOZDENIZ', kupes: 'KUPEZDENIZ', kefal: 'KEFALDENIZ', isparoz: 'ISPAROZDENIZ', hani: 'HANOSDENIZ' }[t] ?? '';
   }
 }

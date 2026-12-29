@@ -16,6 +16,7 @@ const DONEM = 2, TABAN = 1e6; // işlem sayısı tabandan başlar: açık kalmı
 // Levrek, çupra ve istavrit tezgâh haberlerinden; ötekiler hal fiyatının üstüne perakende payı konarak tahmin.
 // Aynı türün boyları ve kökeni ayrı satılır: çiftlik/deniz, lidaki/çupra, çinekop/sarıkanat/lüfer, kraça/istavrit…
 const FIYAT = {
+  sarigoz: (kg) => (kg < 0.2 ? 350 : 550), sivriburun: (kg) => (kg < 0.25 ? 400 : 650), yabani: (kg) => (kg < 0.12 ? 350 : 600), tekir: (kg) => (kg < 0.08 ? 700 : 1300), yazili: 230, benekli: 120, trakonya: 350, balon: 0, ahtapotb: 750,
   loligo: (kg) => (kg < 0.15 ? 700 : kg < 0.5 ? 950 : 900),
   cipura: (kg, cm, c) => (c ? (kg < 0.25 ? 380 : 500) : kg < 0.25 ? 500 : kg < 0.5 ? 850 : 1150),
   levrek: (kg, cm, c) => (cm < 40 ? (c ? 420 : 650) : c ? 550 : kg < 2.5 ? 1050 : 1400),
@@ -28,7 +29,7 @@ const FIYAT = {
 };
 const temel = (f) => { const v = FIYAT[f.t]; return typeof v === 'function' ? v(f.kg, boyCm(f.t, f.kg), f.c) : v ?? 150; };
 // Asgari av boyu (cm), amatör av tablosu; tabloda olmayanlar 0. Hal bundan küçüğünü almaz: bırakılır, yem olur ya da iskeledeki kediye gider.
-export const ENAZ_CM = { cipura: 20, levrek: 25, sargoz: 21, karagoz: 18, mercan: 15, sinarit: 35, kefal: 30, barbun: 12, istavrit: 12, kolyoz: 18, lufer: 18, palamut: 25, akya: 40, avci: 30, lahoz: 50, lambuka: 50, eskina: 35, minekop: 45, lipsoz: 15, kirlangic: 18 };
+export const ENAZ_CM = { tekir: 12, sivriburun: 18, ahtapotb: 58, cipura: 20, levrek: 25, sargoz: 21, karagoz: 18, mercan: 15, sinarit: 35, kefal: 30, barbun: 12, istavrit: 12, kolyoz: 18, lufer: 18, palamut: 25, akya: 40, avci: 30, lahoz: 50, lambuka: 50, eskina: 35, minekop: 45, lipsoz: 15, kirlangic: 18 };
 export function boyCm(t, kg) {
   const { kg: [k0, k1], cm: [l0, l1] } = TURLER[t];
   return Math.round(Math.cbrt(Math.max(1, l0 ** 3 + (kg - k0) / (k1 - k0) * (l1 ** 3 - l0 ** 3))));
@@ -70,6 +71,7 @@ export const tl = (n) => Math.round(n).toLocaleString('tr-TR') + ' TL';
 // balığın hal adı: boyuna ve kökenine göre. Kılavuz, kart, kasa, fiş ve tahta aynı adı kullanır
 export function tamAd(f) {
   const ad = boyAdi(f.t, { kilo: f.kg, uzunluk: boyCm(f.t, f.kg) }, TURLER[f.t].ad.replace(/ \(.*/, ''));
+  if (ad === 'Alyanak') return f.c ? 'Çiftlik çuprası' : ad;
   return f.t === 'cipura' || f.t === 'levrek' ? `${f.c ? 'Çiftlik' : 'Deniz'} ${ad.toLocaleLowerCase('tr')}`.replace('çupra', 'çuprası').replace('levrek', 'levreği') : ad;
 }
 // halin fiyat listesi: her tür, her çeşidiyle; örnek balık o basamağın ortası
