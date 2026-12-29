@@ -85,7 +85,15 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
   // ateş ve pişme: süre uzunsa (sekme arkada kaldıysa) küçük adımlarla
   function isle(sure, u) { for (let k = sure; k > 0; k -= 0.25) { const dt = Math.min(0.25, k), v = atesAdim(ates, dt, u, l.length > 0) * dt; if (!l.length) continue; if (c) p2 += v; else p1 += v; komur += Math.max(0, ates.alev - 1) * 1.6 * dt; } }
 
+  let cakSay = 0, cakAn = 0;
   return {
+    // çakmak taşı: her sürtüşte kıvılcım çıkar, iki üç kıvılcımda çıra tutuşur
+    cakmak() {
+      if (evre() !== 'soguk' || !pen.hidden) return false;
+      cakSay = simdi() - cakAn > 8000 ? 1 : cakSay + 1; cakAn = simdi(); ates.parla = 0.9; atesCit(0.9);
+      if (cakSay >= 3 || (cakSay === 2 && Math.random() < 0.5)) { cakSay = 0; this.kullan(); }
+      return true;
+    },
     kapat, haber, get acik() { return !pen.hidden; }, get evre() { return evre(); }, get tok() { return tok; }, tokYe() { if (tok > 0) { tok--; return true; } return false; }, _: { get l() { return l; }, ates, get d() { return { p1, p2, c, komur, puan: puan() }; }, ileri: (sn, u = 0) => isle(sn, u) },
     yakin(k, yaw) { const dx = YER.x - k.x, dz = YER.z - k.z, m = Math.hypot(dx, dz); return m < 1.45 && (dx * -Math.sin(yaw) + dz * -Math.cos(yaw)) / m > 0.8; },
     // tuşa basınca: boşsa pencere, değilse çevir ya da al

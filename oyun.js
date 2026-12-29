@@ -185,6 +185,23 @@ const agTaban = (x, z) => { const [y, a, b] = dunya.ciftlikUst(...dunyaya(balik.
 const dipDerin = (x = 0, z = 0) => derinlikAl(mera(), ...dunyaya(balik.tekne, x, z));
 const koy = (k, v) => { try { localStorage.setItem(k, v); } catch { /* yer yok */ } };
 const secimSakla = () => koy('balik-takim', JSON.stringify(secim));
+// son takım: suya inen son iki ayrı takım hatırlanır, △ basılı tutunca ya da menüden geri kurulur
+const TAKIM_ALAN = ['takim', 'yem', 'yemBoy', 'derinlik', 'kursun', 'kamis', 'makine', 'misina', 'kostek', 'igne'];
+const takimAl = () => ({ ...Object.fromEntries(TAKIM_ALAN.map((k) => [k, secim[k]])), cesit: secim.cesit?.[secim.takim] });
+const takimAyni = (a, b) => !!a && !!b && [...TAKIM_ALAN, 'cesit'].every((k) => (k === 'derinlik' && a.takim !== 'samandira') || a[k] === b[k]);
+let sonIki = []; try { const v = JSON.parse(localStorage.getItem('balik-sontakim')); if (Array.isArray(v)) sonIki = v.filter((t) => t && TAKIMLAR[t.takim]).slice(0, 2); } catch {}
+function takimNot() { const t = takimAl(); if (takimAyni(t, sonIki[0])) return; sonIki = [t, sonIki[0]].filter(Boolean); koy('balik-sontakim', JSON.stringify(sonIki)); }
+const sonTakim = () => sonIki.find((t) => !takimAyni(t, takimAl()) && !kapali('takim', t.takim) && ['takim', 'kamis', 'makine', 'misina', 'kostek', 'igne'].every((k) => para.sahip(k, t[k]))) ?? null;
+function sonTakimKur() {
+  const t = sonTakim(); if (!t || o.hal !== 'hazir') return;
+  if (!cantaElde()) return void bildir(CANTA_UZAK, 4);
+  for (const k of ['takim', 'yemBoy', 'derinlik', 'kamis', 'makine', 'misina', 'kostek', 'igne']) secim[k] = t[k];
+  if (t.cesit != null) secim.cesit = { ...secim.cesit, [t.takim]: t.cesit };
+  if (para.stok('kursun', t.kursun) > 0) secim.kursun = t.kursun;
+  const uyan = TAKIMLAR[t.takim].yem; if (uyan.includes(t.yem) && para.yem(t.yem) > 0) secim.yem = t.yem; else if (!uyan.includes(secim.yem)) secim.yem = uyan[0];
+  secimSakla(); oda.yay(); S.secim(); titret([0.2, 0.4, 0.06]);
+  bildir(`Son takımın kuruldu: ${TAKIMLAR[secim.takim].ad}, ${yemAdi().toLocaleLowerCase('tr')}${kursunlu() ? ', ' + secim.kursun + ' g' : ''}.`, 3);
+}
 if (!KURSUNLAR.includes(secim.kursun)) secim.kursun = VARSAYILAN_TAKIM.kursun;
 if (!YEM_BOY[secim.yemBoy]) secim.yemBoy = 1;
 
@@ -471,6 +488,7 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Yem boyu', () => { const n = para.yemBoy(secim.yem)[secim.yemBoy]?.[0] ?? 0; return `${YEM_BOY[secim.yemBoy]} · ${n} adet`; }, (y) => { secim.yemBoy = sinirla(secim.yemBoy + y, 0, YEM_BOY.length - 1); }, () => !sahte(), false, () => secim.yem],
   ['Şamandıra boyu', () => secim.derinlik + ' m', (y) => { secim.derinlik = sinirla(secim.derinlik + y, 1, 40); }, () => secim.takim === 'samandira', false, 'samandira'],
   ['Kurşun', () => `${secim.kursun} g · ideal ~${idealKursun(dipDerin())} g · çantanda ${para.stok('kursun', secim.kursun)}`, (y) => { secim.kursun = dondur(KURSUNLAR.filter((k) => k === secim.kursun || para.stok('kursun', k) > 0), secim.kursun, y); }, kursunlu, false, 'kursun'],
+  ['Son takım', () => { const t = sonTakim(); return t ? `${TAKIMLAR[t.takim].ad.replace(/ \(.*/, '')} · ${YEMLER[t.yem] ?? ''} · ${t.kursun} g` : ''; }, () => sonTakimKur(), () => !!sonTakim(), true, 'canta'],
   ['Hedef balık', () => `${kisaAd(secim.hedef)}${TURLER[secim.hedef].kafadan ? ' · gece, lamba ışığında' : mera().balik[secim.hedef] ? '' : ' · bu merada yok'}`, (y) => { secim.hedef = dondur(Object.keys(TURLER).filter((k) => !kapali('tur', k)), secim.hedef, y); }, null, false, 'balik'],
   ['Önerilen takımı kur', () => (oneriKurulu() ? 'Kurulu: takımın bu balığa hazır' : 'Kamış, makine, ip, köstek ve yem tek dokunuşta'), () => oneriKur(), null, true, 'canta'],
   ['Mağaza', () => `Kamış, makine, ip, yem al · ${tl(para.tl)}`, () => { menuAc(false); hal.ac('al'); }, null, true, 'canta'],
@@ -487,7 +505,7 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Oyun şekli', () => (sade() ? 'Kolay' : 'Detaylı'), () => { ayar.sade = !sade(); }, null, false, 'simit'],
 ];
 // menü kümeleri: soldaki düğmeler
-const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Bağlanış', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Deniz ve zorluk', 'bayrak', ['Oyun şekli', 'Zorluk', 'Rüzgâr ve dalga', 'Hava', 'Akıntı']]];
+const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Bağlanış', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun', 'Son takım']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Deniz ve zorluk', 'bayrak', ['Oyun şekli', 'Zorluk', 'Rüzgâr ve dalga', 'Hava', 'Akıntı']]];
 let bakilan = secim.mera; // menüde bakılan mera; tekne ancak "Bu meraya git" deyince gider
 const DIP_YAZI = { ot: 'otluk', kum: 'kum', kaya: 'kaya' }, resimler = {};
 const turResmi = (id) => { // kılavuzdaki çizimin küçüğü, bir kez çizilir
@@ -745,7 +763,7 @@ cizici.domElement.addEventListener('wheel', (e) => {
 const koltukYazi = Object.assign(document.createElement('div'), { id: 'koltukYazi', hidden: true }); document.body.append(koltukYazi);
 const tuslar = Object.assign(document.createElement('div'), { id: 'tuslar' });
 const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantana koy, çıkar · küpeştede bir daha V: tutucuya tak'], ['↑|↓', 'kamışı kaldır, indir'], ['Enter', 'olta sudayken: hızlı sar, dur · orta tık da olur'], ['B', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'baştaki ırgatın yanında: demiri bırak, çek'], ['G', 'tut: sandalye çek, buzluğu al'], ['2', 'eğil, doğrul'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'baktığın şeyi kullan: dümen, sandalye, çanta, buzluk, ırgat, televizyon, kaptan · balık gelince kepçe'], ['0', 'radyo ve televizyon: yanında kanal seç, uzakta ses'], ['9', 'su altı kamerası'], ['U', 'sesli hazır söz'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'bırak, kalk, geri']];
-const TUS_KOL = [['Kol', 'kaldır: kamış kalkar · R2 ile birlikte sert kaldır: tasmala'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'oltayı çantana koy, çıkar · küpeştede bir daha ↓: tutucuya tak · suda: kurşunu kaldır, indir'], ['✕', 'baktığın şeyi kullan: dümen, sandalye, çanta, buzluk, ırgat, televizyon, kaptan · olta sudayken: hızlı sar, dur'], ['▢', 'kova · tut: yem at · balık gelince: kepçe'], ['△', 'mera ve takım'], ['◯', 'bırak, kalk, geri · boştayken: eğil'], ['L1', 'bas konuş · sürekli açıkta: mikrofonu aç, kapat'], ['R1', 'karşıya bak'], ['R3', 'tut: sandalye çek, buzluğu al'], ['Yüzey', 'sola bas: harita · sağa bas: ayrıntılar'], ['Create', 'envanter'], ['Options', 'menü ve ayarlar'], ['Mik tuşu', 'mikrofon']];
+const TUS_KOL = [['Kol', 'kaldır: kamış kalkar · R2 ile birlikte sert kaldır: tasmala'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'oltayı çantana koy, çıkar · küpeştede bir daha ↓: tutucuya tak · suda: kurşunu kaldır, indir'], ['✕', 'baktığın şeyi kullan: dümen, sandalye, çanta, buzluk, ırgat, televizyon, kaptan · olta sudayken: hızlı sar, dur'], ['▢', 'kova · tut: yem at · balık gelince: kepçe'], ['△', 'mera ve takım · tut: son takıma dön'], ['◯', 'bırak, kalk, geri · boştayken: eğil'], ['L1', 'bas konuş · sürekli açıkta: mikrofonu aç, kapat'], ['R1', 'karşıya bak · dümende tut: arkaya bak'], ['R3', 'tut: sandalye çek, buzluğu al'], ['Yüzey', 'sola bas: harita · sağa bas: ayrıntılar · mangalda ileri kaydır: çakmak · kedide sağa sola sürt: sev'], ['Create', 'envanter'], ['Options', 'menü ve ayarlar · tut: tuşlar'], ['Mik tuşu', 'mikrofon']];
 // jiroskopsuz kol: kamış R1 ve sağ çubukla, atış klavyedeki gibi tut-bırak
 const TUS_DUZ = [['R2', 'basılı tut, güç dolunca bırak: at · sonra sar'], ['R1', 'kamışı kaldır · balık vurunca: tasmala'], ['RS', 'bak · olta sudayken yukarı aşağı: kamışı kaldır, indir · hızlı yukarı: tasmala · balık çekerken yana: kamışı yatır'], ...TUS_KOL.filter(([k]) => !['Kol', 'R2', 'R1', 'RS', 'Mik tuşu', 'Yüzey'].includes(k))];
 let pilDedi = false, tusTuru, kolSoz = false, yabanciAd = '';
@@ -894,6 +912,38 @@ const yuru = (sag, ileri, dt) => {
 const onceki = {};
 let konusL1 = false;
 const basildi = (ad, deger) => { const yeni = deger && !onceki[ad]; onceki[ad] = deger; return yeni; };
+// kısa basış bırakınca, uzun basış yarım saniyede çalışır; uzun işi yoksa basınca hemen
+const tutulan = {};
+function tutBas(ad, basili, uzunVar, uzun) {
+  const yeni = basildi(ad, basili);
+  if (yeni) { if (!uzunVar) return true; tutulan[ad] = zaman; return false; }
+  if (tutulan[ad] == null) return false;
+  if (!basili) { tutulan[ad] = null; return true; }
+  if (zaman - tutulan[ad] > 0.5) { tutulan[ad] = null; uzun(); }
+  return false;
+}
+// dümende R1 basılıyken arkaya bakılır, bırakınca öne dönülür
+let arkaT = 0, arkada = false;
+function arkayaBak(b) {
+  arkaT = b ? arkaT || zaman : 0;
+  const v = b && zaman - arkaT > 0.3;
+  if (v !== arkada) { arkada = v; bakis.yaw += v ? Math.PI : -Math.PI; }
+}
+// dokunmatik yüzey: mangalda ileri kaydır (çakmak taşı), kedinin yanında sağa sola sürt (sev)
+let cak = null, surt = null;
+function yuzeyOku(v) {
+  if (v.dokX == null || v.dokY == null || menuAcik || arayuzAcik()) { cak = surt = null; return; }
+  if (mangal.evre === 'soguk' && mangalYakin()) {
+    if (!cak || v.dokY > cak.y || zaman - cak.t > 0.5) cak = { y: v.dokY, t: zaman };
+    else if (cak.y - v.dokY > 0.28) { cak = { y: v.dokY, t: zaman }; if (mangal.cakmak()) titret([0, 0.7, 0.03], [0, 0.35, 0.05, 0.05]); }
+  } else cak = null;
+  if (o.hal === 'hazir' && sefer.bagli && !hal.acik && hal.yakin() === 'kedi') {
+    surt ??= { x: v.dokX, yon: 0, n: 0 };
+    const d = v.dokX - surt.x;
+    if (Math.abs(d) > 0.12) { if (surt.yon && Math.sign(d) !== surt.yon) { surt.n++; titret([0.12, 0, 0.18]); } surt.yon = Math.sign(d); surt.x = v.dokX; }
+    if (surt.n >= 3) { surt.n = 0; dunya.kiyi?.pati.sev(); if (Math.random() < 0.7) S.miyavla(1); else S.havla(1); }
+  } else surt = null;
+}
 const sapma = { gx: 0, gy: 0, gz: 0 };
 const bakis = { yaw: -Math.PI / 2, pitch: -0.17 };
 const kovam = kovaKur({ konum, bakis, oda: () => oda, bildir, S, titret: (...k) => titret(...k), musait: () => o.hal === 'hazir' && !dumen, eliBosalt: () => { if (!elBos) oltaKoy(true, false); if (!elBos) bildir('Önce oltanı topla.', 2); return elBos; } });
@@ -997,8 +1047,10 @@ function girdiOku(dt) {
     g.yatis = (yatis - ayar.sifirYatis) * ayar.yonYatis * ayar.hassas;
     g.onay = basildi('carpi', v.carpi);
     g.yemle = basildi('kare', v.kare);
-    g.menu = basildi('ucgen', v.ucgen);
-    if (basildi('options', v.options)) startBas();
+    g.menu = tutBas('ucgen', v.ucgen, !menuAcik && !arayuzAcik() && o.hal === 'hazir' && !yemleme.acik && !yemleme.nisan && !!sonTakim(), sonTakimKur);
+    if (tutBas('options', v.options, !menuAcik && !arayuzAcik(), () => tusCevir())) startBas();
+    arkayaBak(!!v.r1 && !!dumen && !menuAcik && !arayuzAcik());
+    yuzeyOku(v);
     // her tuş tek iş: konuşma L1 ve mikrofon tuşunda, ayrıntılar dokunmatik yüzeyde; ayarla ikisi yer değiştirir. Pencerede L1 sekme değiştirir
     const padKonus = !!(ayar.basKonus && ayar.konusTusu && !kol.duz), padBas = basildi('pad', v.pad), mikBas = basildi('mik', v.mik), pencerede = menuAcik || arayuzAcik();
     konusL1 = !!v.l1 && !padKonus && (konusL1 || (g.l1 && !pencerede));
@@ -1079,13 +1131,14 @@ function darbeOku() {
   darbeler = darbeler.filter((d) => d.son > zaman);
   return darbeler.reduce(([a, b], d) => (d.bas <= zaman ? [Math.max(a, d.sol), Math.max(b, d.sag)] : [a, b]), [0, 0]);
 }
+let kopAn = -9;
 const TIT = {
   yoklama: () => titret([0, 0.45, 0.05], [0, 0.25, 0.04, 0.13]),
   vurus: () => titret([1, 1, 0.16], [0.9, 0.5, 0.16, 0.24], [1, 1, 0.26, 0.48]),
   tasma: (k) => titret([1, 1, 0.12], [k, 0.3, 0.2, 0.14], [k * 0.6, 0, 0.25, 0.4]),
   kafa: () => titret([0.9, 0, 0.07], [0.65, 0, 0.07, 0.14]),
   sicra: () => titret([1, 0.8, 0.22]),
-  kopma: () => titret([1, 1, 0.12], [0.3, 0, 0.5, 0.12]),
+  kopma: () => { kopAn = zaman; titret([1, 1, 0.12], [0.3, 0, 0.5, 0.12]); }, // misina kopunca tetik birden boşalır
   zafer: () => titret([0.4, 0.8, 0.12], [0.5, 0.9, 0.12, 0.2], [0.8, 1, 0.4, 0.4]),
 };
 const direnc = (bas, guc) => (ayar.tetik ? tetik.direnc(bas, Math.round(sinirla(guc * ayar.tetik, 0, 255))) : tetik.bos());
@@ -1097,7 +1150,7 @@ const dipTuru = () => nokta(yem.x, yem.z)?.dip ?? 'kum';
 const DIP_AD = { kum: 'kum', kaya: 'kaya', ot: 'otluk' };
 // kurşunun dibe değişi: kumda tok, kayada sert çift, eriştede yumuşak
 // kurşunun dibe değişi: tek, ufak "tık"; ağır kurşun biraz daha belli, aynı yere yeniden konunca daha hafif
-const dipVur = (tur, k = 1) => { k *= sinirla(Math.sqrt(secim.kursun / 80), 0.7, 1.25); titret(tur === 'kaya' ? [0.06 * k, 0.2 * k, 0.05] : tur === 'ot' ? [0.07 * k, 0, 0.12] : [0.09 * k, 0.05 * k, 0.05]); };
+const dipVur = (tur, k = 1) => { k *= sinirla(Math.sqrt(secim.kursun / 80), 0.7, 1.25); titret(...(tur === 'kaya' ? [[0.06 * k, 0.22 * k, 0.04], [0, 0.13 * k, 0.035, 0.09]] : tur === 'ot' ? [[0.07 * k, 0, 0.18]] : [[0.1 * k, 0.05 * k, 0.05]])); }; // taş: iki kuru tık, ot: uzun yumuşak, kum: tek tok
 // saniyede metre: 80 g kurşunla 45 m yaklaşık 18 sn (gerçeğin yarısı)
 // serbest inişte hız katı: derinde artar; yön tuşu aşağı hızlandırır, yukarı parmakla frenler
 const inisKat = (g) => (1.72 + 0.8 * sinirla((o.derin - 8) / 30, 0, 1)) * Math.pow(80 / Math.max(20, secim.kursun), 0.15) * (g.kaldir < 0 ? 1.4 : g.kaldir > 0 ? 0.45 : 1);
@@ -1174,7 +1227,7 @@ function suyaDegdi() {
   kursunSuda(); titret([0.1 + D.hiz * 0.012, 0.3, 0.08]);
   yeniBekleme({ acik: true, yandan: true, derin: 0, ip: 0, bosluk: 0.003 });
 }
-function gec(hal, ek = {}) { Object.assign(o, { hal, t: 0, vurT: null, vurTepe: 0, vurBos: 0, yumusak: false }, ek); if (hal === 'hazir') { o.acik = o.otoSar = false; o.elSar = 0; } } // takım eldeyken tel hep kapalıdır; açık kalırsa L2 bir daha bırakmaz
+function gec(hal, ek = {}) { if (hal === 'ucus' || hal === 'suzul') takimNot(); Object.assign(o, { hal, t: 0, vurT: null, vurTepe: 0, vurBos: 0, yumusak: false }, ek); if (hal === 'hazir') { o.acik = o.otoSar = false; o.elSar = 0; } } // takım eldeyken tel hep kapalıdır; açık kalırsa L2 bir daha bırakmaz
 const yem = V(0, 0, -10);
 kayit.uyariKur((m) => bildir(m, 6));
 let bildirimSure = 0;
@@ -2723,6 +2776,7 @@ function guncelle(dt, g) {
 
   if (!balikta() && ['gel', 'denetim'].includes(sahil?.hal)) isik = zaman % 1 < 0.5 ? [0, 0, 255] : [0, 0, 20]; // sahil güvenlik yakında: kol mavi çakar
   if (kol.veri?.pil <= 1 && !kol.veri.dolar && !pilDedi) { pilDedi = true; bildir('Kolun şarjı bitmek üzere, kabloya tak.', 5); }
+  if (zaman - kopAn < 0.6) sagTetik = tetik.bos();
   const [ds, dg] = darbeOku();
   Object.assign(kol.cikis, {
     solMotor: Math.min(1, Math.max(sol, ds) * ayar.titresim), sagMotor: Math.min(1, Math.max(sag, dg) * ayar.titresim),
@@ -2752,7 +2806,7 @@ function tahtaKoy() {
 }
 const yazHtml = (id, h) => { if (hazirHtml[id] !== h) $(id).innerHTML = hazirHtml[id] = h; };
 const acikMi = (id) => { const n = $(id); return !!n && !n.hidden; };
-let hudSn = 0, hudNo = 0, hudHal = '', telTus = null;
+let hudSn = 0, hudNo = 0, hudHal = '', telTus = null, nesneTus = null;
 function hud(dt) {
   ogretici.guncelle(dt);
   // tam ekran bir pencere açıksa göstergeler ve telefon düğmeleri çekilir
@@ -2842,7 +2896,7 @@ function hud(dt) {
     else if (!sefer.kalkiyor && cantada()) { baslik = 'Malzeme çantan'; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + 'takımını değiştir'; }
     else if (salon.yazi()) { const y = salon.yazi(); baslik = y[0]; alt = y[1] && (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + y[1]; }
     else if (mescitte(konum)) { baslik = 'Mescit'; alt = 'Kıble ' + kibleYonu(balik.tekne.h, bakis.yaw); }
-    else if (!sefer.kalkiyor && mangalYakin()) { const y = mangal.yazi(); baslik = y[0]; alt = [y[1] && (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + y[1], y[2] && !dokunda() && `${kl ? 'Boşluk: ' : 'R2: '}${y[2]}`].filter(Boolean).join(' · ') || 'Bekle'; }
+    else if (!sefer.kalkiyor && mangalYakin()) { const y = mangal.yazi(); baslik = y[0]; alt = [y[1] && (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + y[1], y[2] && !dokunda() && `${kl ? 'Boşluk: ' : 'R2: '}${y[2]}`].filter(Boolean).join(' · ') || 'Bekle'; if (kol.bagli && kol.veri?.dokY !== undefined && mangal.evre === 'soguk') alt += ' · Yüzeyde ileri kaydır: çakmak'; }
     else if (!sefer.kalkiyor && dolapYakin()) { baslik = 'Buzdolabı'; alt = x ? (kl ? 'X: aç' : '✕: aç') : 'Dokun, aç'; }
     else if (!sefer.kalkiyor && yayinYakin()) { const r = yayinYakin() === 'r'; baslik = r ? 'Radyo' : 'Televizyon'; const ne = r ? 'radyo kanalı seç' : 'kumandayı al'; alt = x ? (kl ? 'X: ' : '✕: ') + ne : 'Dokun, ' + ne; }
     else if (sefer.bagli && !limanAv()) { baslik = sefer.kalkiyor ? 'Kalkıyoruz' : 'Tekne bağlı'; alt = sefer.kalkiyor ? '' : acilir() ? x + 'denize açıl' : 'Küpeştede açık suya dön: olta at · Dümene geç: denize açıl'; }
@@ -2857,6 +2911,10 @@ function hud(dt) {
   if (menuAcik) baslik = alt = '';
   yazHtml('baslik', tusla(basHarf(telefonca(baslik))).replace(/^Kamışı (kaldır|indir)$/, (_, a) => kamisOk(a === 'kaldır')));
   yazHtml('alt', tusla(basHarf(telefonca(alt))));
+  if (nesneTus ??= document.querySelector('#dokun .nesneTus')) { // telefon: baktığın eşyanın tek düğmesi
+    const y = alt.startsWith('Dokun, ') && !arayuzAcik() && !yemleme.acik ? basHarf(alt.slice(7).split(' · ')[0]).replace(/^\p{Ll}/u, (h) => h.toLocaleUpperCase('tr')) : '';
+    if (nesneTus.lastChild.textContent !== y) { nesneTus.lastChild.textContent = y; nesneTus.classList.toggle('yok', !y); document.body.classList.toggle('nesnede', !!y); }
+  }
   $('durumKart').hidden = !baslik; $('durumKart').classList.toggle('dokunur', dokunda() && alt.startsWith('Dokun, '));
   const torba = yemleme.torba;
   skorCiz({ kova: yemleme.hak, torba: torba && Math.round(torba.kalan / torba.miktar * 100), siram: oda.siram });

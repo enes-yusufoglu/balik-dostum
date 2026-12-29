@@ -7,7 +7,7 @@ export const atesYak = (a) => { if (a.yanik) return; Object.assign(a, { yanik: t
 // bir adım: ufle 0-1. Dönen değer pişme hızı (1: kıvamında köz)
 export function atesAdim(a, dt, ufle, dolu) {
   a.hava += (ufle - a.hava) * Math.min(1, dt * 6);
-  if (!a.yanik) { a.isi = Math.max(0, a.isi - dt * 0.03); a.alev = Math.max(0, a.alev - dt); return 0; }
+  if (!a.yanik) { a.parla = Math.max(0, a.parla - dt * 2.2); a.isi = Math.max(0, a.isi - dt * 0.03); a.alev = Math.max(0, a.alev - dt); return 0; }
   a.cira = Math.max(0, a.cira - dt); a.bos = dolu ? 0 : a.bos + dt;
   const kendi = a.cira > 0 ? 0.5 : 0.34;
   if (a.hava > 0.05) a.isi = Math.min(1.25, a.isi + a.hava * 0.11 * dt);

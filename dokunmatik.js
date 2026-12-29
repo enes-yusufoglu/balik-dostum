@@ -42,6 +42,8 @@ if (dokunmatik) {
   #dokun .kamis>i{pointer-events:none;position:absolute;left:50%;top:50%;width:calc(var(--b)*.92);height:calc(var(--b)*.92);margin:calc(var(--b)*-.46);border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef6fa;color:#10222c;box-shadow:0 3px 9px rgba(0,0,0,.4)} #dokun .kamis:not(.basili)>i{transition:transform .12s} #dokun .kamis>i .sim{font-size:calc(var(--b)*.46)!important;margin:0!important}
   #dokun .kamis[data-yon=ust]>i{background:#b8f29a} #dokun .kamis[data-yon=alt]>i{background:#ffd9a0}
   #dokun .ana .at{grid-column:2;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:#ffd166;color:#10222c;border-color:#fff;font-size:12px;font-weight:800}
+  #dokun .ana .nesneTus{grid-column:2;grid-row:1;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);padding:0 8px;background:#eef6fa;color:#10222c;border-color:#fff;font-size:12px;font-weight:800;line-height:1.05;text-align:center}
+  body.dokun.nesnede[data-hal=hazir] #dokun .yan :is(.dumen,.demir){display:none}
   #dokun .ana .at{padding:0 9px;text-align:center;line-height:1.02}
   #dokun .ana button.basili{background:#fff;color:#10222c}
   #dokun .ana .at.parla,body.dokun[data-hal=vurdu] #dokun .ana .kamis>i{animation:parla .5s ease-in-out infinite alternate}
@@ -193,6 +195,7 @@ if (dokunmatik) {
     d.onpointerup = d.onpointercancel = d.onlostpointercapture = son;
   }
   tus(ana, simge('igne'), 'AT', 'Enter', 'at');
+  { const d = dugme(ana, '', '', 'nesneTus yok'); d.onclick = () => document.getElementById('orta').click(); } // baktığın eşyanın düğmesi: yazısını oyun.js koyar
 
   // ☰: ana menü (ayrinti.js); telefonda ve bilgisayarda aynı
   const ac = document.createElement('button'); ac.id = 'cekmeceAc'; ac.setAttribute('aria-label', 'Menü'); ac.innerHTML = cizim('menu') + '<span class="rozet guncRozet" hidden></span>';
