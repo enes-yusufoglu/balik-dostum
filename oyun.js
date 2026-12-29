@@ -2397,6 +2397,7 @@ function guncelle(dt, g) {
   let sagTetik = tetik.bos(), solTetik = tetik.bos(), isik = [0, 90, 255], sol = 0, sag = 0;
   if (dumen && !oda.dumendeyim) { dumen = false; bildir(`Dümene ${oda.surucu || 'başkası'} senden önce geçti.`, 3); }
   if (dumenIste) { dumenIste = false; if (!dumen) g.dumen = true; }
+  if (yemAc && seciciAcik && g.dumen) { yemAc = false; g.dumen = g.egil = false; S.secim(); } // ◯ önce yem kutusunu kapatır; dümen ve eğilme bakışı görmez
   if (g.egil && !(seciciAcik && g.egil !== 2) && !menuAcik && !arayuzAcik() && !yemleme.acik && performance.now() - geriAn.t > 400 && (g.egil === 2 || (!dumen && !dumende()))) { if (g.egil !== 2) g.dumen = false; egilCevir(); }
   egilGuncelle(dt);
   if (g.dumen && !dumen && karada(konum.x, konum.z)) { g.dumen = false; bildir('Önce tekneye bin.', 2); }
