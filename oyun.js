@@ -3370,14 +3370,14 @@ function kovaPaylas() {
   if (zaman < kovaBek) return; const y = kasa3d.ozet(), oz = JSON.stringify(y) + [...var_].sort(); if (oz === kovaOz) return;
   kovaOz = oz; kovaBek = zaman + 3 + Math.random() * 2; oda.olay(y);
 }
-const yemek = yemekKur({ tekne: dunya.tekne, bildir, S, paylas: () => (oda.acik && oda.kisiler.length > 1 ? () => yemPay.ac('ye') : null) });
+const yemek = yemekKur({ tekne: dunya.tekne, bildir, S, masaya: (k) => sofra.koyY(k), paylas: () => (oda.acik && oda.kisiler.length > 1 ? () => yemPay.ac('ye') : null) });
 const kovada = () => o.hal === 'hazir' && !dumen && !yuksekte() && kovam.bakar;
 // namaz tabelasına bakıyor (donat.js: x -0.92, kamara arka duvarı)
 const tabelada = () => { const x = -0.92 - konum.x, z = -3.09 - konum.z, u = Math.hypot(x, z); return o.hal === 'hazir' && !dumen && !konum.kat && !karada(konum.x, konum.z) && z < 0 && u < 2.2 && (-Math.sin(bakis.yaw) * x - Math.cos(bakis.yaw) * z) / u > 0.96 && Math.abs(bakis.pitch) < 0.5 && ayar.namazSehir !== 0; };
 const dolapYakin = () => o.hal === 'hazir' && !dumen && !yuksekte() && yemek.yakin(konum, bakis.yaw);
 function dolapAc() { if (menuAcik || balikta() || (!yemek.acik && arayuzAcik())) return; birakFare(); yemek.ac(); }
 const salon = salonKur({ tekne: dunya.tekne, konum, bakis, kamera, S, bildir, titret, oda, klavye, dokunda, kolX: () => (kol.bagli ? kolCevir(kol.veri) : null), mesgul: () => menuAcik || dumen || o.hal !== 'hazir', tv: () => yayin, seviye: () => grafik.kat }); yayin.oyunAc = () => salon.gir('konsol');
-const sofra = sofraKur({ tekne: dunya.tekne, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, doyur: (kg, iyi, cig) => yemek.balik(kg, iyi, cig), doydu: (q, kg) => mangal.doydu(q, kg), benim: () => String(oda.kimlik ?? 'b').slice(0, 8), tok: () => para.tok,
+const sofra = sofraKur({ tekne: dunya.tekne, gonder: (y) => { if (oda.acik) oda.olay(y); }, bildir, S, doyur: (kg, iyi, cig) => yemek.balik(kg, iyi, cig), doydu: (q, kg) => mangal.doydu(q, kg), yedir: (k) => yemek.masadan(k), dolaba: (k) => para.yemekKoy(k, 1), benim: () => String(oda.kimlik ?? 'b').slice(0, 8), tok: () => para.tok,
   kutuVar: (no) => no >= 0 && (no === (oda.yerim ?? 0) || (oda.acik && oda.kutular().some((k) => k.yer === no))),
   kaptan: () => { const k = dunya.insanlar?.kaptan; return k && { yer: k.yer, uyuyor: k.uyuyor, mesgul: !!k.durum.gorev || !!k.durum.dumende || !!k.durum.suruyor || !!k.durum.konus || dumen, masada: k.is === 'servis' && k.isT > 1.2, cay: () => k.dene('cay', zaman) }; },
   kaptanDe: () => { bildir('Osman Kaptan bir tabak aldı.', 3); kaptanDe2('sofra', ['sevin1'], { ara: 5 }); } });

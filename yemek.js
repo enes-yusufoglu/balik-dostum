@@ -77,7 +77,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 @media (min-width:1000px){#dolapPen{left:auto;right:24px;transform:none;bottom:50%;translate:0 50%;width:380px}}
 @media (max-height:520px){#dolapPen{padding:9px} #dolapPen svg.yk{width:36px;height:40px}}` }));
 
-export function yemekKur({ tekne, bildir, S, paylas }) {
+export function yemekKur({ tekne, bildir, S, paylas, masaya }) {
   // ---------- tezgâh altı buzdolabı: kapak açılınca içi görünür ----------
   const g = new THREE.Group(), D = DOLAP, mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.1 }); g.name = 'buzdolabi'; g.position.set(D.x, D.alt, D.z); tekne.add(g);
   const cv = document.createElement('canvas'); cv.width = 400; cv.height = 528; const doku = new THREE.CanvasTexture(cv); doku.colorSpace = THREE.SRGBColorSpace;
@@ -103,24 +103,28 @@ export function yemekKur({ tekne, bildir, S, paylas }) {
 
   // ---------- pencere ----------
   const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; };
-  const pen = el('div', { id: 'dolapPen', hidden: true }); document.body.append(pen); let dedi = 0, son = 0;
-  const kapat = () => { pen.hidden = true; };
+  const pen = el('div', { id: 'dolapPen', hidden: true }); document.body.append(pen); let dedi = 0, son = 0, masa = false; // masa: seçilen yiyecek güverte masasına konur
+  const kapat = () => { pen.hidden = true; masa = false; };
   function ciz(odak) {
     const t = para.tok, l = dolu(), kap = el('button', { innerHTML: cizim('carpi'), title: 'Kapat', onclick: kapat }); kap.dataset.k = 'tamam';
-    const ls = el('div', { className: 'l' }, ...l.map((k) => { const y = YEMEK[k], b = el('button', { innerHTML: `${paketCiz(k)}<span>${tamAdi(k)}</span><small>${y.rahat ? 'rahatlatır' : `+%${y.tok}`} · ${para.yemekVar(k)} tane</small>`, onclick: () => ye(k) }); b.dataset.y = k; return b; }));
-    pen.replaceChildren(el('div', { className: 'bas' }, el('b', { textContent: 'Buzdolabı' }), kap), el('div', { className: 'dur', innerHTML: `<span>${tokAd(t)} · %${Math.round(t)}</span><small>${t < TOK.cokAc ? 'Kolun tutmuyor, bir şeyler ye' : t > TOK.fazla ? 'Ağırlaştın, soda iyi gelir' : 'Yeşil aralık iyi'}</small>` }), Object.assign(el('div', { innerHTML: tokCubuk(t) })), l.length ? ls : el('p', { textContent: 'Dolap boş. İskeledeki Çarşı Market ile doldur ya da mangalda balık pişir.' }), ...(paylas?.() ? [el('button', { textContent: 'Arkadaşına ver ya da iste', style: 'width:100%;margin-top:9px', onclick: () => { const f = paylas(); kapat(); f?.(); } })] : []));
+    const ls = el('div', { className: 'l' }, ...l.map((k) => { const y = YEMEK[k], b = el('button', { innerHTML: `${paketCiz(k)}<span>${tamAdi(k)}</span><small>${y.rahat ? 'rahatlatır' : `+%${y.tok}`} · ${para.yemekVar(k)} tane</small>`, onclick: () => (masa ? koy(k) : ye(k)) }); b.dataset.y = k; return b; }));
+    pen.replaceChildren(el('div', { className: 'bas' }, el('b', { textContent: masa ? 'Masaya ne koyalım?' : 'Buzdolabı' }), kap), el('div', { className: 'dur', innerHTML: `<span>${tokAd(t)} · %${Math.round(t)}</span><small>${t < TOK.cokAc ? 'Kolun tutmuyor, bir şeyler ye' : t > TOK.fazla ? 'Ağırlaştın, soda iyi gelir' : 'Yeşil aralık iyi'}</small>` }), Object.assign(el('div', { innerHTML: tokCubuk(t) })), l.length ? ls : el('p', { textContent: 'Dolap boş. İskeledeki Çarşı Market ile doldur ya da mangalda balık pişir.' }), ...(l.length ? [el('button', { textContent: masa ? 'Yemeğe dön' : 'Masaya koy, birlikte yiyin', style: 'width:100%;margin-top:9px', onclick: () => { masa = !masa; S.secim(); ciz(); } })] : []), ...(paylas?.() ? [el('button', { textContent: 'Arkadaşına ver ya da iste', style: 'width:100%;margin-top:9px', onclick: () => { const f = paylas(); kapat(); f?.(); } })] : []));
     pen.odak = pen.querySelector(`[data-y="${odak}"]`) ?? pen.querySelector('.l button') ?? kap; if (odak) pen.odak.focus({ preventScroll: true });
   }
-  function ye(k) {
-    const n = para.yemekYe(k); if (n) { S.carpma(0.05); bildir(n, 2.5); return; }
+  function koy(k) { if (!para.yemekVer(k, 1)) return; const n = masaya(k); if (n) { para.yemekKoy(k, 1); S.carpma(0.05); return bildir(n, 2.5); } S.carpma(0.06); bildir(`${tamAdi(k)} güverte masasında.`, 2); icCiz(); ciz(k); }
+  function ye(k) { const n = yut(k); if (n) { S.carpma(0.05); bildir(n, 2.5); return; } icCiz(); ciz(k); }
+  function yut(k) {
+    const n = para.yemekYe(k); if (n) return n;
     if (YEMEK[k].rahat && mide > Date.now()) { mide = 0; bildir('Soda iyi geldi, miden düzeldi.', 3); }
-    S.secim(); if (KATI.includes(YEMEK[k].kap)) S.carpma(0.03); else S.cay?.(); bildir(`${tamAdi(k)}: afiyet olsun. ${tokAd(para.tok)}, %${Math.round(para.tok)}.`, 2.5); icCiz(); ciz(k);
+    S.secim(); if (KATI.includes(YEMEK[k].kap)) S.carpma(0.03); else S.cay?.(); bildir(`${tamAdi(k)}: afiyet olsun. ${tokAd(para.tok)}, %${Math.round(para.tok)}.`, 2.5); return '';
   }
   addEventListener('keydown', (e) => { if (!pen.hidden && e.code === 'Escape') kapat(); }, true);
   return {
     kapat, get acik() { return !pen.hidden; }, dolap: g,
     ac() { if (!pen.hidden) return kapat(); icCiz(); pen.hidden = false; S.secim(); ciz(); },
     yakin(k, yaw) { if (!kamarada(k.x, k.z)) return false; const dx = D.x - k.x, dz = D.z - k.z, m = Math.hypot(dx, dz) || 1; return m < 1.15 && (dx * -Math.sin(yaw) + dz * -Math.cos(yaw)) / m > 0.6; },
+    // masadan yenen: '' ya da neden yenmediği
+    masadan(k) { para.yemekKoy(k, 1); const n = yut(k); if (n) para.yemekVer(k, 1); return n; },
     // mangaldan pay: iyi pişmiş balık daha çok doyurur
     balik(kg, iyi, cig) { para.doy(Math.min(55, 18 + kg * 70) * (cig ? 0.35 : iyi ? 1 : 0.75)); if (cig) { mide = Date.now() + 120000; S.midem?.(); } },
     // çok aç ya da çok tokken av biraz zorlaşır; arada fark yok
