@@ -3207,7 +3207,7 @@ const oda = odaKur({
   tekneUygula: (x, z, h, hiz, dem, bag) => { sefer.tekneHaberi(bag); if (zaman - tekneEl < 1.5) return; tekneHedef = { x, z, h }; gemiHiz = hiz; demirli = dem; },
   sandalyeAlindi: (no) => sandalye.cakisti(no), tus: () => (kol.bagli ? 'kol' : ''),
   muzikGeldi: (id, v) => yayin.muzik.al(id, v),
-  olanlar: () => [['k', meraHaber()], ['k', sandalye.hepsi()], ['k', sefer.haber()], ['k', izin.haber()], ['k', kira.haber()], , ['k', hasar.haber()], ['k', yayin.haber()], ['k', yayin.usbHaber()], ['k', mangal.haber()], ...(sofra.say ? [['k', sofra.haber()]] : []), ['k', sus.haber()], ...yemleme.torbalar()],
+  olanlar: () => [['k', meraHaber()], ['k', sandalye.hepsi()], ['k', sefer.haber()], ['k', izin.haber()], ['k', kira.haber()], ['k', hasar.haber()], ['k', yayin.haber()], ['k', yayin.usbHaber()], ['k', mangal.haber()], ...(sofra.say ? [['k', sofra.haber()]] : []), ['k', sus.haber()], ...yemleme.torbalar()],
   olayGeldi: (kim, y, ad) => {
     if (y.ne === 'mera') return y.mera && y.mera !== secim.mera ? void (bekleyenYerler = y) : balik.yerlerAl(y.yerler);
     if (y.ne === 'bk') return balik.ortak.geldi(kim, y);

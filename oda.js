@@ -207,7 +207,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const anahtar = v.id + v.n + v.s;
     if (gorulen.has(anahtar)) return;
     gorulen.add(anahtar); if (gorulen.size > 400) gorulen.delete(gorulen.values().next().value);
-    if (konu === 'm/' + kimlik) { if (v.olanlar) olanT = 1; if (v.olanlar) for (const [kim, y] of v.olanlar.slice(0, 20)) olayGeldi(kim === 'k' ? v.id : kim, y); else if (v.veri?.muz && v.hn === oturum) muzikGeldi?.(v.id, v.veri.muz); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); else if (v.oz) sohbet.ozelGeldi(u.kayit, v.oz); }
+    if (konu === 'm/' + kimlik) { if (v.olanlar) olanT = 1; if (v.olanlar) for (const e of v.olanlar.slice(0, 24)) { if (Array.isArray(e) && e[1]) olayGeldi(e[0] === 'k' ? v.id : e[0], e[1]); } else if (v.veri?.muz && v.hn === oturum) muzikGeldi?.(v.id, v.veri.muz); else if (v.veri && v.hn === oturum) konus.sinyal(sesKim(u.kayit), v.veri); else if (v.oz) sohbet.ozelGeldi(u.kayit, v.oz); }
     else if (konu === 'o' && v.sa) saat()?.geldi(u.kayit, v.sa);
     else if (konu === 'o' && typeof v.yz === 'string') { if (sohbet.odadan(u.kayit, v.yz, typeof v.hs === 'string') && typeof v.hs === 'string') sozGeldi(u.kayit, v.hs); }
     else if (konu === 'o' && v.y) { if (v.y.ne === 'cik') cikar(v.id); else olayGeldi(v.id, v.y, u.kayit.ad); }

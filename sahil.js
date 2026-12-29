@@ -49,7 +49,7 @@ export function sahilKur({ oda, balik, dunya, bakis, bildir, S, mera, sefer, dum
     setTimeout(() => bildir(`${ad ? ad + ' haber verdi. ' : ''}${oltaBos() ? 'Kaçıyoruz, tutunun!' : 'Oltanı topla, kaçıyoruz!'}`, 4), 2600); titret([0.4, 0.2, 0.2]);
   }
   // ilk gelişte ceza yok: hoparlörden uyarır, döner gider
-  function uyarildi() { uyariAn = zaman; if (boyDenet()) return; S.telsiz?.(); bildir('Sahil güvenlik uyardı: çiftliğe yüz metreden yakın avlanmak yasak. Bir daha gelirse ceza yazabilir.', 9); }
+  function uyarildi() { uyariAn = zaman; if (boyDenet()) return void setTimeout(() => bildir('Sahil güvenlik uyardı: çiftliğe yüz metreden yakın avlanmak da yasak. Bir dahakine o da ceza.', 7), 9500); S.telsiz?.(); bildir('Sahil güvenlik uyardı: çiftliğe yüz metreden yakın avlanmak yasak. Bir daha gelirse ceza yazabilir.', 9); }
   // boy denetimi: herkes kendi buzluğundan sorumlu, boyu küçük balık varsa ceza kesin
   const yaz = (c) => { para.borclan(c); para.cezaYeni = { n: c, an: Date.now() }; setTimeout(() => cezaGel?.(), 3200); };
   function boyDenet(sor) {
