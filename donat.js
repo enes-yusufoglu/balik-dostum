@@ -2,7 +2,7 @@
 // Hepsi iki ağda toplanır (biri köşe renkli, biri tek dokulu); sallananlar ayrı küçük gruplardır.
 import * as THREE from 'three';
 import { usta } from './filo.js';
-import { genislik, kupeste, kupesteS, kesitS, kesitZ, BAS, KIC, KIC_BOMBE, ESYA, YUKSEK, kamaraKaldir } from './tekne.js';
+import { UST, genislik, kupeste, kupesteS, kesitS, kesitZ, BAS, KIC, KIC_BOMBE, ESYA, YUKSEK, kamaraKaldir } from './tekne.js';
 import { bordaKur } from './borda.js';
 import { grafik } from './grafik.js';
 import { ustKat } from './ustkat.js';
@@ -150,7 +150,7 @@ export function donatKur(tekne) {
   const fenerS = sark(1.16, 2.37 + YUKSEK, -2.95, (w) => { w.boru([0, 0, 0], [0, -0.05, 0], 4, 0.004, '#444'); w.koy(new THREE.CylinderGeometry(0.03, 0.062, 0.04, 12), '#a8782c', 0, -0.07, 0); w.koy(new THREE.CylinderGeometry(0.065, 0.075, 0.045, 12), '#a8782c', 0, -0.255, 0); for (let i = 0; i < 6; i++) { const a = i * TAU / 6; w.koy(new THREE.CylinderGeometry(0.004, 0.004, 0.15, 4), '#8a5f20', Math.cos(a) * 0.062, -0.16, Math.sin(a) * 0.062); } }, 1.2);
   const alev = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.052, 0.13, 12), new THREE.MeshBasicMaterial({ color: 0xffd38a, transparent: true, opacity: 0.35 })); alev.position.y = -0.16; fenerS.add(alev);
   // gece ampulleri: çatı saçağında ve telde
-  const amp = [], ip2 = []; for (let i = 0; i <= 8; i++) amp.push([-1.6 + i * 0.4, 2.4 - Math.sin((i % 4) / 4 * Math.PI) * 0.035, -1.62]); amp.push(...ust.ampul); 
+  const amp = [], ip2 = []; for (let i = 0; i <= 8; i++) amp.push([-1.6 + i * 0.4, 2.4 - Math.sin((i % 4) / 4 * Math.PI) * 0.035, UST.son + 0.08]); amp.push(...ust.ampul); 
   const ampul = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 7, 5), new THREE.MeshBasicMaterial({ color: 0xfff2d8 }), amp.length), M = new THREE.Matrix4(); amp.forEach((q, i) => ampul.setMatrixAt(i, M.makeTranslation(...q))); ampul.frustumCulled = false; g.add(ampul);
   ESYA.push([-0.93, -2.93, 0.1]);
   const vakitT = namazTabela(tekne, [-0.92, 2.0, -3.09]); let onceki = -1, vakitS = -9;

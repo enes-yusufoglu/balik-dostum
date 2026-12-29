@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { usta } from './filo.js';
 import { UST, ustYari, kupeste, genislik, KIC } from './tekne.js';
 export const ACIK = { o: 0 }; // 0: sarılı, 1: açık; kamış çarpması okur
-const X = 1.42, Z0 = -1.6, Y0 = 2.6, L = 3.5, DUS = 0.34, G = 0.2; // yarı en, makara yeri, açık boy, uçtaki alçalma
+const X = 1.42, Z0 = UST.son + 0.1, Y0 = 2.6, L = 3.5, DUS = 0.34, G = 0.2; // yarı en, makara yeri, açık boy, uçtaki alçalma
 export const tenteKot = (z) => Y0 - DUS * (z - Z0) / L; // açıkken bezin yüksekliği
 export const tenteVar = (x, z, p = 0) => ACIK.o > 0.05 && Math.abs(x) < X + p && z > Z0 - p && z < Z0 + L * ACIK.o + p;
 const yum = (v) => v * v * (3 - 2 * v);
@@ -40,7 +40,7 @@ export function tenteKur({ tekne, mangal, ses }) {
     const i = dv.findIndex((v, n) => dy[n * 3 + 1] < -40); if (i < 0) return; let x, y, z; const r = Math.random();
     if (r < 0.45 && o > 0.9) { x = (Math.random() * 2 - 1) * X; z = Z0 + L * o + 0.02; y = tenteKot(z) - 0.15; }
     else if (r < 0.6 && o > 0.9) { x = (Math.random() < 0.5 ? -1 : 1) * 0.42 + sx; z = sz + (Math.random() - 0.5) * 0.66; y = SY - 0.14; }
-    else { z = -1.75 - Math.random() * 3.6; const y1 = Math.random() < 0.5 ? -1 : 1; x = y1 * (ustYari(z) + 0.05); y = UST.y - 0.24; }
+    else { z = UST.son - Math.random() * 7.2; const y1 = Math.random() < 0.5 ? -1 : 1; x = y1 * (ustYari(z) + 0.05); y = UST.y - 0.24; }
     dy.set([x, y, z], i * 3); dv[i] = 0; dalt[i] = Math.abs(x) > genislik(z) - 0.12 ? -0.4 : z > KIC - 1.2 && x < -1.2 ? kupeste(z) : G;
   }
   return {

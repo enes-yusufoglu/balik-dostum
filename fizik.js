@@ -48,7 +48,7 @@ function platform(x, y, z) { // kıçtaki tahta platform
 const blok = (dx, dy, dz) => Math.hypot(Math.max(dx, 0), Math.max(dy, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dy, dz), 0);
 const masa = (x, y, z) => blok(Math.abs(x) - MASA.en / 2, Math.abs(y - MASA_Y + 0.03) - 0.03, Math.abs(z - MASA.z) - MASA.boy / 2); // yalnız tabla: altı boş
 const kamara = (x, y, z) => blok(Math.abs(x) - kamaraYari(Math.max(z, KAMARA.on + 0.02)), Math.max(GUVERTE - 0.05 - y, y - UST.ek), Math.max(KAMARA.on - z, z - KAMARA.arka));
-const cati = (x, y, z) => blok(Math.abs(x) - ustYari(Math.max(z, UST.on + 0.02)), Math.max(UST.ek - y, y - UST.y), Math.max(UST.on - z, z - UST.arka)); // üst güverte
+const cati = (x, y, z) => blok(Math.abs(x) - ustYari(Math.max(z, UST.on + 0.02)), Math.max(UST.ek - y, y - UST.y), Math.max(UST.on - z, z - UST.son)); // üst güverte
 export const MASA_Y = 0.855;
 const SEKILLER = [kutu, (x, y, z) => duvar(x, y, z, 1), (x, y, z) => duvar(x, y, z, -1), kicDuvar, platform, masa, kamara, cati];
 export const SEK = SEKILLER.length;
