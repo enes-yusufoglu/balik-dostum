@@ -24,9 +24,17 @@ export const cekilen = (idler, n = 3) => idler.filter((t) => TURLER[t] && goc(t)
 export const ayIsigi = () => (1 - Math.cos((((oyunAn() / 86400e3 - 6.7) / 29.53 % 1 + 1) % 1) * Math.PI * 2)) / 2;
 export const GECECI = ['loligo', 'migri', 'eskina', 'lipsoz', 'minekop', 'lahoz', 'karagoz', 'mirmir', 'levrek', 'istavrit', 'lufer', 'sargoz', 'sivriburun', 'ahtapotb'], GUNDUZCU = ['yazili', 'benekli', 'tekir', 'isparoz', 'cipura', 'hani', 'zargana', 'kefal', 'barbun', 'sarpa', 'lambuka', 'izmarit'];
 const KARANLIK = ['loligo', 'levrek', 'karagoz', 'mirmir', 'migri', 'lufer'];
+// iştah saatten çok keyfe bağlı: her tür kendi zamanında, 15-35 dakikada bir açılır kapanır; teknedeki herkes için aynıdır
+const keyifler = new Map(); let keyifDk = -1;
+export function keyif(t) {
+  const dk = Math.floor(Date.now() / 6e4); if (dk !== keyifDk) { keyifDk = dk; keyifler.clear(); }
+  let k = keyifler.get(t); if (k != null) return k;
+  const ka = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h = Math.imul(h ^ h >>> 15, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+  const o = Math.floor(ka(t) * 1000); k = 0.6 + 1.1 * ka(t + ':' + Math.floor((dk + o) / (15 + o % 21))) ** 1.4; keyifler.set(t, k); return k;
+}
 export function mevsimEtki(t) {
-  let e = !MEVSIM[t] ? 1 : mevsimde(t) ? 1.2 : 0.85;
-  if (vakitAdi() === 'gece') e *= GECECI.includes(t) ? 1.25 * (KARANLIK.includes(t) ? 1.12 - 0.24 * ayIsigi() : 1) : GUNDUZCU.includes(t) ? 0.6 : 1;
+  let e = keyif(t) * (!MEVSIM[t] ? 1 : mevsimde(t) ? 1.2 : 0.85);
+  if (vakitAdi() === 'gece') e *= GECECI.includes(t) ? 1.1 * (KARANLIK.includes(t) ? 1.12 - 0.24 * ayIsigi() : 1) : GUNDUZCU.includes(t) ? 0.85 : 1;
   return e;
 }
 export const bolOlan = (idler, n = 3) => idler.filter((t) => TURLER[t] && mevsimde(t)).slice(0, n).map((t) => TURLER[t].ad.replace(/ \(.*/, '').toLocaleLowerCase('tr'));

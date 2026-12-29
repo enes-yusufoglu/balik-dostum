@@ -12,6 +12,7 @@ import { saatYaz } from './saat.js';
 import { GECMIS } from './gecmis.js';
 import { okundu, okunmayan, isaretle, hepsiOkundu, tarih, okunmaDinle } from './okunan.js';
 import { kayit, adHatasi, adDuzelt } from './kayit.js';
+import { hitap, hitapAl, hitapYaz } from './hitap.js';
 import { bulut } from './bulut.js';
 import { yukleme } from './pwa.js';
 import { avKaydiAc } from './avkaydi.js';
@@ -171,13 +172,14 @@ export function ayarlarKur(o) {
     Profil: () => {
       const u = kayit.uye, oz = kayit.ozet();
       if (!kayit.var) return [is('Giriş yapmadın', () => 'Giriş yap', o.kisiDegis, 'Kullanıcı adını ve ilk şifreni teknenin yöneticisi verir.')];
+      const seslen = { ad: 'Hitap şekli', tur: 'yazi', maks: 16, al: () => hitapAl(), bitti: (v) => hitapYaz(v), not: `Kaptan sana böyle seslenir: abi, reis, hocam ya da ne istersen. Boş kalırsa adınla. Şimdi: ${hitap()}` };
       return [
         ...(u ? [
           { ad: 'Kullanıcı adın', tur: 'bilgi', al: () => u.u, not: 'Teknede bu ad görünür. Değiştirmek için yöneticiye söyle.' },
-          { ad: 'Adın soyadın', tur: 'yazi', maks: 40, al: () => kayit.ad, bitti: (v) => (v === kayit.ad ? '' : adHatasi(v) || bulut.adDegis(adDuzelt(v))), not: 'Yalnız sen ve yönetici görür.' },
+          { ad: 'Adın soyadın', tur: 'yazi', maks: 40, al: () => kayit.ad, bitti: (v) => (v === kayit.ad ? '' : adHatasi(v) || bulut.adDegis(adDuzelt(v))), not: 'Yalnız sen ve yönetici görür.' }, seslen,
           is('Şifren', () => 'Değiştir', () => { ac(false); oda().formAc('sifre'); }, '6 rakam. Unutursan yönetici yenisini verir, balıkların yerinde kalır.'),
         ] : [
-          { ad: 'Eski kayıt', tur: 'bilgi', al: () => kayit.ad, not: `Ad ve PIN’le açılmış. Teknede ${kayit.kisa} olarak görünürsün.` },
+          { ad: 'Eski kayıt', tur: 'bilgi', al: () => kayit.ad, not: `Ad ve PIN’le açılmış. Teknede ${kayit.kisa} olarak görünürsün.` }, seslen,
           is('Kullanıcı adın var mı?', () => 'Onunla gir', () => { ac(false); oda().formAc('giris'); }, 'Yönetici verdiyse gir: bu cihazdaki balıkların yeni hesabına eklenir.'),
         ]),
         { ad: 'Avın', tur: 'bilgi', al: () => `${oz.adet} balık · ${oz.kg.toFixed(1)} kg · ${oz.puan} puan`, not: 'Ayrıntısı Balıklarım ekranında.' },

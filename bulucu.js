@@ -17,6 +17,7 @@ const ALT = 240, SUTUN = 152, GEN = 304, ADIM = 1 / 6, KONI = 0.38;
 const kayit = document.createElement('canvas'); kayit.width = SUTUN; kayit.height = ALT;
 const kc = kayit.getContext('2d', { willReadFrequently: false }), sutun = kc.createImageData(1, ALT), guc = new Float32Array(ALT);
 const KADEME = [10, 15, 20, 30, 40, 60, 80, 120], CETVEL = { 10: 5, 15: 5, 20: 5, 30: 10, 40: 10, 60: 20, 80: 20, 120: 40 };
+let orta = 0; export const ortaBalik = () => orta; // dipten kopuk sürünün derinliği, yoksa 0
 let atla = false, sonSutun = -1, kademe = 0, ilk = true, dipYazi = 0, dipAd = '', hedef = null;
 // ---------- kolay görünüm: koniden geçen balık küçük bir resimle çizilir, kayıtla birlikte sola akar ----------
 const OMUR = SUTUN * ADIM; let isaretler = [], gorulen = new WeakMap(), altta = 0;
@@ -46,6 +47,7 @@ function yankiEkle(menzil, siddet, kalin) {
 function sutunHesapla({ mera, balik, konum, tekne, yem, suda, yemDerin }) {
   const sx = (Math.sign(konum.x) || 1) * 2.9, sz = Math.max(-6, Math.min(7.5, konum.z)); // dönüştürücü oyuncunun bordasında
   const [WX, WZ] = dunyaya(tekne, sx, sz), dip = derinlikAl(mera, WX, WZ), tur = noktaBul(mera, WX, WZ)?.dip ?? 'kum';
+  { const l = balik.liste.filter((b) => !b.mesgul && -b.y > 2.5 && -b.y < dip - Math.max(4, dip * 0.2) && Math.atan2(Math.hypot(b.x - sx, b.z - sz), -b.y) < KONI); orta = l.length > 3 ? l.reduce((t, b) => t - b.y, 0) / l.length : 0; }
   dipAd = { kaya: 'kayalık', ot: 'otluk', kum: 'kum' }[tur] ?? tur; hedef = null;
   dipYazi += (dip - dipYazi) * (ilk ? 1 : 0.3); ilk = false;
   const iste = KADEME.find((k) => k >= dip * 1.12) ?? 120;

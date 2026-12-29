@@ -106,7 +106,7 @@ export const URUN = {
   buz: { ad: 'Torba buz', tl: 60, simge: 'buz', not: 'Buzluğa konunca 80 dakika dayanır' },
 };
 // tek seferlik aletler: takım gibi saklanır, eski sürüm silmesin
-export const ALET = { sukam: { ad: 'Su altı kamerası', simge: 'sukam', not: 'Misinaya takılır: yemi ve balığı canlı izlersin', soz: 'Misina suya inince ekranda açılır.' },
+export const ALET = {
   poset: { ad: 'Kilitli yem poşeti', simge: 'canta', not: 'Kutundaki yem hava almaz: dörtte bir daha uzun taze kalır', soz: 'Kutundaki yem artık daha uzun taze kalır.' },
   buzluk1: { ad: 'Orta buzluk · 45 litre', simge: 'kutu', kutu: 1, not: '20 kilo balık alır', soz: 'Teknede öbür kutunun altına kondu.' },
   buzluk2: { ad: 'Büyük buzluk · 70 litre', simge: 'kutu', kutu: 2, not: '35 kilo balık alır', soz: 'Teknede öbür kutunun altına kondu.' },
@@ -172,7 +172,7 @@ export const MAGAZA = {
   misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, winx: 480, kalin: 750, jig: 1200, jb13: 1480, jb18: 1600, jb24: 1800, invizi: 190 },
   kostek: { orta: 90, kalin: 160, kalin60: 280, kalin80: 420 },
   igne: { cinu4u: 15, sode10: 25, aber6: 30, beak1: 60, cinu4c: 80, daire30: 100, oshau50: 140, maruto16: 60, mustad1: 135, owner10: 160, mustad30: 120, mutu10: 130, beak20: 90 }, // paketi
-  alet: { sukam: 3800, poset: 40, buzluk1: 1100, buzluk2: 1750, buzluk3: 3200 },
+  alet: { poset: 40, buzluk1: 1100, buzluk2: 1750, buzluk3: 3200 },
   takim: { uclu: 90, capari: 90, surgulu: 120, samandira: 130, yayli: 140, spin: 260, atcek: 320 },
 };
 MAGAZA.giysi = Object.fromEntries(Object.entries(GIYIM).flatMap(([k, o]) => Object.entries(o).map(([v, f]) => [k + v, f])));
@@ -241,15 +241,16 @@ function ac(v) {
   return esitle({ x: Math.round(sayi(v.x, 0, 1e9)), yem: { ...(v.yv ? {} : yeniYem()), ...yemAc(v.y) }, tz: tzAc(v.t), kova: kovaAc(v.v), n: Math.round(sayi(v.n, 0, 1e9)), z: sayi(v.z, 0, 1e15), tl: Math.round(sayi(v.tl, 0, 1e9)) + (v.l ? 400 : 0), buz: sayi(v.b, 0, BUZ_SAAT), su: sayi(v.bs ?? 0, 0, SU_SAAT), bt: Math.round(sayi(v.bt ?? 0, 0, TORBA_EN)), satis: Math.round(sayi(v.s, 0, 1e9)), takim: String(v.m ?? '').split(',').filter((x) => parcaVar(x) || x === IADE || x === YENI_K || x === ESKI_K), ye: yemekAc(v.a), ek: ekipOku(v.e, ekipVar), liste, yabanci });
 }
 // kapanan parçaların (kaşık, spin…) alış parası bir kez geri verilir; parça defterde durur, yeniden açılırsa sahibinindir
-const IADE = 'iade.sahte'; let iadeTl = 0;
+const IADE = 'iade.sahte', IADE_K = 'iade.sukam'; let iadeTl = 0, iadeNe = '';
 function iadeEt() {
   kutuEt();
+  if (P.takim.includes('alet.sukam') && !P.takim.includes(IADE_K)) { P.takim.push(IADE_K); P.tl += 3800; iadeTl = 3800; iadeNe = 'Su altı kamerası kalktı, balığın ne olduğu yine sürpriz'; sakla(true); }
   if (P.takim.includes(IADE)) return;
   let tl = 0;
   for (const x of P.takim) { const [k, id] = x.split('.'); if (kapali(k, id) && !kirik(k, id)) tl += MAGAZA[k]?.[id] ?? 0; }
   for (const k of Object.keys(P.yem)) if (kapali('yem', k) && P.yem[k] > 0) { tl += Math.round(P.yem[k] / YEM_PAKET[k].adet * YEM_PAKET[k].tl); delete P.yem[k]; }
   if (!tl) return;
-  P.takim.push(IADE); P.tl += tl; iadeTl = tl; sakla(true);
+  P.takim.push(IADE); P.tl += tl; iadeTl += tl; iadeNe = 'Atıp çekilen sahte yem ve kamışlar şimdilik kalktı'; sakla(true);
 }
 const yerel = () => { try { return ac(JSON.parse(localStorage.getItem(ANAHTAR()))); } catch { return null; } };
 // alınan takım ayrıca cihazda da durur: eski sürümle açılan sekme defteri yazarken onu bilmez, silinmesin
@@ -321,7 +322,7 @@ export const para = {
   },
   // yem dolabı
   yem: (k) => P.yem[k] ?? 0,
-  yemVar: () => Object.keys(P.yem).filter((k) => P.yem[k] > 0 && !kapali('yem', k)), iadeAl() { const n = iadeTl; iadeTl = 0; return n; },
+  yemVar: () => Object.keys(P.yem).filter((k) => P.yem[k] > 0 && !kapali('yem', k)), get iadeNe() { return iadeNe; }, iadeAl() { const n = iadeTl; iadeTl = 0; return n; },
   yemBoy: (k) => P.tz[k] ?? [[0, 0], [0, 0], [0, 0]], // [[adet, tazelik], küçük orta iri]
   yemTaze(k) { const t = P.tz[k]; let n = 0, s = 0; for (const g of t ?? []) { n += g[0]; s += g[0] * g[1]; } return n ? s / n : 0; },
   // önce istenen boydan, yetmezse komşu boydan alır; alınanı döndürür

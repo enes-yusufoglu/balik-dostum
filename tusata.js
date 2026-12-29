@@ -6,7 +6,7 @@ const KLAVYE = [
   ['Olta', [['Enter', 'Oltayı at · hızlı sar'], ['Space', 'Sar'], ['ArrowUp', 'Kamışı kaldır · tasmala'], ['ArrowDown', 'Kamışı indir'], ['KeyB', 'Teli aç, kapat'], ['KeyE', 'Kalamayı artır'], ['KeyQ', 'Kalamayı azalt'], ['KeyR', 'Oltayı çıkar · kurşunu kaldır'], ['KeyV', 'Oltayı koy · kurşunu indir']]],
   ['Hareket', [['KeyW', 'İleri yürü'], ['KeyS', 'Geri yürü'], ['KeyA', 'Sola yürü'], ['KeyD', 'Sağa yürü'], ['ShiftLeft', 'Koş'], ['Digit2', 'Eğil, doğrul']]],
   ['Tekne', [['KeyX', 'Baktığın şeyi kullan'], ['KeyF', 'Kova · tut: yem at · kepçe'], ['KeyG', 'Sandalye çek, buzluğu al'], ['KeyN', 'Demiri bırak, çek'], ['KeyT', 'Dümen'], ['Digit0', 'Radyo ve televizyon'], ['KeyK', 'Gelen soruya evet']]],
-  ['Ekranlar', [['Tab', 'Mera ve takım'], ['KeyP', 'Harita'], ['KeyI', 'Envanter'], ['Digit1', 'Ayrıntılar'], ['Digit9', 'Su altı kamerası'], ['KeyO', 'Oda'], ['KeyZ', 'Saat'], ['KeyJ', 'Skor sırası'], ['KeyH', 'Tuş listesi']]],
+  ['Ekranlar', [['Tab', 'Mera ve takım'], ['KeyP', 'Harita'], ['KeyI', 'Envanter'], ['Digit1', 'Ayrıntılar'], ['KeyO', 'Oda'], ['KeyZ', 'Saat'], ['KeyJ', 'Skor sırası'], ['KeyH', 'Tuş listesi']]],
   ['Konuşma', [['KeyC', 'Bas konuş'], ['KeyM', 'Mikrofonu aç, kapat'], ['KeyL', 'Sesleri aç, kapat'], ['KeyU', 'Hazır söz'], ['KeyY', 'Sohbet']]],
 ];
 const KOL = [
