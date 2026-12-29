@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { KIC, basilir, genislik, kupeste, engeller, oyuncular, ESYA, sandalyeler, kosede, kamarada } from './tekne.js';
 import { oyunAn } from './saat.js';
+const MANGAL = { x: 0.1 - genislik(KIC - 0.72), z: KIC - 0.72 }; // mangal.js ile aynı yer
 import { cevrimBoyu, AVUC } from './el.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sinirla = (x, a, b) => Math.max(a, Math.min(b, x)), sar = (a) => Math.atan2(Math.sin(a), Math.cos(a)), yum = (x) => { x = sinirla(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -142,6 +143,7 @@ export function kaptanKur(tekne, golge) {
     else if (ad === 'kalkti') hedef = { x: yer.x, z: yer.z, yaw: yer.yaw };
     else if (ad === 'uyandir') { const k = durum.uyandir, [x, z] = bosYer([0, 0.8, -0.8, 1.6, -1.6, 2.4].map((e) => [k.x - Math.sin(k.yaw + e) * 0.72, k.z - Math.cos(k.yaw + e) * 0.72]), 0.6); hedef = { x, z, yaw: Math.atan2(x - k.x, z - k.z) }; }
     else if (ad === 'dumen') hedef = { x: 0, z: -5.05, yaw: 0 };
+    else if (ad === 'mangal') { const [x, z] = bosYer([[0.62, 0], [0.6, -0.28], [0.6, 0.2], [0.75, -0.5]].map(([a, b]) => [MANGAL.x + a, MANGAL.z + b]), 0.5); hedef = { x, z, yaw: Math.atan2(x - MANGAL.x, z - MANGAL.z) }; }
     else if (ad === 'demir') hedef = { x: 0, z: -7.72, yaw: 0 };
     else if (ad === 'anahtar') { const k = insanlar(), [x, z] = [[0.1, -5.05], [0.42, -4.95], [-0.42, -4.95], [0.42, -4.5], [-0.42, -4.5], [0, -4.4]].find(([a, b]) => gecer(a, b, k)) ?? [0.1, -5.05]; hedef = { x, z, yaw: Math.atan2(x - KONTAK.x, z - KONTAK.z) }; }
     else if (ad === 'yika') { const k = durum.kirli, a = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [k.x + Math.sin(i * 0.785) * 0.7, k.z + Math.cos(i * 0.785) * 0.7]), o = durum.oyuncu, uzak = o ? a.filter(([x, z]) => Math.hypot(x - o.x, z - o.z) > 1.15) : a; const temiz = (uzak.length ? uzak : a).filter(([x, z]) => !kapali(x, z, Math.atan2(x - k.x, z - k.z))); const [x, z] = bosYer(temiz.some((e) => gecer(...e, insanlar())) ? temiz : uzak.length ? uzak : a); hedef = { x, z, yaw: Math.atan2(x - k.x, z - k.z), kx: k.x, kz: k.z }; if (!tasi) soyle(mico && k.su ? 'su' : 'yika', t); }
@@ -188,6 +190,7 @@ export function kaptanKur(tekne, golge) {
     else if (is === 'uyku' && gunluk === 'uyku' && koltuk >= 0 && Math.hypot(sandalyeler[koltuk].x - hedef.sx, sandalyeler[koltuk].z - hedef.sz) < 0.05) { slot = yeniSlot; }
     else if (is === 'uyku' && otU > 0.5) { uyandi = blok(); basla('kalkti', t); soyle('uyken', t, 0); }
     else if (is === 'kalkti' && isT < BITER.kalkti) { /* geriniyor */ }
+    else if (durum.asci) { if (is !== 'mangal') basla('mangal', t); }
     else if (engelT > 0 && cekil(t)) { engelT = 0; }
     else if (is === 'cekil' && (!vardi || isT < 2.5 || (o && isT < 25 && Math.hypot(yer.x - o.x, yer.z - o.z) < 1.9))) { /* yol veriyor */ }
     else if (durum.kirli && durum.yika) { if (is !== 'yika' || (vardi && isT > 3 && Math.hypot(hedef.kx - durum.kirli.x, hedef.kz - durum.kirli.z) > 0.55)) basla('yika', t); }
@@ -196,7 +199,7 @@ export function kaptanKur(tekne, golge) {
     else if (is === 'cay' && (vardi ? isT <= 9.2 : isT < 20)) { /* çayı yarım bırakmaz */ }
     else if (is === 'cay' && vardi) { bardakta = true; basla('servis', t); }
     else if (is === 'servis' && (!vardi || isT < 5)) { /* çay elinde, masaya */ }
-    else if (yeniSlot !== slot || ['', 'dumen', 'demir', 'bagla', 'anahtar', 'yika', 'izle', 'konus', 'cekil', 'uyku', 'uyandir'].includes(is)) { slot = yeniSlot; tur = 0; basla(gunluk, t); }
+    else if (yeniSlot !== slot || ['', 'dumen', 'demir', 'bagla', 'anahtar', 'yika', 'izle', 'konus', 'cekil', 'uyku', 'uyandir', 'mangal'].includes(is)) { slot = yeniSlot; tur = 0; basla(gunluk, t); }
     else if (vardi && isT > (biter[is] ?? 1e9)) { tur++; basla('kupeste', t); tur = tur || 1; } // işi biten eline bezi alır, küpeştede yer değiştirir
     if (!durum.cekim) izT = 0;
     sonSevinc = durum.sevinc;
@@ -270,6 +273,8 @@ export function kaptanKur(tekne, golge) {
     else if (is === 'dumen' && w) { durus = 'dumen'; bak = bak === null ? Math.sin(t * 0.17) * 0.07 : bak; }
     else if (is === 'demir' && w) { // ırgatın başında eğilir, zinciri iki elle çeker
       const a = isT * 3.4, c = Math.sin(a), u = yum(isT / 0.6); ek.el = { D: { p: V(0.2, 0.8, -0.2).lerp(V(0.08, 0.6 + c * 0.1, -0.47 + c * 0.04), u), r: V(-0.8, 0.3, -0.4), f: V(-0.1, -0.5, -0.85), tut: 'kamis' }, S: { p: V(-0.2, 0.8, -0.2).lerp(V(-0.08, 0.6 - c * 0.1, -0.47 - c * 0.04), u), r: V(0.8, 0.3, -0.4), f: V(0.1, -0.5, -0.85), tut: 'kamis' } }; ek.egil = (-0.8 + c * 0.05) * u; ek.cok = 1.1 * u; ek.basX = -0.25 * u; bak = 0;
+    } else if (is === 'mangal' && w) { // sağ elde maşa: közün üstünde gezdirir, arada doğrulup bekler
+      const u = yum(isT / 0.7), d = isT % 9, a = yum(d / 0.6) * (1 - yum((d - 5.4) / 0.8)), h = V(0.16 + Math.sin(isT * 1.7) * 0.07, 1.14 + Math.sin(isT * 3.3) * 0.02, -0.42); ek.el = { D: { p: V(0.22, 0.82, -0.16).lerp(h, u * (0.35 + 0.65 * a)), r: V(-0.7, 0.35, -0.2), f: V(-0.05, -0.35, -0.93), tut: 'kamis' } }; ek.egil = -0.1 * u * a; ek.basX = -0.32 * u; bak = 0;
     } else if (is === 'anahtar' && w) { // cebinden çıkarır, kontağa sokar, çevirir
       const u = yum((isT - 0.5) / 0.6) * (1 - yum((isT - 2.3) / 0.6)), cev = yum((isT - 1.3) / 0.3), h = kd(KONTAK.x, KONTAK.y, KONTAK.z + 0.09), uz = Math.hypot(h.x, h.z); if (uz > 0.56) { h.x *= 0.56 / uz; h.z *= 0.56 / uz; } ek.el = { D: { p: V(0.2, 0.86, -0.1).lerp(h, u), r: V(-0.75 + cev * 0.6, 0.35 + cev * 0.45, -0.3), f: V(-0.1, 0, -1), tut: 'kamis' } }; ek.egil = -0.22 * u; ek.basX = -0.35 * u; bak = 0;
     }

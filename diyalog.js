@@ -16,7 +16,7 @@ const Tani = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 const sade = (s) => s.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const MIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
-export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, cay, izin }) {
+export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, cay, izin, pisir }) {
   const p = Object.assign(document.createElement('div'), { id: 'diyalog', hidden: true }), soz = document.createElement('div'), sec = document.createElement('div'); soz.className = 'soz'; sec.className = 'sec'; p.append(soz, sec); document.body.append(p);
   let K = null, kSayfa = null; // K: kaptandan başka biriyle konuşuluyorsa o kişi (mico.js)
   const sayac = {}; let tani = null, dugmeler = [], kapanir = 0, sorulan = '';
@@ -30,6 +30,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
   const neCikar = () => { const d = bilgi(), n = noktaBul(d.mera, d.tekne.x, d.tekne.z); if (!n) return sirayla('acik', 'b_genel', 'b_derin'); const i = d.mera.noktalar.indexOf(n), l = Object.entries(n.carpan ?? {}).filter(([k, v]) => v > 1 && k !== 'palamut' && metin('b_' + k)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => 'b_' + k); return sirayla(d.meraId + i, `n_${d.meraId}${i}`, ...l, 'b_derin'); };
   const enIyi = () => { const d = bilgi(), l = d.mera.noktalar.map((n, i) => [n, i]).filter(([n]) => Math.hypot(n.x - d.tekne.x, n.z - d.tekne.z) > n.r); const [n, i] = l[(sayac.oner = (sayac.oner ?? -1) + 1) % l.length] ?? []; return n ? { n, i } : null; };
   const kapatirken = (ms = 2600) => { clearTimeout(kapanir); kapanir = setTimeout(kapat, ms); };
+  const pisirt = () => setTimeout(() => { kapat(); pisir(); }, 1400);
   function yereGit(n) { yaz([goster(...isaret(n))], `Kaptan, ${n.ad} tarafına götür.`); kapatirken(3800); }
   function don(ben) { const { sefer } = bilgi(); if (sefer.bagli) { cevap('kalkalim', ben); kapatirken(); return sefer.kalk(); } cevap('donelim', ben); kapatirken(); sefer.don(); }
 
@@ -45,6 +46,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     ...(bilgi().mera.kafes && !sefer.bagli && !yolda && !dumen && !surucu && Math.hypot(bilgi().tekne.x + 22, bilgi().tekne.z + 108) > 40 ? [['balik', 'Çiftliğin dibine sokulalım', (b) => { yaz('n_kazikli1', b); de('n_kazikli1'); sefer.gotur(-22, -108); kapatirken(); }]] : []),
     ['balik', 'Burada ne çıkar?', (b) => cevap(neCikar(), b)],
     ['dalga', 'Altımız kaç metre?', (b) => cevap(derinlik(), b)],
+    ...(dumen || surucu || yolda ? [] : [['balik', 'Bize balık pişirir misin?', (b) => { cevap('m_yemek', b); pisirt(); }]]),
     ['sohbet', 'Biraz muhabbet edelim', () => { yaz('buyur1'); de('buyur1', false); ciz(muhabbet); }],
     ['tam', 'Bana bir yer öner', (b) => { const e = enIyi(); if (!e) return cevap('b_genel', b); cevap(`n_${bilgi().meraId}${e.i}`, b); ciz(() => [['evet', `Götür, ${e.n.ad}`, () => yereGit(e.n)], ['hayir', 'Kalsın, buradayız', (y) => { cevap('vazgec', y); ciz(ana); }], geri]); }],
     ['olta', 'Balık vurmuyor, ne yapayım?', (b) => cevap(sirayla('vur', 'm_gelmiyor', 'm_gelmiyor2', 'm_ogut', 'm_akinti', 'm_saat'), b)],
@@ -93,6 +95,7 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     if (yer) { if (var_(/götür|gid|gitsek|yanaş|geç|sür|çek/)) return yereGit(yer); return cevap(`n_${d.meraId}${d.mera.noktalar.indexOf(yer)}`, ben); }
     if (var_(/götür|gidelim|yer değiş|başka yer|harita|şuraya|oraya/)) { if (var_(/öner|güzel|iyi|sen seç|bildiğin|balıklı/)) { const e = enIyi(); if (e) return yereGit(e.n); } cevap('gosterH', ben); return void setTimeout(() => { kapat(); haritaAc(); }, 1500); }
     const L = [
+      [/^(?!.*nasıl)(.*(balık|bize|şun).*pişir|.*(mangal|ızgara).*(yap|yak))|pişirir mi|pişirsene/, () => { pisirt(); return 'm_yemek'; }],
       [/çay/, () => { cay(); return 'm_cay'; }], [/dümen/, () => (d.dumen ? 'dumendesin' : 'al')],
       [/vurmuyor|gelmiyor|tutamı|çıkmıyor|yok balık|balık yok/, () => sirayla('vur', 'm_gelmiyor', 'm_gelmiyor2', 'm_akinti')], [/en büyük|kaç kilo|rekor/, () => sirayla('buyuk', 'm_buyuk', 'm_buyuk2', 'm_buyuk3')],
       [/kaç metre|derin|dip|altımız/, derinlik], [/nasıl pişir|yemek|ızgara|tava|yenir|çorba|acık/, () => sirayla('yemek', 'm_yemek', 'm_yemek2')],

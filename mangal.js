@@ -71,16 +71,17 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
   function ye(kim, q) { const p = q ?? puan(), kg = l.reduce((t, f) => t + f.kg, 0), ad = l.length === 1 ? tamAd({ ...l[0], c: 0 }) : `${l.length} balık`; bosalt(); if (p < 0) { doyur?.(kg, false, true); bildir(`${kim}${ad} çiğ kalmış, miden bulandı. Bir süre kolun ağırlaşır; soda iyi gelir.`, 5); return olay('cig', !kim); } if (p) { tok = Math.max(tok, (p === 2 ? 5 : 3) + Math.min(3, Math.floor(kg / 0.3))); S.para?.(); doyur?.(kg, p === 2); } bildir(p === 2 ? `${kim}${ad} tam kıvamında. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : p ? `${kim}${ad} yenir, ${komur >= 2.5 ? 'kabuğu biraz kara' : 'kıvamını kaçırdı'}. Karnın doydu: sıradaki ${tok} balık %25 fazla öğretir.` : `${kim}${ad} kömür oldu, martılara gitti.`, 5); olay(p ? 'yendi' : 'yandi', !kim); }
 
   // ---------- pencere: ızgaraya ne konacak ----------
-  const pen = Object.assign(document.createElement('div'), { id: 'mangalPen', hidden: true }); document.body.append(pen); let secili = [];
-  const kapat = () => { pen.hidden = true; };
+  const pen = Object.assign(document.createElement('div'), { id: 'mangalPen', hidden: true }); document.body.append(pen); let secili = [], ver = null; // ver: seçilen balıklar kaptana verilir
+  const kapat = () => { pen.hidden = true; ver = null; };
   function ciz(odak) {
     const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k); return e; }, hepsi = liste().filter(sigar).sort((a, b) => kucuk(b) - kucuk(a) || a.kg - b.kg).slice(0, 12), dolu = secili.reduce((t, f) => t + yer(f), 0);
-    const kap = el('button', { innerHTML: cizim('carpi') ?? '×', title: 'Kapat', onclick: kapat }); kap.dataset.k = 'tamam'; const yak = el('button', { className: 'yak', textContent: secili.length ? `Pişir (${secili.length})` : 'Balık seç', disabled: !secili.length, onclick: koy });
+    const kap = el('button', { innerHTML: cizim('carpi') ?? '×', title: 'Kapat', onclick: kapat }); kap.dataset.k = 'tamam'; const yak = el('button', { className: 'yak', textContent: secili.length ? (ver ? `Kaptana ver (${secili.length})` : `Pişir (${secili.length})`) : 'Balık seç', disabled: !secili.length, onclick: koy });
     const ic = el('div', { className: 'l' }, ...hepsi.map((f) => { const on = secili.includes(f), c2 = el('canvas', { width: 160, height: 72 }); balikCiz(c2.getContext('2d'), TURLER[f.t], 85, 35, 118, {}); const d = el('button', { className: on ? 'on' : '', disabled: !on && secili.length > 0 && dolu + yer(f) > RAF, onclick: () => { S.secim(); secili = on ? secili.filter((x) => x !== f) : [...secili, f]; ciz(f.no); } }, c2, el('span', { textContent: tamAd(f) }), el('small', { textContent: `${Math.round(boyCm(f.t, f.kg))} cm${kucuk(f) ? ' · hal almaz' : ''}` })); d.dataset.no = f.no; return d; }));
-    pen.replaceChildren(el('div', { className: 'bas' }, el('b', { innerHTML: 'Mangal<small>Vakti gelince çevir, yanmadan al</small>' }), kap), hepsi.length ? ic : el('p', { textContent: liste().length ? 'Kasandaki balıklar ızgaraya sığmaz.' : 'Kasanda balık yok. Önce tut, sonra ye.' }), yak);
+    pen.replaceChildren(el('div', { className: 'bas' }, el('b', { innerHTML: ver ? 'Kaptan pişirsin<small>Balığı seç, masaya getirsin</small>' : 'Mangal<small>Vakti gelince çevir, yanmadan al</small>' }), kap), hepsi.length ? ic : el('p', { textContent: liste().length ? 'Kasandaki balıklar ızgaraya sığmaz.' : 'Kasanda balık yok. Önce tut, sonra ye.' }), yak);
     pen.odak = pen.querySelector(`[data-no="${odak}"]`) ?? pen.querySelector('.l button') ?? kap; if (odak) pen.odak.focus({ preventScroll: true });
   }
-  function koy() { if (l.length) return kapat(); const v = cikar(secili.map((f) => f.no)); if (!v.length) return kapat(); l = v.map((f) => ({ t: f.t, kg: f.kg, c: f.c })); p1 = p2 = komur = 0; c = false; uyardi = 0; diz(); kapat(); yolla('koy'); cizz(1); olay('kondu', true); }
+  function koy() { if (ver) { const f = ver, s = secili.map((x) => x.no); kapat(); return f(s); } if (l.length) return kapat(); if (!diz2(secili.map((f) => f.no))) return kapat(); kapat(); yolla('koy'); cizz(1); olay('kondu', true); }
+  function diz2(nolar) { const v = cikar(nolar); if (!v.length) return false; l = v.map((f) => ({ t: f.t, kg: f.kg, c: f.c })); p1 = p2 = komur = 0; c = false; uyardi = 0; diz(); return true; }
   addEventListener('keydown', (e) => { if (!pen.hidden && e.code === 'Escape') kapat(); }, true);
   // ateş ve pişme: süre uzunsa (sekme arkada kaldıysa) küçük adımlarla
   function isle(sure, u) { for (let k = sure; k > 0; k -= 0.25) { const dt = Math.min(0.25, k), v = atesAdim(ates, dt, u, l.length > 0) * dt; if (!l.length) continue; if (c) p2 += v; else p1 += v; komur += Math.max(0, ates.alev - 1) * 1.6 * dt; } }
@@ -96,6 +97,15 @@ export function mangalKur({ tekne, gonder, bildir, S, liste, cikar, seviye, olay
     },
     kapat, haber, get acik() { return !pen.hidden; }, get evre() { return evre(); }, get tok() { return tok; }, doydu(q, kg) { tok = Math.max(tok, (q === 2 ? 5 : 3) + Math.min(3, Math.floor(kg / 0.3))); return tok; }, tokYe() { if (tok > 0) { tok--; return true; } return false; }, _: { get l() { return l; }, ates, get d() { return { p1, p2, c, komur, puan: puan() }; }, ileri: (sn, u = 0) => isle(sn, u) },
     yakin(k, yaw) { const dx = YER.x - k.x, dz = YER.z - k.z, m = Math.hypot(dx, dz); return m < 1.45 && (dx * -Math.sin(yaw) + dz * -Math.cos(yaw)) / m > 0.8; },
+    // kaptan aşçı (asci.js)
+    get dolu() { return l.length > 0; }, get isi() { return ates.isi; }, get alev() { return ates.alev; },
+    sec(f) { secili = []; ver = f; pen.hidden = false; S.secim(); ciz(); },
+    usta(ne, nolar) {
+      if (ne === 'yak') { atesYak(ates); yolla('yak'); atesCit(0.8); return true; }
+      if (ne === 'koy') { if (l.length || !diz2(nolar)) return false; yolla('koy'); cizz(1); return true; }
+      if (ne === 'cevir') { if (!l.length || c) return false; c = true; p2 = 0; donAn = simdi(); uyardi = 0; yolla('cevir'); cizz(1); return true; }
+      const q = puan(), sf = q ? servis?.(l, q) : null; if (sf) { bosalt(); yolla('ye', { q, sf }); bildir(`Kaptan masaya ${sf.length} tabak balık koydu.`, 4); } else { ye('', q); yolla('ye', { q }); } return true;
+    },
     // tuşa basınca: boşsa pencere, değilse çevir ya da al
     kullan() {
       const e = evre(); if (!pen.hidden) return kapat();
