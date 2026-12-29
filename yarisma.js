@@ -35,7 +35,7 @@ stil.textContent = `#yarisPul{display:flex;align-items:center;gap:7px;padding:4p
 @media (max-height:480px){#yarisPen{width:min(600px,calc(100vw - 24px));padding:10px 14px} #yarisPen ol{grid-template-columns:1fr 1fr} #yarisPen .raf{margin:7px 0;padding:4px} #yarisPen button{min-height:40px}} body.dokun #yarisPul{padding:2px 9px 2px 6px;font-size:13px} body.perde #yarisPul{visibility:hidden}`;
 document.head.append(stil);
 
-export function yarismaKur({ gonder, bildir, S, hazir, digerleri }) {
+export function yarismaKur({ gonder, bildir, S, hazir, digerleri, gunluk = () => [] }) {
   const AD = () => 'balikdostum.yaris.' + (kayit.id ?? ''), simdi = () => Date.now() + (api?.kay ?? 0);
   let v = null, sahip = null, uzak = new Map(), acilis = -1, sonSira = 0, sonYolla = 0, sonCiz = 0, gecti = 0, api = null;
   const sakla = () => { try { localStorage.setItem(AD(), JSON.stringify(v)); } catch { /* gizli pencere */ } };
@@ -77,9 +77,9 @@ export function yarismaKur({ gonder, bildir, S, hazir, digerleri }) {
   api = {
     // teknedeki skorbord: başlık, süre, sıralama
     tabela() {
-      const t = simdi(), n = no(t), acik = acikMi(t), tek = !digerleri().length, y = yaris(acik && !tek ? n : n + 1), son = al().son;
-      if (acik && !tek) return { ad: y.ad, not: y.not, kalan: bas(n) + SURE - t, l: tablo(n).slice(0, 5).map((x) => [String(x.ad), x.s > 0 ? y.yaz(x.s) : '', x.ben ? 1 : 0]) };
-      return { ad: 'Sıradaki: ' + y.ad, not: tek ? 'Arkadaşın gelince başlar' : y.not, kalan: bas(n + 1) - t, bos: 1, l: son && !tek ? son.l.slice(0, 3).map(([ad, s, b]) => [String(ad), s > 0 ? yaris(son.n).yaz(s) : '', b === 1 ? 1 : 0]) : [] };
+      const t = simdi(), n = no(t), acik = acikMi(t), tek = !digerleri().length, y = yaris(acik && !tek ? n : n + 1);
+      if (acik && !tek) return { ad: y.ad, alt: y.not, not: y.not, kalan: bas(n) + SURE - t, l: tablo(n).slice(0, 8).map((x) => [String(x.ad), x.s > 0 ? y.yaz(x.s) : '', x.ben ? 1 : 0]) };
+      return { ad: 'Bugünün sıralaması', alt: tek ? 'Arkadaşın gelince yarış' : 'Sıradaki: ' + y.ad.toLocaleLowerCase('tr'), not: 'Bugün daha balık yok', kalan: bas(n + 1) - t, bos: 1, l: gunluk().sort((a, b) => b[1] - a[1]).slice(0, 8).map(([ad, kg, ben]) => [String(ad), kg > 0 ? kg.toFixed(1).replace('.', ',') + ' kg' : '', ben]) };
     },
     kay: 0, ac, kapat, get acik() { return !pen.hidden; }, tablo, yaris, get kayit() { return al(); },
     balik(t, kilolar) { // tutulan her balıkta
