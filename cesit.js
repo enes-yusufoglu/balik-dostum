@@ -31,9 +31,9 @@ export const CESITLER = {
     mantar: { ad: 'Mantarlı', not: 'Mantar yemi yayın üstünde kaldırır, dipteki ufaklar daha az yer.', harami: 1.7, hiz: 0.95 },
   },
   capari: {
-    bes: { ad: '5 tüylü', not: 'Her sürüye uyar, kolay toplanır.' },
-    uc: { ad: '3 tüylü', not: 'Kısa takım: dolaşmaz, balığı kolay alırsın. Yeni başlayana uygun.', kanca: 2, hiz: 0.88, takil: 1.2 },
-    sekiz: { ad: '8 tüylü', not: 'Kalabalık sürüde şansın artar. Taşta daha çok takılır.', kanca: 4, hiz: 1.15, takil: 1.9 },
+    bes: { ad: '5 iğneli', not: 'Dolaşmaz, balığı kolay alırsın. Yeni başlayana uygun.' },
+    uc: { ad: '7 iğneli', not: 'Sürüye denk gelince üçer dörder çıkar. Beşliden biraz çok takılır.', kanca: 7, hiz: 1.08, takil: 1.9 },
+    sekiz: { ad: '10 iğneli', not: 'Kalabalık sürüde beşer altışar çıkar. Taşta çok takılır, dolu gelince ağırdır.', kanca: 10, hiz: 1.15, takil: 2.4 },
   },
   spin: {
     floro: { ad: 'Misina uç', not: 'Suda görünmez, sahte yem rahat yüzer.' },

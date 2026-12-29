@@ -45,7 +45,7 @@ import { etkinlikKur } from './etkinlik.js';
 import { baglantiKur } from './baglanti.js';
 import { guncelleKur, devamSakla, devamAl } from './guncelle.js';
 import { fotoDuzenle, fotoVer } from './foto.js';
-import { saatKur, vakitAdi, saatIstahi, oyunGunu, oyunAn, oyunSaati } from './saat.js';
+import { saatKur, vakitAdi, saatIstahi, oyunGunu, oyunAn, oyunSaati, SAAT_SN } from './saat.js';
 import { havaKur, havaBak, havaSec, ruzgarBak } from './hava.js';
 import { U as islakU, kuru as islakYok } from './islak.js';
 import { tenteKur, tenteVar } from './tente.js';
@@ -213,7 +213,7 @@ const sahte = () => secim.takim === 'spin' || secim.takim === 'atcek' || secim.t
 const dikeyAt = () => secim.takim === 'daldirma' || secim.takim === 'capari';
 const dipli = () => ['dip', 'daldirma', 'uclu', 'yayli', 'yaylitek', 'surgulu', 'capari'].includes(secim.takim);
 const cesitNo = () => cesitId(secim.takim, secim.cesit?.[secim.takim]), cesit = () => cesitBilgi(secim.takim, cesitNo()); // takımın nasıl bağlandığı (cesit.js)
-const kanca = () => cesit().kanca ?? ({ uclu: 3, yayli: 3, capari: 3 })[secim.takim] ?? 1;
+const kanca = () => cesit().kanca ?? ({ uclu: 3, yayli: 3, capari: 5 })[secim.takim] ?? 1;
 // her iğnenin yemi ayrıdır: 1 bütün, arası didiklenmiş, 0 boş. yemKalan ortalamasıdır
 let ig = [1], yemKalan = 1, isirik = null; // isirik: balığın ya da haraminin uğraştığı iğne
 // kopan pala: kösteğin ucu boş kalır, sondaki sıralar eksik sayılır. Çantadan yenisi bağlanana kadar kalanlarla avlanılır
@@ -359,8 +359,16 @@ const AKINTI = ['Meraya göre', 'Durgun', 'Hafif', 'Orta', 'Sert'];
 const akintiGucu = () => (ayar.akinti ? [0, 0, 0.25, 0.5, 0.8][ayar.akinti] : mera().akinti);
 const akintiAdi = () => { const a = akintiGucu(); return a < 0.1 ? 'durgun' : a < 0.35 ? 'hafif akıntı' : a < 0.65 ? 'orta akıntı' : 'sert akıntı'; };
 // yemi dipte tutan en hafif kurşun: akıntı, ip kalınlığı ve derinlik büyüdükçe ağırlaşır
-const gerekenKursun = (derin) => Math.max(20, akintiGucu() * 160 * misina().cap * (0.6 + Math.min(derin, 80) / 100));
-const idealKursun = (derin) => KURSUNLAR.find((k) => k >= gerekenKursun(derin) * 0.95) ?? KURSUNLAR.at(-1);
+// öneri çizelgesi (metre; hafif, orta, sert akıntıda gram); aradaki değerler oranlanır, kalın ip bir tık ağır ister
+const KURSUN_CIZELGE = [[4, 20, 30, 50], [10, 30, 50, 80], [22, 50, 80, 120], [40, 80, 120, 150], [60, 120, 150, 200]];
+const onerKursun = (derin) => {
+  const c = KURSUN_CIZELGE, d = sinirla(derin, 4, 60), i = Math.max(1, c.findIndex((s) => s[0] >= d)), k = (d - c[i - 1][0]) / (c[i][0] - c[i - 1][0]), a = sinirla((akintiGucu() - 0.2) / 0.3, 0, 2), j = Math.min(1, Math.floor(a));
+  const s = [1, 2, 3].map((n) => c[i - 1][n] + (c[i][n] - c[i - 1][n]) * k);
+  return (s[j] + (s[j + 1] - s[j]) * (a - j)) * Math.sqrt(misina().cap) * (akintiGucu() < 0.1 ? 0.7 : 1);
+};
+// dipte tutan en hafif ağırlık önerinin üçte ikisi kadardır
+const gerekenKursun = (derin) => Math.max(15, onerKursun(derin) * 0.62);
+const idealKursun = (derin) => { const l = KURSUNLAR.filter((k) => k <= kamis().agirlik[1]), o1 = onerKursun(derin); return l.find((k) => k >= o1 * 0.9) ?? l.at(-1) ?? KURSUNLAR[0]; };
 const kursunOrani = (derin) => secim.kursun / gerekenKursun(derin);
 // kurşun idealse vuruş net gelir; gereğinden ağırsa tıkırtıyı yutar, hafifse ipte bel yapar
 const kursunHissi = (derin) => { if (!kursunlu()) return 1; const r = kursunOrani(derin); return (r < 0.85 ? 0.85 : sinirla(1.85 / r, 0.4, 1.15)) * sinirla(1.14 - 0.32 * secim.kursun / kamis().agirlik[1], 0.75, 1.1); };
@@ -536,7 +544,7 @@ function oneriKur() {
   for (const [k] of PARCA) secim[k] = r[k];
   if (BAGLANIS[secim.takim]) secim.cesit = { ...secim.cesit, [secim.takim]: baglanisOner(secim.hedef, secim.takim, suHali()) };
   if (secim.takim === 'samandira') secim.derinlik = sinirla(Math.round(d), 1, 40);
-  if (kursunlu()) secim.kursun = KURSUNLAR.find((k) => para.stok('kursun', k) > 0 && k >= Math.max(gerekenKursun(dipDerin()) * 0.95, kamis().agirlik[0])) ?? KURSUNLAR.findLast((k) => para.stok('kursun', k) > 0) ?? secim.kursun;
+  if (kursunlu()) secim.kursun = KURSUNLAR.find((k) => para.stok('kursun', k) > 0 && k >= Math.max(idealKursun(dipDerin()), kamis().agirlik[0])) ?? KURSUNLAR.findLast((k) => para.stok('kursun', k) > 0) ?? secim.kursun;
   bildir(`${kisaAd(secim.hedef)} takımı kuruldu.`, 2.5);
 }
 // hedef balığa göre: parçalar (uyan yeşil), eldeki takımın taşıdığı kilo, nerede bulunur
@@ -1484,7 +1492,7 @@ function siradaki(mesaj, halka) {
   o.balik = b; b.mesgul = true; if (b.model) b.model.rotation.set(0, 0, 0); b.x = yem.x; b.z = yem.z; b.y = Math.min(b.y, -0.2);
   if (havada) gec('cekim', { dik: 0.3, secT: 0, cikT: 0, kepce: false });
   Object.assign(o, { p: null, kepceT: null, yardim: null, gevsek: 0, asiri: 0, ipUz: y ?? boy, dinc: sinirla((o.dinc ?? 0.5) + 0.25, 0.4, 1), yer: 'kose' }); fazSec('kos'); b.kac = 0;
-  bildir(`${mesaj.split(/[.!]/)[0]}. Ama takımda ${katar.n ? 'iki balık daha' : 'bir balık daha'} var, sarmayı bırakma!`, 4);
+  bildir(`${mesaj.split(/[.!]/)[0]}. Ama takımda ${['bir', 'iki', 'üç', 'dört', 'beş'][katar.n] ?? katar.n + 1} balık daha var, sarmayı bırakma!`, 4);
 }
 function kacti(mesaj, halka) {
   if (['cekim', 'kaldir'].includes(o.hal) && katar.n && !/kop|kes[ti]|dolan|bitti/i.test(mesaj)) return siradaki(mesaj, halka);
@@ -1766,7 +1774,7 @@ function tasmala(sertlik) {
   b.x = yem.x; b.z = yem.z;
   gec('cekim', { gelis: 0, gelisSayac: undefined, yardim: null, yonCek: 1, seri: 0, ucOnce: null, ipUz: Math.max(V(b.x, -Math.max(0.5, o.derin), b.z).distanceTo(olta.uc), dipli() ? D.L + 0.3 : 0), ipYaz: null, tutma: 0, darbe: 0, kayiyor: false, akis: 0, cikT: 0, agirDe: false, cekBirik: 0, tx: 0, tz: 0, cephe: cepheSec(yem.x, yem.z), sinir: Math.max(6, Math.hypot(yem.x, yem.z)) + 6, yer, kepceT: null, kepceKac: 0, igne: yer === 'damak' ? Math.max(0.85, igne) : yer === 'dudak' ? Math.min(0.55, igne) : igne, gerilim: 0.4 + 0.5 * asilma, asiri: 0, gevsek: 0, dinc: b.kilo < 0.45 ? 0.5 : 1, dik: Math.max(0.5, o.derin), faz: 'tasma', fazSure: 0.8, vurGuc: guc, gic: 0, zip: -1, tasma: 1, yon: 1, tehlike: 0, vurusSayac: 1.2, kepce: false, nefes: 1, nefesSayac: 1.5, yuklu: false, alis: false, bos: 0, pompa: 0, egimY: null, bosUyari: 0, yukUyari: false, yukT: 0, kalUyari: false, catirUyari: false, dipUyari: false, palaT: !sahte() && !deneme?.takimsiz && Math.random() < EK.igneRisk(cengel(), b.kilo) * (sade() ? 0.4 : 0.8) ? rastgele(1.5, 7) : 0 });
   b.y = -o.dik;
-  katar.basla(b, { bos: sahte() ? kanca() - 1 : doluIgne() - 1, sans: secim.takim === 'capari' ? 0.6 : secim.takim === 'atcek' || secim.takim === 'spin' ? 0 : 0.24 + 0.16 * balik.bereket(yem.x, yem.z) + 0.2 * balik.kaynamaya(yem.x, yem.z) });
+  katar.basla(b, { bos: sahte() ? kanca() - 1 : doluIgne() - 1, en: secim.takim === 'capari' ? Math.round(kanca() / 2) : 2, sans: secim.takim === 'capari' ? 0.6 : secim.takim === 'atcek' || secim.takim === 'spin' ? 0 : 0.24 + 0.16 * balik.bereket(yem.x, yem.z) + 0.2 * balik.kaynamaya(yem.x, yem.z) });
   TIT.tasma(0.3 + 0.7 * asilma); S.tasma(guc); if (b.y > -0.5) su(0.4 + Math.min(0.5, b.kilo / 6)); // dipteki balık yüzeyi oynatmaz
   bildir(igne > 0.85 ? 'TAM İSABET! İğne sağlam oturdu.' : erken ? 'Biraz erken: iğne ucundan tuttu.' : zamanlama < 1 ? 'Geç kaldın: iğne zayıf tuttu.' : igne > 0.7 ? 'İğne oturdu, boşluk vermeden çek.' : 'Hafif kaldı: iğne zayıf tuttu.', 2.2);
 }
@@ -1986,7 +1994,7 @@ function yakala() {
   if (katar.n) {
     const ek = katar.n; kilolar.push(...katar.kilolar);
     for (let i = 0; i < kilolar.length - 1; i++) yemGitti();
-    setTimeout(() => bildir(`${ek > 1 ? 'Üçlü' : 'İkili'} çıktı! Takımda ${ek} tane daha ${TURLER[b.id].ad} var.`, 4), 1500);
+    setTimeout(() => bildir(`${['İkili', 'Üçlü', 'Dörtlü', 'Beşli', 'Altılı'][ek - 1] ?? 'Dolu'} çıktı! Takımda ${ek} tane daha ${TURLER[b.id].ad} var.`, 4), 1500);
   }
   const y = kayit.ekle(b.id, kilolar, { mera: secim.mera, yem: igneK(), zorluk: ayar.zorluk });
   { const [X, Z] = dunyaya(balik.tekne, b.x, b.z), c = ciftlikMi(b.id, mera(), X, Z); const yk = TURLER[b.id].yenmez; o.kasa = yk ? null : para.ekle(b.id, c, b.kilo); if (!yk) for (const k of kilolar.slice(1)) para.ekle(b.id, c, k); if (!o.kasa && !yk) bildir('Kasan doldu, bu balık satılamaz.', 4); }
@@ -2359,8 +2367,8 @@ function guncelle(dt, g) {
   { const onc = seciciAcik; seciciAcik = o.hal === 'hazir' && kutuyaBakiyor();
     if (seciciAcik && !onc && !sahte() && !para.yem(secim.yem)) { const k = yemDizi()[0]; if (para.yem(k) > 0) { secim.yem = k; secimSakla(); } } } // biten yem seçili gelmez
   if (!igne && yemli && !sahte() && (ig.length !== kanca() || (eksik() && ig[ig.length - 1] > 0))) { ig = Array(kanca()).fill(1); ig.fill(0, saglam()); igHesap(); }
-  if (igne) { igne.s = Math.max(0, igne.s - (YEM_KAYIP[igne.k] ?? 4) * dt / 600 * (oltaSuda ? 3 : 1)); // suda yem çabuk solar
-    if (oltaSuda && !sahte() && yemli && igne.k === 'hamur') { for (let i = 0; i < ig.length; i++) if (ig[i] > 0) ig[i] = Math.max(0, ig[i] - dt / 600); igHesap(); } // hamur suda ağır ağır dağılır
+  if (igne) { igne.s = Math.max(0, igne.s - (YEM_KAYIP[igne.k] ?? 4) * dt / SAAT_SN * (oltaSuda ? 3 : 1)); // suda yem çabuk solar
+    if (oltaSuda && !sahte() && yemli && igne.k === 'hamur') { for (let i = 0; i < ig.length; i++) if (ig[i] > 0) ig[i] = Math.max(0, ig[i] - dt / SAAT_SN); igHesap(); } // hamur suda ağır ağır dağılır
     else if (oltaSuda && !sahte() && yemli) { const h = dt / (1500 * yemDayan()); for (let i = 0; i < ig.length; i++) if (ig[i] > 0) ig[i] = Math.max(0, ig[i] - h); igHesap(); } // tuzlu su her yemi yumuşatır
     if (o.hal === 'hazir' && !menuAcik && !sahte() && ig.length !== kanca()) { // takım değişti: artan yem kutuya döner, yeni iğneler boş gelir
       const fazla = ig.slice(kanca()).filter((x) => x > 0.8).length; if (fazla) para.yemEkle(igne.k, fazla, igne.boy, igne.s);

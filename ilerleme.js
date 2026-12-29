@@ -34,7 +34,7 @@ export const YEM_PAKET = {
 export const YEM_BOY_TL = [0.7, 1, 1.5];
 export const YEM_TAZE = [['Bu sabahki', 100, 1], ['Dünkü', 70, 0.65], ['Bayat', 45, 0.4]];
 export const yemFiyat = (k, boy = 1, taze = 0) => { const p = YEM_PAKET[k]; return p.sahte ? p.tl : Math.max(5, Math.round(p.tl * YEM_BOY_TL[boy] * YEM_TAZE[taze][2] / 5) * 5); };
-// tazelik kaybı: yüzde / oyun saati (10 gerçek dakika). Canlı kurt ve yengeç ağır, sardalya çabuk bozulur; buzlu kutuda üçte bire iner
+// tazelik kaybı: yüzde / oyun saati (15 gerçek dakika). Canlı kurt ve yengeç ağır, sardalya çabuk bozulur; buzlu kutuda üçte bire iner
 export const YEM_KAYIP = { kurt: 3, mamun: 4, cimcim: 5, hamsi: 8, ahtapot: 3, karides: 6, midye: 4, sulunez: 4, yengec: 3, hamur: 2, sardalya: 8, kalamar: 5 };
 // tazelik → balığın iştahı
 export const tazeEtki = (s) => (s >= 80 ? 1 : s >= 50 ? 0.75 + (s - 50) / 30 * 0.25 : s >= 20 ? 0.45 + (s - 20) / 30 * 0.3 : 0.3 + s / 20 * 0.15);

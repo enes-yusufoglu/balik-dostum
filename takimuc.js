@@ -90,7 +90,7 @@ export function takimYap() {
   // çelik tel uç: iki başı burulmuş tel, üstünde küçük fırdöndü
   { const k = grup('celik', true); koy(k, new THREE.CylinderGeometry(0.0008, 0.0008, 0.105, 6), paslanmaz, 0, 0.052); for (const y of [0.012, 0.09]) koy(k, new THREE.CylinderGeometry(0.0021, 0.0021, 0.011, 8), pirinc, 0, y); koy(k, new THREE.TorusGeometry(0.0034, 0.0009, 6, 12), paslanmaz, 0, 0.108); koy(k, new THREE.TorusGeometry(0.0034, 0.0009, 6, 12), paslanmaz, 0, -0.002); }
   // çapari: her kolda iğneye bağlı tüy
-  for (const [ad, n, ara] of [['tuyler', 5, 0.095], ['tuy3', 3, 0.15], ['tuy8', 8, 0.062]]) { const k = grup(ad); for (let i = 0; i < n; i++) { const y = 0.02 + i * ara, s = i % 2 ? 1 : -1, son = V(s * 0.03, y - 0.03); dugum(k, y, s, 0.72); const s1 = sal(k, V(0, y), son, 0.035), t = yemSekli('tuy' + i % 3); t.scale.setScalar(0.85); t.rotation.z = Math.PI / 2; t.position.set(0, -0.03, 0); s1.add(t); } }
+  for (const [ad, n, ara] of [['tuyler', 5, 0.095], ['tuy3', 7, 0.07], ['tuy8', 10, 0.05]]) { const k = grup(ad); for (let i = 0; i < n; i++) { const y = 0.02 + i * ara, s = i % 2 ? 1 : -1, son = V(s * 0.03, y - 0.03); dugum(k, y, s, 0.72); const s1 = sal(k, V(0, y), son, 0.035), t = yemSekli('tuy' + i % 3); t.scale.setScalar(0.85); t.rotation.z = Math.PI / 2; t.position.set(0, -0.03, 0); s1.add(t); } }
   // sahteler karabinaya takılır
   for (const [ad, y, b] of [['rapala', -0.066, 1.35], ['kasik', -0.055, 1.3], ['jig', -0.055, 1.3], ['zoka', -0.05, 1.3], ['silikon', -0.045, 1.3]]) { const x = yemSekli(ad); x.rotation.z = Math.PI / 2; x.scale.setScalar(b); x.position.y = y; grup(ad, true).add(x); }
 

@@ -1,10 +1,11 @@
-// Oyun saati: gerçek zamandan 6 kat hızlı akar (1 oyun saati = 10 dakika, tam gün = 4 saat) ve teknede ortaktır.
+// Oyun saati: gerçek zamandan 4 kat hızlı akar (1 oyun saati = 15 dakika, tam gün = 6 saat) ve teknede ortaktır.
 // Saati değiştirmek oylamayla olur: görenlerin yarısından fazlası "Evet" derse gün o saate geçer. Teknede tek kişi varsa hemen geçer.
 import { SURUM } from './surum.js';
 import { yoneticiMi } from './yonetim.js';
 import { tusCiz } from './tus.js';
 
-const HIZ = 6, GUN = 86400000, SURE = 30, ILK_SURUM = 122; // ILK_SURUM: oylamayı bilen en eski sürüm
+// GECIS anına kadar 6 kat akıyordu; o andan sonra kesintisiz 4 kata döner, gün numarası geriye sıçramaz.
+const HIZ = 4, GECIS = Date.UTC(2026, 11, 29, 3), GUN = 86400000, SURE = 30, ILK_SURUM = 122; // ILK_SURUM: oylamayı bilen en eski sürüm
 export const DOGUS = 5.7, BATIS = 20.5; // yaz başı, Ege
 const mod = (a, b) => ((a % b) + b) % b;
 const tam = (v) => (Number.isFinite(v) ? Math.round(v) : 0);
@@ -17,9 +18,10 @@ fetch('surum.json?s=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(
   if (Math.abs(fark) > 3000) duzelt = fark;
 }).catch(() => {});
 
+export const SAAT_SN = 3600 / HIZ; // bir oyun saati kaç gerçek saniye
 export const simdi = () => Date.now() + duzelt; // herkeste aynı gerçek zaman
 export const oyunAn = () => oyunMs();
-const oyunMs = () => (Date.now() + duzelt) * HIZ + kay;
+const oyunMs = () => { const t = Date.now() + duzelt; return (t < GECIS ? t * 6 : GECIS * 6 + (t - GECIS) * HIZ) + kay; };
 export const oyunSaati = () => mod(oyunMs() / 3600000 + 3, 24);
 export const oyunGunu = () => Math.floor((oyunMs() + 3 * 3600000) / GUN);
 export const saatYaz = (s = oyunSaati()) => { const d = Math.floor(mod(s, 24) * 60 + 1e-6); return `${String(Math.floor(d / 60)).padStart(2, '0')}:${String(d % 60).padStart(2, '0')}`; };
@@ -134,7 +136,7 @@ body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
     const kaydir = (y) => () => { saat = mod(saat + y, 24); yaz(); };
     yaz();
     pen.replaceChildren(el('h2', { textContent: saatYaz() }),
-      el('p', { textContent: tek ? '1 oyun saati 10 dakika sürer. Seçtiğin saate hemen geçilir.' : `1 oyun saati 10 dakika sürer. Saat teknedeki herkes için değişir: ${n} kişiden ${Math.floor(n / 2) + 1} kişi evet derse geçilir.` }),
+      el('p', { textContent: tek ? '1 oyun saati 15 dakika sürer. Seçtiğin saate hemen geçilir.' : `1 oyun saati 15 dakika sürer. Saat teknedeki herkes için değişir: ${n} kişiden ${Math.floor(n / 2) + 1} kişi evet derse geçilir.` }),
       el('div', { className: 'izgara' }, ...HAZIR.map(([ad, s]) => el('button', { onclick: () => iste(s) }, ad, el('small', { textContent: saatYaz(s) }))),
         el('button', { textContent: '− 1 saat', onclick: kaydir(-1) }), el('button', { textContent: 'Şimdi', onclick: () => { saat = Math.round(oyunSaati()) % 24; yaz(); } }), el('button', { textContent: '+ 1 saat', onclick: kaydir(1) }), secili, el('button', { className: 'sade', textContent: 'Kapat', onclick: kapat })));
     pen.hidden = false; if (!document.body.classList.contains('dokun')) pen.querySelector('button').focus();

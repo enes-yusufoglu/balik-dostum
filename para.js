@@ -3,7 +3,7 @@ import { TURLER, noktaBul, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, K
 import { canliFiyat, fiyatGetir, fiyatDinle } from './halfiyat.js';
 import { seviye, odul, YEM_PAKET, YEM_BASLA, YEM_EN_COK, YEM_KAYIP, YEM_TAZE, yemFiyat, kilit } from './ilerleme.js';
 import { boyAdi } from './bilgi.js';
-import { oyunGunu } from './saat.js';
+import { oyunGunu, SAAT_SN } from './saat.js';
 import { GIYIM } from './gorunum.js';
 import { kayit, BASLANGIC_AN } from './kayit.js';
 import { KUTU, kutuOku, kutuKg } from './kutu.js';
@@ -92,7 +92,7 @@ export function ciftlikMi(t, mera, X, Z) {
   return Math.random() < oran ? 1 : 0;
 }
 
-// saklama: kayıp yüzde / oyun saati (10 gerçek dakika), sığa kg
+// saklama: kayıp yüzde / oyun saati (15 gerçek dakika), sığa kg
 export const YER = {
   kova: { ad: 'Buzluk', simge: 'kutu', kayip: 4, get kg() { return kutuKg(kutularim()); } }, // mavi kapaklı kutular; içinde buz olunca BUZLU kadar bozulur
   sukova: { ad: 'Su kovası', simge: 'kova', kayip: 6, kg: 5 }, // içi deniz suyu: buzluk dolunca taşan ilk balıklar
@@ -368,7 +368,7 @@ export const para = {
   // saniye: gerçek süre; tekne yol alırken livar suya bırakılamaz
   // oynuyor: oyuncu gerçekten başında mı; değilse karnı acıkmaz
   guncelle(saniye, yuruyor, oynuyor = true) {
-    yurur = yuruyor; const saat = saniye / 600; if (oynuyor) { const y = Y(); y.tok = Math.max(0, y.tok - TOK.dk * (y.tok > 100 ? 2 : 1) * saniye / 60); }
+    yurur = yuruyor; const saat = saniye / SAAT_SN; if (oynuyor) { const y = Y(); y.tok = Math.max(0, y.tok - TOK.dk * (y.tok > 100 ? 2 : 1) * saniye / 60); }
     if (P.liste.length) { const y = para.yerler(); P.liste.forEach((f, i) => { f.s = Math.max(0, f.s - para.kayip(y[i]) * saat); }); }
     { const c = (P.buz > 0 ? 0.35 : 1) * (P.takim.includes('alet.poset') ? 0.75 : 1); for (const k in P.tz) for (const g of P.tz[k]) if (g[0]) g[1] = Math.max(0, g[1] - YEM_KAYIP[k] * saat * c); }
     if (P.buz > 0) { if (!(P.buz = Math.max(0, P.buz - saat))) P.su = 1; } else if (P.su > 0) P.su = Math.max(0, P.su - saat); // eriyen buzun suyu bir süre daha soğuk tutar

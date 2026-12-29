@@ -6,7 +6,7 @@ import { oyunAn } from './saat.js';
 import { cevrimBoyu, AVUC } from './el.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), sinirla = (x, a, b) => Math.max(a, Math.min(b, x)), sar = (a) => Math.atan2(Math.sin(a), Math.cos(a)), yum = (x) => { x = sinirla(x, 0, 1); return x * x * (3 - 2 * x); };
-const ZEMIN = 0.2, KARE = 0.2, SLOT = 48000 * 6; // SLOT: bir işin payı, 48 gerçek saniye
+const ZEMIN = 0.2, KARE = 0.2, SLOT = 48000 * 4; // SLOT: bir işin payı, 48 gerçek saniye
 const SIRA = ['cay', 'kupeste', 'masa', 'ag', 'sohbet', 'halat', 'cay', 'ag', 'kupeste', 'sohbet'];
 const GUVERTE = [[-1.25, 1.5], [1.2, 3.1], [-1.2, 4.6], [1.15, 5.8], [-1.1, 6.9], [0.95, -0.7], [-0.95, 2.6]], KENAR_ISI = ['kupeste', 'ag', 'halat', 'kova', 'kontrol', 'bak', 'mola'];
 const TEMIZKEN = ['bak', 'kontrol', 'mola', 'halat'];

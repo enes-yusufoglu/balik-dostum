@@ -1,6 +1,6 @@
 // Hava: bulut ve yağmur. Oyun saatinden hesaplanır, teknedeki herkes aynı havayı görür. Yağmur çatının altına girmez.
 import * as THREE from 'three';
-const DILIM = 2.5 * 3600e3; // 2,5 oyun saati = 25 dakika
+const DILIM = 2.5 * 3600e3; // 2,5 oyun saati = 37 dakika
 const rast = (n) => { const s = Math.sin(n * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 const ara = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 // oyuncunun seçtiği hava: 0 kendiliğinden, 1 güneşli, 2 bulutlu, 3 yağmurlu. Teknede ortaktır.
