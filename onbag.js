@@ -9,7 +9,9 @@ export const odaDuzelt = (id) => (ODALAR.some((o) => o[0] === id) ? id : 'aile')
 const TEMEL = yerel ? `egebalik7/deneme${(q.get('kanal') ?? '').replace(/[^a-z0-9]/g, '')}` : 'egebalik7/ozbek'; // ?kanal=… yalnız yerelde: denemeyi başkasının odasından ayırır
 export const kokYolu = (id) => TEMEL + ODALAR.find((o) => o[0] === odaDuzelt(id))[2] + '/';
 // teknenin sahibi girişte istediği odayı seçer (odaSec), öbürleri yöneticinin atadığına girer
-export const uyeOdasi = (u) => odaDuzelt((u?.k === 'enesyusufi' && u.odaSec) || u?.oda);
+// panelden açılan hesabın kişi numarası (k) rastgeledir, sahibi kullanıcı adından (u) tanınır
+export const sahipMi = (u) => [u?.k, u?.u].some((a) => String(a ?? '').toLocaleLowerCase('tr').replace(/ı/g, 'i') === 'enesyusufi');
+export const uyeOdasi = (u) => odaDuzelt((sahipMi(u) && u.odaSec) || u?.oda);
 // kişinin bu cihazda bilinen odası (kayit.js'in sakladığı); bağlantı kayıt okunmadan kurulduğu için buradan bakılır
 export const ilkOda = (() => { try { const h = JSON.parse(localStorage.getItem('balik-hesaplar')); return uyeOdasi(h[localStorage.getItem('balik-hesap' + (yerel && q.get('kim') ? '-' + q.get('kim') : ''))].uye); } catch { return 'aile'; } })();
 const SUNUCULAR = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];

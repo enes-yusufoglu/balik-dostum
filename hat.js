@@ -4,7 +4,7 @@
 import { Olta, IPLER, MALZEME, SEK, kupeste } from './fizik.js';
 export { kupeste };
 
-const ADIM = 1 / 240, ELDE = 1 / 120, PARCA = 24, U = Olta.UC;
+const ADIM = 1 / 240, ELDE = 1 / 120, PARCA = 24, U = Olta.UC, UC_SURE = 0.04;
 const sinirla = (x, a, b) => Math.max(a, Math.min(b, x));
 
 // Kamış ucunun sertliği: atabildiği en ağır kurşun asılıyken uç, boyunun yaklaşık sekizde biri kadar eğilir (gerçek uç çapı 1-2 mm).
@@ -42,14 +42,17 @@ export function hatKur() {
   }
 
   // d.fiz: { kursun, igneKg, kostek, aski, pim: Vector3|null, ucta: pim iğnede mi, hizli, acik, topla, verme, gergin, ucYuk, enUzun, akis:[x,z], ruzgar:[x,z], dip:{x,z,y,ex,ez}, dipTur, boy: bu boyun altına inmez ve pim izin verdikçe hep bu boyda kalır, enKisa }
+  // balığın uca vuruşu bir kütlenin çekişidir: iki kademe yumuşar, uç tek karede fırlamaz
+  let ucAra = 0;
+  function ucYukle(hedef, dt) { const k = 1 - Math.exp(-dt / UC_SURE); ucAra += (hedef - ucAra) * k; f.ucYuk += (ucAra - f.ucYuk) * k; if (f.ucYuk < 1e-3 && !hedef) f.ucYuk = 0; }
   function guncelle(d, kok, yon, dt) {
     const z = d.fiz, im = d.kamisSecimi.ad + '|' + d.misina?.mm + '|' + d.ipMi + '|' + z.kostek;
     if (sifir || im !== imza || Math.hypot(kok.x - son.x, kok.y - son.y, kok.z - son.z) > 3) { sifir ||= !z.pim && im === imza; yeni(d, kok, yon); imza = im; if (z.pim) ser(z.pim); }
     const s = f.s;
     s.kursun = z.kursun; s.igneKg = z.igneKg; s.dip = z.dipTur; s.derinlik = z.dip ? -z.dip.y : 100; f.duzlem = z.dip;
-    f.akis = z.akis; f.hava = z.ruzgar; f.acik = z.acik; f.enUzun = z.enUzun ?? Infinity; f.sinirN = z.gergin; f.ucYuk = z.ucYuk ?? 0; f.verme = z.verme ?? 0; f.inis = z.acik ? z.inis ?? 1 : 1;
+    f.akis = z.akis; f.hava = z.ruzgar; f.acik = z.acik; f.enUzun = z.enUzun ?? Infinity; f.sinirN = z.gergin; ucYukle(z.ucYuk ?? 0, dt); f.verme = z.verme ?? 0; f.inis = z.acik ? z.inis ?? 1 : 1;
     f.hizSinir = z.hizli ? 45 : 25;
-    f.yukN += ((z.yuk ?? 0) - f.yukN) * Math.min(1, dt * ((z.yuk ?? 0) > f.yukN ? 14 : 7)); // yük birden yok olmaz: kamış yaylanıp fırlamaz, ağır ağır doğrulur
+    f.yukN += ((z.yuk ?? 0) - f.yukN) * Math.min(1, dt * ((z.yuk ?? 0) > f.yukN ? 12 : 6)); // yük birden yok olmaz: kamış yaylanıp fırlamaz, ağır ağır doğrulur
     const i = z.ucta ? f.IGNE : f.KUR;
     if (z.pim) {
       if (!z.hizli && uzaklik(i, z.pim) > 6) ser(z.pim);

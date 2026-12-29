@@ -329,12 +329,12 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     ben = null; durumlar.clear(); siralar.clear(); ag.abone(['u/+', 'ayar', 'saat', 'davet']); liste.hidden = true; giris();
   }
   // yönetici kişiyi başka odaya aldıysa: balıkla uğraşmıyorken eski tekneden iner, yenisine olduğu yerde biner
-  let odaT = 0;
+  let odaT = 0, odaBekler = false;
   function odayaBak() {
     clearTimeout(odaT); const yeni = odaDuzelt(kayit.oda);
     if (yeni === odam || yenileniyor) return;
-    if (ben && mesgul()) { odaT = setTimeout(odayaBak, 1500); return; }
-    const binikti = !!ben || bekleyen, acikti = !perde.hidden; clearTimeout(binT); bekleyen = false;
+    if (ben && mesgul()) { if (!odaBekler) { odaBekler = true; bildir('Elindeki işi bitirince öbür odaya geçeceksin.', 4); } odaT = setTimeout(odayaBak, 1500); return; }
+    odaBekler = false; const binikti = !!ben || bekleyen, acikti = !perde.hidden; clearTimeout(binT); bekleyen = false;
     if (ben) in_();
     for (const id of [...uyeler.keys()]) cikar(id, true);
     odam = yeni; okundu = 0; koptu = false; uyari = ''; oturum = rastgele(); sira = 0; gorulen.clear();
