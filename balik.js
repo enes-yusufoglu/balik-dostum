@@ -8,6 +8,7 @@ import { don, dunyaya, yerele, tasiyici } from './yon.js';
 import { ortakKur } from './ortak.js';
 import { oyunAn, vakitAdi } from './saat.js';
 import { mevsimde, ayIsigi, goc } from './mevsim.js';
+import { yogunlukHesapla } from './yogunluk.js';
 
 const ceker = (id, tur) => KOVA[tur]?.ceker[id] ?? 0;
 import { deri, pulCiz, egri, burun, yuzgecler, gozYeri } from './balikcizim.js';
@@ -972,6 +973,7 @@ export function balikDunyasi(sahne, dunya) {
     // kovadan alınıp gösterilen balık: denizdekilerden değildir, bir süreye yayılmaz
     goster(id, kilo, uzunluk, ad) { const b = { ...TURLER[id], ad, id, kilo, uzunluk, olcek: uzunluk / 100, x: 0, y: 1, z: 0, derinlik: 0, aci: 0, hiz: 0, faz: 0, tok: 1, mesgul: 'elde', gosteri: true, model: null, kac: 0, sakin: 0, kx: 0, ky: 0, kz: 0, bekle: 0, dur: 0 }; liste.push(b); modelAl(b); return b; },
     yenile(b) { yenile(b); if (b.obek) ortak.gonder({ t: 'al', f: kim(b) }); },
+    yogunluk: (gen) => yogunlukHesapla({ mera, kafesler, turler: turler(), pay: (k, X, Z) => payi(k, X, Z) * gorunum(k), kara, gen }),
     kaynamaya, kaydir, _: { get obekler() { return obekler; }, meraSec, yakinlari, payi, kafesM, yoreDoldur, GOR, gorunum },
   };
 }
