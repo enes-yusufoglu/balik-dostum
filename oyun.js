@@ -81,6 +81,7 @@ import { yemekKur, tokRenk, tokAd } from './yemek.js';
 import { enerjiKur } from './enerji.js';
 import { hatiraKur, hatirla } from './hatira.js';
 import { hitapKur } from './hitap.js';
+import { durumTopla } from './canlikaptan.js';
 import { yemPaylasKur } from './yempaylas.js';
 import { susKur, SUS_AD } from './teknesus.js';
 import { desenBitir } from './balikyigin.js';
@@ -3334,7 +3335,8 @@ function kaptaniUyandir(ne = '', herkese = true) { const k = dunya.insanlar?.kap
 const kaptanDe = (l, herkese = true) => { l = [].concat(l); if (!kaptanDuyulur(3)) return bildir('Kaptan teknede, buradan duymaz.', 3); if (kaptanUyuyor()) kaptaniUyandir('', herkese); kural.cevap(l[0]); kaptanSes.soyle(l, true); if (herkese && oda.acik) oda.olay({ ne: 'kaptan', s: l }); if (!diyalog.acik) bildir('Kaptan: ' + metin(l[0]), 4.5); };
 if (deneme) { deneme.kaptanSes = kaptanSes; }
 const temas = temasKur({ uykulu: () => kaptanUyuyor(), uyar: (ad, sert) => ad === 'kaptan' && kaptanUyuyor() && (kaptaniUyandir('uysic'), true), konum, bosMu, kisiler: () => [['kaptan', dunya.insanlar?.kaptan]], de: (ad, id) => kaptanDe(id), konusur: () => ayar.kaptan !== 0 && !balikta() && !diyalog.acik && !menuAcik && !kaptanSes.konusuyor, dalga: () => deniz.g > 0.62 && !sefer.bagli, vur: (g) => { S.omuz(g); titret([0.12 + g * 0.5, 0.1 + g * 0.35, 0.05 + g * 0.07]); }, gonder: (y) => { if (oda.acik) oda.olay(y); }, digerleri: () => oyuncular, dur: () => { kosu = false; } });
-const diyalog = diyalogKur({ kol: () => kol.bagli, S, bilgi: () => ({ demirli, zincir: zincir.h, meraId: secim.mera, mera: mera(), tekne: balik.tekne, carpma: dunya.carpma, sefer, dumen, surucu: oda.surucu, oltada: o.hal !== 'hazir', yagmur: hava.yagmur, bulut: hava.bulut }), de: kaptanDe, haritaAc, goster: kaptanaGoster, isaret: (n) => isaretYeri({ meraId: secim.mera, tekne: balik.tekne, carpma: dunya.carpma }, n), ses: kaptanSes, cay: () => dunya.insanlar.kaptan.dene('cay', zaman), izin: () => izin.iste(false), pisir: () => asci.sec() });
+const diyalog = diyalogKur({ kol: () => kol.bagli, S, bilgi: () => ({ demirli, zincir: zincir.h, meraId: secim.mera, mera: mera(), tekne: balik.tekne, carpma: dunya.carpma, sefer, dumen, surucu: oda.surucu, oltada: o.hal !== 'hazir', yagmur: hava.yagmur, bulut: hava.bulut }), de: kaptanDe, haritaAc, goster: kaptanaGoster, isaret: (n) => isaretYeri({ meraId: secim.mera, tekne: balik.tekne, carpma: dunya.carpma }, n), ses: kaptanSes, cay: () => dunya.insanlar.kaptan.dene('cay', zaman), izin: () => izin.iste(false), pisir: () => asci.sec(), bildir: (s) => etkinlik.bildirim(s),
+  durum: () => durumTopla({ mera: mera(), tekne: balik.tekne, hal: o.hal, yem: igneK(), taze: igneTaze(), takili: yemHazir(), yemSay: para.yem(secim.yem), bekle: seslenen.bekle, kova: para.liste, vakit: vakitAdi(), yagmur: hava.yagmur, bulut: hava.bulut, ruzgar: ruzgar.g, enerji: enerji.v, kisi: oda.acik ? oda.kisiler.length : 1, yol: sefer.bagli ? 'iskelede bağlı' : sefer.suruyor || sefer.gidecek ? 'yolda' : dumen || oda.surucu ? 'dümende oyuncu var' : demirli ? 'demirde' : 'akıntıyla sürükleniyor' }) });
 // sesli hazır sözler: sesin herkese gider; kaptan da duyar, yeri geldiyse karşılık verir
 const SOZ_CEVAP = { rastgele: ['eyv1', 'eyv7', 'eyv2'], kolay: ['eyv3', 'eyv4'], selam: ['selam2', 'selam3', 'selam4', 'selam5'], cay: ['m_cay', 'm_cay2', 'm_cay3'], yok: ['m_gelmiyor', 'm_gelmiyor2', 'm_gelmiyor3'], sagol: ['m_tesekkur', 'm_tesekkur2', 'm_tesekkur3'], gul: ['m_gul'], hadi: ['eyv2'], tamam: ['eyv2'] };
 let sozAn = -9;

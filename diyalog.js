@@ -2,11 +2,15 @@
 import { noktaBul, derinlikAl } from './turler.js';
 import { metin } from './kaptansoz.js';
 import { cizim } from './simge.js';
+import { canli } from './canlikaptan.js';
 
 const stil = document.createElement('style');
 stil.textContent = `#diyalog{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:29;width:min(94vw,640px);box-sizing:border-box;padding:12px;border-radius:18px;background:#0b2230f2;border:1px solid #ffd16655;box-shadow:0 14px 50px #000a;color:#eef6fa}
 #diyalog[hidden]{display:none} #diyalog .soz{font-size:18px;line-height:1.4;font-weight:600;min-height:50px;display:flex;gap:11px;align-items:flex-start} #diyalog .soz svg{width:30px;height:30px;flex:none;color:var(--altin);margin-top:-1px} #diyalog .soz small{display:block;font-size:13.5px;font-weight:500;color:#a9c6d3}
 #diyalog .sec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px} #diyalog button{min-height:48px;padding:4px 13px;font-size:15.5px;font-weight:700;text-align:left;background:#234355;color:#eef6fa;border-radius:12px;display:flex;gap:9px;align-items:center} #diyalog button svg{width:22px;height:22px;flex:none;color:var(--altin)} #diyalog .kapat{background:#1a3140}
+#diyalog .sor{display:flex;gap:8px;margin-top:10px} #diyalog .sor[hidden]{display:none} #diyalog .sor input{flex:1;min-width:0;height:46px;box-sizing:border-box;border:0;border-radius:12px;padding:0 13px;font:500 16px system-ui;background:#eef6fa;color:#10222c} #diyalog .sor input:focus-visible{outline:3px solid var(--altin)} #diyalog .sor button:disabled{opacity:.5}
+#diyalog .soz .alt{display:flex;gap:12px;align-items:center;margin-top:4px;font-size:12.5px;font-weight:500;color:#a9c6d3} #diyalog .soz .alt button{min-height:32px;padding:0 9px;font-size:12.5px;font-weight:600;border-radius:9px;background:#1a3140}
+body.dokun #diyalog:has(.sor input:focus) .sec{display:none}
 #diyalog .mik.acik{background:var(--altin);color:var(--koyu)} #diyalog .mik.acik svg{color:inherit} #diyalog button b{margin-left:auto;font-size:12px;opacity:.55}
 body:has(#diyalog:not([hidden])) :is(#orta,#bildirim,#bulucu,#tuslar){visibility:hidden}
 @media (max-height:520px){#diyalog{width:min(96vw,760px);padding:8px} #diyalog .sec{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px} #diyalog button{font-size:13px;padding:3px 8px} #diyalog .soz{font-size:15px;min-height:40px}}`;
@@ -16,8 +20,9 @@ const Tani = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 const sade = (s) => s.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 const MIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 
-export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, cay, izin, pisir }) {
-  const p = Object.assign(document.createElement('div'), { id: 'diyalog', hidden: true }), soz = document.createElement('div'), sec = document.createElement('div'); soz.className = 'soz'; sec.className = 'sec'; p.append(soz, sec); document.body.append(p);
+export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, cay, izin, pisir, bildir, durum }) {
+  const p = Object.assign(document.createElement('div'), { id: 'diyalog', hidden: true }), soz = document.createElement('div'), sec = document.createElement('div'); soz.className = 'soz'; sec.className = 'sec'; const sor = document.createElement('div'); sor.className = 'sor'; sor.hidden = true; p.append(soz, sor, sec); document.body.append(p);
+  let yazNo = 0; // her yeni sözde artar; geç gelen canlı cevap başka sözün üstüne yazmaz
   let K = null, kSayfa = null; // K: kaptandan başka biriyle konuşuluyorsa o kişi (mico.js)
   const sayac = {}; let tani = null, dugmeler = [], kapanir = 0, sorulan = '';
   // aynı soruya sırayla başka cevap
@@ -28,8 +33,24 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
     if (!y.length) { g = []; y = l.length > 1 ? l.filter((x) => x !== son) : l; } const x = y[Math.floor(Math.random() * y.length)]; torbalar[ad] = [...g, x]; try { localStorage.setItem('balik-torba', JSON.stringify(torbalar)); } catch {} return x;
   };
   const rast = (ad, n) => sirayla(ad, ...Array.from({ length: n }, (_, i) => ad + (i + 1))), bir = (ad, n) => sirayla(ad, ad, ...Array.from({ length: n - 1 }, (_, i) => ad + (i + 2)));
-  function yaz(l, ben) { soz.innerHTML = K ? K.simge : cizim('dumen'); const y = document.createElement('div'); if (ben) { const k = document.createElement('small'); k.textContent = 'Sen: ' + ben; y.append(k); } y.append([].concat(l).map(K ? K.metin : metin).join(' ')); soz.append(y); }
-  function cevap(l, ben) { yaz(l, ben); (K ? K.de : de)(l); }
+  function yaz(l, ben) { yazNo++; soz.innerHTML = K ? K.simge : cizim('dumen'); const y = document.createElement('div'); if (ben) { const k = document.createElement('small'); k.textContent = 'Sen: ' + ben; y.append(k); } y.append([].concat(l).map(K ? K.metin : metin).join(' ')); soz.append(y); }
+  function cevap(l, ben) { yaz(l, ben); (K ? K.de : de)(l); if (!K && ben) canli.ekle(ben, [].concat(l).map(metin).join(' ')); }
+
+  // ---------- canlı cevap (canlikaptan.js) ----------
+  const kutu = Object.assign(document.createElement('input'), { type: 'text', maxLength: 160, autocomplete: 'off', enterKeyHint: 'send', placeholder: 'Kaptana bir şey sor' }), sorD = document.createElement('button'); kutu.setAttribute('aria-label', 'Kaptana soru'); sorD.textContent = 'Sor'; sor.append(kutu, sorD);
+  const gonder = () => { const s = kutu.value.trim(); if (!s || sorD.disabled) return; kutu.value = ''; if (document.body.classList.contains('dokun')) kutu.blur(); clearTimeout(kapanir); anla(s); };
+  sorD.onclick = () => { sorD.blur(); gonder(); };
+  for (const t of ['keydown', 'keyup']) kutu.addEventListener(t, (e) => { if (t === 'keydown' && e.code === 'Escape') { kutu.blur(); return; } if (t === 'keydown' && (e.key === 'Enter') && !e.isComposing) { e.preventDefault(); gonder(); } e.stopPropagation(); }); // yazılanlar oyuna gitmesin
+  const vv = window.visualViewport, kaldir = () => { const k = vv && document.activeElement === kutu ? innerHeight - vv.height - vv.offsetTop : 0; p.style.bottom = k > 80 ? k + 8 + 'px' : ''; }; vv?.addEventListener('resize', kaldir); vv?.addEventListener('scroll', kaldir); kutu.addEventListener('focus', kaldir); kutu.addEventListener('blur', kaldir); // telefon klavyesi pencereyi örtmesin
+  const sorCiz = () => { sor.hidden = !!K || !canli.acik; };
+  // soruyu yollar; cevap gelmezse yedek (hazır söz) konuşur
+  async function canliSor(ben, yedek) {
+    yaz([], ben); const y = document.createElement('span'); y.textContent = 'Kaptan düşünüyor…'; soz.lastChild.append(y); const n = yazNo; sorD.disabled = true;
+    const c = await canli.sor(ben, durum()); sorD.disabled = false; if (p.hidden || n !== yazNo) return;
+    if (!c.id) { if (c.neden === 'yok') return yedek(); yaz([], ben); soz.lastChild.append(c.neden === 'kisisel' ? 'Telefon, adres gibi şeyleri burada yazma. Onlar sana kalsın.' : 'Bugünlük soruların bitti. Yarın gene sorarsın, düğmeler hep açık.'); return; }
+    yaz(c.id, ben); de(c.id, false); const a = document.createElement('div'), b = document.createElement('button'); a.className = 'alt'; b.textContent = 'Bu sözü bildir'; a.append('Yapay zekâ yazdı', b); soz.lastChild.append(a);
+    b.onclick = () => { b.blur(); canli.unut(); ses.sus(); const g = bildir(c.yazi); yaz([]); soz.lastChild.append(g ? 'Sözü kaldırdım, bildirimin kaydedildi.' : 'Sözü kaldırdım.'); };
+  }
 
   // ---------- cevaplar ----------
   const derinlik = () => { const d = bilgi(), m = derinlikAl(d.mera, d.tekne.x, d.tekne.z), n = noktaBul(d.mera, d.tekne.x, d.tekne.z); return ['d' + (m >= 65 ? 70 : m >= 57.5 ? 60 : Math.max(5, Math.round(m / 5) * 5)), { kum: 'kum', kaya: 'kaya', ot: 'ot' }[n?.dip ?? 'kum'] ?? 'kum']; };
@@ -94,8 +115,10 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
   }
   // söylenenden ne istendiğini çıkarır; ilk uyan geçerlidir
   function anla(ham) {
-    const s = sade(ham), var_ = (r) => r.test(s), d = bilgi(), ben = ham.trim(); if (onSoz && onSoz.anla(s, ben, api)) return; if (K) return kSayfa.anla(s, ben);
-    if (sorulan === 'nasil' && !var_(/götür|gid|dön|balık/)) return nasil(var_(/kötü|değil|yok|yorgun|hasta|sıkıl|bezgin|üzgün|idare/) ? 'm_nasil_kotu' : 'm_nasil_iyi', ben);
+    const s = sade(ham), var_ = (r) => r.test(s), d = bilgi(), ben = ham.trim();
+    if (/ölmek isti|intihar|kendimi öldür|kendime zarar|canıma kıy/.test(s)) { yaz([], ben); soz.lastChild.append('Bunu tek başına taşıma. Şimdi güvendiğin bir büyüğe söyle; tehlike varsa hemen 112\'yi ara.'); return; }
+    if (onSoz && onSoz.anla(s, ben, api)) return; if (K) return kSayfa.anla(s, ben);
+    if (sorulan === 'nasil' && !canli.acik && !var_(/götür|gid|dön|balık/)) return nasil(var_(/kötü|değil|yok|yorgun|hasta|sıkıl|bezgin|üzgün|idare/) ? 'm_nasil_kotu' : 'm_nasil_iyi', ben);
     sorulan = '';
     if (var_(/iskele|limana|eve dön|kıyıya|dönelim|geri dön|balık hal/) && !d.sefer.bagli) return don(ben);
     if (var_(/vazgeç|dur(alım|sana)?( |$)|bekle/) && (d.sefer.hedef || d.sefer.suruyor)) { d.sefer.dur(); cevap(bir('vazgec', 4), ben); return kapatirken(); }
@@ -117,14 +140,16 @@ export function diyalogKur({ kol, S, bilgi, de, haritaAc, goster, isaret, ses, c
       [/nasılsın|naber|ne haber|nasıl gidiyor|iyi misin/, () => { sorulan = 'nasil'; return sirayla('nasil', 'm_nasil', 'm_nasil2', 'm_nasil3'); }], [/teşekkür|sağ ol|eyvallah|eline sağlık/, () => bir('m_tesekkur', 3)], [/görüşürüz|hoşça|rastgele|kolay gelsin/, () => { kapatirken(3200); return rast('eyv', 8); }],
       [/merhaba|selam|kaptan|reis|günaydın/, () => rast('buyur', 12)],
     ];
-    for (const [r, f] of L) if (var_(r)) return cevap(f(), ben);
-    cevap(sirayla('anlamadi', 'anla3', 'anla1', 'anla2'), ben);
+    const hazirSoz = () => { for (const [r, f] of L) if (var_(r)) return cevap(f(), ben); cevap(sirayla('anlamadi', 'anla3', 'anla1', 'anla2'), ben); };
+    // iş isteyen söz (çay, pişirme, dümen, veda) burada görülür; gerisini canlı kaptan cevaplar
+    if (!canli.acik || L[0][0].test(s) || /çay (ver|koy|getir|yap|iç)|bir çay|çay var|dümen|görüşürüz|hoşça|rastgele|kolay gelsin/.test(s)) return hazirSoz();
+    canliSor(ben, hazirSoz);
   }
 
   // on: az önce olan bir şeye cevap (temas.js); söz zaten söylendiyse yalnız yazısı çıkar
   let onSoz = null; const api = { cevap: (l, b) => { onSoz = null; cevap(l, b); }, kapatirken, ana: () => { onSoz = null; ciz(K ? kSayfa.ana : ana); } };
-  function ac(kisi = null, on = null) { if (!p.hidden) return; clearTimeout(kapanir); p.hidden = false; sorulan = ''; K = kisi; onSoz = on; if (K) kSayfa = K.ana({ bilgi, cevap, ciz, kapatirken }); if (on) { yaz(on.soz); if (!on.yeni) (K ? K.de : de)(on.soz); return ciz(on.sayfa(api)); } if (K) { const b = K.selam(); yaz(b); K.de(b, false); return ciz(kSayfa.ana); } const b = rast('buyur', 12); yaz(b); de(b, false); ciz(ana); }
-  function kapat() { clearTimeout(kapanir); if (p.hidden) return; p.hidden = true; const t = tani; tani = null; try { t?.abort(); } catch {} }
+  function ac(kisi = null, on = null) { if (!p.hidden) return; clearTimeout(kapanir); p.hidden = false; sorulan = ''; K = kisi; onSoz = on; sorD.disabled = false; sorCiz(); if (K) kSayfa = K.ana({ bilgi, cevap, ciz, kapatirken }); if (on) { yaz(on.soz); if (!on.yeni) (K ? K.de : de)(on.soz); return ciz(on.sayfa(api)); } if (K) { const b = K.selam(); yaz(b); K.de(b, false); return ciz(kSayfa.ana); } const b = rast('buyur', 12); yaz(b); de(b, false); ciz(ana); }
+  function kapat() { clearTimeout(kapanir); if (p.hidden) return; p.hidden = true; if (document.activeElement === kutu) kutu.blur(); kutu.value = ''; const t = tani; tani = null; try { t?.abort(); } catch {} }
   addEventListener('keydown', (e) => { if (p.hidden || e.repeat || e.target.closest?.('input')) return; if (e.code === 'Escape') return kapat(); const n = /^(?:Digit|Numpad)([1-9])$/.exec(e.code); if (n) dugmeler[n[1] - 1]?.click(); });
   return { ac, kapat, dinle, anla, get kisi() { return p.hidden ? null : K; }, get acik() { return !p.hidden; } };
 }

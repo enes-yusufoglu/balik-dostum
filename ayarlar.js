@@ -14,6 +14,7 @@ import { okundu, okunmayan, isaretle, hepsiOkundu, tarih, okunmaDinle } from './
 import { kayit, adHatasi, adDuzelt } from './kayit.js';
 import { hitap, hitapAl, hitapYaz } from './hitap.js';
 import { bulut } from './bulut.js';
+import { canli } from './canlikaptan.js';
 import { yukleme } from './pwa.js';
 import { avKaydiAc } from './avkaydi.js';
 import { karakterSatirlari, onizleme } from './karakter.js';
@@ -160,6 +161,7 @@ export function ayarlarKur(o) {
       is('Namaz vakti', sehirAdi, () => o.sehirSec(ciz), 'İlini seç: ışıklı tabela oranın bugünkü vakitlerini gösterir, mescidin kıblesi de ona göre döner. Teknedeki tabelaya bakıp da seçebilirsin.'),
       acik('Vakit girince haber ver', 'ezan', 1, 'İmsak, öğle, ikindi, akşam ve yatsıda bir kez yazar.'),
       sec('Kaptan ne kadar konuşsun', [[1, 'Gerektiğinde'], [2, 'Sohbeti bol'], [0, 'Yalnız sorunca']], () => ayar.kaptan ?? 1, (v) => { ayar.kaptan = v; sakla(); }, 1, 'Uzaktayken ve sen iskeledeyken susar. Aynı sözü üst üste söylemez.'),
+      ...(canli.kurulu ? [sec('Kaptana soru yaz', [[0, 'Kapalı'], [1, 'Açık']], () => ayar.canli ?? 0, (v) => { ayar.canli = v; sakla(); if (v) canli.yokla().then(() => ciz()); }, 0, (ayar.canli && canli.hazir === false ? 'Şu an bağlanamıyor, kaptan hazır sözleriyle cevap verir. ' : '') + 'Cevabı yapay zekâ (Claude) yazar. Sorun ve o anki deniz durumu internete gider; adın gitmez, oyun konuşmayı saklamaz. Günde 20 soru. Adını, telefonunu, adresini yazma.')] : []),
       ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
       ...(yoneticiMi() ? [is('Yönetici paneli', () => 'Aç', yonetici, 'Kişiler, odaları (Aile, İş, Yedek), kullanıcı adları ve ilk şifreler. Şifreyle açılır.')] : []),
     ],

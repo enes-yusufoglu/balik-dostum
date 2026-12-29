@@ -59,7 +59,7 @@ export function hitapKur({ soyle }) {
     ek('hal', 1.5);
     return l;
   };
-  return { guncelle(dt, d) {
+  return { get bekle() { return bekle; }, guncelle(dt, d) {
     an += dt; bekle = d.hal === 'bekle' ? bekle + dt : 0;
     if ((sure -= dt) > 0) return; sure = 9; if (!d.uygun || !['hazir', 'bekle'].includes(d.hal)) return;
     const l = adaylar(d); let r = Math.random() * l.reduce((t, x) => t + x[1], 0); const k = l.find((x) => (r -= x[1]) <= 0)?.[0]; if (!k) return;

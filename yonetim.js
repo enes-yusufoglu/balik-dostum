@@ -125,7 +125,7 @@ export function yonetimKur({ bildir, degisti }) {
   }
   const gun = (t) => { const a = new Date(), b = new Date(t); a.setHours(0, 0, 0, 0); const f = Math.ceil((a - b) / 86400000); return f <= 0 ? 'bugün' : f === 1 ? 'dün' : b.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }); }, saatYaz = (t) => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
   const meraAd = (m) => MERALAR[m]?.ad ?? m, YERDE = { tekne: 'teknede', kiyi: 'kıyıda', giris: 'giriş ekranında' };
-  const olayYaz = ([dk, kod, v], b) => `${saatYaz(b + dk * 60000)} ${kod === 'b' ? `${TURLER[v.split(' ')[0]]?.ad ?? v.split(' ')[0]} ${Math.round(Number(v.split(' ')[1]) * 1000)} g tuttu` : kod === 'm' ? `${meraAd(v)} merasına geçti` : kod === 'y' ? (v === 'tekne' ? 'tekneye çıktı' : v === 'kiyi' ? 'kıyıya indi' : 'tekneden ayrıldı') : kod === '+' ? `${v} TL kazandı` : `${v} TL harcadı`}`;
+  const olayYaz = ([dk, kod, v], b) => `${saatYaz(b + dk * 60000)} ${kod === 'b' ? `${TURLER[v.split(' ')[0]]?.ad ?? v.split(' ')[0]} ${Math.round(Number(v.split(' ')[1]) * 1000)} g tuttu` : kod === 'm' ? `${meraAd(v)} merasına geçti` : kod === 'y' ? (v === 'tekne' ? 'tekneye çıktı' : v === 'kiyi' ? 'kıyıya indi' : 'tekneden ayrıldı') : kod === 'k' ? `kaptanın sözünü bildirdi: "${v}"` : kod === '+' ? `${v} TL kazandı` : `${v} TL harcadı`}`;
   function izKisi(k, l) {
     if (!l.length) return el('div', { className: 'iz' }, el('div', { className: 'bs' }, el('b', { textContent: k.u }), el('i', { textContent: 'kayıt yok' })));
     const z = ozetle(l), enSaat = Math.max(1, ...z.saat), ac = izAcik === k.k, bil = (ad, v) => el('span', {}, `${ad} `, el('b', { textContent: v }));

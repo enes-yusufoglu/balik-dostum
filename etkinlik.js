@@ -25,6 +25,8 @@ export function etkinlikKur({ durum }) {
     gor = new Set(kayit.hepsi().map((b) => b[0])); sonTl = d.tl; sonYer = d.yer; sonMera = d.mera; sonIm = ''; imT = 0; gonT = 40;
   }
   const bas = (ad) => { if (!su) return; const t = su.t ??= {}; if (t[ad] || Object.keys(t).length < 45) t[ad] = (t[ad] ?? 0) + 1; };
+  // "Bu sözü bildir": yalnız kaptanın sözü yazılır, oyuncunun sorusu yazılmaz. Bir girişte en çok beş
+  const bildirim = (s) => { if (!su || su.o.filter((x) => x[1] === 'k').length >= 5) return false; su.o.push([Math.round((Date.now() - su.b) / 60000), 'k', String(s).slice(0, 220)]); if (su.o.length > OLAY_EN) su.o.shift(); yaz(); return true; };
   const bitir = () => { if (su) { su.e = 1; su = null; yaz(); } };
   function kisi() { // yalnız kullanıcı adıyla girenler
     const y = kayit.uye && !kayit.uye.gecmez ? kayit.id : null;
@@ -65,7 +67,7 @@ export function etkinlikKur({ durum }) {
   setInterval(bak, ARA * 1000);
   addEventListener('pagehide', () => { yaz(); });
   addEventListener('visibilitychange', () => { if (document.hidden && su) { yaz(); yolla(); } });
-  return { bas, get oynuyor() { return bosT < BOSTA; }, yolla, get simdi() { return su; }, get sirada() { return l; } };
+  return { bas, bildirim, get oynuyor() { return bosT < BOSTA; }, yolla, get simdi() { return su; }, get sirada() { return l; } };
 }
 
 // ---------- yöneticinin ekranı için özet ----------
