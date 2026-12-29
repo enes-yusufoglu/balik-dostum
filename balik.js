@@ -8,6 +8,7 @@ import { don, dunyaya, yerele, tasiyici } from './yon.js';
 import { ortakKur } from './ortak.js';
 import { oyunAn, vakitAdi } from './saat.js';
 import { mevsimde, ayIsigi, goc } from './mevsim.js';
+import { SAPAR, sapPay } from './huylar.js';
 import { yogunlukHesapla } from './yogunluk.js';
 import { gecitler, gecitYeri, gecitYolu } from './gecit.js';
 
@@ -214,8 +215,9 @@ const EKMEK_YUZER = 60; // sn: ekmek ıslanana kadar yüzeyde
 const AVUC = 125, DOYUM = { hamur: 1.1, yengec: 0.6, karides: 1, sardalya: 1.3, ekmek: 0.9 }, SINDIRIM = 1100;
 const mide = (b) => 190 * Math.max(0.02, b.kilo) ** 0.8; // gram: 150 gramlık ufaklık 42, bir kiloluk balık 190 gramda doyar; kalabalık sürüyü doyurmak kovalarca yem ister
 // balık kendi katından ne kadar ayrılır (m): dip balığı dipte, orta su balığı kendi derinliğinde beslenir
-// sürüler tek kata bağlı değildir: kalkar, orta suda gezer, yine iner. Değer: su boyunun en çok ne kadarını çıkar (dip balığı) ya da iner (üst su balığı)
+// her türün alıştığı bir kat vardır, onun çevresinde hafifçe oynar (GUNLUK payı kadar); büyük sapma seyrektir (huylar.js SAPAR). Değer: su boyunun payı
 const KALKIS = { istavrit: 0.85, kolyoz: 0.85, kupes: 0.75, izmarit: 0.55, levrek: 0.6, sarpa: 0.45, sinarit: 0.4, isparoz: 0.22, sarigoz: 0.2, balon: 0.3, karagoz: 0.14, sargoz: 0.14, yabani: 0.12, mercan: 0.12, cipura: 0.12, kirma: 0.08, lufer: 0.45, palamut: 0.4, akya: 0.45, tombik: 0.45, avci: 0.3, iskarmoz: 0.3, loligo: 0.3 };
+const GECECI = { istavrit: 1, kolyoz: 1, kupes: 1, izmarit: 1 }; // gece yükselir
 const seviye = (b, dip) => (b.dipPay != null ? dip - b.dipPay - (b.obek?.kalk ?? 0) * dip : b.derinlik + (b.obek?.kalk ?? 0) * dip);
 const bant = (b, dip) => (b.atilgan ? b.atilgan * 0.6 : b.dipPay != null ? 1.2 + dip * 0.03 : b.derin <= 0.15 ? 2.5 + dip * 0.06 : 2 + dip * 0.13);
 const hs = (i, j) => { const v = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -293,9 +295,14 @@ export function balikDunyasi(sahne, dunya) {
   }
   // yeri ortak saatten ve sürünün numarasından çıkar: teknedeki herkes sürüyü aynı katta görür
   function kalkis(o) {
-    const en = KALKIS[o.id]; if (!en || o.baba) return 0; const taban = en > 0.5 ? 0.2 : 0.35;
+    if (o.baba) return 0; const s = sapma(o), en = (KALKIS[o.id] ?? 0) * (GECECI[o.id] && vakitAdi() === 'gece' ? 0.8 : 0.35); if (!en) return s; const taban = en > 0.2 ? 0.2 : 0.35;
     const P = 70 + karma(o.no, 'kp') % 80, t = (vakit + karma(o.no, 'kf') % 1000) / P, i = Math.floor(t), h = (n) => { const v = karma(o.no, n, 'kat') % 1000 / 1000; return v < taban ? 0 : (v - taban) / (1 - taban); };
-    const u = sinirla((t - i - 0.55) / 0.45, 0, 1), a = h(i); return (a + (h(i + 1) - a) * u * u * (3 - 2 * u)) * en * (o.koku ? 0.3 : o.yer && en < 0.5 ? 0.5 : 1); // yem kokusu sürüyü yeme yaklaştırır
+    const u = sinirla((t - i - 0.55) / 0.45, 0, 1), a = h(i); return Math.max(s, (a + (h(i + 1) - a) * u * u * (3 - 2 * u)) * en * (o.koku ? 0.3 : 1)); // yem kokusu sürüyü yeme yaklaştırır
+  }
+  // seyrek şaşırtma: birkaç dakika başka katta gezer, sonra alıştığı yere döner
+  function sapma(o) {
+    const en = SAPAR[o.id]; if (!en) return 0; const P = 200 + karma(o.no, 'sp') % 160, t = (vakit + karma(o.no, 'sf') % 1000) / P, i = Math.floor(t), z = karma(o.no, i, 'sap') % 1000 / 1000, pay = sapPay(o.id);
+    if (z >= pay) return 0; const s = (t - i) * P, u = sinirla(Math.min(s, P - s) / 30, 0, 1); return en * (0.45 + 0.55 * z / pay) * u * u * (3 - 2 * u) * (o.koku ? 0.3 : 1);
   }
   const kafesM = (X, Z) => { let m = Infinity; for (const [x, z] of kafesler) m = Math.min(m, Math.hypot(X - x, Z - z) - 8.5); return m; };
   // türün burada sürü olma ağırlığı: vuruş payı, sürüsü kalabalık olana, yemi çabuk kapana göre düzeltilir ki tutulan balık paya uysun

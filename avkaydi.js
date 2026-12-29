@@ -10,6 +10,7 @@ import { komsu } from './kolarayuz.js';
 import { simge as yemSimge } from './simge.js';
 import { gunlukOku } from './avgunlugu.js';
 import { mevsimYazi, mevsimde } from './mevsim.js';
+import { SAPAR } from './huylar.js';
 import { saatYaz } from './saat.js';
 
 const stil = document.createElement('style');
@@ -94,7 +95,7 @@ function detay(id, t) {
       sat('Kaptanın notu', el('em', { textContent: T.not })))),
     el('div', { className: 'dBil' },
       sat('En bol yerler', ...y.map((r) => el('span', { className: 'dYer', innerHTML: `<b>${r.ad}</b><i style="--w:${Math.round(r.p / enP * 100)}%"></i><small>${r.nok ? `${r.nok.ad}, ${balikDerin(id, r.nok.derin)} m` : ''}</small>` }))),
-      sat('Nerede durur', `${durdugu(id)}. ${B.yer}`),
+      sat('Nerede durur', `${durdugu(id)}. ${B.yer}${SAPAR[id] ? TURLER[id].kat || TURLER[id].derin > 0.6 ? ' Ara sıra orta suya çıkıp şaşırtır.' : ' Ara sıra aşağı kata iner.' : ''}`),
       sat('Sürüsü', suruYazi(id)),
       sat('Saati', B.saat),
       sat('Mevsimi', mevsimYazi(id) + (mevsimde(id) ? ' · şimdi tam zamanı' : '')),

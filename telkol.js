@@ -136,10 +136,23 @@ let telTit = 0;
 kol.telTitret = (sol, sag, oynatici) => {
   const yer = ayar.titYer ?? 'oto'; if (!navigator.vibrate) return true;
   if (yer === 'kol' || (yer === 'oto' && oynatici)) { if (telTit) { navigator.vibrate(0); telTit = 0; } return true; }
-  const g = Math.min(1, Math.max(sol, sag * 0.7)), an = performance.now();
-  if (g < 0.06) { if (telTit) navigator.vibrate(0); telTit = 0; } else if (an - telTit > 150) { telTit = an; const a = Math.max(6, Math.round(g * 40)), k = []; for (let t = 0; t < 200; t += 40) k.push(a, Math.max(1, 40 - a)); navigator.vibrate(g > 0.9 ? 200 : k); }
   return yer !== 'telefon';
 };
+// telefonun motoru yalnız açılıp kapanır: kuvvet, dokunuşun uzunluğuyla anlatılır. Kol yoksa ya da kol titremiyorsa telefon titrer
+const telde = () => { if (!navigator.vibrate || !(navigator.maxTouchPoints > 0)) return false; const yer = ayar.titYer ?? 'oto'; return yer === 'kol' ? false : yer !== 'oto' ? true : !kol.bagli || (!!kol.duz && !navigator.getGamepads?.()[kol.duz.no]?.vibrationActuator?.playEffect); };
+let vurSon = 0, vurG = 0;
+kol.telVur = (kalip, kat = 1) => {
+  const l = kalip.map(([a, b, sure, gec = 0]) => [gec * 1000, sure * 1000, Math.min(1, Math.max(a, b * 0.7) * kat)]).filter((x) => x[2] >= 0.1).sort((a, b) => a[0] - b[0]); if (!l.length || !telde()) return;
+  const an = performance.now(), g = Math.max(...l.map((x) => x[2])); if (an < vurSon && g < vurG * 0.8) return; // güçlü vuruşu zayıf olan kesmez
+  const k = []; let t = 0;
+  for (const [gec, sure, s] of l) { const ac = Math.round(Math.max(12 + 34 * s, Math.min(400, sure * (0.35 + 0.65 * s)))), ara = Math.round(gec - t); if (ara >= 12) { if (!k.length) k.push(0); k.push(ara, ac); t += ara + ac; } else if (k.length) { k[k.length - 1] += ac; t += ac; } else { k.push(ac); t = ac; } }
+  vurSon = an + t; vurG = g; telTit = an + t; navigator.vibrate(k);
+};
+// çekerken misinanın yükü: aralıklı kısa dokunuş, yük arttıkça uzar ve sıklaşır
+kol.telSurek = (g) => { const an = performance.now(); if (g < 0.14 || an < vurSon + 60 || an - telTit < 460 - 260 * Math.min(1, g) || !telde()) return; telTit = an; navigator.vibrate(Math.round(10 + 34 * Math.min(1, g))); };
+// telefon döndürülünce tutuş yeniden bulunur: yatayda da dikte de düz hâl o anki tutuştur
+const dondu = () => { E.dik = null; E.sap = [0, 0, 0]; onceG = null; E.donus = E.dikey = E.arti = E.eksi = 0; E.orta = true; durgun = performance.now(); };
+(screen.orientation?.addEventListener ? screen.orientation : window).addEventListener(screen.orientation?.addEventListener ? 'change' : 'orientationchange', dondu);
 if ((ayar.jiro === 'tel' || ayar.jiro === 'takili') && telKol.var) {
   dinle(true); E.orta = true; durgun = performance.now(); // her açılışta tutuş yeniden bulunur
   // iPhone her açılışta dokunuşla izin ister
