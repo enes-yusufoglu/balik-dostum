@@ -129,7 +129,7 @@ export const YEMEK = {
   sariyer: { kat: 0, marka: 'Sarıyer', ad: 'kola', kisa: 'kola', tl: 35, tok: 6, kap: 'teneke', renk: ['#8f1420', '#f6ecd2', '#8f1420'], not: 'Soğuk kutu' },
   kristal: { kat: 0, marka: 'Kristal', ad: 'kola', kisa: 'kola', tl: 30, tok: 6, kap: 'teneke', renk: ['#c22030', '#1d2b52', '#ffffff'], not: 'Soğuk kutu' },
   tarim: { kat: 0, marka: 'Tarım Kredi', ad: 'kola', kisa: 'kola', tl: 25, tok: 6, kap: 'sise', renk: ['#4a2217', '#2f8f4b', '#ffffff'], not: 'Kooperatif marketinden' },
-  burcak: { kat: 1, sekil: 'biskuvi', marka: 'Eti', ad: 'Burçak', kisa: 'Burçak', tl: 25, tok: 16, kap: 'paket', renk: ['#d9a13a', '#8a5a1f', '#5b2a10'], not: 'Kepekli bisküvi' },
+  burcak: { kat: 1, sekil: 'biskuvi', marka: 'Eti', ad: 'Burçak', kisa: 'Burçak', tl: 30, tok: 16, kap: 'paket', renk: ['#d9a13a', '#8a5a1f', '#5b2a10'], not: 'Kepekli bisküvi' },
   crax: { kat: 1, sekil: 'cubuk', marka: 'Eti', ad: 'Crax', kisa: 'Crax', tl: 20, tok: 11, kap: 'paket', renk: ['#e8c02f', '#c8342b', '#a01e1e'], not: 'Tuzlu çubuk kraker' },
   browni: { kat: 2, sekil: 'kek', marka: 'Eti', ad: 'Browni', kisa: 'Browni', tl: 25, tok: 14, kap: 'paket', renk: ['#4b2413', '#7d4322', '#f7dfae'], not: 'Çikolatalı kek' },
   tcikolata: { kat: 2, sekil: 'cikolata', marka: 'Torku', ad: 'çikolata', kisa: 'çikolata', tl: 40, tok: 15, kap: 'paket', renk: ['#6a2a1a', '#c98a4a', '#fff1d6'], not: 'Sütlü' },
@@ -144,12 +144,12 @@ export const YEMEK = {
   tayran: { kat: 0, marka: 'Torku', ad: 'ayran', kisa: 'ayran', tl: 15, tok: 7, kap: 'bardak', renk: ['#f4f8fb', '#2466a8', '#ffffff'], not: 'Soğuk bardak' },
   bayran: { kat: 0, marka: 'Binvezir', ad: 'ayran', kisa: 'ayran', tl: 14, tok: 7, kap: 'bardak', renk: ['#f4f8fb', '#2f8f5b', '#ffffff'], not: 'Ekşi, köpüklü' },
   cin: { kat: 1, marka: 'Eti', ad: 'Cin', kisa: 'Cin', tl: 15, tok: 9, sekil: 'biskuvi', kap: 'paket', renk: ['#f08a1f', '#fff1d6', '#ffffff'], not: 'Portakallı bisküvi' },
-  tutku: { kat: 1, marka: 'Eti', ad: 'Tutku', kisa: 'Tutku', tl: 25, tok: 15, sekil: 'biskuvi', kap: 'paket', renk: ['#7a1f3a', '#d9a13a', '#ffe9b8'], not: 'Kremalı bisküvi' },
+  tutku: { kat: 1, marka: 'Eti', ad: 'Tutku', kisa: 'Tutku', tl: 30, tok: 15, sekil: 'biskuvi', kap: 'paket', renk: ['#7a1f3a', '#d9a13a', '#ffe9b8'], not: 'Kremalı bisküvi' },
   craxb: { kat: 1, marka: 'Eti', ad: 'Crax baharatlı', kisa: 'Crax', tl: 20, tok: 11, sekil: 'cubuk', kap: 'paket', renk: ['#c8342b', '#f0c22f', '#ffffff'], not: 'Baharatlı çubuk kraker' },
   favorimo: { kat: 1, marka: 'Torku', ad: 'Favorimo', kisa: 'Favorimo', tl: 35, tok: 17, sekil: 'biskuvi', kap: 'paket', renk: ['#5b2a16', '#f0d9a8', '#ffffff'], not: 'Çikolata kremalı bisküvi' },
   tkeyif: { kat: 1, marka: 'Torku', ad: 'Tam Keyfim', kisa: 'Keyfim', tl: 30, tok: 16, sekil: 'biskuvi', kap: 'paket', renk: ['#b5342c', '#f3d9a0', '#ffffff'], not: 'Kremalı bisküvi' },
   petito: { kat: 2, marka: 'Eti', ad: 'Petito', kisa: 'Petito', tl: 15, tok: 8, sekil: 'cikolata', kap: 'paket', renk: ['#f4c430', '#7a4422', '#8a2f1a'], not: 'Ayıcıklı sütlü çikolata' },
-  karam: { kat: 2, marka: 'Eti', ad: 'Karam', kisa: 'Karam', tl: 30, tok: 13, sekil: 'cikolata', kap: 'paket', renk: ['#2c1a14', '#b8863a', '#f3dca0'], not: 'Bitter çikolata' },
+  karam: { kat: 2, marka: 'Eti', ad: 'Karam', kisa: 'Karam', tl: 45, tok: 13, sekil: 'cikolata', kap: 'paket', renk: ['#2c1a14', '#b8863a', '#f3dca0'], not: 'Bitter çikolata' },
   hosbes: { kat: 2, marka: 'Eti', ad: 'Hoşbeş', kisa: 'Hoşbeş', tl: 20, tok: 12, sekil: 'gofret', kap: 'paket', renk: ['#1f7a8c', '#f0d9a8', '#ffffff'], not: 'Kremalı gofret' },
   tno1: { kat: 2, marka: 'Torku', ad: 'No:1', kisa: 'No:1', tl: 15, tok: 10, sekil: 'gofret', kap: 'paket', renk: ['#8a1f24', '#e2b25f', '#ffffff'], not: 'Fındıklı gofret' },
   popkek: { kat: 2, marka: 'Eti', ad: 'Popkek', kisa: 'Popkek', tl: 15, tok: 13, sekil: 'kek', kap: 'paket', renk: ['#f7e9cf', '#b0203a', '#b0203a'], not: 'Vişneli kek' },
@@ -168,11 +168,11 @@ export const TOK = { basla: 85, cokAc: 15, ac: 35, fazla: 110, en: 150, dk: 1.1 
 // Deniz mağazası (TL). Listede olmayan parça herkeste vardır: dededen kalma kamış, eski makine, 0.20 misina, ince köstek, dip takımları
 export const MAGAZA = {
   kamis: { dipcam: 700, sparrow: 1500, sam27: 1100, spingiris: 1200, lrfgiris: 1300, dip: 1800, spin: 2900, lrf: 3400, jig: 4200, sam30: 4800, dipkarbon: 5200, agir: 5500, diputun: 6500, spinust: 7200, lrfust: 7800, jigyavas: 9500, alivio: 1250, vengbot: 2600, catbot: 3300, matrix: 1900, rockfish: 3100, catspin: 1700, vengspin: 2700, strobe: 2400, spectra: 3900 },
-  makine: { kucuk: 800, ares: 1700, buyuk: 3200, m8000: 6800, m10000: 11500, sienna25: 1100, sienna40: 2100, ninja25: 2700, ninja40: 3600, battle60: 5200, battle80: 6000 },
-  misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, winx: 480, kalin: 750, jig: 1200, jb13: 700, jb18: 820, jb24: 1050, invizi: 190 },
+  makine: { kucuk: 800, ares: 1700, buyuk: 3200, m8000: 6800, m10000: 11500, sienna25: 2400, sienna40: 2800, ninja25: 4300, ninja40: 4900, battle60: 10900, battle80: 12500 },
+  misina: { mono25: 120, mono: 150, mono45: 220, ince: 350, winx: 480, kalin: 750, jig: 1200, jb13: 1480, jb18: 1600, jb24: 1800, invizi: 190 },
   kostek: { orta: 90, kalin: 160, kalin60: 280, kalin80: 420 },
-  igne: { cinu4u: 15, sode10: 25, aber6: 30, beak1: 45, cinu4c: 60, daire30: 70, oshau50: 95, maruto16: 40, mustad1: 65, owner10: 80, mustad30: 55, mutu10: 75, beak20: 60 }, // paketi
-  alet: { sukam: 3800, poset: 40, buzluk1: 900, buzluk2: 2400, buzluk3: 5200 },
+  igne: { cinu4u: 15, sode10: 25, aber6: 30, beak1: 60, cinu4c: 80, daire30: 100, oshau50: 140, maruto16: 60, mustad1: 135, owner10: 160, mustad30: 120, mutu10: 130, beak20: 90 }, // paketi
+  alet: { sukam: 3800, poset: 40, buzluk1: 1100, buzluk2: 1750, buzluk3: 3200 },
   takim: { uclu: 90, capari: 90, surgulu: 120, samandira: 130, yayli: 140, spin: 260, atcek: 320 },
 };
 MAGAZA.giysi = Object.fromEntries(Object.entries(GIYIM).flatMap(([k, o]) => Object.entries(o).map(([v, f]) => [k + v, f])));

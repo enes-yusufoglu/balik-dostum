@@ -12,7 +12,7 @@ export const odul = (s) => 100 + s * 50; // seviye atlayınca kaptanın verdiği
 // Yemci: bir pakette kaç adet, kaç TL · dayanım: harami ve balık karşısında iğnede kalışı (1 orta)
 export const YEM_PAKET = {
   hamur: { adet: 20, tl: 20, gr: 5, dayan: 0.6, not: 'Ucuz. Kefal, kupes, sarpa sever; iğnede çabuk dağılır.' },
-  midye: { adet: 12, tl: 45, gr: 6, dayan: 0.7, not: 'Çupra ve sargozun sevdiği. Yumuşaktır, iple sarılır.' },
+  midye: { adet: 12, tl: 80, gr: 6, dayan: 0.7, not: 'Çupra ve sargozun sevdiği. Yumuşaktır, iple sarılır.' },
   karides: { adet: 12, tl: 90, gr: 8, dayan: 0.9, not: 'Her balığa gider. Haramiler de sever.' },
   sardalya: { adet: 10, tl: 40, gr: 12, dayan: 0.8, not: 'Yağlıdır, kokusu uzağa gider. Yırtıcı balığa.' },
   kurt: { adet: 8, tl: 120, gr: 3, dayan: 1, not: 'Mırmır, karagöz, lidaki. Suda kıpırdar.' },
@@ -20,7 +20,7 @@ export const YEM_PAKET = {
   yengec: { adet: 6, tl: 90, gr: 15, dayan: 2.4, not: 'Ufak balık yiyemez, iri çupra kırar. Uzun durur.' },
   kalamar: { adet: 8, tl: 60, gr: 10, dayan: 2, not: 'Serttir, iğneden kolay çıkmaz. Derin su ve iri balık.' },
   mamun: { adet: 10, tl: 100, gr: 5, dayan: 0.9, not: 'Çamurdan çıkar, canlı ve yumuşaktır. Çupra, karagöz, mırmır.' },
-  cimcim: { adet: 15, tl: 60, gr: 2, dayan: 0.7, not: 'Ufak canlı karides. Mercan, sargoz, karagöz, kırma.' },
+  cimcim: { adet: 15, tl: 80, gr: 2, dayan: 0.7, not: 'Ufak canlı karides. Mercan, sargoz, karagöz, kırma.' },
   hamsi: { adet: 12, tl: 35, gr: 9, dayan: 0.7, not: 'Bütün takılır. Kolyoz, istavrit, levrek, lüfer.' },
   ahtapot: { adet: 8, tl: 100, gr: 12, dayan: 2.8, not: 'Çok serttir, ufak balık koparamaz. Sinarit, fangri, iri mercan.' },
   tuy: { adet: 2, tl: 60, sahte: 1, not: 'Çapari takımı. Sürüye denk gelince üçer beşer.' },
