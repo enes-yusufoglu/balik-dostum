@@ -25,7 +25,7 @@ export const saatle = (d) => { d = ((d % 1440) + 1440) % 1440; return String(Mat
 let kasa = null;
 // seçili şehrin bugünkü durumu; sıra: bir sonraki vakit, kalan: dakika
 export function namaz() {
-  const ad = ayar.namazSehir ?? 'izmir', s = SEHIR[ad]; if (!s) return null; const n = simdi(), k = ad + n.y + '-' + n.a + '-' + n.g;
+  const ad = ayar.namazSehir ?? 'ankara', s = SEHIR[ad]; if (!s) return null; const n = simdi(), k = ad + n.y + '-' + n.a + '-' + n.g;
   if (kasa?.k !== k) kasa = { k, sehir: s[0], v: vakitler(n.y, n.a, n.g, s[1], s[2]) };
   const dk = Math.floor(n.dk); let i = kasa.v.findIndex((x) => x > dk), kalan;
   if (i < 0) { i = 0; const y = new Date(Date.UTC(n.y, n.a, n.g + 1)); kalan = vakitler(y.getUTCFullYear(), y.getUTCMonth(), y.getUTCDate(), s[1], s[2])[0] + 1440 - dk; } else kalan = kasa.v[i] - dk;

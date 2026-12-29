@@ -15,7 +15,7 @@ export function hatYaz(c, yazi, x, y, en, b, renk) { c.save(); c.direction = 'rt
 export const mescitte = (k) => k.kat === -1 && k.z < -0.8 && k.x < 1;
 // kıblenin kuzeyden derecesi (seçili şehre göre) ve teknenin başına göre yönü
 const R = Math.PI / 180;
-export function kible() { const [, en, boy] = SEHIR[ayar.namazSehir] || SEHIR.izmir, d = (39.8262 - boy) * R; return Math.atan2(Math.sin(d), Math.cos(en * R) * Math.tan(21.4225 * R) - Math.sin(en * R) * Math.cos(d)) / R; }
+export function kible() { const [, en, boy] = SEHIR[ayar.namazSehir] || SEHIR.ankara, d = (39.8262 - boy) * R; return Math.atan2(Math.sin(d), Math.cos(en * R) * Math.tan(21.4225 * R) - Math.sin(en * R) * Math.cos(d)) / R; }
 // bakışa göre sözle yön: h tekne açısı, yaw bakış
 export function kibleYonu(h, yaw) { const a = (((kible() * R + h + yaw) / R) % 360 + 540) % 360 - 180, m = Math.abs(a), s = a > 0; return m < 15 ? 'tam önünde' : m < 65 ? (s ? 'sağ' : 'sol') + ' önünde' : m < 115 ? (s ? 'sağında' : 'solunda') : m < 165 ? (s ? 'sağ' : 'sol') + ' arkanda' : 'tam arkanda'; }
 

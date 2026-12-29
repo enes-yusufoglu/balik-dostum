@@ -19,7 +19,7 @@ import { karakterSatirlari, onizleme } from './karakter.js';
 import { sozCal } from './sozler.js';
 import { gorunum as kilik } from './gorunum.js';
 import { SATIRLAR, GORUNUM, gorunum as skorGorunum, gorunumSec, satirAcik, satirSec, skorYerlestir } from './skor.js';
-import { SEHIR } from './namaz.js';
+import { sehirAdi } from './sehirsec.js';
 import { cizim } from './simge.js';
 import { onay } from './onay.js';
 
@@ -156,7 +156,7 @@ export function ayarlarKur(o) {
       kay('Yazı boyu', 'yaziBoy', 0.8, 1.4, 0.05, 1, 'Oyun içi yazılar ve haberler.', { sonra: gorunum }),
       sec('Tuş yardımı', [[1, 'Açık'], [0, 'Kapalı']], () => (o.tusYardimi() ? 1 : 0), (v) => o.tusYardimi(!!v), 0, 'Sol alttaki tuş listesi açık dursun. Kol bağlıyken kolun tuşlarını gösterir. Kısayol: H ya da dokunmatik yüzeye basmak.'),
       is('Sandalyeler', () => 'Yerine diz', o.sandalyeDiz, 'Çekilen sandalyeleri ilk yerlerine koyar. Oturulan sandalyeye dokunmaz.'),
-      { ...sec('Namaz vakti', [[0, 'Kapalı'], ...Object.entries(SEHIR).map(([k, s]) => [k, s[0]])], () => ayar.namazSehir ?? 'izmir', (v) => { ayar.namazSehir = v; sakla(); }, 'izmir', 'İlini seç: ışıklı tabela oranın bugünkü vakitlerini gösterir, mescidin kıblesi de ona göre döner. Kolda sağ sol, basılı tutunca hızlanır.'), acilir: true },
+      is('Namaz vakti', sehirAdi, () => o.sehirSec(ciz), 'İlini seç: ışıklı tabela oranın bugünkü vakitlerini gösterir, mescidin kıblesi de ona göre döner. Teknedeki tabelaya bakıp da seçebilirsin.'),
       acik('Vakit girince haber ver', 'ezan', 1, 'İmsak, öğle, ikindi, akşam ve yatsıda bir kez yazar.'),
       sec('Kaptan ne kadar konuşsun', [[1, 'Gerektiğinde'], [2, 'Sohbeti bol'], [0, 'Yalnız sorunca']], () => ayar.kaptan ?? 1, (v) => { ayar.kaptan = v; sakla(); }, 1, 'Uzaktayken ve sen iskeledeyken susar. Aynı sözü üst üste söylemez.'),
       ...(yukleme.kurulu ? [] : [is('Uygulama olarak yükle', () => (yukleme.sonuc || (yukleme.hazir ? 'Yükle' : yukleme.ios ? 'Bağlantıyı kopyala' : 'Nasıl?')), async () => { await yukleme.yap(); ciz(); }, yukleme.not)]),
@@ -208,7 +208,7 @@ export function ayarlarKur(o) {
   const taslak = new Map(); let kilikIlk = '', acikAd = '';
   const CANLI = new Set(['Parlaklık', 'Görüş açısı', 'Bulucu boyu', 'Yazı boyu', 'Telefon tuşlarının boyu', 'Titreşim gücü', 'Tetik sertliği']);
   const HEMEN = new Set(['Kendini dinle', 'Mikrofon cihazı', 'Hareketle oynama']); // denemesi ya da izni o anda gerekir
-  const ICERIDE = new Set(['Tuşlarını ata', 'Bana uygun olanı bul', 'Tam bağlantı', 'Kalibrasyon', 'Sandalyeler', 'Uygulama olarak yükle', 'Balık yedeği', 'Tuş düzeni', 'Şansına', 'Sesini dinle', 'Arkadaşlarını çağır', 'Mesajla davet et', 'Cihaz bildirimi']); // pencereden çıkmayan işler
+  const ICERIDE = new Set(['Tuşlarını ata', 'Namaz vakti', 'Bana uygun olanı bul', 'Tam bağlantı', 'Kalibrasyon', 'Sandalyeler', 'Uygulama olarak yükle', 'Balık yedeği', 'Tuş düzeni', 'Şansına', 'Sesini dinle', 'Arkadaşlarını çağır', 'Mesajla davet et', 'Cihaz bildirimi']); // pencereden çıkmayan işler
   const ONCE = ['Grafik kalitesi', 'Skor görünümü']; // altındaki satırları değiştirenler önce uygulanır
   const ayni = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 1e-6 : a === b);
   const degerAd = (s, v) => (s.goster ? s.goster(v) : s.liste.find(([x]) => ayni(x, v))?.[1] ?? 'Özel');

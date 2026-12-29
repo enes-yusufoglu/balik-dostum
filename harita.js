@@ -7,8 +7,10 @@ import { cizim } from './simge.js';
 import { gizli, kesifSay } from './kesif.js';
 import { MERALAR, ciftlikli } from './turler.js';
 import { TURLER } from './turler.js';
+import { grafik } from './grafik.js';
 import { yogunResim, yogunYer, yogunAd } from './yogunluk.js';
-import { YORE, KIYI, ADA, KENT, kisaAd, yolSuresi, sureYaz } from './yolculuk.js';
+import { kisaAd, yolSuresi, sureYaz } from './yolculuk.js';
+import { YORE, KENT, bolgeZemini, kiyiYolu, meraZemini } from './fizikharita.js';
 
 const GEN = 290, E = 900, DIP = { kum: 'kum', kaya: 'taşlık', ot: 'otluk', camur: 'çamur' };
 const stil = document.createElement('style');
@@ -69,15 +71,13 @@ export function haritaKur({ bilgi, git, gec, S, kol, kapandi, yogunluk, gecenler
   }
   function bolgeCiz(d, s) {
     const an = performance.now(); c.lineJoin = 'round';
-    c.strokeStyle = '#7dffdc12'; c.lineWidth = 1.5; for (let i = 1; i < 10; i++) { c.beginPath(); c.moveTo(by(i * 10), 0); c.lineTo(by(i * 10), E); c.moveTo(0, by(i * 10)); c.lineTo(E, by(i * 10)); c.stroke(); }
-    const kara = () => { c.beginPath(); KIYI.forEach(([x, y], i) => { const [u, v] = KIYI[(i + 1) % KIYI.length]; c.quadraticCurveTo(by(x), by(y), by((x + u) / 2), by((y + v) / 2)); }); c.closePath(); for (const [x, y, a, b] of ADA) { c.moveTo(by(x + a), by(y)); c.ellipse(by(x), by(y), by(a), by(b), 0.15, 0, 6.29); } };
-    kara(); c.strokeStyle = '#1c5a6e55'; c.lineWidth = 34; c.stroke(); c.strokeStyle = '#2b7a8c55'; c.lineWidth = 16; c.stroke(); c.fillStyle = '#c9b27f'; c.fill(); c.strokeStyle = '#6f5d38'; c.lineWidth = 3; c.stroke();
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${11 * s}px system-ui`; for (const [ad, x, y] of KENT) { c.fillStyle = '#4a3c1f'; c.beginPath(); c.arc(by(x), by(y), 3 * s, 0, 7); c.fill(); c.fillText(ad, by(x), by(y) - 10 * s); }
+    c.imageSmoothingQuality = 'high'; c.drawImage(bolgeZemini(grafik.telefon ? (grafik.zayif ? 180 : 260) : 400), 0, 0, E, E); kiyiYolu(c, E / 100); c.strokeStyle = '#2f4a45b0'; c.lineWidth = 2.2; c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `600 ${11 * s}px system-ui`; for (const [ad, x, y] of KENT) { c.fillStyle = '#2a2114'; c.beginPath(); c.arc(by(x), by(y), 2.4 * s, 0, 7); c.fill(); c.strokeStyle = '#fff6dfb0'; c.lineWidth = 2.6 * s; c.strokeText(ad, by(x), by(y) - 9 * s); c.fillText(ad, by(x), by(y) - 9 * s); }
     const [bx, bz] = YORE[d.meraId], h = d.yol ? ID.find((m) => kisaAd(m) === d.yol.ad) : yoreSec;
     if (h && h !== d.meraId) { const [x, y] = YORE[h]; c.strokeStyle = '#ffd166'; c.lineWidth = 2.4 * s; c.setLineDash([7 * s, 6 * s]); c.lineDashOffset = -(an / 40) % (13 * s); c.beginPath(); c.moveTo(by(bx), by(bz)); c.quadraticCurveTo(by(Math.min(bx, x) - Math.hypot(x - bx, y - bz) * 0.28), by((bz + y) / 2), by(x), by(y)); c.stroke(); c.setLineDash([]); }
     for (const m of ID) { const [x, y] = YORE[m]; c.fillStyle = m === d.meraId ? '#ffd166' : '#d8362a'; c.strokeStyle = '#fff4dc'; c.lineWidth = 1.6 * s; c.beginPath(); c.arc(by(x), by(y), 6 * s, 0, 7); c.fill(); c.stroke(); }
     const n = (an % 2200) / 2200; c.strokeStyle = `rgba(255,209,102,${1 - n})`; c.lineWidth = 2 * s; c.beginPath(); c.arc(by(bx), by(bz), (7 + n * 16) * s, 0, 7); c.stroke();
-    c.font = `500 ${9.5 * s}px system-ui`; c.textAlign = 'left'; c.fillStyle = '#9ddcffaa'; c.fillText('Kroki, ölçekli değil', 10 * s, E - 12 * s);
+    c.font = `500 ${9.5 * s}px system-ui`; c.textAlign = 'left'; c.fillStyle = '#9ddcffaa'; c.fillText('Elle çizilmiş harita', 10 * s, E - 12 * s);
   }
   function goster(b) {
     bolge = b; turKapat(); isiD.hidden = b; imlec = null; secili = -1; yoreSec = ''; imk = null; gitD.disabled = true; gecisD.lastChild.textContent = b ? 'Bu mera' : 'Tüm harita';
@@ -114,13 +114,21 @@ export function haritaKur({ bilgi, git, gec, S, kol, kapandi, yogunluk, gecenler
     c.strokeStyle = 'rgba(4,20,34,.75)'; c.lineWidth = 11; c.stroke(); c.strokeStyle = '#ffe27a'; c.lineWidth = 5; c.setLineDash([14, 13]); c.stroke(); c.setLineDash([]);
     c.translate(...d); c.rotate(u); c.beginPath(); c.moveTo(16, 0); c.lineTo(-9, -12); c.lineTo(-9, 12); c.closePath(); c.fillStyle = '#ffe27a'; c.fill(); c.restore();
   }
+  // dip kabartması: radarın taradığı yer açık, taranmamış yer loş görünür; saniyede bir tazelenir
+  let zm = null, zmAn = '', zk = null, zkAn = -1e9;
+  function zeminCiz(d, resim, yarim, an) {
+    const gor = d.mera.noktalar.filter((n) => !gizli(d.meraId, n)), a = d.meraId + gor.length;
+    if (zmAn !== a) { zmAn = a; zkAn = -1e9; const m = { ...d.mera, noktalar: gor }; zm = meraZemini({ gen: GEN, derin: (x, z) => derinlikAl(m, x, z), kara: (d.engel ?? []).filter(([, , r, burun]) => r >= 5 && r !== 8.5 && !burun), n: grafik.telefon ? 180 : 260 }); }
+    if (an - zkAn > 1000) { zkAn = an; zk ??= Object.assign(document.createElement('canvas'), { width: 450, height: 450 }); const k = zk.getContext('2d'); k.globalCompositeOperation = 'source-over'; k.clearRect(0, 0, 450, 450); if (resim) { k.drawImage(resim, yarim - GEN, yarim - GEN, GEN * 2, GEN * 2, 0, 0, 450, 450); k.globalCompositeOperation = 'source-atop'; k.globalAlpha = 0.86; k.drawImage(zm, 0, 0, 450, 450); k.globalAlpha = 1; } }
+    c.imageSmoothingQuality = 'high'; c.drawImage(zm, 0, 0, E, E); c.fillStyle = 'rgba(5,24,38,.4)'; c.fillRect(0, 0, E, E); c.drawImage(zk, 0, 0, E, E);
+  }
   function ciz() {
     if (p.hidden) return; const d = bilgi(), an = performance.now(), { resim, yarim } = tarananDip();
     c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = bolge ? '#0c3a4b' : '#06222d'; c.fillRect(0, 0, E, E); if (bolge) { bolgeCiz(d, E / kap.offsetWidth); return void setTimeout(ciz, 40); }
     c.strokeStyle = '#7dffdc14'; c.lineWidth = 1.5; for (let i = 0; i <= 10; i++) { const a = i * E / 10; c.beginPath(); c.moveTo(a, 0); c.lineTo(a, E); c.moveTo(0, a); c.lineTo(E, a); c.stroke(); }
-    if (resim) c.drawImage(resim, yarim - GEN, yarim - GEN, GEN * 2, GEN * 2, 0, 0, E, E); if (isi) { c.imageSmoothingQuality = 'high'; c.drawImage(isi, 0, 0, E, E); for (const g of gecenler()) if (g.id === tur) gecitCiz(g.yol); }
+    zeminCiz(d, resim, yarim, an); if (isi) { c.imageSmoothingQuality = 'high'; c.drawImage(isi, 0, 0, E, E); for (const g of gecenler()) if (g.id === tur) gecitCiz(g.yol); }
     // kara ve kayalıklar
-    for (const [x, z, r, burun] of d.engel ?? []) { if (r < 5 || r === 8.5 || burun) continue; const X = px(x), Z = px(z), R = r / GEN * E / 2; c.beginPath(); for (let i = 0; i <= 28; i++) { const a = i / 28 * 6.2832, q = R * (0.94 + 0.07 * Math.sin(a * 3 + x) + 0.05 * Math.sin(a * 7 + z)); c.lineTo(X + Math.cos(a) * q, Z + Math.sin(a) * q); } c.fillStyle = r > 20 ? '#8d8a5c' : '#7d7a6d'; c.fill(); c.strokeStyle = '#e6dcae'; c.lineWidth = 3; c.stroke(); if (r > 20) { c.fillStyle = '#5f6f3f88'; c.beginPath(); c.arc(X, Z, R * 0.6, 0, 7); c.fill(); } }
+    for (const [x, z, r, burun] of d.engel ?? []) { if (r < 5 || r === 8.5 || burun) continue; const X = px(x), Z = px(z), R = r / GEN * E / 2; c.beginPath(); for (let i = 0; i <= 28; i++) { const a = i / 28 * 6.2832, q = R * (0.94 + 0.07 * Math.sin(a * 3 + x) + 0.05 * Math.sin(a * 7 + z)); c.lineTo(X + Math.cos(a) * q, Z + Math.sin(a) * q); } c.save(); c.clip(); c.drawImage(zm, 0, 0, E, E); c.restore(); c.strokeStyle = '#f0e6bcb0'; c.lineWidth = 2.5; c.stroke(); }
     // av sahasının sınırı ve teknenin sonar halkaları
     c.strokeStyle = '#7dffdc44'; c.lineWidth = 3; c.setLineDash([12, 12]); c.beginPath(); c.arc(px(0), px(0), SAHA / GEN * E / 2, 0, 7); c.stroke(); c.setLineDash([]);
     const tx = px(d.tekne.x), tz = px(d.tekne.z), nab = (an % 2600) / 2600; c.strokeStyle = `rgba(125,255,220,${0.7 * (1 - nab)})`; c.lineWidth = 4; c.beginPath(); c.arc(tx, tz, 10 + nab * 110, 0, 7); c.stroke();
