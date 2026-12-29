@@ -236,7 +236,7 @@ export function balikDunyasi(sahne, dunya) {
   }
   const surYer = { x: 0, z: 0, gez: true };
   let mera = MERALAR.kazikli, liste = [], yemler = [], yerler = [], obekler = [], kaynama = null, surOb = null, surBak = 3, zipSayac = 6, kaynamaSayac = 90, saniye = 0, gocSayac = 300, urkSayac = 0;
-  let akis = 0, kolay = 1, ilkObek = 0, sonGelen = '', vakit = (Date.now() / 1000) % 1e6, sonNo = 0, yerNo = 0, meraId = 'kazikli', cakisma = null;
+  let obekBirik = 0, akis = 0, kolay = 1, ilkObek = 0, sonGelen = '', vakit = (Date.now() / 1000) % 1e6, sonNo = 0, yerNo = 0, meraId = 'kazikli', cakisma = null;
   const tekne = { x: 0, z: 0, h: 0 };
   let geceAnah = '', geceEski = [0, 0], geceHiz = 9; // gece sürüleri: bkz. geceYurut
   const taneGeo = [new THREE.DodecahedronGeometry(0.018, 0), new THREE.DodecahedronGeometry(0.03, 0), new THREE.BoxGeometry(0.03, 0.012, 0.045)];
@@ -869,7 +869,8 @@ export function balikDunyasi(sahne, dunya) {
     });
     yemYurut(dt); parcalariCiz();
     if (!ortak.izliyor()) yerleriYurut(dt, ortam.gurultu ?? 0);
-    obekYuru(dt); for (const o of obekler) if (o.canli.length) o.kalk = kalkis(o);
+    // sürüler ağır yüzer: üç adımda bir, biriken süreyle yürür
+    obekBirik += dt; if (kareNo % 3 === 0) { obekYuru(Math.min(obekBirik, 0.25)); obekBirik = 0; for (const o of obekler) if (o.canli.length) o.kalk = kalkis(o); }
     if ((urkSayac -= dt) < 0) { urkSayac = 0.25; urkut(); }
     if ((saniye -= dt) < 0) {
       saniye = 1; yakinlari();
@@ -882,10 +883,13 @@ export function balikDunyasi(sahne, dunya) {
     if ((gocSayac -= dt) < 0 && !ortak.izliyor()) { gocSayac = 240; if (obekler.filter((o) => !o.gece).length < ilkObek) { const a = rastgele(0, 7); obekKur(tekne.x + Math.cos(a) * 80, tekne.z + Math.sin(a) * 80, Math.random() < 0.6 ? 2 : 3); } }
     const gorus = 3.8 - rz * 1.6; // çırpıntıda görüş azalır
     const tamYakin = grafik.kat >= 9 ? 12 : grafik.kat >= 7 ? 7 : grafik.kat >= 5 ? 4 : 0; // bu kadar yakındaki yüzen balık ayrıntılı
-    let cizilen = 0; kareNo++; if (ilkModel) ilkT += dt;
+    const seyrek = grafik.zayif || grafik.d?.sinir ? 3 : 2; let cizilen = 0; kareNo++; if (ilkModel) ilkT += dt;
     for (const b of liste) {
-      // uzaktaki sakin balık dört karede bir, biriken süreyle yürür: kalabalık merada işlemci yorulmasın
-      if (!b.mesgul && !b.zipla && !b.kac && !b.sade && !b.model?.visible && Math.abs(b.x) + Math.abs(b.z) > 34) { b.birik = (b.birik ?? 0) + dt; if ((kareNo + b.no) % 4) continue; const s = Math.min(b.birik, 0.2); b.birik = 0; birBalik(b, s); continue; }
+      // görünmeyen sakin balık seyrek, biriken süreyle yürür: uzaktaki dört adımda bir, derindeki iki (zayıf telefonda üç) adımda bir
+      if (!b.mesgul && !b.zipla && !b.kac && !b.sade && !b.model?.visible) {
+        const uzak = Math.abs(b.x) + Math.abs(b.z) > 34, derinde = -b.y > gorus + 0.6;
+        if (uzak || derinde) { b.birik = (b.birik ?? 0) + dt; if ((kareNo + b.no) % (uzak ? 4 : seyrek)) continue; const s = Math.min(b.birik, 0.2); b.birik = 0; birBalik(b, s); continue; }
+      }
       if (!b.mesgul) birBalik(b, dt); else if (b.kimde) arkadasta(b, dt);
       b.faz += dt * (1.6 + Math.min(22, b.hiz / b.olcek * 5) + (b.savrul ?? 0) * 13 / (0.5 + b.olcek)); // kuyruk vuruşu hıza bağlı: saniyede boy başına bir vuruş
       const gorunur = -b.y < gorus && (b.mesgul || Math.hypot(b.x, b.z) < 26 && ++cizilen <= 10 + grafik.kat * 3); // kalabalık sürüde en çok bu kadarı çizilir

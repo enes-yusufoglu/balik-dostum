@@ -14,14 +14,27 @@ export function konsolKur(tekne, z) {
   m.position.set(-0.45, 1.2495, z + 0.0215); m.rotation.x = -0.3; tekne.add(m);
   const pano = dumenPanoKur(tekne, z);
   const iz = new Array(48).fill(null); let sonra = 0;
+  // harita küçük bir resimde durur: yalnız tekne yer değiştirince, her karede birkaç satır yenilenir
+  const K = 4, KX = SOL / K, KY = H / K, SATIR = 6, kucuk = document.createElement('canvas'); kucuk.width = KX; kucuk.height = KY;
+  const kc = kucuk.getContext('2d'), resim = kc.createImageData(KX, KY), nokta = new Uint32Array(resim.data.buffer), RENK = BANT.map(([, r]) => { const n = parseInt(r.slice(1), 16); return (0xff000000 | (n & 255) << 16 | (n & 0xff00) | n >> 16) >>> 0; });
+  let is = null, cizili = null, ilk = true;
+  const satirlar = (n) => {
+    const { mera, x, z, C, S } = is;
+    for (const son = Math.min(KY, is.j + n); is.j < son; is.j++) for (let i = 0; i < KX; i++) {
+      const a = (i * K + K / 2 - SOL / 2) / (SOL / 2) * YARI, b = (is.j * K + K / 2 - H * 0.6) / (SOL / 2) * YARI, d = derinlikAl(mera, x + a * C + b * S, z - a * S + b * C);
+      let q = 0; while (d >= BANT[q][0]) q++; nokta[is.j * KX + i] = RENK[q];
+    }
+    if (is.j >= KY) { kc.putImageData(resim, 0, 0); cizili = is; is = null; }
+  };
   return (zaman, { mera, yer, hiz = 0, gece = false, motor = 0, gaz = 0, demir = false, yakin = true }) => {
     pano(zaman, { motor, gaz, demir, gece, yakin });
+    if (!yakin && !ilk) return; // başında kimse yokken ekran boyanmaz
+    if (is) satirlar(SATIR);
     if (zaman < sonra) return; sonra = zaman + 0.8;
-    const C = Math.cos(yer.h), S = Math.sin(yer.h), d0 = derinlikAl(mera, yer.x, yer.z), K = 4; if (iz[0] === null) iz.fill(d0);
-    for (let j = 0; j < H; j += K) for (let i = 0; i < SOL; i += K) {
-      const a = (i + K / 2 - SOL / 2) / (SOL / 2) * YARI, b = (j + K / 2 - H * 0.6) / (SOL / 2) * YARI, d = derinlikAl(mera, yer.x + a * C + b * S, yer.z - a * S + b * C);
-      c.fillStyle = BANT.find((q) => d < q[0])[1]; c.fillRect(i, j, K, K);
-    }
+    const C = Math.cos(yer.h), S = Math.sin(yer.h), d0 = derinlikAl(mera, yer.x, yer.z); if (iz[0] === null) iz.fill(d0);
+    const e = is ?? cizili; if (!e || e.mera !== mera || Math.hypot(yer.x - e.x, yer.z - e.z) > 0.6 || Math.abs(C - e.C) + Math.abs(S - e.S) > 0.012) { if (!is) is = { mera, x: yer.x, z: yer.z, C, S, j: 0 }; }
+    if (!cizili || cizili.mera !== mera) { is = { mera, x: yer.x, z: yer.z, C, S, j: 0 }; satirlar(KY); }
+    ilk = false; c.imageSmoothingEnabled = false; c.drawImage(kucuk, 0, 0, SOL, H);
     c.font = '600 13px system-ui'; c.textAlign = 'center';
     for (const n of mera.noktalar) { const x = n.x - yer.x, y = n.z - yer.z, a = SOL / 2 + (x * C - y * S) / YARI * SOL / 2, b = H * 0.6 + (x * S + y * C) / YARI * SOL / 2; if (a > 8 && a < SOL - 8 && b > 34 && b < H - 8) { c.fillStyle = '#12303f'; c.fillText(Math.round(n.derin), a, b); } }
     c.strokeStyle = 'rgba(18,48,63,.5)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(SOL / 2, H * 0.6); c.lineTo(SOL / 2, 0); c.stroke();
