@@ -821,33 +821,35 @@ function ayrintiAc(s) { if (ayrinti.acik) return ayrinti.kapat(); if (s === 'Men
 const kisaTus = (k) => { tus('keydown', k); setTimeout(() => tus('keyup', k), 80); };
 const kalabalik = () => oda.acik && oda.kisiler.length > 1, DONER = { don: 1 };
 const anaMenu = () => [
-  ['Sık kullanılan', [
+  ['Av', [
     ['canta', 'Mera ve takım', 'Nerede, hangi olta ve yemle', () => menuAc(true), 'Tab'],
     ['kasa', 'Çantam', `${para.liste.length} balık, ${tl(para.tl)}`, () => hal.ac(), 'I', DONER],
     ['pusula', 'Harita', 'Yer seç, kaptan götürsün', haritaAc, 'P', DONER],
-    ['para', 'Telefon', para.borc ? `Ceza borcun ${tl(para.borc)}, karekodla öde` : `Hesabında ${tl(para.banka)}, arkadaşa gönder`, () => { birakFare(); telefon.ac(); }, '', DONER],
-    sefer?.bagli ? ['tekne', 'Denize açıl', mera().ad.split(' ·')[0] + ' merasına', () => sefer.kalk(), ''] : ['tekne', 'İskeleye dön', kalabalik() ? 'Teknede oylanır' : 'Kaptan götürür', () => sefer.don(), ''],
-    ['dumen', 'Kaptanla konuş', 'Sor, söyle, muhabbet et', kaptanlaKonus, 'X'],
-    ['tv', 'Radyo ve televizyon', yayin.durum.n ? 'Sesini ayarla, sende kapat' : 'Kamaradaki radyo ve televizyon', () => yayinAc(), '0', DONER],
-    ['sohbet', 'Sohbet', 'Yazış, teknedekileri gör', () => (oda.acik ? oda.sohbet.ac(true) : bildir('Önce tekneye bin.', 2)), 'Y'],
-    ['disli', 'Ayarlar', 'Görüntü, ses, kol, karakterin', () => ayarlarAc(true), ''],
-  ]],
-  ['Teknede', [
-    ['capa', demirli ? 'Demiri al' : 'Demir at', demirli ? 'Irgat çeker, tekne serbest kalır' : 'Irgat bırakır, tekne merada durur', () => irgatDugme(), 'N', { gor: !sefer?.bagli }],
-    ['tekne', kara.kapali ? 'Kapıyı aç' : 'Kapıyı kapat', kara.kapali ? 'İskeleye geçiş açılır' : 'İskeleye geçiş kalkar', () => kapiVer(!kara.kapali), 'N', { gor: !!sefer?.bagli && !sefer?.kalkiyor }],
-    ['tel', 'Oltayı küpeşteye tak', 'Elin boş kalsın', () => { const v = elBos; kisaTus('KeyV'); if (!v) setTimeout(() => kisaTus('KeyV'), 260); }, '', { gor: dokunda() }],
-    ['kisi', 'Eğil, doğrul', 'Alçak yerden geç', () => kisaTus('Digit2'), '2'],
-    ['kutu', 'Paylaş', kalabalik() ? 'Yem, yiyecek, para iste ya da ver' : 'Teknede başka kimse yok', () => { birakFare(); yemPay.ac(); }, '', DONER],
     ['kova', 'Çuval yem', `${CUVAL.adet} ${yemAdi(cuvalYem()).toLocaleLowerCase('tr')}, dünkü, ${tl(CUVAL.tl)}`, () => cuvalAl(), '', { kal: 1 }],
-    ['gunes', 'Saati değiştir', 'Teknedekiler onaylar', () => $('saatAc').click(), 'Z', DONER],
-    ['ses', 'Hazır söz', 'Sesli söyle, herkes duysun', () => kisaTus('KeyU'), 'U'],
-    ['kupa', 'Av yarışması', 'Teknedeki arkadaşlarınla, ilk üçe ödül', () => { birakFare(); yarisma.ac(); }, '', DONER],
-    ['bayrak', 'Tekne süsü', [...new Set(sus.secili)].map((n) => SUS_AD[n]).join(', '), () => { birakFare(); sus.ac(); }, '', DONER],
-  ]],
-  ['Oyun', [
-    ['simit', 'Oda', 'Arkadaşlarınla oyna', () => document.querySelector('.odaDugme').click(), 'O'],
     ['balik', 'Balıklarım', 'Türlerin ve son avların', () => avKaydiAc(), '', DONER],
     ['kitap', 'Balık kılavuzu', 'Hangi balık, hangi yem', () => kilavuzAc(), 'K'],
+    ['kupa', 'Av yarışması', 'Teknedeki arkadaşlarınla, ilk üçe ödül', () => { birakFare(); yarisma.ac(); }, '', DONER],
+  ]],
+  ['Tekne', [
+    sefer?.bagli ? ['tekne', 'Denize açıl', mera().ad.split(' ·')[0] + ' merasına', () => sefer.kalk(), ''] : ['tekne', 'İskeleye dön', kalabalik() ? 'Teknede oylanır' : 'Kaptan götürür', () => sefer.don(), ''],
+    ['capa', demirli ? 'Demiri al' : 'Demir at', demirli ? 'Irgat çeker, tekne serbest kalır' : 'Irgat bırakır, tekne merada durur', () => irgatDugme(), 'N', { gor: !sefer?.bagli }],
+    ['tekne', kara.kapali ? 'Kapıyı aç' : 'Kapıyı kapat', kara.kapali ? 'İskeleye geçiş açılır' : 'İskeleye geçiş kalkar', () => kapiVer(!kara.kapali), 'N', { gor: !!sefer?.bagli && !sefer?.kalkiyor }],
+    ['dumen', 'Kaptanla konuş', 'Sor, söyle, muhabbet et', kaptanlaKonus, 'X'],
+    ['tv', 'Radyo ve televizyon', yayin.durum.n ? 'Sesini ayarla, sende kapat' : 'Kamaradaki radyo ve televizyon', () => yayinAc(), '0', DONER],
+    ['gunes', 'Saati değiştir', 'Teknedekiler onaylar', () => $('saatAc').click(), 'Z', DONER],
+    ['tel', 'Oltayı küpeşteye tak', 'Elin boş kalsın', () => { const v = elBos; kisaTus('KeyV'); if (!v) setTimeout(() => kisaTus('KeyV'), 260); }, '', { gor: dokunda() }],
+    ['kisi', 'Eğil, doğrul', 'Alçak yerden geç', () => kisaTus('Digit2'), '2'],
+    ['bayrak', 'Tekne süsü', [...new Set(sus.secili)].map((n) => SUS_AD[n]).join(', '), () => { birakFare(); sus.ac(); }, '', DONER],
+  ]],
+  ['Arkadaşlar', [
+    ['simit', 'Oda', 'Arkadaşlarınla oyna', () => document.querySelector('.odaDugme').click(), 'O'],
+    ['sohbet', 'Sohbet', 'Yazış, teknedekileri gör', () => (oda.acik ? oda.sohbet.ac(true) : bildir('Önce tekneye bin.', 2)), 'Y'],
+    ['ses', 'Hazır söz', 'Sesli söyle, herkes duysun', () => kisaTus('KeyU'), 'U'],
+    ['kutu', 'Paylaş', kalabalik() ? 'Yem, yiyecek, para iste ya da ver' : 'Teknede başka kimse yok', () => { birakFare(); yemPay.ac(); }, '', DONER],
+    ['para', 'Telefon', para.borc ? `Ceza borcun ${tl(para.borc)}, karekodla öde` : `Hesabında ${tl(para.banka)}, arkadaşa gönder`, () => { birakFare(); telefon.ac(); }, '', DONER],
+  ]],
+  ['Oyun', [
+    ['disli', 'Ayarlar', 'Görüntü, ses, kol, karakterin', () => ayarlarAc(true), ''],
     ['oynat', 'Öğretici', 'Adım adım göstersin', () => ogretici.ac(), '', DONER],
     ['menu', 'Tuşlar', tusAcik ? 'Ekranda açık' : 'Ekranda göster', () => tusCevir(), 'H', { gor: !dokunda() }],
     ['ses', 'Teknenin sesi', 'Aç ya da kapat', () => $('sesAcKapa')?.click(), '', { gor: dokunda(), kal: 1 }],

@@ -203,6 +203,21 @@ export function ayarlarKur(o) {
   const yonetici = () => { ac(false); oda().uyelik.panel(); };
   yukleme.dinle(() => { if (acikMi) ciz(); });
   const ADLAR = Object.keys(BOLUM_SIMGE);
+  // seyrek açılan satırlar katlı durur; arama onları da bulur
+  const INCE = {
+    'Görüntü': ['Kasınca çözünürlüğü düşür', 'Kare sınırı', 'Pil koruma', 'Kare sayısını göster', 'Gölge', 'Su yansıması', 'Ada ayrıntısı', 'İnsan ayrıntısı', 'Yüzey parlaklığı', 'Martı', 'Su zerreleri', 'Misina kalınlığı'],
+    Ses: ['Söz önerisi', 'Makara ve kalama', 'Başkalarının makarası', 'Balık ve su sıçraması', 'Dalga', 'Rüzgâr', 'Martı', 'Motor', 'Konuşunca oyunu kıs'],
+    Mikrofon: ['Kolda konuşma tuşu', 'Mikrofon kazancı', 'Gürültü kapısı', 'Gürültü azaltma', 'Yankı engelleme', 'Otomatik ses seviyesi'],
+    'Kol ve kontrol': ['Sağ çubuk kamışta', 'Kalama adımı', 'Boşluk hassasiyeti', 'Tuşlar', 'Tuş düzeni', 'Çubukla bakış hızı', 'Teknenin gaz hassasiyeti', 'Sağ-sol yönü', 'Yukarı-aşağı bakış', 'Fare hızı'],
+  };
+  let ince = false;
+  const tumSatir = () => BOLUM[bolum]();
+  function gorunen() {
+    const l = tumSatir(), k = INCE[bolum]; if (!k) return l;
+    const i = l.filter((s) => k.includes(s.ad)); if (!i.length) return l;
+    const n = i.filter((s) => taslak.has(bolum + '|' + s.ad)).length;
+    return [...l.filter((s) => !i.includes(s)), is('Ayrıntılı ayarlar', () => (ince ? 'Gizle' : `Göster (${i.length})`), () => { ince = !ince; }, n && !ince ? `${n} değişikliğin burada, Uygula deyince geçerli olur.` : 'Çoğu kişinin dokunması gerekmez.'), ...(ince ? i : [])];
+  }
   let tanitti = false; // okunmamış varsa Ayarlar ilk açılışta o sayfadan başlar
   okunmaDinle(() => { for (const d of document.querySelectorAll('.guncRozet')) { d.textContent = okunmayan() > 9 ? '9+' : okunmayan(); d.hidden = !okunmayan(); } });
   // --- taslak: değişiklik "Uygula" denince geçerli olur ---
@@ -210,7 +225,7 @@ export function ayarlarKur(o) {
   const taslak = new Map(); let kilikIlk = '', acikAd = '';
   const CANLI = new Set(['Parlaklık', 'Görüş açısı', 'Bulucu boyu', 'Yazı boyu', 'Telefon tuşlarının boyu', 'Titreşim gücü', 'Tetik sertliği']);
   const HEMEN = new Set(['Kendini dinle', 'Mikrofon cihazı', 'Hareketle oynama']); // denemesi ya da izni o anda gerekir
-  const ICERIDE = new Set(['Tuşlarını ata', 'Namaz vakti', 'Bana uygun olanı bul', 'Tam bağlantı', 'Kalibrasyon', 'Sandalyeler', 'Uygulama olarak yükle', 'Balık yedeği', 'Tuş düzeni', 'Şansına', 'Sesini dinle', 'Arkadaşlarını çağır', 'Mesajla davet et', 'Cihaz bildirimi']); // pencereden çıkmayan işler
+  const ICERIDE = new Set(['Ayrıntılı ayarlar', 'Tuşlarını ata', 'Namaz vakti', 'Bana uygun olanı bul', 'Tam bağlantı', 'Kalibrasyon', 'Sandalyeler', 'Uygulama olarak yükle', 'Balık yedeği', 'Tuş düzeni', 'Şansına', 'Sesini dinle', 'Arkadaşlarını çağır', 'Mesajla davet et', 'Cihaz bildirimi']); // pencereden çıkmayan işler
   const ONCE = ['Grafik kalitesi', 'Skor görünümü']; // altındaki satırları değiştirenler önce uygulanır
   const ayni = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 1e-6 : a === b);
   const degerAd = (s, v) => (s.goster ? s.goster(v) : s.liste.find(([x]) => ayni(x, v))?.[1] ?? 'Özel');
@@ -268,6 +283,7 @@ export function ayarlarKur(o) {
 #ayarlar .hrk{position:relative;flex:1;height:64px;border-radius:9px;background:linear-gradient(#ffffff30,#ffffff30) 50% 50%/100% 1px no-repeat,linear-gradient(#ffffff30,#ffffff30) 50% 50%/1px 100% no-repeat,#ffffff12;overflow:hidden}
 #ayarlar .hrk i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#59d98e}
 #ayarlar .hrk b{position:absolute;right:8px;top:6px;font-size:12px;opacity:.25} #ayarlar .hrk b.on{opacity:1;color:#ffd166}
+#ayarlar .sat.ince{margin-top:8px;border-top:1px solid #ffffff1f}#ayarlar .sat.ince>span{color:#ffd166;font-weight:600}
 #ayarlar .cub i{display:block;height:100%;width:0;background:#59d98e}
 #ayarlar .not{padding:9px 18px;min-height:38px;font-size:13px;line-height:1.4;color:#cfe6ee;background:#ffd16612}
 #ayarlar footer{display:flex;gap:8px;justify-content:flex-end;padding:11px 16px}
@@ -275,7 +291,7 @@ export function ayarlarKur(o) {
 #ayarlar .ipucu{margin-right:auto;align-self:center;font-size:12px;opacity:.65}
 body.dokun #ayarlar .ipucu{display:none}
 @media (max-width:640px){#ayarlar .pen.krk{grid-template:auto auto 32vh 1fr auto auto/1fr!important}#ayarlar .pen.krk .onizle{grid-column:1!important;grid-row:3!important}#ayarlar .pen.krk .not,#ayarlar .pen.krk footer{grid-column:1!important}#ayarlar .pen{grid-template:auto auto 1fr auto auto/1fr;height:94vh;height:94dvh}#ayarlar nav{grid-row:2;flex-direction:row;padding:7px;overflow-x:auto}#ayarlar nav button{white-space:nowrap;padding:8px 11px}#ayarlar .liste{padding:6px}#ayarlar .sat{grid-template-columns:1fr;gap:3px;min-height:0;padding:6px 10px;font-size:13px}#ayarlar .grup button{padding:9px 4px}#ayarlar .ipucu{display:none}#ayarlar header{padding:9px 14px}}
-@media (max-height:480px) and (min-width:641px){#ayarlar .pen.krk .sat{grid-template-columns:minmax(84px,.4fr) minmax(0,1.5fr)}#ayarlar .pen.krk{grid-template-columns:128px minmax(0,1fr) 190px!important}#ayarlar .pen.krk .onizle{grid-row:1!important}#ayarlar .pen.krk .liste{grid-column:2!important}#ayarlar .pen.krk .not,#ayarlar .pen.krk footer{grid-column:auto!important}#ayarlar{font-size:13px}#ayarlar .pen{width:96vw;height:96vh;height:96dvh;grid-template:1fr auto/128px minmax(0,1fr) auto}#ayarlar header,#ayarlar .ipucu{display:none}#ayarlar nav{grid-row:1/3;padding:8px 6px;gap:3px}#ayarlar nav button{padding:9px 10px;font-size:13px}#ayarlar .liste{grid-column:2/4;padding:6px 10px}#ayarlar .sat{min-height:42px;padding:3px 8px}#ayarlar .not{grid-column:2;min-height:0;padding:6px 12px;font-size:11.5px;line-height:1.3;display:flex;align-items:center}#ayarlar footer{grid-column:3;padding:6px 10px}#ayarlar footer button{padding:8px 10px;font-size:12.5px}}
+@media (max-height:480px) and (min-width:641px){#ayarlar .pen.krk .sat{grid-template-columns:minmax(84px,.4fr) minmax(0,1.5fr)}#ayarlar .pen.krk{grid-template-columns:128px minmax(0,1fr) 190px!important}#ayarlar .pen.krk .onizle{grid-row:1!important}#ayarlar .pen.krk .liste{grid-column:2!important}#ayarlar .pen.krk .not,#ayarlar .pen.krk footer{grid-column:auto!important}#ayarlar{font-size:13px}#ayarlar .pen{width:96vw;height:96vh;height:96dvh;grid-template:1fr auto/148px minmax(0,1fr) auto}#ayarlar header,#ayarlar .ipucu{display:none}#ayarlar nav{grid-row:1/3;padding:8px 6px;gap:3px}#ayarlar nav button{padding:9px 10px;font-size:13px}#ayarlar .liste{grid-column:2/4;padding:6px 10px}#ayarlar .sat{min-height:42px;padding:3px 8px}#ayarlar .not{grid-column:2;min-height:0;padding:6px 12px;font-size:11.5px;line-height:1.3;display:flex;align-items:center}#ayarlar footer{grid-column:3;padding:6px 10px}#ayarlar footer button{padding:8px 10px;font-size:12.5px}}
 `;
   document.head.append(stil);
   const gor = document.createElement('style'); document.head.append(gor);
@@ -291,7 +307,7 @@ body.dokun #ayarlar .ipucu{display:none}
   kilik.dinle(() => { if (acikMi && bolum === 'Karakterim') { onizle.goster(); if (!liste.querySelector('input[type=range]:active')) ciz(); } }); // sürgü tutulurken satırlar yeniden kurulmaz
   const kapat = el('button', { className: 'kapat', textContent: document.body.classList.contains('dokun') || matchMedia('(pointer: coarse)').matches ? 'Kapat' : 'Kapat (○ / Esc)', onclick: () => ac(false) });
   const sifir = el('button', { textContent: 'Varsayılana dön', onclick: () => {
-    for (const s of satirlar) if (s.vars !== undefined && !ayni(s.al(), s.vars)) s.ver(s.vars);
+    for (const s of tumSatir().map(sar)) if (s.vars !== undefined && !ayni(s.al(), s.vars)) s.ver(s.vars);
     if (bolum === 'Görüntü') { for (const k of [...taslak.keys()]) if (k.startsWith('Görüntü|') && taslak.get(k).s.vars === undefined) taslak.delete(k); const n = grafik.oto || VARSAYILAN, s = BOLUM[bolum]()[0]; if (n !== grafik.seviye || grafik.ozelMi) taslak.set('Görüntü|' + s.ad, { s, eski: grafik.seviye, yeni: n }); }
     ciz();
   } });
@@ -345,14 +361,14 @@ body.dokun #ayarlar .ipucu{display:none}
     if (!acikMi || document.activeElement?.type === 'text' && kok.contains(document.activeElement)) return;
     const y = liste.scrollTop;
     nav.replaceChildren(...ADLAR.map((a) => el('button', { innerHTML: cizim(BOLUM_SIMGE[a]) + a, tabIndex: -1, className: a === bolum ? 'on' : '', onclick: () => gec(a) }, ...(a === 'Güncellemeler' && okunmayan() ? [el('span', { className: 'rozet', textContent: okunmayan() })] : []))));
-    satirlar = BOLUM[bolum]().map(sar); sira = kirp(sira, 0, satirlar.length - 1);
-    liste.replaceChildren(...satirlar.map((s, i) => s.tur === 'gunc' ? notKarti(s, i) : el('div', { className: 'sat' + (i === sira ? ' on' : ''), onpointerdown: () => isaret(i), onclick: () => { if (s.tur === 'kay' && acikAd !== s.ad) { acikAd = s.ad; altYaz(); } }, onpointerenter: (e) => { if (e.pointerType === 'mouse' && !e.buttons && !acikAd) isaret(i); } }, el('span', { textContent: s.ad }), el('div', { className: 'deg' }, ...kontrol(s, i)))));
+    satirlar = gorunen().map(sar); sira = kirp(sira, 0, satirlar.length - 1);
+    liste.replaceChildren(...satirlar.map((s, i) => s.tur === 'gunc' ? notKarti(s, i) : el('div', { className: 'sat' + (s.ad === 'Ayrıntılı ayarlar' ? ' ince' : '') + (i === sira ? ' on' : ''), onpointerdown: () => isaret(i), onclick: () => { if (s.tur === 'kay' && acikAd !== s.ad) { acikAd = s.ad; altYaz(); } }, onpointerenter: (e) => { if (e.pointerType === 'mouse' && !e.buttons && !acikAd) isaret(i); } }, el('span', { textContent: s.ad }), el('div', { className: 'deg' }, ...kontrol(s, i)))));
     liste.scrollTop = y; notYaz(); altYaz();
   }
   const olcMu = () => (acikMi && bolum === 'Mikrofon' && mik().istek && mik().izin === 'granted' ? 'ses' : false);
   function karakterMi() { const k = acikMi && bolum === 'Karakterim'; kok.firstChild.classList.toggle('krk', k); altYaz(); if (k) onizle.goster(); else onizle.kapat(); }
   liste.addEventListener('pointerdown', () => icteVer(true), true); nav.addEventListener('click', () => icteVer(true));
-  function gec(a) { bolum = a; acikAd = ''; karakterMi(); sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
+  function gec(a) { if (a !== bolum) ince = false; bolum = a; acikAd = ''; karakterMi(); sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
   const DIZIN_YOK = new Set(['gunc', 'cubuk', 'hareket', 'bilgi']);
   // menüdeki arama için: her bölümün satır adları
   const dizin = () => ADLAR.filter((a) => a !== 'Güncellemeler').flatMap((a) => { try { return BOLUM[a]().filter((s) => !DIZIN_YOK.has(s.tur)).map((s) => ({ bolum: a, ad: s.ad, not: typeof s.not === 'string' ? s.not : '' })); } catch { return []; } });
@@ -361,7 +377,7 @@ body.dokun #ayarlar .ipucu{display:none}
     if (!v && bekleyen()) return sorBitir(() => ac(false));
     if (v) kilikIlk = kilik.simdi;
     acikMi = v; kok.hidden = !v;
-    if (v) { icteVer(!!yer); document.exitPointerLock?.(); if (yer) bolum = yer; else if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } gec(bolum); const n = ad ? satirlar.findIndex((s) => s.ad === ad) : -1; if (n >= 0) isaret(n, true); } else { document.activeElement?.blur(); mik().sina(false); karakterMi(); o.kapandi(); }
+    if (v) { icteVer(!!yer); document.exitPointerLock?.(); if (yer) bolum = yer; else if (!tanitti && okunmayan()) { tanitti = true; bolum = 'Güncellemeler'; } ince = false; if (ad && INCE[bolum]?.includes(ad)) ince = true; gec(bolum); const n = ad ? satirlar.findIndex((s) => s.ad === ad) : -1; if (n >= 0) isaret(n, true); } else { document.activeElement?.blur(); mik().sina(false); karakterMi(); o.kapandi(); }
   }
   // kol ve klavye; g: oyun.js girdisi
   function gir(g, dt, klavye, yatayTut) {
