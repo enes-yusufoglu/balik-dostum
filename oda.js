@@ -78,7 +78,8 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
 
   const hepsi = () => [...uyeler.values()].map((u) => u.kayit).concat(ben ?? []).sort(once);
   const digerleri = () => hepsi().filter((k) => k.id !== kimlik);
-  const dumenci = () => hepsi().filter((k) => k.dm > 0).sort((a, b) => a.dm - b.dm)[0];
+  // ekranı kapanan dümeni tutamaz: tekne ortada kalmaz
+  const dumenci = () => hepsi().filter((k) => k.dm > 0 && !k.gizli).sort((a, b) => a.dm - b.dm)[0];
   // teknenin yerini tek kişi hesaplar: dümendeki, yoksa en eski kişi (kimse fark etmez, inince sıradakine geçer)
   const yoneten = () => { const u = hepsi().filter((k) => !k.yenile), y = u.filter((k) => k.s >= Math.min(125, SURUM.no)), l = y.length ? y : u, d = dumenci(); return (d && !d.yenile ? d : null) ?? l.find((k) => !k.gizli) ?? l[0] ?? hepsi()[0]; };
   const yonetir = () => !ben || koptu || yoneten()?.id === kimlik; // kopukken kendi teknemi ben yürütürüm
@@ -280,7 +281,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     if (hepsi().findIndex((k) => k.id === kimlik) >= YERLER.length) { in_(); uyari = 'Tekne dolu (10 kişi). Biri inince yeniden dene.'; return giris(); }
     if (digerleri().some((k) => k.yer === ben.yer && once(k, ben) < 0)) { const y = bosYer(); if (y >= 0) { ben.yer = gorunum.yer = y; otur(YERLER[y]); duyur(); } }
     // aynı anda iki kişi dümene geçtiyse ilk geçen kalır
-    if (ben.dm && dumenci().id !== kimlik) { ben.dm = 0; duyur(); }
+    const dmci = dumenci(); if (ben.dm && dmci && dmci.id !== kimlik) { ben.dm = 0; duyur(); }
   }
 
   // ---------- oda ayarı: mera, akıntı, rüzgâr, zorluk; en son değişiklik geçerli ----------

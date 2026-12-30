@@ -1,5 +1,5 @@
 // Oyun saati: tam gün 6 gerçek saat sürer ve teknede ortaktır. Gün 21 Haziran'dır (en uzun gündüz); karanlık saatler ayrıca hızlı geçer.
-// Saati değiştirmek oylamayla olur: görenlerin yarısından fazlası "Evet" derse gün o saate geçer. Teknede tek kişi varsa hemen geçer.
+// Saati değiştirmek oylamayla olur: görenlerin en az yarısı "Evet" derse (eşitlikte isteyenin dediği olur) gün o saate geçer. Teknede tek kişi varsa hemen geçer.
 import { SURUM } from './surum.js';
 import { yoneticiMi } from './yonetim.js';
 import { tusCiz } from './tus.js';
@@ -111,7 +111,7 @@ body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
     if (v.t === 'son' && kisi.id === oylama.kim) bitir(!!v.ok);
   }
   // sonucu oylamayı açan söyler: iki kişi aynı anda farklı saymasın
-  const durum = () => { const l = oyVeren(), gerek = Math.floor(l.length / 2) + 1, e = l.filter((k) => oylama.oylar.get(k.id) === 1).length, h = l.filter((k) => oylama.oylar.get(k.id) === 0).length; return { gerek, e, olmaz: l.length - h < gerek }; };
+  const durum = () => { const l = oyVeren(), gerek = Math.ceil(l.length / 2), e = l.filter((k) => oylama.oylar.get(k.id) === 1).length, h = l.filter((k) => oylama.oylar.get(k.id) === 0).length; return { gerek, e, olmaz: l.length - h < gerek }; };
   function say(sureBitti) {
     if (!oylama?.benim) return;
     const d = durum(), ok = d.e >= d.gerek;
