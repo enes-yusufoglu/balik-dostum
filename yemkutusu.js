@@ -28,7 +28,6 @@ function kutuYap(no = -1, dolgu = null) {
   const g = new THREE.Group(), govde = new THREE.Group(), kapak = new THREE.Group(), renk = mat(no < 0 ? 0xffffff : GOVDE[no % GOVDE.length]);
   kap(govde, EN, 0.008, DERIN, renk, 0, 0.004, 0);
   for (const s of [-1, 1]) { kap(govde, 0.007, YUK, DERIN, renk, s * (EN / 2 - 0.0035), YUK / 2, 0); kap(govde, EN, YUK, 0.007, renk, 0, YUK / 2, s * (DERIN / 2 - 0.0035)); }
-  kap(govde, EN - 0.05, 0.02, DERIN - 0.02, cita, 0, -0.012, 0); for (const s of [-1, 1]) kap(govde, 0.02, 0.022, 0.16, cita, s * 0.08, -0.03, -0.06); // küpeşteye bağlı raf
   g.add(govde); kap(no < 0 ? g : govde, EN - 0.014, 0.004, DERIN - 0.014, ic, 0, 0.01, 0);
   if (dolgu) govde.add(...dolgu.clone().children);
   birlestir(govde, no < 0 ? { ayri: true } : { kaba: true });

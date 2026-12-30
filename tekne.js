@@ -16,12 +16,12 @@ export const tekneIci = (x, z) => z >= BAS && z <= KIC && Math.abs(x) < genislik
 // yem masası: güvertenin ortasında, herkes buradan yem alır
 // küpeşte üst kotu: burna doğru yükselir (blender/tekne.py ust() ile aynı)
 export const kupeste = (z) => kupesteS((z - BAS) / (KIC - BAS));
-export const MASA = { z: 2.75, en: 0.56, boy: 2, dar: 0.56, acik: 1 }; // avda kanatları inik av tezgâhı, sofrada açık masa (tezgah.js)
+export const MASA = { z: 2.75, en: 0.58, boy: 2, dar: 0.58, acik: 1, sira: 0 }; // avda kanatları inik av tezgâhı, sofrada açık masa (tezgah.js)
 export const MASA_AC = (v) => { MASA.en = v ? MASA.acik : MASA.dar; };
 export const HAMUR_KOVASI = [1.45, -2.86]; // yem dolabının yanında, sehpa üstünde
 export const YEM_DOLABI = [0.95, -2.95]; // ortak strafor yem kutusu: kamara duvarının gölgesinde
 // kişinin yem kutusu: kendi olta yerinin yanında, küpeşteye bağlı küçük rafta. yon: kutunun önü hangi yana bakar (içeri)
-export const KUTU_YERI = (no) => { const k = no % 2 ? 1 : -1, z = [0.3, 0.62, 4.42, 5, 6.25][Math.floor(no / 2) % 5]; return { x: k * (genislik(z) - 0.2), z, y: kupeste(z) + 0.05, yon: -k }; };
+export const KUTU_YERI = (no) => { const sol = no % 10 > 4; return { x: sol ? -0.29 : 0.095, z: MASA.z + 0.72 - (no % 5) * 0.34, y: 0.852, yon: sol ? -1 : 1 }; }; // orta masa: ilk beş kutu sancak yarısında, altıncıdan sonrası açılan kanatta
 // malzeme çantası ve kova: küpeşte dibinde, durulan yerlerin arasında (iskele kapısı z 2,1-2,9 boş kalır)
 const DIP = (z, no, pay) => (no % 2 ? 1 : -1) * (genislik(z) - pay);
 export const CANTA_YERI = (no) => { const z = [-0.6, 1.35, 3.7, 4.7, 6.8][Math.floor(no / 2) % 5]; return { x: DIP(z, no, 0.235), z }; };

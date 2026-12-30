@@ -1,5 +1,5 @@
 // Orta güverte: katlanır masa ve av tezgâhı. Avda kanatlar iner, ortada cetvel, terazi ve ayıklama tahtası kalır.
-// Sofra kurulunca av takımı kalkar, kanatlar açılır; masa boşalınca kendiliğinden kapanır.
+// Sofra kurulunca (ya da teknede altıncı kişiye yem kutusu gerekince) av takımı kalkar, kanatlar açılır; masa boşalınca kendiliğinden kapanır.
 // Kamara duvarının gölgesinde ortak strafor yem kutusu durur: herkesin yemi kendi hesabındadır, oradan da takılır.
 import * as THREE from 'three';
 import { MASA, MASA_AC, YEM_DOLABI, HAMUR_KOVASI } from './tekne.js';
@@ -23,14 +23,14 @@ export function tezgahKur({ tekne, konum }) {
   const kanat = [-1, 1].map((s) => { const g = new THREE.Group(); g.position.set(s * (DAR / 2 + 0.003), UST - 0.03, 0); const u = usta(), w = KANAT / 2; for (let i = 0; i < 2; i++) u.kutu(w - 0.004, 0.028, B - 0.02, TAHTA[(i + (s > 0 ? 1 : 3)) % 5], s * w * (i + 0.5), 0.016, 0); u.kutu(KANAT, 0.03, 0.03, '#744824', s * KANAT / 2, -0.012, -B * 0.3); u.kutu(KANAT, 0.03, 0.03, '#744824', s * KANAT / 2, -0.012, B * 0.3); for (const z of [-0.6, 0, 0.6]) u.kutu(0.05, 0.004, 0.06, '#c0a060', s * 0.012, 0.031, z); ag(u.bitir(), g); kok.add(g); return g; });
   // av takımı
   const av = new THREE.Group(); kok.add(av);
-  const CX = -0.13, CZ = 0.2, CB = 1;
+  const CX = -0.187, CZ = 0.44, CB = 1; // takım iskele yarısında: sancak yarısı yem kutularının
   { const u = usta();
     u.kutu(0.21, 0.016, CB + 0.05, '#eef1ee', CX, UST + 0.008, CZ); u.kutu(0.21, 0.07, 0.016, '#dfe4e0', CX, UST + 0.04, CZ - CB / 2 - 0.02);
     for (let i = 1; i <= 50; i++) { const on = i % 5 === 0, b = on ? 0.075 : 0.035; u.kutu(b, 0.0012, i % 10 ? 0.0025 : 0.005, i % 10 ? '#33434b' : '#c23a2a', CX - 0.1 + b / 2, UST + 0.0167, CZ - CB / 2 + i * 0.02); }
     // terazi: ayaklı, gözü kıça bakar
-    const tx = 0.165, tz = 0.5; u.kutu(0.17, 0.07, 0.2, '#c9443a', tx, UST + 0.036, tz); u.koy(new THREE.CylinderGeometry(0.095, 0.075, 0.02, 24), '#cfd6d9', tx, UST + 0.09, tz); u.kutu(0.1, 0.045, 0.004, '#12201c', tx, UST + 0.04, tz + 0.102); u.kutu(0.07, 0.02, 0.005, '#7be3a4', tx, UST + 0.04, tz + 0.1035);
+    const tx = -0.19, tz = -0.87; u.kutu(0.17, 0.07, 0.2, '#c9443a', tx, UST + 0.036, tz); u.koy(new THREE.CylinderGeometry(0.095, 0.075, 0.02, 24), '#cfd6d9', tx, UST + 0.09, tz); u.kutu(0.1, 0.045, 0.004, '#12201c', tx, UST + 0.04, tz + 0.102); u.kutu(0.07, 0.02, 0.005, '#7be3a4', tx, UST + 0.04, tz + 0.1035);
     // ayıklama tahtası, bıçak, bez
-    u.kutu(0.22, 0.02, 0.34, '#d8c39a', 0.15, UST + 0.01, 0.08); u.kutu(0.022, 0.012, 0.17, '#d5dcdf', 0.2, UST + 0.026, 0.03); u.kutu(0.026, 0.02, 0.11, '#26282a', 0.2, UST + 0.03, 0.165); u.kutu(0.13, 0.012, 0.1, '#3f7fa6', 0.17, UST + 0.006, 0.76, 0.2); u.kutu(0.13, 0.013, 0.02, '#e9ecec', 0.17, UST + 0.006, 0.76, 0.2);
+    u.kutu(0.19, 0.02, 0.32, '#d8c39a', -0.19, UST + 0.01, -0.3); u.kutu(0.022, 0.012, 0.17, '#d5dcdf', -0.14, UST + 0.026, -0.35); u.kutu(0.026, 0.02, 0.11, '#26282a', -0.14, UST + 0.03, -0.215); u.kutu(0.12, 0.012, 0.08, '#3f7fa6', -0.2, UST + 0.006, -0.55, 0.2); u.kutu(0.12, 0.013, 0.02, '#e9ecec', -0.2, UST + 0.006, -0.55, 0.2);
     ag(u.bitir(), av); }
   { // santim yazıları
     const c = Object.assign(document.createElement('canvas'), { width: 64, height: 1024 }), k = c.getContext('2d'); k.fillStyle = '#eef1ee'; k.fillRect(0, 0, 64, 1024); k.fillStyle = '#22323a'; k.font = '700 34px system-ui'; k.textAlign = 'center'; k.textBaseline = 'middle'; for (let i = 1; i < 10; i++) k.fillText(String(i * 10), 32, i * 102.4);
@@ -70,7 +70,7 @@ export function tezgahKur({ tekne, konum }) {
       balik = new THREE.Group(); balik.add(ic); balik.scale.setScalar(o); balik.rotation.z = Math.PI / 2; balik.position.set(CX - 0.015, UST + 0.018 + Math.min(s.x, s.z) * o * 0.42, CZ - CB / 2 + b / 2); av.add(balik); balikSon = performance.now() + 75000;
     },
     guncelle(dt, say) {
-      const an = performance.now(); if (say > 0) son = an; const hedef = say > 0 || (u > 0 && son && an - son < KAPANIS) ? 1 : 0;
+      const an = performance.now(); if (MASA.sira > 5) say = 1; if (say > 0) son = an; const hedef = say > 0 || (u > 0 && son && an - son < KAPANIS) ? 1 : 0;
       if (balik && an > balikSon) sil();
       if (u === hedef && kanat[0].userData.u === u) return;
       u = hedef > u ? Math.min(1, u + dt * 1.6) : Math.max(0, u - dt * 1.1); const e = u * u * (3 - 2 * u);

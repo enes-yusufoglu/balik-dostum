@@ -8,9 +8,9 @@ import { tamAdi, KATI } from './yemek.js';
 import { usta } from './filo.js';
 
 const UST = 0.853, PORSIYON = 0.35, EN_COK = 8, OMUR = 9 * 60000, KILCIK = 45000;
-// yem kutularıyla aynı ızgara, baş uçtan uzaktan başlar: boş yerlere konur. Kalabalıkta masanın başı kullanılır
-const YER = [...[3, 2, 1, 0].flatMap((s) => [-1, 1].map((y) => ({ x: y * 0.27, z: MASA.z - 0.3 + s * 0.32 }))), { x: 0, z: MASA.z - 0.68 }, { x: 0.34, z: MASA.z - 0.68 }, { x: -0.34, z: MASA.z - 0.68 }];
-const KUTU_NO = (i) => (i < 8 ? [3, 2, 1, 0][i >> 1] * 2 + (i % 2 ? 1 : 0) : -1); // ızgaradaki yer hangi yem kutusunun yeri
+// yem kutularıyla aynı sıralar: tabak kutunun olmadığı yere konur
+const YER = [...[1, 2, 3, 0].flatMap((s) => [-1, 1].map((y) => ({ x: y * 0.3 - 0.03, z: MASA.z + 0.72 - s * 0.34 }))), { x: 0.27, z: MASA.z - 0.64 }, { x: -0.33, z: MASA.z - 0.64 }, { x: -0.03, z: MASA.z - 0.855 }];
+const KUTU_NO = (i) => (i < 8 ? [1, 2, 3, 0][i >> 1] + (i % 2 ? 0 : 5) : [4, 9, 4][i - 8]); // ızgaradaki yer hangi yem kutusunun yeri
 const KIZARIK = new THREE.Color('#ffa548');
 
 // dolaptan masaya konan yiyecek: gerçek boyda, ambalajının renkleriyle
