@@ -22,7 +22,7 @@ export function tepkiKur({ soyle, an = () => Date.now(), taze = () => true }) {
   const birKez = (k, ad, n, s) => { if (gun[k]) return; if (de(ad, n, s)) gun[k] = 1; };
 
   return {
-    de,
+    de, duydu() { son = t; },
     // d: { hal, faz, kilo, tur, buyuk, kucuk, gerilim, bos, kepce, kop, takili, yemli, elBos, kosuyor, oturuyor, kiyi, dumen, menu }
     guncelle(dt, d) {
       t += dt; const e = once ?? d; once = { ...d };

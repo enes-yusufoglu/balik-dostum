@@ -46,6 +46,7 @@ const temizDurum = (d) => ({
   h: Math.round(sayi(d?.h ?? (d?.suda ? 1 : 0), 0, 6)), ge: sayi(d?.ge, 0, 1), mr: Math.round(sayi(d?.mr ?? 0x3fd257, 0, 0xffffff)), kr: Math.round(sayi(d?.kr ?? 0xc4dc2c, 0, 0xffffff)), sm: d?.sm ? 1 : 0, bo: d?.bo ? 1 : 0,
   kk: Object.hasOwn(KAMISLAR, d?.kk) ? d.kk : 'sparrow', mi: Object.hasOwn(MISINALAR, d?.mi) ? d.mi : 'winx', mn: Object.hasOwn(MAKINELER, d?.mn) ? d.mn : 'ares',
   ol: Array.isArray(d?.ol) ? [sayi(d.ol[0], -4, 4), sayi(d.ol[1], -9, 9), sayi(d.ol[2]) < 0 ? -1 : 1] : null, ye: Array.isArray(d?.ye) ? dizi(d.ye) : null, kp: Array.isArray(d?.kp) ? dizi(d.kp) : null, kh: d?.kh ? 1 : 0, ky: d?.ky ? metin(d.ky, 60) : '', cz: d?.cz == null ? null : Math.round(sayi(d.cz, 0, 2)), // cz: olta dolaştı 1, çözmek için tutuyor 2, eski sürüm göndermez
+  kd: d?.kd ? 1 : 0, // kaptanla konuşuyor
   eg: d?.eg ? 1 : 0, yt: d?.yt === 1 || d?.yt === 2 ? d.yt : 0, // yt: ranzada, 1 alt 2 üst yatak
   ka: d?.ka === 1 ? 1 : d?.ka === -1 ? -1 : 0, // üst katta (1) ya da alt katta (-1)
   // kh: balığı kepçelik; ky: kepçeyi tutan arkadaşı
@@ -56,6 +57,9 @@ const temizDurum = (d) => ({
   b: balikTemiz(d?.b), be: Array.isArray(d?.be) ? d.be.slice(0, 7).map(balikTemiz).filter(Boolean) : [], // be: aynı takımdaki öbür balıklar (eski sürüm göndermez)
 });
 const balikTemiz = (b) => (Array.isArray(b) && Object.hasOwn(TURLER, b[0]) ? [b[0], sayi(b[1], 0.05, 3), ...dizi(b.slice(2, 5)), sayi(b[5], -1000, 1000), sayi(b[6], -7, 7), sayi(b[7], -7, 7)] : null);
+// kaptanın hali: onu yürüten kişi bildirir (kaptan.js haber)
+const temizKaptan = (k) => { if (!Array.isArray(k) || typeof k[1] !== 'string' || !/^[a-z]{0,12}$/.test(k[1])) return null; const h = { x: 0, z: 0, yaw: 0 }; for (const n of ['x', 'z', 'yaw', 'yan', 'y', 'sx', 'sz', 'kx', 'kz']) if (Number.isFinite(k[11]?.[n])) h[n] = sayi(k[11][n], -20, 20); for (const n of ['kisi', 'dondu', 'sirt', 'dok']) if (k[11]?.[n]) h[n] = 1;
+  return { no: sayi(k[0], 0, 1e9), is: k[1], x: sayi(k[2], -4, 4), z: sayi(k[3], -10, 11), yaw: sayi(k[4], -7, 7), v: !!k[5], T: sayi(k[6], 0, 1e6), slot: sayi(k[7], -1, 1e12), tur: Math.round(sayi(k[8], 0, 1e6)), kol: Math.round(sayi(k[9], -1, 99)), b: !!k[10], h, an: performance.now() }; };
 const temizKayit = (id, v) => ({
   id, ad: metin(v.ad) || 'Balıkçı', yer: Math.round(sayi(v.yer, 0, YERLER.length - 1)), g: sayi(v.g, 0, 1e15), n: metin(v.n), s: sayi(v.s, 0, 1e9),
   h: String(v.h ?? '01').replace(/[^01]/g, ''), dm: sayi(v.dm, 0, 1e15), gizli: !!v.gizli, yenile: v.yenile === 2 ? 2 : !!v.yenile, an: sayi(v.an, 0, 1e15),
@@ -68,7 +72,7 @@ const once = (a, b) => a.g - b.g || (a.id < b.id ? -1 : 1); // önce binen önce
 
 // kepçe sapını tutan sol el (kendi ekranımda gövdem olmadığı için hesaplanır)
 export const kepceSap = (x, z, yaw, h) => h.set(x - Math.cos(yaw) * 0.4 - Math.sin(yaw) * 0.25, 1.1, z + Math.sin(yaw) * 0.4 - Math.cos(yaw) * 0.25);
-export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, tekneUygula, bagli = () => false, olayGeldi, olanlar, muzikGeldi, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi, internet, bekleyenBalik = () => 0, mesgul = () => false, dumende }) {
+export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumAl, tekneAl, kaptanAl = () => null, tekneUygula, bagli = () => false, olayGeldi, olanlar, muzikGeldi, sandalyeAlindi, tus, bildir, sesDegisti, ayarlarAc, yeniSurum, saat, sozSoyle, bindi, internet, bekleyenBalik = () => 0, mesgul = () => false, dumende }) {
   let oturum = rastgele(), koptuAn = 0; // her sayfa açılışında ve uzun kopukluktan sonra ayrı
   let ben = null;            // teknedeysem kaydım
   let bekleyen = false, uyari = '', okundu = 0, sira = 0, ayarNo = 0, koptu = false;
@@ -387,14 +391,16 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   }, 1000);
 
   // ---------- durum paylaşımı ----------
+  const kaptanlar = new Map();
   function durumAlindi(v) {
     if (!(v.s > (siralar.get(v.id) ?? 0))) return; // iki yoldan gelen aynı ya da geç kalan haber
     siralar.set(v.id, v.s);
     if (v.d) durumlar.set(v.id, temizDurum(v.d));
+    if (v.k) { const k = temizKaptan(v.k); if (k) { k.kim = v.id; kaptanlar.set(v.id, k); } }
     const t = v.t;
     if (Array.isArray(t) && ben && yoneten()?.id === v.id && (t[5] ?? ayarNo) === ayarNo) tekneT = 1, tekneUygula(sayi(t[0], -900, 900), sayi(t[1], -900, 900), sayi(t[2], -7, 7), sayi(t[3], -10, 10), !!t[4], !!t[6]);
   }
-  const sapYer = new THREE.Vector3(); let listeOz = '', sonDurum = 0, sonSunucu = 0, sonYazi = '', sonTekne = [0, 0, 0];
+  const sapYer = new THREE.Vector3(); let listeOz = '', sonKaptan = '', sonDurum = 0, sonSunucu = 0, sonYazi = '', sonTekne = [0, 0, 0];
   const kisalt = (x) => Math.round(x * 100) / 100;
   setInterval(() => {
     if (!ben || !digerleri().length) return;
@@ -403,11 +409,13 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     d.uc = d.uc.map(kisalt); d.yem = d.yem.map(kisalt);
     const v = { d };
     if (yonetir()) v.t = [...tekneAl().map((x) => (typeof x === 'number' ? Math.round(x * 1000) / 1000 : x)), ayarNo, bagli() ? 1 : 0];
-    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, d.h, d.ge, d.mr, d.kr, d.sm, d.bo, d.b, d.be, d.kp, d.kh, d.ky, d.cz, d.sn, d.yt, d.kv, d.ye.map((x) => Math.round(x * 10)), v.t?.[4]]);
+    const kp = kaptanAl(); if (kp) v.k = kp;
+    const yazi = JSON.stringify([d.x, d.z, d.yaw, d.uc.map((x) => Math.round(x * 20)), d.yem.map((x) => Math.round(x * 10)), d.suda, d.elde, d.mk, d.mik, d.h, d.ge, d.mr, d.kr, d.sm, d.bo, d.b, d.be, d.kp, d.kh, d.ky, d.cz, d.sn, d.yt, d.kv, d.kd, kp?.[0], kp?.[5], d.ye.map((x) => Math.round(x * 10)), v.t?.[4]]);
     const oynadi = v.t && Math.abs(v.t[0] - sonTekne[0]) + Math.abs(v.t[1] - sonTekne[1]) + Math.abs(v.t[2] - sonTekne[2]) > 0.004;
+    const kYazi = kp ? kp[2].toFixed(1) + kp[3].toFixed(1) + kp[4].toFixed(1) : '', kOynadi = kYazi !== sonKaptan;
     const kalabalik = uyeler.size > 5 ? 140 : 95;
-    if (t - sonDurum < (yazi !== sonYazi || (oynadi && ben.dm) ? kalabalik : oynadi ? 200 : 1500)) return;
-    sonDurum = t; sonYazi = yazi; if (v.t) sonTekne = v.t;
+    if (t - sonDurum < (yazi !== sonYazi || (oynadi && ben.dm) ? kalabalik : oynadi || kOynadi ? 200 : 1500)) return;
+    sonDurum = t; sonKaptan = kYazi; sonYazi = yazi; if (v.t) sonTekne = v.t;
     // cihazdan cihaza yol açıksa sunucuyu yorma; yine de arada bir oradan da gitsin
     const p = { s: ++sira, ...v }, ulasan = konus.yolla(p);
     if (digerleri().every((k) => ulasan.has(sesKim(k))) && t - sonSunucu < 3000) return;
@@ -581,7 +589,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     meraYakala() { if (odaAyari) odaAyariUygula(); },
     get acik() { return !!ben; }, get hazir() { return !!hazir(); }, get tekneAlindi() { return !!(tekneT && olanT); },
     get yonetir() { return yonetir(); }, get haberVar() { return durumlar.size > 0; },
-    get kisiler() { return hepsi(); },
+    get kisiler() { return hepsi(); }, kaptanHali: (id) => kaptanlar.get(id),
     muzikYolla(id, muz) { const k = uyeler.get(id)?.kayit; if (ben && k) yolla('m/' + id, { hn: k.n, veri: { muz } }, [k]); }, // USB şarkısının el sıkışması
     get kimlik() { return kimlik; },
     get balikcilar() { return ben && koptu ? hepsi().filter((k) => k.id === kimlik && k.bk) : ben ? hepsi().filter((k) => k.bk && !k.yenile) : []; }, durumu: (id) => durumlar.get(id),

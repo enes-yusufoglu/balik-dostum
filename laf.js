@@ -14,7 +14,7 @@ const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // kaptan(id): bizimki söyler mi; kaptanSes: sürüyor mu; yer(b): [uzaklık, yan]; uygun(): laf atılacak an mı
 export function lafKur({ yaz, kaptan, konusuyor, yer, uygun }) {
-  const kasa = new Map(), sira = {}; let mesgul = false;
+  const kasa = new Map(); let mesgul = false;
   const getir = (id) => { if (!kasa.has(id)) { const s = fetch(`./ses/k/${id}.mp3`).then((r) => { if (!r.ok) throw new Error('ses yok: ' + id); return r.arrayBuffer(); }).then((a) => baglam().decodeAudioData(a)); s.catch(() => kasa.delete(id)); kasa.set(id, s); if (kasa.size > 6) kasa.delete(kasa.keys().next().value); } return kasa.get(id); };
   async function obur(id, b) {
     const c = baglam(), sesli = c?.state === 'running' && ayar.sesAcik !== 0 && ayar.sesKaptan !== 0 && !kayitsiz.has(id); let t = null; if (sesli) try { t = await getir(id); } catch (h) { console.warn(h.message); }
@@ -28,7 +28,8 @@ export function lafKur({ yaz, kaptan, konusuyor, yer, uygun }) {
     get mesgul() { return mesgul; },
     async at(b, zorla) {
       if (mesgul) return false; mesgul = true;
-      try { const k = kimdir(b), l = ADAM[k], n = zorla ?? sira[k] ?? say(b.ad) + Math.floor(Date.now() / 900000); sira[k] = n + 1; for (const [i, id] of l[n % l.length].entries()) { if (i) await bekle(id[1] === 's' ? 1300 : 450); if (!(await (id[1] === 'o' ? obur(id, b) : bizim(id)))) return false; } return true; } finally { mesgul = false; }
+      try { const k = kimdir(b), l = ADAM[k], n = zorla ?? say(b.ad) + Math.floor(Date.now() / 900000); // saatten: herkes aynı atışmayı duyar
+        for (const [i, id] of l[n % l.length].entries()) { if (i) await bekle(id[1] === 's' ? 1300 : 450); if (!(await (id[1] === 'o' ? obur(id, b) : bizim(id)))) return false; } return true; } finally { mesgul = false; }
     },
   };
 }

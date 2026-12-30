@@ -14,6 +14,10 @@ const KONU = {
 };
 const DUYAR = { [ACIL]: 17, [IS]: 9, [LAF]: 4.5 }, AYNI = { [ACIL]: 1200, [IS]: 2400, [LAF]: 6 * 3600 };
 const PENCERE = 900, HAK = { 1: { [LAF]: 2, [IS]: 12 }, 2: { [LAF]: 5, [IS]: 22 } }; // on beş dakikada en çok
+// teknenin ortak sözü: kaptanı yürüten söyler, öbürleri ondan duyar (herkes ayrı ayrı söyletmesin)
+const ORTAK = new Set(['gelen', 'giden', 'yag', 'dindi', 'ruz', 'lodos', 'bak', 'sohbet', 'lak', 'sabah', 'aksam', 'gece', 'ogle', 'kis', 'bahar', 'yaz', 'guz', 'hafta', 'yildiz', 'yunus', 'liman', 'ezan', 'gkolyoz', 'gistavrit', 'gpalamut', 'glufer', 'yelken', 'korna', 'tekne', 'm_yemek', 'sevin']);
+const SAVAS = new Set(['ger', 'bos', 'kepce', 'kacis', 'kafa', 'izle', 'yuz', 'vur', 'iri', 'agir', 'kop', 'kacti', 'gene']); // balıkla uğraşana verilen akıl
+export const ortakSoz = (id) => ORTAK.has(konuBul(id)), savasSozu = (id) => SAVAS.has(konuBul(id));
 export const konuBul = (id) => { if (id.startsWith('ipucu:')) return 'ipucu'; if (id.startsWith('hit_')) return 'hit'; if (id.startsWith('hat_')) return id.startsWith('hat_kapandi') ? 'hatk' : 'hat'; if (KONU[id]) return id; const k = id.replace(/\d+$/, ''); return KONU[k] ? k : id.startsWith('al_') ? 'al' : k; };
 const tanim = (konu) => KONU[konu] ?? [LAF, 210, 1200];
 const AD = 'balik-kaptan-son';
@@ -34,7 +38,7 @@ export function kuralKur({ durum, an = () => Date.now() / 1000, depo = globalThi
     return true;
   }
   return {
-    sor, taze, duyulur,
+    sor, taze, duyulur, duyar: (id) => duyulur(Math.max(IS, tanim(konuBul(id))[0])),
     soylendi(id) { const t = an(), k = konuBul(id), [sinif] = tanim(k); son = t; konular[k] = t; soz[id] = t; sonSinif = sinif; if (sinif !== ACIL) gecmis.push([t, sinif]); sakla(); },
     // sorulunca verilen cevap: süre kuralına girmez ama ardından hemen laf atmaz
     cevap(id) { son = an(); sonSinif = IS; if (id) { soz[id] = son; sakla(); } },

@@ -53,7 +53,7 @@ export function patiKur(DY) {
     const kopek = i === 1, y = HAYVAN[i], oy = o && Math.hypot(o.x - y[0], o.z - y[1]), pesinde = o && k.ye <= 0 && k.sev <= 0 && (kopek ? oy < 7 && k.bikti <= 0 : o.balik && oy < 9), dur = kopek ? 1.25 : 0.95;
     k.bikti = Math.max(0, (k.bikti ?? 0) - dt); if (kopek && pesinde && oy < dur + 0.4) { k.yaninda = (k.yaninda ?? 0) + dt; if (k.yaninda > 14) { k.yaninda = 0; k.bikti = 40; k.bekle = 1; } }
     if (k.ye > 0 || k.sev > 0) k.hedef = null; else if (pesinde) k.hedef = oy > dur + (k.hiz > 0 ? 0 : 0.6) ? [o.x, o.z] : null;
-    else if (!k.hedef && (k.bekle -= dt) < 0) { k.hedef = GEZ[Math.floor(Math.random() * GEZ.length)]; k.bekle = 12 + Math.random() * 25; k.yolda = 0; }
+    else { const n = Math.floor(Date.now() / 32000 + i * 0.5); if (n !== k.durak) { k.durak = n; const r = Math.sin(n * 12.9898 + i * 78.233) * 43758.5453; k.hedef = GEZ[Math.floor((r - Math.floor(r)) * GEZ.length)]; k.yolda = 0; } } // durak saatten bulunur: herkes hayvanı aynı yere giderken görür
     let v = 0;
     if (k.hedef) {
       const dx = k.hedef[0] - y[0], dz = k.hedef[1] - y[1], m = Math.hypot(dx, dz), a0 = Math.atan2(-dz, dx), q = bos(y[0], y[1], y[2] * 0.6, i) ? y[2] * 0.6 : 0.02;
