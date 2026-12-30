@@ -2,7 +2,7 @@
 import { TURLER } from './turler.js';
 import { balikCiz } from './balikcizim.js';
 import { cizim } from './simge.js';
-import { deger, kucuk, tamAd, tl } from './para.js';
+import { deger, halAlmaz as kucuk, tamAd, tl } from './para.js';
 import { oyunGunu } from './saat.js';
 import { kayit } from './kayit.js';
 

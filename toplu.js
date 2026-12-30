@@ -29,17 +29,33 @@ const ayni = (a, b) => { if (a.length !== b.length) return false; for (let i = 0
 
 export function topluKur(kok) {
   const bilgi = new WeakMap(), ust = new THREE.Group(), gecici = []; ust.name = 'toplu'; kok.add(ust);
-  let uyeler = [], aglar = [], bak = 0, sonKur = -1e9, sn = 0;
+  let uyeler = [], aglar = [], bak = 0, sonKur = -1e9, sn = 0, is = null; // is: karelere bölünen kurma işi
   const ayir = (u) => { u.icinde = false; u.n.layers.mask = u.maske; u.n.userData.toplu = false; };
-  const bosalt = () => { for (const u of uyeler) if (u.icinde) ayir(u); for (const a of aglar) { ust.remove(a); a.geometry.dispose(); a.material.dispose(); } uyeler = []; aglar = []; };
-  function kur(liste) {
-    bosalt(); kok.updateMatrixWorld(true); const ters = kok.matrixWorld.clone().invert(), kume = new Map(), M = new THREE.Matrix4();
+  const birak = () => { if (!is) return; for (const k of is.kumeler) for (const p of k.p) p?.dispose(); for (const y of is.yeni) { y.ag.geometry.dispose(); y.ag.material.dispose(); } is = null; };
+  const bosalt = () => { birak(); for (const u of uyeler) if (u.icinde) ayir(u); for (const a of aglar) { ust.remove(a); a.geometry.dispose(); a.material.dispose(); } uyeler = []; aglar = []; };
+  // Kurma tek karede 30 ms'yi bulup takılma yapıyordu: parçalar birkaç karede hazırlanır, hazır olunca hepsi birden değişir
+  function kurBasla(liste) {
+    birak(); kok.updateMatrixWorld(true); const ters = kok.matrixWorld.clone().invert(), kume = new Map(), M = new THREE.Matrix4();
     for (const u of liste) { M.multiplyMatrices(ters, u.n.matrixWorld); if (M.determinant() <= 0) continue; const t = tur(u.n) + (M.elements[14] < -2); if (!kume.has(t)) kume.set(t, []); kume.get(t).push([u, M.clone()]); }
-    for (const l of kume.values()) {
-      if (l.length < 3) continue;
-      const p = l.map(([u, m]) => boyali(u.n, m)), g = mergeGeometries(p), malz = l[0][0].n.material.clone(); malz.color.setHex(0xffffff); malz.vertexColors = true; malz.name = '';
-      const ag = new THREE.Mesh(g, malz); ag.castShadow = l[0][0].n.castShadow; ag.receiveShadow = l[0][0].n.receiveShadow; ag.userData.isindi = 2; let bas = 0;
-      l.forEach(([u], i) => { u.ag = ag; u.bas = bas; u.son = bas += p[i].index.count; u.icinde = true; u.maske = u.n.layers.mask || 1; u.n.layers.mask = 0; u.n.userData.toplu = true; uyeler.push(u); p[i].dispose(); });
+    is = { kumeler: [...kume.values()].filter((l) => l.length >= 3).map((l) => ({ l, p: [] })), k: 0, yeni: [] };
+  }
+  function kurAdim(ms) {
+    const son = performance.now() + ms;
+    while (is.k < is.kumeler.length) {
+      const { l, p } = is.kumeler[is.k];
+      while (p.length < l.length) { p.push(boyali(l[p.length][0].n, l[p.length][1])); if (performance.now() > son) return; }
+      const g = mergeGeometries(p), malz = l[0][0].n.material.clone(); malz.color.setHex(0xffffff); malz.vertexColors = true; malz.name = '';
+      const ag = new THREE.Mesh(g, malz); ag.castShadow = l[0][0].n.castShadow; ag.receiveShadow = l[0][0].n.receiveShadow; ag.userData.isindi = 2; is.k++;
+      is.yeni.push({ ag, l, n: p.map((x) => { const n = x.index.count; x.dispose(); return n; }) }); p.length = 0; return;
+    }
+    const { yeni } = is; is = null; bosalt();
+    for (const { ag, l, n } of yeni) {
+      let bas = 0;
+      l.forEach(([u], i) => {
+        const b = bas; bas += n[i];
+        if (!yaz(u.n, kok, gecici) || !ayni(gecici, u.iz)) { ag.geometry.index.array.fill(0, b, bas); return; } // hazırlanırken oynadı: kendi başına çizilir
+        u.ag = ag; u.bas = b; u.son = bas; u.icinde = true; u.maske = u.n.layers.mask || 1; u.n.layers.mask = 0; u.n.userData.toplu = true; uyeler.push(u);
+      });
       ust.add(ag); aglar.push(ag);
     }
   }
@@ -64,9 +80,10 @@ export function topluKur(kok) {
         if (!u.icinde || (yaz(u.n, kok, gecici) && ayni(gecici, u.iz))) continue;
         ayir(u); u.kopus++; u.tur = 0; const ix = u.ag.geometry.index; ix.array.fill(0, u.bas, u.son); ix.needsUpdate = true;
       }
+      if (is) return kurAdim(2);
       if ((bak += dt) < 1) return; bak = 0;
       const h = tara(), yeni = h.filter((u) => !u.icinde).length;
-      if (yeni >= 5 && sn - sonKur > (aglar.length ? 25 : 0)) { sonKur = sn; kur(h); }
+      if (yeni >= 5 && sn - sonKur > (aglar.length ? 25 : 0)) { sonKur = sn; kurBasla(h); }
     },
   };
 }

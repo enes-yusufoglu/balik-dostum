@@ -6,7 +6,37 @@ export const IGNE_YERI = {
   damak: { ad: 'üst damakta', durum: 'sağlam', tutma: 1, dx: -0.035, dy: 0.012 },
   kose: { ad: 'çene köşesinde', durum: 'sağlam', tutma: 0.85, dx: -0.085, dy: -0.018 },
   dudak: { ad: 'dudak ucunda', durum: 'ZAYIF', tutma: 0.35, dx: -0.006, dy: -0.012 },
+  yutmus: { ad: 'boğazında', durum: 'yutmuş', tutma: 1, dx: -0.12, dy: -0.005 },
 };
+
+// Gerçek tür: iğne kendi boyunda ve kendi biçiminde durur. Göz (halka) misina yönünde, sap ağzın içinde, uç saplandığı yerden dışarı çıkar.
+// w: iğnenin açıklığı, balık boyunun payı olarak. Etin içinde kalan kısım soluk görünür, dışarıda kalan parlar.
+const metal = new THREE.MeshStandardMaterial({ color: 0xe8edf0, roughness: 0.22, metalness: 0.75, emissive: 0x2a3034 });
+const golge = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.34, depthTest: false, depthWrite: false });
+function gercekIgne(w) {
+  const r = w / 2, boy = w * 2.3, tel = w * 0.075, n = [];
+  n.push([0, 0], [-boy * 0.5, 0], [-boy, 0]);
+  for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI; n.push([-boy - Math.sin(a) * r, r - Math.cos(a) * r]); }
+  n.push([-boy + w * 0.55, w * 0.98], [-boy + w * 1.05, w * 0.9]); // uç hafif içe bakar
+  const yol = new THREE.CatmullRomCurve3(n.map(([x, y]) => new THREE.Vector3(x, y, 0)), false, 'catmullrom', 0.2);
+  const g = new THREE.Group(), ekle = (geo, x = 0, y = 0, rz = 0) => { for (const m of [metal, golge]) { const p = new THREE.Mesh(geo, m); p.position.set(x, y, 0); p.rotation.z = rz; p.renderOrder = m === golge ? 5 : 1; g.add(p); } };
+  ekle(new THREE.TubeGeometry(yol, 40, tel, 7));
+  ekle(new THREE.TorusGeometry(tel * 1.9, tel * 0.75, 6, 14), tel * 2.2, 0);
+  ekle(new THREE.ConeGeometry(tel, w * 0.3, 7), -boy + w * 1.18, w * 0.875, -Math.PI / 2 - 0.12);
+  ekle(new THREE.ConeGeometry(tel * 0.7, w * 0.26, 5), -boy + w * 0.86, w * 0.8, Math.PI / 2 + 0.55); // damak (geri dönen çentik)
+  g.userData.boy = boy;
+  return g;
+}
+const DURUS = { // [göz ağızdan ne kadar önde (iğne boyu payı), yükseklik, yana açı, dik açı]
+  damak: [0.42, -0.3, 0.12, 0.1], kose: [0.3, -0.35, 0.8, -0.06], dudak: [0.86, -0.55, 0.3, 0.28], yutmus: [-0.9, 0, 0.2, 0],
+};
+export function igneTakGercek(model, yer, acik, olcek) {
+  igneSok(model);
+  const agiz = model.userData.agiz, w = Math.max(0.022, Math.min(0.07, acik * 1.15 / Math.max(0.05, olcek))), [on, yuk, yan, dik] = DURUS[yer] ?? DURUS.kose;
+  const g = gercekIgne(w); g.rotation.order = 'YZX'; g.rotation.set(yan, 0, dik);
+  g.position.set(agiz.x + g.userData.boy * on, agiz.y + w * yuk, yer === 'kose' ? 0.016 : 0);
+  model.add(g); model.userData.igne = g;
+}
 
 export function igneTak(model, yer) {
   igneSok(model);

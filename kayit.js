@@ -7,7 +7,7 @@ import { uyeOdasi } from './onbag.js';
 const kim = (location.port === '8084' && new URLSearchParams(location.search).get('kim')) || ''; // yerel denemede ayrı kişi
 const AKTIF = 'balik-hesap' + (kim && '-' + kim), MISAFIR = 'misafir' + (kim && '-' + kim), HESAPLAR = 'balik-hesaplar';
 const listeAdi = (id) => 'balik-av-' + id;
-const ZOR = [0.8, 1, 1.25], ILK_TUR = 25;
+const ZOR = [0.8, 1, 1.25, 1.3], ILK_TUR = 25;
 
 const oku = (k, bos) => {
   const ham = localStorage.getItem(k);

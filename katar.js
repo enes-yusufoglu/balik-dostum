@@ -4,13 +4,13 @@ import { igneTak, igneSok } from './inis.js';
 
 const ARA = 0.42; // köstekler arası
 
-export function katarKur({ balik, uc, vurdu }) {
+export function katarKur({ balik, uc, vurdu, tak = (M, f) => igneTak(M, f.igneYer ?? 'kose') }) {
   let takili = [], bekleyen = [], sure = 0, sik = false;
   const olan = (f) => balik.liste.includes(f);
   function temizle(f) { if (f.model) { igneSok(f.model); f.model.rotation.order = 'XYZ'; f.model.rotation.set(0, 0, 0); } f.y = Math.min(f.y, -0.3); }
   return {
     // bos: hâlâ yemli iğne sayısı · sans: birinin daha atlama ihtimali
-    basla(b, { bos, sans, en = 2, sira = en > 2, zar = Math.random }) {
+    basla(b, { bos, sans, en = 2, sira = en > 2, azal = 0, zar = Math.random }) {
       this.birak(); sure = 0; sik = sira;
       if (b.baba || !b.obek || bos < 1 || b.kilo > 3) return;
       const aday = balik.liste.filter((f) => f !== b && f.obek === b.obek && !f.mesgul && f.kilo < 2 && Math.hypot(f.x - b.x, f.z - b.z) < 14)
@@ -19,7 +19,7 @@ export function katarKur({ balik, uc, vurdu }) {
       let an = 0; const yakinlik = aday[0] && Math.hypot(aday[0].x - b.x, aday[0].z - b.z) > 7 ? 0.65 : 1; // sürü uzaktaysa az olur
       sans *= yakinlik;
       for (let i = 0; i < Math.min(en, bos, aday.length); i++) {
-        if (zar() > (i ? (sik ? 0.66 * yakinlik : sans * 0.45) : sans)) break;
+        if (zar() > (i ? azal || (sik ? 0.66 * yakinlik : sans * 0.45) : sans)) break;
         bekleyen.push([aday[i], an += 0.8 + zar() * 3.2]);
       }
     },
@@ -44,7 +44,7 @@ export function katarKur({ balik, uc, vurdu }) {
         }
         f.mesgul = b.mesgul; f.hiz = b.hiz; f.cirpinma = b.cirpinma; f.aci = b.aci + y * (0.7 + 0.25 * Math.sin(t * 4)); f.ekY = b.ekY;
         const M = balik.modelAl(f); if (!M || !b.model) return;
-        if (!M.userData.igne) igneTak(M, 'kose');
+        if (!M.userData.igne) tak(M, f);
         M.rotation.order = 'YXZ'; M.rotation.x = b.model.rotation.x; M.rotation.z = b.model.rotation.z;
       });
     },

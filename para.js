@@ -3,6 +3,7 @@ import { TURLER, noktaBul, KAMISLAR, MAKINELER, MISINALAR, KOSTEKLER, IGNELER, K
 import { canliFiyat, fiyatGetir, fiyatDinle } from './halfiyat.js';
 import { seviye, odul, YEM_PAKET, YEM_BASLA, YEM_EN_COK, YEM_KAYIP, YEM_TAZE, yemFiyat, kilit } from './ilerleme.js';
 import { boyAdi } from './bilgi.js';
+import { gercek, HAL_ENAZ_KG, HAL_TAVA_KG } from './tur.js';
 import { oyunGunu, SAAT_SN } from './saat.js';
 import { GIYIM } from './gorunum.js';
 import { kayit, BASLANGIC_AN } from './kayit.js';
@@ -53,6 +54,9 @@ export function saglikPayi(s) {
   return y0 + (y1 - y0) * (s - x0) / (x1 - x0);
 }
 export const kucuk = (f) => kucukMu(f.t, boyCm(f.t, f.kg));
+// Gerçek türde ufak balık tek tek satılmaz: aynı türden bir kilo birikince hal hepsini alır
+export const tavaKg = (f) => P.liste.reduce((t, x) => t + (x.t === f.t && !kucuk(x) ? x.kg : 0), 0);
+export const halAlmaz = (f) => kucuk(f) || (gercek() && f.kg < HAL_ENAZ_KG && tavaKg(f) < HAL_TAVA_KG);
 // tür, köken, boy ve güne göre taze balığın kilosu
 // İzmir halinin son bülteni tezgâhı en çok yüzde 15 yukarı ya da aşağı oynatır (tezgâh, halin 1,5 katı sayılır)
 export function kiloFiyati(f, gun) {
@@ -63,7 +67,7 @@ export function kiloFiyati(f, gun) {
 }
 // bu balığa bugün verilen kilo fiyatı: tazelik de içinde
 export const alisKilo = (f, gun) => kiloFiyati(f, gun) * saglikPayi(f.s);
-export const deger = (f, gun) => (kucuk(f) ? 0 : Math.max(1, Math.round(alisKilo(f, gun) * f.kg)));
+export const deger = (f, gun) => (halAlmaz(f) ? 0 : Math.max(1, Math.round(alisKilo(f, gun) * f.kg)));
 // doğranınca kaç avuç yem çıkar (0: yemlik değil). Ufak balık ya da bayatlamış olan yem olur
 export const yemAvuc = (f) => (f.kg <= 0.4 || f.s < 30 ? Math.min(24, Math.max(1, Math.round(f.kg / 0.125))) : 0);
 export const saglikDuzey = (s) => (s >= 90 ? 4 : s >= 70 ? 3 : s >= 50 ? 2 : s >= 30 ? 1 : 0);
@@ -391,7 +395,7 @@ export const para = {
   // satılanların fişi: [{ ad, kg, s, tl }], toplam
   sat(nolar, ucret) { // ucret: mezatta anlaşılan para
     const fis = [], gun = oyunGunu(); // boyu küçüğü hal almaz, kasada kalır
-    P.liste = P.liste.filter((f) => { if (!nolar.includes(f.no) || kucuk(f)) return true; fis.push({ ad: tamAd(f), kg: f.kg, s: f.s, tl: ucret ?? deger(f, gun) }); return false; });
+    P.liste = P.liste.filter((f) => { if (!nolar.includes(f.no) || halAlmaz(f)) return true; fis.push({ ad: tamAd(f), kg: f.kg, s: f.s, tl: ucret ?? deger(f, gun) }); return false; });
     const toplam = fis.reduce((t, f) => t + f.tl, 0);
     const kes = Math.min(para.borc, Math.floor(toplam / 2)); // ceza borcu varken satışın yarısı ona gider
     if (fis.length) { P.tl += toplam - kes; P.satis += toplam; sakla(true); if (kes > 0) { para.borclan(-kes); para.kesildi?.(kes); } }

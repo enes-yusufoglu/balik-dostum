@@ -20,6 +20,8 @@ import { konusKur } from './konus.js';
 import { makineSesi, uzakOlay } from './ses.js';
 import { ayar, sakla } from './ayar.js';
 import { SURUM } from './surum.js';
+import { SEVLER, SEVIYE_AD, sevTemiz } from './seviye.js';
+import { TUR_AD } from './tur.js';
 import { simge, cizim } from './simge.js';
 import { kayit } from './kayit.js';
 import { avKaydiAc } from './avkaydi.js';
@@ -27,7 +29,8 @@ import { yonetimKur } from './yonetim.js';
 import { davetKur } from './davet.js';
 import { sohbetKur, durumTemiz, durumAdi, durumRengi, durumSimge, UZAK, DURUM_BOY } from './sohbet.js';
 
-const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk', gok: 'Hava' };
+const AYAR_AD = { mera: 'Mera', akinti: 'Akıntı', ruzgar: 'Rüzgâr', zorluk: 'Zorluk', gok: 'Hava', tur: 'Oyun türü' };
+const SEV = ['sev0', 'sev1']; // iki türün tek tek seviyeleri (seviye.js)
 const SESSIZ = 20000, SESSIZ_GIZLI = 75000, SESSIZ_F5 = 15000; // bu kadar haber gelmezse kişi inmiş sayılır (arka plandaki sekme yavaş yazar)
 
 const sayi = (v, enAz = -200, enCok = 200) => (Number.isFinite(v) ? Math.min(enCok, Math.max(enAz, v)) : 0);
@@ -130,6 +133,24 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     s.append(el('span', { className: 'sira' }, kaydir, sus));
     return s;
   }
+  // iki kayıt arasında değişen seviyeler, okunur hâliyle
+  function sevFark(e, y) {
+    const l = SEV.flatMap((k, t) => SEVLER.map(([, ad], i) => [t, ad, sevTemiz(e[k])[i], sevTemiz(y[k])[i]])).filter((q) => q[2] !== q[3]);
+    return !l.length ? '' : l.length > 1 ? `${l.length} seviye ayarı` : `${l[0][1]} ${SEVIYE_AD[l[0][3]]} (${TUR_AD[l[0][0]]})`;
+  }
+  // oyun ayarlarının altında katlı durur: o an seçili türün seviyeleri
+  let sevAcik = false;
+  function seviyeler(a) {
+    const alan = SEV[a.tur ? 1 : 0], v = sevTemiz(a[alan]), n = [...v].filter((c) => c !== '2').length;
+    const yaz = (y) => { uygula({ ...ayarlar(), [alan]: y }); yay(); };
+    const ac = dugme(`${sevAcik ? 'Seviyeleri gizle' : 'Tek tek seviye ayarı'}${n ? ` (${n} değişik)` : ''}`, () => { sevAcik = !sevAcik; teknede(); }, 'ikinci');
+    if (!sevAcik) return [ac];
+    return [ac, ...SEVLER.map(([, ad, , , not], i) => {
+      const sec = el('select', { title: not, onchange: () => { const y = [...sevTemiz(ayarlar()[alan])]; y[i] = sec.value; yaz(y.join('')); } }, ...SEVIYE_AD.map((x, d) => el('option', { value: d, textContent: x })));
+      sec.value = v[i];
+      return el('div', { className: 'sira' }, el('span', { textContent: ad }), sec);
+    }), dugme('Hepsini normale al', () => { yaz(sevTemiz('')); teknede(); }, 'ikinci', !n)];
+  }
   function teknede() {
     if (girisi.sayfa()) return giris();
     perde.classList.remove('form');
@@ -144,7 +165,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     perde.classList.add('icerde');
     kutu.replaceChildren(
       el('div', { className: 'kol' }, canli, ...hepsi().map(kisiSatiri), konus.izinSatiri, ekle),
-      el('div', { className: 'kol' }, ...odaSecimi(), el('h3', { textContent: 'Oyun ayarları (herkes değiştirebilir)' }), ...secimler),
+      el('div', { className: 'kol' }, ...odaSecimi(), el('h3', { textContent: 'Oyun ayarları (herkes değiştirebilir)' }), ...secimler, ...seviyeler(a)),
       el('div', { className: 'alt' }, dugme('Ava dön', () => { perde.hidden = true; }),
         dugme(`Sohbet${sohbet.okunmamis ? ` (${sohbet.okunmamis})` : ''}`, () => { perde.hidden = true; sohbet.ac(true); }, 'ikinci'),
         dugme('Arkadaşlarını çağır', () => { const s = uyari = davet.cagir(); canliYaz(); setTimeout(() => { if (uyari === s) { uyari = ''; canliYaz(); } }, 6000); }, 'ikinci'),
@@ -277,15 +298,17 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
   function ayarGeldi(v, no) {
     if (!v || !Number.isFinite(v.no)) return;
     ayarGorulen[no] = Math.max(ayarGorulen[no] ?? 0, v.no);
-    if (v.no < ayarNo || (v.no === ayarNo && (odaAyari ? JSON.stringify([v.mera, v.akinti, v.ruzgar, v.zorluk, v.gok ?? 0]) <= JSON.stringify([odaAyari.mera, odaAyari.akinti, odaAyari.ruzgar, odaAyari.zorluk, odaAyari.gok ?? 0]) : false))) return;
+    if (v.no < ayarNo || (v.no === ayarNo && (odaAyari ? JSON.stringify([v.mera, v.akinti, v.ruzgar, v.zorluk, v.gok ?? 0, v.tur ?? 0, ...SEV.map((k) => sevTemiz(v[k]))]) <= JSON.stringify([odaAyari.mera, odaAyari.akinti, odaAyari.ruzgar, odaAyari.zorluk, odaAyari.gok ?? 0, odaAyari.tur ?? 0, ...SEV.map((k) => sevTemiz(odaAyari[k]))]) : false))) return;
     const degisen = ben && odaAyari && Object.keys(AYAR_AD).find((k) => v[k] !== undefined && v[k] !== odaAyari[k]);
+    const sevDeg = !degisen && ben && odaAyari ? sevFark(odaAyari, v) : '';
     odaAyari = v; ayarNo = v.no;
     if (!ben) return;
     odaAyariUygula();
     if (degisen) { const ad = secenekler()[degisen].find(([d]) => d === v[degisen])?.[1]; bildir(`${metin(v.kim) || 'Biri'} değiştirdi: ${AYAR_AD[degisen]} ${ad ?? ''}`, 3); }
+    else if (sevDeg) bildir(`${metin(v.kim) || 'Biri'} değiştirdi: ${sevDeg}`, 3);
     degisti();
   }
-  const odaAyariUygula = () => { uygula({ ...ayarlar(), ...Object.fromEntries(Object.keys(AYAR_AD).filter((k) => odaAyari[k] !== undefined).map((k) => [k, k === 'ruzgar' && odaAyari.gok === undefined && odaAyari[k] === 1 ? 4 : odaAyari[k]])) }); /* 300 ve öncesinin varsayılanı 1'di */ sonAyar = JSON.stringify(ayarlar()); };
+  const odaAyariUygula = () => { uygula({ ...ayarlar(), tur: 0, ...Object.fromEntries(SEV.map((k) => [k, sevTemiz(odaAyari[k])])), ...Object.fromEntries(Object.keys(AYAR_AD).filter((k) => odaAyari[k] !== undefined).map((k) => [k, k === 'ruzgar' && odaAyari.gok === undefined && odaAyari[k] === 1 ? 4 : odaAyari[k]])) }); /* 300 ve öncesinin varsayılanı 1'di */ sonAyar = JSON.stringify(ayarlar()); };
 
   // teknede kiloya göre kaçıncıyım (yalnızken null)
   function siram(kg) { if (!ben || !digerleri().length) return null; return { no: 1 + digerleri().filter((k) => (durumlar.get(k.id)?.kg ?? 0) > kg + 0.005).length, kisi: hepsi().length }; }

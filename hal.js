@@ -1,7 +1,7 @@
 // Balık hali: tartıda satış, ilk saklama ekipmanı, kasa ve ekrandaki cüzdan şeridi
 import { TEKNELER } from './kiralik.js';
 import { ipAdi, halAdi, bakimAdi, halRenk, kapasite, IP_BOY, STOK_PAKET } from './ekipman.js';
-import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, kucuk, yemAvuc, gunlukOran, CESITLER, YEMEK, YEMEK_KAT, TOK, DOLAP_EN } from './para.js';
+import { para, URUN, ALET, YER, tl, tamAd, deger, alisKilo, kiloFiyati, saglikDuzey, SAGLIK_RENK, halAlmaz as kucuk, kucuk as yasak, yemAvuc, gunlukOran, CESITLER, YEMEK, YEMEK_KAT, TOK, DOLAP_EN } from './para.js';
 import { paketCiz, ikramCiz, IKRAM, tokAd, tokRenk, tamAdi } from './yemek.js';
 import { bakkalIste } from './bakkal.js';
 import { MARKET } from './carsi.js';
@@ -307,7 +307,7 @@ export function halKur({ kovaYakin = () => true, goster, posetOlur = () => '', n
       ic.append(el('h4', { textContent: 'Bugünkü tezgâh fiyatı · taze, orta boy, kilosu. İri balık daha çok eder, bayatı düşer.' + (bulten() ? ` Günlük oynama İzmir halinin ${bulten()} bülteninden.` : '') }));
       for (const f of [...CESITLER].sort((a, b) => kiloFiyati(b) - kiloFiyati(a))) {
         const c = el('canvas', { width: 220, height: 92 }), o = gunlukOran(f.t); balikCiz(c.getContext('2d'), TURLER[f.t], 118, 44, 158, {});
-        const b = el('button', { className: 'bal', onclick: () => bildir(kucuk(f) ? `${f.ad}: boyu küçük, hal almaz.` : `${f.ad}: kilosu ${tl(kiloFiyati(f))}.`, 2.5) }, c, el('b', { textContent: f.ad }), el('div', { className: 'sat', innerHTML: kucuk(f) ? '<span class="rozet kk">Alınmaz: boyu küçük</span>' : `<b class="tl">${tl(kiloFiyati(f))}<small>/kg</small></b><span class="rozet${f.c ? ' kk' : ''}">${f.c ? 'Kültür' : 'Deniz'}</span><small>${o > 1.03 ? '▲' : o < 0.97 ? '▼' : ''}</small>` }));
+        const b = el('button', { className: 'bal', onclick: () => bildir(yasak(f) ? `${f.ad}: boyu küçük, hal almaz.` : `${f.ad}: kilosu ${tl(kiloFiyati(f))}.`, 2.5) }, c, el('b', { textContent: f.ad }), el('div', { className: 'sat', innerHTML: yasak(f) ? '<span class="rozet kk">Alınmaz: boyu küçük</span>' : `<b class="tl">${tl(kiloFiyati(f))}<small>/kg</small></b><span class="rozet${f.c ? ' kk' : ''}">${f.c ? 'Kültür' : 'Deniz'}</span><small>${o > 1.03 ? '▲' : o < 0.97 ? '▼' : ''}</small>` }));
         b.dataset.k = 'f' + f.ad; ic.append(b);
       }
     } else if (mod === 'tekne') {
@@ -367,17 +367,17 @@ export function halKur({ kovaYakin = () => true, goster, posetOlur = () => '', n
         const taze = f.s >= 30, c = el('canvas', { width: 150, height: 62 }), o = gunlukOran(f.t); balikCiz(c.getContext('2d'), TURLER[f.t], 81, 30, 107, {});
         const b = el('button', { className: 'bal sira' + (taze ? '' : ' yok'), onclick: () => balikSor([f]) });
         b.dataset.k = f.no;
-        b.append(c, el('span', { innerHTML: `<b>${tamAd(f)}</b><small>${!taze ? 'Bayat: yem olur' : kucuk(f) ? 'Boyu küçük: hal almaz' : tez ? '' : YER[y].ad}</small>` }), el('span', { textContent: kgYaz(f.kg) }), el('span', { innerHTML: saglikHTML(f.s) }),
+        b.append(c, el('span', { innerHTML: `<b>${tamAd(f)}</b><small>${!taze ? 'Bayat: yem olur' : kucuk(f) ? (yasak(f) ? 'Boyu küçük: hal almaz' : 'Tavalık: 1 kilo olunca alınır') : tez ? '' : YER[y].ad}</small>` }), el('span', { textContent: kgYaz(f.kg) }), el('span', { innerHTML: saglikHTML(f.s) }),
           el('span', { innerHTML: kucuk(f) ? '–' : `${tl(alisKilo(f))}<small>${o > 1.03 ? '▲' : o < 0.97 ? '▼' : ''}</small>` }), el('b', { className: 'tl', textContent: kucuk(f) ? '–' : tl(deger(f)) }));
         ic.append(b);
       }
       if (sirali.length) ic.prepend(el('div', { className: 'sira bas2', innerHTML: '<span></span><span>Balık</span><span>Kilo</span><span>Tazelik</span><span>TL/kg</span><span>Tutar</span>' }));
       if (!sirali.length) ic.append(el('div', { className: 'bos', innerHTML: cizim('kasa') + (tez ? 'Satacak balığın yok' : 'Henüz balık yok') }));
-      const l = para.liste, ufak = l.filter(kucuk);
+      const l = para.liste, ufak = l.filter(yasak);
       if (ufak.length && mod !== 'al') { const b = el('button', { innerHTML: cizim('pati') + `Boyu küçük ${ufak.length} balık`, onclick: () => balikSor(ufak) }); b.dataset.k = 'ufak'; b.style.marginRight = 'auto'; alt.append(b); }
       if (l.length && !tez && mod !== 'al') { const disari = l.filter((x) => !para.posette(x.no)), hep = !disari.length, b = el('button', { innerHTML: cizim('canta') + (hep ? 'Poşeti boşalt' : l.length > 1 ? 'Hepsini poşete koy' : 'Poşete koy'), onclick: () => { const n = posetOlur(); if (n) return bildir(n, 2.5); if (hep) { para.posettenAl(l.map((x) => x.no)); bildir('Balıklar buzluğa döndü.', 2.5); } else { const k = para.poseteKoy(disari.map((x) => x.no)); bildir(!k ? 'Poşet dolu: 5 kilo alır.' : k < disari.length ? `${k} balık poşete girdi, gerisi buzlukta.` : 'Balıkları poşete koydun.', 3); } ciz(); } }); b.dataset.k = 'poset'; if (!ufak.length) b.style.marginRight = 'auto'; alt.append(b); }
       const mz = tez && l.filter(mezatlik).sort((a, b) => deger(b) - deger(a))[0]; if (mz) { const b = el('button', { innerHTML: cizim('terazi') + 'Mezat', onclick: () => mezatSor(mz) }); b.dataset.k = 'mezat'; alt.append(b); }
-      if (l.length > ufak.length && tez) { const b = el('button', { className: 'buyuk', innerHTML: cizim('para') + `Hepsini sat · ${tl(para.toplamTl())}`, onclick: hepsiSor }); b.dataset.k = 'hepsi'; alt.append(b); }
+      if (tez && l.some((x) => !kucuk(x))) { const b = el('button', { className: 'buyuk', innerHTML: cizim('para') + `Hepsini sat · ${tl(para.toplamTl())}`, onclick: hepsiSor }); b.dataset.k = 'hepsi'; alt.append(b); }
       else if (l.length) alt.append(...(dokun() ? [] : [el('small', { textContent: bagli() ? 'Satmak için rıhtımdaki balık tezgâhına git.' : 'Satmak için iskeleye dön, balık tezgâhına git.' })]), el('b', { textContent: `${l.length} balık · ${kgYaz(para.toplamKg())} · ${tl(para.toplamTl())}` }));
     }
     kutu.replaceChildren(bas, ...(laf && laf.kim === yerK() ? [el('div', { className: 'esnaf' }, Object.assign(el('i', { textContent: laf.harf }), { style: `background:${laf.renk}` }), el('p', {}, el('b', { textContent: laf.ad }), laf.soz))] : []), ic, alt);
@@ -426,6 +426,6 @@ export function halKur({ kovaYakin = () => true, goster, posetOlur = () => '', n
       seritCiz();
     },
     // tutulan balığın kartı
-    kart: (f) => `${saglikHTML(f.s)}${kucuk(f) ? `<small>${cizim('pati').replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-4px"')} boyu küçük: hal almaz</small>` : `<b>${cizim('para')}${tl(deger(f))}</b><small>${tl(alisKilo(f))}/kg</small>`}${f.t === 'cipura' || f.t === 'levrek' ? `<small>${f.c ? 'kafesten kaçmış' : 'doğal'}</small>` : ''}`,
+    kart: (f) => `${saglikHTML(f.s)}${kucuk(f) ? `<small>${cizim('pati').replace('<svg', '<svg style="width:18px;height:18px;vertical-align:-4px"')} ${yasak(f) ? 'boyu küçük: hal almaz' : 'tavalık: 1 kilo olunca alınır'}</small>` : `<b>${cizim('para')}${tl(deger(f))}</b><small>${tl(alisKilo(f))}/kg</small>`}${f.t === 'cipura' || f.t === 'levrek' ? `<small>${f.c ? 'kafesten kaçmış' : 'doğal'}</small>` : ''}`,
   };
 }
