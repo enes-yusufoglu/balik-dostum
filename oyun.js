@@ -403,9 +403,13 @@ const idealKursun = (derin) => { const l = KURSUNLAR.filter((k) => k <= kamis().
 const kursunOrani = (derin) => secim.kursun / gerekenKursun(derin);
 // kurşun idealse vuruş net gelir; gereğinden ağırsa tıkırtıyı yutar, hafifse ipte bel yapar
 const kursunHissi = (derin) => { if (!kursunlu()) return 1; const r = kursunOrani(derin); return (r < 0.85 ? 0.85 : sinirla(1.85 / r, 0.4, 1.15)) * sinirla(1.14 - 0.32 * secim.kursun / kamis().agirlik[1], 0.75, 1.1); };
+// Gerçek tür: makaranın o anki doluluğu (kesilip eksilen + dışarıdaki misina), kurşunun ve yemin su direnci
+const gobekK = () => TUR.gobek(turCm(makine()), makine().oran, misina().mm, Math.max(0, D.L) + Math.max(0, Math.min(misina().boy, EK.kapasite(secim.makine, misina())) - ipM()));
+const turCmSimdi = () => turCm(makine()) * (gercek() ? gobekK() : 1);
+const kurCA = () => TUR.kursunCA(secim.takim, secim.kursun, hamur.d), yemCA = () => TUR.yemCA(secim.takim, igGor(), igneBoy());
 // makaranın o anki toplama gücü: misina dışarıdayken göbek incelir, ağır kurşun kolu yavaşlatır
 const ipM = () => Math.min(para.ipM(secim.misina), EK.kapasite(secim.makine, misina())); // makarada gerçekten sarılı metre
-const sarGucu = () => (zaman < tutukBit ? 0.06 : 1) * enerji.kol * makine().hiz * (1 - 0.18 * Math.min(1, D.L / misina().boy)), kursunYuku = () => (kursunlu() ? 1 / (1 + secim.kursun * 0.0016 / Math.sqrt(makine().drag)) : 1);
+const sarGucu = () => (zaman < tutukBit ? 0.06 : 1) * enerji.kol * makine().hiz * (gercek() ? gobekK() : 1 - 0.18 * Math.min(1, D.L / misina().boy)), kursunYuku = () => (gercek() ? TUR.kolYavas(TUR.takimYuku(kursunlu() ? secim.kursun / 1000 : 0.02, kurCA() + yemCA(), duzSar() * makine().hiz, D.y < 0 ? D.L : 0, misina().mm), makine().drag) : kursunlu() ? 1 / (1 + secim.kursun * 0.0016 / Math.sqrt(makine().drag)) : 1);
 const kamisUyumu = () => (kamisUygun(kamis(), secim.takim) ? 1 : 0.88) * agirlikUyumu();
 const agirlikUyumu = () => { if (!kursunlu()) return 1; const [az, cok] = kamis().agirlik; return secim.kursun > cok ? 0.75 : secim.kursun < az ? 0.85 : 1; };
 const ipMi = () => misina().tip === 'ip';
@@ -660,7 +664,7 @@ function ders(ad) {
     'Önerilen takımı kur': 'Aşağıdaki takımı olduğu gibi kurar. Kalın takım iri balığı taşır ama ürkek balık daha az vurur.',
     'Kamış türü': `${KAMIS_TUR[k.tur].not}${kamisUygun(k, secim.takim) ? '' : ` Seçili takıma (${TAKIMLAR[secim.takim].ad}) uygun değil: his ve atış düşer.`}`,
     'Kamış': `Atar = kamışın rahat fırlatıp taşıdığı ağırlık (kurşun + yem). Bu kamış: ${k.agirlik[0]}-${k.agirlik[1]} g, ${his}. Kaliteli karbon aynı kurşunda daha az esner, tıkırtıyı daha net verir. Atarın üstü kamışı yorar, altı kamışı köreltir.`,
-    'Makine': `Kolun bir turu ${turCm(makine())} cm misina toplar (${String(makine().oran).replace('.', ',')}:1). Büyük makine bir turda daha çok sarar ve balığı daha sıkı tutar ama elde ağırdır. Bunun kolu ${kolAdi(huy())}, ${donusAdi(huy())}; freni ${frenAdi(huy())}${huy().kalk >= 0.055 ? ': kalamayı biraz gevşek tut' : ''}. Ağır kurşun ve dibe asılan balık kolu yavaşlatır.`,
+    'Makine': `Kolun bir turu ${gercek() ? 'dolu makarada ' : ''}${turCm(makine())} cm misina toplar${gercek() ? ', misina dışarıdayken biraz daha az' : ''} (${String(makine().oran).replace('.', ',')}:1). Büyük makine bir turda daha çok sarar ve balığı daha sıkı tutar ama elde ağırdır. Bunun kolu ${kolAdi(huy())}, ${donusAdi(huy())}; freni ${frenAdi(huy())}${huy().kalk >= 0.055 ? ': kalamayı biraz gevşek tut' : ''}. Ağır kurşun ve dibe asılan balık kolu yavaşlatır.`,
     'Kurşun': 'Gram, kurşunun ağırlığı. Akıntıda dipte duracak en hafif kurşun en iyisidir: ağır olursa balık hisseder, sen de vuruşu alamazsın; hafif olursa yem sürüklenir.',
     'İğne': `${cengel().not} ${cengel().az >= 0.1 ? kgAd(cengel().az) + ' altındaki balığın ağzına sığmaz, yalnız yemi tırtıklar.' : 'Ufak balık da takılır.'} İnce iğneyi iri balık açar, büyük iğne ufak balığı tutmaz.`,
     'Köstek': 'Köstek, iğnenin bağlı olduğu uç misina. İnce köstek daha çok vuruş alır ama iri ya da dişli balık koparır.',
@@ -1377,7 +1381,7 @@ yemleme = yemlemeKur({
   bosMu: () => bildirimSure <= 0, akisHizi: () => akintiGucu() * 0.35, dalga: (x, z) => dalgaY(x, z, zaman),
 });
 const D = olta.hat.durum;
-const kalamaKg = () => kalamaAyari * 7 * makine().drag ** 1.8; // makaranın misina vermeye başladığı çekiş
+const kalamaKg = () => kalamaAyari * 7 * makine().drag ** 1.8 / (gercek() ? gobekK() : 1); // makaranın misina vermeye başladığı çekiş
 function askiNoktasi(p = olta.uc) { // kamış ucunun suya izdüşümü, teknenin dışında
   let { x, z } = p;
   const q = { x, z }; // uç güvertenin üstündeyse en yakın bordanın dışı
@@ -1407,6 +1411,7 @@ function fizikIste(g) {
     ...(o.agUst && dunya.ciftlikUst(...dunyaya(balik.tekne, kx, kz)) ? { dip: agTaban(kx, kz) } : null), // kuş ağının üstünde sürünür
     dipTur: { kaya: 'tas', ot: 'ot' }[nokta(kx, kz)?.dip] ?? 'kum',
   };
+  if (gercek() && !TAKIM_FIZ[secim.takim]) { z.kurCA = kurCA(); z.yemCA = yemCA(); }
   const pimle = (x, y, zz, ek) => Object.assign(z, { pim: pimYer.set(x, y, zz) }, ek);
   // Misinanın boyu tek yerde tutulur: sarmadıkça kısalmaz, bırakmadıkça uzamaz; fazlası aşağı sarkar, güverteye yığılır.
   if (hal === 'hazir') { z.gergin = Infinity; z.topla = o.elSar ?? 0; } // takım eldeyken yalnız kol boyu değiştirir
@@ -1481,7 +1486,7 @@ function sar(hiz, dt) {
   sarMesafe += hiz * dt;
   sesSar = Math.max(sesSar, hiz, 0.35);
   if (sarMesafe > 0.13 / huy().dis) { sarMesafe = 0; titret([0, 0.22 * huy().puruz, 0.025]); }
-  if (secim.makine === 'eski' && (gicirYol += hiz * dt) > turCm(makine()) / 100) { gicirYol = 0; S.kolGicir(); }
+  if (secim.makine === 'eski' && (gicirYol += hiz * dt) > turCmSimdi() / 100) { gicirYol = 0; S.kolGicir(); }
 }
 function bosalt(hiz, dt, telAcik, dondu) { // tel açıkken makara dönmez, misina sessizce akar
   if (!dondu) olta.bosalt(hiz * dt);
@@ -1612,7 +1617,7 @@ function inerkenKap(dt) {
 const sonVuran = [], SURUCU = ['kolyoz', 'istavrit', 'palamut', 'lufer', 'tombik'];
 const bikma = (id) => (SURUCU.includes(id) ? 1 : 1 / (1 + 0.3 * sonVuran.reduce((t, x) => t + (x === id), 0)));
 let ortaSn = 60;
-const turSay = (m) => Math.round(m / (turCm(makine()) / 100)); // bu kadar misina kolun kaç turu eder
+const turSay = (m) => Math.round(m / (turCmSimdi() / 100)); // bu kadar misina kolun kaç turu eder
 const turSoz = (d) => { const u = Math.max(0, dipDerin(yem.x, yem.z) - d), n = turSay(u); return `Bulucuda ${d} metrede sürü var. Dipten ${n} tur (${metreYaz(Math.round(u * 10) / 10)}) sar.`; };
 function balikGelsin(dt, cek) {
   if (o.dipte && !o.balik && dipli() && (ortaSn -= dt) < 0) { const d = Math.round(ortaBalik()); ortaSn = d ? 420 : 4; if (d) bildir(gercek() ? turSoz(d) : `Bulucuda ${d} metrede sürü var, dipte değil. Kurşunu o kata kaldır.`, 5); }
@@ -3625,7 +3630,7 @@ const hesapAdimi = (dt) => {
     acik: o.acik, klips: !!klipsM(), ipMi: ipMi(), fiz: fizikIste(g), yuzer: yuzer && suda1, suY: dalgaY(yem.x, yem.z, zaman),
     havada: ['hazir', 'ucus', 'suzul'].includes(o.hal), kursunGor: o.hal === 'kaldir' && dipli() && D.y > 0,
     kamera, yaw: bakis.yaw, egim: g.egim, yan: g.kamisYan, canli: g.canli, hal: cizimHal, gerilim: o.gerilim, sariyor: o.sariyor, tasma: o.tasma,
-    takim: secim.takim, cesit: cesitNo(), yemTur: igneK(), yemli: yemHazir(), yemKalan: igGor(), hamurKalan: hamur.d, igneB: sahte() ? 1 : cengel().boy, kursunG: secim.kursun, yemBoy: igneBoy(), kamisSecimi: KAMISLAR[secim.kamis], makineSecimi: MAKINELER[secim.makine], misina: misina(), ipM: ipM(),
+    takim: secim.takim, cesit: cesitNo(), yemTur: igneK(), yemli: yemHazir(), yemKalan: igGor(), hamurKalan: hamur.d, igneB: sahte() ? 1 : cengel().boy, kursunG: secim.kursun, yemBoy: igneBoy(), kamisSecimi: KAMISLAR[secim.kamis], makineSecimi: MAKINELER[secim.makine], misina: misina(), ipM: ipM(), turM: gercek() ? turCmSimdi() / 100 : undefined,
     savurma: o.hal === 'hazir' && !dikeyAt() && !dumen && (g.r2 > 0.6 || (klavye.has('Enter') && o.dolum > 0)),
   }, dt, zaman);
   kamisTemas(dt); kursunSes(); kamisSu(dt);

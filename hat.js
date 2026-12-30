@@ -49,7 +49,7 @@ export function hatKur() {
     const z = d.fiz, im = d.kamisSecimi.ad + '|' + d.misina?.mm + '|' + d.ipMi + '|' + z.kostek;
     if (sifir || im !== imza || Math.hypot(kok.x - son.x, kok.y - son.y, kok.z - son.z) > 3) { sifir ||= !z.pim && im === imza; yeni(d, kok, yon); imza = im; if (z.pim) ser(z.pim); }
     const s = f.s;
-    s.kursun = z.kursun; s.igneKg = z.igneKg; s.dip = z.dipTur; s.derinlik = z.dip ? -z.dip.y : 100; f.duzlem = z.dip;
+    s.kursun = z.kursun; s.kurCA = z.kurCA; s.yemCA = z.yemCA; /* verilmezse yuvarlak kurşun ve sabit yem */ s.igneKg = z.igneKg; s.dip = z.dipTur; s.derinlik = z.dip ? -z.dip.y : 100; f.duzlem = z.dip;
     f.akis = z.akis; f.hava = z.ruzgar; f.acik = z.acik; f.enUzun = z.enUzun ?? Infinity; f.sinirN = z.gergin; ucYukle(z.ucYuk ?? 0, dt); f.verme = z.verme ?? 0; f.inis = z.acik ? z.inis ?? 1 : 1;
     f.hizSinir = z.hizli ? 45 : 25;
     f.yukN += ((z.yuk ?? 0) - f.yukN) * Math.min(1, dt * ((z.yuk ?? 0) > f.yukN ? 12 : 6)); // yük birden yok olmaz: kamış yaylanıp fırlamaz, ağır ağır doğrulur

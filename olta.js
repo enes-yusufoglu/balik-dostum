@@ -490,7 +490,7 @@ export function oltaKur(sahne) {
 
   return {
     uc, hat, carpan, makineYer: makine.g.position, guncelle, ciz, samandiraKoy, goster,
-    sar: (m) => { donBek += m * 2 * Math.PI / (0.82 * (sonD?.makineSecimi.hiz ?? 1)); }, // kol, sarılan misina kadar döner
+    sar: (m) => { donBek += m * 2 * Math.PI / (sonD?.turM ?? 0.82 * (sonD?.makineSecimi.hiz ?? 1)); }, // kol, sarılan misina kadar döner
     sonaDayan: () => { dayan = 1; },
     bosalt: (m) => { makine.kafa.rotation.z += m * 14; },
   };

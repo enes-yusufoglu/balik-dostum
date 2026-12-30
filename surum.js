@@ -1,2 +1,2 @@
 // surum.json dosyasından üretilir (yayin.sh); elle değiştirme.
-export const SURUM = {"no":416,"surum":"416","ad":"30 Aralık · 416","notlar":["Gerçek oyun türü: odadan seçilir; vuruş, boy, fiyat ve süreler gerçeğe yakın","Keyif ve Gerçek türde 10 ayar, her biri 5 seviye","İlk balıktaki kısa takılma azaldı"]};
+export const SURUM = {"no":417,"surum":"417","ad":"30 Aralık · 417","notlar":["Gerçek türde kurşunun boyu ve inişi biçimine göre","İri yem inişi yavaşlatır, biten yem hızlandırır","Makara misina boşaldıkça turda daha az sarar"]};

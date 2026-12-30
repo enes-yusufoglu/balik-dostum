@@ -30,6 +30,29 @@ export const KATLAR = {
 // kolun saniyede dönüşü: rahat sarış 1,3 tur, boş takımı seri toplarken 2,3 tur. Metre = tur × makaranın bir turda topladığı misina (turCm)
 export const TUR_SN = 1.3, TUR_HIZLI = 2.3;
 export const turMetre = (tps) => tps * 0.82; // makine().hiz ile çarpılınca gerçek cm/tur çıkar
+// Künyedeki tur başına sarım dolu makara içindir. Misina dışarı çıktıkça göbek incelir, bir tur daha az toplar: kalın misinada ve derinde belirgindir.
+// r² = R² − boşalan ip × çap² ÷ (π × sarım eni). Altındaki dolgu ip sayılır: takılan bobin tamken makara doludur.
+export function gobek(turCm, oran, mm, bosalan) {
+  const R = turCm * 10 / (2 * Math.PI * (oran || 5.2)), en = 0.76 * R;
+  return Math.sqrt(Math.max(0.3, 1 - Math.max(0, bosalan) * 1000 * mm * mm / (Math.PI * en * R * R)));
+}
+// kola binen yük (N) kolu yavaşlatır: takımın sudaki ağırlığı + suda yürürken gördüğü direnç
+export const kolYavas = (N, drag) => 1 / (1 + 0.179 * N / Math.sqrt(drag));
+export const takimYuku = (kg, CA, v, metre, mm) => kg * 8.93 + 0.5 * 1025 * v * v * (CA + 0.02 * Math.PI * mm / 1000 * Math.max(0, metre));
+
+// ---------- kurşun ve yem ----------
+// [direnç katsayısı, kesit ÷ hacim^(2/3), 1 ölçekteki gramı]. Kesit ve gram kendi çizimimizin hacminden; katsayılar benzer cisimlerden seçildi, denizde ölçülmedi.
+const KURSUN = { armut: [0.3, 0.996, 371], uzun: [0.42, 0.507, 239], zeytin: [0.4, 0.937, 199] };
+export const kursunBicim = (takim) => (takim === 'daldirma' ? 'uzun' : takim === 'surgulu' ? 'zeytin' : takim.startsWith('yayli') ? 'yay' : 'armut');
+export const kursunOlcek = (ad, gram) => Math.cbrt(Math.max(8, gram) / KURSUN[ad][2]);
+export function kursunCA(takim, gram, hamur = 0) { // direnç katsayısı × kesit (m²)
+  const b = kursunBicim(takim);
+  if (b === 'yay') { const k = 0.75 + 0.25 * Math.cbrt(gram / 45); return (0.55 + 0.35 * Math.min(1, hamur)) * Math.PI * (0.022 * k) ** 2; } // sarmal tel suyu tutar, hamur dolunca daha çok
+  const [cd, a] = KURSUN[b]; return cd * a * Math.pow(gram / 1000 / 11340, 2 / 3);
+}
+// iğnelerdeki yem: küçük, orta, iri. Yem inerken akışa uzanır: kesiti 1, 1,5 ve 2 cm çaplı daire sayılır. ig: her iğnede kalan pay (0 boş, eksi kopuk)
+export const yemCA = (takim, ig, boy) => 0.3e-4 + ig.reduce((t, x) => t + (x < 0 ? 0 : takim === 'capari' ? 1e-4 : 0.3e-4 + [0.7e-4, 1.6e-4, 2.8e-4][boy ?? 1] * Math.max(0, x)), 0);
+
 // balık varken kol ancak balığın bıraktığı kadar döner: 250 g balık saniyede ~0,75 m, 1 kg ~0,5, 5 kg ~0,2 m kazandırır (kaçışlar ayrıca süre ekler)
 export const balikliSarma = (kg) => 0.78 / (1 + 0.62 * Math.pow(kg, 0.85));
 // yorulma: gerçekte dövüş kiloyla uzar (200 g ~yarım dakika, 1 kg ~2 dk, 5 kg ~8 dk)

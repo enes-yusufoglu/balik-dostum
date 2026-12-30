@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { birlestir } from './birlestir.js';
 import { yemSekli } from './yemsekil.js';
+import { gercek, kursunOlcek } from './tur.js';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 const mat = (color, roughness = 0.4, metalness = 0.4, ek) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...ek });
@@ -132,7 +133,7 @@ export function takimYap() {
       etler.forEach((e, i) => { const x = sahte ? 1 : kalan[i - bas] ?? 0; e.visible = yemli && x > 0; e.scale.set(b0 * (0.5 + 0.5 * x), b0 * (0.25 + 0.75 * x), b0 * (0.5 + 0.5 * x)); }); // didiklenen yem ucundan kısalır
       for (const [ad, x] of Object.entries(parca)) x.visible = l.includes(ad) && !(/^(uclu|yk|dk|tk|uu|dm|ym|bk)\d$/.test(ad) && kalan[+ad.at(-1)] < 0) && !(['dogal', 'dku', 'tku'].includes(ad) && kalan[0] < 0); // kopan pala görünmez
       const k = Math.cbrt(Math.max(8, kursun) / 45); // ağır kurşun gerçekten iri
-      for (const ad of ['armut', 'altArmut', 'uzun', 'altUzun', 'zeytin']) parca[ad].scale.setScalar(k);
+      for (const ad of ['armut', 'altArmut', 'uzun', 'altUzun', 'zeytin']) parca[ad].scale.setScalar(gercek() ? kursunOlcek(ad === 'altArmut' ? 'armut' : ad === 'altUzun' ? 'uzun' : ad, kursun) : k); // Gerçek'te kurşun gerçek boyundadır
       for (const ad of ['yay', 'altYay', 'hamur0', 'altHamur']) parca[ad].scale.setScalar((0.75 + 0.25 * k) * (/ay$/i.test(ad) ? 1 : 0.55 + 0.45 * Math.max(0, hamur)));
     },
   };
