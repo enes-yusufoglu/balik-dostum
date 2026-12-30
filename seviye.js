@@ -15,7 +15,11 @@ export const SEVLER = [
   ['kopma', 'Takımın kopması', 'tel', [0.2, 0.55, 1, 1.5, 2.2], 'Zorlanan misinanın ve iğnenin dayanamaması.'],
   ['yem', 'Yemin bitmesi', 'canta', [0.25, 0.6, 1, 1.5, 2.2], 'Tırtıklayan balığın yemi yemesi.'],
   ['coklu', 'Birden çok balık', 'canta', [0, 0.5, 1, 1.6, 2.4], 'Çok iğneli takımda ikinci, üçüncü balığın gelmesi.'],
+  // yeni seviye hep sona eklenir: eski odadaki kayıtta karşılığı olmayan hane Normal sayılır
+  ['bolluk', 'Balık yoğunluğu', 'balik', [0.35, 0.65, 1, 1.4, 1.9], 'Denizdeki sürü sayısı. Teknenin çevresi birkaç dakikada yeni hâline gelir.'],
+  ['saat', 'Saate göre balık', 'gunes', [0, 0.5, 1, 1.7, 2.5], 'Balığın gün ağarırken ve akşamüstü canlanması. En azda her saat aynıdır, artırınca öğle ve gece durgunlaşır.'],
 ];
+export const DENIZ_SEV = ['bolluk', 'saat']; // Ayarlar'da deniz kümesinde durur
 const BOS = '2'.repeat(SEVLER.length), alan = (tur) => (tur ? 'sev1' : 'sev0');
 // eksik, bozuk ya da başka sürümden gelen kayıtta tanınmayan her hane Normal sayılır
 export const sevTemiz = (v) => [...BOS].map((_, i) => (/^[0-4]$/.test(String(v ?? '')[i] ?? '') ? String(v)[i] : '2')).join('');

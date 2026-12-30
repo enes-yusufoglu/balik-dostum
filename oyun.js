@@ -41,7 +41,7 @@ import { takimGucu, yukOrani, kopmaHizi, yorma, iriKilo, kaldirma, kepceKacis, k
 import { IGNE_YERI, igneTak, igneTakGercek, igneSok, kepceKur } from './inis.js';
 import { katarKur } from './katar.js';
 import * as TUR from './tur.js';
-import { SEVLER, SEVIYE_AD, kat as sevKat, sevOku, sevYaz, sevSifirla, sevTemiz, sevDegisen } from './seviye.js'; // tek tek seviye ayarı
+import { SEVLER, SEVIYE_AD, DENIZ_SEV, kat as sevKat, sevOku, sevYaz, sevTemiz } from './seviye.js'; // tek tek seviye ayarı
 const gercek = TUR.gercek; // oyun türü: Gerçek hesapları tur.js'te
 import { oynatmaKur } from './oynat.js';
 import { tahtaKur } from './tahta.js';
@@ -49,7 +49,7 @@ import { kasaKur } from './kasa3d.js';
 import { kutuOku } from './kutu.js';
 import { posetKur } from './poset.js';
 import { odaKur, kepceSap } from './oda.js';
-import { ayarlarKur } from './ayarlar.js';
+import { ayarlarKur, komsu } from './ayarlar.js';
 import { acilisKur } from './acilis.js';
 import { bulut } from './bulut.js';
 import { etkinlikKur } from './etkinlik.js';
@@ -387,6 +387,8 @@ function yemSec(g) {
 }
 
 // ---------- akıntı ve kurşun uyumu ----------
+// saatin balığa etkisi: Normal seviyede saatIstahi ile aynıdır; artınca canlı saatler daha canlı, ötekiler daha durgun
+const saatEtki = () => { const s = saatIstahi(), k = sevKat('saat'); return k === 1 ? s : 1 + (s - 1) * k - (k > 1 ? 0.25 * (k - 1) * (1 - (s - 1) / 0.35) : 0); };
 const AKINTI = ['Meraya göre', 'Durgun', 'Hafif', 'Orta', 'Sert'];
 const akintiGucu = () => (ayar.akinti ? [0, 0, 0.25, 0.5, 0.8][ayar.akinti] : mera().akinti);
 const akintiAdi = () => { const a = akintiGucu(); return a < 0.1 ? 'durgun' : a < 0.35 ? 'hafif akıntı' : a < 0.65 ? 'orta akıntı' : 'sert akıntı'; };
@@ -543,17 +545,26 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['İp / misina', () => misina().ad, benimSira('misina', MISINALAR), null, false, 'tel'],
   ['Köstek', () => kostek().ad, benimSira('kostek', KOSTEKLER), null, false, 'igne'],
   ['İğne', () => `${cengel().ad} · ${para.stok('igne', secim.igne)} adet`, benimSira('igne', IGNELER), () => !sahte(), false, 'igne'],
-  ['Rüzgâr ve dalga', () => RUZGAR[ayar.ruzgar ?? 4], (y) => { ayar.ruzgar = sinirla((ayar.ruzgar ?? 4) + y, 0, RUZGAR.length - 1); }, null, false, 'bayrak'],
-  ['Hava', () => GOK[ayar.gok ?? 0], (y) => { ayar.gok = sinirla((ayar.gok ?? 0) + y, 0, GOK.length - 1); }, null, false, 'gunes'],
-  ['Akıntı', () => AKINTI[ayar.akinti ?? 0], (y) => { ayar.akinti = sinirla((ayar.akinti ?? 0) + y, 0, AKINTI.length - 1); }, null, false, 'capa'],
-  ['Oyun türü', () => TUR.TUR_AD[ayar.tur ?? 0], () => { ayar.tur = ayar.tur ? 0 : 1; }, null, false, 'olta'],
-  ['Zorluk', () => (ayar.tur ? 'Gerçek türde sabit' : ZORLUK[ayar.zorluk]), (y) => { if (ayar.tur) return; ayar.zorluk = sinirla(ayar.zorluk + y, 0, 2); }, null, false, 'kupa'],
-  ['Oyun şekli', () => (sade() ? 'Kolay' : 'Detaylı'), () => { ayar.sade = !sade(); }, null, false, 'simit'],
-  ...SEVLER.map(([, ad, s], i) => [ad, () => SEVIYE_AD[sevOku(i)], (y) => sevYaz(i, sevOku(i) + y), null, false, s]),
-  ['Hepsini normale al', () => (sevDegisen() ? `${TUR.TUR_AD[ayar.tur ?? 0]} türde ${sevDegisen()} ayar değişik` : 'Hepsi normal'), () => sevSifirla(), null, true, 'simit'],
+  ['Deniz, balık ve zorluk', () => 'Ayarlar, Oynanış bölümünde', () => ayarlarAc(true, 'Oynanış'), null, true, 'kupa'],
 ];
 // menü kümeleri: soldaki düğmeler
-const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git']], ['Olta', 'canta', ['Takım', 'Bağlanış', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun', 'Son takım']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']], ['Deniz ve zorluk', 'bayrak', ['Oyun türü', 'Oyun şekli', 'Zorluk', 'Rüzgâr ve dalga', 'Hava', 'Akıntı']], ['Seviyeler', 'kupa', [...SEVLER.map((s) => s[1]), 'Hepsini normale al']]];
+const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git', 'Deniz, balık ve zorluk']], ['Olta', 'canta', ['Takım', 'Bağlanış', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun', 'Son takım']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']]];
+// Ayarlar › Oynanış: oyunun kendi ayarları. herkes: teknedeki herkeste geçerli, Uygula denince arkadaşlara da gider
+function oynanisAyar() {
+  const tur = ayar.tur ?? 0, k = (grup, ad, liste, al, ver, vars, not, ek = {}) => ({ grup, ad, tur: 'sec', liste: liste.map((x, i) => (Array.isArray(x) ? x : [i, x])), al, ver, vars, not, ...ek }), h = { herkes: true };
+  const a = (anah, vars) => [() => ayar[anah] ?? vars, (v) => { ayar[anah] = v; }, vars];
+  const sev = (d) => SEVLER.map(([an, ad, , , not], i) => (DENIZ_SEV.includes(an) === d ? k(d ? 'Deniz ve balık' : 'Zorluk seviyeleri', ad, SEVIYE_AD, () => sevOku(i, tur), (v) => sevYaz(i, v, tur), 2, `${not} ${TUR.TUR_AD[tur]} türü için saklanır.`, { ...h, sev: true, ek: tur }) : null)).filter(Boolean);
+  return [
+    k('Oyun', 'Oyun türü', TUR.TUR_AD, () => tur, (v) => { ayar.tur = v; }, undefined, 'Keyif: balık sık vurur. Gerçek: süreler, boylar ve kaçışlar denizdeki gibidir. Seviyeler iki tür için ayrı saklanır.', h),
+    ...(tur ? [] : [k('Oyun', 'Zorluk', ZORLUK, ...a('zorluk', 1), 'Balığın vuruşu, kaçışı ve takımın dayanması birlikte değişir.', h)]),
+    ...sev(true),
+    k('Deniz ve balık', 'Rüzgâr ve dalga', RUZGAR, ...a('ruzgar', 4), 'Değişken: rüzgâr gün içinde kendiliğinden döner.', h),
+    k('Deniz ve balık', 'Hava', GOK, ...a('gok', 0), 'Gökyüzü ve yağmur.', h),
+    k('Deniz ve balık', 'Akıntı', AKINTI, ...a('akinti', 0), 'Sert akıntıda dipte durmak için ağır kurşun gerekir.', h),
+    ...sev(false),
+    k('Yalnız sende', 'Oyun şekli', [[true, 'Kolay'], [false, 'Detaylı']], sade, (v) => { ayar.sade = v; }, undefined, 'Kolay: atma ve sarma az tuşla yapılır. Detaylı: her hareket sende.'),
+  ];
+}
 let bakilan = secim.mera; // menüde bakılan mera; tekne ancak "Bu meraya git" deyince gider
 const DIP_YAZI = { ot: 'otluk', kum: 'kum', kaya: 'kaya' }, resimler = {};
 const turResmi = (id) => { // kılavuzdaki çizimin küçüğü, bir kez çizilir
@@ -622,7 +633,7 @@ const menuSatirlari = () => MENU.filter((m) => (!m[3] || m[3]()) && (!menuCanta 
 let menuDuzey = 0, menuDon = null, menuIlk = null; const menuYer = {}; // düzey 0: bölümler, 1: bölümün içi, 2: satır açık (sağ sol ancak o zaman değiştirir). menuYer: her bölümde kalınan satır
 const menuDuzeyVer = (n) => { menuDuzey = n; S.secim(); menuCiz(); };
 // menüde seçilenler "Uygula" denince saklanır ve arkadaşlara gider; vazgeçilince açıldığı andaki hâline döner
-const MENU_SECIM = [...TAKIM_ALAN, 'cesit', 'hedef'], MENU_AYAR = ['ruzgar', 'gok', 'akinti', 'zorluk', 'sade', 'tur', 'sev0', 'sev1'];
+const MENU_SECIM = [...TAKIM_ALAN, 'cesit', 'hedef'], MENU_AYAR = [];
 const menuOzet = () => Object.fromEntries(MENU.filter((m) => !m[4] && m[0] !== 'Mera' && (!m[3] || m[3]())).map((m) => [m[0], m[1]().split(' · ')[0]]));
 const menuAl = () => ({ s: Object.fromEntries(MENU_SECIM.map((k) => [k, secim[k]])), a: Object.fromEntries(MENU_AYAR.map((k) => [k, ayar[k]])), ozet: menuOzet() });
 const menuDegisti = () => !!menuIlk && (MENU_SECIM.some((k) => JSON.stringify(secim[k]) !== JSON.stringify(menuIlk.s[k])) || MENU_AYAR.some((k) => ayar[k] !== menuIlk.a[k]));
@@ -633,6 +644,8 @@ function menuBitir(sonra) {
   const y = menuOzet(), e = menuIlk.ozet, l = Object.keys(y).filter((k) => y[k] !== e[k]).map((k) => [k, e[k] ?? '', y[k]]);
   onay.sor('Değişiklikler uygulansın mı?', l, [['Uygula', () => { menuUygula(); menuKapa(); sonra?.(); }], ['Vazgeç', () => { menuVazgec(); menuKapa(); sonra?.(); }], ['Düzenlemeye dön', () => { menuDon = null; }]]);
 }
+// basılan alanın önünde açılan küçük kutu: değer, okları ve kısa açıklaması
+const menuKutu = (ad, i, resim, yazi) => `<div id="menuKutu"><div><p class="bas">${resim}<b>${ad}</b></p><div class="dgr"><button data-i="${i}" data-y="-1" aria-label="önceki">‹</button>${yazi}<button data-i="${i}" data-y="1" aria-label="sonraki">›</button></div>${['Kamış', 'Kamış türü'].includes(ad) ? kamisHtml() : ad === 'Bağlanış' || ad === 'Takım' ? baglanisHtml() : ''}<p class="ders">${ders(ad)}</p><button data-kapa="1">Tamam</button></div></div>`;
 let menuCanta = false; // çantadan açıldı: yalnız Olta ve Donanım
 function menuCiz() {
   $('menuBaslik').textContent = menuCanta ? 'Malzeme çantası' : 'Mera ve takım';
@@ -640,14 +653,16 @@ function menuCiz() {
   menuSira = Math.min(menuSira, satirlar.length - 1);
   const kn = kumeNo(satirlar[menuSira][0]); menuYer[KUME[kn][0]] = satirlar[menuSira][0]; $('menu').classList.toggle('ust', menuDuzey === 0);
   const dg = menuDegisti(); $('menuVazgec').hidden = !dg; $('kilavuzAc').hidden = dg; $('menuKapat').textContent = dg ? 'Uygula' : 'Ava dön';
-  $('menuIpucu').textContent = dokunda() ? '' : menuDuzey === 0 ? '✕ / Enter: bölüme gir · ○ / Esc: kapat' : menuDuzey === 2 ? 'sağ sol: değiştir · ✕ / Enter: tamam' : satirlar[menuSira][4] ? '✕ / Enter: seç · ○ / Esc: geri' : satirlar[menuSira][0] === 'Mera' ? 'sağ sol: meralara bak · ○ / Esc: geri' : '✕ / Enter: satırı aç · ○ / Esc: geri';
+  $('menuIpucu').textContent = dokunda() ? '' : menuDuzey === 0 ? '✕ / Enter: bölüme gir · ○ / Esc: kapat' : menuDuzey === 2 ? 'sağ sol: değiştir · ✕ / Enter: tamam' : satirlar[menuSira][4] ? '✕ / Enter: seç · ○ / Esc: geri' : satirlar[menuSira][0] === 'Mera' ? 'sağ sol: meralara bak · ○ / Esc: geri' : '✕ / Enter: aç, değiştir · ○ / Esc: geri';
   $('menuGrup').innerHTML = KUME.map(([ad, s], i) => menuCanta && i !== 1 && i !== 2 ? '' : `<button data-k="${i}" class="${i === kn ? 'on' : ''}">${simge(s)}${ad}</button>`).join('');
+  let kutu = '';
   $('menuSatirlar').innerHTML = satirlar.map(([ad, deger, , , is, s], i) => {
     if (kumeNo(ad) !== kn) return '';
     const orta = `${simge(typeof s === 'function' ? s() : s)}`, [asil, ...ek] = ad === 'Mera' || is ? [deger()] : deger().split(' · '), yazi = `<p><small>${ad}</small><b>${asil}</b>${ek.length ? `<i>${ek.join(' · ')}</i>` : ''}</p>`; // asıl değer büyük, eki altında küçük
     if (is) return `<div class="satir is${i === menuSira ? ' secili' : ''}" data-is="${i}">${orta}<p><b>${ad}</b><small>${deger()}</small></p></div>${ad === 'Önerilen takımı kur' ? oneriHtml() : ''}`;
-    return `<div class="satir${i === menuSira ? ' secili' + (menuDuzey === 2 ? ' ac' : '') : ''}" data-s="${i}">${orta}<button data-i="${i}" data-y="-1" aria-label="önceki">‹</button>${yazi}<button data-i="${i}" data-y="1" aria-label="sonraki">›</button></div>`;
-  }).join('') + (kn === 0 ? meraHtml() : KUME[kn][0] === 'Donanım' ? kamisHtml() : KUME[kn][0] === 'Olta' ? baglanisHtml() : '');
+    if (ad !== 'Mera') { if (i === menuSira && menuDuzey === 2) kutu = menuKutu(ad, i, orta, yazi); return `<div class="satir karo${i === menuSira ? ' secili' : ''}" data-s="${i}">${orta}${yazi}</div>`; }
+    return `<div class="satir${i === menuSira ? ' secili' : ''}" data-s="${i}">${orta}<button data-i="${i}" data-y="-1" aria-label="önceki">‹</button>${yazi}<button data-i="${i}" data-y="1" aria-label="sonraki">›</button></div>`;
+  }).join('') + kutu + (kn === 0 ? meraHtml() : KUME[kn][0] === 'Donanım' ? kamisHtml() : KUME[kn][0] === 'Olta' ? baglanisHtml() : '');
   $('menuSatirlar').querySelector('.secili')?.scrollIntoView({ block: 'nearest' });
   const mb = MERALAR[kn === 0 ? bakilan : secim.mera];
   const sevenler = Object.keys(mb.balik).filter((k) => TURLER[k].yem[secim.yem] >= 0.5).sort((a, b) => TURLER[b].yem[secim.yem] - TURLER[a].yem[secim.yem]).slice(0, 5).map((k) => `${TURLER[k].ad} ~${Math.max(1, Math.round(TURLER[k].derin * mera().derin))} m`);
@@ -659,8 +674,6 @@ function ders(ad) {
   const h = guc4(), sinir = ['Kamış', 'Kamış türü', 'Makine', 'İp / misina', 'Köstek', 'İğne'].includes(ad) ? ` Takımın ~${Math.max(1, Math.round(h.kg))} kg balığı taşır; en zayıf halka: ${h.ad}. Daha irisi koparabilir.` : '';
   const k = kamis(), his = k.hassas >= 1.1 ? 'ucu yumuşak, ufak tıkırtıyı bile gösterir' : k.hassas >= 0.9 ? 'orta hassas' : 'sert ve kalın: ufak tıkırtıyı hissettirmez';
   return ({
-    ...Object.fromEntries(SEVLER.map((s) => [s[1], `${s[4]} Yalnız ${TUR.TUR_AD[ayar.tur ?? 0]} türü etkiler, teknedeki herkeste geçerlidir.`])),
-    'Hepsini normale al': 'Bütün seviyeleri oyunun kendi hâline döndürür.',
     'Hedef balık': 'Tutmak istediğin balığı seç, altta ona uyan takımı gör. İri balık sağlam kamış, büyük makine, kalın ip ve köstek ister; en zayıf parça belirler.',
     'Önerilen takımı kur': 'Aşağıdaki takımı olduğu gibi kurar. Kalın takım iri balığı taşır ama ürkek balık daha az vurur.',
     'Kamış türü': `${KAMIS_TUR[k.tur].not}${kamisUygun(k, secim.takim) ? '' : ` Seçili takıma (${TAKIMLAR[secim.takim].ad}) uygun değil: his ve atış düşer.`}`,
@@ -714,7 +727,8 @@ function startBas() {
 const balikta = () => ['vurdu', 'cekim', 'kaldir', 'guverte', 'tuttun'].includes(o.hal);
 $('ayarlarAc').onclick = () => { S.sesAc(); $('ayarlarAc').blur(); if (menuTur === 'ayar') ayarlarAc(false); else menuBitir(() => ayarlarAc(true)); };
 $('menuSatirlar').onclick = (e) => {
-  const d = e.target.closest('button')?.dataset, n = e.target.closest('.satir')?.dataset; if (d || n) menuDuzey = d ? (menuDuzey === 2 && Number(d.i) === menuSira ? 2 : 1) : n.s ? 2 : 1;
+  if (e.target.id === 'menuKutu' || e.target.dataset.kapa) return menuDuzeyVer(1);
+  const d = e.target.closest('button')?.dataset, n = e.target.closest('.satir')?.dataset; if (d || n) menuDuzey = n?.s && menuSatirlari()[n.s][0] === 'Mera' ? 1 : d ? (menuDuzey === 2 && Number(d.i) === menuSira ? 2 : 1) : n.s ? 2 : 1;
   if (d) menuDegis(Number(d.i), Number(d.y)); else if (n?.is) menuDegis(Number(n.is), 1); else if (n?.s) { menuSira = Number(n.s); menuCiz(); }
 };
 const kumeyeGec = (k) => { if (menuCanta) k = k === 2 || k === 0 ? 2 : 1; k = (k + KUME.length) % KUME.length; const l = menuSatirlari(), y = l.findIndex((m) => m[0] === menuYer[KUME[k][0]] && kumeNo(m[0]) === k); menuSira = y >= 0 ? y : Math.max(0, l.findIndex((m) => kumeNo(m[0]) === k)); S.secim(); menuCiz(); $('menuSatirlar').scrollTop = 0; };
@@ -1637,7 +1651,7 @@ function balikGelsin(dt, cek) {
   if (!sahte()) hiz *= oynat.kat; // yemi arada kıpırdatmak çeker, sürekli oynatmak kaçırır
   if (kursunlu() && o.acik && !o.dipte) return inerkenKap(dt); // düşen yeme dipteki balık bakmaz; orta sudaki sürü önünü kesebilir
   if (gercek()) { avsiz += dt; hiz *= TUR.TEMPO * (1 + 1.2 * TUR.sansEk(avsiz / 60)); }
-  o.ilgi += dt * hiz * sevKat('vurus') * saatIstahi() * (1 + (0.15 + giysiEtki().yagmur) * hava.yagmur) * (vakitAdi() === 'gece' ? 1 : 1 + giysiEtki().gunduz); // gün ağarırken ve akşamüstü daha canlı
+  o.ilgi += dt * hiz * sevKat('vurus') * saatEtki() * (1 + (0.15 + giysiEtki().yagmur) * hava.yagmur) * (vakitAdi() === 'gece' ? 1 : 1 + giysiEtki().gunduz); // gün ağarırken ve akşamüstü daha canlı
   if (o.ilgi < o.sabir) return;
   const adaylar = balik.liste.filter((b) => !b.mesgul && !b.kac && Math.hypot(b.x - yem.x, b.z - yem.z) < 18 && istah(b) > 0.06);
   if (!adaylar.length) {
@@ -3569,6 +3583,7 @@ ayarPen = ayarlarKur({
   boyut: () => `${cizici.domElement.width}×${cizici.domElement.height}`,
   kisiDegis: () => { kayit.cik(); menudenGeldi = false; ayarlarAc(false); if (oda.acik) oda.in(); oda.girisAc(); },
   tusYardimi: (v) => { if (v !== undefined) tusCevir(v); return tusAcik; },
+  oynanis: oynanisAyar, oynanisYay: () => { sakla(); oda.yay(); },
   sandalyeDiz: () => sandalye.duzelt(),
   kolBagla: () => { S.sesAc(); return baglan(true); },
   tusAta: () => tusAta.ac(), sehirSec: (f) => sehirSec.ac(f),
@@ -3632,9 +3647,10 @@ const hesapAdimi = (dt) => {
     if (menuTur !== 'av') { /* aşağıda */ }
     else if (menuDuzey === 0) { if (g.ust) kumeyeGec(kn - Math.sign(g.ust)); } // bölümler: yalnız yukarı aşağı; içine ✕ ile girilir
     else {
-      if (g.ust && menuDuzey === 1) { const l = menuSatirlari().map((m, i) => (kumeNo(m[0]) === kn ? i : -1)).filter((i) => i >= 0); menuSira = l[(l.indexOf(menuSira) - Math.sign(g.ust) + l.length) % l.length]; S.secim(); menuCiz(); }
-      if (g.yan && (menuDuzey === 2 || menuSatirlari()[menuSira][0] === 'Mera')) menuDegis(menuSira, g.yan); // kapalı satır sağ solla değişmez
-      else if (g.yan < 0) menuDuzeyVer(0);
+      const mera = menuSatirlari()[menuSira][0] === 'Mera', git = (dx, dy) => { const l = [...$('menuSatirlar').querySelectorAll('.satir')], n = komsu(l, l.findIndex((e) => e.classList.contains('secili')), dx, dy); if (n < 0) return false; menuSira = Number(l[n].dataset.s ?? l[n].dataset.is); S.secim(); menuCiz(); return true; };
+      if (g.ust && menuDuzey === 1) git(0, -Math.sign(g.ust));
+      else if (g.yan && (menuDuzey === 2 || mera)) menuDegis(menuSira, g.yan); // kapalı alan sağ solla değişmez, yandakine geçilir
+      else if (g.yan && !git(Math.sign(g.yan), 0) && g.yan < 0) menuDuzeyVer(0);
     }
     if (menuTur === 'ayar' || !menuAcik) { /* yukarıda işlendi */ }
     else if ((g.yemle || klavye.has('bas:KeyK'))) kilavuzAc();

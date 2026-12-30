@@ -238,7 +238,7 @@ export function balikDunyasi(sahne, dunya) {
   }
   const surYer = { x: 0, z: 0, gez: true };
   let mera = MERALAR.kazikli, liste = [], yemler = [], yerler = [], obekler = [], kaynama = null, surOb = null, surBak = 3, zipSayac = 6, kaynamaSayac = 90, saniye = 0, gocSayac = 300, urkSayac = 0;
-  let obekBirik = 0, akis = 0, kolay = 1, ilkObek = 0, sonGelen = '', vakit = (Date.now() / 1000) % 1e6, sonNo = 0, yerNo = 0, meraId = 'kazikli', cakisma = null;
+  let obekBirik = 0, akis = 0, kolay = 1, ilkObek = 0, temelObek = 0, bolluk = 1, bolFark = false, sonGelen = '', vakit = (Date.now() / 1000) % 1e6, sonNo = 0, yerNo = 0, meraId = 'kazikli', cakisma = null;
   const tekne = { x: 0, z: 0, h: 0 };
   let geceAnah = '', geceEski = [0, 0], geceHiz = 9; // gece sürüleri: bkz. geceYurut
   const taneGeo = [new THREE.DodecahedronGeometry(0.018, 0), new THREE.DodecahedronGeometry(0.03, 0), new THREE.BoxGeometry(0.03, 0.012, 0.045)];
@@ -380,6 +380,18 @@ export function balikDunyasi(sahne, dunya) {
     }
     obekler = obekler.filter((o) => o.sayi > 0 || o.canli.length);
   }
+  function bolEkle() {
+    const a = rastgele(0, 7), n = mera.noktalar.length && zar() < 0.7 ? mera.noktalar[Math.floor(zar() * mera.noktalar.length)] : null, m = n ? Math.sqrt(zar()) * n.r : 12 + zar() ** 0.75 * 240;
+    return obekKur((n?.x ?? 0) + Math.cos(a) * m, (n?.z ?? 0) + Math.sin(a) * m, 0);
+  }
+  // seviye oyun sırasında değişince: azalınca her uzaklıktan eşit eksilir (yemi yoklayan ya da oltadaki kalır), artınca azar azar gelir
+  function bollukBak() {
+    const k = sevKat('bolluk'); if (k !== bolluk) { bolluk = k; ilkObek = Math.round(temelObek * k); bolFark = true; }
+    if (!bolFark || !temelObek) return;
+    const u = (o) => Math.hypot(o.X - tekne.x, o.Z - tekne.z), l = obekler.filter((o) => !o.gece && !o.baba); let f = l.length - ilkObek;
+    if (f > 0) { const oran = ilkObek / l.length; l.sort((p, q) => u(p) - u(q)).filter((_, i) => Math.floor((i + 1) * oran) === Math.floor(i * oran)).filter((o) => !o.canli.some((b) => b.mesgul)).forEach(babaAl); bolFark = false; } else { for (let i = 0; f < 0 && i < 12; i++, f++) { const o = bolEkle(); if (!o) break; } bolFark = f < 0; }
+    ortak.tam();
+  }
   function obekleriKur() { zarla(tohumlu(meraId, Math.floor(Date.now() / 216e5), kayit.oda === 'aile' ? '' : kayit.oda), obekleriDiz); yakinlari(); }
   function obekleriDiz() {
     obekler = []; sonNo = yerNo = 0; geceAnah = '';
@@ -396,7 +408,10 @@ export function balikDunyasi(sahne, dunya) {
     });
     // çiftliğe yaklaştıkça sürü sıklaşır: yem artığı akıntıyla yayılır, balık da onun izinde durur
     if (kafesler.length) for (let i = 0; i < 22; i++) { const [x, z] = kafesler[Math.floor(zar() * kafesler.length)], a = rastgele(0, 7), m = 12 + zar() ** 1.5 * 95; obekKur(x + Math.cos(a) * m, z + Math.sin(a) * m, 0); }
-    ilkObek = obekler.length;
+    // Balık yoğunluğu seviyesi: seyrekte her yerden eşit eksilir, çokta yapıların çevresine ve açığa eklenir
+    const n = obekler.length, k = bolluk = sevKat('bolluk'); if (k < 1) obekler = obekler.filter((_, i) => Math.floor((i + 1) * k) > Math.floor(i * k));
+    for (let i = Math.round(n * k) - n; i > 0; i--) bolEkle();
+    temelObek = n; ilkObek = obekler.length;
     // çiftlik çevresinde balık kaçan pelete alışıktır: orası hazır meradır
     yerler = mera.noktalar.filter((n) => n.ciftlik).map((n) => yerAc(n.x, n.z, { puan: 2, taban: 2, tur: { hamur: 0.8, yengec: 0.5 } }));
   }
@@ -705,10 +720,10 @@ export function balikDunyasi(sahne, dunya) {
   // tekne nereye demirlerse demirlesin çevresinden birkaç sürü geçer: ilk varışta çabuk, avlandıkça ağır ağır yenisi gelir
   const LIMAN_BALIK = { kefal: 22, isparoz: 18, kupes: 12, istavrit: 12, sarpa: 9, izmarit: 8, karagoz: 7, melanur: 6, zargana: 5, cipura: 4, levrek: 3 };
   function yoreDoldur() {
-    if (!yoreYer || Math.hypot(tekne.x - yoreYer[0], tekne.z - yoreYer[1]) > 30) { yoreYer = [tekne.x, tekne.z]; yoreHak = 4; }
+    if (!yoreYer || Math.hypot(tekne.x - yoreYer[0], tekne.z - yoreYer[1]) > 30) { yoreYer = [tekne.x, tekne.z]; yoreHak = Math.round(4 * sevKat('bolluk')); }
     const gunduz = obekler.filter((o) => !o.gece && !o.baba), yakin = gunduz.filter((o) => Math.hypot(o.X - tekne.x, o.Z - tekne.z) < 42);
-    if (yakin.length >= 4) { yoreHak = 0; return; }
-    if (yoreHak > 0) yoreHak--; else if (Math.random() > 0.05) return; // boşalan yere ortalama dakikada bir sürü uğrar
+    if (yakin.length >= Math.round(4 * sevKat('bolluk'))) { yoreHak = 0; return; }
+    if (yoreHak > 0) yoreHak--; else if (Math.random() > 0.05 * sevKat('bolluk')) return; // boşalan yere ortalama dakikada bir sürü uğrar
     const a = rastgele(0, 7), m = yoreHak ? rastgele(14, 34) : rastgele(34, 41);
     if (mera.liman && Math.hypot(tekne.x - mera.liman.x, tekne.z - mera.liman.z) < 45) { // limanda: çoğu ufak, arada bir irisi
       const w = (k) => LIMAN_BALIK[k] * goc(k) * (0.15 + (istekli?.(k) ?? 0)) / (1 + 1.5 * yakin.filter((o) => o.id === k).length);
@@ -885,7 +900,7 @@ export function balikDunyasi(sahne, dunya) {
       for (const f of liste) f.tok += sinirla((f.obek?.dogal ?? 0.2) - f.tok, -1 / SINDIRIM, 1 / SINDIRIM);
     }
     // avlanan sürünün yerini uzaktan gelen başka bir sürü doldurur
-    if ((yoreT -= dt) < 0) { yoreT = 3; if (!ortak.izliyor() && geceHiz < 0.8) { yoreDoldur(); yemSurusu(); } }
+    if ((yoreT -= dt) < 0) { yoreT = 3; if (!ortak.izliyor()) bollukBak(); if (!ortak.izliyor() && geceHiz < 0.8) { yoreDoldur(); yemSurusu(); } }
     kafesKayna(dt);
     if ((gocSayac -= dt) < 0 && !ortak.izliyor()) { gocSayac = 240; if (obekler.filter((o) => !o.gece).length < ilkObek) { const a = rastgele(0, 7); obekKur(tekne.x + Math.cos(a) * 80, tekne.z + Math.sin(a) * 80, Math.random() < 0.6 ? 2 : 3); } }
     const gorus = 3.8 - rz * 1.6; // çırpıntıda görüş azalır

@@ -16,7 +16,7 @@ const ES = {
   'Kaptanla konuş': 'osman sohbet soru', Karakterim: 'kiyafet giysi elbise sapka sac sakal gorunum avatar', Oda: 'arkadas coklu birlikte davet', 'Tekneye bin': 'oda arkadas',
   Çantam: 'buzluk kova envanter balik sat hal pazar magaza satin al dukkan', Mağaza: 'satin al dukkan hal pazar para', Telefon: 'banka para ceza havale gonder',
   Harita: 'yol git mera konum', 'Demir at': 'capa irgat', 'Demiri al': 'capa irgat', 'Saati değiştir': 'gece gunduz sabah aksam vakit', 'Oyun saati': 'gece gunduz vakit',
-  'Rüzgâr ve dalga': 'firtina deniz sakin', Hava: 'yagmur gunes bulut firtina', Zorluk: 'kolay zor seviye', 'Oyun şekli': 'kolay basit detayli sade',
+  'Rüzgâr ve dalga': 'firtina deniz sakin', Hava: 'yagmur gunes bulut firtina', Zorluk: 'kolay zor seviye', 'Oyun şekli': 'kolay basit detayli sade', 'Balık yoğunluğu': 'cok az balik suru bolluk', 'Saate göre balık': 'sabah aksam vakit', 'Oyun türü': 'gercek keyif', 'Vuruş sıklığı': 'balik vurmuyor sik',
   'Hedef balık': 'hangi balik', 'Önerilen takımı kur': 'otomatik hazir takim oner', Bağlanış: 'kostek kac igne coklu', Yem: 'karides midye yengec sulunez hamur', 'Çuval yem': 'yemleme chum',
   'Balık bulucu': 'sonar radar', 'Yön göstergesi': 'sonar radar', 'Çevre sonarı': 'radar', 'Yazı boyu': 'buyuk kucuk okunmuyor', 'Telefon tuşlarının boyu': 'dugme buyuk kucuk',
   'Misina kalınlığı': 'ip gorunmuyor', 'Dalga sallantısı': 'mide bulanti sallanma', 'Fare hızı': 'mouse hassasiyet', 'Namaz vakti': 'ezan kible il sehir mescit',

@@ -73,7 +73,7 @@ export function ortakKur(ic) {
     else if (y.t === 'baba' && Array.isArray(y.b)) ic.baba(y.b);
   }
   return {
-    bagla(b, t) { bag = b; turler = t; }, tazele() { tamT = Math.min(tamT, 1.5); }, sesle, geldi, gonder, izliyor, yalniz,
+    bagla(b, t) { bag = b; turler = t; }, tazele() { tamT = Math.min(tamT, 1.5); }, sesle, geldi, gonder, tam() { if (bag && !yalniz() && !izliyor()) gonder(tamYaz()); }, izliyor, yalniz,
     birik(X, Z, d, tr, q) { sizinti = sizinti ? { ...sizinti, X, Z, d, q: sizinti.q + q } : { X: y2(X), Z: y2(Z), d: y2(d), tr, q, s: 3 }; },
     kimde: (no, i) => tutan.get(no + ':' + i)?.kim, durum: (kim) => bag?.durum(kim),
     sahipten: (kim) => kim === sahip(), get bilgi() { return { sahip: sahip(), izliyor: izliyor(), son: saat - son, bekle, tutan: tutan.size, uye: uyeler().length }; },

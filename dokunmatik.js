@@ -136,8 +136,8 @@ if (dokunmatik) {
     body.dokun #yemPanel{transform:none;width:auto;left:calc(var(--sol) + var(--cubuk) + 12px);right:calc(var(--sag) + 112px);bottom:8px}
     body.dokun #menu{grid-template:1fr auto auto/124px 1fr} body.dokun #menuBaslik{display:none}
     body.dokun #menuGrup{grid-row:1/4;padding:8px 6px;gap:4px} body.dokun #menuGrup button{font-size:13px;padding:7px 6px;gap:6px}
-    body.dokun #menuSatirlar{grid-row:1;padding:10px 54px 10px 10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))} body.dokun #menuNot{grid-column:2;grid-row:2;max-height:32px;font-size:11.5px;padding:6px 11px} body.dokun #menuAlt{grid-column:2;grid-row:3;padding:7px 10px 9px}
-    body.dokun .satir{min-height:52px}
+    body.dokun #menuSatirlar{grid-row:1;padding:10px 54px 10px 10px;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr))} body.dokun #menuNot{grid-column:2;grid-row:2;max-height:32px;font-size:11.5px;padding:6px 11px} body.dokun #menuAlt{grid-column:2;grid-row:3;padding:7px 10px 9px}
+    body.dokun .satir{min-height:46px}
     body.dokun #kart{width:46vw;right:calc(var(--sag,0px) + 8px)} body.dokun #kartResim{max-height:30vh;object-fit:contain} body.dokun #kartDugme button{padding:9px 10px}
     body.dokun #kova{width:min(720px,94vw);padding:10px;gap:5px} body.dokun #kova button{padding:3px 4px 5px;font-size:12px} body.dokun #kova button .sim{font-size:19px} body.dokun #kova h4{display:none} body.dokun #kova button small{font-size:10px}
   }`;
