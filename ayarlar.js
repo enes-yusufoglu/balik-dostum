@@ -35,7 +35,7 @@ const HAREKET = {
 };
 const VAR = { 0: 'Kapalı', 1: 'Açık' };
 
-const BOLUM_SIMGE = { Karakterim: 'kisi', 'Görüntü': 'tv', Ses: 'ses', Mikrofon: 'mik', 'Kol ve kontrol': 'dumen', Oyun: 'olta', 'Skor ve kayıt': 'kupa', Profil: 'kasa', Oda: 'sohbet', 'Güncellemeler': 'yukari' };
+const BOLUM_SIMGE = { Karakterim: 'kisi', 'Görüntü': 'tv', Ses: 'ses', Mikrofon: 'mik', 'Kol ve kontrol': 'dumen', 'Oynanış': 'olta', 'Skor ve kayıt': 'kupa', Profil: 'kasa', Oda: 'sohbet', 'Güncellemeler': 'yukari' };
 export function ayarlarKur(o) {
   const { grafik, SEVIYELER, S, titret } = o;
   const oda = () => o.oda(), konus = () => oda().konus, mik = () => konus().mik;
@@ -151,7 +151,8 @@ export function ayarlarKur(o) {
       kay('Fare hızı', 'fareHiz', 0.3, 2.5, 0.1, 1),
       kay('Telefon tuşlarının boyu', 'tusBoy', 0.7, 1.4, 0.05, 1, '', { sonra: gorunum }),
     ],
-    Oyun: () => [
+    'Oynanış': () => [
+      acik('Olta çarpması', 'oltaCarp', 1, 'Açıkken kamış direğe, tavana, küpeşteye değince yaslanır, sert vurursan yıpranır. Kapalıyken hiçbir yere takılmaz.'),
       sec('Balık bulucu', [[1, 'Gerçek yankı'], [3, 'Kolay, balık resimli']], () => (ayar.bulucu === 3 ? 3 : 1), (v) => { ayar.bulucu = v; sakla(); }, 1, 'Gerçek yankı: ince yeşil iz ufak balık, kalın kırmızı yay iri balık; izler sıklaşınca altında sürü var. Kolay: balıklar resimle çizilir.'),
       acik('Yön göstergesi', 'radar', 1, 'Balıklar hangi yanda: ön, arka, sağ, sol. Yukarısı baktığın yerdir.'),
       kay('Bulucu boyu', 'bulucuBoy', 0.6, 1.5, 0.05, 1, '', { sonra: gorunum }),
