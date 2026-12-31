@@ -25,8 +25,8 @@ export async function yonSec(yon) {
 export const yonDegis = () => yonSec(dik.matches ? 'yatay' : 'dik');
 
 const stil = document.createElement('style');
-stil.textContent = `#yonNot{position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:99;max-width:80vw;padding:12px 18px;border-radius:14px;background:rgba(9,30,45,.94);color:#eef6fa;font:600 15px/1.35 system-ui;text-align:center;box-shadow:0 6px 24px #000a} #yonNot[hidden]{display:none}
-.yonOneri{display:grid;grid-template-columns:auto 1fr;gap:9px 11px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);line-height:1.3} .yonOneri[hidden]{display:none!important} .yonOneri svg{width:30px;height:30px;color:#ffd166} .yonOneri b{display:block;font-size:14.5px} .yonOneri small{color:#cfe0e8;font-size:12.5px} .yonOneri div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px} #oda .yonOneri button{padding:9px 6px;font-size:14px} #oda .yonOneri button.sade{background:#24465a;color:#eef6fa}
+stil.textContent = `#yonNot{position:fixed;left:50%;top:38%;transform:translateX(-50%);z-index:99;max-width:80vw;padding:12px 18px;border-radius:14px;background:rgba(14,24,41,.94);color:#eef6fa;font:600 15px/1.35 system-ui;text-align:center;box-shadow:0 6px 24px #000a} #yonNot[hidden]{display:none}
+.yonOneri{display:grid;grid-template-columns:auto 1fr;gap:9px 11px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(240,135,79,.12);border:1px solid rgba(240,135,79,.4);line-height:1.3} .yonOneri[hidden]{display:none!important} .yonOneri svg{width:30px;height:30px;color:#f0874f} .yonOneri b{display:block;font-size:14.5px} .yonOneri small{color:#cfe0e8;font-size:12.5px} .yonOneri div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px} #oda .yonOneri button{padding:9px 6px;font-size:14px} #oda .yonOneri button.sade{background:#223a5f;color:#eef6fa}
 #yonCevir{display:none} @media (orientation:portrait){body.dokun #ust>#yonCevir{display:flex!important;align-items:center}}`;
 document.head.append(stil);
 

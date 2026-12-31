@@ -4,15 +4,15 @@ import { banka } from './banka.js';
 import { para, tl } from './para.js';
 const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k.filter(Boolean)); return e; };
 const stil = document.createElement('style');
-stil.textContent = `#telefon{position:fixed;inset:0;z-index:47;display:grid;place-items:center;background:rgba(3,12,20,.55);font:500 14px/1.35 system-ui;color:#eef6fa;text-shadow:none}
-#telefon>div{width:min(330px,94vw);height:min(590px,96vh);height:min(590px,96dvh);box-sizing:border-box;display:flex;flex-direction:column;border-radius:34px;border:7px solid #11161b;outline:1.5px solid #5b6b77;background:linear-gradient(170deg,#103a34,#0b2029 60%);overflow:hidden;box-shadow:0 18px 50px #000a}
+stil.textContent = `#telefon{position:fixed;inset:0;z-index:47;display:grid;place-items:center;background:rgba(6,10,17,.55);font:500 14px/1.35 system-ui;color:#eef6fa;text-shadow:none}
+#telefon>div{width:min(330px,94vw);height:min(590px,96vh);height:min(590px,96dvh);box-sizing:border-box;display:flex;flex-direction:column;border-radius:34px;border:7px solid #11151b;outline:1.5px solid #5b6b77;background:linear-gradient(170deg,#103a34,#0d1727 60%);overflow:hidden;box-shadow:0 18px 50px #000a}
 #telefon.atm>div{border-radius:14px;border-color:#3d4a52;height:min(440px,96dvh)}
 #telefon .ust{display:flex;justify-content:space-between;padding:7px 20px 3px;font-size:12px;opacity:.8} #telefon header{display:flex;align-items:center;gap:8px;padding:4px 14px 8px} #telefon h3{margin:0;flex:1;font-size:16px;font-weight:700}
 #telefon header svg{width:22px;height:22px;flex:none} #telefon main{flex:1;min-height:0;overflow:auto;scrollbar-width:none;padding:0 12px 12px;display:flex;flex-direction:column;gap:7px}
 #telefon .hsp{border-radius:16px;padding:11px 14px;background:linear-gradient(130deg,#1f7a5a,#17594a);display:grid;grid-template-columns:1fr auto;gap:2px 10px} #telefon .hsp b{font-size:22px;grid-column:1/3} #telefon .hsp i{font-style:normal;font-weight:700;text-align:right} #telefon .hsp .k{color:#ffc2b0}
-#telefon p{margin:2px 4px;opacity:.85} #telefon p.uy{color:#ffd166;opacity:1}
+#telefon p{margin:2px 4px;opacity:.85} #telefon p.uy{color:#f0874f;opacity:1}
 #telefon button{font:600 14px system-ui;color:#eef6fa;border:2px solid transparent;border-radius:13px;background:#ffffff14;min-height:44px;flex:none;padding:6px 12px;cursor:pointer;touch-action:manipulation;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left} #telefon button small{font:500 12.5px system-ui;opacity:.8;text-align:right}
-#telefon button.ana{background:#ffd166;color:#10222c} #telefon button.on{border-color:#ffd166} #telefon button.ana.on{border-color:#fff} #telefon button:disabled{opacity:.4;cursor:default}
+#telefon button.ana{background:#f0874f;color:#111c33} #telefon button.on{border-color:#f0874f} #telefon button.ana.on{border-color:#fff} #telefon button:disabled{opacity:.4;cursor:default}
 #telefon .har{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid #ffffff18;font-size:13px} #telefon .har b{white-space:nowrap}
 #telefon .qr{position:relative;align-self:center;width:168px;height:168px;margin:6px;padding:9px;box-sizing:border-box;border-radius:12px;background:#fff;overflow:hidden} #telefon .qr canvas{width:100%;height:100%;image-rendering:pixelated;display:block} #telefon .qr i{position:absolute;left:0;right:0;height:3px;background:#28c98b;box-shadow:0 0 12px #28c98b;animation:qrTara 1.1s ease-in-out infinite alternate} @keyframes qrTara{from{top:8px}to{top:156px}}
 @media (max-height:460px){#telefon>div{width:min(430px,94vw);border-radius:22px;border-width:5px} #telefon .ust{display:none} #telefon header{padding-top:8px} #telefon .qr{width:132px;height:132px} #telefon button{min-height:40px}}`;

@@ -5,10 +5,10 @@ import { cizim } from './simge.js';
 export const SUS_YER = [['Kamara', 'Halı, minder, perde, asılı süsler'], ['Üst kat', 'Kilim, sedir, direk ipi, saksılar'], ['Kıç', 'Küpeştenin iç yanı']], SUS_AD = ['Geleneksel', 'Denizci', 'Sade'];
 const gecerli = (l) => Array.isArray(l) && l.length === 3 && l.every((x) => x === 0 || x === 1 || x === 2);
 
-document.head.append(Object.assign(document.createElement('style'), { textContent: `#susPen{position:fixed;left:50%;transform:translateX(-50%);box-sizing:border-box;color:#fff;bottom:max(14px,env(safe-area-inset-bottom));z-index:26;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 28px);overflow:auto;padding:12px 14px 14px;border-radius:20px;background:#0b2230e8;font:600 14px system-ui}
+document.head.append(Object.assign(document.createElement('style'), { textContent: `#susPen{position:fixed;left:50%;transform:translateX(-50%);box-sizing:border-box;color:#fff;bottom:max(14px,env(safe-area-inset-bottom));z-index:26;width:min(480px,calc(100vw - 24px));max-height:calc(100vh - 28px);overflow:auto;padding:12px 14px 14px;border-radius:20px;background:#0f1a2ce8;font:600 14px system-ui}
 #susPen[hidden]{display:none} #susPen .bas{display:flex;align-items:center;gap:10px;font-size:17px} #susPen .bas b{flex:1} #susPen small{display:block;font:500 12px system-ui;opacity:.75}
-#susPen button{min-height:42px;border:0;border-radius:12px;background:#1c3b4c;color:#fff;font:600 14px system-ui;padding:4px 10px;cursor:pointer;touch-action:manipulation} #susPen button svg{width:22px;height:22px;vertical-align:middle}
-#susPen .sira{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px} #susPen .sira .on{background:var(--altin);color:var(--koyu)} #susPen h4{margin:10px 0 0;font:600 14px system-ui}
+#susPen button{min-height:42px;border:0;border-radius:12px;background:#1f355c;color:#fff;font:600 14px system-ui;padding:4px 10px;cursor:pointer;touch-action:manipulation} #susPen button svg{width:22px;height:22px;vertical-align:middle}
+#susPen .sira{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px} #susPen .sira .on{background:var(--secili);color:var(--krem);box-shadow:inset 0 0 0 1.5px var(--krem)} #susPen h4{margin:10px 0 0;font:600 14px system-ui}
 @media (max-height:420px){#susPen h4 small{display:none}}
 #susPen button:focus-visible{outline:3px solid #fff;outline-offset:1px} body:has(#susPen:not([hidden])) :is(#orta,#cihaz,#tuslar){visibility:hidden}` }));
 

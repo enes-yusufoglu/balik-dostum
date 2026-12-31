@@ -12,8 +12,8 @@ const T = document.createElement('canvas'), kutu = document.createElement('div')
 kutu.id = 'radar'; T.width = T.height = 400; yuvarlak.append(T); yuvarlak.title = 'Haritayı aç (P)'; kutu.append(yuvarlak); document.getElementById('cihazIc').prepend(kutu);
 export const sonarTikla = (f) => { yuvarlak.onclick = () => { yuvarlak.blur(); f(); }; };
 const stil = document.createElement('style');
-stil.textContent = `#radar{pointer-events:none;flex:none;box-sizing:border-box;background:#050d18;border-right:1px solid #2b3c49} #radar button{all:unset;display:block;width:var(--c);height:var(--c);pointer-events:auto;cursor:pointer} #radar canvas{display:block;width:100%;height:100%}
-#radar button:focus-visible{outline:2px solid #ffd166;outline-offset:-2px} #radar[hidden]{display:none}`;
+stil.textContent = `#radar{pointer-events:none;flex:none;box-sizing:border-box;background:#050d18} #radar button{all:unset;display:block;width:var(--c);height:var(--c);pointer-events:auto;cursor:pointer} #radar canvas{display:block;width:100%;height:100%}
+#radar button:focus-visible{outline:2px solid #f0874f;outline-offset:-2px} #radar[hidden]{display:none}`;
 document.head.append(stil);
 
 // ---------- taranan dip: 1 piksel = 1 metre, orta = mera ortası ----------
@@ -76,7 +76,7 @@ export function kaptanIsareti(c, x, y, b, no = 0) {
 }
 export function hedefBayragi(c, x, y, b, t) {
   const n = (t % 1400) / 1400; c.strokeStyle = `rgba(255,209,102,${1 - n})`; c.lineWidth = b * 0.22; c.beginPath(); c.arc(x, y, b * (0.4 + n * 1.5), 0, 7); c.stroke();
-  c.strokeStyle = '#fff'; c.lineWidth = b * 0.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - b * 2); c.stroke(); c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(x, y - b * 2); c.lineTo(x + b * 1.4, y - b * 1.5); c.lineTo(x, y - b); c.fill(); c.beginPath(); c.arc(x, y, b * 0.28, 0, 7); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = b * 0.2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - b * 2); c.stroke(); c.fillStyle = '#f0874f'; c.beginPath(); c.moveTo(x, y - b * 2); c.lineTo(x + b * 1.4, y - b * 1.5); c.lineTo(x, y - b); c.fill(); c.beginPath(); c.arc(x, y, b * 0.28, 0, 7); c.fill();
 }
 let son = 0, menzil = 115, sonAn = 0; const SURU = 60; // sürülerin seçildiği uzaklık, metre
 
@@ -101,7 +101,7 @@ export function radarCiz({ acik, konum, yaw, balik, yem, suda, resimli, fov = 1,
   c.strokeStyle = '#7dffdc33'; c.lineWidth = 2; for (const m of [1 / 3, 2 / 3, 1]) { c.beginPath(); c.arc(O, O, R * m, 0, 7); c.stroke(); }
   c.beginPath(); c.moveTo(O, O - R); c.lineTo(O, O + R); c.moveTo(O - R, O); c.lineTo(O + R, O); c.strokeStyle = '#7dffdc22'; c.stroke();
   // teknenin sonarı bu halkanın içini görür: her sürü büyüklüğü kadar leke, sıklığı kadar sıcak renk
-  c.strokeStyle = '#ffd16655'; c.lineWidth = yz(1); c.setLineDash([yz(2), yz(4)]); c.beginPath(); c.arc(O, O, SURU * k, 0, 7); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = '#f0874f66'; c.lineWidth = yz(1); c.setLineDash([yz(2), yz(4)]); c.beginPath(); c.arc(O, O, SURU * k, 0, 7); c.stroke(); c.setLineDash([]);
   const suru = []; for (const o of balik.obekler) { const m = Math.hypot(o.X - tk.x, o.Z - tk.z), n = o.canli.length || o.sayi; if (m > SURU || !n) continue; suru.push([m, n, ...nokta(dun(o.X, o.Z)), o]); }
   for (const [m, n, x, y] of suru) { const r = yz(6 + Math.min(8, Math.sqrt(n) * 1.4)), s = n > 18 ? '255,96,60' : n > 6 ? '255,214,90' : '110,240,170', g = c.createRadialGradient(x, y, 0, x, y, r); c.globalAlpha = Math.min(1, (SURU - m) / 8); g.addColorStop(0, `rgba(${s},.95)`); g.addColorStop(0.6, `rgba(${s},.8)`); g.addColorStop(1, `rgba(${s},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
   c.globalAlpha = 1;
@@ -120,8 +120,8 @@ export function radarCiz({ acik, konum, yaw, balik, yem, suda, resimli, fov = 1,
   mera.noktalar.forEach((q, i) => { const [x, y, dis, m] = kenar(dun(q.x, q.z), yz(13)); if (q.uzak && m > 140) return; c.globalAlpha = dis ? 0.85 : 1; kaptanIsareti(c, x, y, yz(dis ? 5 : genis ? 7 : 9), i); if (!dis || bos(x, y + yz(10))) { if (!dis) dolu.push([x, y + yz(14)]); yaz(dis ? Math.round(m) + ' m' : gizli(meraId, q) ? '?' : q.derin + ' m', x, y + yz(dis ? 10 : 14), dis ? 9 : 10.5, dis ? '#ffd9c9' : '#fff'); } });
   c.globalAlpha = 1;
   if (iskele && genis) { const [x, y, , m] = kenar(dun(iskele.x, iskele.z), yz(14)); yaz('⚓', x, y - yz(3), 14, '#9ddcff'); yaz(Math.round(m) + ' m', x, y + yz(9), 9, '#9ddcff'); }
-  if (hedef) { const [x, y] = kenar(dun(hedef[0], hedef[1]), yz(16)); c.strokeStyle = '#ffd166'; c.lineWidth = yz(1.5); c.setLineDash([9, 8]); c.beginPath(); c.moveTo(O, O); c.lineTo(x, y); c.stroke(); c.setLineDash([]); hedefBayragi(c, x, y, yz(7), an); }
-  c.fillStyle = '#ffd166'; c.strokeStyle = '#10222c'; c.lineWidth = 3; c.beginPath(); c.moveTo(O, O - yz(9)); c.lineTo(O + yz(6), O + yz(6)); c.lineTo(O, O + yz(3)); c.lineTo(O - yz(6), O + yz(6)); c.closePath(); c.fill(); c.stroke();
+  if (hedef) { const [x, y] = kenar(dun(hedef[0], hedef[1]), yz(16)); c.strokeStyle = '#f0874f'; c.lineWidth = yz(1.5); c.setLineDash([9, 8]); c.beginPath(); c.moveTo(O, O); c.lineTo(x, y); c.stroke(); c.setLineDash([]); hedefBayragi(c, x, y, yz(7), an); }
+  c.fillStyle = '#f0874f'; c.strokeStyle = '#10222c'; c.lineWidth = 3; c.beginPath(); c.moveTo(O, O - yz(9)); c.lineTo(O + yz(6), O + yz(6)); c.lineTo(O, O + yz(3)); c.lineTo(O - yz(6), O + yz(6)); c.closePath(); c.fill(); c.stroke();
   c.restore();
 
   const yb = dt ? 9 : 10; for (const [m, x, y, h] of [['ÖN', O, O - R + yz(dt ? 5 : 2), 'center'], ['ARKA', O, O + R - yz(dt ? 5 : 1), 'center'], ['SOL', O - R - 8 + yz(3), O, 'left'], ['SAĞ', O + R + 8 - yz(3), O, 'right']]) { c.textAlign = h; yaz(m, x, y, yb, '#d7fff3'); }
@@ -150,7 +150,7 @@ function cevreCiz({ konum, yaw, balik, yem, suda, resimli, fov, mera, tk, an }) 
   c.strokeStyle = '#d6eaf0'; c.lineWidth = yz(0.8); c.beginPath(); for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, u = yz(i % 9 ? i % 3 ? 2 : 3.5 : 6); c.moveTo(O + Math.sin(a) * RR, O - Math.cos(a) * RR); c.lineTo(O + Math.sin(a) * (RR - u), O - Math.cos(a) * (RR - u)); } c.stroke();
   c.beginPath(); for (const y of [1, -1]) for (let i = 0; i <= 12; i++) { const s = y > 0 ? i / 12 : 1 - i / 12, z = BAS + (KIC - BAS) * s; c.lineTo(...nokta(goz(y * genislik(z), z))); }
   c.closePath(); c.fillStyle = '#e9eef026'; c.fill(); c.strokeStyle = '#e9eef0b0'; c.lineWidth = yz(1.1); c.stroke(); // teknenin gerçek boyu ve yönü
-  c.fillStyle = '#ffd166'; c.strokeStyle = '#02101c'; c.lineWidth = yz(1); c.beginPath(); c.moveTo(O, O - yz(5)); c.lineTo(O + yz(3.4), O + yz(3.6)); c.lineTo(O, O + yz(1.8)); c.lineTo(O - yz(3.4), O + yz(3.6)); c.closePath(); c.stroke(); c.fill();
+  c.fillStyle = '#f0874f'; c.strokeStyle = '#02101c'; c.lineWidth = yz(1); c.beginPath(); c.moveTo(O, O - yz(5)); c.lineTo(O + yz(3.4), O + yz(3.6)); c.lineTo(O, O + yz(1.8)); c.lineTo(O - yz(3.4), O + yz(3.6)); c.closePath(); c.stroke(); c.fill();
   if (resimli) for (const b of balik.liste) { const p = goz(b.x, b.z); if (Math.hypot(...p) > MENZIL - 1) continue; const [x, y] = nokta(p), e = yz(11 + Math.min(9, b.uzunluk * 0.2)), hx = Math.cos(b.aci) * cy + Math.sin(b.aci) * sy; c.save(); c.translate(x, y); c.scale((hx < 0 ? -1 : 1) * e / 60, e / 60); c.drawImage(siluet(b.id), -60, -33); c.restore(); }
   for (const y of balik.yemliYerler()) { const p = goz(y.x, y.z), m = Math.hypot(...p), o = Math.min(1, (MENZIL - 1.5) / (m || 1)), [a, b] = nokta([p[0] * o, p[1] * o]), q = Math.sqrt(y.guc), r = Math.max(yz(5), (0.9 + 2.9 * q) * k) * (o < 1 ? 0.7 : 1), g = c.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(255,209,102,${0.25 + 0.5 * q})`); g.addColorStop(0.55, `rgba(255,209,102,${0.15 + 0.3 * q})`); g.addColorStop(1, 'rgba(255,209,102,0)'); c.fillStyle = g; c.beginPath(); c.arc(a, b, r, 0, 7); c.fill(); } // yemlenen yer: yem azaldıkça küçülüp solan leke
   if (suda) { const [x, y] = nokta(goz(yem.x, yem.z)), u = yz(3.6); c.strokeStyle = '#ffffffb0'; c.lineWidth = yz(0.9); c.beginPath(); c.moveTo(O, O); c.lineTo(x, y); c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = yz(1.5); c.beginPath(); c.moveTo(x - u, y); c.lineTo(x + u, y); c.moveTo(x, y - u); c.lineTo(x, y + u); c.stroke(); }

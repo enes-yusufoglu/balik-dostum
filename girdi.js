@@ -90,17 +90,17 @@ cizici.domElement.addEventListener('wheel', (e) => {
 
 const koltukYazi = Object.assign(document.createElement('div'), { id: 'koltukYazi', hidden: true }); document.body.append(koltukYazi);
 const tuslar = Object.assign(document.createElement('div'), { id: 'tuslar' });
-const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantana koy, çıkar · küpeştede bir daha V: tutucuya tak'], ['↑|↓', 'kamışı kaldır, indir'], ['Enter', 'olta sudayken: hızlı sar, dur · orta tık da olur'], ['B', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'baştaki ırgatın yanında: demiri bırak, çek'], ['G', 'tut: sandalye çek, buzluğu al'], ['2', 'eğil, doğrul'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'baktığın şeyi kullan: dümen, sandalye, çanta, buzluk, ırgat, televizyon, kaptan · balık gelince kepçe'], ['0', 'radyo ve televizyon: yanında kanal seç, uzakta ses'], ['U', 'sesli hazır söz'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'bırak, kalk, geri']];
-const TUS_KOL = [['Kol', 'kaldır: kamış kalkar · R2 ile birlikte sert kaldır: tasmala'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'oltayı çantana koy, çıkar · küpeştede bir daha ↓: tutucuya tak · suda: kurşunu kaldır, indir'], ['✕', 'baktığın şeyi kullan: dümen, sandalye, çanta, buzluk, ırgat, televizyon, kaptan · olta sudayken: hızlı sar, dur'], ['▢', 'kova · tut: yem at · balık gelince: kepçe'], ['△', 'mera ve takım · tut: son takıma dön'], ['◯', 'bırak, kalk, geri · boştayken: eğil'], ['L1', 'bas konuş · sürekli açıkta: mikrofonu aç, kapat'], ['R1', 'karşıya bak · dümende tut: arkaya bak · ↑→↓← ile birlikte: selam, tamam, eyvallah, gel'], ['R3', 'tut: sandalye çek, buzluğu al'], ['Yüzey', 'sola bas: harita · sağa bas: ayrıntılar · mangalda ileri kaydır: çakmak · kedide sağa sola sürt: sev'], ['Create', 'envanter'], ['Options', 'menü ve ayarlar · tut: tuşlar'], ['Mik tuşu', 'mikrofon']];
+const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantana koy, çıkar · küpeştede bir daha V: tutucuya tak'], ['↑|↓', 'kamışı kaldır, indir'], ['Enter', 'olta sudayken: hızlı sar, dur · orta tık da olur'], ['B', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'baştaki ırgatın yanında: demiri bırak, çek'], ['G', 'tut: sandalye çek, buzluğu al'], ['2', 'eğil, doğrul'], ['Tab', 'takım ve yem'], ['P', 'harita: kaptan götürür'], ['X', 'baktığın şeyi kullan: dümen, sandalye, çanta, buzluk, ırgat, televizyon, kaptan · balık gelince kepçe'], ['0', 'radyo ve televizyon: yanında kanal seç, uzakta ses'], ['U', 'sesli hazır söz'], ['I', 'yanındaki buzluk ya da dükkân'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'bırak, kalk, geri']];
+const TUS_KOL = [['Kol', 'kaldır: kamış kalkar · R2 ile birlikte sert kaldır: tasmala'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'oltayı çantana koy, çıkar · küpeştede bir daha ↓: tutucuya tak · suda: kurşunu kaldır, indir'], ['✕', 'baktığın şeyi kullan: dümen, sandalye, çanta, buzluk, ırgat, televizyon, kaptan · olta sudayken: hızlı sar, dur'], ['▢', 'kova · tut: yem at · balık gelince: kepçe'], ['△', 'takım ve yem · tut: son takıma dön'], ['◯', 'bırak, kalk, geri · boştayken: eğil'], ['L1', 'bas konuş · sürekli açıkta: mikrofonu aç, kapat'], ['R1', 'karşıya bak · dümende tut: arkaya bak · ↑→↓← ile birlikte: selam, tamam, eyvallah, gel'], ['R3', 'tut: sandalye çek, buzluğu al'], ['Yüzey', 'sola bas: harita · sağa bas: deniz ve hava · mangalda ileri kaydır: çakmak · kedide sağa sola sürt: sev'], ['Create', 'yanındaki buzluk ya da dükkân'], ['Options', 'menü ve ayarlar · tut: tuşlar'], ['Mik tuşu', 'mikrofon']];
 const R1_BOS = 'olta sudayken: kamışı kaldır, balık vurunca tasmala · boştayken: karşıya bak · dümende tut: arkaya bak · ↑→↓← ile birlikte: selam, tamam, eyvallah, gel';
 // jiroskopsuz kol: kamış R1 ve sağ çubukla, atış klavyedeki gibi tut-bırak
-const TUS_DUZ = [['R2', 'basılı tut, güç dolunca bırak: at · sonra sar'], ['R1', R1_BOS], ['RS', 'bak · olta sudayken yukarı aşağı: kamışı kaldır, indir · hızlı yukarı: tasmala · balık çekerken yana: kamışı yatır'], ...TUS_KOL.filter(([k]) => !['Kol', 'R2', 'R1', 'RS', 'Mik tuşu', 'Yüzey'].includes(k)), ['Yüzey', 'bas: ayrıntılar · tut: harita']];
+const TUS_DUZ = [['R2', 'basılı tut, güç dolunca bırak: at · sonra sar'], ['R1', R1_BOS], ['RS', 'bak · olta sudayken yukarı aşağı: kamışı kaldır, indir · hızlı yukarı: tasmala · balık çekerken yana: kamışı yatır'], ...TUS_KOL.filter(([k]) => !['Kol', 'R2', 'R1', 'RS', 'Mik tuşu', 'Yüzey'].includes(k)), ['Yüzey', 'bas: deniz ve hava · tut: harita']];
 let pilDedi = false, tusTuru, kolSoz = false, yabanciAd = '';
 const tusDugme = Object.assign(document.createElement('button'), { id: 'tusDugme', onclick: () => { tusDugme.blur(); tusCevir(); } }); document.body.append(tusDugme);
 const tusYaz = () => {
   if (tusTuru === (tusTuru = kol.bagli ? (kol.duz ? kol.duz.marka + (kol.yalin ? '' : '+') : kol.yalin ? 'ds-' : 'ds') : '')) return; tusKol(!!tusTuru, tusTuru.replace(/[+-]/, ''));
   if (kol.duz?.yabanci && !kolTanit.tanimli(kol.duz.id) && yabanciAd !== kol.duz.id) { yabanciAd = kol.duz.id; kolSoz = true; bildir('Kol bağlandı. Tuşlar karışıksa: Ayarlar, Kol ve kontrol, Tuşları tanıt.', 7); }
-  if (tusTuru && document.body.classList.contains('dokun') && !kolSoz) { kolSoz = true; bildir(!kol.yalin ? 'Kol tam bağlandı: jiroskop, tetik ve ışık açık.' : navigator.hid && kol.duz?.marka === 'ps' ? 'Kol bağlandı. Jiroskop ve tetik için: Ayarlar, Kol ve kontrol, Tam bağlantı.' : 'Kol bağlandı. Kamış R1 ve sağ çubukla kalkar.', 6); }
+  if (tusTuru && document.body.classList.contains('dokun') && !kolSoz) { kolSoz = true; bildir(!kol.yalin ? 'Kol tam bağlandı: jiroskop, tetik ve ışık açık.' : navigator.hid && kol.duz?.marka === 'ps' ? 'Kol bağlandı. Jiroskopu ekrandaki karttan aç.' : 'Kol bağlandı. Kamış R1 ve sağ çubukla kalkar.', 6); }
   { const dz = kol.duz, bs = $('baglan'); if (dz) $('durum').textContent = dz.ad + ' bağlı'; else if (!tusTuru && / kolu bağlı$/.test($('durum').textContent)) $('durum').textContent = 'Kol bağlı değil'; if (dz) bs.hidden = dz.marka !== 'ps'; else if (!tusTuru) bs.hidden = false; }
   tuslar.innerHTML = `<header><b>Tuşlar</b><button>Gizle ${kol.duz ? '' : tusCiz(tusTuru ? 'Pad' : 'H')}</button></header>` + (kol.yalin ? TUS_DUZ : tusTuru ? TUS_KOL : TUS_KLAVYE).map(([k, a]) => `<span class="tk">${tusDizi(k)}</span><span>${a.replace(/(^|· )(\p{Ll})/gu, (_, x, y) => x + y.toLocaleUpperCase('tr'))}</span>`).join('');
   tuslar.querySelector('button').onclick = () => tusCevir(); tusDugme.innerHTML = `${kol.duz ? '' : tusCiz(tusTuru ? 'Pad' : 'H')}Tuşlar`;
@@ -112,36 +112,36 @@ let gerDurum = 0, gerSure = 0;
 function gerilimUyari(dt) { if ((gerSure -= dt) < 0) { const y = OY.o.gerilim > 0.87 ? 1 : !OY.o.alis && ((OY.o.bos ?? 0) > 0.12 || OY.o.gerilim < 0.17) ? -1 : 0; if (y !== gerDurum) { gerDurum = y; gerSure = 0.6; } } return gerDurum; }
 const denizAn = () => denizHava({ ruzgar: ruzgar.g, akinti: akintiGucu(), hava: OY.hava, mera: secim.mera });
 function ayrintiAc(s) { if (OY.ayrinti.acik) return OY.ayrinti.kapat(); if (s === 'Menü' && OY.menuAcik && OY.menuTur === 'av') return menuBitir(() => ayrintiAc(s)); if (OY.menuAcik || arayuzAcik()) return; if (balikta()) return void (s === 'Menü' && bildir('Önce balığı al, sonra menüyü aç.', 2.5)); OY.ayrinti.ac(s); }
-// Ana menü (ayrinti.js Menü sekmesi): bütün cihazlarda aynı ad ve sıra, en çok kullanılan önde. [simge, ad, açıklama, iş, klavye tuşu, { gor: görünür mü, kal: basınca açık kalır, don: geri tuşu menüye döner }]
+// Ana menünün satırları (ayrinti.js; ilk ad sekmenin adı): bütün cihazlarda aynı ad ve sıra, en çok kullanılan önde. Buzluk ve dükkân burada yok: yanına gidince açılır. [simge, ad, açıklama, iş, klavye tuşu, { gor: görünür mü, kal: basınca açık kalır, don: geri tuşu menüye döner }]
 const kisaTus = (k) => { tus('keydown', k); setTimeout(() => tus('keyup', k), 80); };
 const kalabalik = () => OY.oda.acik && OY.oda.kisiler.length > 1, DONER = { don: 1 };
 const anaMenu = () => [
   ['Av', [
-    ['canta', 'Mera ve takım', 'Nerede, hangi olta ve yemle', () => menuAc(true), 'Tab'],
-    ['kasa', 'Çantam', `${para.liste.length} balık, ${tl(para.tl)}`, () => OY.hal.ac(), 'I', DONER],
+    ['canta', 'Takım ve yem', 'Olta, iğne, yem, kurşun, mera', () => menuAc(true), 'Tab'],
     ['pusula', 'Harita', 'Yer seç, kaptan götürsün', haritaAc, 'P', DONER],
-    ['kova', 'Çuval yem', `${CUVAL.adet} ${yemAdi(cuvalYem()).toLocaleLowerCase('tr')}, dünkü, ${tl(CUVAL.tl)}`, () => cuvalAl(), '', { kal: 1 }],
-    ['balik', 'Balıklarım', 'Türlerin ve son avların', () => avKaydiAc(), '', DONER],
     ['kitap', 'Balık kılavuzu', 'Hangi balık, hangi yem', () => kilavuzAc(), 'K'],
-    ['kupa', 'Av yarışması', 'Teknedeki arkadaşlarınla, ilk üçe ödül', () => { OY.birakFare(); OY.yarisma.ac(); }, '', DONER],
+    ['balik', 'Balıklarım', 'Türlerin ve son avların', () => avKaydiAc(), '', DONER],
+    ['kupa', 'Av yarışması', 'Arkadaşlarınla, ilk üçe ödül', () => { OY.birakFare(); OY.yarisma.ac(); }, '', DONER],
+    ['evet', 'İşler', OY.gorev?.hazir ? `${OY.gorev.hazir} iş bitti, ödülünü al` : 'Küçük görevler, ödüller', () => OY.hal.ac('kahve'), '', DONER],
   ]],
   ['Tekne', [
     OY.sefer?.bagli ? ['tekne', 'Denize açıl', mera().ad.split(' ·')[0] + ' merasına', () => OY.sefer.kalk(), ''] : ['tekne', 'İskeleye dön', 'Kaptan götürür', () => OY.sefer.don(), ''],
     ['capa', demirli ? 'Demiri al' : 'Demir at', demirli ? 'Irgat çeker, tekne serbest kalır' : 'Irgat bırakır, tekne merada durur', () => OY.irgatDugme(), 'N', { gor: !OY.sefer?.bagli }],
     ['tekne', kara.kapali ? 'Kapıyı aç' : 'Kapıyı kapat', kara.kapali ? 'İskeleye geçiş açılır' : 'İskeleye geçiş kalkar', () => OY.kapiVer(!kara.kapali), 'N', { gor: !!OY.sefer?.bagli && !OY.sefer?.kalkiyor }],
     ['dumen', 'Kaptanla konuş', 'Yaz, söyle ya da seç', kaptanlaKonus, 'X'],
+    ['kova', 'Kaptandan yem al', `${CUVAL.adet} ${yemAdi(cuvalYem()).toLocaleLowerCase('tr')}, dünkü, ${tl(CUVAL.tl)}`, () => cuvalAl(), '', { kal: 1 }],
     ['tv', 'Radyo ve televizyon', OY.yayin.durum.n ? 'Sesini ayarla, sende kapat' : 'Kamaradaki radyo ve televizyon', () => yayinAc(), '0', DONER],
-    ['gunes', 'Saati değiştir', 'Teknedekiler onaylar', () => $('saatAc').click(), 'Z', DONER],
     ['tel', 'Oltayı küpeşteye tak', 'Elin boş kalsın', () => { const v = elBos; kisaTus('KeyV'); if (!v) setTimeout(() => kisaTus('KeyV'), 260); }, '', { gor: dokunda() }],
     ['kisi', 'Eğil, doğrul', 'Alçak yerden geç', () => kisaTus('Digit2'), '2'],
     ['bayrak', 'Tekne süsü', [...new Set(OY.sus.secili)].map((n) => SUS_AD[n]).join(', '), () => { OY.birakFare(); OY.sus.ac(); }, '', DONER],
+    ['para', 'Tekne kirala', 'İskelede başka tekneye geç', () => OY.hal.ac('tekne'), '', { gor: !!OY.sefer?.bagli, don: 1 }],
   ]],
   ['Arkadaşlar', [
     ['simit', 'Oda', 'Arkadaşlarınla oyna', () => document.querySelector('.odaDugme').click(), 'O'],
     ['sohbet', 'Sohbet', 'Yazış, teknedekileri gör', () => (OY.oda.acik ? OY.oda.sohbet.ac(true) : bildir('Önce tekneye bin.', 2)), 'Y'],
     ['ses', 'Hazır söz', 'Sesli söyle, herkes duysun', () => kisaTus('KeyU'), 'U'],
     ['kutu', 'Paylaş', kalabalik() ? 'Yem, yiyecek, para iste ya da ver' : 'Teknede başka kimse yok', () => { OY.birakFare(); OY.yemPay.ac(); }, '', DONER],
-    ['para', 'Telefon', para.borc ? `Ceza borcun ${tl(para.borc)}, karekodla öde` : `Hesabında ${tl(para.banka)}, arkadaşa gönder`, () => { OY.birakFare(); OY.telefon.ac(); }, '', DONER],
+    ['tel', 'Telefon', para.borc ? `Ceza borcun ${tl(para.borc)}, karekodla öde` : `Hesabında ${tl(para.banka)}, arkadaşa gönder`, () => { OY.birakFare(); OY.telefon.ac(); }, '', DONER],
   ]],
   ['Oyun', [
     ['disli', 'Ayarlar', 'Görüntü, ses, kol, karakterin', () => ayarlarAc(true), ''],
@@ -155,11 +155,11 @@ const anaMenu = () => [
 // menüdeki arama kutusunun dizini: adı yazılan her şey yerinde açılır (sıralama ara.js'te)
 const menuGit = (ad, m) => { menuAc(true); if (!OY.menuAcik) return; if (m) OY.bakilan = m; const i = menuSatirlari().findIndex((x) => x[0] === ad); if (i >= 0) { OY.menuSira = i; OY.menuDuzey = 1; } menuCiz(); };
 const araDizin = () => [
-  ...anaMenu().flatMap(([, l]) => l.map(([ic, ad, not, yap, , e = {}]) => ({ ic, ad, yol: 'Menü', not, yap, don: e.don, on: 0.5 }))),
+  ...anaMenu().flatMap(([sekme, l]) => l.map(([ic, ad, not, yap, , e = {}]) => ({ ic, ad, yol: sekme, not, yap, don: e.don, on: 0.5 }))),
   ...MENU.filter((m) => (!m[3] || m[3]()) && m[0] !== 'Bu meraya git').map((m) => ({ ic: typeof m[5] === 'function' ? m[5]() : m[5], ad: m[0], yol: KUME[kumeNo(m[0])][0], not: m[4] ? '' : m[1]().split(' · ')[0], yap: () => menuGit(m[0]), on: 0.3 })),
   ...Object.entries(MERALAR).map(([k, m]) => ({ ic: 'pusula', ad: m.ad.split(' ·')[0], yol: 'Mera', not: m.ad.split(' ·')[1]?.trim() ?? '', yap: () => menuGit('Mera', k) })),
   ...Object.keys(TURLER).filter((k) => !kapali('tur', k)).map((k) => ({ ic: 'balik', ad: TURLER[k].ad, yol: 'Balık kılavuzu', not: 'yeri, yemi, vuruşu', yap: () => avKaydiAc(true, k), don: 1 })),
-  ...[...new Set(Object.values(TAKIMLAR).flatMap((t) => t.yem))].filter((k) => YEMLER[k]).map((k) => ({ ic: k, ad: YEMLER[k], yol: 'Yem', not: `${para.yem(k)} adet`, yap: () => (para.yem(k) ? menuGit('Yem') : OY.hal.ac('al')), don: !para.yem(k) })),
+  ...[...new Set(Object.values(TAKIMLAR).flatMap((t) => t.yem))].filter((k) => YEMLER[k]).map((k) => ({ ic: k, ad: YEMLER[k], yol: 'Yem', not: `${para.yem(k)} adet`, yap: () => (para.yem(k) ? menuGit('Yem') : bildir(`${YEMLER[k].replace(/ \(.*/, '')} sende yok. İskeledeki yem dükkânında satılır.`, 3.5)) })),
   ...OY.ayarPen.bolumler.map((a) => ({ ic: 'disli', ad: a, yol: 'Ayarlar', yap: () => ayarlarAc(true, a) })),
   ...OY.ayarPen.dizin().map((s) => ({ ic: 'disli', ad: s.ad, yol: 'Ayarlar › ' + s.bolum, not: '', es: '', yap: () => ayarlarAc(true, s.bolum, s.ad) })),
 ];
@@ -417,7 +417,7 @@ function girdiOku(dt) {
     const iter = Math.hypot(olu(v.solX, 0.2), olu(v.solY, 0.2)); if (iter < 0.3) kosu = false;
     if (basildi('l3', v.l3) && !OY.menuAcik && !arayuzAcik() && !balikta()) { if (iter > 0.5 && !OY.dumen) kosu = !kosu; else if (!OY.oda.sohbet.balonAc()) sozAc(); } // yürürken bas: koş, dururken bas: gelen yazı ya da hazır söz
     if (!!v.create !== OY.createTut) OY.guncel.tut(OY.createTut = !!v.create);
-    if (basildi('create', v.create) && !OY.bosluk.uyanik() && !OY.sahil?.evet() && !OY.saat?.evet() && !OY.sefer?.evet() && !OY.yemPay.evet() && !OY.sozOneri.onayla()) { if (OY.hal.acik) OY.hal.kapat(); else if (!OY.menuAcik && !arayuzAcik() && OY.o.hal !== 'tuttun') OY.hal.ac(); }
+    if (basildi('create', v.create) && !OY.bosluk.uyanik() && !OY.sahil?.evet() && !OY.saat?.evet() && !OY.sefer?.evet() && !OY.yemPay.evet() && !OY.sozOneri.onayla()) { if (OY.hal.acik) OY.hal.kapat(); else if (!OY.menuAcik && !arayuzAcik() && OY.o.hal !== 'tuttun') OY.hal.yerinde(); }
     g.ust = (basildi('yt', v.yukariTus) ? 1 : 0) - (basildi('at', v.asagiTus) ? 1 : 0);
     g.yan = (basildi('sg', v.sagTus) ? 1 : 0) - (basildi('sl', v.solTus) ? 1 : 0);
     if (v.r1 && (g.ust || g.yan) && r1Bos() && !OY.menuAcik && !arayuzAcik() && !OY.dumen && !balikta()) { elIsareti(g.ust > 0 ? 'selam' : g.ust < 0 ? 'kalp' : g.yan > 0 ? 'tamam' : 'gel'); g.ust = g.yan = 0; }

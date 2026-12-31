@@ -21,33 +21,33 @@ if (dokunmatik) {
   body.dokun{--ust:max(8px,env(safe-area-inset-top));--sol:max(10px,env(safe-area-inset-left));--sag:max(10px,env(safe-area-inset-right));--alt:calc(26px + env(safe-area-inset-bottom));--cubuk:clamp(108px,30vmin,150px);--b:calc(clamp(46px,14vmin,68px)*var(--tusBoy,1));--sarSol:calc(var(--sol) + var(--cubuk) + 12px)}
   #dokun{position:fixed;inset:0;z-index:2;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   body.perde #dokun{display:none}
-  #dokun button{pointer-events:auto;touch-action:none;box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:rgba(9,30,45,.68);border:1.5px solid rgba(190,225,240,.32);box-shadow:0 3px 10px rgba(0,0,0,.3);font:700 11px/1.1 system-ui;-webkit-tap-highlight-color:transparent}
+  #dokun button{pointer-events:auto;touch-action:none;box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;background:rgba(14,26,49,.68);border:1.5px solid rgba(170,196,235,.32);box-shadow:0 3px 10px rgba(0,0,0,.3);font:700 11px/1.1 system-ui;-webkit-tap-highlight-color:transparent}
   #dokun .sim{pointer-events:none}
-  #dokun button.basili{background:#ffd166;color:#10222c;transform:scale(.94)}
+  #dokun button.basili{background:#f0874f;color:#111c33;transform:scale(.94)}
   /* iki başparmak: solda çubuk, hemen sağında SAR ve HIZLI SAR; sağ alt köşede iki yönlü kamış kolu, solunda TEL, onun üstünde KEPÇE */
   #dokun .sarma{position:absolute;left:var(--sarSol);bottom:var(--alt);display:flex;flex-direction:column-reverse;align-items:center;gap:9px}
-  #dokun .sarma button{border-radius:50%;width:calc(var(--b)*1.36);height:calc(var(--b)*1.36);background:rgba(31,110,172,.88);font-size:12px}
-  #dokun .sarma .hsar{width:calc(var(--b)*1.2);height:calc(var(--b)*1.2);background:rgba(20,84,138,.88);font-size:10.5px}
+  #dokun .sarma button{border-radius:50%;width:calc(var(--b)*1.36);height:calc(var(--b)*1.36);background:rgba(43,72,116,.88);font-size:12px}
+  #dokun .sarma .hsar{width:calc(var(--b)*1.2);height:calc(var(--b)*1.2);background:rgba(36,60,98,.88);font-size:10.5px}
   #dokun .sarma .sim{font-size:calc(var(--b)*.42);margin-bottom:-2px} #dokun .sarma .hsar .sim{font-size:calc(var(--b)*.34)}
   #dokun .sarma.yelpaze{display:none} body.dokun.ates[data-hal=hazir] #dokun .yelpaze{display:flex;bottom:calc(var(--alt) + var(--b)*1.3)} #dokun .yelpaze button{background:rgba(178,74,22,.9);font-size:11px}
-  #dokun .sarma button.basili{background:#fff;color:#10222c}
+  #dokun .sarma button.basili{background:#fff;color:#111c33}
   #dokun .ana .tel{grid-column:1;grid-row:2;font-size:11px} #dokun .ana .tel svg{width:calc(var(--b)*.5);height:calc(var(--b)*.5);pointer-events:none;overflow:visible} #dokun .tel .yay{transform-origin:12px 9px;transition:transform .16s} #dokun .tel.acik .yay{transform:rotate(-105deg)}
-  #dokun .ana .tel.acik{background:#ffb347;color:#14212b;border-color:#fff}
+  #dokun .ana .tel.acik{background:#f0874f;color:#111c33;border-color:#fff}
   #dokun .ana{position:absolute;right:var(--sag);bottom:var(--alt);display:grid;grid-template-columns:auto auto;gap:9px;align-items:end;justify-items:center}
   #dokun .ana button{border-radius:50%;width:calc(var(--b)*1.32);height:calc(var(--b)*1.32);font-size:11.5px}
   #dokun .ana .sim{font-size:calc(var(--b)*.4);margin-bottom:-2px}
-  #dokun .ana .kamis{grid-column:2;grid-row:1/3;position:relative;width:calc(var(--b)*1.24);height:calc(var(--b)*2.85);border-radius:calc(var(--b)*.62);justify-content:space-between;padding:7px 0 8px;background:linear-gradient(rgba(40,134,20,.88),rgba(9,30,45,.72) 46% 54%,rgba(150,92,22,.82));font-size:10.5px}
-  #dokun .ana .kamis.basili{background:linear-gradient(rgba(40,134,20,.95),rgba(9,30,45,.85) 46% 54%,rgba(150,92,22,.92));color:#fff;transform:none}
+  #dokun .ana .kamis{grid-column:2;grid-row:1/3;position:relative;width:calc(var(--b)*1.24);height:calc(var(--b)*2.85);border-radius:calc(var(--b)*.62);justify-content:space-between;padding:7px 0 8px;background:linear-gradient(rgba(56,96,150,.88),rgba(14,26,49,.72) 46% 54%,rgba(56,96,150,.82));font-size:10.5px}
+  #dokun .ana .kamis.basili{background:linear-gradient(rgba(56,96,150,.95),rgba(14,26,49,.85) 46% 54%,rgba(56,96,150,.92));color:#fff;transform:none}
   #dokun .kamis b{pointer-events:none;font:700 10.5px/1.15 system-ui} #dokun .kamis b::before,#dokun .kamis b.a::after{content:'▲';display:block;font-size:9px} #dokun .kamis b.a::before{content:none} #dokun .kamis b.a::after{content:'▼'}
-  #dokun .kamis>i{pointer-events:none;position:absolute;left:50%;top:50%;width:calc(var(--b)*.92);height:calc(var(--b)*.92);margin:calc(var(--b)*-.46);border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef6fa;color:#10222c;box-shadow:0 3px 9px rgba(0,0,0,.4)} #dokun .kamis:not(.basili)>i{transition:transform .12s} #dokun .kamis>i .sim{font-size:calc(var(--b)*.46)!important;margin:0!important}
-  #dokun .kamis[data-yon=ust]>i{background:#b8f29a} #dokun .kamis[data-yon=alt]>i{background:#ffd9a0}
-  #dokun .ana .at{grid-column:2;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:#ffd166;color:#10222c;border-color:#fff;font-size:12px;font-weight:800}
-  #dokun .ana .nesneTus{grid-column:2;grid-row:1;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);padding:0 8px;background:#eef6fa;color:#10222c;border-color:#fff;font-size:12px;font-weight:800;line-height:1.05;text-align:center}
+  #dokun .kamis>i{pointer-events:none;position:absolute;left:50%;top:50%;width:calc(var(--b)*.92);height:calc(var(--b)*.92);margin:calc(var(--b)*-.46);border-radius:50%;display:flex;align-items:center;justify-content:center;background:#eef6fa;color:#111c33;box-shadow:0 3px 9px rgba(0,0,0,.4)} #dokun .kamis:not(.basili)>i{transition:transform .12s} #dokun .kamis>i .sim{font-size:calc(var(--b)*.46)!important;margin:0!important}
+  #dokun .kamis[data-yon=ust]>i{background:#f6efe0} #dokun .kamis[data-yon=alt]>i{background:#f6efe0}
+  #dokun .ana .at{grid-column:2;grid-row:2;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);background:#f0874f;color:#111c33;border-color:#fff;font-size:12px;font-weight:800}
+  #dokun .ana .nesneTus{grid-column:2;grid-row:1;width:calc(var(--b)*1.6);height:calc(var(--b)*1.6);padding:0 8px;background:#eef6fa;color:#111c33;border-color:#fff;font-size:12px;font-weight:800;line-height:1.05;text-align:center}
   body.dokun.nesnede[data-hal=hazir] #dokun .yan :is(.dumen,.demir){display:none}
   #dokun .ana .at{padding:0 9px;text-align:center;line-height:1.02}
-  #dokun .ana button.basili{background:#fff;color:#10222c}
+  #dokun .ana button.basili{background:#fff;color:#111c33}
   #dokun .ana :is(.at,.tel).parla,body.dokun[data-hal=vurdu] #dokun .ana .kamis>i{animation:parla .5s ease-in-out infinite alternate}
-  @keyframes parla{to{background:#fff;color:#10222c;box-shadow:0 0 0 7px rgba(255,209,102,.5)}}
+  @keyframes parla{to{background:#fff;color:#111c33;box-shadow:0 0 0 7px rgba(240,135,79,.5)}}
   #dokun .yok{display:none!important}
   /* mücadelede TEL ve kol yerinde kalır, KEPÇE TEL'in üstünde çıkar */
   body.dokun:is([data-hal=cekim],[data-hal=kaldir]) #dokun .ana .at{grid-column:1;grid-row:1;width:calc(var(--b)*1.32);height:calc(var(--b)*1.32);font-size:11px}
@@ -62,8 +62,8 @@ if (dokunmatik) {
   body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is(.dumende[data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=hazir]:not(.baskat):not(.dumende) #dokun .cantaTus,body.dokun.demirde[data-hal=hazir] #dokun .demir,body.dokun.kapida[data-hal=hazir] #dokun .kapiTus{display:flex}
   body.dokun.buyukAl[data-hal=hazir] #dokun .yan .cantaTus{display:none!important}
   body.dokun:not(.elbos) #dokun .cantaTus .al,body.dokun.elbos #dokun .cantaTus .koy{display:none} #dokun .cantaTus span{pointer-events:none}
-  body.dokun:is(.egik,.alcakyer) #dokun .egilTus{display:flex} body.dokun.egik #dokun .egilTus{background:#ffd166;color:#14212b}
-  body.dokun.hizlisar #dokun .hsar{background:#ffd166;color:#14212b}
+  body.dokun:is(.egik,.alcakyer) #dokun .egilTus{display:flex} body.dokun.egik #dokun .egilTus{background:var(--secili);color:var(--krem);border-color:var(--krem)}
+  body.dokun.hizlisar #dokun .hsar{background:#f0874f;color:#111c33}
   body.dokun:is([data-koltuk=otur],[data-koltuk=kalk],[data-koltuk=tut],[data-koltuk=oturk],[data-koltuk=kova],[data-koltuk=kovab],[data-koltuk=yardim],[data-koltuk^=coz]) #dokun .koltuk{display:flex}
   body.dokun:not([data-koltuk^=kova]) #dokun .kvs,body.dokun[data-koltuk^=kova] #dokun .ots{display:none} #dokun .kvs{display:contents} #dokun .kps,#dokun .czs,body.dokun[data-koltuk=yardim] #dokun .ots,body.dokun[data-koltuk^=coz] #dokun .ots{display:none} body.dokun[data-koltuk^=coz] #dokun .czs{display:contents} body.dokun[data-koltuk=yardim] #dokun .kps{display:contents}
   /* bas konuş: çubuğun yanında, yalnız bas konuş seçiliyken */
@@ -74,7 +74,7 @@ if (dokunmatik) {
   body.dokun:not(.sade):is([data-hal=bekle],[data-hal=cekim],[data-hal=kaldir]) #dokun .ince{position:absolute;right:calc(var(--sag) + var(--b)*2.56 + 21px);bottom:var(--alt);display:grid;grid-template-columns:repeat(2,calc(var(--b)*.9));gap:7px}
   #dokun .ince button{height:calc(var(--b)*.78);border-radius:12px;font-size:12px}
   body.dokun:not([data-hal=bekle]) #dokun .ince .bk,body.dokun:not([data-hal=cekim]):not([data-hal=kaldir]) #dokun .ince .ck{display:none}
-  #cubuk{position:absolute;left:var(--sol);bottom:var(--alt);width:var(--cubuk);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(9,30,45,.15),rgba(9,30,45,.5));border:1.5px solid rgba(190,225,240,.3);pointer-events:auto;touch-action:none}
+  #cubuk{position:absolute;left:var(--sol);bottom:var(--alt);width:var(--cubuk);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(14,26,49,.15),rgba(14,26,49,.5));border:1.5px solid rgba(170,196,235,.3);pointer-events:auto;touch-action:none}
   #cubuk i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:rgba(238,246,250,.8);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 
 
@@ -91,10 +91,11 @@ if (dokunmatik) {
   body.dokun.baskat #dokun :is(.yemle,.dumen){display:none}
   body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 176px));width:92vw;gap:6px}
   body.dokun #odaListe{min-width:0;padding:5px 8px 6px} body.dokun #odaListe .od:nth-child(n+5),body.dokun #odaListe .av small{display:none}
-  @media (orientation:landscape) and (max-height:430px){body.dokun #odaListe:not([hidden]):has(.od:nth-child(3)){display:grid;grid-template-columns:repeat(3,1fr);gap:3px 6px;width:198px;box-sizing:border-box;padding:5px 7px} body.dokun #odaListe:has(.od:nth-child(3)) .odBas{grid-column:1/-1} body.dokun #odaListe:has(.od:nth-child(3)) .od{gap:3px;padding:0;min-width:0} body.dokun #odaListe:has(.od:nth-child(3)) .od:nth-child(n+5):nth-child(-n+10){display:flex} body.dokun #odaListe:has(.od:nth-child(3)) .yuz{width:20px;height:20px;font-size:10px} body.dokun #odaListe:has(.od:nth-child(3)) :is(.ad,.im,.av .cizim){display:none}}
-  body.dokun #durumKart{padding:5px 18px 6px;border-radius:14px;background:rgba(6,24,36,.66)}
+  @media (orientation:landscape){body.dokun #odaListe:not([hidden]):has(.od:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 10px;width:245px;box-sizing:border-box} body.dokun #odaListe:has(.od:nth-child(3)) .odBas{grid-column:1/-1} body.dokun #odaListe .od{gap:5px;padding:0;min-width:0} body.dokun #odaListe .od:nth-child(-n+9){display:flex} body.dokun #odaListe .ad{flex:1;max-width:none} body.dokun #odaListe .ad small{display:none} body.dokun #odaListe .im{display:none} body.dokun:is([data-hal=bekle],[data-hal=vurdu],[data-hal=cekim],[data-hal=kaldir]):not(.kolda) #odaListe .od:nth-child(n+6){display:none}
+    body.dokun.kolda #odaListe:not([hidden]){position:absolute;left:calc(var(--c)*4/3 + 18px);top:36px} body.dokun.kolda #odaListe:not([hidden]):has(.od:nth-child(3)){grid-template-columns:minmax(0,1fr);width:138px}}
+  body.dokun #durumKart{padding:5px 18px 6px;border-radius:14px;background:rgba(11,20,40,.66)}
   body.dokun #durumKart:is([data-dip=dipte],[data-dip=iniyor],[data-dip=takili]) #baslik::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:#4fd37a} body.dokun #durumKart[data-dip=iniyor] #baslik::before{background:#58b8f0} body.dokun #durumKart[data-dip=takili] #baslik::before{background:#ff6b5a}
-  body.dokun #kovaHap [data-git]{position:relative} body.dokun #kovaHap [data-git]::after{content:'';position:absolute;inset:-9px -7px -5px} body.dokun #durumKart.dokunur{pointer-events:auto;cursor:pointer;padding:5px 22px 7px;border-radius:14px;background:rgba(6,24,36,.72);border:1px solid var(--altin)}
+  body.dokun #kovaHap [data-git]{position:relative} body.dokun #kovaHap [data-git]::after{content:'';position:absolute;inset:-9px -7px -5px} body.dokun #durumKart.dokunur{pointer-events:auto;cursor:pointer;padding:5px 22px 7px;border-radius:14px;background:rgba(11,20,40,.72);border:1px solid var(--altin)}
   body.dokun #baslik{font-size:20px}
   body.dokun #alt{font-size:13px;margin-top:1px}
   body.dokun #bildirim{font-size:13px;padding:6px 12px} @media (orientation:landscape){body.dokun #bildirim{margin-top:42px}}

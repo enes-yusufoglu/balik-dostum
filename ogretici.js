@@ -3,20 +3,20 @@ import { DERSLER } from './dersler.js';
 import { cizim, simge } from './simge.js';
 import { tusla } from './tus.js';
 
-document.head.append(Object.assign(document.createElement('style'), { textContent: `#ogrPen{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:26;box-sizing:border-box;width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 28px);overflow:auto;padding:14px;border-radius:20px;background:#0b2230f2;color:#fff;font:600 14px system-ui}
+document.head.append(Object.assign(document.createElement('style'), { textContent: `#ogrPen{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:26;box-sizing:border-box;width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 28px);overflow:auto;padding:14px;border-radius:20px;background:#0f1a2cf2;color:#fff;font:600 14px system-ui}
 #ogrPen[hidden],#ogrKart[hidden]{display:none} #ogrPen .bas{display:flex;align-items:center;min-height:42px;font-size:17px;padding-right:52px} #ogrPen .bas small{display:block;font:500 12.5px system-ui;opacity:.75}
-#ogrPen button{border:0;border-radius:12px;background:#1c3b4c;color:#fff;font:600 14px system-ui;cursor:pointer;touch-action:manipulation} #ogrPen .l{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;margin-top:10px}
+#ogrPen button{border:0;border-radius:12px;background:#1f355c;color:#fff;font:600 14px system-ui;cursor:pointer;touch-action:manipulation} #ogrPen .l{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;margin-top:10px}
 #ogrPen .l button{display:grid;grid-template-columns:26px 1fr 20px;align-items:center;column-gap:10px;min-height:52px;padding:7px 12px;text-align:left} #ogrPen .l small{display:block;font:500 12px system-ui;opacity:.75} #ogrPen .l :is(svg,.sim){width:24px;height:24px} #ogrPen .l .ok{width:18px;height:18px;color:#7fd069}
 #ogrPen .simdi{display:flex;gap:7px;margin-top:10px} #ogrPen .simdi button{flex:1;min-height:44px} #ogrPen button:focus-visible{outline:3px solid #fff;outline-offset:1px} body:has(#ogrPen:not([hidden])) :is(#orta,#cihaz,#tuslar,#ogrKart){visibility:hidden}
-#ogrKart{order:-1;box-sizing:border-box;width:max-content;max-width:min(420px,100%);min-width:230px;text-align:left;text-shadow:none;padding:9px 12px 10px;border-radius:14px;background:#0b2230e6;border:1px solid #ffd16655;color:#fff;font:500 14px/1.4 system-ui;pointer-events:none}
+#ogrKart{order:-1;box-sizing:border-box;width:max-content;max-width:min(420px,100%);min-width:230px;text-align:left;text-shadow:none;padding:9px 12px 10px;border-radius:14px;background:#0f1a2ce6;border:1px solid #f0874f55;color:#fff;font:500 14px/1.4 system-ui;pointer-events:none}
 #ogrKart .u{display:flex;align-items:center;gap:8px} #ogrKart b{flex:1;font-size:15px;color:var(--altin)} #ogrKart .u span{font:600 12px system-ui;opacity:.7} #ogrKart small{display:block;margin-top:4px;font:500 12.5px/1.35 system-ui;opacity:.75}
-#ogrKart button{pointer-events:auto;min-height:30px;padding:0 10px;border:0;border-radius:9px;background:#27495c;color:#fff;font:600 12.5px system-ui;cursor:pointer;touch-action:manipulation} #ogrKart button svg{width:13px;height:13px;display:block} #ogrKart .tus{height:20px;vertical-align:-5px}
+#ogrKart button{pointer-events:auto;min-height:30px;padding:0 10px;border:0;border-radius:9px;background:#2b4874;color:#fff;font:600 12.5px system-ui;cursor:pointer;touch-action:manipulation} #ogrKart button svg{width:13px;height:13px;display:block} #ogrKart .tus{height:20px;vertical-align:-5px}
 #ogrKart .yon{display:inline-flex;align-items:center;gap:6px;margin-top:5px;font:700 13px system-ui;color:var(--altin)} #ogrKart .yon[hidden]{display:none} #ogrKart .yon svg{width:20px;height:20px}
 #ogrKart.bitti{border-color:#7fd069} #ogrKart.bitti b{color:#9be08a} body.perde #ogrKart{visibility:hidden}
 body.dokun #orta:has(#ogrKart:not([hidden])){gap:5px} body.dokun #orta:has(#ogrKart:not([hidden]):not(.bitti)) #durumKart{display:none} body.dokun #orta:has(#ogrKart:not([hidden])) #bildirim{margin-top:0}
 body.dokun:not(.kiyi):has(#ogrKart:not([hidden])) #kovaHap{visibility:hidden}
 body.dokun #ogrKart{max-width:min(330px,100%);min-width:200px;padding:7px 10px 8px;font-size:13px;line-height:1.3} body.dokun #ogrKart b{font-size:14px} body.dokun #ogrKart small{font-size:12px}
-.ogrIsik{animation:ogrIsik 1.1s ease-in-out infinite alternate!important} @keyframes ogrIsik{from{box-shadow:0 0 0 2px #ffd16666}to{box-shadow:0 0 0 6px #ffd166cc}}` }));
+.ogrIsik{animation:ogrIsik 1.1s ease-in-out infinite alternate!important} @keyframes ogrIsik{from{box-shadow:0 0 0 2px #f0874f66}to{box-shadow:0 0 0 6px #f0874fcc}}` }));
 
 export function ogreticiKur({ durum, mod, kimlik, yeniMi, hazirMi, S, engel }) {
   const el = (t, o = {}, ...k) => { const e = Object.assign(document.createElement(t), o); e.append(...k.filter(Boolean)); return e; };

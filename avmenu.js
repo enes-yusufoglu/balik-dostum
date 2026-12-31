@@ -51,7 +51,6 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Son takım', () => { const t = sonTakim(); return t ? `${TAKIMLAR[t.takim].ad.replace(/ \(.*/, '')} · ${YEMLER[t.yem] ?? ''} · ${t.kursun} g` : ''; }, () => sonTakimKur(), () => !!sonTakim(), true, 'canta'],
   ['Hedef balık', () => `${kisaAd(secim.hedef)}${TURLER[secim.hedef].kafadan && !TURLER[secim.hedef].kollu ? ' · gece, lamba ışığında' : mera().balik[secim.hedef] ? '' : ' · bu merada yok'}`, (y) => { secim.hedef = dondur(Object.keys(TURLER).filter((k) => !kapali('tur', k)), secim.hedef, y); }, null, false, 'balik'],
   ['Önerilen takımı kur', () => (oneriKurulu() ? 'Kurulu: takımın bu balığa hazır' : 'Kamış, makine, ip, köstek ve yem tek dokunuşta'), () => oneriKur(), null, true, 'canta'],
-  ['Mağaza', () => `Kamış, makine, ip, yem al · ${tl(para.tl)}`, () => menuBitir(() => OY.hal.ac('al')), null, true, 'canta'],
   ['Kamış türü', () => KAMIS_TUR[kamis().tur].ad, (y) => { const l = benim('kamis', KAMISLAR), tr = [...new Set(l.map((k) => KAMISLAR[k].tur))]; if (tr.length < 2) return rafSoyle(); const t = dondur(tr, kamis().tur, y); secim.kamis = l.filter((k) => KAMISLAR[k].tur === t).at(-1); }, null, false, 'kaldir'],
   ['Kamış', () => kamis().ad, (y) => { const l = benim('kamis', KAMISLAR).filter((k) => KAMISLAR[k].tur === kamis().tur); if (l.length < 2) return rafSoyle(); secim.kamis = dondur(l, secim.kamis, y); }, null, false, 'kaldir'],
   ['Makine', () => makine().ad, benimSira('makine', MAKINELER), null, false, 'makara'],
@@ -61,7 +60,7 @@ const MENU = [ // [ad, değer, değiştir, görünür mü, iş satırı mı, sim
   ['Deniz, balık ve zorluk', () => 'Ayarlar, Oynanış bölümünde', () => ayarlarAc(true, 'Oynanış'), null, true, 'kupa'],
 ];
 // menü kümeleri: soldaki düğmeler
-const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git', 'Deniz, balık ve zorluk']], ['Olta', 'canta', ['Takım', 'Bağlanış', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun', 'Son takım']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Mağaza', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']]];
+const KUME = [['Mera', 'pusula', ['Mera', 'Bu meraya git', 'Deniz, balık ve zorluk']], ['Olta', 'canta', ['Takım', 'Bağlanış', 'Yem', 'Yem boyu', 'Şamandıra boyu', 'Kurşun', 'Son takım']], ['Donanım', 'makara', ['Hedef balık', 'Önerilen takımı kur', 'Kamış türü', 'Kamış', 'Makine', 'İp / misina', 'Köstek', 'İğne']]];
 // Ayarlar › Oynanış: oyunun kendi ayarları. herkes: teknedeki herkeste geçerli, Uygula denince arkadaşlara da gider
 function oynanisAyar() {
   const tur = ayar.tur ?? 0, k = (grup, ad, liste, al, ver, vars, not, ek = {}) => ({ grup, ad, tur: 'sec', liste: liste.map((x, i) => (Array.isArray(x) ? x : [i, x])), al, ver, vars, not, ...ek }), h = { herkes: true };
@@ -160,7 +159,7 @@ function menuBitir(sonra) {
 const menuKutu = (ad, i, resim, yazi) => `<div id="menuKutu"><div><p class="bas">${resim}<b>${ad}</b></p><div class="dgr"><button data-i="${i}" data-y="-1" aria-label="önceki">‹</button>${yazi}<button data-i="${i}" data-y="1" aria-label="sonraki">›</button></div>${['Kamış', 'Kamış türü'].includes(ad) ? kamisHtml() : ad === 'Bağlanış' || ad === 'Takım' ? baglanisHtml() : ''}<p class="ders">${ders(ad)}</p><button data-kapa="1">Tamam</button></div></div>`;
 let menuCanta = false; // çantadan açıldı: yalnız Olta ve Donanım
 function menuCiz() {
-  $('menuBaslik').textContent = menuCanta ? 'Malzeme çantası' : 'Mera ve takım';
+  $('menuBaslik').textContent = menuCanta ? 'Malzeme çantası' : 'Takım ve yem';
   const satirlar = menuSatirlari(), kaymis = $('menuSatirlar').scrollTop; // liste yeniden yazılınca kaydırdığın yerde kalsın
   menuSira = Math.min(menuSira, satirlar.length - 1);
   const kn = kumeNo(satirlar[menuSira][0]); menuYer[KUME[kn][0]] = satirlar[menuSira][0]; $('menu').classList.toggle('ust', menuDuzey === 0);
@@ -204,7 +203,7 @@ function ders(ad) {
     'Takım': ({ dip: 'Kurşun dipte bekler: çupra, mırmır, mercan.', daldirma: 'Teknenin altına, istediğin derinliğe iner.', samandira: 'Yem seçtiğin derinlikte asılı durur.', uclu: 'İki iğneden beşe kadar bağlanır. İğne arttıkça şans da yem gideri de takılma da artar.', yayli: 'Yaya kovadan hamur sıkılır. Dipte beş dakikada dağılır, balığı çağırır.', yaylitek: 'Yaya kovadan hamur sıkılır. Dipte beş dakikada dağılır, balığı çağırır.', surgulu: 'Balık çekerken kurşunu duymaz, ürkmez.', capari: 'Çok iğneli, sürü balığı için.', spin: 'Sahte yemi sabit sararsın, yırtıcı kovalar.', atcek: 'Sahte yemi zıplatırsın, yırtıcı saldırır.' })[secim.takim] ?? '',
   }[ad] ?? '') + sinir;
 }
-const TAKIM_SATIR = new Set(['Bu meraya git', ...KUME.filter((k) => ['Olta', 'Donanım'].includes(k[0])).flatMap((k) => k[2])].filter((a) => !['Hedef balık', 'Mağaza'].includes(a))); // olta sudayken değişmeyenler
+const TAKIM_SATIR = new Set(['Bu meraya git', ...KUME.filter((k) => ['Olta', 'Donanım'].includes(k[0])).flatMap((k) => k[2])].filter((a) => a !== 'Hedef balık')); // olta sudayken değişmeyenler
 // menü açıkken ekranın üstündeki bildirim görünmez: uyarı menünün altındaki yazıya da konur
 function menuUyar(m, sure) { bildir(m, sure); S.carpma(0.05); $('menuNot').innerHTML = `<b class="uyar">${$('bildirim').innerHTML}</b>`; }
 function menuDegis(i, y) {

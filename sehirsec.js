@@ -4,11 +4,11 @@ import { ayar, sakla } from './ayar.js';
 const LISTE = [...Object.entries(SEHIR).map(([k, s]) => [k, s[0]]).sort((a, b) => a[1].localeCompare(b[1], 'tr')), [0, 'Tabelayı kapat']];
 export const sehirAdi = () => LISTE.find((s) => s[0] === (ayar.namazSehir ?? 'ankara'))?.[1] ?? 'Kapalı';
 const stil = document.createElement('style');
-stil.textContent = `#sehirSec{position:fixed;inset:0;z-index:47;display:grid;place-items:center;background:rgba(3,12,20,.6);font:14px system-ui;color:#eef6fa;text-shadow:none}
-#sehirSec>div{width:min(720px,96vw);max-height:min(520px,94vh);max-height:min(520px,94dvh);box-sizing:border-box;display:flex;flex-direction:column;gap:9px;padding:14px 16px;border-radius:18px;background:linear-gradient(165deg,#16405a,#0b2232);border:1px solid rgba(150,205,228,.28)}
+stil.textContent = `#sehirSec{position:fixed;inset:0;z-index:47;display:grid;place-items:center;background:rgba(6,10,17,.6);font:14px system-ui;color:#eef6fa;text-shadow:none}
+#sehirSec>div{width:min(720px,96vw);max-height:min(520px,94vh);max-height:min(520px,94dvh);box-sizing:border-box;display:flex;flex-direction:column;gap:9px;padding:14px 16px;border-radius:18px;background:linear-gradient(165deg,#182a49,#0e1a31);border:1px solid rgba(170,196,235,.28)}
 #sehirSec header{display:flex;align-items:center;gap:8px} #sehirSec h3{margin:0;font-size:16px;flex:1}
-#sehirSec button{font:500 13.500px system-ui;color:#eef6fa;border:2px solid transparent;border-radius:10px;background:#ffffff0f;min-height:40px;padding:4px 6px;cursor:pointer;touch-action:manipulation;overflow:hidden;text-overflow:ellipsis} #sehirSec header button{background:#27495c;padding:4px 14px}
-#sehirSec button.sec{background:#ffd166;color:#10222c;font-weight:700} #sehirSec button.on{border-color:#ffd166} #sehirSec button.sec.on{border-color:#fff}
+#sehirSec button{font:500 13.500px system-ui;color:#eef6fa;border:2px solid transparent;border-radius:10px;background:#ffffff0f;min-height:40px;padding:4px 6px;cursor:pointer;touch-action:manipulation;overflow:hidden;text-overflow:ellipsis} #sehirSec header button{background:#2b4874;padding:4px 14px}
+#sehirSec button.sec{background:var(--secili);color:var(--krem);box-shadow:inset 0 0 0 1.5px var(--krem);font-weight:700} #sehirSec button.on{border-color:#f0874f} #sehirSec button.sec.on{border-color:#fff}
 #sehirSec main{min-height:0;overflow:auto;scrollbar-width:thin;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:5px}`;
 document.head.append(stil);
 let kok = null, on = 0, bitince = null;

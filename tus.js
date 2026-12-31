@@ -49,7 +49,7 @@ export const tusDizi = (m) => m.split('|').map(tusCiz).join('');
 const stil = document.createElement('style');
 stil.textContent = `
 .tus{display:inline-flex;align-items:center;justify-content:center;vertical-align:-.32em;margin:0 .12em;text-shadow:none;flex:none} svg.tus{height:1.55em;width:auto}
-.tus.kap{font:700 .82em/1 system-ui;min-width:1.75em;height:1.7em;padding:0 .45em;border-radius:.36em;color:#14212b;background:linear-gradient(#fff,#d5dfe5);border:1px solid #8fa3af;border-bottom-width:3px;box-sizing:border-box}
+.tus.kap{font:700 .82em/1 system-ui;min-width:1.75em;height:1.7em;padding:0 .45em;border-radius:.36em;color:#111c33;background:linear-gradient(#fff,#d5dfe5);border:1px solid #8fa3af;border-bottom-width:3px;box-sizing:border-box}
 .tus.tetik,.tus.omuz,.tus.cubuk{font:800 .76em/1 system-ui;color:#fff;background:linear-gradient(#3a424c,#15191f);border:1px solid #ffffff55;box-sizing:border-box}
 .tus.tetik{width:2.3em;height:2.1em;border-radius:1.1em .5em .45em .45em;padding-top:.15em} .tus.tetik.sola{border-radius:.5em 1.1em .45em .45em}
 .tus.omuz{min-width:2.5em;height:1.6em;padding:0 .5em;border-radius:.8em} .tus.cubuk{width:2.1em;height:2.1em;border-radius:50%;box-shadow:inset 0 0 0 .22em #15191f,inset 0 0 0 .3em #ffffff35;font-size:.7em}`;

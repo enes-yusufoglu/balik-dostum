@@ -6,24 +6,24 @@ const KLAVYE = [
   ['Olta', [['Enter', 'Oltayı at · hızlı sar'], ['Space', 'Sar'], ['ArrowUp', 'Kamışı kaldır · tasmala'], ['ArrowDown', 'Kamışı indir'], ['KeyB', 'Teli aç, kapat'], ['KeyE', 'Kalamayı artır'], ['KeyQ', 'Kalamayı azalt'], ['KeyR', 'Oltayı çıkar · kurşunu kaldır'], ['KeyV', 'Oltayı koy · kurşunu indir']]],
   ['Hareket', [['KeyW', 'İleri yürü'], ['KeyS', 'Geri yürü'], ['KeyA', 'Sola yürü'], ['KeyD', 'Sağa yürü'], ['ShiftLeft', 'Koş'], ['Digit2', 'Eğil, doğrul']]],
   ['Tekne', [['KeyX', 'Baktığın şeyi kullan'], ['KeyF', 'Kova · tut: yem at · kepçe'], ['KeyG', 'Sandalye çek, buzluğu al'], ['KeyN', 'Demiri bırak, çek'], ['KeyT', 'Dümen'], ['Digit0', 'Radyo ve televizyon'], ['KeyK', 'Gelen soruya evet']]],
-  ['Ekranlar', [['Tab', 'Mera ve takım'], ['KeyP', 'Harita'], ['KeyI', 'Envanter'], ['Digit1', 'Ayrıntılar'], ['KeyO', 'Oda'], ['KeyZ', 'Saat'], ['KeyJ', 'Skor sırası'], ['KeyH', 'Tuş listesi']]],
+  ['Ekranlar', [['Tab', 'Takım ve yem'], ['KeyP', 'Harita'], ['KeyI', 'Buzluk, dükkân'], ['Digit1', 'Deniz ve hava'], ['KeyO', 'Oda'], ['KeyZ', 'Saat'], ['KeyJ', 'Skor sırası'], ['KeyH', 'Tuş listesi']]],
   ['Konuşma', [['KeyC', 'Bas konuş'], ['KeyM', 'Mikrofonu aç, kapat'], ['KeyL', 'Sesleri aç, kapat'], ['KeyU', 'Hazır söz'], ['KeyY', 'Sohbet']]],
 ];
 const KOL = [
-  ['Düğmeler', [['carpi', 'Baktığın şeyi kullan · hızlı sar'], ['daire', 'Bırak, geri'], ['kare', 'Kova · yem at · kepçe'], ['ucgen', 'Mera ve takım']]],
+  ['Düğmeler', [['carpi', 'Baktığın şeyi kullan · hızlı sar'], ['daire', 'Bırak, geri'], ['kare', 'Kova · yem at · kepçe'], ['ucgen', 'Takım ve yem']]],
   ['Yön tuşları', [['yukariTus', 'Oltayı çıkar · kurşunu kaldır'], ['asagiTus', 'Oltayı koy · kurşunu indir'], ['sagTus', 'Kalamayı artır'], ['solTus', 'Kalamayı azalt']]],
-  ['Öbürleri', [['l1', 'Konuş, mikrofon'], ['r1', 'Karşıya bak · dümende arkaya'], ['l3', 'Koş · hazır söz'], ['r3', 'Sandalye çek, buzluğu al'], ['create', 'Envanter'], ['options', 'Menü ve ayarlar']]],
+  ['Öbürleri', [['l1', 'Konuş, mikrofon'], ['r1', 'Karşıya bak · dümende arkaya'], ['l3', 'Koş · hazır söz'], ['r3', 'Sandalye çek, buzluğu al'], ['create', 'Buzluk, dükkân'], ['options', 'Menü ve ayarlar']]],
 ];
 const YASAK = /^(?:Escape|F\d+|Meta\w*|Control\w*|Alt\w*|CapsLock|PrintScreen|ContextMenu|ScrollLock|NumLock|Pause)$/;
 const stil = document.createElement('style');
-stil.textContent = `#tusAta{position:fixed;inset:0;z-index:47;display:grid;place-items:center;background:rgba(3,12,20,.72);font:14px system-ui;color:#eef6fa;text-shadow:none}
-#tusAta>div{width:min(760px,96vw);height:min(560px,95vh);height:min(560px,95dvh);box-sizing:border-box;display:flex;flex-direction:column;gap:9px;padding:14px 16px;border-radius:18px;background:linear-gradient(165deg,#16405a,#0b2232);border:1px solid rgba(150,205,228,.28)}
+stil.textContent = `#tusAta{position:fixed;inset:0;z-index:47;display:grid;place-items:center;background:rgba(6,10,17,.72);font:14px system-ui;color:#eef6fa;text-shadow:none}
+#tusAta>div{width:min(760px,96vw);height:min(560px,95vh);height:min(560px,95dvh);box-sizing:border-box;display:flex;flex-direction:column;gap:9px;padding:14px 16px;border-radius:18px;background:linear-gradient(165deg,#182a49,#0e1a31);border:1px solid rgba(170,196,235,.28)}
 #tusAta header{display:flex;align-items:center;gap:8px} #tusAta h3{margin:0;font-size:16px;flex:1}
-#tusAta button{font:600 13.500px system-ui;color:#eef6fa;border:2px solid transparent;border-radius:10px;background:#27495c;min-height:38px;padding:5px 12px;cursor:pointer;touch-action:manipulation} #tusAta header button.sec,#tusAta footer button:last-child{background:#ffd166;color:#10222c}
-#tusAta button.on{border-color:#ffd166;box-shadow:0 0 0 1px #0008} #tusAta header button.sec.on,#tusAta footer button:last-child.on{border-color:#fff}
+#tusAta button{font:600 13.500px system-ui;color:#eef6fa;border:2px solid transparent;border-radius:10px;background:#2b4874;min-height:38px;padding:5px 12px;cursor:pointer;touch-action:manipulation} #tusAta header button.sec,#tusAta footer button:last-child{background:#f0874f;color:#111c33}
+#tusAta button.on{border-color:#f0874f;box-shadow:0 0 0 1px #0008} #tusAta header button.sec.on,#tusAta footer button:last-child.on{border-color:#fff}
 #tusAta main{flex:1;min-height:0;overflow:auto;scrollbar-width:thin} #tusAta h4{margin:9px 2px 5px;font-size:12px;font-weight:600;color:#a9cbd9} #tusAta h4:first-child{margin-top:0}
-#tusAta main>div{display:grid;grid-template-columns:1fr 1fr;gap:5px} #tusAta main button{display:flex;align-items:center;gap:8px;text-align:left;background:#ffffff0f;font-weight:500} #tusAta main button span:first-child{flex:1;min-width:0} #tusAta main button.oz span:first-child{color:#ffd166} #tusAta main button.bek{background:#ffd166;color:#10222c;font-weight:700} #tusAta main button.bek span:first-child{color:inherit}
-#tusAta footer{display:flex;align-items:center;gap:8px} #tusAta footer p{flex:1;margin:0;font-size:12.500px;line-height:1.35;color:#cfe6ee}
+#tusAta main>div{display:grid;grid-template-columns:1fr 1fr;gap:5px} #tusAta main button{display:flex;align-items:center;gap:8px;text-align:left;background:#ffffff0f;font-weight:500} #tusAta main button span:first-child{flex:1;min-width:0} #tusAta main button.oz span:first-child{color:#f0874f} #tusAta main button.bek{background:var(--secili);color:var(--krem);box-shadow:inset 0 0 0 1.5px var(--krem);font-weight:700} #tusAta main button.bek span:first-child{color:inherit}
+#tusAta footer{display:flex;align-items:center;gap:8px} #tusAta footer p{flex:1;margin:0;font-size:12.500px;line-height:1.35;color:#d3ddec}
 @media (max-width:560px){#tusAta main>div{grid-template-columns:1fr} #tusAta footer{flex-wrap:wrap} #tusAta footer p{flex-basis:100%}}`;
 document.head.append(stil);
 const el = (e, oz = {}, ...c) => { const n = Object.assign(document.createElement(e), oz); n.append(...c); return n; };

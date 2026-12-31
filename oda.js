@@ -132,7 +132,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     const s = el('div', { className: 'sira oyuncu' }, el('span', {}, el('i', { style: 'background:' + renk(k.yer) }), k.ad + (k.id === kimlik ? ' (sen)' : ''), ...(k.id !== kimlik && k.dr ? [el('small', { textContent: ` · ${durumSimge(k.dr)} ${durumAdi(k.dr, k.dz)}` })] : [])));
     if (k.id === kimlik) { s.append(sohbet.durumSecimi()); return s; }
     const deger = () => ayar.kisiSes?.[k.id] ?? 1, yaz = (v) => { ayar.kisiSes = { ...ayar.kisiSes, [k.id]: v }; sakla(); konus.kisiSes(sesKim(k), v); };
-    const kaydir = el('input', { type: 'range', min: 0, max: 2, step: 0.1, value: deger(), title: 'Ses düzeyi', style: 'width:100px;accent-color:#ffd166', oninput: () => { yaz(+kaydir.value); sesCiz(); } });
+    const kaydir = el('input', { type: 'range', min: 0, max: 2, step: 0.1, value: deger(), title: 'Ses düzeyi', style: 'width:100px', oninput: () => { yaz(+kaydir.value); sesCiz(); } });
     const sus = dugme('', () => { yaz(deger() ? 0 : 1); kaydir.value = deger(); sesCiz(); }, 'ikinci'), sesCiz = () => { sus.className = 'ikinci' + (deger() ? '' : ' sus'); sus.title = deger() ? 'Sustur' : 'Sesini aç'; };
     sus.innerHTML = cizim('ses'); sesCiz();
     s.append(el('span', { className: 'sira' }, kaydir, sus));
@@ -431,7 +431,7 @@ export function odaKur({ sahne, tekne, secenekler, ayarlar, uygula, otur, durumA
     liste.replaceChildren(el('div', { className: 'odBas', innerHTML: `${cizim('tekne')}<b>Osman Kaptan</b><span>${cizim('kisi')}${hepsi().length}</span>${koptu ? `<em>internet yok${bekleyenBalik() ? ` · ${bekleyenBalik()} balık cihazda` : ''}</em>` : ''}` }), ...hepsi().map((k) => {
       const d = k.id === kimlik ? { ...benim, mik: konus.mik.acik ? 1 : 0 } : durumlar.get(k.id), s = k.id === kimlik ? null : sesKim(k);
       const not = k.yenile ? 'yenileniyor' : k.gizli ? 'başka pencerede' : s && konus.ulasmiyor(s) ? 'sesi ulaşmıyor' : '', alt = [k.dr ? durumAdi(k.dr, k.dz) : '', d?.elde, not].filter(Boolean).join(' · ');
-      const yuz = el('span', { className: 'yuz', textContent: [...k.ad.trim()][0]?.toLocaleUpperCase('tr') ?? '?', style: `background:hsl(${[...k.ad].reduce((t, h) => (t * 31 + h.codePointAt(0)) % 360, 7)} 45% 38%);border-color:${durumRengi(k.dr)}` });
+      const yuz = el('span', { className: 'yuz', title: k.dr ? durumAdi(k.dr, k.dz) : 'Müsait', style: `background:${durumRengi(k.dr)}` });
       return el('div', { className: 'od' + (konus.konusuyor(s) ? ' konusan' : '') }, yuz, el('span', { className: 'ad' }, el('b', { textContent: k.ad }), ...(alt ? [el('small', { textContent: alt })] : [])), ...(k.dr ? [el('span', { className: 'dsim', title: durumAdi(k.dr, k.dz), textContent: durumSimge(k.dr) })] : []),
         el('span', { className: 'im', innerHTML: (k.id === dum?.id ? cizim('dumen') : '') + (d && !d.mik ? `<i class="kapali">${cizim('mik')}</i>` : '') }), el('span', { className: 'av', innerHTML: `${cizim('balik')}${eldeki(d)}` }));
     }));

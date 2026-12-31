@@ -15,16 +15,16 @@ const PENCERE = ['menu', 'ayarlar', 'ayar', 'kova', 'kilavuz', 'avKaydi', 'yemPa
 export function guncelleKur({ mesgul, hazirlan, degisti = () => {}, kol = () => false }) {
   let yeni = null, sonBak = 0, bakiyor = false, gidiyor = false, gorunen = 0, bekliyor = false;
   const stil = document.createElement('style');
-  stil.textContent = `#guncel{position:fixed;left:50%;top:env(safe-area-inset-top,0px);transform:translateX(-50%);z-index:47;box-sizing:border-box;color:#eef6fa;font:13px/1.4 system-ui;text-align:left;width:max-content;max-width:min(580px,96vw);border-radius:0 0 13px 13px;background:#0d2635f5;border:1px solid #ffd166;border-top:0;box-shadow:0 5px 18px #0008;overflow:hidden}
+  stil.textContent = `#guncel{position:fixed;left:50%;top:env(safe-area-inset-top,0px);transform:translateX(-50%);z-index:47;box-sizing:border-box;color:#eef6fa;font:13px/1.4 system-ui;text-align:left;width:max-content;max-width:min(580px,96vw);border-radius:0 0 13px 13px;background:#111d32f5;border:1px solid #f0874f;border-top:0;box-shadow:0 5px 18px #0008;overflow:hidden}
 #guncel[hidden]{display:none}
-#guncel .cubuk{display:flex;align-items:center;gap:9px;padding:4px 5px 4px 13px;min-height:30px;white-space:nowrap;position:relative} #guncel .cubuk b{font-size:13px;color:#ffd166} #guncel .cubuk small{color:#cfe2eb;font-size:12px;display:flex;align-items:center;gap:4px}
-#guncel .dolu{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ffd166;transform:scaleX(0);transform-origin:0 0} #guncel.tut .dolu{transform:scaleX(1);transition:transform ${TUT}ms linear}
-#guncel button{font:700 12.5px system-ui;padding:6px 13px;min-height:28px;border:0;border-radius:9px;background:#ffd166;color:#10222c;cursor:pointer} #guncel button.ikinci{background:#2a4a5e;color:#eef6fa}
+#guncel .cubuk{display:flex;align-items:center;gap:9px;padding:4px 5px 4px 13px;min-height:30px;white-space:nowrap;position:relative} #guncel .cubuk b{font-size:13px;color:#f0874f} #guncel .cubuk small{color:#cfe2eb;font-size:12px;display:flex;align-items:center;gap:4px}
+#guncel .dolu{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#f0874f;transform:scaleX(0);transform-origin:0 0} #guncel.tut .dolu{transform:scaleX(1);transition:transform ${TUT}ms linear}
+#guncel button{font:700 12.5px system-ui;padding:6px 13px;min-height:28px;border:0;border-radius:9px;background:#f0874f;color:#111c33;cursor:pointer} #guncel button.ikinci{background:#2a3e5e;color:#eef6fa}
 #guncel .not{display:none;padding:4px 18px 14px;border-top:1px solid #ffffff1f} #guncel.genis{width:min(580px,96vw)} #guncel.genis .not{display:block} #guncel.genis .cubuk b{flex:1;font-size:15px} #guncel.genis .cubuk{padding:8px 9px 8px 16px}
-#guncel ul{margin:9px 0 10px;padding-left:18px;max-height:min(46vh,360px);overflow:auto;font-size:14px;line-height:1.5} #guncel li{margin-bottom:4px} #guncel .not small{color:#a9c6d3;font-size:12.5px}
+#guncel ul{margin:9px 0 10px;padding-left:18px;max-height:min(46vh,360px);overflow:auto;font-size:14px;line-height:1.5} #guncel li{margin-bottom:4px} #guncel .not small{color:#a7b6cf;font-size:12.5px}
 body.guncelVar #orta{margin-top:34px} body.guncelVar.dokun #orta{margin-top:0} @media (orientation:landscape){body.guncelVar.dokun #orta{margin-top:27px}}
 body.dokun #guncel button{min-height:28px;padding:5px 12px;font-size:12px} body.dokun #guncel:not(.genis) .cubuk{padding:3px 4px 3px 11px} body.dokun #guncel:not(.genis) .cubuk b{font-size:12px} body.dokun #guncel.genis ul{max-height:44vh;font-size:13px} body.dokun #guncel .cubuk small,body.dokun #guncel:not(.genis) .ikinci{display:none} #guncel b{cursor:pointer}
-@media (orientation:portrait) and (max-width:620px){#guncel{top:auto;bottom:0;border-radius:13px 13px 0 0;border-top:1px solid #ffd166;border-bottom:0}}`;
+@media (orientation:portrait) and (max-width:620px){#guncel{top:auto;bottom:0;border-radius:13px 13px 0 0;border-top:1px solid #f0874f;border-bottom:0}}`;
   document.head.append(stil);
   const el = (ad, oz = {}, ...c) => { const n = Object.assign(document.createElement(ad), oz); n.append(...c); return n; };
   const baslik = el('b', { textContent: 'Yeni sürüm var' }), ipucu = el('small'), notlar = el('ul');

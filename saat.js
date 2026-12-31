@@ -43,10 +43,10 @@ export function saatKur({ oda, bildir, degisti, kol }) {
   const stil = document.createElement('style');
   stil.textContent = `#saatPen{position:fixed;inset:0;margin:auto;z-index:42;width:min(420px,94vw);height:fit-content;max-height:94dvh;overflow:auto;box-sizing:border-box;padding:16px;border-radius:18px;background:var(--panel);border:1px solid var(--cizgi);box-shadow:0 18px 50px #0009}
 #saatPen h2{margin:0;font-size:30px;font-variant-numeric:tabular-nums} #saatPen p{margin:4px 0 12px;font-size:13px;line-height:1.4;color:var(--soluk)}
-#saatPen .izgara{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} #saatPen button{min-height:46px;background:#24465a;color:#eef6fa;font-weight:700} #saatPen button small{display:block;font-weight:500;color:var(--soluk)}
+#saatPen .izgara{display:grid;grid-template-columns:repeat(3,1fr);gap:8px} #saatPen button{min-height:46px;background:#223a5f;color:#eef6fa;font-weight:700} #saatPen button small{display:block;font-weight:500;color:var(--soluk)}
 #saatPen .genis{grid-column:1/-1;background:var(--altin);color:var(--koyu)} #saatPen .sade{grid-column:1/-1}
-#oylama{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:28;box-sizing:border-box;width:max-content;max-width:min(430px,94vw);padding:9px 12px;border-radius:14px;background:#0d2635ee;border:1px solid #ffd16699;box-shadow:0 6px 20px #0008;display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.3}
-#oylama small{display:block;color:var(--soluk)} #oylama button{min-height:40px;font-weight:700;white-space:nowrap} #oylama .evet{background:var(--altin)} #oylama .hayir{background:#2a4a5e;color:#eef6fa}
+#oylama{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:28;box-sizing:border-box;width:max-content;max-width:min(430px,94vw);padding:9px 12px;border-radius:14px;background:#111d32ee;border:1px solid #f0874f99;box-shadow:0 6px 20px #0008;display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.3}
+#oylama small{display:block;color:var(--soluk)} #oylama button{min-height:40px;font-weight:700;white-space:nowrap} #oylama .evet{background:var(--altin)} #oylama .hayir{background:#2a3e5e;color:#eef6fa}
 body.dokun #oylama{bottom:auto;top:calc(var(--ust) + 52px)}
 body.dokun:has(:is(#oylama,#seferOy):not([hidden])) #bildirim{margin-top:62px}
 #saatAc{font-variant-numeric:tabular-nums} body.dokun #ust #saatAc{display:flex!important;width:auto;padding:0 9px;font-size:13px}`;

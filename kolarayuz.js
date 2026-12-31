@@ -6,11 +6,11 @@ import { pencereGeri, kapatDugmesi } from './pencere.js';
 let sira = 0, tus = null, hedef = null, bekle = 0, sonPencere = null, odakli = null, donus = null, listeYeri = 0; // donus: klavye kapanınca seçim yazılan kutuda kalır
 
 const stil = document.createElement('style');
-stil.textContent = `.kolodak{outline:3px solid #fff !important;outline-offset:2px;box-shadow:0 0 14px #ffd166}
-#kolTus{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);z-index:40;background:#0b2233;padding:12px;border-radius:14px;display:grid;gap:6px;box-shadow:0 8px 30px #000a;font:600 18px system-ui;color:#eef6fa}
+stil.textContent = `.kolodak{outline:3px solid #fff !important;outline-offset:2px;box-shadow:0 0 14px #f0874f}
+#kolTus{position:fixed;left:50%;bottom:6%;transform:translateX(-50%);z-index:40;background:#101b2f;padding:12px;border-radius:14px;display:grid;gap:6px;box-shadow:0 8px 30px #000a;font:600 18px system-ui;color:#eef6fa}
 #kolTus b{grid-column:1/-1;text-align:center;letter-spacing:3px;min-height:24px}
-#kolTus button{font:inherit;padding:9px 0;width:46px;border:0;border-radius:8px;background:#2a4a5e;color:#eef6fa}
-#kolTus button.genis{width:auto;grid-column:span 3;background:#ffd166;color:#10222c}`;
+#kolTus button{font:inherit;padding:9px 0;width:46px;border:0;border-radius:8px;background:#2a3e5e;color:#eef6fa}
+#kolTus button.genis{width:auto;grid-column:span 3;background:#f0874f;color:#111c33}`;
 document.head.append(stil);
 
 const gorunur = (el) => el && !el.hidden && getComputedStyle(el).display !== 'none';

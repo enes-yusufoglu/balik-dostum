@@ -59,9 +59,9 @@ export async function sozCal(id, kod, yer = null, kat = 1, acilan = null) {
 }
 
 const stil = document.createElement('style');
-stil.textContent = `#sozPen{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:29;width:min(94vw,680px);box-sizing:border-box;padding:12px;border-radius:18px;background:#0b2230f2;border:1px solid #ffd16655;box-shadow:0 12px 40px #0009;color:#eef6fa}
-#sozPen[hidden]{display:none} #sozPen .bas{display:flex;gap:7px;margin-bottom:9px} #sozPen button{min-height:46px;border:0;padding:5px 12px;font:700 15px system-ui;background:#234355;color:#eef6fa;border-radius:12px;display:flex;gap:8px;align-items:center;text-align:left;cursor:pointer;min-width:0}
-#sozPen .bas button{flex:1;justify-content:center} #sozPen .bas button.on{background:var(--altin);color:var(--koyu)} #sozPen .bas .kapat{flex:0 0 46px;padding:0} #sozPen .kapat{justify-content:center} #sozPen .gz{position:absolute;opacity:0;pointer-events:none;width:1px;overflow:hidden} #sozPen svg{width:20px;height:20px;flex:none}
+stil.textContent = `#sozPen{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:29;width:min(94vw,680px);box-sizing:border-box;padding:12px;border-radius:18px;background:#0f1a2cf2;border:1px solid #f0874f55;box-shadow:0 12px 40px #0009;color:#eef6fa}
+#sozPen[hidden]{display:none} #sozPen .bas{display:flex;gap:7px;margin-bottom:9px} #sozPen button{min-height:46px;border:0;padding:5px 12px;font:700 15px system-ui;background:#233655;color:#eef6fa;border-radius:12px;display:flex;gap:8px;align-items:center;text-align:left;cursor:pointer;min-width:0}
+#sozPen .bas button{flex:1;justify-content:center} #sozPen .bas button.on{background:var(--secili);color:var(--krem);box-shadow:inset 0 0 0 1.5px var(--krem)} #sozPen .bas .kapat{flex:0 0 46px;padding:0} #sozPen .kapat{justify-content:center} #sozPen .gz{position:absolute;opacity:0;pointer-events:none;width:1px;overflow:hidden} #sozPen svg{width:20px;height:20px;flex:none}
 #sozPen .sec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px} #sozPen .sec b{margin-left:auto;font-size:11px;opacity:.5}
 #sozPen button:focus-visible{outline:3px solid #fff;outline-offset:1px} body:has(#sozPen:not([hidden])) :is(#orta,#bulucu,#tuslar){visibility:hidden}
 @media (max-width:620px){#sozPen .sec{grid-template-columns:1fr 1fr}} @media (max-height:520px){#sozPen{padding:8px;width:min(96vw,760px)} #sozPen button{min-height:40px;font-size:13px;padding:3px 9px}}`;

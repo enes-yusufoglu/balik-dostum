@@ -15,28 +15,28 @@ import { saatYaz } from './saat.js';
 
 const stil = document.createElement('style');
 stil.textContent = `
-#avKaydi{color-scheme:dark;position:fixed;inset:0;z-index:33;display:flex;align-items:center;justify-content:center;background:rgba(4,16,26,.72);color:#eef6fa;font:14px system-ui;text-shadow:none}
+#avKaydi{color-scheme:dark;position:fixed;inset:0;z-index:33;display:flex;align-items:center;justify-content:center;background:rgba(10,18,40,.72);color:#eef6fa;font:14px system-ui;text-shadow:none}
 #avKaydi[hidden]{display:none}
-#avKaydi .pen{display:flex;flex-direction:column;width:min(900px,95vw);height:min(660px,94vh);height:min(660px,94dvh);background:linear-gradient(165deg,#113449,#081c2a);border:1px solid rgba(150,205,228,.2);border-radius:20px;overflow:hidden;box-shadow:0 18px 60px #000a}
+#avKaydi .pen{display:flex;flex-direction:column;width:min(900px,95vw);height:min(660px,94vh);height:min(660px,94dvh);background:linear-gradient(165deg,#182a49,#0e1a31);border:1px solid rgba(170,196,235,.2);border-radius:20px;overflow:hidden;box-shadow:0 18px 60px #000a}
 #avKaydi header,#avKaydi footer{display:flex;align-items:center;gap:8px;padding:12px 16px}
-#avKaydi header{border-bottom:1px solid #ffffff18;flex-wrap:wrap} #avKaydi header div{flex:1 1 200px} #avKaydi header b{font-size:18px;display:block} #avKaydi small{color:#a9c6d3} #avKaydi .bulut{display:block;color:#ffd166}
-#avKaydi button{font:600 13.5px system-ui;border:0;border-radius:10px;padding:9px 13px;background:#24465a;color:#eef6fa;cursor:pointer}
-#avKaydi button.on,#avKaydi .kapat{background:#ffd166;color:#10222c} #avKaydi .kapat{margin-left:auto}
+#avKaydi header{border-bottom:1px solid #ffffff18;flex-wrap:wrap} #avKaydi header div{flex:1 1 200px} #avKaydi header b{font-size:18px;display:block} #avKaydi small{color:#a7b6cf} #avKaydi .bulut{display:block;color:#f0874f}
+#avKaydi button{font:600 13.5px system-ui;border:0;border-radius:10px;padding:9px 13px;background:#223a5f;color:#eef6fa;cursor:pointer}
+#avKaydi button.on{background:var(--secili);color:var(--krem);box-shadow:inset 0 0 0 1.5px var(--krem)}#avKaydi .kapat{background:#f0874f;color:#111c33} #avKaydi .kapat{margin-left:auto}
 #avKaydi .ic{flex:1;overflow:auto;padding:12px 14px;display:grid;gap:8px;align-content:start}
 #avKaydi .ic.tur{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 #avKaydi .ic button{background:#ffffff0f;text-align:left;font-weight:500;scroll-margin:12px} #avKaydi .ic button:focus{outline:3px solid #fff;outline-offset:1px}
 #avKaydi .ic.tur button{display:grid;gap:2px;padding:8px 10px} #avKaydi canvas{width:100%;aspect-ratio:2/1} #avKaydi .yok{opacity:.45} #avKaydi .yok canvas{filter:brightness(0)}
-#avKaydi .ic b{font-size:14.5px} #avKaydi .avSat{display:grid;grid-template-columns:minmax(0,1.2fr) 74px minmax(0,1.6fr) auto;gap:10px;align-items:center} #avKaydi .avSat b:nth-child(2){color:#ffd166;text-align:right}
+#avKaydi .ic b{font-size:14.5px} #avKaydi .avSat{display:grid;grid-template-columns:minmax(0,1.2fr) 74px minmax(0,1.6fr) auto;gap:10px;align-items:center} #avKaydi .avSat b:nth-child(2){color:#f0874f;text-align:right}
 #avKaydi .krt{position:relative} #avKaydi .madY{position:absolute;right:8px;top:7px} #avKaydi .mad{vertical-align:middle;flex:none} #avKaydi .altin{color:#ffcf4a} #avKaydi .gumus{color:#cfdbe2} #avKaydi .bronz{color:#d08a4e} #avKaydi .bosM{color:#ffffff2e}
 #avKaydi .ilr{display:flex;align-items:center;gap:4px;margin:5px 0 1px} #avKaydi .ilr i{flex:0 1 190px;height:8px;border-radius:4px;background:#ffffff1f;overflow:hidden;margin-right:8px} #avKaydi .ilr i:after,#avKaydi .dYer i:after{content:'';display:block;height:100%;width:var(--w);background:#8fd6ff;border-radius:4px} #avKaydi .ilr b{font-size:14px;margin-right:7px}
-#avKaydi .ic.detay{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px} #avKaydi .dUst{background:radial-gradient(ellipse at 50% 30%,#2f7f9c,#0c2c3e);border-radius:16px;padding:10px;display:flex;flex-direction:column} #avKaydi .dUst canvas{aspect-ratio:64/30} #avKaydi .dUst.yok{opacity:1} #avKaydi .dUst.yok canvas{opacity:.6}
+#avKaydi .ic.detay{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px} #avKaydi .dUst{background:radial-gradient(ellipse at 50% 30%,#335a98,#122137);border-radius:16px;padding:10px;display:flex;flex-direction:column} #avKaydi .dUst canvas{aspect-ratio:64/30} #avKaydi .dUst.yok{opacity:1} #avKaydi .dUst.yok canvas{opacity:.6}
 #avKaydi .dAd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px;flex-wrap:wrap} #avKaydi .dAd>b{font-size:24px} #avKaydi .dAd>span{display:flex;gap:7px;align-items:center;font-weight:700} #avKaydi .dAd small{display:block;font-weight:500}
 #avKaydi .dBil{display:grid;gap:9px;align-content:start} #avKaydi .dSat{display:grid;grid-template-columns:104px 1fr;gap:10px;font-size:14.5px;line-height:1.4} #avKaydi .dSat small{padding-top:1px} #avKaydi .dSat em{color:#e6d9b4;font-family:Georgia,serif} #avKaydi .dYer{display:grid;grid-template-columns:88px 60px 1fr;gap:8px;align-items:center} #avKaydi .dYer i{height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden}
-#avKaydi .dYem{display:flex;flex-wrap:wrap;gap:4px 12px} #avKaydi .dYem span{display:flex;align-items:center;gap:3px} #avKaydi .dYem .sim{font-size:26px} #avKaydi .dAlt{grid-column:1/-1;display:flex;gap:8px} #avKaydi .dAlt button{background:#24465a!important;font-weight:700!important}
+#avKaydi .dYem{display:flex;flex-wrap:wrap;gap:4px 12px} #avKaydi .dYem span{display:flex;align-items:center;gap:3px} #avKaydi .dYem .sim{font-size:26px} #avKaydi .dAlt{grid-column:1/-1;display:flex;gap:8px} #avKaydi .dAlt button{background:#223a5f!important;font-weight:700!important}
 @media (max-height:480px){#avKaydi .dSat{grid-template-columns:78px 1fr;font-size:13.5px} #avKaydi .dYer{grid-template-columns:86px 34px 1fr;gap:6px} #avKaydi .dAlt{order:-1}}
 @media (max-width:640px){#avKaydi .ic.detay{grid-template-columns:1fr} #avKaydi .dAlt{order:-1} #avKaydi .dYer{grid-template-columns:84px 44px 1fr}}
 #avKaydi .dSol{display:grid;gap:12px;align-content:start} #avKaydi .dAdlar{display:flex;flex-wrap:wrap;gap:3px 14px} #avKaydi .dAdlar span{display:flex;gap:5px;align-items:baseline}
-#avKaydi .bos{padding:30px;text-align:center;color:#a9c6d3;grid-column:1/-1}
+#avKaydi .bos{padding:30px;text-align:center;color:#a7b6cf;grid-column:1/-1}
 @media (max-width:560px){#avKaydi .avSat{grid-template-columns:1fr auto;gap:2px 10px}#avKaydi .avSat small:last-child{text-align:right}#avKaydi .ic.tur{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}}
 @media (max-height:480px){#avKaydi header,#avKaydi footer{padding:7px 12px}#avKaydi .pen{height:96vh;height:96dvh}#avKaydi header small{display:none}#avKaydi header div{flex:1 1 120px}}`;
 document.head.append(stil);

@@ -10,8 +10,8 @@ const UYARI = 7200; // saniye: bu süre içinde yeniden gelirse ceza yazabilir, 
 export const ciftlikM = (x, z) => Math.min(...KAFES.map(([a, b]) => Math.hypot(x - a, z - b) - 8.5));
 
 const stil = document.createElement('style');
-stil.textContent = `#sahilKart{position:fixed;left:50%;top:max(84px,calc(env(safe-area-inset-top) + 78px));transform:translateX(-50%);z-index:24;display:flex;gap:10px;align-items:center;padding:7px 8px 7px 14px;border-radius:14px;background:#0b2230ee;border:1px solid #ff7a5c88;color:#eef6fa;font-size:14px;font-weight:600;white-space:nowrap}
-#sahilKart[hidden]{display:none} #sahilKart i{width:9px;height:9px;border-radius:50%;background:#4aa8ff;animation:sgYan .5s steps(2) infinite} #sahilKart.sakin{border-color:#ffd16655} #sahilKart.sakin i{display:none} #sahilKart button{min-height:36px;padding:3px 13px;border-radius:10px;font-size:14px;font-weight:700;background:var(--altin);color:var(--koyu)} #sahilKart button[hidden]{display:none}
+stil.textContent = `#sahilKart{position:fixed;left:50%;top:max(84px,calc(env(safe-area-inset-top) + 78px));transform:translateX(-50%);z-index:24;display:flex;gap:10px;align-items:center;padding:7px 8px 7px 14px;border-radius:14px;background:#0f1a2cee;border:1px solid #ff7a5c88;color:#eef6fa;font-size:14px;font-weight:600;white-space:nowrap}
+#sahilKart[hidden]{display:none} #sahilKart i{width:9px;height:9px;border-radius:50%;background:#4aa8ff;animation:sgYan .5s steps(2) infinite} #sahilKart.sakin{border-color:#f0874f55} #sahilKart.sakin i{display:none} #sahilKart button{min-height:36px;padding:3px 13px;border-radius:10px;font-size:14px;font-weight:700;background:var(--altin);color:var(--koyu)} #sahilKart button[hidden]{display:none}
 @keyframes sgYan{50%{background:#ff5a4a}} body:has(#sahilKart:not([hidden])) #alt{visibility:hidden} body:has(#sahilKart:not([hidden])) #bildirim{margin-top:48px !important} body.dokun #sahilKart{font-size:13px;top:max(46px,calc(env(safe-area-inset-top) + 40px))} body.dokun:has(#sahilKart:not([hidden])) #bildirim{margin-top:92px !important} body:has(#diyalog:not([hidden])) #sahilKart{visibility:hidden}`;
 document.head.append(stil);
 
