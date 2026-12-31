@@ -1,5 +1,5 @@
 // Konuşan insanın sesi ağzından çıkar: dibindeyken olduğu gibi, uzaklaştıkça kısık ve boğuk; sırtı dönükse ya da arada kamara duvarı varsa daha da örtük.
-import { baglam } from './ses.js';
+import { baglam, sesUcu } from './ses.js';
 
 const YAKIN = 2.2, acikAgizlar = new Set(), kulak = { x: 0, y: 1.7, z: 0, yaw: 0, kam: false };
 let oda = null; // kamaranın içi hafifçe yankılanır
@@ -7,7 +7,7 @@ const yanki = (c) => {
   if (oda) return oda;
   const n = Math.floor(c.sampleRate * 0.22), b = c.createBuffer(2, n, c.sampleRate); let s = 11;
   for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { s = (s * 16807) % 2147483647; y += ((s / 1073741823.5 - 1) - y) * 0.5; d[i] = i < c.sampleRate * 0.004 ? 0 : y * Math.exp(-i / (c.sampleRate * 0.045)); } }
-  oda = c.createConvolver(); oda.buffer = b; oda.connect(c.destination); return oda;
+  oda = c.createConvolver(); oda.buffer = b; oda.connect(sesUcu()); return oda;
 };
 // uzaklık, konuşanın bize dönüklüğü (1 yüz yüze, 0 sırtı dönük) ve duvar -> kazanç ile üst frekans
 export function duyulan(m, donuk = 1, duvar = false) {
@@ -18,10 +18,10 @@ export function duyulan(m, donuk = 1, duvar = false) {
 export function agiz(nerede, { kat = 1, hedef, yansi = 0 } = {}) {
   const c = baglam(), sz = c.createBiquadFilter(), g = c.createGain(), p = c.createPanner(), an = c.createAnalyser(), ic = c.createGain(), veri = new Float32Array(256);
   sz.type = 'lowpass'; sz.frequency.value = 15000; sz.Q.value = 0.2; an.fftSize = 256; p.panningModel = 'HRTF'; p.distanceModel = 'linear'; p.rolloffFactor = 0; g.gain.value = 0; ic.gain.value = 0;
-  sz.connect(g).connect(p).connect(hedef ?? c.destination); sz.connect(an); g.connect(ic).connect(yanki(c));
+  sz.connect(g).connect(p).connect(hedef ?? sesUcu()); sz.connect(an); g.connect(ic).connect(yanki(c));
   // güverteden, kamara duvarından dönen ses: kulak arkaya dönünce asıl ses boğulur ama yansıması gelmeye devam eder
   const donus = [];
-  if (yansi) { const bir = c.createChannelMerger(2); [0.0083, 0.0127].forEach((s, i) => { const de = c.createDelay(0.05), v = c.createGain(); de.delayTime.value = s; v.gain.value = yansi; g.connect(de).connect(v).connect(bir, 0, i); donus.push(de, v); }); bir.connect(hedef ?? c.destination); donus.push(bir); }
+  if (yansi) { const bir = c.createChannelMerger(2); [0.0083, 0.0127].forEach((s, i) => { const de = c.createDelay(0.05), v = c.createGain(); de.delayTime.value = s; v.gain.value = yansi; g.connect(de).connect(v).connect(bir, 0, i); donus.push(de, v); }); bir.connect(hedef ?? sesUcu()); donus.push(bir); }
   let ilk = true;
   const a = {
     giris: sz, get kat() { return kat; }, set kat(v) { kat = v; },

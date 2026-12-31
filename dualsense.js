@@ -54,7 +54,7 @@ export const kol = {
   },
   _geldi: false, _acildi: 0, sessiz: false,
   _duzTitret() {
-    const m = navigator.getGamepads?.()[this.duz.no]?.vibrationActuator, c = this.cikis, an = performance.now();
+    const m = navigator.getGamepads?.()[this.duz.no]?.vibrationActuator, c = document.hidden ? { solMotor: 0, sagMotor: 0 } : this.cikis, an = performance.now();
     if (this.telTitret && !this.telTitret(c.solMotor, c.sagMotor, !!m?.playEffect)) return;
     if (!m?.playEffect) return;
     const s = Math.round(c.solMotor * 20) / 20, w = Math.round(c.sagMotor * 20) / 20, imza = s + '/' + w;
@@ -151,7 +151,7 @@ export const kol = {
   async gonder() {
     if (this.duz) return void this._duzTitret();
     if (!this.aygit?.opened || this._mesgul) return;
-    const c = this.cikis;
+    const c = document.hidden ? { ...this.cikis, solMotor: 0, sagMotor: 0, sag: [0x05], sol: [0x05] } : this.cikis; // oyun ekranda değilken kol titremez, tetikler boştur
     const r = new Uint8Array(47);
     r[0] = 0x01 | 0x02 | 0x04 | 0x08; // titreşim + iki tetik
     r[1] = 0x01 | 0x04 | 0x10; // mikrofon ışığı + ışık çubuğu + beş küçük ışık

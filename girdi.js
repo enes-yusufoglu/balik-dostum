@@ -295,6 +295,15 @@ function yuzeyOku(v) {
   } else surt = null;
 }
 const sapma = { gx: 0, gy: 0, gz: 0 };
+// ince bakışın kendi sıfırı: kol gerçekten kıpırtısızken hemen, elde ağır ağır öğrenilir; yoksa yavaş bakış sıfır sanılıp yutulur
+const ince = { gx: 0, gy: 0, ox: 0, oy: 0, oynama: 9, durgun: 0 };
+function inceSifir(v, sure) {
+  const h = Math.min(1, sure / 0.25); ince.ox += (v.gx - ince.ox) * h; ince.oy += (v.gy - ince.oy) * h;
+  ince.oynama += (Math.abs(v.gx - ince.ox) + Math.abs(v.gy - ince.oy) - ince.oynama) * h;
+  ince.durgun = ince.oynama < 0.5 && Math.hypot(ince.ox, ince.oy) < 6 ? ince.durgun + sure : 0;
+  const k = ince.durgun > 0.6 ? sure / 0.5 : Math.hypot(v.gx - ince.gx, v.gy - ince.gy) < 3 ? sure / 40 : 0;
+  ince.gx += (ince.ox - ince.gx) * k; ince.gy += (ince.oy - ince.gy) * k;
+}
 const bakis = { yaw: -Math.PI / 2, pitch: -0.17 };
 const kovam = kovaKur({ konum, bakis, oda: () => OY.oda, bildir, S, titret: (...k) => titret(...k), musait: () => OY.o.hal === 'hazir' && !OY.dumen, eliBosalt: () => { if (!elBos) oltaKoy(true, false); if (!elBos) bildir('Önce oltanı topla.', 2); return elBos; } });
 const sandalye = sandalyeKur({ uyuyan: () => dunya.insanlar?.kaptan?.koltuk ?? -1, kova: kovam, konum, bakis, oda: () => OY.oda, bildir, S, titret: (...k) => titret(...k), mesgul: () => OY.dumen || OY.menuAcik || OY.yemleme.acik || ['cekim', 'kaldir', 'guverte', 'tuttun'].includes(OY.o.hal) });
@@ -321,6 +330,7 @@ function cubukHizi(yukari) {
   const an = performance.now(), u = Math.max(0, yukari); while (cubukIz.length > 1 && an - cubukIz[0][0] > 90) cubukIz.shift(); cubukIz.push([an, u]);
   const [t0, u0] = cubukIz[0], fark = u - u0; return fark > 0.35 ? fark * 55 / Math.max(0.03, (an - t0) / 1000) : 0;
 }
+const hassasBakis = () => oltaGizli() && !OY.menuAcik && !arayuzAcik() && !OY.yemleme?.acik && !OY.yemleme?.nisan;
 const r1Bos = () => !kol.yalin || OY.o.hal === 'hazir'; // hareket algılayıcısı yoksa R1 yalnız olta sudayken kamıştır
 const duzEski = { r1: false, r2: false };
 function duzBirak() { if (duzEski.r1) klavye.delete('ArrowUp'); if (duzEski.r2) { klavye.delete('Enter'); klavye.add('birak:Enter'); } duzEski.r1 = duzEski.r2 = false; }
@@ -369,7 +379,7 @@ function nesneKullan(g) {
 }
 function girdiOku(dt) {
   const g = { r2: 0, l2: 0, yatis: 0, egim: 0, kamisYan: 0, dumen: false, git: [0, 0], yukari: 0, asagi: 0, onay: false, yemle: false, tel: 0, sifirla: false, menu: false, ust: 0, yan: 0 };
-  kol.tara(); if (OY.acilis?.acik) return g; const v = kol.bagli ? kolCevir(kol.veri) : null; // perde inikken tuş işlemez
+  kol.tara(); if (OY.acilis?.acik || document.hidden) return g; const v = kol.bagli ? kolCevir(kol.veri) : null; // perde inikken tuş işlemez
   let bx = 0, by = 0;
   if (!v) { OY.oda.konus.basTut('kol', false); if (duzEski.r1 || duzEski.r2) duzBirak(); } // kol koparsa konuşma tuşu takılı kalmaz
   if (v) {
@@ -377,11 +387,14 @@ function girdiOku(dt) {
     if (Math.hypot(v.gx, v.gy, v.gz) < 6) { const k = oran(0.02); sapma.gx += (v.gx - sapma.gx) * k; sapma.gz += (v.gz - sapma.gz) * k; sapma.gy += (v.gy - sapma.gy) * k; }
     const gx = (v.gx - sapma.gx) * ayar.gxIsaret, gz = (v.gz - sapma.gz) * ayar.gzIsaret;
     const sure = sonOrnek ? Math.min((v.zaman - sonOrnek) / 1000, 0.05) : dt;
-    sonOrnek = v.zaman;
+    sonOrnek = v.zaman; inceSifir(v, sure);
     // kolu sağa sola çevirince görüş döner; kamış kendi ekseninde dönmez
     const gy = v.gy - sapma.gy;
     if (OY.salon.jiro) { const o1 = (h) => (Math.abs(h) < 0.7 ? 0 : h) * sure * (Math.PI / 180) * (ayar.jiroGuc ?? 1); g.jx = o1(gy) * ayar.gyIsaret; g.jy = o1(gx) * ayar.yonEgim; } // oyun masasında elin nişandır
-    else if (Math.abs(gy) > 8) { // jiroskop yalnız başı çevirir
+    else if (hassasBakis()) { // olta elde değilken kol ince bakıştır: döndüğün kadar döner, yukarı aşağı da bakar
+      const o1 = (h) => h * sinirla((Math.abs(h) - 0.6) / 2.4, 0, 1) * sure * (Math.PI / 180) * (ayar.jiroGuc ?? 1); // elin titremesi görüşü oynatmaz
+      bakis.yaw += o1(v.gy - ince.gy) * ayar.gyIsaret; bakis.pitch += o1((v.gx - ince.gx) * ayar.gxIsaret) * ayar.yonEgim * (ayar.bakTers ? -1 : 1); basYaw = kolYaw = 0;
+    } else if (Math.abs(gy) > 8) { // jiroskop yalnız başı çevirir
       const yeni = sinirla(basYaw + (gy - Math.sign(gy) * 8) * sure * ayar.gyIsaret * (Math.PI / 180) * 1.8 * (ayar.jiroGuc ?? 1), -1.3, 1.3);
       bakis.yaw += yeni - basYaw; basYaw = yeni;
     }

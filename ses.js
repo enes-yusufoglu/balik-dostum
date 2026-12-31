@@ -1,14 +1,23 @@
 // Tüm sesler kodla üretilir: su, rüzgâr, kuş, sıçrama, makara, kalama.
 // Üç kanal: deniz (su, rüzgâr), oyun (makara, balık, martı, motor), konuşma. Hepsi tek çıkışta birleşir.
 import { dudukCal, sirenKur } from './korna.js';
-let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, disK, uzakK, cikis, gurultuTampon;
+let ses, ana, su, marti, motorK, deniz, ruzgarK, konusma, makaraK, disK, uzakK, cikis, son, gurultuTampon;
 const duzey = { acik: true, genel: 1, oyun: 1, su: 1, marti: 1, motor: 1, deniz: 1, ruzgar: 1, konusma: 1, makara: 1, uzak: 1, kisma: 0.7, biri: false, ben: 0, kaptan: false, oyuncu: false };
 // biri konuşurken müzik ile televizyon en çok, deniz ve oyun sesi ardından çekilir; susunca yavaşça döner
 // söz: arkadaş 1, kaptan ile oyuncu repliği 0,9, kendi sesim 0,5-0,8; ayardaki "Konuşunca oyunu kıs" ile çarpılır
 const soz = () => duzey.kisma * Math.max(duzey.biri ? 1 : 0, duzey.kaptan || duzey.oyuncu ? 0.9 : 0, duzey.ben);
 let disari = [], altta = false;
+// oyun ekranda değilken (başka uygulama, başka sekme, küçültülmüş pencere) hiçbir ses çıkmaz; telefonda ses motoru da uyur
+let disarida = typeof document !== 'undefined' && document.hidden;
+const telefonMu = () => matchMedia('(pointer:coarse)').matches || document.body?.classList.contains('dokun');
+export const ekranDisi = () => disarida;
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => {
+  disarida = document.hidden; if (!ses) return;
+  karistir(); if (disarida && telefonMu()) ses.suspend(); else ses.resume();
+});
 function karistir() {
   if (!ses) return;
+  son.gain.setTargetAtTime(disarida ? 0 : 1, ses.currentTime, disarida ? 0.01 : 0.08);
   const t = ses.currentTime, kis = soz(), s = kis ? 0.06 : 0.6; // 0,7: deniz %30'a, oyun %44'e iner
   cikis.gain.setTargetAtTime(duzey.acik ? duzey.genel : 0, t, 0.03);
   deniz.gain.setTargetAtTime(duzey.deniz * (1 - kis), t, s); ruzgarK.gain.setTargetAtTime(duzey.ruzgar * (1 - kis), t, s);
@@ -17,7 +26,7 @@ function karistir() {
   konusma.gain.setTargetAtTime(duzey.konusma * 1.5, t, 0.05);
 }
 export const duzeyVer = (d) => { Object.assign(duzey, d); karistir(); };
-export const yayinKis = () => (duzey.acik ? duzey.genel * Math.max(0.05, 1 - soz() * 1.25) : 0); // teyp ve televizyon: konuşma varken kısılır
+export const yayinKis = () => (duzey.acik && !disarida ? duzey.genel * Math.max(0.05, 1 - soz() * 1.25) : 0); // teyp ve televizyon: konuşma varken kısılır
 export const cizirti = (g) => patla({ frekans: 1800 + Math.random() * 2600, sure: 0.3, guc: g * 0.3, q: 0.8 }); // kanal ararken
 export const insanKonusuyor = () => duzey.biri || duzey.ben > 0; // mikrofondan gerçek ses
 export const sozVar = () => duzey.biri || duzey.ben > 0 || duzey.oyuncu;
@@ -25,11 +34,12 @@ export const biriKonusuyor = (v) => { if (v !== duzey.biri) { duzey.biri = v; ka
 export const benKonusuyorum = (v) => { if (v !== duzey.ben) { duzey.ben = v; karistir(); } };
 export const konusmaKanali = () => { sesAc(); return konusma; };
 
-export const baglam = () => { sesAc(); return ses; }, uzakHat = () => uzakK;
+export const baglam = () => { sesAc(); return ses; }, sesUcu = () => { sesAc(); return son; }, // bütün sesler buradan çıkar
+  uzakHat = () => uzakK;
 export function sesAc() {
-  if (ses) return void ses.resume();
+  if (ses) return void ((disarida && telefonMu()) || ses.resume());
   ses = new AudioContext();
-  cikis = ses.createGain(); cikis.connect(ses.destination);
+  son = ses.createGain(); son.connect(ses.destination); cikis = ses.createGain(); cikis.connect(son);
   const oyunSik = ses.createDynamicsCompressor(), konusSik = ses.createDynamicsCompressor();
   ana = ses.createGain(); deniz = ses.createGain(); konusma = ses.createGain();
   su = ses.createGain(); marti = ses.createGain(); motorK = ses.createGain(); ruzgarK = ses.createGain();

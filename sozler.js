@@ -1,5 +1,5 @@
 // Oyuncu sesleri: hazır sözler (ses/p/<ses>/<söz>.mp3) söyleyenin durduğu yerden gelir. Kalınlık ve hız kişinin görünüş kodundadır, herkes aynı duyar.
-import { baglam, duzeyVer } from './ses.js';
+import { baglam, duzeyVer, sesUcu } from './ses.js';
 import { agiz } from './uzam.js';
 import { ayar } from './ayar.js';
 import { cizim } from './simge.js';
@@ -53,7 +53,7 @@ export async function sozCal(id, kod, yer = null, kat = 1, acilan = null) {
   const c = baglam(); if (c.state !== 'running') return 0;
   let v; try { v = await sesiHazirla(id, sesi(kod)); } catch (e) { console.warn(e.message); return 0; }
   const s = c.createBufferSource(), g = c.createGain(); s.buffer = v.b; s.playbackRate.value = v.oran; g.gain.value = (ayar.sesGenel ?? 1) * (ayar.sesOyuncu ?? 1) * kat * (yer ? 1.4 : 0.75);
-  const a = yer ? agiz(yer) : null; s.connect(g).connect(a ? a.giris : c.destination); if (a) acilan?.(a); s.start(); sayi++; duzeyVer({ oyuncu: true });
+  const a = yer ? agiz(yer) : null; s.connect(g).connect(a ? a.giris : sesUcu()); if (a) acilan?.(a); s.start(); sayi++; duzeyVer({ oyuncu: true });
   s.onended = () => { g.disconnect(); a?.sil(); if (a) acilan?.(null); if (!--sayi) duzeyVer({ oyuncu: false }); };
   return v.b.duration / v.oran;
 }

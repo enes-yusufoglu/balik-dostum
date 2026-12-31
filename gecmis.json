@@ -1,5 +1,15 @@
 [
  {
+  "no": 428,
+  "surum": "428",
+  "an": "2026-12-31T17:25:33.383Z",
+  "notlar": [
+   "Oyun ekranda değilken ses kesilir, mikrofon da susar; dönünce kaldığı yerden sürer",
+   "Bilgisayarda başka pencereye geçince oyun arkada akmaya devam eder",
+   "Olta elinde değilken kolu çevirerek her yerde etrafa bakabilirsin: iskelede, teknede, dümende"
+  ]
+ },
+ {
   "no": 427,
   "surum": "427",
   "an": "2026-12-31T16:41:58.644Z",

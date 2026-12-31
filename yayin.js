@@ -203,8 +203,17 @@ export function yayinKur({ tekne, gonder, bildir, ayar, sakla, S, kol, dokun, se
   }
   const kes = (e) => { hlsBirak(); e.pause(); e.removeAttribute('src'); e.load(); };
   function dur() { if (calan?.srcObject) uzBirak(); else if (calan) { kes(calan); calan = null; } oynuyor = false; ytKapat(); ac = ''; }
+  // oyun ekranda değilken radyo, televizyon ve video durur (inmez); dönünce herkesin olduğu yerden sürer. Arkadaşların dinlediği USB bilgisayarda çalmaya devam eder, yalnız burada susar
+  let gizli = document.hidden, ozGizli = false;
+  document.addEventListener('visibilitychange', () => {
+    gizli = document.hidden; clearTimeout(yeniden); const oz = ozNo >= 0 && dokun();
+    if (gizli) { if (oz) { ozGizli = true; sesOz.pause(); sesPay?.pause(); } else if (!usbda()) dur(); else if (calan && !yolu(calan)) calan.volume = 0; }
+    else if (ozGizli) { ozGizli = false; if (ozNo >= 0 && !ozBekle) { dene(); sesPay?.play().catch(() => {}); } }
+    else if (!usbda() && n) { hataSay = 0; ac = ''; cal(); }
+    teypCiz();
+  });
   function cal() {
-    if (usbda()) return; // teypte USB takılı: çıkana kadar o çalar
+    if (usbda() || gizli) return; // teypte USB takılı: çıkana kadar o çalar
     const anahtar = n + k; if (ac === anahtar) return; dur(); if (!n || ayar.yayinBende === 0) return; ac = anahtar;
     tvUyu = false; if (n === 't' && ayar.gVideo === 0) { yaziNe = ''; yaziAn = Infinity; return yaziYaz('Görüntü sende kapalı'); }
     if (n === 't' && dokun() && !tvYakin && izin !== anahtar) { tvUyu = true; return; } // telefonda görüntü yalnız televizyonun yanındayken iner

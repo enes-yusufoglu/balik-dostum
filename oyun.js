@@ -2028,13 +2028,30 @@ const kare1 = (simdi) => {
   akicilik(simdi);
   ciz(sinirla(zaman - sonCizZaman, 0, 0.1)); sonCizZaman = zaman; kareSayisi++; isSure += performance.now() - isBas;
 };
-// çizim gecikince devreye girer (zayıf bilgisayarda ancak 200 ms gecikince: sık girerse çizime sıra bırakmıyor. Telefonda ölçüldü, fark etmedi); gizli sekmede ve çizim tümden durunca oyun bekler
+// çizim gecikince devreye girer (zayıf bilgisayarda ancak 200 ms gecikince: sık girerse çizime sıra bırakmıyor. Telefonda ölçüldü, fark etmedi); çizim tümden durunca oyun bekler; gizli sekmeyi arkaSaat yürütür
 setInterval(() => {
   const simdi = performance.now();
   if (durdu) return;
+  if (document.hidden && arkaSaat.acik) return; // hesabı arka saat yürütüyor
   if (document.hidden || simdi - sonCiz > 1500) { once = simdi; return; }
   if (simdi - once > (hafifMi() ? (dokunur() ? 60 : 200) : pil.acik && cizSinir ? 45 : azKare ? 13 : 20)) try { ilerlet(simdi); } catch (e) { if (hataSay < 3) console.error(e); }
 }, 4);
+// Bilgisayarda oyun ekranda değilken de akar: gizli sekmenin sayaçları yavaşlatılır, işçinin sayacı yavaşlatılmaz. Oltandaki balık seni bekler.
+// Telefonda sistem sayfayı zaten durdurur; orada pil yakılmaz, tekneyi ekranı açık olan biri yürütür (oda.js: yoneten)
+const arkaSaat = { acik: false, isci: null };
+function arkaBak() {
+  const v = document.hidden && !dokunur(); if (v === arkaSaat.acik) return;
+  if (v && !arkaSaat.isci) try {
+    arkaSaat.isci = new Worker(URL.createObjectURL(new Blob(['let t;onmessage=(e)=>{clearInterval(t);if(e.data)t=setInterval(()=>postMessage(0),e.data)}'], { type: 'text/javascript' })));
+    arkaSaat.isci.onmessage = () => {
+      const simdi = performance.now(); if (!document.hidden || !arkaSaat.acik) return;
+      if (durdu || !acilis || acilis.acik || ['vurdu', 'cekim', 'kaldir'].includes(o.hal)) { once = simdi; return; }
+      try { ilerlet(simdi); } catch (e) { if (hataSay++ < 3) console.error(e); }
+    };
+  } catch { return; }
+  arkaSaat.acik = v; once = performance.now(); arkaSaat.isci?.postMessage(v ? 60 : 0);
+}
+document.addEventListener('visibilitychange', () => { kol.gonder(); arkaBak(); });
 cizici.setAnimationLoop(kareAdimi);
 // ekran kartı bağlantısı düşerse (telefonda uygulama değiştirince olur) 4 sn içinde dönmezse yenileme önerilir
 let kayip = 0;
@@ -2057,4 +2074,4 @@ const ayrinti = ayrintiKur({ uyarilar: (git) => { ekran.yol.gordum(); return ekr
 }, ana: anaMenu, dizin: araDizin, kisiler: () => (oda.acik ? oda.kisiler : []), dokunda, don: () => { AVMENU.menuDon = { ana: true, acildi: arayuzAcik() }; }, ac: { menu: () => menuAc(true), harita: haritaAc, saat: () => $('saatAc').click() } });
 const ekranBos = () => !AVMENU.menuAcik && !arayuzAcik() && !balikta();
 const ekran = ekranKur({ ayrinti: ayrintiAc, gos: { konum, bakis, tekne: dunya.tekne, hazir: ekranBos, cantada: cantaElde, dur: () => dumen || karada(konum.x, konum.z), yer: { canta: () => ({ ...cantam(), y: 0.7 }), kutu: () => { const k = kutum(); return { x: k.x, z: k.z, y: 1 }; }, dolap: () => ({ x: -0.655, z: -3.65, y: 1.1 }) }, ac: { ayrinti: ayrintiAc, takim: () => { if (ekranBos()) menuAc(true); }, kova: () => { if (ekranBos()) hal.yerinde(); }, telefon: () => { if (ekranBos()) telefon.ac('ceza'); } } } });
-if (deneme) Object.assign(deneme, { olcumNotu, kaptanDe, nesne, hamur, enerji, zorluk, sofra, tezgah, asci, salon, sahil, pil, sinirNe: () => cizSinir, gSu, yagis, tente, islakU, hasar, hal, tekneOynat, dumenYap: (v) => (dumen = v), sus, ogretici, katar, oynat, capa: zincir, demirle: () => MUCADELE.demirle, izin, demirde, dumende, demirli: () => GIRDI.demirli, gemiHizi: (v) => (v === undefined ? gemiHiz : (gemiHiz = v)), yayin, yardim, dolas, kovam, dostKova, kasa3d, palaDurum: () => [igGor(), eksik(), yemli], yemTakT: yemTak, kactiT: (m, h) => kacti(m, h), laf, selamla, yemek, zorluk, yemPay, para, secim, sozOneri, bosluk, ayrinti, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, konsolda, kapiVer, irgatDugme, kara, harita, kaptanSes, kural, tepki, kaptanDuyulur, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli: GIRDI.demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, ig: (l) => { if (l) { ig = l; yemli = true; isirik = null; igHesap(); } return { ig, yemKalan, yemli, igne }; }, yemEksil, yemYuttu, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, kalama: (v) => (v == null ? kalamaAyari : (kalamaAyari = v)), sesDeger: () => ({ sesKos, sesSar, bekAk }), durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc, D, elVer, oltaKoy, oltaDurum: () => ({ oltalik: GIRDI.oltalik, elBos: GIRDI.elBos }) });
+if (deneme) Object.assign(deneme, { elVer, oltaGizli, olcumNotu, kaptanDe, nesne, hamur, enerji, zorluk, sofra, tezgah, asci, salon, sahil, pil, sinirNe: () => cizSinir, gSu, yagis, tente, islakU, hasar, hal, tekneOynat, dumenYap: (v) => (dumen = v), sus, ogretici, katar, oynat, capa: zincir, demirle: () => MUCADELE.demirle, izin, demirde, dumende, demirli: () => GIRDI.demirli, gemiHizi: (v) => (v === undefined ? gemiHiz : (gemiHiz = v)), yayin, yardim, dolas, kovam, dostKova, kasa3d, palaDurum: () => [igGor(), eksik(), yemli], yemTakT: yemTak, kactiT: (m, h) => kacti(m, h), laf, selamla, yemek, zorluk, yemPay, para, secim, sozOneri, bosluk, ayrinti, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, konsolda, kapiVer, irgatDugme, kara, harita, kaptanSes, kural, tepki, kaptanDuyulur, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli: GIRDI.demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, ig: (l) => { if (l) { ig = l; yemli = true; isirik = null; igHesap(); } return { ig, yemKalan, yemli, igne }; }, yemEksil, yemYuttu, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, kalama: (v) => (v == null ? kalamaAyari : (kalamaAyari = v)), sesDeger: () => ({ sesKos, sesSar, bekAk }), durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc, D, elVer, oltaKoy, oltaDurum: () => ({ oltalik: GIRDI.oltalik, elBos: GIRDI.elBos }) });

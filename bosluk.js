@@ -21,7 +21,7 @@ export function boslukKur({ kol, teknede, uzakta, konusan, ses, indir }) {
   const dokundu = () => { say.dokundu(Date.now()); if (!kart.hidden) { kart.hidden = true; kapandi = Date.now(); } };
   for (const o of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) addEventListener(o, (e) => { if (e.isTrusted || o === 'keydown' || o === 'pointerdown') dokundu(); }, { capture: true, passive: true });
   const ozet = (v) => [v.solX, v.solY, v.sagX, v.sagY, v.l2, v.r2].map((x) => Math.round((x || 0) * 5)).join() + [v.carpi, v.kare, v.daire, v.ucgen, v.yukariTus, v.sagTus, v.asagiTus, v.solTus, v.options, v.create, v.mik, v.pad, v.l1, v.r1, v.l3, v.r3].map((x) => (x ? 1 : 0)).join('');
-  setInterval(() => { const v = kol.bagli && kol.veri; if (!v) return; const oz = ozet(v) + (Math.abs(v.gx) + Math.abs(v.gy) + Math.abs(v.gz) > 25 ? Date.now() : ''); if (oz !== kolOz) { kolOz = oz; dokundu(); } }, 100);
+  setInterval(() => { const v = kol.bagli && kol.veri; if (!v || document.hidden) return; const oz = ozet(v) + (Math.abs(v.gx) + Math.abs(v.gy) + Math.abs(v.gz) > 25 ? Date.now() : ''); if (oz !== kolOz) { kolOz = oz; dokundu(); } }, 100);
   function bak(t = Date.now()) {
     if (!teknede() || konusan()) return void dokundu();
     const k = say.bak(t, uzakta());

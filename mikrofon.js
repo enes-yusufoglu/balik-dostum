@@ -1,6 +1,6 @@
 // Mikrofon: izin isteme, açma kapama, cihaz seçimi ve sesin temizlenmesi.
 // Tarayıcı yankıyı ve gürültüyü siler; buradaki kapı da konuşma aralarında deniz, vantilatör ve makara sesini kısar.
-import { baglam } from './ses.js';
+import { baglam, sesUcu, ekranDisi } from './ses.js';
 import { ayar, sakla } from './ayar.js';
 
 const KAPI = `registerProcessor('kapi', class extends AudioWorkletProcessor {
@@ -72,7 +72,7 @@ export function mikrofonKur({ bildir, parcaDegisti, degisti }) {
   const temizMi = () => !!dugumler && baglam().state === 'running';
   function tusUygula() {
     const t = akis?.getAudioTracks()[0], gider = !ayar.basKonus || tus;
-    if (t) t.enabled = test || gider || temizMi();
+    if (t) t.enabled = !ekranDisi() && (test || gider || temizMi());
     if (!dugumler) return;
     const z = baglam().currentTime, a = dugumler.anahtar.gain;
     if (dugumler.gider !== gider) { dugumler.gider = gider; a.cancelScheduledValues(z); a.setTargetAtTime(gider ? 1 : 0, z, gider ? 0.004 : 0.03); }
@@ -82,7 +82,7 @@ export function mikrofonKur({ bildir, parcaDegisti, degisti }) {
     dinle?.disconnect(); dinle = null;
     if (!test || test === 'ses' || !dugumler) return;
     dinle = baglam().createDelay(1); dinle.delayTime.value = 0.2;
-    dugumler.kapi.connect(dinle); dinle.connect(baglam().destination);
+    dugumler.kapi.connect(dinle); dinle.connect(sesUcu());
   }
   function birak() {
     dinle?.disconnect(); dinle = null;
@@ -90,7 +90,10 @@ export function mikrofonKur({ bildir, parcaDegisti, degisti }) {
     if (dugumler) { dugumler.kaynak.disconnect(); dugumler.alt.disconnect(); dugumler.kapi.disconnect(); dugumler.geri.disconnect(); dugumler.anahtar.disconnect(); dugumler.parca.stop(); }
     akis = dugumler = null; seviye = 0;
   }
-  const parca = () => (tusUygula(), !(odada && istek()) || (test && ayar.basKonus) ? null : dugumler && temizMi() ? dugumler.parca : akis?.getAudioTracks()[0]) ?? null;
+  const parca = () => (tusUygula(), ekranDisi() || !(odada && istek()) || (test && ayar.basKonus) ? null : dugumler && temizMi() ? dugumler.parca : akis?.getAudioTracks()[0]) ?? null;
+
+  // ekranda değilken mikrofon da susar: farkında olmadan duyulmasın
+  document.addEventListener('visibilitychange', () => { if (ekranDisi()) { tus = false; clearTimeout(tusSon); tusSon = 0; } parcaDegisti(); if (!ekranDisi()) esitle(); degisti(); });
 
   // istenen durumla gerçek durumu eşitler; izin beklerken yapılan değişiklikler sıraya girer
   async function esitle() {
