@@ -17,6 +17,27 @@ export function parcala(m) {
   for (const s of S) { for (const i of s.u) { yeni[k++] = at(i * 3); yeni[k++] = at(i * 3 + 1); yeni[k++] = at(i * 3 + 2); } boy.push(s.r); son.push(k); }
   g.setIndex(new THREE.BufferAttribute(yeni, 1)); m.userData.kademe = { boy, son };
 }
+// Kendi teknemiz: her yana bakarken bütünü çizilmesin. Ağ boyuna ve enine bölümlere ayrılır, arkada kalan bölüm çizilmez;
+// bölümün içinde parçalar büyükten küçüğe dizilir, birkaç adım ötede noktaya dönen vida ve halka atlanır. Köşeler ortaktır, bellek artmaz.
+export function bolumle(m, boy = 3.4) {
+  const g = m.geometry, p = g.attributes.position; parcala(m); const ix = g.index.array, { boy: B, son } = m.userData.kademe; delete m.userData.kademe;
+  const kutu = new Map(); let i = 0;
+  const kat = (x, z) => Math.floor(z / boy) * 2 + (x > 0 ? 1 : 0), koy = (a, r, t) => { let e = kutu.get(a); if (!e) kutu.set(a, e = { l: [], boy: [], son: [] }); e.l.push(ix[t], ix[t + 1], ix[t + 2]); if (e.boy[e.boy.length - 1] === r) e.son[e.son.length - 1] = e.l.length; else { e.boy.push(r); e.son.push(e.l.length); } };
+  B.forEach((r, k) => {
+    if (r > 1.1) { for (; i < son[k]; i += 3) koy(kat((p.getX(ix[i]) + p.getX(ix[i + 1]) + p.getX(ix[i + 2])) / 3, (p.getZ(ix[i]) + p.getZ(ix[i + 1]) + p.getZ(ix[i + 2])) / 3), r, i); return; } // küpeşte, gövde: üçgen üçgen paylaşılır
+    let x = 0, z = 0, n = 0; for (let t = i; t < son[k]; t++, n++) { x += p.getX(ix[t]); z += p.getZ(ix[t]); } const a = kat(x / n, z / n); for (; i < son[k]; i += 3) koy(a, r, i);
+  });
+  const L = []; for (const e of kutu.values()) {
+    const h = new THREE.BufferGeometry(), k = new THREE.Box3(), dz = p.count > 65535 ? Uint32Array : Uint16Array; for (const [ad, a] of Object.entries(g.attributes)) h.setAttribute(ad, a); h.setIndex(new THREE.BufferAttribute(new dz(e.l), 1));
+    for (const t of e.l) k.expandByPoint(yer.fromBufferAttribute(p, t)); h.boundingBox = k; h.boundingSphere = k.getBoundingSphere(new THREE.Sphere());
+    const c = new THREE.Mesh(h, m.material); c.castShadow = m.castShadow; c.receiveShadow = m.receiveShadow; c.renderOrder = m.renderOrder; c.matrixAutoUpdate = false; c.userData = { asil: m.userData.asil ?? null, bolum: { boy: e.boy, son: e.son } }; m.add(c); L.push(c);
+  }
+  m.layers.mask = 0; m.userData.bolumler = L; return L; // asıl ağ yerinde durur, yalnız çizilmez
+}
+export function bolumAyrinti(liste, kamera) {
+  const esik = grafik.d.uzak / 360 * Math.tan(kamera.fov * Math.PI / 360); goz.setFromMatrixPosition(kamera.matrixWorld);
+  for (const c of liste) { const { boy, son } = c.userData.bolum, k = c.geometry.boundingSphere, en = Math.max(0.4, yer.copy(k.center).applyMatrix4(c.matrixWorld).distanceTo(goz) - k.radius) * esik; let a = 0, u = boy.length; while (a < u) { const o = (a + u) >> 1; if (boy[o] >= en) a = o + 1; else u = o; } const s = a ? son[a - 1] : 0; if (c.geometry.drawRange.count !== s) c.geometry.setDrawRange(0, s); }
+}
 // uzaktan bakılan ağın sade eşi: aynı küçük kareye, aynı yöne ve renge düşen köşeler birleşir. Kare ekranda yarım noktadan küçükken fark görünmez
 export function uzakEs(geo, hucre) {
   const A = Object.entries(geo.attributes), p = geo.attributes.position, nr = geo.attributes.normal, r = geo.attributes.color, N = p.count, ix = geo.index?.array, T = (ix ? ix.length : N) / 3 | 0;
@@ -49,7 +70,7 @@ export function uzakAyrinti(kamera) {
   return function guncelle(kokler, zorla) {
     if (!zorla && ++bak % 15) return; // saniyede birkaç kez yeter
     // eşik: ekranda kaç noktadan küçük olan atlanır; seviye yükseldikçe ayrıntı uzakta da kalır
-    const s = grafik.kat, nokta = s <= 3 ? 2.4 : s <= 6 ? 1.6 : s <= 8 ? 1 : 0.6, tan = Math.tan(kamera.fov * Math.PI / 360), esik = nokta / 360 * tan, esikA = 8 / Math.max(128, grafik.d.yansima) * tan;
+    const nokta = grafik.d.uzak, tan = Math.tan(kamera.fov * Math.PI / 360), esik = nokta / 360 * tan, esikA = 8 / Math.max(128, grafik.d.yansima) * tan;
     goz.setFromMatrixPosition(kamera.matrixWorld); let ayrildi = false;
     for (const kok of kokler) kok?.traverseVisible((n) => {
       if (!n.isMesh || !n.geometry?.attributes.position || n.frustumCulled === false || n.userData.toplu) return;

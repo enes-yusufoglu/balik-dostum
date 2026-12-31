@@ -53,7 +53,8 @@ export function ayarlarKur(o) {
   const acik = (ad, k, vars, not, sonra = () => {}) => sec(ad, [[1, 'Açık'], [0, 'Kapalı']], () => ayar[k] ?? vars, (v) => { ayar[k] = v; sakla(); sonra(v); }, vars, not);
   const is = (ad, yazi, yap, not) => ({ ad, tur: 'is', yazi, yap, not });
   const ses = (ad, k, not, sonra) => kay(ad, k, 0, 1.5, 0.05, 1, not, { sonra: () => { konus().duzeyler(); sonra?.(); } });
-  const ozel = (ad, k, liste, not) => sec(ad, liste, () => grafik.d[k], (v) => { grafik.ozel[k] = v; grafik.sakla(); o.grafikUygula(grafik.seviye); }, undefined, not);
+  const yakini = (liste, d) => (typeof d === 'number' && d ? liste.filter(([v]) => v).reduce((a, b) => (Math.abs(b[0] - d) < Math.abs(a[0] - d) ? b : a))[0] : d); // seviyenin ara değeri listede yoksa en yakını işaretli görünür
+  const ozel = (ad, k, liste, not) => sec(ad, liste, () => yakini(liste, grafik.d[k]), (v) => { grafik.ozel[k] = v; grafik.sakla(); o.grafikUygula(grafik.seviye); }, undefined, not);
 
   const BOLUM = {
     'Güncellemeler': () => [
@@ -76,12 +77,13 @@ export function ayarlarKur(o) {
       kay('Görüş açısı', 'gorus', 55, 95, 1, 75, 'Büyüdükçe çevreyi daha çok görürsün, kamış küçülür.', { goster: (v) => v + '°', sonra: o.boyutla }),
       kay('Dalga sallantısı', 'sallanti', 0, 1.5, 0.1, 1, 'Miden bulanırsa azalt.'),
       acik('Bulut ve yağmur', 'hava', 1, 'Hava oyun saatine göre değişir. Kapatırsan sende hep açık olur, balığa etkisi çok azdır.'),
-      ozel('Gölge', 'golge', [[0, 'Yok'], [768, 'Düşük'], [1024, 'Orta'], [1536, 'Yüksek'], [2048, 'En yüksek']]),
-      ozel('Su yansıması', 'yansima', [[0, 'Yok'], [128, 'Düşük'], [256, 'Orta'], [512, 'Yüksek'], [768, 'En yüksek']]),
-      ozel('Ada ayrıntısı', 'ada', [[0.35, 'Az'], [0.5, 'Orta'], [0.75, 'İyi'], [1, 'Tam']]),
+      ozel('Uzak ayrıntı', 'uzak', grafik.telefon ? [[4.5, 'Az'], [2.8, 'Orta'], [1.4, 'İyi'], [0.8, 'Tam']] : [[2.6, 'Az'], [1.4, 'Orta'], [0.5, 'Tam']], 'Uzaktaki küçük parçalar çizilsin mi. Oyun kasıyorsa Az seç: yakındaki hiçbir şey değişmez.'),
+      ozel('Gölge', 'golge', grafik.telefon ? [[0, 'Yok'], [512, 'Düşük'], [768, 'Orta'], [1024, 'Yüksek']] : [[0, 'Yok'], [768, 'Düşük'], [1024, 'Orta'], [1536, 'Yüksek'], [2048, 'En yüksek']]),
+      ozel('Su yansıması', 'yansima', grafik.telefon ? [[0, 'Yok'], [128, 'Düşük'], [256, 'Orta'], [384, 'Yüksek']] : [[0, 'Yok'], [128, 'Düşük'], [256, 'Orta'], [512, 'Yüksek'], [768, 'En yüksek']]),
+      ozel('Ada ayrıntısı', 'ada', grafik.telefon ? [[0.3, 'Az'], [0.5, 'Orta'], [0.7, 'İyi']] : [[0.35, 'Az'], [0.5, 'Orta'], [0.75, 'İyi'], [1, 'Tam']]),
       ozel('İnsan ayrıntısı', 'hafifInsan', [[true, 'Hafif'], [false, 'Ayrıntılı']], 'Oda kalabalıksa hafif seç.'),
       ozel('Yüzey parlaklığı', 'sadeMalzeme', [[true, 'Sade'], [false, 'Gerçekçi']]),
-      ozel('Martı', 'marti', [[0, 'Yok'], [3, 'Az'], [5, '5'], [8, '8'], [11, 'Çok'], [16, 'Sürü']]),
+      ozel('Martı', 'marti', grafik.telefon ? [[0, 'Yok'], [2, 'Az'], [4, 'Orta'], [8, 'Çok']] : [[0, 'Yok'], [3, 'Az'], [5, '5'], [8, '8'], [11, 'Çok'], [16, 'Sürü']]),
       ozel('Su zerreleri', 'zerre', [[0, 'Yok'], [80, 'Az'], [160, 'Orta'], [260, 'Çok'], [420, 'En çok']]),
       { ...kay('Misina kalınlığı', 'ipKalin', 0.8, 2, 0.05, 1, 'Misinayı seçemiyorsan artır. Yalnız görüntüdür.', { ne: grafik.ozel }), al: () => grafik.d.ipKalin, ver: (v) => { grafik.ozel.ipKalin = v; grafik.yenile(); grafik.sakla(); }, vars: undefined },
     ],
@@ -219,7 +221,7 @@ export function ayarlarKur(o) {
   const ADLAR = Object.keys(BOLUM_SIMGE);
   // seyrek açılan satırlar katlı durur; arama onları da bulur
   const INCE = {
-    'Görüntü': ['Kasınca çözünürlüğü düşür', 'Kare sınırı', 'Pil koruma', 'Kare sayısını göster', 'Gölge', 'Su yansıması', 'Ada ayrıntısı', 'İnsan ayrıntısı', 'Yüzey parlaklığı', 'Martı', 'Su zerreleri', 'Misina kalınlığı'],
+    'Görüntü': ['Kasınca çözünürlüğü düşür', 'Kare sınırı', 'Pil koruma', 'Kare sayısını göster', 'Uzak ayrıntı', 'Gölge', 'Su yansıması', 'Ada ayrıntısı', 'İnsan ayrıntısı', 'Yüzey parlaklığı', 'Martı', 'Su zerreleri', 'Misina kalınlığı'],
     Ses: ['Söz önerisi', 'Makara ve kalama', 'Başkalarının makarası', 'Balık ve su sıçraması', 'Dalga', 'Rüzgâr', 'Martı', 'Motor', 'Konuşunca oyunu kıs'],
     Mikrofon: ['Kolda konuşma tuşu', 'Mikrofon kazancı', 'Gürültü kapısı', 'Gürültü azaltma', 'Yankı engelleme', 'Otomatik ses seviyesi'],
     'Kol ve kontrol': ['Sağ çubuk kamışta', 'Kalama adımı', 'Boşluk hassasiyeti', 'Tuşlar', 'Tuş düzeni', 'Çubukla bakış hızı', 'Teknenin gaz hassasiyeti', 'Sağ-sol yönü', 'Yukarı-aşağı bakış', 'Fare hızı'],

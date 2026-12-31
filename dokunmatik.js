@@ -46,7 +46,7 @@ if (dokunmatik) {
   body.dokun.nesnede[data-hal=hazir] #dokun .yan :is(.dumen,.demir){display:none}
   #dokun .ana .at{padding:0 9px;text-align:center;line-height:1.02}
   #dokun .ana button.basili{background:#fff;color:#10222c}
-  #dokun .ana .at.parla,body.dokun[data-hal=vurdu] #dokun .ana .kamis>i{animation:parla .5s ease-in-out infinite alternate}
+  #dokun .ana :is(.at,.tel).parla,body.dokun[data-hal=vurdu] #dokun .ana .kamis>i{animation:parla .5s ease-in-out infinite alternate}
   @keyframes parla{to{background:#fff;color:#10222c;box-shadow:0 0 0 7px rgba(255,209,102,.5)}}
   #dokun .yok{display:none!important}
   /* mücadelede TEL ve kol yerinde kalır, KEPÇE TEL'in üstünde çıkar */
@@ -60,6 +60,7 @@ if (dokunmatik) {
   #dokun .yan button{width:calc(var(--b)*1.02);height:calc(var(--b)*1.02);border-radius:16px;font-size:10.5px} #dokun .yan .sim{font-size:calc(var(--b)*.34)}
   #dokun .yan button{display:none}
   body.dokun:is([data-hal=hazir],[data-hal=bekle],[data-hal=nisan]) #dokun .yemle,body.dokun:is(.dumende[data-hal=hazir],[data-hal=dumen]) #dokun .dumen,body.dokun[data-hal=hazir] #dokun .takimTus,body.dokun[data-hal=hazir]:not(.baskat):not(.dumende) #dokun .cantaTus,body.dokun.demirde[data-hal=hazir] #dokun .demir,body.dokun.kapida[data-hal=hazir] #dokun .kapiTus{display:flex}
+  body.dokun.buyukAl[data-hal=hazir] #dokun .yan .cantaTus{display:none!important}
   body.dokun:not(.elbos) #dokun .cantaTus .al,body.dokun.elbos #dokun .cantaTus .koy{display:none} #dokun .cantaTus span{pointer-events:none}
   body.dokun:is(.egik,.alcakyer) #dokun .egilTus{display:flex} body.dokun.egik #dokun .egilTus{background:#ffd166;color:#14212b}
   body.dokun.hizlisar #dokun .hsar{background:#ffd166;color:#14212b}
@@ -90,7 +91,9 @@ if (dokunmatik) {
   body.dokun #orta{top:max(var(--ortaUst,0px),calc(var(--ust) + 176px));width:92vw;gap:6px}
   body.dokun #odaListe{min-width:0;padding:5px 8px 6px} body.dokun #odaListe .od:nth-child(n+5),body.dokun #odaListe .av small{display:none}
   @media (orientation:landscape) and (max-height:430px){body.dokun #odaListe:not([hidden]):has(.od:nth-child(3)){display:grid;grid-template-columns:repeat(3,1fr);gap:3px 6px;width:198px;box-sizing:border-box;padding:5px 7px} body.dokun #odaListe:has(.od:nth-child(3)) .odBas{grid-column:1/-1} body.dokun #odaListe:has(.od:nth-child(3)) .od{gap:3px;padding:0;min-width:0} body.dokun #odaListe:has(.od:nth-child(3)) .od:nth-child(n+5):nth-child(-n+10){display:flex} body.dokun #odaListe:has(.od:nth-child(3)) .yuz{width:20px;height:20px;font-size:10px} body.dokun #odaListe:has(.od:nth-child(3)) :is(.ad,.im,.av .cizim){display:none}}
-  body.dokun #durumKart{padding:5px 30px 3px} body.dokun #kovaHap [data-git]{position:relative} body.dokun #kovaHap [data-git]::after{content:'';position:absolute;inset:-9px -7px -5px} body.dokun #durumKart.dokunur{pointer-events:auto;cursor:pointer;padding:5px 22px 7px;border-radius:14px;background:rgba(6,24,36,.72);border:1px solid var(--altin)}
+  body.dokun #durumKart{padding:5px 18px 6px;border-radius:14px;background:rgba(6,24,36,.66)}
+  body.dokun #durumKart:is([data-dip=dipte],[data-dip=iniyor],[data-dip=takili]) #baslik::before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;background:#4fd37a} body.dokun #durumKart[data-dip=iniyor] #baslik::before{background:#58b8f0} body.dokun #durumKart[data-dip=takili] #baslik::before{background:#ff6b5a}
+  body.dokun #kovaHap [data-git]{position:relative} body.dokun #kovaHap [data-git]::after{content:'';position:absolute;inset:-9px -7px -5px} body.dokun #durumKart.dokunur{pointer-events:auto;cursor:pointer;padding:5px 22px 7px;border-radius:14px;background:rgba(6,24,36,.72);border:1px solid var(--altin)}
   body.dokun #baslik{font-size:20px}
   body.dokun #alt{font-size:13px;margin-top:1px}
   body.dokun #bildirim{font-size:13px;padding:6px 12px} @media (orientation:landscape){body.dokun #bildirim{margin-top:42px}}
@@ -113,7 +116,7 @@ if (dokunmatik) {
   @media (orientation:portrait){
     @media (max-width:430px){body.dokun #skor{grid-template-columns:auto!important}}
     body.dokun #kova .tur{grid-column:span 10} body.dokun #kova .tur:nth-of-type(n+4):nth-of-type(-n+5){grid-column:span 15}
-    body.dokun #menu{grid-template:auto auto 1fr auto auto/1fr}
+    body.dokun #menu{grid-template:auto auto minmax(0,1fr) auto auto/minmax(0,1fr)}
     body.dokun #menuBaslik{padding:11px 16px;font-size:17px}
     body.dokun #menuGrup{grid-row:2;flex-direction:row;gap:4px;padding:7px} body.dokun #menuGrup button{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:12px}
     body.dokun #menuSatirlar{padding:10px;grid-template-columns:minmax(0,1fr)}
@@ -134,9 +137,9 @@ if (dokunmatik) {
     body.dokun:not(.sade) #mucadele{right:calc(var(--sag) + var(--b)*4.36 + 38px)}
     @media (min-height:560px){body.dokun{--alt:calc(6vh + env(safe-area-inset-bottom));--cubuk:clamp(100px,20vmin,150px)}}
     body.dokun #yemPanel{transform:none;width:auto;left:calc(var(--sol) + var(--cubuk) + 12px);right:calc(var(--sag) + 112px);bottom:8px}
-    body.dokun #menu{grid-template:1fr auto auto/124px 1fr} body.dokun #menuBaslik{display:none}
-    body.dokun #menuGrup{grid-row:1/4;padding:8px 6px;gap:4px} body.dokun #menuGrup button{font-size:13px;padding:7px 6px;gap:6px}
-    body.dokun #menuSatirlar{grid-row:1;padding:10px 54px 10px 10px;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr))} body.dokun #menuNot{grid-column:2;grid-row:2;max-height:32px;font-size:11.5px;padding:6px 11px} body.dokun #menuAlt{grid-column:2;grid-row:3;padding:7px 10px 9px}
+    body.dokun #menu{grid-template:minmax(0,1fr) auto auto/124px minmax(0,1fr)} body.dokun #menuBaslik{display:none}
+    body.dokun #menuGrup{grid-row:1/4;padding:8px 6px;gap:4px;touch-action:pan-y} body.dokun #menuGrup button{font-size:13px;padding:7px 6px;gap:6px}
+    body.dokun #menuSatirlar{grid-row:1;padding:10px 54px 10px 10px;grid-template-columns:repeat(auto-fill,minmax(min(46%,170px),1fr))} body.dokun #menuNot{grid-column:2;grid-row:2;max-height:52px;font-size:11.5px;padding:6px 11px} body.dokun #menuAlt{grid-column:2;grid-row:3;padding:7px 10px 9px}
     body.dokun .satir{min-height:46px}
     body.dokun #kart{width:46vw;right:calc(var(--sag,0px) + 8px)} body.dokun #kartResim{max-height:30vh;object-fit:contain} body.dokun #kartDugme button{padding:9px 10px}
     body.dokun #kova{width:min(720px,94vw);padding:10px;gap:5px} body.dokun #kova button{padding:3px 4px 5px;font-size:12px} body.dokun #kova button .sim{font-size:19px} body.dokun #kova h4{display:none} body.dokun #kova button small{font-size:10px}

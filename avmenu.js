@@ -162,7 +162,7 @@ const menuKutu = (ad, i, resim, yazi) => `<div id="menuKutu"><div><p class="bas"
 let menuCanta = false; // çantadan açıldı: yalnız Olta ve Donanım
 function menuCiz() {
   $('menuBaslik').textContent = menuCanta ? 'Malzeme çantası' : 'Mera ve takım';
-  const satirlar = menuSatirlari();
+  const satirlar = menuSatirlari(), kaymis = $('menuSatirlar').scrollTop; // liste yeniden yazılınca kaydırdığın yerde kalsın
   menuSira = Math.min(menuSira, satirlar.length - 1);
   const kn = kumeNo(satirlar[menuSira][0]); menuYer[KUME[kn][0]] = satirlar[menuSira][0]; $('menu').classList.toggle('ust', menuDuzey === 0);
   const dg = menuDegisti(); $('menuVazgec').hidden = !dg; $('kilavuzAc').hidden = dg; $('menuKapat').textContent = dg ? 'Uygula' : 'Ava dön';
@@ -176,12 +176,17 @@ function menuCiz() {
     if (ad !== 'Mera') { if (i === menuSira && menuDuzey === 2) kutu = menuKutu(ad, i, orta, yazi); return `<div class="satir karo${i === menuSira ? ' secili' : ''}" data-s="${i}">${orta}${yazi}</div>`; }
     return `<div class="satir${i === menuSira ? ' secili' : ''}" data-s="${i}">${orta}<button data-i="${i}" data-y="-1" aria-label="önceki">‹</button>${yazi}<button data-i="${i}" data-y="1" aria-label="sonraki">›</button></div>`;
   }).join('') + kutu + (kn === 0 ? meraHtml() : KUME[kn][0] === 'Donanım' ? kamisHtml() : KUME[kn][0] === 'Olta' ? baglanisHtml() : '');
-  $('menuSatirlar').querySelector('.secili')?.scrollIntoView({ block: 'nearest' });
+  $('menuSatirlar').scrollTop = kaymis;
+  if (!OY.dokunda()) $('menuSatirlar').querySelector('.secili')?.scrollIntoView({ block: 'nearest' });
   const mb = MERALAR[kn === 0 ? bakilan : secim.mera];
   const sevenler = Object.keys(mb.balik).filter((k) => TURLER[k].yem[secim.yem] >= 0.5).sort((a, b) => TURLER[b].yem[secim.yem] - TURLER[a].yem[secim.yem]).slice(0, 5).map((k) => `${TURLER[k].ad} ~${Math.max(1, Math.round(TURLER[k].derin * mera().derin))} m`);
   const dersi = ders(satirlar[menuSira][0]), sans = `${YEMLER[secim.yem]} ile şansın: ${sevenler.join(', ') || 'bu merada zayıf'}.`; // aynı uzun yazı her sekmede tekrarlanmaz
   $('menuNot').textContent = kn === 0 ? `${mb.not}. ${sans} Defter: ${Object.keys(kayit.ozet().turler).length}/${Object.keys(TURLER).length} tür.` : kn === 1 ? `${dersi ? dersi + ' ' : ''}${sans}` : dersi || `${mb.not}.`;
+  if (menuTur === 'av' && OY.o.hal !== 'hazir') $('menuNot').innerHTML = TOPLA();
 }
+// olta suda kalmışsa takım değişmez: menüden çıkmadan toplanır
+const TOPLA = () => '<span class="topla">Olta suda. Takımı değiştirmek için topla. <button data-topla>Oltayı topla</button></span>';
+$('menuNot').addEventListener('click', (e) => { if (!e.target.closest('[data-topla]')) return; if (!['suzul', 'bekle', 'vurdu', 'ucus'].includes(OY.o.hal)) return void bildir('Önce balığı al, sonra takımı değiştir.', 2.5); OY.oltaTopla(); S.secim(); menuCiz(); });
 // seçili satırın ne işe yaradığı: balıkçılık bilmeyene kısa ders
 function ders(ad) {
   const h = guc4(), sinir = ['Kamış', 'Kamış türü', 'Makine', 'İp / misina', 'Köstek', 'İğne'].includes(ad) ? ` Takımın ~${Math.max(1, Math.round(h.kg))} kg balığı taşır; en zayıf halka: ${h.ad}. Daha irisi koparabilir.` : '';
@@ -205,7 +210,7 @@ const TAKIM_SATIR = new Set(['Bu meraya git', ...KUME.filter((k) => ['Olta', 'Do
 function menuUyar(m, sure) { bildir(m, sure); S.carpma(0.05); $('menuNot').innerHTML = `<b class="uyar">${$('bildirim').innerHTML}</b>`; }
 function menuDegis(i, y) {
   menuSira = i; const satir = menuSatirlari()[i];
-  if (OY.o.hal !== 'hazir' && TAKIM_SATIR.has(satir[0])) { menuCiz(); return void menuUyar(`Olta suda. Önce topla (${OY.dokunda() ? 'Hızlı sar' : kol.bagli ? '✕: hızlı sar' : 'Enter: hızlı sar'}), sonra değiştir.`, 3); }
+  if (OY.o.hal !== 'hazir' && TAKIM_SATIR.has(satir[0])) { menuCiz(); S.carpma(0.05); return; }
   if (TAKIM_SATIR.has(satir[0]) && !['Bu meraya git', 'Yem', 'Yem boyu', 'Şamandıra boyu'].includes(satir[0]) && !cantaElde()) { menuCiz(); return void menuUyar(CANTA_UZAK, 4); }
   satir[2](y);
   if (menuTur === 'ayar' || !menuAcik) return; // Ayarlar'a ya da odaya geçildi

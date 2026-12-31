@@ -16,7 +16,7 @@
   * { touch-action: manipulation; } /* çift dokununca yaklaşmasın */
   html, body { margin: 0; height: 100%; overflow: hidden; background: #10222c; font-family: system-ui, sans-serif; color: #fff; }
   * { scrollbar-width: thin; scrollbar-color: rgba(150,205,228,.45) transparent; }
-  canvas { display: block; touch-action: none; }
+  canvas { display: block; } body > canvas { touch-action: none; } /* yalnız oyun sahnesi: listedeki balık resmine değen parmak listeyi kaydırabilsin */
   div { text-shadow: 0 1px 4px rgba(0,0,0,.8); }
   [hidden] { display: none !important; }
   button { font: inherit; padding: 8px 14px; border: 0; border-radius: 10px; background: #fff; color: var(--koyu); cursor: pointer; }
@@ -73,15 +73,15 @@
 
 
   /* mera ve takım menüsü */
-  #menu { position: fixed; inset: 0; margin: auto; width: min(860px, 95vw); height: min(520px, 94vh); height: min(520px, 94dvh); z-index: 6; display: grid; grid-template: auto 1fr auto auto / 176px 1fr; overflow: hidden; border-radius: 20px; background: var(--panel); border: 1px solid var(--cizgi); box-shadow: 0 20px 60px rgba(0,0,0,.55); }
+  #menu { position: fixed; inset: 0; margin: auto; width: min(860px, 95vw); height: min(520px, 94vh); height: min(520px, 94dvh); z-index: 6; display: grid; grid-template: auto minmax(0, 1fr) auto auto / 176px minmax(0, 1fr); overflow: hidden; border-radius: 20px; background: var(--panel); border: 1px solid var(--cizgi); box-shadow: 0 20px 60px rgba(0,0,0,.55); }
   #menu div { text-shadow: none; }
   #menuBaslik { grid-column: 1 / -1; padding: 14px 20px; font-size: 20px; font-weight: 800; border-bottom: 1px solid var(--cizgi); }
-  #menuGrup { grid-row: 2 / 5; display: flex; flex-direction: column; gap: 6px; padding: 12px 10px; background: rgba(0,0,0,.16); }
+  #menuGrup { grid-row: 2 / 5; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 6px; padding: 12px 10px; background: rgba(0,0,0,.16); }
   #menuGrup button { display: flex; align-items: center; gap: 9px; padding: 8px 10px; background: none; color: #dcebf2; font-weight: 600; font-size: 14px; text-align: left; } #menuGrup button.on { background: var(--altin); color: var(--koyu); } #menuGrup .sim { font-size: 17px; }
-  #menuSatirlar { overflow: auto; padding: 12px 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 7px; align-content: start; }
+  #menuSatirlar { min-height: 0; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; padding: 12px 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 7px; align-content: start; }
   .satir { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 3px 8px; box-sizing: border-box; border-radius: 12px; background: rgba(255,255,255,.055); border: 2px solid transparent; }
   .satir.secili { background: rgba(255,209,102,.13); border-color: var(--altin); }
-  .satir .sim { font-size: 20px; } .satir > .cizim { flex: none; width: 27px; height: 27px; margin: 0 3px; color: #9fd8f2; } .satir p i { display: block; font-style: normal; font-size: 11.5px; color: #a9c4d1; margin-top: 1px; } .kamisKart .fy { white-space: nowrap; } #menuNot .uyar { display: block; color: var(--altin); font-size: 13.5px; line-height: 1.45; }
+  .satir .sim { font-size: 20px; } .satir > .cizim { flex: none; width: 27px; height: 27px; margin: 0 3px; color: #9fd8f2; } .satir p i { display: block; font-style: normal; font-size: 11.5px; color: #a9c4d1; margin-top: 1px; } .kamisKart .fy { white-space: nowrap; } #menuNot .topla { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--altin); font-weight: 700; } #menuNot .topla button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 10px; } #menuNot .uyar { display: block; color: var(--altin); font-size: 13.5px; line-height: 1.45; }
   .satir p { flex: 1; min-width: 0; margin: 0; text-align: center; } .satir small { display: block; font-size: 11.5px; color: var(--soluk); } .satir b { display: block; font-size: 14px; font-weight: 700; line-height: 1.25; }
   .satir button { width: 38px; height: 38px; flex: none; padding: 0 0 3px; border-radius: 12px; background: rgba(255,255,255,.12); color: #fff; font-size: 22px; line-height: 1; } .satir.secili button { background: var(--altin); color: var(--koyu); }
   #menu.ust .satir.secili { background: rgba(255,255,255,.055); border-color: transparent; } #menu.ust .satir.secili button { background: rgba(255,255,255,.12); color: #fff; } #menu.ust #menuSatirlar { opacity: .6; } #menu.ust #menuGrup button.on { box-shadow: 0 0 0 3px #fff; } body.dokun #menu #menuSatirlar { opacity: 1; } body.dokun #menu #menuGrup button.on { box-shadow: none; }

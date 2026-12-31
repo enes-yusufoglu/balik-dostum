@@ -61,6 +61,8 @@ function hud(dt) {
   if (atTus) {
     let yazi = o.hal === 'kaldir' && o.yol === 'el' ? 'TEKNEYE AL' : o.hal === 'cekim' && o.kepce && o.dinc <= 0.4 ? (ustte() ? 'KALDIR' : 'KEPÇE') : o.hal === 'guverte' ? 'TUT' : OY.seciciAcik || (o.hal === 'hazir' && !yemHazir()) ? 'YEM TAK' : dikeyAt() ? 'BIRAK' : 'AT';
     const iskelede = o.hal === 'hazir' && !OY.dumen && OY.sefer.bagli && !OY.limanAv(), hy = OY.hal.yakin(); if (iskelede && !OY.seciciAcik) yazi = OY.atmde() ? 'BANKA' : hy === 'sat' ? 'SAT' : hy === 'magaza' ? 'DÜKKÂN' : hy === 'market' ? 'MARKET' : hy === 'kedi' ? 'BESLE' : karada(konum.x, konum.z) || yuksekte() || !OY.acilir() ? '' : 'AÇIL'; else if (o.hal === 'hazir' && !OY.dumen && yuksekte() && !(ustAvda() && yemHazir())) yazi = ''; else if (OY.dumen && OY.sefer.yanasir) yazi = 'YANAŞ';
+    if (o.hal === 'hazir' && OY.elBos && !OY.seciciAcik && (yazi === 'AT' || yazi === 'BIRAK' || (yazi === 'YEM TAK' && !sade()))) yazi = 'OLTAYI AL'; // elin boşken bu düğme oltayı alır: yazısı da onu söyler
+    document.body.classList.toggle('buyukAl', yazi === 'OLTAYI AL');
     if (atTus.lastChild.textContent !== yazi) { atTus.lastChild.textContent = yazi; const s = atTus.querySelector('.sim'); if (s) s.outerHTML = simge(OY.AT_SIMGE[yazi] ?? 'igne'); }
     atTus.classList.toggle('parla', yazi === 'KEPÇE' || yazi === 'KALDIR' || yazi === 'TEKNEYE AL');
     atTus.classList.toggle('yok', o.hal === 'cekim' ? yazi !== 'KEPÇE' && yazi !== 'KALDIR' : o.hal === 'kaldir' ? yazi !== 'TEKNEYE AL' : !yazi || !['hazir', 'guverte'].includes(o.hal) || (OY.dumen && yazi !== 'YANAŞ'));
@@ -68,10 +70,11 @@ function hud(dt) {
   if (telTus ??= document.querySelector('#dokun .tel')) {
     const ac = !!o.acik && o.hal !== 'hazir', y = ac ? 'Teli kapat' : 'Teli aç';
     if (telTus.lastChild.textContent !== y) { telTus.lastChild.textContent = y; telTus.classList.toggle('acik', ac); telTus.setAttribute('aria-pressed', ac); }
+    telTus.classList.toggle('parla', ac && o.hal === 'bekle' && !!o.dipte && dipli());
     telTus.classList.toggle('yok', o.hal === 'hazir' && atTus?.lastChild.textContent !== 'AT');
   }
   const kl = !kol.bagli;
-  let baslik = '', alt = '';
+  let baslik = '', alt = '', dipHali = '';
   if (o.hal === 'hazir') {
     baslik = OY.seciciAcik ? 'Yem seç' : yemHazir() ? 'Oltayı at' : 'Yem tak';
     alt = kl ? 'Sol tık: basılı tut, bırak · V: Oltayı bırak'
@@ -93,7 +96,7 @@ function hud(dt) {
         atcek: (kl ? '↑: Yemi zıplat' : 'Kolu kaldır, yemi zıplat') + (o.ipSon && !o.dipte ? ` · ${L2}: Daha derine sal` : ''),
       };
       alt = o.takili ? 'Kamışı sertçe silkele' : ipucu[secim.takim] ?? dipIpucu;
-      const dd = dipDerin(yem.x, yem.z);
+      const dd = dipDerin(yem.x, yem.z); dipHali = o.takili ? 'takili' : dipG ? 'dipte' : o.acik ? 'iniyor' : 'askida';
       baslik = `${o.derin.toFixed(0)} / ${dd.toFixed(0)} m` + (gercek() && !o.takili && !dipG && !o.acik && dipli() && turSay(dd - o.derin) > 0 ? ` · Dipten ${turSay(dd - o.derin)} tur yukarıda` : '') + (o.takili ? ' · TAKILDI' : dipG ? ' · Dipte' : o.acik ? ' · İniyor' : '') + (klipsM() && (o.acik || klipste()) ? ` · Klips ${metreYaz(klipsM())}` : '');
   } else if (o.hal === 'vurdu') { baslik = 'TASMALA!'; alt = kl ? '↑ tuşu' : yumusakOlur() ? 'Kolu yukarı kaldır' : 'R2’yi sıkıp kolu sertçe kaldır'; }
   else if (o.hal === 'cekim') {
@@ -118,7 +121,7 @@ function hud(dt) {
     if (OY.dumen) alt = 'Çubukla sür';
     else if (OY.seciciAcik) alt = '';
     else if (o.hal === 'hazir') alt = !yemHazir() ? (masada() ? '' : 'Orta masadaki yem kutuna yürü') : dikeyAt() ? (sade() ? '' : 'Tel aç: dibe bırak') : 'Basılı tut, güç dolunca bırak';
-    else if (o.hal === 'bekle') alt = OY.dolas.kim ? 'Birlikte çözün ya da topla' : o.takili ? 'Kamışı yukarı çekip silkele' : 'Balık vurunca kamışı hızla yukarı çek';
+    else if (o.hal === 'bekle') alt = OY.dolas.kim ? 'Birlikte çözün ya da topla' : o.takili ? 'Kamışı yukarı çekip silkele' : dipli() && o.acik ? (dipHali === 'dipte' ? 'Kurşun dipte: teli kapat' : 'Kurşun iniyor, dibe değince teli kapat') : 'Balık vurunca kamışı hızla yukarı çek';
     else if (o.hal === 'vurdu') alt = 'Kamışı hızla yukarı çek!';
     else if (o.hal === 'guverte') alt = '';
     else if (o.hal === 'cekim' && o.kepceT == null) { if (o.kepce && o.dinc <= 0.4) { baslik = 'Balık yanında'; alt = ustte() ? 'KALDIR: kamışla al' : 'KEPÇE ya da kamışı kaldır'; } else if (sade() && !OY.gerDurum) alt = 'Kamışı kaldır, indirirken SAR'; }
@@ -128,12 +131,12 @@ function hud(dt) {
   else if (o.hal === 'hazir' && OY.elBos && !OY.dumen && !OY.seciciAcik) { baslik = 'Elin boş'; alt = dokunda() ? 'Oltayı al düğmesine bas' : (kl ? 'R' : '↑') + ': Oltayı al'; }
   if (o.hal === 'hazir' && !OY.seciciAcik && !OY.yemleme.nisan) { // iskele ve yol
     const x = dokunda() ? '' : kl ? 'X: ' : '✕: ', kr = OY.sefer.bagli && karada(konum.x, konum.z), y = OY.hal.yakin();
-    const kaptanYaz = (x) => { baslik = OY.kaptanUyuyor() ? 'Osman Kaptan uyuyor' : 'Osman Kaptan'; alt = x ? (kl ? 'X: ' : '✕: ') + (OY.temas.bekler('kaptan') ? 'Cevap ver' : OY.kaptanUyuyor() ? 'Uyandır' : 'Konuş, yaz') : 'Dokun: konuş, yaz'; };
+    const kaptanYaz = (x) => { baslik = OY.kaptanUyuyor() ? 'Osman Kaptan uyuyor' : 'Osman Kaptan'; alt = x ? (kl ? 'X: ' : '✕: ') + (OY.temas.bekler('kaptan') ? 'Cevap ver' : OY.kaptanUyuyor() ? 'Uyandır' : 'Konuş, yaz') : 'Dokun, ' + (OY.temas.bekler('kaptan') ? 'cevap ver' : OY.kaptanUyuyor() ? 'uyandır' : 'konuş'); };
     if (kaptanaBakar()) kaptanYaz(x);
     else if (arkadasaBakar()) { baslik = arkadasaBakar().ad; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + 'selamlaş, paylaş'; }
     else if (OY.dumen) { if (OY.sefer.yanasir) { baslik = 'İskeleye geldik'; alt = x + 'yanaş'; } else if (OY.sefer.bagli) alt = OY.sefer.kalkiyor ? 'Kalkıyoruz' : 'Gaz ver: kalk'; else if (OY.sefer.yol) alt = `${OY.sefer.yol.ad} yolu, oku izle · ${sureYaz(OY.sefer.yol.kalan / 9 + 5)}`; }
     else if (kr && OY.atmde()) { baslik = 'Bankamatik'; alt = x + 'para yatır, çek'; }
-    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'magaza' ? 'Yem ve av dükkânı' : y === 'market' ? 'Çarşı Market' : y === 'kedi' ? 'Kedi ve köpek' : esnaf.yakin(...kiyiya(konum.x, konum.z)) ? esnaf.kisi(esnaf.yakin(...kiyiya(konum.x, konum.z))).ad : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'magaza' || y === 'market' ? x + 'aç' : esnaf.yakin(...kiyiya(konum.x, konum.z)) ? x + 'konuş' : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
+    else if (kr) { baslik = y === 'sat' ? 'Balık sat' : y === 'magaza' ? 'Yem ve av dükkânı' : y === 'market' ? 'Çarşı Market' : y === 'kedi' ? 'Kedi ve köpek' : esnaf.yakin(...kiyiya(konum.x, konum.z)) ? esnaf.kisi(esnaf.yakin(...kiyiya(konum.x, konum.z))).ad : 'İskele'; alt = y === 'kedi' ? x + (para.liste.length ? 'balık ver' : 'sev') : y === 'sat' || y === 'magaza' || y === 'market' ? x + 'aç' : esnaf.yakin(...kiyiya(konum.x, konum.z)) ? (x || 'Dokun, ') + 'konuş' : para.liste.length ? 'Tezgâha git, sat' : 'Tekneye bin'; }
     else if (oltalikta() && !demirde()) { baslik = 'Oltan burada'; alt = dokunda() ? 'Dokun, al' : (kl ? 'X' : '✕') + ': al'; }
     else if (demirde()) { baslik = zincir.h > 0 ? 'Demir iniyor' : zincir.h < 0 ? 'Demir çekiliyor' : OY.demirli ? 'Demir dipte' : 'Demir yukarıda'; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + (OY.demirli ? 'çek' : 'bırak'); }
     else if (!OY.sefer.kalkiyor && OY.sofrada()) { const y = OY.sofra.yazi(OY.sofrada()); baslik = y[0]; alt = (x ? (kl ? 'X: ' : '✕: ') : 'Dokun, ') + y[1]; }
@@ -158,6 +161,7 @@ function hud(dt) {
   }
   if (OY.yemleme.nisan) { baslik = 'Yem at'; alt = `Basılı tut: halka uzar · bırak: at${dokunda() ? '' : ` · ${kl ? 'Esc' : '◯'}: vazgeç`}`; }
   if (OY.menuAcik) baslik = alt = '';
+  { const k = $('durumKart').dataset; if (k.dip !== dipHali) k.dip = dipHali; }
   yazHtml('baslik', tusla(basHarf(telefonca(baslik))).replace(/^Kamışı (kaldır|indir)$/, (_, a) => kamisOk(a === 'kaldır')));
   yazHtml('alt', tusla(basHarf(telefonca(alt))));
   if (nesneTus ??= document.querySelector('#dokun .nesneTus')) { // telefon: baktığın eşyanın tek düğmesi

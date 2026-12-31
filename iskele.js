@@ -280,7 +280,7 @@ export function kiyiKur({ sahne, ada, isikNoktalari, sadelestir }) {
     const ters = Math.cos(t.h - poz.h) < 0; if (ters !== kara.ters) { kara.ters = ters; ipDuz.visible = !ters; ipTers.visible = ters; }
     const [x, z] = yerele(t, poz.x, poz.z); kok.position.set(x, 0, z); kok.rotation.y = poz.h - t.h;
     uzaklik = Math.hypot(x, z); ayrinti.visible = uzaklik < (grafik.d.sadeMalzeme ? 105 : 150);
-    const s = uzaklik > (tasSade ? 82 : 90); if (s !== tasSade) { tasSade = s; for (const m of taslar) m.geometry = s ? tasUzak : m.userData.tas; } // uzakta taş 80 yerine 20 üçgen
+    const u = grafik.d.uzak, s = u > 3.9 || uzaklik > (u > 2.4 ? 40 : 90) - (tasSade ? 8 : 0); if (s !== tasSade) { tasSade = s; for (const m of taslar) m.geometry = s ? tasUzak : m.userData.tas; } // uzakta taş 80 yerine 20 üçgen
   }
   return {
     hazir: Promise.all([hazir, pati.hazir]), tepe,

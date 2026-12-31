@@ -84,9 +84,9 @@ export function sallan(dt, t, hiz, donus, oran, yuk = [0, 0]) {
 export const guverteY = (x, z) => salinim.y + x * salinim.rz - z * salinim.rx;
 
 // ---------- su yüzeyi: çevresi sık, uzağı seyrek ağ ----------
-export function suAgi() {
-  const N = 112, r = [0]; let a = 0;
-  while (a < 2500) { a += Math.max(0.7, a * 0.075); r.push(Math.min(a, 2500)); }
+export function suAgi(sik = 1) { // sik: 1 tam, 0.6 hafif seviye. Teknenin dibi hep aynı sıklıkta, seyrelen yer uzaktır
+  const N = Math.round(112 * sik), r = [0]; let a = 0;
+  while (a < 2500) { a += Math.max(0.7, a * 0.075 / sik); r.push(Math.min(a, 2500)); }
   const p = [0, 0, 0], idx = [];
   for (let i = 1; i < r.length; i++) for (let j = 0; j < N; j++) { const q = j / N * Math.PI * 2; p.push(Math.cos(q) * r[i], Math.sin(q) * r[i], 0); }
   const no = (i, j) => 1 + (i - 1) * N + j % N;

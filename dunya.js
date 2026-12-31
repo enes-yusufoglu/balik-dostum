@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { grafik } from './grafik.js';
 import { birlestir, duzBirles } from './birlestir.js';
-import { uzakAyrinti } from './lod.js';
+import { uzakAyrinti, bolumle, bolumAyrinti } from './lod.js';
 import { topluKur } from './toplu.js';
 import { Water } from 'three/addons/objects/Water.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -552,7 +552,7 @@ export function dunyaKur(sahne, cizici, kamera) {
   const fener = new THREE.PointLight(0xffd9a0, 0, 16, 1.6); fener.position.set(0, 2.25 + YUKSEK, -1.9); fener.visible = V.g > 0.3; // gece kamaranın arkasında güverte lambası
   sahne.add(isik, gokIsik);
 
-  const su = new Water(suAgi(), {
+  const su = new Water(suAgi(grafik.d.suSik), {
     textureWidth: 384, textureHeight: 384, waterNormals: suNormali(),
     sunDirection: gunes.clone(), sunColor: V.gunesSu, waterColor: V.su,
     distortionScale: 1.5, fog: true,
@@ -632,6 +632,8 @@ export function dunyaKur(sahne, cizici, kamera) {
   }
   // hafif seviyelerde teknenin düz renkli parçaları tek ağda çizilir; güverte, ahşap, cam ve ekran ayrı kalır
   const tekneBirles = () => duzBirles(tekne.getObjectByName('tekne'), grafik.d.sadeMalzeme, ['cam', 'ekran', 'guverte', 'ahsap']);
+  const bolumler = []; let bolNo = 0;
+  function tekneBol() { const k = tekne.getObjectByName('tekne'); if (k) for (const n of [...k.children]) if (n.isMesh && n.visible && !n.isSkinnedMesh && !n.isInstancedMesh && !Array.isArray(n.material) && !n.material.transparent && !n.userData.bolumler && (n.geometry.index?.count ?? n.geometry.attributes.position.count) > 12000) bolumler.push(...bolumle(n)); }
   // gölge alanı dardır: karada yürüyenin çevresine taşınır
   const golgeM = { x: 0, z: 0 }, isikYon = new THREE.Vector3(0, 100, 0); sahne.add(isik.target);
   function golgeYer(x, z, zorla) {
@@ -711,7 +713,7 @@ export function dunyaKur(sahne, cizici, kamera) {
 
   const ayrintiBak = uzakAyrinti(kamera), toplu = topluKur(tekne);
   function guncelle(dt, t, akinti = 0, demir = false) {
-    gunAkisi(dt); ayrintiBak([cevre, kiyi.kok]);
+    gunAkisi(dt); ayrintiBak([cevre, kiyi.kok]); if (++bolNo % 15 === 0) bolumAyrinti(bolumler, kamera);
     cevre?.userData.yapilar?.guncelle(t, { gunduz: vakit !== 'gece', yagmur: hava.yagmur, ruzgar: ruzgar.g, kacin: [sonYer, ...filo.liste] });
     cevre?.userData.ciftlik?.guncelle(t, sonYer, seyir.visible);
     { const f = cevre?.userData.fener; // deniz feneri: 8 saniyede iki kez çakar
@@ -900,18 +902,20 @@ export function dunyaKur(sahne, cizici, kamera) {
   let pusV = 0; function pusVer(v) { if (Math.abs(v - pusV) < (v ? 0.004 : 1e-6)) return; pusV = v; havaBoya(); } // açık denizde çöken pus
   function havaVer(h) { if (Math.abs(h.bulut - hava.bulut) + Math.abs(h.yagmur - hava.yagmur) + Math.abs((h.sis ?? 0) - hava.sis) < 0.008) return; hava = { bulut: h.bulut, yagmur: h.yagmur, sis: h.sis ?? 0 }; havaBoya(); }
   function vakitSec() { gunBak = 0; }
+  let suSik = grafik.d.suSik;
   function grafikUygula() {
     const d = grafik.d;
     isik.castShadow = d.golge > 0;
     if (d.golge && isik.shadow.mapSize.x !== d.golge) { isik.shadow.mapSize.setScalar(d.golge); isik.shadow.map?.dispose(); isik.shadow.map = null; }
     cizici.shadowMap.needsUpdate = true;
-    sadelestir(tekne); tekneBirles(); sadelestir(kiyi.kok); kiyi.birles(); lambaAcik = null; vakitBoya(); isit(400);
+    sadelestir(tekne); tekneBirles(); tekneBol(); sadelestir(kiyi.kok); kiyi.birles(); lambaAcik = null; vakitBoya(); isit(400);
     kiyi.tepe.traverse((n) => { // limanın toprağı ve tepeleri de ada dokusunu alır; düşük seviyede düz kalır
       if (!n.isMesh || n.isInstancedMesh || !n.material.isMeshLambertMaterial || !!n.material.userData.yamac === d.ada > 0.4) return;
       if (d.ada > 0.4) yamacDokusu(n.material); else { delete n.material.onBeforeCompile; delete n.material.customProgramCacheKey; }
       n.material.userData.yamac = d.ada > 0.4; n.material.needsUpdate = true;
     });
     if (cevre) { if (cevreAda !== d.ada) cevreKur(cevreId); else sadelestir(cevre); }
+    if (suSik !== d.suSik) { suSik = d.suSik; su.geometry.dispose(); su.geometry = suAgi(suSik); }
     su.material.uniforms.duz.value = d.yansima ? 0 : 1; yansiBoy(); kareNo = 0; iz.boyut(grafik.kat > 5 ? 512 : 256);
     martilar.forEach((k, i) => { if (i >= d.marti) k.kus.visible = false; }); martiSayi = Math.min(martiSayi, d.marti); martiBak = 0;
     zerreGeo.setDrawRange(0, d.zerre); zerreler.visible = false; // su üstünde yüzen taneler nokta nokta yansıma gibi duruyordu

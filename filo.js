@@ -69,11 +69,11 @@ const SG_AD = ['Mavi Vatan', 'Oruç Reis', 'Seyit Onbaşı', 'Piri Reis', 'Nusre
 const zar = (n) => { const x = Math.sin(n * 91.7 + 3.1) * 43758.5453; return x - Math.floor(x); };
 
 // uzaktaki tekne ve tayfası sade eşiyle çizilir; yaklaşınca asıl ağ gelir. Kademe, karesi ekranda yarım noktadan küçükken seçilir
-const HUCRE = [0.07, 0.17]; let esAn = 0;
+const HUCRE = [0.07, 0.17, 0.36], ENAZ = [42, 70, 130]; let esAn = 0; // hafif seviyede daha yakından sadeleşir
 export const ekran = { boy: 720 }; // çizilen gerçek yükseklik
 function esSec(n, m, t) {
   if (!n) return; const e = n.userData, k0 = e.kademe_ ?? -1; let k = -1;
-  HUCRE.forEach((h, i) => { const D = Math.max(i ? 70 : 42, h * ekran.boy / 0.8); if (m > (k0 >= i ? D : D * 1.12)) k = i; }); if (k === k0) return;
+  HUCRE.forEach((h, i) => { const u = grafik.d.uzak, D = Math.max(ENAZ[i] * Math.min(1, 1.6 / u), h * ekran.boy / (0.8 + Math.max(0, u - 1) * 0.2)); if (m > (k0 >= i ? D : D * 1.12)) k = i; }); if (k === k0) return;
   e.asilGeo ??= n.geometry; e.es ??= [];
   if (k >= 0 && !e.es[k]) { if (t - esAn < 0.4 && t >= esAn) return; esAn = t; e.es[k] = uzakEs(e.asilGeo, HUCRE[k]); } // turda bir ağ: kare takılmasın
   e.kademe_ = k; n.geometry = k < 0 ? e.asilGeo : e.es[k];

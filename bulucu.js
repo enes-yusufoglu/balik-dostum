@@ -93,7 +93,7 @@ export function yankiCiz(d) {
   for (let m = adim; m < kademe; m += adim) if (yer(m) < BOY - yz(6)) cihazYazi(c, String(m), GEN - yz(8), yer(m) + yz(3.6), yz(10.5), { hiza: 'right' });
   if (d.isaret) isaretCiz(d.t, en);
   if (d.suda && d.yemDerin > 0.3) { // iğnenin derinliği: balıkla ve diple aynı cetvelde
-    const dipte = d.yemDerin > dipYazi - 0.5, y = yer(dipte ? dipYazi : d.yemDerin) - (dipte ? yz(5) : 0), ys = Math.max(yz(47), y + yz(3.6)), m = d.cekim ? 'balığın ' + vir(d.yemDerin) + ' m' : dipte ? 'yem dipte' : 'yem ' + vir(d.yemDerin) + ' m'; cihazYazi(c, m, yz(6), ys, yz(10.5), { renk: '#ffd166' });
+    const dipte = d.yemDerin > dipYazi - 0.5, y = yer(dipte ? dipYazi : d.yemDerin) - (dipte ? yz(5) : 0), ys = Math.min(BOY - yz(21), Math.max(yz(47), y + yz(3.6))), m = d.cekim ? 'balığın ' + vir(d.yemDerin) + ' m' : dipte ? 'yem dipte' : 'yem ' + vir(d.yemDerin) + ' m'; cihazYazi(c, m, yz(6), ys, yz(10.5), { renk: '#ffd166' });
     c.strokeStyle = '#ffd166'; c.lineWidth = yz(1.1); c.setLineDash([yz(3), yz(3)]); c.beginPath(); c.moveTo(yz(6) + c.measureText(m).width + yz(4), y); c.lineTo(GEN - yz(24), y); c.stroke(); c.setLineDash([]);
   }
   if (hedef && !d.cekim && (hedef.m || !d.isaret)) { const y = Math.max(yz(26), Math.min(ALT - yz(10), hedef.r / kademe * ALT)), x = GEN - yz(42); hedefKose(c, x, y, yz(13), yz(8), yz(1.2)); cihazYazi(c, vir(hedef.d) + ' m', x, y > yz(38) ? y - yz(11) : y + yz(19), yz(10.5), { hiza: 'center' }); }

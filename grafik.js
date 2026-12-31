@@ -41,13 +41,20 @@ const gecerli = (n) => Number.isInteger(n) && n >= 1 && n <= EN_COK;
 kayit ??= {};
 const secili = gecerli(kayit.secili) ? kayit.secili : 0; // 0 = oyuncu henüz seçmedi
 // oyuncunun tek tek değiştirdikleri: seviyenin üstüne yazılır
-const OZEL = { ada: [0.35, 1], sadeMalzeme: [0, 1], golge: [0, 2048], yansima: [0, 768], hafifInsan: [0, 1], marti: [0, 16], zerre: [0, 420], sinir: [0, 60], ipKalin: [0.8, 2] };
+const OZEL = { ada: [0.3, 1], uzak: [0.3, 6], sadeMalzeme: [0, 1], golge: [0, 2048], yansima: [0, 768], hafifInsan: [0, 1], marti: [0, 16], zerre: [0, 420], sinir: [0, 60], ipKalin: [0.8, 2] };
 const ozel = {};
 for (const [k, [a, b]] of Object.entries(OZEL)) { const v = kayit.ozel?.[k]; if (typeof v === 'boolean' || (Number.isFinite(v) && v >= a && v <= b)) ozel[k] = v; }
 
 // telefon ile bilgisayar aynı kademede aynı şeyi çizmez: telefonda uzaktaki ada, kuş, gölge ve yansıma küçük ekranda seçilmez, ama ısıtır ve pili yer
 const TELEFON = (matchMedia('(hover: none) and (pointer: coarse)').matches || /[?&]dokun/.test(location.search));
-const telefonca = (d) => Object.assign(d, { ada: Math.min(d.ada, 0.5), mp: Math.min(d.mp, 1.7), marti: Math.ceil(d.marti / 2), zerre: Math.min(d.zerre, 80), sadeMalzeme: true, hafifInsan: true }, d.yansima && { yansima: Math.min(d.yansima, 256), yansimaKare: Math.max(d.yansimaKare, 4) }, d.golge && { golge: Math.min(d.golge, 768), golgeKare: Math.max(d.golgeKare, 9) }, !d.sinir && { sinir: 60 });
+// Üst kademeler tavana takılıp aynı kalmasın: 13'ten sonrası da her adımda biraz artar, telefonun kaldıracağı kadar
+const basamak = (n, l) => { let v = l[0][1]; for (const [k, d] of l) if (n >= k) v = d; return v; };
+const yumusak = (n, l) => { for (let i = 1; i < l.length; i++) if (n <= l[i][0]) { const [a, p] = l[i - 1], [b, q] = l[i]; return p + (q - p) * (n - a) / (b - a); } return l[l.length - 1][1]; };
+const telefonca = (d, n) => Object.assign(d, { ada: basamak(n, [[1, 0.3], [3, 0.35], [5, 0.45], [7, 0.5], [16, 0.6], [19, 0.7]]), mp: n <= 13 ? d.mp : yumusak(n, [[13, 1.6], [16, 1.85], [20, 2.4]]), marti: Math.ceil(d.marti / 2), sadeMalzeme: true, hafifInsan: true },
+  d.yansima && { yansima: n <= 12 ? d.yansima : basamak(n, [[13, 256], [15, 288], [17, 320], [19, 384]]), yansimaKare: n >= 18 ? 3 : 4 },
+  d.golge && { golge: basamak(n, [[10, 512], [12, 640], [14, 768], [17, 896], [19, 1024]]), golgeKare: basamak(n, [[10, 11], [12, 10], [14, 9], [17, 8], [19, 7]]) }, !d.sinir && { sinir: 60 });
+// uzak: ekranda yarıçapı bundan küçük kalan parça çizilmez (720 satırlık ekranda nokta). Telefonun ekranı küçüktür, aynı nokta daha az seçilir: eşik yüksek
+const uzakEsik = (n) => (TELEFON ? yumusak(n, [[1, 4.5], [4, 3.8], [8, 2.8], [12, 2], [16, 1.4], [20, 0.8]]) : yumusak(n, [[1, 2.6], [6, 2], [12, 1.4], [16, 0.9], [20, 0.5]]));
 export const grafik = {
   telefon: TELEFON,
   get zayif() { return this.seviye <= (TELEFON ? 6 : 3); }, // ekran aletleri ve balık dokusu hafifler
@@ -64,7 +71,7 @@ export const grafik = {
   _d: null,
   get d() {
     if (this._d) return this._d;
-    const d = { ...SEVIYELER[this.seviye] }; if (TELEFON) telefonca(d); Object.assign(d, this.ozel);
+    const d = { ...SEVIYELER[this.seviye] }; if (TELEFON) telefonca(d, this.seviye); d.uzak = uzakEsik(this.seviye); d.suSik = !TELEFON ? 1 : this.seviye <= 4 ? 0.64 : this.seviye <= 9 ? 0.8 : 1; Object.assign(d, this.ozel);
     if (this.tut) { const g = this.tut.golge && !d.golge; Object.assign(d, { sadeMalzeme: this.tut.sadeMalzeme, hafifInsan: this.tut.hafifInsan, ada: this.tut.ada }, g && { golge: 512, golgeKare: 12 }); }
     d.golgeKare ||= 8; d.yansimaKare ||= 4;
     return (this._d = d);

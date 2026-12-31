@@ -212,6 +212,9 @@ const BATIS = { hamur: [0.45, 0.12], yengec: [0.25, 0.1], karides: [0.12, 0.18],
 // dibe varan yem kabuğuna ve sıkılığına göre dakikalarca serili kalır (sn)
 const DIP_OMUR = { hamur: 300, yengec: 420, karides: 300, sardalya: 240, ekmek: 200 };
 export const batis = (tur, d) => ({ hiz: BATIS[tur][0], sure: tur === 'ekmek' ? EKMEK_YUZER + d / BATIS.ekmek[0] : d / BATIS[tur][0] });
+// havada: hava direnci (1/sn) ve rüzgârın savurma payı. Hafif ekmek çabuk yavaşlar, sıkılmış hamur topu dosdoğru gider
+const UCUS = { hamur: [0.25, 0.35], yengec: [0.5, 0.7], karides: [0.8, 1], sardalya: [0.7, 0.9], ekmek: [1.5, 2.2] };
+export const yemDagil = (tur, m) => (0.25 + m * 0.07) * (tur === 'hamur' ? 0.7 : tur === 'ekmek' ? 1.3 : 1); // serpilen alanın yarıçapı (m)
 const EKMEK_YUZER = 60; // sn: ekmek ıslanana kadar yüzeyde
 // yemleme gerçek ölçüyle yürür: bir avuç 125 gram. Doyuruculuk gram başına: kabuklu yem az, yağlı balık çok doyurur
 const AVUC = 125, DOYUM = { hamur: 1.1, yengec: 0.6, karides: 1, sardalya: 1.3, ekmek: 0.9 }, SINDIRIM = 1100;
@@ -257,8 +260,8 @@ export function balikDunyasi(sahne, dunya) {
       const tane = Math.min(70, Math.round(8 + y.miktar * 26)), kalan = Math.ceil(tane * Math.min(1, y.kalan / Math.max(0.01, y.miktar))), dip = dipte(y.x, y.z);
       for (let i = 0; i < kalan && n < PARCA; i++) {
         const d = parcaInis(y, i, dip); if (d > 4) continue;
-        const a = hs(i, 1) * 6.283, r = Math.sqrt(hs(i, 2)) * y.yay, x = y.x + Math.cos(a) * r, z = y.z + Math.sin(a) * r, s = (0.55 + 0.9 * hs(i, 4)) * (1 - d / 5), yuz = d < 0.15;
-        pE.set(i, i * 2.1 + y.t * 0.2, 0); pQ.setFromEuler(pE); pV.set(x, suY(x, z) + 0.035, z); pS.set(s, s * (yuz ? 0.8 : 0.35), s); parca.setMatrixAt(n, pM.compose(pV, pQ, pS));
+        const a = hs(i, 1) * 6.283, r = Math.sqrt(hs(i, 2)) * y.yay, sal = Math.min(1, d) * 0.05, x = y.x + Math.cos(a) * r + Math.sin(y.t * 1.4 + i) * sal, z = y.z + Math.sin(a) * r + Math.cos(y.t * 1.1 + i * 2) * sal, s = (0.55 + 0.9 * hs(i, 4)) * (1 - d / 5), yuz = d < 0.15;
+        pE.set(i + (yuz ? 0 : y.t * 0.9), i * 2.1 + y.t * 0.2, 0); pQ.setFromEuler(pE); pV.set(x, suY(x, z) + 0.035, z); pS.set(s, s * (yuz ? 0.8 : 0.35), s); parca.setMatrixAt(n, pM.compose(pV, pQ, pS));
         parca.setColorAt(n++, pC.copy(parcaRenk[y.tur]).lerp(SUDA, Math.min(0.92, d / 4)));
       }
     }
@@ -556,7 +559,7 @@ export function balikDunyasi(sahne, dunya) {
       }
       const [hizi, iner] = BATIS[y.tur], v = y.tur === 'ekmek' && y.t < EKMEK_YUZER ? 0.015 : hizi;
       y.yay = Math.min(5, y.yay + (y.dipte ? 0.004 : 0.028) * dt); y.inis += v * dt; // indikçe açılır, dipte serili kalır
-      yedir(y, dt, dip);
+      yedir(y, dt, dip); if (y.yiyen && y.derin < 1.2 && Math.random() < dt * Math.min(3, y.yiyen)) { const a = Math.random() * 6.283, r = Math.random() * y.yay; dunya.halkaEkle(y.x + Math.cos(a) * r, y.z + Math.sin(a) * r, 0.22, 0.9); } // yüzeydeki yemi yiyen balık halka bırakır
       if (y.derin < dip - 0.1) {
         y.derin = Math.min(dip, y.derin + v * dt);
         const k = 1 - 0.6 * y.derin / dip; y.x += ax * k * dt; y.z += az * k * dt;
@@ -604,20 +607,20 @@ export function balikDunyasi(sahne, dunya) {
     const y = atis.yem, w = pay / (y.miktar + pay); y.x += (x - y.x) * w; y.z += (z - y.z) * w; y.miktar += pay; y.kalan += pay;
   }
   // el ya da kepçe: `el` {x,y,z} noktasından hedefe savrulur; tekneye düşen güverteyi kirletir
-  function yemAt(el, hx, hz, tur, miktar) {
-    const m = Math.hypot(hx - el.x, hz - el.z), dagil = (0.25 + m * 0.07) * (tur === 'hamur' ? 0.7 : tur === 'ekmek' ? 1.3 : 1);
+  function yemAt(el, hx, hz, tur, miktar, bekle = 0) {
+    const m = Math.hypot(hx - el.x, hz - el.z), dagil = yemDagil(tur, m), [diren, esinti] = UCUS[tur];
     const adet = miktar < 1 ? Math.max(2, Math.round(miktar * 18 * (tur === 'hamur' ? 0.5 : 1))) : Math.round((18 + miktar * 14) * (tur === 'hamur' ? 0.4 : 1)), atis = { adet, tur, miktar, dagil, yem: null }; // hamur avuçta sıkılmış top olarak gider
     for (let i = 0; i < adet; i++) {
       const g = new THREE.Mesh(taneGeo[i % 3 === 0 ? 1 : i % 7 === 0 ? 2 : 0], taneMat[tur]);
       g.scale.setScalar(rastgele(0.6, 1.3) * (tur === 'hamur' ? 2 : 1)); g.visible = false; sahne.add(g);
       const a = rastgele(0, 7), r = Math.sqrt(Math.random()) * dagil; let x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r, on = 0;
-      if (gercek() && tur !== 'hamur' && m > 0.5) { // avuçtan savrulan yem yelpaze açar: atış yönünde uzun, yana dar; önce çıkan uzağa düşer
+      if (tur !== 'hamur' && m > 0.5) { // avuçtan savrulan yem yelpaze açar: atış yönünde uzun, yana dar; önce çıkan uzağa düşer
         const ux = (hx - el.x) / m, uz = (hz - el.z) / m, e = Math.cos(a) * r * 1.7, y = Math.sin(a) * r * 0.8; on = e / dagil;
         x = hx + ux * e - uz * y; z = hz + uz * e + ux * y;
       }
-      const sure = 0.42 + m * 0.055 + rastgele(-0.04, 0.05);
+      const sure = 0.42 + m * 0.055 + rastgele(-0.04, 0.05), sonum = (1 - Math.exp(-diren * sure)) / diren; // direnç hesaba katılır: tane yine nişan aldığın yere varır
       g.position.set(el.x + rastgele(-0.05, 0.05), el.y, el.z + rastgele(-0.05, 0.05));
-      taneler.push({ m: g, t: gercek() ? -0.1 + on * 0.05 - Math.random() * 0.05 : -Math.random() * 0.12, don: rastgele(-9, 9), atis, v: new THREE.Vector3((x - el.x) / sure, (4.9 * sure * sure - el.y) / sure, (z - el.z) / sure) });
+      taneler.push({ m: g, t: -bekle - 0.1 + on * 0.05 - Math.random() * 0.05, don: rastgele(-9, 9), diren, esinti, atis, v: new THREE.Vector3((x - el.x) / sonum, (9.8 / diren * sure - el.y) / sonum - 9.8 / diren, (z - el.z) / sonum) });
     }
     return atis;
   }
@@ -880,12 +883,12 @@ export function balikDunyasi(sahne, dunya) {
       n.t += dt;
       if (n.t < 0) return true;
       const m = n.m, q = m.position; m.visible = true;
-      n.v.y -= 9.8 * dt; n.v.x += (ruzgar.x ?? 0.8) * rz * 1.2 * dt; n.v.z += (ruzgar.z ?? 0.3) * rz * 1.2 * dt;
+      const s = Math.exp(-n.diren * dt), es = rz * 1.2 * n.esinti * dt; n.v.multiplyScalar(s); n.v.y -= 9.8 * dt; n.v.x += (ruzgar.x ?? 0.8) * es; n.v.z += (ruzgar.z ?? 0.3) * es;
       q.addScaledVector(n.v, dt); m.rotation.x += n.don * dt; m.rotation.z += n.don * 0.6 * dt;
       const zemin = kirli?.zemin(q.x, q.z) ?? 0;
       if (q.y > zemin || n.v.y > 0) return true;
       if (zemin > 0) kirli.kirinti(q.x, q.z, n.atis.tur);
-      else { if (Math.random() < 0.6) dunya.halkaEkle(q.x, q.z, rastgele(0.1, 0.25), 0.8); if (Math.random() < 0.3) dunya.sicrat(q.x, q.z, 0.04); suyaDustu(q.x, q.z, n.atis); }
+      else { const iri = m.scale.x; if (Math.random() < 0.6) dunya.halkaEkle(q.x, q.z, (0.06 + iri * 0.12) * rastgele(0.8, 1.3), 0.6 + iri * 0.3); if (Math.random() < 0.3) dunya.sicrat(q.x, q.z, 0.015 + iri * 0.025); suyaDustu(q.x, q.z, n.atis); }
       sahne.remove(m);
       return false;
     });
