@@ -62,11 +62,13 @@ export function ayarlarKur(o) {
   };
   const ozel = (ad, k, liste, not) => sec(ad, liste, () => yakini(liste, grafik.d[k]), (v) => { grafik.ozel[k] = v; grafik.sakla(); o.grafikUygula(grafik.seviye); }, undefined, not);
 
+  let guncN = 20; // liste parça parça açılır: 300 sürümü birden çizmek telefonu yorar
   const BOLUM = {
     'Güncellemeler': () => [
       is(`Sürüm: ${SURUM.ad}`, () => (o.guncel().yeni ? 'Güncelle' : bakti || 'Yeni sürüm var mı?'), async () => { sonTik = sonTik.filter((t) => Date.now() - t < 4000).concat(Date.now()); if (sonTik.length >= 5) { sonTik = []; return yonetici(); } if (o.guncel().yeni) return o.guncel().uygula(); bakti = 'Bakılıyor…'; ciz(); bakti = (await o.guncel().denetle()) ? '' : 'Güncel ✓'; ciz(); setTimeout(() => { bakti = ''; }, 4000); }, 'Yeni sürüm çıkınca ekranda hatırlatılır, ne zaman güncelleyeceğini sen seçersin. Oyunu kapatıp açınca da yeni sürüm gelir.'),
       ...(okunmayan() ? [is(`${okunmayan()} okunmamış güncelleme`, () => 'Hepsini okudum', hepsiOkundu, 'Okuduğunun üstüne dokun (kolda X): işareti kalkar. En yenisi üstte.')] : []),
-      ...GECMIS.map((g) => ({ ad: g.surum ?? String(g.no), tur: 'gunc', g, not: okundu(g.no) ? 'Okudun.' : 'Okuyunca üstüne dokun (kolda X, klavyede Enter): işareti kalkar.' })),
+      ...GECMIS.slice(0, guncN).map((g) => ({ ad: g.surum ?? String(g.no), tur: 'gunc', g, not: okundu(g.no) ? 'Okudun.' : 'Okuyunca üstüne dokun (kolda X, klavyede Enter): işareti kalkar.' })),
+      ...(GECMIS.length > guncN ? [is('Daha eski sürümler', () => `${GECMIS.length - guncN} tane daha`, () => { guncN += 20; ciz(); })] : []),
     ],
     Karakterim: () => karakterSatirlari(() => onizle.goster()),
     'Görüntü': () => [
@@ -287,7 +289,7 @@ export function ayarlarKur(o) {
 #ayarlar header b{font-size:19px}
 #ayarlar button{font:600 13.5px system-ui;border:0;border-radius:9px;padding:8px 12px;background:#223a5f;color:#eef6fa;cursor:pointer}
 #ayarlar nav{grid-row:2/5;display:flex;flex-direction:column;gap:5px;padding:12px 10px;background:#00000026;overflow:auto}
-#ayarlar nav button{display:flex;align-items:center;gap:10px;text-align:left;background:none;padding:10px 12px;white-space:nowrap}#ayarlar nav .cizim{width:18px;height:18px;flex:none;opacity:.85}#ayarlar nav button{position:relative}#ayarlar nav .rozet{position:absolute;left:20px;top:2px;margin:0}
+#ayarlar nav button{display:flex;align-items:center;gap:10px;text-align:left;background:none;padding:10px 12px;white-space:nowrap}#ayarlar nav .cizim{width:18px;height:18px;flex:none;opacity:.85}#ayarlar nav button{position:relative}#ayarlar nav .rozet{position:absolute;left:6px;top:2px;margin:0}
 #ayarlar nav button.on{background:var(--secili);color:var(--krem);box-shadow:inset 0 0 0 1.5px var(--krem)}
 #ayarlar .liste{overflow:auto;padding:10px 14px}
 #ayarlar .sat{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,1.5fr);align-items:center;gap:12px;min-height:44px;padding:5px 10px;border-radius:10px;border:2px solid transparent}
@@ -411,7 +413,7 @@ body.dokun #ayarlar .ipucu{display:none}
   function ciz() {
     if (!acikMi || document.activeElement?.type === 'text' && kok.contains(document.activeElement)) return;
     const y = liste.scrollTop;
-    nav.replaceChildren(...ADLAR.map((a) => el('button', { innerHTML: cizim(BOLUM_SIMGE[a]) + a, tabIndex: -1, className: a === bolum ? 'on' : '', onclick: () => gec(a) }, ...(a === 'Güncellemeler' && okunmayan() ? [el('span', { className: 'rozet', textContent: okunmayan() })] : []))));
+    nav.replaceChildren(...ADLAR.map((a) => el('button', { innerHTML: cizim(BOLUM_SIMGE[a]) + a, tabIndex: -1, className: a === bolum ? 'on' : '', onclick: () => gec(a) }, ...(a === 'Güncellemeler' && okunmayan() ? [el('span', { className: 'rozet', textContent: okunmayan() > 9 ? '9+' : okunmayan() })] : []))));
     satirlar = gorunen().map(sar); sira = kirp(sira, 0, satirlar.length - 1);
     const grupAd = (s, i) => (s.grup && s.grup !== satirlar[i - 1]?.grup ? [el('h4', {}, s.grup, el('small', { textContent: s.herkes ? 'teknedeki herkeste geçerli' : s.grup === 'Yalnız sende' ? 'bu cihazda' : '' }))] : []);
     liste.classList.toggle('dos', bolum !== 'Karakterim' && bolum !== 'Güncellemeler');
@@ -421,7 +423,7 @@ body.dokun #ayarlar .ipucu{display:none}
   const olcMu = () => (acikMi && bolum === 'Ses' && mik().istek && mik().izin === 'granted' ? 'ses' : false);
   function karakterMi() { const k = acikMi && bolum === 'Karakterim'; kok.firstChild.classList.toggle('krk', k); altYaz(); if (k) onizle.goster(); else onizle.kapat(); }
   liste.addEventListener('pointerdown', () => icteVer(true), true); nav.addEventListener('click', () => icteVer(true));
-  function gec(a) { if (a !== bolum) ince = false; bolum = a; acikAd = ''; karakterMi(); sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
+  function gec(a) { if (a !== bolum) { ince = false; guncN = 20; } bolum = a; acikAd = ''; karakterMi(); sira = 0; liste.scrollTop = 0; document.activeElement?.blur(); ciz(); nav.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (mik().sinama || olcMu()) mik().sina(olcMu()); }
   const DIZIN_YOK = new Set(['gunc', 'cubuk', 'hareket', 'bilgi']);
   // menüdeki arama için: her bölümün satır adları
   const dizin = () => ADLAR.filter((a) => a !== 'Güncellemeler').flatMap((a) => { try { return BOLUM[a]().filter((s) => !DIZIN_YOK.has(s.tur)).map((s) => ({ bolum: a, ad: s.ad, not: typeof s.not === 'string' ? s.not : '' })); } catch { return []; } });

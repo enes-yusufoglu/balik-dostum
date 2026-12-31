@@ -1,10 +1,9 @@
 {
-  "no": 426,
-  "surum": "426",
-  "ad": "31 Aralık · 426",
+  "no": 427,
+  "surum": "427",
+  "ad": "31 Aralık · 427",
   "notlar": [
-    "Kolun jiroskopu kapalıysa ekranda “Jiroskopu aç” çıkar; Ayarlar, Kol ve kontrol içinde de var",
-    "Menüler sadeleşti, ekranlar lacivert ve turuncu yeni görünüme geçti",
-    "Kişi listesinde takma adlar yazıyor, radar ve sürü yankısı büyüdü"
+    "Güncellemelerde “Hepsini okudum” deyince kırmızı sayı artık kalkıyor",
+    "Güncellemeler sayfası daha hızlı açılır; eskiler “Daha eski sürümler” ile gelir"
   ]
 }

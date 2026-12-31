@@ -9,7 +9,7 @@ export const okunmaDinle = (f) => { dinleyen.push(f); f(); };
 export const okunmaYaz = () => { for (const f of dinleyen) f(); };
 export function isaretle(...no) {
   okunan = new Set([...oku(), ...no]);
-  try { localStorage.setItem(ANAHTAR, JSON.stringify([...okunan].slice(-300))); } catch { /* yer yok: bu oturumda kalır */ }
+  try { localStorage.setItem(ANAHTAR, JSON.stringify([...okunan].slice(-3000))); } catch { /* yer yok: bu oturumda kalır */ }
   okunmaYaz();
 }
 export const hepsiOkundu = () => isaretle(...GECMIS.filter((g) => !okundu(g.no)).map((g) => g.no));
