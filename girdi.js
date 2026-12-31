@@ -56,7 +56,13 @@ for (const olay of ['pointerup', 'pointercancel']) cizici.domElement.addEventLis
 addEventListener('pointerup', () => S.sesAc());
 
 // bilgisayar: tıklayınca fare bakışa kilitlenir, tuşlar duruma göre çalışır (Esc bırakır)
-const dokunda = () => document.body.classList.contains('dokun');
+const dokunda = () => { const l = document.body.classList; return l.contains('dokun') && !l.contains('kolda'); };
+let parmakAn = -1e9; addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') parmakAn = performance.now(); }, true);
+function kolYuzu(v) { // kol bağlıyken ekrandaki parmak düğmeleri çekilir, yazılar kolun tuşlarını söyler; ekrana dokununca düğmeler sekiz saniye geri gelir
+  if (!document.body.classList.contains('dokun')) return;
+  if (v && (v.r2 > 0.3 || v.l2 > 0.3 || Math.max(Math.abs(v.solX), Math.abs(v.solY), Math.abs(v.sagX), Math.abs(v.sagY)) > 0.35 || v.carpi || v.daire || v.kare || v.ucgen || v.l1 || v.r1 || v.yukariTus || v.asagiTus || v.solTus || v.sagTus || v.options || v.create)) parmakAn = -1e9;
+  const k = kol.bagli && performance.now() - parmakAn > 8000; if (k !== document.body.classList.contains('kolda')) document.body.classList.toggle('kolda', k);
+}
 const tus = (tip, code) => dispatchEvent(new KeyboardEvent(tip, { code }));
 const kilitli = () => document.pointerLockElement === cizici.domElement;
 const solTikTusu = () => {
@@ -86,14 +92,15 @@ const koltukYazi = Object.assign(document.createElement('div'), { id: 'koltukYaz
 const tuslar = Object.assign(document.createElement('div'), { id: 'tuslar' });
 const TUS_KLAVYE = [['Sol tık', 'at, sar, tasmala'], ['Sağ tık', 'kamışı kaldır'], ['Tekerlek', 'kalama, yem seç'], ['W|A|S|D', 'yürü · Shift: koş'], ['V|R', 'oltayı çantana koy, çıkar · küpeştede bir daha V: tutucuya tak'], ['↑|↓', 'kamışı kaldır, indir'], ['Enter', 'olta sudayken: hızlı sar, dur · orta tık da olur'], ['B', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['F', 'kova · tut: yem at'], ['R|V', 'kurşunu kaldır, indir'], ['N', 'baştaki ırgatın yanında: demiri bırak, çek'], ['G', 'tut: sandalye çek, buzluğu al'], ['2', 'eğil, doğrul'], ['Tab', 'mera ve takım'], ['P', 'harita: kaptan götürür'], ['X', 'baktığın şeyi kullan: dümen, sandalye, çanta, buzluk, ırgat, televizyon, kaptan · balık gelince kepçe'], ['0', 'radyo ve televizyon: yanında kanal seç, uzakta ses'], ['U', 'sesli hazır söz'], ['I', 'envanter'], ['Y', 'sohbet'], ['M|L', 'mikrofon · ses'], ['Esc', 'bırak, kalk, geri']];
 const TUS_KOL = [['Kol', 'kaldır: kamış kalkar · R2 ile birlikte sert kaldır: tasmala'], ['R2', 'tutup savur: at · sonra sar'], ['L2', 'teli aç, kapat · kapatırken tut: boyu klipsle · açarken tut: klipsi çıkar'], ['LS', 'yürü · yürürken bas: koş · dururken: hazır söz'], ['RS', 'bak'], ['←→', 'kalama'], ['↑↓', 'oltayı çantana koy, çıkar · küpeştede bir daha ↓: tutucuya tak · suda: kurşunu kaldır, indir'], ['✕', 'baktığın şeyi kullan: dümen, sandalye, çanta, buzluk, ırgat, televizyon, kaptan · olta sudayken: hızlı sar, dur'], ['▢', 'kova · tut: yem at · balık gelince: kepçe'], ['△', 'mera ve takım · tut: son takıma dön'], ['◯', 'bırak, kalk, geri · boştayken: eğil'], ['L1', 'bas konuş · sürekli açıkta: mikrofonu aç, kapat'], ['R1', 'karşıya bak · dümende tut: arkaya bak · ↑→↓← ile birlikte: selam, tamam, eyvallah, gel'], ['R3', 'tut: sandalye çek, buzluğu al'], ['Yüzey', 'sola bas: harita · sağa bas: ayrıntılar · mangalda ileri kaydır: çakmak · kedide sağa sola sürt: sev'], ['Create', 'envanter'], ['Options', 'menü ve ayarlar · tut: tuşlar'], ['Mik tuşu', 'mikrofon']];
+const R1_BOS = 'olta sudayken: kamışı kaldır, balık vurunca tasmala · boştayken: karşıya bak · dümende tut: arkaya bak · ↑→↓← ile birlikte: selam, tamam, eyvallah, gel';
 // jiroskopsuz kol: kamış R1 ve sağ çubukla, atış klavyedeki gibi tut-bırak
-const TUS_DUZ = [['R2', 'basılı tut, güç dolunca bırak: at · sonra sar'], ['R1', 'kamışı kaldır · balık vurunca: tasmala'], ['RS', 'bak · olta sudayken yukarı aşağı: kamışı kaldır, indir · hızlı yukarı: tasmala · balık çekerken yana: kamışı yatır'], ...TUS_KOL.filter(([k]) => !['Kol', 'R2', 'R1', 'RS', 'Mik tuşu', 'Yüzey'].includes(k))];
+const TUS_DUZ = [['R2', 'basılı tut, güç dolunca bırak: at · sonra sar'], ['R1', R1_BOS], ['RS', 'bak · olta sudayken yukarı aşağı: kamışı kaldır, indir · hızlı yukarı: tasmala · balık çekerken yana: kamışı yatır'], ...TUS_KOL.filter(([k]) => !['Kol', 'R2', 'R1', 'RS', 'Mik tuşu', 'Yüzey'].includes(k)), ['Yüzey', 'bas: ayrıntılar · tut: harita']];
 let pilDedi = false, tusTuru, kolSoz = false, yabanciAd = '';
 const tusDugme = Object.assign(document.createElement('button'), { id: 'tusDugme', onclick: () => { tusDugme.blur(); tusCevir(); } }); document.body.append(tusDugme);
 const tusYaz = () => {
   if (tusTuru === (tusTuru = kol.bagli ? (kol.duz ? kol.duz.marka + (kol.yalin ? '' : '+') : kol.yalin ? 'ds-' : 'ds') : '')) return; tusKol(!!tusTuru, tusTuru.replace(/[+-]/, ''));
   if (kol.duz?.yabanci && !kolTanit.tanimli(kol.duz.id) && yabanciAd !== kol.duz.id) { yabanciAd = kol.duz.id; kolSoz = true; bildir('Kol bağlandı. Tuşlar karışıksa: Ayarlar, Kol ve kontrol, Tuşları tanıt.', 7); }
-  if (tusTuru && dokunda() && !kolSoz) { kolSoz = true; bildir(kol.yalin ? 'Kol bağlandı. Jiroskop ve titreşim: Ayarlar, Kol ve kontrol.' : 'Kol bağlandı, jiroskop açık.', 5); }
+  if (tusTuru && document.body.classList.contains('dokun') && !kolSoz) { kolSoz = true; bildir(!kol.yalin ? 'Kol tam bağlandı: jiroskop, tetik ve ışık açık.' : navigator.hid && kol.duz?.marka === 'ps' ? 'Kol bağlandı. Jiroskop ve tetik için: Ayarlar, Kol ve kontrol, Tam bağlantı.' : 'Kol bağlandı. Kamış R1 ve sağ çubukla kalkar.', 6); }
   { const dz = kol.duz, bs = $('baglan'); if (dz) $('durum').textContent = dz.ad + ' bağlı'; else if (!tusTuru && / kolu bağlı$/.test($('durum').textContent)) $('durum').textContent = 'Kol bağlı değil'; if (dz) bs.hidden = dz.marka !== 'ps'; else if (!tusTuru) bs.hidden = false; }
   tuslar.innerHTML = `<header><b>Tuşlar</b><button>Gizle ${kol.duz ? '' : tusCiz(tusTuru ? 'Pad' : 'H')}</button></header>` + (kol.yalin ? TUS_DUZ : tusTuru ? TUS_KOL : TUS_KLAVYE).map(([k, a]) => `<span class="tk">${tusDizi(k)}</span><span>${a.replace(/(^|· )(\p{Ll})/gu, (_, x, y) => x + y.toLocaleUpperCase('tr'))}</span>`).join('');
   tuslar.querySelector('button').onclick = () => tusCevir(); tusDugme.innerHTML = `${kol.duz ? '' : tusCiz(tusTuru ? 'Pad' : 'H')}Tuşlar`;
@@ -174,7 +181,7 @@ const tuslarYer = () => { // liste balık bulucunun üstünü kapatmaz: boşluk 
   if (bos > 330) { st.left = ''; st.bottom = (H - c.top + 8) / z + 'px'; st.maxHeight = bos / z + 'px'; }
   else { st.left = (c.right + 10) / z + 'px'; st.bottom = ''; st.maxHeight = (H - ust - 12) / z + 'px'; }
 };
-const tuslarGoster = () => { tusYaz(); const yok = dokunda() || OY.menuAcik || OY.o.hal === 'cekim' || OY.o.hal === 'tuttun'; const once = tuslar.hidden; tuslar.hidden = !tusAcik || yok; if (!tuslar.hidden && (once || ++tusYerS % 40 === 0)) tuslarYer(); tusDugme.hidden = tusAcik || yok; };
+const tuslarGoster = () => { kolYuzu(kol.veri); tusYaz(); const yok = dokunda() || OY.menuAcik || OY.o.hal === 'cekim' || OY.o.hal === 'tuttun'; const once = tuslar.hidden; tuslar.hidden = !tusAcik || yok; if (!tuslar.hidden && (once || ++tusYerS % 40 === 0)) tuslarYer(); tusDugme.hidden = tusAcik || yok; };
 
 let egim = 0, yatis = 0, sonOrnek = 0, r2An = -9;
 // Kolla tasmalama: kamış sertçe kalkarken R2 de sıkılırsa iğne tam oturur (aradaki 0,6 sn hoş görülür). Tek başına kaldırmak da yakalar, iğne biraz daha zayıf tutar
@@ -314,12 +321,13 @@ function cubukHizi(yukari) {
   const an = performance.now(), u = Math.max(0, yukari); while (cubukIz.length > 1 && an - cubukIz[0][0] > 90) cubukIz.shift(); cubukIz.push([an, u]);
   const [t0, u0] = cubukIz[0], fark = u - u0; return fark > 0.35 ? fark * 55 / Math.max(0.03, (an - t0) / 1000) : 0;
 }
+const r1Bos = () => !kol.yalin || OY.o.hal === 'hazir'; // hareket algılayıcısı yoksa R1 yalnız olta sudayken kamıştır
 const duzEski = { r1: false, r2: false };
 function duzBirak() { if (duzEski.r1) klavye.delete('ArrowUp'); if (duzEski.r2) { klavye.delete('Enter'); klavye.add('birak:Enter'); } duzEski.r1 = duzEski.r2 = false; }
 // R1 klavyedeki ↑, R2 (olta eldeyken) Enter gibi çalışır; çekerken sağ çubuk kamışı da oynatır
 function duzKol(g, v, bx, by) {
   const kapali = OY.menuAcik || arayuzAcik() || OY.dumen;
-  if (!v.r1 || kapali) { if (duzEski.r1) klavye.delete('ArrowUp'); duzEski.r1 = false; } else if (!duzEski.r1 && g.r1) { duzEski.r1 = true; klavye.add('ArrowUp'); klavye.add('bas:ArrowUp'); }
+  if (!v.r1 || kapali || OY.o.hal === 'hazir') { if (duzEski.r1) klavye.delete('ArrowUp'); duzEski.r1 = false; } else if (!duzEski.r1 && g.r1) { duzEski.r1 = true; klavye.add('ArrowUp'); klavye.add('bas:ArrowUp'); }
   const at = v.r2 > 0.6 && OY.o.hal === 'hazir' && !kapali && !OY.yemleme.nisan && !(OY.mangal.yanik && OY.mangalYakin()); // yanan mangalın başında R2 yelpazedir, olta atmaz
   if (at && !duzEski.r2) { duzEski.r2 = true; klavye.add('Enter'); klavye.add('bas:Enter'); duzEnter = true; } else if (duzEski.r2 && (v.r2 < 0.35 || kapali || OY.o.hal !== 'hazir')) { duzEski.r2 = false; klavye.delete('Enter'); klavye.add('birak:Enter'); if (kapali) OY.o.dolum = 0; }
   g.yatis = g.kamisYan = 0; g.egim = 0; g.yukari = g.asagi = 0;
@@ -379,7 +387,7 @@ function girdiOku(dt) {
     }
     if (Math.abs(gy) > 1.5) kolYaw += gy * sure * ayar.gyIsaret; kolYaw = sinirla(kolYaw * (1 - sure / 25), -50, 50); // kolun ortadan sapması, derece: kamış o yana biraz daha döner, o açıdan görünür
     g.r1 = basildi('r1', v.r1);
-    if (g.r1 && !OY.menuAcik && !kol.yalin) { bakis.pitch = -0.17; bakis.yaw -= basYaw; basYaw = kolYaw = 0; }
+    if (g.r1 && !OY.menuAcik && r1Bos()) { bakis.pitch = -0.17; bakis.yaw -= basYaw; basYaw = kolYaw = 0; }
     g.l1 = basildi('l1', v.l1);
     g.dumen = basildi('daire', v.daire); g.egil = g.dumen;
     const buyukluk = Math.hypot(v.ax, v.ay, v.az);
@@ -401,7 +409,7 @@ function girdiOku(dt) {
     arkayaBak(!!v.r1 && !!OY.dumen && !OY.menuAcik && !arayuzAcik());
     yuzeyOku(v);
     // her tuş tek iş: konuşma L1 ve mikrofon tuşunda, ayrıntılar dokunmatik yüzeyde; ayarla ikisi yer değiştirir. Pencerede L1 sekme değiştirir
-    const padKonus = !!(ayar.basKonus && ayar.konusTusu && !kol.duz), padBas = basildi('pad', v.pad), mikBas = basildi('mik', v.mik), pencerede = OY.menuAcik || arayuzAcik();
+    const padKonus = !!(ayar.basKonus && ayar.konusTusu && !kol.duz), yuzeyYok = !!kol.duz && v.dokX == null, padBas = yuzeyYok ? tutBas('pad', v.pad, !OY.menuAcik && !arayuzAcik(), haritaAc) : basildi('pad', v.pad), mikBas = basildi('mik', v.mik), pencerede = OY.menuAcik || arayuzAcik();
     konusL1 = !!v.l1 && !padKonus && (konusL1 || (g.l1 && !pencerede));
     if (padBas && !padKonus && v.dokX != null && v.dokX < 0.45) haritaAc(); else if (padKonus ? g.l1 && !pencerede : padBas) ayrintiAc(); // yüzeyin solu harita, sağı ayrıntılar
     OY.oda.konus.basTut('kol', !!(ayar.basKonus && (v.mik || (padKonus ? v.pad : konusL1))));
@@ -412,7 +420,7 @@ function girdiOku(dt) {
     if (basildi('create', v.create) && !OY.bosluk.uyanik() && !OY.sahil?.evet() && !OY.saat?.evet() && !OY.sefer?.evet() && !OY.yemPay.evet() && !OY.sozOneri.onayla()) { if (OY.hal.acik) OY.hal.kapat(); else if (!OY.menuAcik && !arayuzAcik() && OY.o.hal !== 'tuttun') OY.hal.ac(); }
     g.ust = (basildi('yt', v.yukariTus) ? 1 : 0) - (basildi('at', v.asagiTus) ? 1 : 0);
     g.yan = (basildi('sg', v.sagTus) ? 1 : 0) - (basildi('sl', v.solTus) ? 1 : 0);
-    if (v.r1 && (g.ust || g.yan) && !kol.yalin && !OY.menuAcik && !arayuzAcik() && !OY.dumen && !balikta()) { elIsareti(g.ust > 0 ? 'selam' : g.ust < 0 ? 'kalp' : g.yan > 0 ? 'tamam' : 'gel'); g.ust = g.yan = 0; }
+    if (v.r1 && (g.ust || g.yan) && r1Bos() && !OY.menuAcik && !arayuzAcik() && !OY.dumen && !balikta()) { elIsareti(g.ust > 0 ? 'selam' : g.ust < 0 ? 'kalp' : g.yan > 0 ? 'tamam' : 'gel'); g.ust = g.yan = 0; }
     g.kamisYan = sinirla(g.yatis * 1.6 - kolYaw * 0.45, -70, 70); g.canli = !kol.yalin;
     // sağ çubuk her zaman bakış (gövde de döner); kalama yön tuşlarında
     bx = olu(v.sagX); by = olu(v.sagY); g.sag = [bx, by]; if (arayuzAcik()) bx = by = 0; // pencere açıkken bakış durur, haritada imleci gezdirir
@@ -466,7 +474,7 @@ function girdiOku(dt) {
   bakis.pitch = sinirla(bakis.pitch - (by * dt * 1.2 * cubukHiz + fareY * fareHiz) * ters, -0.9, 0.5);
   fareX = fareY = 0;
   g.yanTut = (v?.sagTus || klavye.has('ArrowRight') ? 1 : 0) - (v?.solTus || klavye.has('ArrowLeft') ? 1 : 0);
-  const elde = v?.r1 && !kol.yalin && !balikta(); // R1 + yön tuşu el işaretidir, olta oynamaz
+  const elde = v?.r1 && r1Bos() && !balikta(); // R1 + yön tuşu el işaretidir, olta oynamaz
   g.kaldir = (v?.yukariTus && !elde || klavye.has('KeyR') ? 1 : 0) - (v?.asagiTus && !elde || klavye.has('KeyV') ? 1 : 0);
   if (!OY.menuAcik) g.ust += (bas('KeyR') ? 1 : 0) - (bas('KeyV') ? 1 : 0);
   g.kalama = OY.menuAcik ? 0 : g.yan + (bas('KeyE') ? 1 : 0) - (bas('KeyQ') ? 1 : 0);

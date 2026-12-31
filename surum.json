@@ -1,11 +1,10 @@
 {
-  "no": 424,
-  "surum": "424",
-  "ad": "31 Aralık · 424",
+  "no": 425,
+  "surum": "425",
+  "ad": "31 Aralık · 425",
   "notlar": [
-    "Kalite ayarı artık bütün görüntüyü ölçekler, uzaktakiler telefonda daha hafif çizilir.",
-    "Yem atma yenilendi: kepçe ya da avuçla savurursun, yem rüzgârda dağılıp suya karışır.",
-    "Telefonda kaptana ve eşyalara yaklaşınca büyük bir düğme çıkar, menüler parmakla kayar.",
-    "Tel açık mı kapalı mı daha belli; kurşun dibe değince yazar. Menüden oltayı toplayabilirsin."
+    "Görüntü kalitesi artık 1 ile 100 arası; öbür görüntü ayarları da kaydırmalı",
+    "Otomatik kalite bir takılmada dibe inmez, rahatlayınca yeniden yükselir",
+    "PS5 kolu telefonda ve tablette bilgisayardaki tuşlarla aynı işi yapar"
   ]
 }

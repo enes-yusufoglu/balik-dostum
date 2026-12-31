@@ -12,7 +12,7 @@ import { semaTuval } from './magaza.js';
 import { YEM_PAKET } from './ilerleme.js';
 import * as EK from './ekipman.js';
 import { huyu, kamisBicim, EK_ADI } from './kamisbicim.js';
-import { grafik, COZUNURLUK } from './grafik.js';
+import { grafik } from './grafik.js';
 import { havaSec, ruzgarBak } from './hava.js';
 import { oyunAn } from './saat.js';
 import { ruzgar } from './dunya.js';
@@ -129,8 +129,7 @@ function kamisHtml() {
 }
 const kumeNo = (ad) => KUME.findIndex((k) => k[2].includes(ad));
 // kalite seçilince ayrıntılar ve çözünürlük o kaliteninkine döner
-const kaliteSec = (n) => { grafik.secili = n; grafik.coz = 0; grafik.kis = 1; grafik.ozelSil(); OY.uyardi = false; grafik.sakla(); grafikUygula(n); };
-const cozListe = () => { const tam = Math.round(Math.min(innerWidth, innerHeight) * devicePixelRatio); return COZUNURLUK.filter((c) => !c || c === 9999 || c < tam); };
+const kaliteSec = (n) => { grafik.secili = n; grafik.hafif = false; grafik.coz = 0; grafik.kis = 1; grafik.ozelSil(); OY.uyardi = false; grafik.sakla(); grafikUygula(n); };
 let menuAcik = false, menuSira = 0, menuTur = 'av', menudenGeldi = false;
 const RUZGAR = ['Süt liman', 'Hafif', 'Orta', 'Sert', 'Değişken'], GOK = ['Kendiliğinden', 'Güneşli', 'Bulutlu', 'Yağmurlu'];
 if (!ayar.ruzgarYeni) { ayar.ruzgarYeni = 1; if ((ayar.ruzgar ?? 1) === 1) ayar.ruzgar = 4; } // eski varsayılan hep aynı esiyordu
@@ -292,7 +291,7 @@ const kilavuzAc = () => (menuAcik ? menuBitir(avKaydiAc) : avKaydiAc());
 $('kilavuzAc').onclick = () => { $('kilavuzAc').blur(); kilavuzAc(); };
 
 return {
-  menuCiz, menuAc, kumeyeGec, menuBitir, balikta, kilavuzAc, ayarlarAc, menuSatirlari, MENU, KUME, kumeNo, startBas, RUZGAR, GOK, kaliteSec, cozListe,
+  menuCiz, menuAc, kumeyeGec, menuBitir, balikta, kilavuzAc, ayarlarAc, menuSatirlari, MENU, KUME, kumeNo, startBas, RUZGAR, GOK, kaliteSec,
   oynanisAyar, menuDuzeyVer, ruzgarYuru, menuDegis, fotoAl, get menuAcik() { return menuAcik; }, set menuAcik(v) { menuAcik = v; },
   get menuCanta() { return menuCanta; }, set menuCanta(v) { menuCanta = v; }, get menuTur() { return menuTur; }, set menuTur(v) { menuTur = v; },
   get bakilan() { return bakilan; }, set bakilan(v) { bakilan = v; }, get menuSira() { return menuSira; }, set menuSira(v) { menuSira = v; },

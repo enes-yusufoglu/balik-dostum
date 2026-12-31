@@ -111,7 +111,7 @@ import { EN_HIZ } from './gemi.js';
 import { capa as zincir } from './capa.js';
 import './demirle.js';
 import { izinKur } from './kaptanizin.js';
-import { grafik, SEVIYELER, EN_COK, OLCUM } from './grafik.js';
+import { grafik, EN_COK, OLCUM, TABAN, kaliteAdi, kareSiniri } from './grafik.js';
 import { pilKur } from './pil.js';
 import { golgelikKur } from './golgelik.js';
 import { hizliMatris } from './matris.js';
@@ -166,7 +166,7 @@ const sahne = new THREE.Scene(), murekkep = murekkepKur(sahne); hizliMatris(sahn
 const kamera = new THREE.PerspectiveCamera(68, 1, 0.05, 6000);
 kamera.rotation.order = 'YXZ';
 function boyutla() {
-  olcek = Math.min(devicePixelRatio, grafik.coz ? grafik.coz / Math.max(1, Math.min(innerWidth, innerHeight)) : Math.sqrt(grafik.d.mp * 1e6 / Math.max(1, innerWidth * innerHeight))) * grafik.kis;
+  olcek = Math.min(devicePixelRatio, grafik.coz ? devicePixelRatio * grafik.coz / 100 : Math.sqrt(grafik.d.mp * 1e6 / Math.max(1, innerWidth * innerHeight))) * grafik.kis;
   cizici.setPixelRatio(olcek);
   cizici.setSize(innerWidth, innerHeight);
   kamera.aspect = innerWidth / innerHeight;
@@ -462,7 +462,8 @@ const ZORLUK = ['Kolay', 'Normal', 'Zor'];
 const kursunlu = () => dipli();
 // telefonda varsayılan kolay: kalama, demir, derinlik gibi ayrıntıları oyun kendisi halleder
 const TELEFON = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('dokun');
-const sade = () => ayar.sade ?? TELEFON;
+let kolSade = false; // telefonda kol bağlıyken varsayılan zorluk bilgisayardaki gibidir; olta sudayken değişmez
+const sade = () => ayar.sade ?? (TELEFON && !kolSade);
 // kamış bir yere çarptı ya da yaslandı: hafif dokunuş yalnız duyulur, sert vuruş ve bastırarak yürümek kamışı yıpratır
 let kamisVurT = -9, kamisZor = 0, kamisSoz = -99;
 function kamisTemas(dt) {
@@ -539,7 +540,7 @@ const AVMENU = avMenuKur({
   get tahtaKoy() { return tahtaKoy; }, get tus() { return tus; }, oltaTopla,
 });
 const {
-  menuCiz, menuAc, kumeyeGec, menuBitir, balikta, kilavuzAc, ayarlarAc, menuSatirlari, MENU, KUME, kumeNo, startBas, RUZGAR, GOK, kaliteSec, cozListe,
+  menuCiz, menuAc, kumeyeGec, menuBitir, balikta, kilavuzAc, ayarlarAc, menuSatirlari, MENU, KUME, kumeNo, startBas, RUZGAR, GOK, kaliteSec,
   oynanisAyar, menuDuzeyVer, ruzgarYuru, menuDegis, fotoAl,
 } = AVMENU;
 
@@ -674,7 +675,7 @@ const yem = V(0, 0, -10);
 kayit.uyariKur((m) => bildir(m, 6));
 let bildirimSure = 0;
 const DUZ_YAZI = [['R2: tut, savur', 'R2: tut, dolunca bırak'], ['vurunca kolu yukarı kaldır', 'vurunca R1: Kamışı kaldır'], ['Kolu kaldırıp indir, yem oynasın', 'R1: Kamışı kaldır, bırak, yem oynasın'], ['Kolu kaldır, yemi zıplat', 'R1: Yemi zıplat'], ['R2’yi sıkıp kolu sertçe kaldır', 'R1'], ['Kolu yukarı kaldır', 'R1: Kamışı kaldır'], ['kamışı indir, sonra yukarı çek', 'R1'], ['kamışı yukarı çek', 'R1'], ['Kamışı sertçe silkele', 'R1 ile silkele']];
-const telefonca = (m) => (kol.yalin && !document.body.classList.contains('dokun') ? DUZ_YAZI.reduce((y, [a, b]) => y.replace(a, b), String(m)) : document.body.classList.contains('dokun') ? m
+const telefonca = (m) => (kol.yalin && !dokunda() ? DUZ_YAZI.reduce((y, [a, b]) => y.replace(a, b), String(m)) : dokunda() ? m
   .replace(/R2’y[ei]/g, 'SAR’ı').replace(/R2/g, 'SAR').replace(/L2/g, 'Tel aç').replace(/✕ \/ Enter|✕|Enter/g, 'AT').replace(/Boşluk/g, 'SAR')
   .replace(/▢|\bF(?=:)/g, 'Yemle').replace(/◯( \/ T)?/g, 'Dümen').replace(/ \/ WASD/g, '').replace('↑↓ / R V', 'Derin +/−').replace('↑ tuşu', 'Kamış kolunu yukarı çekmek') : m);
 // ekrandaki kısa yazılar: her parça ve tuştan sonraki iş büyük harfle başlar ("L2: Misinayı sal · Dipte")
@@ -1200,6 +1201,8 @@ addEventListener('pagehide', () => kol.sustur());
 meraKur();
 let once = performance.now(), zaman = 0, kare = 0, olcum = once;
 let isSure = 0, yavasNeden = ''; // kare başına işlemcide geçen süre: yavaşlığın sebebini ayırır
+let kisFps = 0, hizli = 0, cikis = -1e9, tavan = EN_COK; // kisFps: çözünürlük inmeden önceki hız; tavan: denenip takılınan kalite
+let hafifSay = 0, inme = null, elleme = -1e9; // inme: kalite inmeden önceki hali; elleme: düşürmek hıza yaramadı, bu ana kadar görüntüye dokunulmaz
 let kisSay = 0, kisBek = 0, azKare = false, dusuk = 0, uyardi = false;
 let isinSon = once + 8000; // kademe değişince programlar derlenir: o birkaç saniyenin yavaşlığı cihazın hızı sayılmaz
 function akicilik(simdi) {
@@ -1214,23 +1217,46 @@ function akicilik(simdi) {
   azKare = fps < 50;
   cizici.domElement.dataset.fps = fps.toFixed(0) + ' @' + olcek.toFixed(2);
   $('kareSay').hidden = !grafik.kare;
-  if (grafik.kare) $('kareSay').textContent = `${fps.toFixed(0)} kare · ${grafik.ozelMi ? 'Özel' : grafik.d.ad} · ${cizici.domElement.width}×${cizici.domElement.height}${yavasNeden && ` · ${yavasNeden}`}`;
+  if (grafik.kare) $('kareSay').textContent = `${fps.toFixed(0)} kare · ${grafik.ozelMi ? 'Özel' : 'kalite ' + grafik.seviye}${grafik.hafif ? ' · hafif' : ''} · ${cizici.domElement.width}×${cizici.domElement.height}${yavasNeden && ` · ${yavasNeden}`}`;
   // oyuncu seçmediyse ve uzun süre çok takılırsa Çok düşük'e iner; seçtiyse yalnız bir kez haber verir. Balıkla uğraşırken dokunmaz
   // önce çözünürlük geçici olarak iner, rahatlayınca geri çıkar
-  if (ayar.otoCoz !== 0 && !AVMENU.menuAcik) {
+  const mesgul = AVMENU.menuAcik || ['vurdu', 'cekim', 'kaldir', 'guverte'].includes(o.hal);
+  // kaliteyi ölçüm seçti, ekran kartı ona yetiyor: takılınca ilk iş işlemciyi rahatlatmak (30 kare, uzaktaki küçük parça yok), görüntü bozulmaz
+  if (!grafik.secili && !grafik.hafif && !mesgul) {
+    hafifSay = fps < Math.min(36, sinirK * 0.8) ? hafifSay + 1 : 0;
+    if (hafifSay >= 3) { hafifSay = kisSay = dusuk = 0; cikis = simdi; grafik.hafif = true; grafik.kis = 1; grafik.sakla(); grafikUygula(grafik.seviye, false, true); return; }
+  }
+  if (ayar.otoCoz !== 0 && !AVMENU.menuAcik && simdi > elleme) {
     const hedef = Math.min(60, cizSinir || 60);
     kisSay = fps < hedef * 0.75 ? Math.max(1, kisSay + 1) : fps > hedef * 0.93 ? Math.min(-1, kisSay - 1) : Math.min(0, kisSay + 2);
-    if (kisSay >= 3 && grafik.kis > 0.7) { grafik.kis = grafik.kis > 0.9 ? 0.85 : 0.7; kisSay = 0; kisBek = simdi + 60000; boyutla(); return; }
+    if (kisSay >= 3 && grafik.kis > 0.7) { if (grafik.kis === 1) kisFps = fps; grafik.kis = grafik.kis > 0.9 ? 0.85 : 0.7; kisSay = 0; kisBek = simdi + 60000; boyutla(); return; }
     if (kisSay <= -15 && grafik.kis < 1 && simdi > kisBek) { grafik.kis = grafik.kis < 0.8 ? 0.85 : 1; kisSay = 0; boyutla(); return; }
     if (grafik.kis > 0.7 && fps < hedef * 0.75) return;
   }
-  if (uyardi || AVMENU.menuAcik || grafik.seviye === 1 || ['vurdu', 'cekim', 'kaldir', 'guverte'].includes(o.hal)) { dusuk = 0; return; }
-  dusuk = fps < Math.min(grafik.secili ? 25 : dokunur() ? 45 : 34, (cizSinir || 60) * 0.8) ? dusuk + 1 : 0;
+  // rahat gidiyorsa ölçülen kaliteye adım adım geri çıkar; çıkınca takılırsa bu açılışta orayı bir daha denemez
+  const rahat = !grafik.secili && !grafik.ozelMi && grafik.kis === 1 && !AVMENU.menuAcik && (cizSinir || 60) >= (grafik.d.sinir || 60) && fps > sinirK * 0.93;
+  hizli = rahat ? hizli + 1 : 0;
+  if (hizli >= 20 && simdi - cikis > 60000 && o.hal === 'hazir') {
+    const hedefK = Math.min(tavan, grafik.olculen || grafik.seviye);
+    if (grafik.hafif && isMs < 9) { hizli = 0; cikis = simdi; grafik.hafif = false; grafik.sakla(); grafikUygula(grafik.seviye, false, true); return; }
+    if (!grafik.hafif && grafik.seviye < hedefK) { hizli = 0; cikis = simdi; grafik.oto = Math.min(hedefK, grafik.seviye + 5); grafik.sakla(); grafikUygula(grafik.oto, true, true); return; }
+  }
+  if (uyardi || mesgul || simdi < elleme) { dusuk = 0; return; }
+  dusuk = fps < Math.min(grafik.secili ? 25 : dokunur() ? 36 : 34, (cizSinir || 60) * 0.8) ? dusuk + 1 : 0;
   if (dusuk < 4) return;
   dusuk = 0; uyardi = true;
   if (grafik.secili) { bildir(`Oyun takılıyor: ${yavasNeden || 'bilgisayar yoğun'}. ${yavasNeden.startsWith('ekran') ? 'Ayarlar > Görüntü\'den çözünürlüğü ya da kaliteyi düşürebilirsin.' : 'Açık başka programları kapat ya da Ayarlar > Görüntü\'den bir kademe düşür.'}`, 6); return; }
-  uyardi = false; grafik.oto = Math.max(1, grafik.seviye - (fps < 25 ? 3 : fps < 35 ? 2 : 1)); grafik.olcum = OLCUM; grafik.otoGpu = grafik.gpu; grafik.sakla();
-  grafikUygula(grafik.oto, true, true); bildir(`Oyun takılıyordu, grafik kalitesi ${grafik.d.ad} yapıldı. Ayarlar > Görüntü'den değiştirebilirsin.`, 4);
+  uyardi = false; if (simdi - cikis < 90000) tavan = Math.max(TABAN, grafik.seviye - 5);
+  // çözünürlük yarıya indiği halde hız artmadıysa suç ekran kartında değildir: kaliteyi düşürmek görüntüyü bozar, hızı artırmaz
+  const kartDar = kisFps ? fps > kisFps * 1.12 : !yavasNeden.startsWith('işlemci'); kisFps = 0;
+  // düşürmek hızı artırmadıysa geri alınır, üç dakika bir daha denenmez
+  if (inme && simdi - inme.an > 40000) inme = null; // eski düşüş: sebep artık başka olabilir
+  if (inme ? fps < inme.fps * 1.12 : !kartDar) {
+    elleme = simdi + 180000; grafik.kis = 1; if (inme) grafik.oto = inme.seviye; inme = null; grafik.sakla(); grafikUygula(grafik.oto || grafik.seviye, false, true); return;
+  }
+  if (grafik.seviye <= TABAN) { uyardi = true; return; }
+  inme = { seviye: grafik.seviye, fps, an: simdi }; grafik.oto = Math.max(TABAN, grafik.seviye - (fps < 25 ? 15 : fps < 32 ? 10 : 5)); grafik.olcum = OLCUM; grafik.otoGpu = grafik.gpu; grafik.sakla();
+  grafikUygula(grafik.oto, true, true); bildir(`Oyun takılıyordu, grafik kalitesi ${grafik.oto} yapıldı. Rahatlayınca kendiliğinden yükselir.`, 4);
 }
 const AT_SIMGE = { 'OLTAYI AL': 'makara', SAT: 'balik', BUZ: 'kova', 'DÜKKÂN': 'makara', 'GİYİM': 'canta', BESLE: 'sardalya', KAHVE: 'kupa', 'AÇIL': 'dumen', 'YANAŞ': 'capa', 'KEPÇE': 'kepce', 'TEKNEYE AL': 'kaldir', TUT: 'balik', 'YEM TAK': 'kurt' };
 function grafikUygula(n, modelDe = true, yumusak = false) {
@@ -1246,44 +1272,50 @@ async function grafikOlc(oto = false) {
   olcuyor = true;
   try { return await (oto ? otoOlc() : grafikOlc2()); } finally { olcuyor = false; olcum = performance.now(); kare = dusuk = 0; }
 }
+const olcumNotu = {}; // kalite: [kare süresi, işlemcinin payı]
 function olcucu() {
   const gl = cizici.getContext(), nk = new Uint8Array(4), bekle = () => new Promise((r) => setTimeout(r, 30));
   const bak = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.05, 6000); bak.position.set(0, GOZ, 4.5); bak.rotation.set(-0.15, 0, 0);
+  let isindi = false;
   return async (n) => {
-    grafikUygula(n, false);
-    const say = (k) => { const t = performance.now(); for (let i = 0; i < k; i++) { dunya.guncelle(0, zaman); cizici.render(sahne, bak); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, nk); } return (performance.now() - t) / k; };
-    say(1); if (say(1) > 90) return 999; // çok yavaş: uzatmadan geç
+    grafikUygula(n * 5, false);
+    // kalite yalnız ekran kartının yükünü değiştirir: işlemcinin payı düşülür. Yoksa işlemcisi yavaş telefonda hiçbir kademe sığmaz, kalite dibe iner, oyun da hızlanmaz
+    let isl = 0;
+    const say = (k) => { isl = 0; const t = performance.now(); for (let i = 0; i < k; i++) { const a = performance.now(); dunya.guncelle(0, zaman); cizici.render(sahne, bak); isl += performance.now() - a; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, nk); } return (performance.now() - t) / k; };
+    const kart = (k) => { const s = say(k); olcumNotu[n * 5] = [+s.toFixed(1), +(isl / k).toFixed(1)]; return s - isl / k * 0.8; };
+    // telefonun ekran kartı boşta düşük hızda durur, ilk karelerde program da derlenir: önce ısıtılır, yoksa olduğundan yavaş görünür
+    if (!isindi) { isindi = true; for (const t = performance.now(); performance.now() - t < 900;) { say(1); await bekle(); } }
+    say(1); if (say(1) > 90) { await bekle(); await bekle(); if (say(2) > 90) return 999; } // çok yavaş: uzatmadan geç
     say(4); await bekle(); // ilk kareler gölge ve gölgelendirici hazırlığıyla yavaştır, sayılmaz
     const l = [];
-    for (let i = 0; i < 4; i++) { l.push(say(4)); await bekle(); }
+    for (let i = 0; i < 4; i++) { l.push(kart(4)); await bekle(); }
     return Math.min(...l);
   };
 }
-// 20 kademede en çok 5 ölçüm: aralığı ikiye böler. pay: teknede dört kişi, balık ve ısınma için bırakılan boşluk
+// 1–100 kalite 5'er basamakla ölçülür (n = 1–20), en çok 5 ölçüm: aralığı ikiye böler. pay: teknede dört kişi, balık ve ısınma için bırakılan boşluk
 async function kademeBul(ilk, ust, sinir) {
   const sure = olcucu(), ms = {}; let alt = 1, en = ust, n = Math.min(ilk, ust);
   while (alt <= en) { ms[n] = await sure(n); if (ms[n] <= sinir(n)) { alt = n + 1; } else en = n - 1; n = (alt + en + 1) >> 1; }
   return [Math.max(1, alt - 1), ms];
 }
-const msSinir = (pay) => (n) => 1000 / (SEVIYELER[n].sinir || 60) * pay; // 30 kare sınırlı kademe 33 ms'e kadar olur
+const msSinir = (pay) => (n) => 1000 / (kareSiniri(n * 5) || 60) * pay; // 30 kare sınırlı kademe 33 ms'e kadar olur
 const dokunur = () => document.body.classList.contains('dokun');
 const sinirda = (n, ms, sinir) => (n > 1 && ms[n] > sinir(n) * 0.8 ? n - 1 : n); // sınırdaki cihaz bir alt kademede kalır
 async function otoOlc() {
   // telefon ve tablet ısınınca yavaşlar, işlemcisi de zayıftır: daha geniş pay. Belleği az cihaz üst kademelere hiç çıkmaz
   const dokunan = dokunur(), bellek = navigator.deviceMemory ?? 8, sinir = msSinir(dokunan ? 0.5 : 0.6);
-  const [bulunan, ms] = await kademeBul(dokunan ? 6 : 8, !dokunan ? EN_COK : bellek <= 2 ? 5 : bellek <= 4 ? 9 : 14, sinir);
-  let n = sinirda(bulunan, ms, sinir);
-  if (grafik.oto && grafik.otoGpu === grafik.gpu) n = Math.min(n, grafik.oto + (grafik.olcum < 3 ? 3 : 2)); // eski sürümde çizim hatası yüzünden inmiş olabilir. Daha önce takılıp inmişse birden yükselmez
+  const [bulunan, ms] = await kademeBul(dokunan ? 6 : 8, !dokunan ? 20 : bellek <= 2 ? 5 : bellek <= 4 ? 9 : 14, sinir);
+  let n = Math.max(TABAN, sinirda(bulunan, ms, sinir) * 5);
   if (grafik.secili) n = grafik.secili; // ölçerken oyuncu seçtiyse onunki geçerli
-  else { grafik.oto = n; grafik.otoGpu = grafik.gpu; grafik.olcum = OLCUM; grafik.sakla(); }
+  else { grafik.oto = grafik.olculen = n; grafik.hafif = false; grafik.otoGpu = grafik.gpu; grafik.olcum = OLCUM; grafik.sakla(); }
   grafik.kis = 1; grafikUygula(n); once = performance.now();
   return ms;
 }
 async function grafikOlc2() {
   const eski = grafik.seviye;
   grafik.coz = 0; grafik.kis = 1; grafik.ozelSil();
-  const sinir = msSinir(dokunur() ? 0.55 : 0.75), [bulunan, ms] = await kademeBul(dokunur() ? 8 : 12, EN_COK, sinir), n = sinirda(bulunan, ms, sinir);
-  grafik.secili = n; grafik.sakla(); grafik.seviye = eski; grafikUygula(n);
+  const sinir = msSinir(dokunur() ? 0.55 : 0.75), [bulunan, ms] = await kademeBul(dokunur() ? 8 : 12, 20, sinir), n = Math.max(TABAN, sinirda(bulunan, ms, sinir) * 5);
+  grafik.secili = n; grafik.hafif = false; grafik.sakla(); grafik.seviye = eski; grafikUygula(n);
   once = performance.now();
   return ms;
 }
@@ -1297,7 +1329,7 @@ async function otoDene() {
   if (!grafik.otoGerek) return;
   if (document.hidden || olcuyor || o.hal !== 'hazir') { setTimeout(otoDene, 3000); return; }
   await grafikOlc(true);
-  if (!grafik.secili) bildir(`Grafik cihazına göre ayarlandı: ${grafik.d.ad}. Ayarlar > Görüntü'den değiştirebilirsin.`, 5);
+  if (!grafik.secili) bildir(`Grafik cihazına göre ayarlandı: ${grafik.seviye} · ${kaliteAdi(grafik.seviye)}. Ayarlar > Görüntü'den değiştirebilirsin.`, 5);
   ayarPen?.ciz();
 }
 // ---------- güncelleme ve kaldığın yerden devam ----------
@@ -1633,8 +1665,8 @@ dunya.otusBagla((p, telas) => {
 });
 ceviri.pencere = () => AVMENU.menuAcik || arayuzAcik(); tusAta.kur(() => kol.bagli);
 ayarPen = ayarlarKur({
-  oda: () => oda, guncel: () => guncel, grafik, SEVIYELER, grafikUygula, grafikOlc, olcuyor: () => olcuyor, kaliteSec, cozListe, boyutla, isikVer, saat: () => saat, S, titret, klavyeAc,
-  boyut: () => `${cizici.domElement.width}×${cizici.domElement.height}`,
+  oda: () => oda, guncel: () => guncel, grafik, EN_COK, kaliteAdi, grafikUygula, grafikOlc, olcuyor: () => olcuyor, kaliteSec, boyutla, isikVer, saat: () => saat, S, titret, klavyeAc,
+  olcek: () => olcek, boyut: () => `${cizici.domElement.width}×${cizici.domElement.height}`,
   kisiDegis: () => { kayit.cik(); AVMENU.menudenGeldi = false; ayarlarAc(false); if (oda.acik) oda.in(); oda.girisAc(); },
   tusYardimi: (v) => { if (v !== undefined) tusCevir(v); return GIRDI.tusAcik; },
   oynanis: oynanisAyar, oynanisYay: () => { sakla(); oda.yay(); },
@@ -1930,6 +1962,7 @@ const ciz = (dt) => {
     k.gece = dunya.vakit() === 'gece'; k.uykusuz = k.suruyor || dumen || !!oda.surucu || !!k.gorev || sefer.yanasiyor || deniz.g > 0.6 || hava.yagmur > 0.12 || hasar.d < 45; k.horla = (y) => S.horul?.(Math.hypot(y.x - konum.x, y.z - konum.z), panYer(y.x, y.z)); k.oltalar = guverteKamislari();
     k.yagmur = hava.yagmur > 0.15; k.pis = kir.kirlilik() > 2.5; if ((tahliyeSn -= dt) < 0) { tahliyeSn = 1.2; const s = hava.yagmur > 0.15 || deniz.g > 0.8 ? null : gSu.birikinti(); if (s) gSu.sil(s.x, s.z); } }
   dunya.insanlar.odada(oda.acik); dunya.insanlar.izle(konum, o.hal === 'cekim' || o.hal === 'kaldir', o.hal === 'guverte' && o.t < 3.5);
+  if (o.hal === 'hazir') kolSade = kol.bagli;
   tuslarGoster();
   havaAdimi(dt); dunya.altGoster(dumen ? { x: 0, z: -5, kat: 0 } : konum, balik.tekne.h); dunya.guncelle(dt, zaman, akintiGucu(), GIRDI.demirli || sefer.bagli); dunya.konsol(zaman, { mera: mera(), yer: balik.tekne, hiz: gemiHiz, motor: MUCADELE.motorSes, gaz: dumen ? MUCADELE.gazKolu : Math.max(-1, Math.min(1, gemiHiz / EN_HIZ)), demir: GIRDI.demirli, yakin: dumen || konum.kat === 0 && konum.z < -1.5 });
   kutuT = (kutuT + 1) % 12; if (!kutuT) { dunya.yemKutusu.sahip(oda.yerim ?? 0, oda.adim || kayit.kisa || 'Yem kutum', konum.x < kutumBen().x ? -1 : 1); { const l = oda.kutular(); dunya.yemKutusu.digerleri(l); MASA.sira = 1 + l.reduce((a, k) => Math.max(a, k.yer), oda.yerim ?? 0); }
@@ -2022,4 +2055,4 @@ const ayrinti = ayrintiKur({ uyarilar: (git) => { ekran.yol.gordum(); return ekr
 }, ana: anaMenu, dizin: araDizin, dokunda, don: () => { AVMENU.menuDon = { ana: true, acildi: arayuzAcik() }; }, ac: { menu: () => menuAc(true), harita: haritaAc, envanter: () => hal.ac('kasa'), saat: () => $('saatAc').click() } });
 const ekranBos = () => !AVMENU.menuAcik && !arayuzAcik() && !balikta();
 const ekran = ekranKur({ ayrinti: ayrintiAc, gos: { konum, bakis, tekne: dunya.tekne, hazir: ekranBos, cantada: cantaElde, dur: () => dumen || karada(konum.x, konum.z), yer: { canta: () => ({ ...cantam(), y: 0.7 }), kutu: () => { const k = kutum(); return { x: k.x, z: k.z, y: 1 }; }, dolap: () => ({ x: -0.655, z: -3.65, y: 1.1 }) }, ac: { ayrinti: ayrintiAc, takim: () => { if (ekranBos()) menuAc(true); }, kova: () => { if (ekranBos()) hal.ac('kasa'); }, telefon: () => { if (ekranBos()) telefon.ac('ceza'); } } } });
-if (deneme) Object.assign(deneme, { kaptanDe, nesne, hamur, enerji, zorluk, sofra, tezgah, asci, salon, sahil, pil, sinirNe: () => cizSinir, gSu, yagis, tente, islakU, hasar, hal, tekneOynat, dumenYap: (v) => (dumen = v), sus, ogretici, katar, oynat, capa: zincir, demirle: () => MUCADELE.demirle, izin, demirde, dumende, demirli: () => GIRDI.demirli, gemiHizi: (v) => (v === undefined ? gemiHiz : (gemiHiz = v)), yayin, yardim, dolas, kovam, dostKova, kasa3d, palaDurum: () => [igGor(), eksik(), yemli], yemTakT: yemTak, kactiT: (m, h) => kacti(m, h), laf, selamla, yemek, zorluk, yemPay, para, secim, sozOneri, bosluk, ayrinti, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, konsolda, kapiVer, irgatDugme, kara, harita, kaptanSes, kural, tepki, kaptanDuyulur, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli: GIRDI.demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, ig: (l) => { if (l) { ig = l; yemli = true; isirik = null; igHesap(); } return { ig, yemKalan, yemli, igne }; }, yemEksil, yemYuttu, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, kalama: (v) => (v == null ? kalamaAyari : (kalamaAyari = v)), sesDeger: () => ({ sesKos, sesSar, bekAk }), durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc, D, elVer, oltaKoy, oltaDurum: () => ({ oltalik: GIRDI.oltalik, elBos: GIRDI.elBos }) });
+if (deneme) Object.assign(deneme, { olcumNotu, kaptanDe, nesne, hamur, enerji, zorluk, sofra, tezgah, asci, salon, sahil, pil, sinirNe: () => cizSinir, gSu, yagis, tente, islakU, hasar, hal, tekneOynat, dumenYap: (v) => (dumen = v), sus, ogretici, katar, oynat, capa: zincir, demirle: () => MUCADELE.demirle, izin, demirde, dumende, demirli: () => GIRDI.demirli, gemiHizi: (v) => (v === undefined ? gemiHiz : (gemiHiz = v)), yayin, yardim, dolas, kovam, dostKova, kasa3d, palaDurum: () => [igGor(), eksik(), yemli], yemTakT: yemTak, kactiT: (m, h) => kacti(m, h), laf, selamla, yemek, zorluk, yemPay, para, secim, sozOneri, bosluk, ayrinti, kira, yarisma, mangal, gokDeniz, yayin, yunus, denizIzle, diyalog, konsolda, kapiVer, irgatDugme, kara, harita, kaptanSes, kural, tepki, kaptanDuyulur, kaptanYakin, kaptanlaKonus, sefer, hal, meraKur, para, oda, oyunSaat: saat, S, sandalye, gorunen, ayarPen, guncel, ayar, tekneDurum: () => ({ demirli: GIRDI.demirli, gemiHiz, dumen, ...balik.tekne }), yemHazir, yemDerinligi, yemTak, ig: (l) => { if (l) { ig = l; yemli = true; isirik = null; igHesap(); } return { ig, yemKalan, yemli, igne }; }, yemEksil, yemYuttu, kare: kareAdimi, ilerlet, ciz, grafik, grafikUygula, grafikOlc, kol, hesapAdimi, kalama: (v) => (v == null ? kalamaAyari : (kalamaAyari = v)), sesDeger: () => ({ sesKos, sesSar, bekAk }), durdur: (d) => (durdu = !!d, cizici.setAnimationLoop(d ? null : kareAdimi)), saat: () => once, kir, yemleme, birak, gec, istah, o, bakis, konum, yem, dunya, balik, olta, sahne, cizici, secim, klavye, at, tasmala, kaldir, menuAc, D, elVer, oltaKoy, oltaDurum: () => ({ oltalik: GIRDI.oltalik, elBos: GIRDI.elBos }) });

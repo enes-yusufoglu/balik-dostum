@@ -45,7 +45,7 @@ export function komsu(l, i, dx, dy) {
   return ileri.length ? sec(ileri, (n) => Math.abs(k[n].top - b.top) * 100 + yan(n)) : sec(hepsi.filter((n) => Math.abs(k[n].top - b.top) > 12), (n) => k[n].top * dy * 100 + yan(n));
 }
 export function ayarlarKur(o) {
-  const { grafik, SEVIYELER, S, titret } = o;
+  const { grafik, EN_COK, kaliteAdi, S, titret } = o;
   const oda = () => o.oda(), konus = () => oda().konus, mik = () => konus().mik;
   // --- satır türleri ---
   const kay = (ad, k, enaz, encok, adim, vars, not, { goster = yuzde, sonra = () => {}, ne = ayar } = {}) => ({ ad, tur: 'kay', enaz, encok, adim, vars, not, goster, al: () => ne[k] ?? vars, ver: (v) => { ne[k] = v; sakla(); sonra(v); } });
@@ -54,6 +54,11 @@ export function ayarlarKur(o) {
   const is = (ad, yazi, yap, not) => ({ ad, tur: 'is', yazi, yap, not });
   const ses = (ad, k, not, sonra) => kay(ad, k, 0, 1.5, 0.05, 1, not, { sonra: () => { konus().duzeyler(); sonra?.(); } });
   const yakini = (liste, d) => (typeof d === 'number' && d ? liste.filter(([v]) => v).reduce((a, b) => (Math.abs(b[0] - d) < Math.abs(a[0] - d) ? b : a))[0] : d); // seviyenin ara değeri listede yoksa en yakını işaretli görünür
+  // tek tek grafik ayarı: 1–100 sürgü. var0: 0'da tümden kapanır. ters: büyük değer daha az ayrıntı demektir (uzak eşiği)
+  const surgu = (ad, k, a, b, { yuvar = 0.01, var0 = false, ters = false } = {}, not) => {
+    const oku = () => { const d = grafik.d[k]; if (var0 && !d) return 0; const t = ters ? Math.log(b / Math.max(a, d)) / Math.log(b / a) : (d - a) / (b - a); return kirp(Math.round(1 + t * 99), 1, 100); };
+    return { ...kay(ad, k, var0 ? 0 : 1, 100, 1, undefined, not, { goster: (v) => (v ? String(v) : 'Yok') }), al: oku, ver: (v) => { const t = (v - 1) / 99, n = !v ? 0 : ters ? b * (a / b) ** t : a + (b - a) * t; grafik.ozel[k] = v ? Math.round(n / yuvar) * yuvar : 0; grafik.yenile(); grafik.sakla(); o.grafikUygula(grafik.seviye); } };
+  };
   const ozel = (ad, k, liste, not) => sec(ad, liste, () => yakini(liste, grafik.d[k]), (v) => { grafik.ozel[k] = v; grafik.sakla(); o.grafikUygula(grafik.seviye); }, undefined, not);
 
   const BOLUM = {
@@ -64,10 +69,10 @@ export function ayarlarKur(o) {
     ],
     Karakterim: () => karakterSatirlari(() => onizle.goster()),
     'Görüntü': () => [
-      { ...kay('Grafik kalitesi', 'kalite', 1, SEVIYELER.length - 1, 1, undefined, '', { goster: (v) => `${v} · ${SEVIYELER[v].ad}` }), al: () => grafik.seviye, ver: (n) => o.kaliteSec(n), notAl: () =>
-        `1 en hafif, ${SEVIYELER.length - 1} en güzel. ${grafik.ozelMi ? 'Aşağıda kendin değiştirdiklerin var. ' : !grafik.secili && grafik.oto ? 'Cihazına göre otomatik seçildi. ' : ''}Uygulayınca aşağıdaki ayrıntılar o seviyeye döner. Kol, misina ve balık her seviyede aynıdır. Ekran kartın: ${grafik.gpu || 'bilinmiyor'}.` },
+      { ...kay('Grafik kalitesi', 'kalite', 1, EN_COK, 1, undefined, '', { goster: (v) => `${v} · ${kaliteAdi(v)}` }), al: () => grafik.seviye, ver: (n) => o.kaliteSec(n), notAl: () =>
+        `1 en akıcısı, ${EN_COK} en güzeli. Çözünürlük, gölge, su, ada ve ayrıntı birlikte değişir. ${grafik.ozelMi ? 'Aşağıda kendin değiştirdiklerin var. ' : !grafik.secili && grafik.oto ? 'Cihazına göre otomatik seçildi. ' : ''}Uygulayınca aşağıdaki ayrıntılar o seviyeye döner. Kol, misina ve balık her seviyede aynıdır. Ekran kartın: ${grafik.gpu || 'bilinmiyor'}.` },
       is('Bana uygun olanı bul', () => (o.olcuyor() ? 'Ölçülüyor…' : 'Ölç'), () => { taslak.delete('Görüntü|Grafik kalitesi'); o.grafikOlc().then(ciz); }, 'Birkaç saniye ölçer, bu bilgisayarın rahat kaldırdığı kaliteyi seçer. Başka ağır program açıksa düşük bulur.'),
-      { ...sec('Çözünürlük', o.cozListe().map((c) => [c, !c ? 'Kaliteye göre' : c === 9999 ? 'Tam' : c + 'p']), () => grafik.coz, (c) => { grafik.coz = c; grafik.sakla(); o.boyutla(); }, 0), notAl: () => `Şu an ${o.boyut()}. Yükseldikçe görüntü keskinleşir, ekran kartı daha çok yorulur.` },
+      { ...kay('Çözünürlük', 'coz', 20, 100, 1, undefined, '', { goster: (v) => '%' + v }), al: () => grafik.coz || kirp(Math.round(o.olcek() / devicePixelRatio * 100), 20, 100), ver: (c) => { grafik.coz = c; grafik.sakla(); o.boyutla(); }, notAl: () => `Şu an ${o.boyut()}. Yükseldikçe görüntü keskinleşir, ekran kartı daha çok yorulur.` },
       acik('Kasınca çözünürlüğü düşür', 'otoCoz', 1, 'Oyun takılınca görüntü geçici olarak biraz yumuşar, düzelince geri gelir.', () => { grafik.kis = 1; o.boyutla(); }),
       ozel('Kare sınırı', 'sinir', [[30, '30'], [40, '40'], [60, '60'], [0, 'Yok']], 'Saniyede en çok kaç görüntü çizilsin. Düşük sınır bilgisayarı serinletir, kolun hissi değişmez.'),
       sec('Pil koruma', [[2, 'Otomatik'], [1, 'Hep açık'], [0, 'Kapalı']], () => ayar.pil ?? 2, (v) => { ayar.pil = v; sakla(); }, 2, 'Otomatikte telefon ya da fişsiz bilgisayar 10 saniye kıpırdamazsan daha az çizer; balık vurunca hemen tam hıza döner. Hep açıkta en çok 30 kare çizilir.'),
@@ -77,14 +82,15 @@ export function ayarlarKur(o) {
       kay('Görüş açısı', 'gorus', 55, 95, 1, 75, 'Büyüdükçe çevreyi daha çok görürsün, kamış küçülür.', { goster: (v) => v + '°', sonra: o.boyutla }),
       kay('Dalga sallantısı', 'sallanti', 0, 1.5, 0.1, 1, 'Miden bulanırsa azalt.'),
       acik('Bulut ve yağmur', 'hava', 1, 'Hava oyun saatine göre değişir. Kapatırsan sende hep açık olur, balığa etkisi çok azdır.'),
-      ozel('Uzak ayrıntı', 'uzak', grafik.telefon ? [[4.5, 'Az'], [2.8, 'Orta'], [1.4, 'İyi'], [0.8, 'Tam']] : [[2.6, 'Az'], [1.4, 'Orta'], [0.5, 'Tam']], 'Uzaktaki küçük parçalar çizilsin mi. Oyun kasıyorsa Az seç: yakındaki hiçbir şey değişmez.'),
-      ozel('Gölge', 'golge', grafik.telefon ? [[0, 'Yok'], [512, 'Düşük'], [768, 'Orta'], [1024, 'Yüksek']] : [[0, 'Yok'], [768, 'Düşük'], [1024, 'Orta'], [1536, 'Yüksek'], [2048, 'En yüksek']]),
-      ozel('Su yansıması', 'yansima', grafik.telefon ? [[0, 'Yok'], [128, 'Düşük'], [256, 'Orta'], [384, 'Yüksek']] : [[0, 'Yok'], [128, 'Düşük'], [256, 'Orta'], [512, 'Yüksek'], [768, 'En yüksek']]),
-      ozel('Ada ayrıntısı', 'ada', grafik.telefon ? [[0.3, 'Az'], [0.5, 'Orta'], [0.7, 'İyi']] : [[0.35, 'Az'], [0.5, 'Orta'], [0.75, 'İyi'], [1, 'Tam']]),
+      surgu('Uzak ayrıntı', 'uzak', grafik.telefon ? 0.6 : 0.3, grafik.telefon ? 6 : 4, { ters: true }, 'Uzaktaki küçük parçalar çizilsin mi. Oyun kasıyorsa azalt: yakındaki hiçbir şey değişmez.'),
+      surgu('Gölge', 'golge', 256, grafik.telefon ? 1536 : 2048, { yuvar: 64, var0: true }, '0 gölgeyi kapatır. Büyüdükçe gölgenin kenarı netleşir.'),
+      surgu('Su yansıması', 'yansima', 96, grafik.telefon ? 512 : 768, { yuvar: 32, var0: true }, '0 yansımayı kapatır. Büyüdükçe suda tekne ve adalar netleşir.'),
+      surgu('Su ayrıntısı', 'suSik', 0.4, 1, {}, 'Uzaktaki dalgaların sıklığı. Teknenin çevresi hep aynıdır.'),
+      surgu('Ada ayrıntısı', 'ada', 0.3, 1, { yuvar: 0.05 }, 'Uzaktaki adaların ağacı, kayası ve evi.'),
       ozel('İnsan ayrıntısı', 'hafifInsan', [[true, 'Hafif'], [false, 'Ayrıntılı']], 'Oda kalabalıksa hafif seç.'),
       ozel('Yüzey parlaklığı', 'sadeMalzeme', [[true, 'Sade'], [false, 'Gerçekçi']]),
-      ozel('Martı', 'marti', grafik.telefon ? [[0, 'Yok'], [2, 'Az'], [4, 'Orta'], [8, 'Çok']] : [[0, 'Yok'], [3, 'Az'], [5, '5'], [8, '8'], [11, 'Çok'], [16, 'Sürü']]),
-      ozel('Su zerreleri', 'zerre', [[0, 'Yok'], [80, 'Az'], [160, 'Orta'], [260, 'Çok'], [420, 'En çok']]),
+      { ...kay('Martı', 'marti', 0, 16, 1, undefined, 'Gökte kaç martı uçsun.', { goster: (v) => (v ? String(v) : 'Yok') }), al: () => grafik.d.marti, ver: (v) => { grafik.ozel.marti = v; grafik.yenile(); grafik.sakla(); o.grafikUygula(grafik.seviye); } },
+      surgu('Su zerreleri', 'zerre', 4, 420, { yuvar: 1, var0: true }, 'Havada uçuşan serpinti.'),
       { ...kay('Misina kalınlığı', 'ipKalin', 0.8, 2, 0.05, 1, 'Misinayı seçemiyorsan artır. Yalnız görüntüdür.', { ne: grafik.ozel }), al: () => grafik.d.ipKalin, ver: (v) => { grafik.ozel.ipKalin = v; grafik.yenile(); grafik.sakla(); }, vars: undefined },
     ],
     Ses: () => [
@@ -124,7 +130,7 @@ export function ayarlarKur(o) {
       ...(kol.aygit?.opened ? [] : [is('Tam bağlantı', () => (navigator.hid ? 'DualSense’i bağla' : 'Neden yok?'), async () => {
         if (!navigator.hid) { not.textContent = telKol.engel(); return; }
         not.textContent = 'Bağlanıyor…'; const s = await o.kolBagla(); for (let i = 0; s === true && !kol._geldi && i < 45; i++) await new Promise((t) => setTimeout(t, 100)); ciz();
-        not.textContent = s === true && !kol._geldi ? 'Kol açıldı ama jiroskop verisi göndermedi, temel bağlantıya dönüldü: bir tuşa bas. Olmazsa kolu kapatıp aç, yeniden dene.' : s === true ? 'Bağlandı. Jiroskopu ölçmek için Kol ayarını başlat.' : s?.name === 'SecurityError' ? 'Bu düğmeye ekrandan dokunarak bas.' : s?.message ? 'Bağlanamadı: ' + s.message : 'Kol seçilmedi. Listede yoksa önce Bluetooth’tan eşleştir.';
+        not.textContent = s === true && !kol._geldi ? 'Kol açıldı ama jiroskop verisi göndermedi, temel bağlantıya dönüldü: bir tuşa bas. Olmazsa kolu kapatıp aç, yeniden dene.' : s === true ? 'Bağlandı. Jiroskopu ölçmek için Kol ayarını başlat.' : s?.name === 'SecurityError' ? 'Bu düğmeye ekrandan dokunarak bas.' : s?.message ? 'Bağlanamadı: ' + s.message : telKol.android ? 'Kol seçilmedi. Bluetooth’tan eşleşti ama listede çıkmıyorsa bu telefon kolu tarayıcıya açmıyor: tuşlar, çubuklar ve titreşim yine çalışır, kamış R1 ve sağ çubukla kalkar.' : 'Kol seçilmedi. Listede yoksa önce Bluetooth’tan eşleştir.';
       }, telKol.engel() || (kol.sessiz ? 'Kol açıldı ama jiroskop verisi göndermedi. Kolu kapatıp aç, yeniden dene.' : 'Jiroskop, tetik direnci, titreşim ve ışık bununla açılır. Çıkan listeden DualSense’i seç.'))]),
       sec('Hareketle oynama', [['kol', telKol.var ? 'DualSense' : 'Açık'], ...(telKol.var ? [['tel', 'Telefon'], ['takili', 'Kola takılı telefon']] : []), ['yok', 'Kapalı']], () => ayar.jiro, async (v) => {
         const t = await telKol.sec(v); ciz(); if (!t) { not.textContent = 'Hareket izni verilmedi. Düğmeye ekrandan dokun, çıkan soruya izin ver.'; return; }
@@ -221,7 +227,7 @@ export function ayarlarKur(o) {
   const ADLAR = Object.keys(BOLUM_SIMGE);
   // seyrek açılan satırlar katlı durur; arama onları da bulur
   const INCE = {
-    'Görüntü': ['Kasınca çözünürlüğü düşür', 'Kare sınırı', 'Pil koruma', 'Kare sayısını göster', 'Uzak ayrıntı', 'Gölge', 'Su yansıması', 'Ada ayrıntısı', 'İnsan ayrıntısı', 'Yüzey parlaklığı', 'Martı', 'Su zerreleri', 'Misina kalınlığı'],
+    'Görüntü': ['Kasınca çözünürlüğü düşür', 'Kare sınırı', 'Pil koruma', 'Kare sayısını göster', 'Uzak ayrıntı', 'Gölge', 'Su yansıması', 'Su ayrıntısı', 'Ada ayrıntısı', 'İnsan ayrıntısı', 'Yüzey parlaklığı', 'Martı', 'Su zerreleri', 'Misina kalınlığı'],
     Ses: ['Söz önerisi', 'Makara ve kalama', 'Başkalarının makarası', 'Balık ve su sıçraması', 'Dalga', 'Rüzgâr', 'Martı', 'Motor', 'Konuşunca oyunu kıs'],
     Mikrofon: ['Kolda konuşma tuşu', 'Mikrofon kazancı', 'Gürültü kapısı', 'Gürültü azaltma', 'Yankı engelleme', 'Otomatik ses seviyesi'],
     'Kol ve kontrol': ['Sağ çubuk kamışta', 'Kalama adımı', 'Boşluk hassasiyeti', 'Tuşlar', 'Tuş düzeni', 'Çubukla bakış hızı', 'Teknenin gaz hassasiyeti', 'Sağ-sol yönü', 'Yukarı-aşağı bakış', 'Fare hızı'],
@@ -332,7 +338,7 @@ body.dokun #ayarlar .ipucu{display:none}
   const kapat = el('button', { className: 'kapat', textContent: document.body.classList.contains('dokun') || matchMedia('(pointer: coarse)').matches ? 'Kapat' : 'Kapat (○ / Esc)', onclick: () => ac(false) });
   const sifir = el('button', { textContent: 'Varsayılana dön', onclick: () => {
     for (const s of tumSatir().map(sar)) if (s.vars !== undefined && !ayni(s.al(), s.vars)) s.ver(s.vars);
-    if (bolum === 'Görüntü') { for (const k of [...taslak.keys()]) if (k.startsWith('Görüntü|') && taslak.get(k).s.vars === undefined) taslak.delete(k); const n = grafik.oto || VARSAYILAN, s = BOLUM[bolum]()[0]; if (n !== grafik.seviye || grafik.ozelMi) taslak.set('Görüntü|' + s.ad, { s, eski: grafik.seviye, yeni: n }); }
+    if (bolum === 'Görüntü') { for (const k of [...taslak.keys()]) if (k.startsWith('Görüntü|') && taslak.get(k).s.vars === undefined) taslak.delete(k); const n = grafik.oto || VARSAYILAN, s = BOLUM[bolum]()[0]; if (n !== grafik.seviye || grafik.ozelMi || grafik.coz) taslak.set('Görüntü|' + s.ad, { s, eski: grafik.seviye, yeni: n }); }
     ciz();
   } });
   const uyD = el('button', { className: 'uy', hidden: true, onclick: () => { uygula(); S.secim(); } }), vazD = el('button', { textContent: 'Vazgeç', hidden: true, onclick: () => { vazgec(); S.secim(); } });

@@ -120,7 +120,7 @@ export function yemlemeKur({ izin, yemlik = () => null, sahne, dunya, balik, kir
     const h = `<div id="kovaBas">Kova <span>${kovaKg(say())}</span><div class="cubuk"><i style="width:${say() / DOLU * 100}%"></i></div><button data-kapat>Kapat</button></div>` + secenekler().map(([tip, k, ad, not], i) => {
       const bas = tip === son ? '' : `<h4 class="${tip === evre ? 'bu' : ''}">${BASLIK[son = tip]}</h4>`, sec = (tip === 'tur' && k === tur) || (tip === 'yol' && k === yol);
       return `${bas}<button data-i="${i}" class="${tip}${sec ? ' sec' : ''}${i === imlec ? ' secili' : ''}">${simge(RESIM[k] ?? k)}<span>${ad}</span><small>${not}</small></button>`;
-    }).join('') + `<h4 class="tarif"${document.body.classList.contains('dokun') ? ' hidden' : ''}>${evre === 'yol' ? 'Sağ sol: usul · yukarı aşağı: miktar · ✕ hazır · ○ yeme dön' : 'Sağ sol: yem · ✕ seç, miktara geç · ○ kapat'}</h4>`;
+    }).join('') + `<h4 class="tarif"${document.body.matches('.dokun:not(.kolda)') ? ' hidden' : ''}>${evre === 'yol' ? 'Sağ sol: usul · yukarı aşağı: miktar · ✕ hazır · ○ yeme dön' : 'Sağ sol: yem · ✕ seç, miktara geç · ○ kapat'}</h4>`;
     if (h !== html) { kutu.innerHTML = html = h; kutu.querySelector('.secili')?.scrollIntoView({ block: 'nearest' }); }
   }
   kutu.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; b.blur(); if (b.dataset.kapat != null) acik = false; else if (b.dataset.mik) { sure = 40; miktarDegis(+b.dataset.mik); } else { sure = 40; const t = secenekler()[+b.dataset.i][0]; sec(+b.dataset.i); if (acik && t === 'tur') evreye('yol'); } ciz(); });

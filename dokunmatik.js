@@ -78,7 +78,8 @@ if (dokunmatik) {
   #cubuk i{position:absolute;left:29%;top:29%;width:42%;height:42%;border-radius:50%;background:rgba(238,246,250,.8);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 
 
-  body.dokun :is(#tusDugme,#baglan,#durum,#menuAc,#takim,#ham,#tuslar,#ust .mikYazi,#ayarlarAc){display:none!important}
+  body.dokun :is(#tusDugme,#baglan,#durum,#menuAc,#takim,#ham,#ust .mikYazi,#ayarlarAc),body.dokun:not(.kolda) #tuslar{display:none!important}
+  body.kolda #dokun{display:none}
   body.dokun #ust>button:not(.sesDugme):not(#cekmeceAc),body.dokun #ust #sesAcKapa:not(.kapali){display:none}
   body.dokun #ust{top:var(--ust);right:var(--sag);gap:6px}
   body.dokun #ust button{width:42px;height:42px;min-height:0;padding:0;justify-content:center}

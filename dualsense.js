@@ -39,7 +39,7 @@ export const kol = {
     this.veri = {
       solX: a(0), solY: a(1), sagX: a(2), sagY: a(3), l2: p.buttons[6]?.value ?? 0, r2: p.buttons[7]?.value ?? 0,
       carpi: b(0), daire: b(1), kare: b(2), ucgen: b(3), l1: b(4), r1: b(5), create: b(8), options: b(9), l3: b(10), r3: b(11),
-      yukariTus: b(12), asagiTus: b(13), solTus: b(14), sagTus: b(15), pad: b(17), mik: false,
+      yukariTus: b(12), asagiTus: b(13), solTus: b(14), sagTus: b(15), pad: b(17), mik: false, ...(p.touches?.[0]?.position ? { dokX: (p.touches[0].position[0] + 1) / 2, dokY: (p.touches[0].position[1] + 1) / 2 } : null), // yüzeyi veren tarayıcıda parmağın yeri de okunur
       gx: 0, gy: 0, gz: 0, ax: 0, ay: 1, az: 0, zaman: performance.now(), ...h,
     };
     this.duz.jiro = !!this.hareket?.(this.veri);
